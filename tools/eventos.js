@@ -115,19 +115,24 @@
     const eventos = [], vistos = new Set(), tramos = [];
     for (let ini = desde; ini <= hasta; ini = masDias(ini, 31)) {
       const fin = masDias(ini, 30) < hasta ? masDias(ini, 30) : hasta;
-      const t = { tramo: ini + ' → ' + fin, 'páginas': 0, eventos: 0, 'sin detalle': 0, primero: '', 'último': '' };
+      const t = { tramo: ini + ' → ' + fin, 'páginas': 0, eventos: 0, 'sin detalle': 0, 'código': '', primero: '', 'último': '' };
+      const codigos = {};
       for (let pag = 1, total = 1; pag <= total && pag <= 20; pag++) {
+        // Una pausa entre páginas: cada una pide el detalle de sus eventos
+        // y todos de golpe hicieron que TripleSeat no diera ninguno.
+        if (eventos.length) await new Promise(r => setTimeout(r, 1500));
         const j = await llamar('eventos', { location_id: loc, event_start_date: ini, event_end_date: fin, page: pag });
         t['páginas']++;
         for (const e of j.eventos || []) {
           if (vistos.has(e.id)) continue;
           vistos.add(e.id); eventos.push(e); t.eventos++;
-          if (e.error) t['sin detalle']++;
+          if (e.error) { t['sin detalle']++; const c = String(e.estadoDetalle ?? '?'); codigos[c] = (codigos[c] || 0) + 1; }
           if (e.dia && (!t.primero || e.dia < t.primero)) t.primero = e.dia;
           if (e.dia && e.dia > t['último']) t['último'] = e.dia;
         }
         total = j.paginas || 1;
       }
+      t['código'] = Object.entries(codigos).map(([c, n]) => c + ' ×' + n).join(', ');
       tramos.push(t);
     }
     console.table(tramos);

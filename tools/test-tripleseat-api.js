@@ -80,7 +80,10 @@ let respuestas = {};
 global.fetch = async (u, op) => {
   peticiones.push({ url: u, metodo: (op && op.method) || 'GET', cabeceras: (op && op.headers) || {}, cuerpo: op && op.body });
   const clave = Object.keys(respuestas).find(k => u.includes(k));
-  const r = clave ? respuestas[clave] : { status: 404, body: { error: 'not found' } };
+  // Una lista es una respuesta por vez (la última se repite): para un
+  // servicio que primero dice "espera" y luego contesta.
+  let r = clave ? respuestas[clave] : { status: 404, body: { error: 'not found' } };
+  if (Array.isArray(r)) r = r.length > 1 ? r.shift() : r[0];
   const h = r.headers || {};
   return { ok: r.status < 400, status: r.status, text: async () => JSON.stringify(r.body),
     headers: { get: (k) => (Object.prototype.hasOwnProperty.call(h, k.toLowerCase()) ? h[k.toLowerCase()] : null) } };
@@ -510,6 +513,37 @@ grupo('eventos: los de un periodo con dia, invitados y paquete, para medir lo qu
   prueba('   sin locación en la búsqueda, la del detalle decide', (r2.body.eventos || []).map(e => e.id).join(',') === '101', JSON.stringify(r2.body.eventos));
   const sin = await llamar({ accion: 'eventos', params: { event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
   prueba('sin locacion ni fechas no se llama a TripleSeat', sin.body && sin.body.ok === false && /location_id/.test(sin.body.error) && peticiones.length === 0, JSON.stringify(sin.body));
+}
+
+grupo('eventos: un detalle que TripleSeat no da a la primera se reintenta, y si no, se dice su codigo');
+{
+  // Con seis meses (Axel, 2026-11-29) TripleSeat no dio el detalle de
+  // NINGUNO de 203 eventos, y en la primera corrida faltaron todos los
+  // Silver: la función pedía ~200 detalles casi de golpe, no reintentaba
+  // y se callaba qué contestó.
+  entorno({ TRIPLESEAT_REINTENTO_MS: '1' });
+  const det = { status: 200, body: { event: { id: 101, location_id: 15361, documents: [{ id: 1, line_items: [
+    { display_name: 'Silver Open Bar', category: 'Beverage', quantity: 80 }] }] } } };
+  const espera = { status: 429, body: { error: 'Too many requests' } };
+  respuestas = { '/oauth2/token': LOGIN_OK,
+    '/v1/events/search.json': { status: 200, body: { total_pages: 1, results: [
+      { event: { id: 101, status: 'DEFINITE', guest_count: 80, event_start: '2026-10-17T18:00:00-04:00', location_id: 15361 } },
+      { event: { id: 102, status: 'DEFINITE', guest_count: 40, event_start: '2026-10-18T18:00:00-04:00', location_id: 15361 } }] } },
+    '/v1/events/101.json': [espera, espera, det],
+    '/v1/events/102.json': [espera] };
+  const r = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
+  const ev = (r.body && r.body.eventos) || [];
+  const a = ev.find(e => e.id === 101) || {}, b = ev.find(e => e.id === 102) || {};
+  prueba('tras dos "espera", el detalle llega y trae su paquete', !a.error && (a.paquetes || []).map(p => p.clave).join(',') === 'silver', JSON.stringify(a));
+  prueba('si nunca llega, el evento dice el codigo que contesto TripleSeat', b.error === true && b.estadoDetalle === 429, JSON.stringify(b));
+  prueba('   y no se reintenta sin fin', peticiones.filter(x => /events\/102\.json/.test(x.url)).length <= 4,
+    String(peticiones.filter(x => /events\/102\.json/.test(x.url)).length));
+  // Un 404 no es "espera": la segunda ruta (sin show_financial) y listo.
+  respuestas['/v1/events/102.json'] = { status: 404, body: { error: 'not found' } };
+  const r2 = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
+  const b2 = ((r2.body && r2.body.eventos) || []).find(e => e.id === 102) || {};
+  prueba('un 404 no se reintenta y dice 404', b2.estadoDetalle === 404 && peticiones.filter(x => /events\/102\.json/.test(x.url)).length === 2,
+    JSON.stringify(b2) + ' ' + peticiones.filter(x => /events\/102\.json/.test(x.url)).length);
 }
 
 grupo('el paquete de bar de cada linea, reconocido con la lista de Crown (Axel, 2026-11-29)');
