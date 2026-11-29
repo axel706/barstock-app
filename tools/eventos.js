@@ -105,17 +105,37 @@
     const hoy = new Date().toISOString().slice(0, 10);
     const desde = masDias(hoy, -(op.dias || 92)), hasta = masDias(hoy, -1);
 
-    // 1. Los eventos, página a página.
-    console.log('Leyendo eventos de TripleSeat ' + desde + ' → ' + hasta + '…');
-    const eventos = [];
-    for (let pag = 1, total = 1; pag <= total && pag <= 20; pag++) {
-      const j = await llamar('eventos', { location_id: loc, event_start_date: desde, event_end_date: hasta, page: pag });
-      eventos.push(...(j.eventos || []));
-      total = j.paginas || 1;
+    // 1. Los eventos, por tramos de un mes y página a página. Con seis
+    //    meses de una sola vez (2026-11-29) desaparecieron TODOS los
+    //    Silver que con 90 días salían 8: la búsqueda no trae más de una
+    //    tanda por llamada y sin `total_pages` no se sabe que hay más. Por
+    //    tramos cortos cada uno cabe, y cada tramo dice lo que trajo para
+    //    ver si a alguno le falta.
+    console.log('Leyendo eventos de TripleSeat ' + desde + ' → ' + hasta + ', mes a mes…');
+    const eventos = [], vistos = new Set(), tramos = [];
+    for (let ini = desde; ini <= hasta; ini = masDias(ini, 31)) {
+      const fin = masDias(ini, 30) < hasta ? masDias(ini, 30) : hasta;
+      const t = { tramo: ini + ' → ' + fin, 'páginas': 0, eventos: 0, 'sin detalle': 0, primero: '', 'último': '' };
+      for (let pag = 1, total = 1; pag <= total && pag <= 20; pag++) {
+        const j = await llamar('eventos', { location_id: loc, event_start_date: ini, event_end_date: fin, page: pag });
+        t['páginas']++;
+        for (const e of j.eventos || []) {
+          if (vistos.has(e.id)) continue;
+          vistos.add(e.id); eventos.push(e); t.eventos++;
+          if (e.error) t['sin detalle']++;
+          if (e.dia && (!t.primero || e.dia < t.primero)) t.primero = e.dia;
+          if (e.dia && e.dia > t['último']) t['último'] = e.dia;
+        }
+        total = j.paginas || 1;
+      }
+      tramos.push(t);
     }
+    console.table(tramos);
     const estados = {};
     for (const e of eventos) estados[e.estado || '—'] = (estados[e.estado || '—'] || 0) + 1;
+    const sinDetalle = eventos.filter(e => e.error).length;
     console.log('Eventos de esta locación que no son LOST ni borrados: ' + eventos.length + ' · por estado:', estados);
+    if (sinDetalle) console.warn(sinDetalle + ' eventos sin detalle (TripleSeat no lo dio): no se sabe su bar y NO se cuentan.');
     // Sólo lo que pasó: un TENTATIVE o PROSPECT del pasado probablemente
     // no se hizo.
     const hechos = eventos.filter(e => e.dia && /DEFINITE|CLOSED|COMPLETE/i.test(e.estado || ''));
@@ -132,6 +152,7 @@
     const ev = {};         // tipo → cuántos eventos
     const sinBar = { 'beverage no reconocido': 0, 'sin bebida': 0 };
     for (const e of hechos) {
+      if (e.error) continue;
       const t = tipoDe(e);
       if (!t) { sinBar[e.sinReconocer ? 'beverage no reconocido' : 'sin bebida']++; continue; }
       const o = (e.paquetes || []).find(p => p.nombre === t) || {};
@@ -199,7 +220,7 @@
     const proveedor = {};
     for (const it of ((window.state || {}).master || [])) if (it && it.name) proveedor[it.name] = it.vendor || '';
     const resumen = { locacion: nombre, tripleseat: loc, desde, hasta, diasToast: dias.length, eventos: hechos.length, estados,
-      sinBar,
+      sinBar, sinDetalle, tramos,
       normal: porSemana.map((w, i) => ({ dia: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w], botellas: r1(normal[i]),
         dias: dias.filter(d => dow(d) === w).length })),
       tipos: Object.keys(G).sort().map(t => {
