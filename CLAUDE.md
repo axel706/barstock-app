@@ -2183,6 +2183,17 @@ el detalle de cada evento que no es LOST ni borrado, 4 a la vez:
 nombres ni textos) y `tools/eventos.js` (`bsEventos`). Falta: lo que
 salga de la medición, las hojas de Will's & Bill's y Jockey, y las
 láminas del resumen y de la sugerencia (`docs/plan-pedido.md` § 6).
+**Medido en Crown (2026-11-29, seis meses, 173 eventos con bar, 7,144
+invitados)**, botellas de más por cada 100 invitados, sólo lo de fiar:
+Platinum 20.8, Silver 19.8, Gold 16.4, Tavern 11.0, Consumption 10.7,
+Luxe Brunch 6.0, Cash 4.2 (Platinum y Brunch, 4 y 5 eventos: primera
+lectura). Un día normal sin eventos, ~181 botellas a la semana; los
+eventos suman ~28 de media, que la orden normal YA cubre: la sugerencia
+sólo pide lo que una semana trae por encima. El informe en inglés para
+Axel se hizo fuera del repo (es público). **Con seis meses de una vez
+TripleSeat no dio el detalle** (los Silver desaparecieron): bsEventos
+pide mes a mes y `eventos` reintenta el 429/5xx de dos en dos y dice el
+código (`estadoDetalle`).
 
 **Lo que no se debe repetir:** el resumen de valores (`resumir`) enseñó
 entera la `description` de 50 eventos, con nombres de clientes, en un
