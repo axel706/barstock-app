@@ -5657,20 +5657,22 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Sustituye a la hoja de Time Machine: una PANTALLA fija como Running
    * out (.m-ro), con lo de debajo escondido (la regla de :has, abajo) y
    * el fondo de la app detrás. Las tarjetas, en Tinta (las variables).
-   * Todo cuelga de la escala de :root. */
-  .m-cnt {
+   * Todo cuelga de la escala de :root. La raíz es .m-conteos, no .m-cnt:
+   * .m-cnt es el contador "1 match" de Do we have, y con esta regla
+   * (fixed, a pantalla entera) salía encima del texto de la barra. */
+  .m-conteos {
     position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
     overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     background: none;
     padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 110px);
     color: #f1f5f9; font-variant-numeric: tabular-nums;
   }
-  .m-cnt .am { color: #fcd34d; } .m-cnt .ok { color: #6ee7b7; } .m-cnt .ma { color: #fca5a5; } .m-cnt .gr { color: #94a3b8; }
+  .m-conteos .am { color: #fcd34d; } .m-conteos .ok { color: #6ee7b7; } .m-conteos .ma { color: #fca5a5; } .m-conteos .gr { color: #94a3b8; }
   .m-cnt-car {
     margin-top: 10px; padding: 13px 15px; border-radius: 20px;
     background: var(--tinta); border: 1px solid var(--tinta-borde);
   }
-  .m-cnt > .m-cnt-car:first-child { margin-top: 0; }
+  .m-conteos > .m-cnt-car:first-child { margin-top: 0; }
   .m-cnt-car.am { border-color: rgba(251,191,36,.5); }
   .m-cnt-k { font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
   .m-cnt-sk { margin-top: 16px; }
@@ -5704,8 +5706,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cnt-nada.mal b { color: #fca5a5; }
   /* Las pestañas (#mcTabs): el cristal de #mhTabs, en su MISMA regla
    * (arriba); aquí sólo su sitio y la cuenta de Check. */
-  .m-cnt #mcTabs { margin-top: 12px; }
-  .m-cnt #mcTabs em { font-style: normal; color: #fcd34d; margin-left: 4px; }
+  .m-conteos #mcTabs { margin-top: 12px; }
+  .m-conteos #mcTabs em { font-style: normal; color: #fcd34d; margin-left: 4px; }
   .m-cnt-cuerpo { margin-top: 4px; }
   /* El filtro: 16 px en el dedo, o iOS hace zoom (y el zoom no se va). */
   .m-cnt-q {
@@ -6077,8 +6079,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * salir; al volver, vuelve igual). visibility y no display: lo de
    * debajo conserva su scroll. #mDock es la barra de búsqueda acoplada,
    * que cuelga del body. */
-  body:has(#mScreens > :is(.m-ro, .m-cnt)) #mScreens > .m-screen,
-  body:has(#mScreens > :is(.m-ro, .m-cnt)) #mDock,
+  body:has(#mScreens > :is(.m-ro, .m-conteos)) #mScreens > .m-screen,
+  body:has(#mScreens > :is(.m-ro, .m-conteos)) #mDock,
   #mScreens > .m-screen.on:has(> .m-ed) > :not(.m-ed),
   body:has(#mScreens > .m-screen.on > .m-ed) #mDock { visibility: hidden; }
   .m-ro-sum { margin-top: 6px; font-size: var(--m-small); color: #9fb0c4; }

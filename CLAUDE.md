@@ -1082,7 +1082,9 @@ sección de hoy vive tal cual dentro del armazón.
   2026-11-29, lámina "Counts · phone", B): el botón redondo de la
   izquierda de la banda (`#mTime`), que era Time Machine, se llama Counts,
   lleva el icono del escritorio (`ti-list-numbers`, la lista numerada: el reloj "me da la hora") y abre una PANTALLA
-  (`src/mobile-counts.js`, `.m-cnt`, como Running out): la lista y el
+  (`src/mobile-counts.js`, `.m-conteos`, como Running out; NO `.m-cnt`,
+  que es el contador "1 match" de Do we have: con esa clase el contador
+  salía fijo encima de la barra, 2026-11-29): la lista y el
   reporte, éste con el resumen arriba y CUATRO pestañas (Products con su
   filtro, Check, Short & more, Trend: la cascada, lo que se repite, las
   semanas y los tragos sin receta), una a la vez para que no sea una lista

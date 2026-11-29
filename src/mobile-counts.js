@@ -237,7 +237,8 @@
     if (_el) return;
     const donde = document.getElementById('mScreens') || document.body;
     _el = document.createElement('div');
-    _el.className = 'm-cnt';
+    // No .m-cnt: es la clase del contador de Do we have (ver mobile-app.css).
+    _el.className = 'm-conteos';
     _el.addEventListener('click', alTocar);
     _el.addEventListener('input', alEscribir);
     donde.appendChild(_el);

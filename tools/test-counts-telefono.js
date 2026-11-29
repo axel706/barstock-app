@@ -75,7 +75,7 @@ const MC = fs.existsSync(path.join(RAIZ, 'src/mobile-counts.js')) ? leer('src/mo
   grupo('2. La lista');
   MCo.abrir();
   await esperar(30);
-  const el = D.querySelector('#mScreens > .m-cnt');
+  const el = D.querySelector('#mScreens > .m-conteos');
   prueba('una pantalla encima, en #mScreens', !!el);
   prueba('"Counts" en la banda, y ninguna pestaña encendida', banda.titulo === 'Counts' && banda.sinPestana === true);
   prueba('el botón de la banda, encendido', D.getElementById('mTime').classList.contains('m-tm-on'));
@@ -105,10 +105,17 @@ const MC = fs.existsSync(path.join(RAIZ, 'src/mobile-counts.js')) ? leer('src/mo
   banda.atras();
   prueba('el atrás del reporte vuelve a la lista', !!el.querySelector('[data-cnt]'));
   banda.atras();
-  prueba('el de la lista cierra', !D.querySelector('.m-cnt') && banda.salio > 0 && banda.sinPestana === false);
+  prueba('el de la lista cierra', !D.querySelector('.m-conteos') && banda.salio > 0 && banda.sinPestana === false);
   prueba('las pestañas, en la MISMA regla del cristal de #mhTabs', /:is\(#mhTabs, #mcTabs, #moBase, \.m-ts-seg\),[^{]{0,200}\{\s*-webkit-backdrop-filter: blur\(10px\)/.test(CSS) && /:is\(#mhTabs, #mcTabs, #moBase\) button\.on/.test(CSS));
-  prueba('lo de debajo se esconde (la regla de :has, junto a Running out)', /body:has\(#mScreens > :is\(\.m-ro, \.m-cnt\)\) #mScreens > \.m-screen/.test(CSS));
+  prueba('lo de debajo se esconde (la regla de :has, junto a Running out)', /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos\)\) #mScreens > \.m-screen/.test(CSS));
   prueba('el filtro, a 16 px en el dedo (iOS no hace zoom)', /\.m-cnt-q #mcQ \{ font-size: max\(16px/.test(CSS));
+  // Axel, 2026-11-29, en el iPhone: el "1 match" de Do we have salía
+  // encima del texto de la barra. `.m-cnt` era la clase de ese contador
+  // (mobile-search, desk-search) y la pantalla de Counts la reusó con
+  // `position: fixed`: un nombre de clase, dos cosas.
+  const reglasCnt = CSS.replace(/\/\*[\s\S]*?\*\//g, '').match(/(^|[\s,{}])\.m-cnt(?![-\w])[^{]*\{[^}]*\}/g) || [];
+  prueba('.m-cnt es SÓLO el contador de resultados: ninguna regla de la pantalla de Counts lo toca', reglasCnt.length === 1 && !/position/.test(reglasCnt[0]), reglasCnt.join(' ¦ ').slice(0, 300));
+  prueba('la pantalla de Counts tiene su propia clase', /class(Name)? = 'm-conteos'/.test(MC) || /className = 'm-conteos'/.test(MC));
   prueba('sólo lee', fetches.length === 0);
 
   console.log(mal ? `\n${mal} MAL de ${ok + mal}` : `\ntodo bien   ·   ${ok} comprobaciones`);

@@ -310,8 +310,8 @@ grupo('8 · el fondo de la app, no uno opaco (Axel, 2026-11-15)');
     prueba(sel + ' sin fondo propio', !!r && !/background:\s*#/.test(r) && /background:\s*(none|transparent)/.test(r), r.trim().slice(0, 100));
   }
   prueba('con Running out abierta, las pantallas y la barra acoplada no se ven',
-    // Desde el 2026-11-29 la regla es la misma para Counts (.m-cnt).
-    /body:has\(#mScreens > :is\(\.m-ro, \.m-cnt\)\) #mScreens > \.m-screen/.test(css) && /body:has\(#mScreens > :is\(\.m-ro, \.m-cnt\)\) #mDock/.test(css));
+    // Desde el 2026-11-29 la regla es la misma para Counts (.m-conteos).
+    /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos\)\) #mScreens > \.m-screen/.test(css) && /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos\)\) #mDock/.test(css));
   prueba('con Edit item abierta, el resto de Inventory y la barra acoplada no se ven',
     /\.m-screen\.on:has\(> \.m-ed\) > :not\(\.m-ed\)/.test(css) && /body:has\(#mScreens > \.m-screen\.on > \.m-ed\) #mDock/.test(css));
   prueba('sin la marca de antes en el body', !/m-ro-abierta/.test(css + leer('src/mobile-running-out.js')));
