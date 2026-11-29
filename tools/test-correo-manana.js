@@ -614,7 +614,6 @@ grupo('en la app: los números salen de los mismos módulos');
     let { w3, h, hoja } = await abrirHoja(ST);
     prueba('"Send to…" abre la hoja con el tipo que se ve', !!hoja && /Send the daily email/.test(hoja.textContent), h.innerHTML.slice(0, 300));
     prueba('con la lista de siempre puesta (sólo los correos)', JSON.stringify(chips(hoja)) === JSON.stringify(['gm@crown.test', 'bar@crown.test']), JSON.stringify(chips(hoja)));
-    prueba('y dice que el reply-to también lo recibe', /also goes to the reply-to, axel@crown\.test/.test(hoja.textContent));
     hoja.querySelector('.m-mr-chip button').click();                     // quita gm
     escribir(w3, hoja, 'chef@crown.test');
     prueba('quitar y añadir', JSON.stringify(chips(hoja)) === JSON.stringify(['bar@crown.test', 'chef@crown.test']), JSON.stringify(chips(hoja)));
@@ -622,34 +621,67 @@ grupo('en la app: los números salen de los mismos módulos');
     prueba('lo que no es un correo no entra, y lo dice', chips(hoja).length === 2 && /Not an email address: no-es-correo/.test(hoja.textContent));
     hoja.querySelector('#mrAdd').value = '';
     prueba('el botón dice a cuántos', /Send to 2/.test(hoja.querySelector('#mrMandar').textContent));
-    prueba('"Every morning" empieza apagado: mandar a alguien una vez no cambia la lista', hoja.querySelector('#mrSiempre').getAttribute('aria-pressed') === 'false');
+    prueba('"Send to…" ya no guarda la lista: sin el interruptor', !hoja.querySelector('#mrSiempre'));
     hoja.querySelector('#mrMandar').click();
     await new Promise(r => setTimeout(r, 20));
     const e1 = w3.__llamadas.filter(x => x.a === 'send').pop();
     prueba('manda "otros" con esas direcciones y los datos que se ven', !!e1 && e1.prm.para === 'otros' && JSON.stringify(e1.prm.to) === JSON.stringify(['bar@crown.test', 'chef@crown.test']) && !!e1.prm.datos.ayer, JSON.stringify(e1 && e1.prm).slice(0, 200));
-    prueba('sin "Every morning" no guarda nada', w3.__guardado === null);
+    prueba('mandar no guarda nada', w3.__guardado === null);
     prueba('la hoja se cierra y dice a quién', !w3.document.getElementById('mSheet') && /Sent the daily email to/.test(h.textContent + (w3.__toast || '')));
-
-    ({ w3, h, hoja } = await abrirHoja(ST));
+  }
+  {
+    // "Every morning" (Axel, 2026-11-29, lámina B): una fila de la
+    // pantalla con quién la recibe; Edit abre una hoja que SÓLO guarda.
+    // "necesito poder agregar destinatarios sin enviarles una copia".
+    const abrir = async (st, op) => {
+      const w3 = await app();
+      w3.__guardado = null;
+      w3.BarStockLocationSettings = { getSettings: async () => Object.assign({}, st, w3.__guardado || {}),
+        saveSettings: async (x) => { if (op && op.fallaGuardar) throw new Error('HTTP 500: nope'); w3.__guardado = x; } };
+      const h = w3.document.createElement('div'); w3.document.body.appendChild(h);
+      await w3.BarStockMorningReport.montar(h, () => '', () => {}, { tipo: 'daily' });
+      await new Promise(r => setTimeout(r, 20));
+      return { w3, h };
+    };
+    let { w3, h } = await abrir(ST);
+    const fila = h.querySelector('#mrCada');
+    prueba('la fila "Every morning" dice quién la recibe, con el reply-to', !!fila && /Every morning/.test(fila.textContent) && /gm, bar \+ reply-to/.test(fila.textContent), fila && fila.textContent);
+    fila.click();
+    await new Promise(r => setTimeout(r, 20));
+    let hoja = w3.document.getElementById('mSheet');
+    prueba('y dice que el reply-to también lo recibe', /also goes to the reply-to, axel@crown\.test/.test(hoja.textContent));
+    prueba('Edit abre la hoja de la lista, con la guardada puesta', !!hoja && /Every morning/.test(hoja.querySelector('.m-mr-ht').textContent) && JSON.stringify(chips(hoja)) === JSON.stringify(['gm@crown.test', 'bar@crown.test']));
+    prueba('sólo guarda: Save, sin nada que mande', !!hoja.querySelector('#mrGuardar') && !hoja.querySelector('#mrMandar') && /^Save$/.test(hoja.querySelector('#mrGuardar').textContent.trim()));
     escribir(w3, hoja, 'chef@crown.test');
-    hoja.querySelector('#mrSiempre').click();
-    hoja.querySelector('#mrMandar').click();
+    hoja.querySelector('#mrGuardar').click();
     await new Promise(r => setTimeout(r, 20));
     const g = w3.__guardado || {};
-    prueba('con "Every morning", guarda esa lista', g.morning_recipients === 'gm@crown.test, bar@crown.test, chef@crown.test', JSON.stringify(g));
+    prueba('guarda la lista con el nuevo', g.morning_recipients === 'gm@crown.test, bar@crown.test, chef@crown.test', JSON.stringify(g));
     prueba('sin borrar el reply-to ni lo demás de la locación', g.reply_to_email === 'axel@crown.test' && g.report_recipients === 'orders@crown.test', JSON.stringify(g));
-    prueba('y luego la manda', w3.__llamadas.some(x => x.a === 'send' && x.prm.para === 'otros'));
-
-    ({ w3, h, hoja } = await abrirHoja(ST, { fallaGuardar: true }));
-    hoja.querySelector('#mrSiempre').click();
-    hoja.querySelector('#mrMandar').click();
+    prueba('y NO manda ningún correo', !w3.__llamadas.some(x => x.a === 'send'));
+    prueba('la hoja se cierra y la fila ya lo cuenta', !w3.document.getElementById('mSheet') && /gm, bar, chef \+ reply-to/.test(h.querySelector('#mrCada').textContent), h.querySelector('#mrCada').textContent);
+    h.querySelector('#mrCada').click();
     await new Promise(r => setTimeout(r, 20));
-    prueba('si no se puede guardar la lista: lo dice y no manda', !w3.__llamadas.some(x => x.a === 'send') && /Could not save the every-morning list: HTTP 500: nope/.test(hoja.textContent), hoja.textContent.slice(0, 300));
+    hoja = w3.document.getElementById('mSheet');
+    [...hoja.querySelectorAll('.m-mr-chip button')].forEach(() => hoja.querySelector('.m-mr-chip button').click());
+    prueba('vaciarla se puede (nadie más que el reply-to)', /Save/.test(hoja.querySelector('#mrGuardar').textContent) && !hoja.querySelector('#mrGuardar').disabled);
+    hoja.querySelector('#mrGuardar').click();
+    await new Promise(r => setTimeout(r, 20));
+    prueba('vacía: guarda vacío y la fila dice que sólo va al reply-to', w3.__guardado.morning_recipients === '' && /Only the reply-to/.test(h.querySelector('#mrCada').textContent), h.querySelector('#mrCada').textContent);
+
+    ({ w3, h } = await abrir(ST, { fallaGuardar: true }));
+    h.querySelector('#mrCada').click();
+    await new Promise(r => setTimeout(r, 20));
+    hoja = w3.document.getElementById('mSheet');
+    escribir(w3, hoja, 'chef@crown.test');
+    hoja.querySelector('#mrGuardar').click();
+    await new Promise(r => setTimeout(r, 20));
+    prueba('si no se puede guardar: lo dice y la hoja se queda', !!w3.document.getElementById('mSheet') && /Could not save the list: HTTP 500: nope/.test(hoja.textContent), hoja.textContent.slice(0, 300));
   }
   {
     // Daily | Weekly: lo que se manda es lo que se ve.
     const css = leer('styles/mobile-app.css');
-    prueba('sin el permiso de ajustes, no se ve ni la prueba ni "Send to…"', /bs-sin-ajustes_locacion #mScreens \.m-mr :is\(#mrSend, #mrOtros\)/.test(css));
+    prueba('sin el permiso de ajustes, no se ve ni la prueba, ni "Send to…", ni la lista', /bs-sin-ajustes_locacion #mScreens \.m-mr :is\(#mrSend, #mrOtros, #mrCada\)/.test(css));
     prueba('el campo no hace zoom en iOS', /#mSheet \.m-mr-add \{[^}]*font-size: max\(16px/.test(css));
     prueba('los botones viejos ya no están', !/mrSemana|mrLista/.test(leer('src/morning-report.js')));
   }

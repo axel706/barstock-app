@@ -4818,6 +4818,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-mr-tipo { margin-bottom: 0; }
   /* La elegida en azul, como la lámina: aquí decide qué correo sale. */
   body.m-shell #mScreens .m-mr-tipo button.on { background: #0284c7; }
+  /* "Every morning" (lámina B, 2026-11-29): la fila de Settings (Tinta,
+   * .m-item) con quién lo recibe; Edit abre la hoja que sólo guarda. */
+  body.m-shell #mScreens .m-mr-cada { margin: 12px 0 0; }
+  .m-mr-edit { font-size: var(--m-meta); color: #7dd3fc; flex: 0 0 auto; }
   body.m-shell .m-set-save.m-mr-test { margin-top: 12px; }
   /* "Send to…" de contorno: manda el correo de verdad, a quien elijas. */
   body.m-shell .m-set-save.m-mr-otros { margin-top: 10px; background: transparent; color: #7dd3fc; border-color: rgba(125,211,252,.55); }
@@ -4845,20 +4849,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     font-size: max(16px, var(--m-body));
   }
   #mSheet .m-mr-err { margin-top: 8px; padding: 0 4px; font-size: var(--m-small); color: #fca5a5; }
-  #mSheet .m-mr-siempre {
-    display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 13px;
-    border-radius: 14px !important; text-align: left; cursor: pointer;
-    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.10); color: #e2e8f0;
-    font-size: var(--m-body);
-  }
-  #mSheet .m-mr-siempre b { display: block; font-weight: 700; }
-  #mSheet .m-mr-siempre small { display: block; margin-top: 2px; color: #94a3b8; font-size: var(--m-small); }
-  #mSheet .m-mr-ck {
-    width: 20px; height: 20px; flex: none; border-radius: 6px; border: 2px solid #38bdf8;
-    box-sizing: border-box; display: flex; align-items: center; justify-content: center;
-  }
-  #mSheet .m-mr-siempre.on .m-mr-ck { background: #38bdf8; }
-  #mSheet .m-mr-siempre.on .m-mr-ck::after { content: '✓'; color: #0b1220; font-size: var(--m-small); font-weight: 800; }
   #mSheet .m-mr-nota { margin-top: 10px; padding: 0 4px; font-size: var(--m-small); color: #94a3b8; line-height: 1.45; }
   #mSheet .m-mr-mandar { margin-top: 14px; }
   .m-mr-vista {
@@ -6623,7 +6613,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   html.bs-sin-toast #mScreens .m-tw:not(.m-tl):not(.m-rc) :is(.m-tw-acts, #mTwTodas),
   html.bs-sin-toast #mScreens .m-tl :is(.m-tl-todas, .m-tl-v),
   /* Morning email: la vista se queda; mandarlo, no. */
-  html.bs-sin-ajustes_locacion #mScreens .m-mr :is(#mrSend, #mrOtros) {
+  html.bs-sin-ajustes_locacion #mScreens .m-mr :is(#mrSend, #mrOtros, #mrCada) {
     display: none !important;
   }
   /* Lo que ENSEÑA un dato y además lo cambia al tocarlo: se queda a la

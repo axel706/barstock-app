@@ -130,9 +130,9 @@
   //     se ve. Un lunes abre en Weekly, que es el correo de ese día.
   //   · "Send a test": al reply-to con "[Test]", como siempre.
   //   · "Send to…": una hoja con la lista de siempre ya puesta; se quitan
-  //     o se añaden correos, y "Every morning" guarda esos como la lista
-  //     que recibe el automático (location_settings.morning_recipients,
-  //     la misma de Settings › Emails). El servidor manda sólo a quien
+  //     o se añaden correos y se manda ESE correo, una vez. Desde el
+  //     2026-11-29 (lámina B) no guarda: la lista de cada mañana es la
+  //     fila "Every morning", con su hoja que sólo guarda. El servidor manda sólo a quien
   //     tenga el permiso de ajustes de la locación, a correos válidos y a
   //     10 como mucho.
   // Sustituye a "Send last week's summary (test)" y "Send to the list":
@@ -161,6 +161,12 @@
           '<button type="button" data-t="daily">Daily</button>' +
           '<button type="button" data-t="weekly">Weekly</button>' +
         '</div>' +
+        // Quién lo recibe cada mañana (lámina B, 2026-11-29): una fila con
+        // los nombres; Edit abre una hoja que sólo guarda.
+        '<button type="button" class="m-item m-mr-cada" id="mrCada">' +
+          '<i class="ti ti-users" aria-hidden="true"></i>' +
+          '<span class="m-item-t">Every morning<small id="mrCadaQuien">…</small></span>' +
+          '<span class="m-mr-edit">Edit</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i></button>' +
         '<button type="button" class="m-set-save m-mr-test" id="mrSend" disabled>Send a test</button>' +
         '<button type="button" class="m-set-save m-mr-otros" id="mrOtros" disabled>Send to…</button>' +
         '<div class="m-mr-estado" id="mrEstado">Building this morning\'s report…</div>' +
@@ -225,55 +231,67 @@
     };
     bOtros.onclick = () => { if (actual) hoja(actual, tipo, avisar); };
 
+    // La fila "Every morning": se lee al entrar y se repinta al guardar.
+    const bLista = host.querySelector('#mrCada');
+    const quien = host.querySelector('#mrCadaQuien');
+    const pintarLista = async () => {
+      const st = await leerAjustes();
+      if (!st) { quien.textContent = 'Could not read the list'; return; }
+      quien.textContent = quienLoRecibe(partir(st.morning_recipients), String(st.reply_to_email || '').trim());
+    };
+    bLista.onclick = () => hojaLista(avisar, pintarLista);
+    pintarLista();
+
     await elegir((op && op.tipo) || (lunes() ? 'weekly' : 'daily'));
   }
 
-  // ── La hoja "Send to…" ────────────────────────────────────────────────
-  async function hoja(actual, tipo, avisar) {
-    const LS = window.BarStockLocationSettings;
-    let st = null;
-    try { st = LS ? await LS.getSettings() : null; } catch (e) { st = null; }
-    const guardada = partir(st && st.morning_recipients);
-    const rt = String((st && st.reply_to_email) || '').trim();
-    let lista = guardada.slice();
-    let siempre = false;
+  const LS = () => window.BarStockLocationSettings;
+  async function leerAjustes() {
+    try { return LS() ? await LS().getSettings() : null; } catch (e) { return null; }
+  }
+  // "gm, bar + reply-to": el nombre de cada correo (lo de antes de la @),
+  // porque la fila no da para direcciones enteras.
+  function quienLoRecibe(lista, rt) {
+    const n = lista.map(x => x.split('@')[0]);
+    if (!n.length) return rt ? 'Only the reply-to, ' + rt : 'Nobody yet';
+    return n.join(', ') + (rt ? ' + reply-to' : '');
+  }
 
+  // Una hoja con una lista de correos: los chips, el campo para añadir y
+  // su error. La usan "Send to…" y "Every morning", que antes eran UNA
+  // hoja con un interruptor: guardar iba atado a mandar, y no había
+  // forma de añadir a alguien sin mandarle una copia (Axel, 2026-11-29).
+  function hojaCorreos(titulo, aria, lista, extra, pie) {
     const h = document.createElement('div');
     h.className = 'm-sheet';
     // El id le gana al radio de app.css (cabecera de mobile-app.css).
     h.id = 'mSheet';
     h.innerHTML =
       '<div class="m-sheet-bg"></div>' +
-      '<div class="m-sheet-box m-mr-hoja" role="dialog" aria-label="Send the morning email">' +
+      '<div class="m-sheet-box m-mr-hoja" role="dialog" aria-label="' + esc(aria) + '">' +
         '<div class="m-sheet-grip"></div>' +
-        '<div class="m-mr-ht">Send the ' + NOMBRE[tipo] + ' email</div>' +
-        '<div class="m-sheet-t m-mr-to">To</div>' +
+        '<div class="m-mr-ht">' + esc(titulo) + '</div>' +
+        '<div class="m-sheet-t m-mr-to">' + extra.rotulo + '</div>' +
         '<div class="m-mr-chips" id="mrChips"></div>' +
         '<input class="m-mr-add" id="mrAdd" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Add an email…">' +
         '<div class="m-mr-err" id="mrErr" hidden></div>' +
-        '<button type="button" class="m-mr-siempre" id="mrSiempre" aria-pressed="false">' +
-          '<span class="m-mr-ck" aria-hidden="true"></span>' +
-          '<span><b>Every morning</b><small>Save these as the people who always get it</small></span></button>' +
-        (rt ? '<div class="m-mr-nota">Every morning it also goes to the reply-to, ' + esc(rt) + '.</div>' : '') +
-        '<button type="button" class="m-set-save m-mr-mandar" id="mrMandar"></button>' +
+        extra.nota + pie +
       '</div>';
     document.body.appendChild(h);
     const cerrar = () => h.remove();
     if (window.BarStockSheet) window.BarStockSheet.enganchar(h, cerrar);
     h.querySelector('.m-sheet-bg').onclick = cerrar;
-
-    const chips = h.querySelector('#mrChips'), campo = h.querySelector('#mrAdd');
-    const err = h.querySelector('#mrErr'), bS = h.querySelector('#mrSiempre'), bM = h.querySelector('#mrMandar');
+    const chips = h.querySelector('#mrChips'), campo = h.querySelector('#mrAdd'), err = h.querySelector('#mrErr');
     const error = (t) => { err.hidden = !t; err.textContent = t || ''; };
-    const pintar = () => {
+    const o = { h, cerrar, error, lista, alCambiar: () => {} };
+    o.pintar = () => {
       chips.innerHTML = lista.map((x, i) =>
         '<span class="m-mr-chip">' + esc(x) + '<button type="button" data-i="' + i + '" aria-label="Remove ' + esc(x) + '">✕</button></span>').join('');
-      chips.querySelectorAll('button').forEach(b => { b.onclick = () => { lista.splice(Number(b.dataset.i), 1); pintar(); }; });
-      bM.textContent = lista.length ? 'Send to ' + lista.length : 'Add someone to send it to';
-      bM.disabled = !lista.length;
+      chips.querySelectorAll('button').forEach(b => { b.onclick = () => { lista.splice(Number(b.dataset.i), 1); o.pintar(); }; });
+      o.alCambiar();
     };
     // Lo escrito entra como chip al poner coma, Enter o salir del campo.
-    const anadir = () => {
+    o.anadir = () => {
       const partes = campo.value.split(/[,;\s]+/).map(t => t.trim()).filter(Boolean);
       const malos = [];
       for (const x of partes) {
@@ -282,40 +300,77 @@
       }
       campo.value = malos.join(', ');
       error(malos.length ? 'Not an email address: ' + malos.join(', ') : '');
-      pintar();
+      o.pintar();
       return !malos.length;
     };
-    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); anadir(); } });
-    campo.addEventListener('blur', () => { if (campo.value.trim()) anadir(); });
-    bS.onclick = () => { siempre = !siempre; bS.setAttribute('aria-pressed', String(siempre)); bS.classList.toggle('on', siempre); };
-    pintar();
+    // Antes de mandar o guardar: lo que quedó escrito sin Enter cuenta.
+    o.pendiente = () => !campo.value.trim() || o.anadir();
+    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); o.anadir(); } });
+    campo.addEventListener('blur', () => { if (campo.value.trim()) o.anadir(); });
+    return o;
+  }
 
+  // ── La hoja "Send to…": manda ESTE correo, una vez ──────────────────
+  // Empieza con la lista de cada mañana puesta; lo que se quite o se
+  // añada aquí no la cambia (para eso está "Every morning").
+  async function hoja(actual, tipo, avisar) {
+    const st = await leerAjustes();
+    const lista = partir(st && st.morning_recipients);
+    const o = hojaCorreos('Send the ' + NOMBRE[tipo] + ' email', 'Send the morning email', lista,
+      { rotulo: 'To', nota: '' },
+      '<button type="button" class="m-set-save m-mr-mandar" id="mrMandar"></button>');
+    const bM = o.h.querySelector('#mrMandar');
+    o.alCambiar = () => {
+      bM.textContent = lista.length ? 'Send to ' + lista.length : 'Add someone to send it to';
+      bM.disabled = !lista.length;
+    };
+    o.pintar();
     bM.onclick = async () => {
-      if (campo.value.trim() && !anadir()) return;
-      if (!lista.length) return;
-      if (lista.length > MAX_OTROS) return error('At most ' + MAX_OTROS + ' addresses at a time.');
+      if (!o.pendiente() || !lista.length) return;
+      if (lista.length > MAX_OTROS) return o.error('At most ' + MAX_OTROS + ' addresses at a time.');
       bM.disabled = true; bM.textContent = 'Sending…';
-      // Primero la lista de siempre, si se pidió: si no se puede guardar,
-      // no se manda, para que no parezca que quedó guardada. Se guarda con
-      // TODO lo de la locación: saveSettings pone a vacío lo que no le
-      // llega, y guardar sólo la lista borraría el reply-to.
-      if (siempre) {
-        try {
-          const ahora = LS ? await LS.getSettings() : null;
-          if (!LS || !ahora) throw new Error('the location settings could not be read');
-          await LS.saveSettings(Object.assign({}, ahora, { morning_recipients: lista.join(', ') }));
-        } catch (e) {
-          error('Could not save the every-morning list: ' + ((e && e.message) || e));
-          pintar();
-          return;
-        }
-      }
       let s;
       try { s = await D().llamar('report', 'send', { datos: actual.d, para: 'otros', to: lista.slice() }); }
       catch (e) { s = { ok: false, error: (e && e.message) || String(e) }; }
-      if (!s || !s.ok) { error('Could not send: ' + ((s && s.error) || 'no answer')); pintar(); return; }
-      cerrar();
-      avisar('Sent the ' + NOMBRE[tipo] + ' email to ' + s.to + '.' + (siempre ? ' They’ll get it every morning.' : ''));
+      if (!s || !s.ok) { o.error('Could not send: ' + ((s && s.error) || 'no answer')); o.pintar(); return; }
+      o.cerrar();
+      avisar('Sent the ' + NOMBRE[tipo] + ' email to ' + s.to + '.');
+    };
+  }
+
+  // ── La hoja "Every morning": SÓLO guarda (lámina B, 2026-11-29) ─────
+  // Es la lista que recibe el automático (location_settings.
+  // morning_recipients, la misma de Settings › Emails). Guardar no manda
+  // nada: quien se añade lo recibe a partir de la mañana siguiente.
+  async function hojaLista(avisar, alGuardar) {
+    const st = await leerAjustes();
+    const lista = partir(st && st.morning_recipients);
+    const rt = String((st && st.reply_to_email) || '').trim();
+    const o = hojaCorreos('Every morning', 'Who gets the morning email', lista,
+      { rotulo: 'They get the daily and the weekly email',
+        nota: rt ? '<div class="m-mr-nota">It also goes to the reply-to, ' + esc(rt) + '.</div>' : '' },
+      '<button type="button" class="m-set-save m-mr-mandar" id="mrGuardar">Save</button>');
+    const bG = o.h.querySelector('#mrGuardar');
+    o.pintar();
+    bG.onclick = async () => {
+      if (!o.pendiente()) return;
+      if (lista.length > 20) return o.error('At most 20 addresses.');
+      bG.disabled = true; bG.textContent = 'Saving…';
+      // Con TODO lo de la locación: saveSettings pone a vacío lo que no le
+      // llega, y guardar sólo la lista borraría el reply-to. Se relee justo
+      // antes por si otro lo cambió mientras la hoja estaba abierta.
+      try {
+        const ahora = await leerAjustes();
+        if (!LS() || !ahora) throw new Error('the location settings could not be read');
+        await LS().saveSettings(Object.assign({}, ahora, { morning_recipients: lista.join(', ') }));
+      } catch (e) {
+        o.error('Could not save the list: ' + ((e && e.message) || e));
+        bG.disabled = false; bG.textContent = 'Save';
+        return;
+      }
+      o.cerrar();
+      avisar(lista.length ? 'Saved. ' + lista.length + (lista.length === 1 ? ' person gets' : ' people get') + ' it from tomorrow morning.' : 'Saved. It goes only to the reply-to.');
+      if (alGuardar) alGuardar();
     };
   }
 

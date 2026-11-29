@@ -1892,8 +1892,12 @@ que miente.
    (`partirLista`, la regla de leerla). En Settings › Toast › Morning
    email: Daily | Weekly arriba (la vista cambia; un lunes abre en
    Weekly), "Send a test" (al reply-to, "[Test]") y "Send to…": una hoja
-   con la lista puesta, quitar y añadir correos, y "Every morning"
-   (apagado de entrada) la guarda. Guarda con TODO lo de la locación:
+   con la lista puesta, quitar y añadir correos, que MANDA ese correo una
+   vez y no guarda. La lista de cada mañana es la fila "Every morning"
+   (`#mrCada`, con quién: "gm, bar + reply-to"), cuya hoja SÓLO guarda
+   (Axel, 2026-11-29, lámina B: "agregar destinatarios sin enviarles una
+   copia"; antes guardar iba atado a mandar con un interruptor). Las dos
+   hojas son una (`hojaCorreos`). Guarda con TODO lo de la locación:
    `saveSettings` pone a vacío lo que no le llega y borraría el
    reply-to. `para: 'otros'` es lo único que acepta direcciones de la
    petición: con `ajustes_locacion`, válidas y 10 como mucho, sin

@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261128-223121",
+    "items": [
+      "Morning email: edit who gets it every morning",
+      "Adding someone no longer sends them a copy"
+    ]
+  },
+  {
     "build": "20261128-215906",
     "items": [
       "Counts: a new icon, the numbered list"
@@ -182,14 +189,6 @@
     "build": "20261126-143123",
     "items": [
       "Sent: the buttons sit at the very bottom"
-    ]
-  },
-  {
-    "build": "20261126-142615",
-    "items": [
-      "Sent: Resend opens Review and send for any address",
-      "The ⋯ menu opens upward when there is no room",
-      "Sent: buttons sit lower"
     ]
   }
 ]
