@@ -10,7 +10,7 @@
  *   1. Abre app.barstockpro.com en la locación (Crown).
  *   2. Consola. Pega este archivo entero y Enter.
  *   3. (async () => { await bsEventos(); })();
- *      (async () => { await bsEventos({ dias: 60 }); })();
+ *      (async () => { await bsEventos({ dias: 183 }); })();   seis meses
  *      (async () => { await bsEventos({ loc: 15361 }); })();   otra locación de TripleSeat
  *
  * Para qué (Axel, 2026-11-29): Toast ya descuenta lo que se sirve en un
@@ -42,6 +42,10 @@
  *     y si se mide.
  *   · Por tipo: botellas de más por cada 100 invitados sumando todos los
  *     productos, y cada producto con las suyas, su margen y si es de fiar.
+ *   · Al final, el resumen entero en un objeto (window.bsEventosResumen),
+ *     copiado al portapapeles para pegarlo en la conversación: con él se
+ *     arma el informe en PDF. Lleva días, invitados, paquetes y productos,
+ *     nunca nombres ni textos de clientes.
  */
 (() => {
   const n1 = (x) => x == null || !isFinite(x) ? '—' : (Math.round(x * 10) / 10).toFixed(1);
@@ -158,6 +162,7 @@
     if (!inv || n <= k) { console.log('No se puede separar (pocos días, o dos tipos que siempre caen el mismo día).'); return; }
     const res = {};    // tipo → [{ producto, b, se }]
     const suma = {};   // tipo → botellas por invitado, todos los productos
+    const normal = porSemana.map(() => 0);   // botellas de un día normal, por día de la semana
     for (const p of productos) {
       const y = dias.map(d => Number(p.porDia[d]) || 0);
       if (!(y.reduce((s, v) => s + v, 0) > 0)) continue;
@@ -165,6 +170,7 @@
       const beta = inv.map(f => f.reduce((s, v, j) => s + v * Xty[j], 0));
       const rss = X.reduce((s, f, r) => { const e = y[r] - f.reduce((a, v, j) => a + v * beta[j], 0); return s + e * e; }, 0);
       const s2 = rss / (n - k);
+      porSemana.forEach((w, i) => { normal[i] += beta[i]; });
       tipos.forEach((t, i) => {
         const j = porSemana.length + i;
         const b = beta[j], se = Math.sqrt(Math.max(0, s2 * inv[j][j]));
@@ -183,6 +189,44 @@
       console.table(filas.slice(0, op.max || 20).map(x => ({ producto: x.producto,
         'por 100 invitados': n1(x.b * 100), 'margen ±': n1(2 * x.se * 100), 'de fiar': x.b > 2 * x.se ? 'sí' : 'no' })));
     }
+
+    // 6. El resumen para el informe (Axel, 2026-11-29: "dame un PDF"):
+    //    todo lo de arriba en un objeto, sin nombres ni textos de clientes
+    //    (sólo días, invitados, paquetes y productos del inventario). Se
+    //    copia al portapapeles para pegarlo en la conversación; si el
+    //    navegador no deja, sale impreso.
+    const r1 = (x) => Math.round(x * 1000) / 1000;
+    const proveedor = {};
+    for (const it of ((window.state || {}).master || [])) if (it && it.name) proveedor[it.name] = it.vendor || '';
+    const resumen = { locacion: nombre, tripleseat: loc, desde, hasta, diasToast: dias.length, eventos: hechos.length, estados,
+      sinBar,
+      normal: porSemana.map((w, i) => ({ dia: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w], botellas: r1(normal[i]),
+        dias: dias.filter(d => dow(d) === w).length })),
+      tipos: Object.keys(G).sort().map(t => {
+        const evs = hechos.filter(e => tipoDe(e) === t);
+        const horas = {};
+        for (const e of evs) { const o = (e.paquetes || []).find(p => p.nombre === t) || {}; const hk = o.horas == null ? '?' : String(o.horas); horas[hk] = (horas[hk] || 0) + 1; }
+        const invs = evs.map(e => e.invitados || 0).filter(x => x > 0);
+        const diasT = dias.filter(d => (G[t] || {})[d] > 0);
+        const out = { tipo: t, eventos: ev[t], dias: diasT.length, invitados: diasT.reduce((s, d) => s + G[t][d], 0),
+          invitadosEvento: invs.length ? Math.round(invs.reduce((s, x) => s + x, 0) / invs.length) : null,
+          invitadosMax: invs.length ? Math.max(...invs) : null, horas,
+          porDiaSemana: [0, 1, 2, 3, 4, 5, 6].map(w => diasT.filter(d => dow(d) === w).length), medido: tipos.includes(t) };
+        if (!out.medido) return out;
+        const xs = (res[t] || []).slice().sort((a, b) => b.b - a.b);
+        out.por100Todos = r1(suma[t] * 100);
+        out.por100Fiables = r1(xs.filter(x => x.b > 2 * x.se).reduce((s, x) => s + x.b, 0) * 100);
+        out.productos = xs.filter(x => x.b * 100 >= 0.3).slice(0, 30).map(x => ({ p: x.producto, v: proveedor[x.producto] || '',
+          por100: r1(x.b * 100), margen: r1(2 * x.se * 100), fiable: x.b > 2 * x.se }));
+        return out;
+      }) };
+    window.bsEventosResumen = resumen;
+    const txt = JSON.stringify(resumen);
+    let copiado = false;
+    try { if (typeof copy === 'function') { copy(txt); copiado = true; } } catch (e) { /* sin copy(): se imprime */ }
+    console.log(copiado ? '✓ Resumen copiado al portapapeles (' + txt.length + ' letras): pégalo en la conversación.'
+      : 'Resumen para el informe (cópialo entero):\n' + txt);
+    return resumen;
   };
   console.log('Listo:  (async () => { await bsEventos(); })();');
 })();
