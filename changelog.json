@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261129-094044",
+    "items": [
+      "TripleSeat: Crown bar packages are recognized"
+    ]
+  },
+  {
     "build": "20261128-232033",
     "items": [
       "Do we have: the match count no longer covers the search"
@@ -181,12 +187,6 @@
     "items": [
       "To buy on desktop: tick what goes, order it as LOOP",
       "Ordering from To buy marks the lines Ordered"
-    ]
-  },
-  {
-    "build": "20261126-172025",
-    "items": [
-      "Invoices on desktop: list cards no longer pill-shaped"
     ]
   }
 ]

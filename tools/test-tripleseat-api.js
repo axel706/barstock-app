@@ -419,7 +419,7 @@ grupo('las lineas de un documento, se llamen como se llamen sus campos');
 {
   entorno();
   respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: {
-    id: 58038602, category_totals: [{ name: 'Food', total: '310.0' }],
+    id: 58038602, location_id: 15361, category_totals: [{ name: 'Food', total: '310.0' }],
     documents: [{ id: 37734321, title: 'Contract & Event Order', line_items: [
       { description: 'Silver Open Bar', category_name: 'Beverage', qty: 31, unit: 'per person' },
       { description: 'CONSUMPTION BAR ( after 8pm)', category_name: 'Beverage' },
@@ -432,11 +432,12 @@ grupo('las lineas de un documento, se llamen como se llamen sus campos');
   const de = l.filter(x => /documents\[\]\.line_items/.test(x.ruta));
   const bev = de.find(x => x.categoria === 'Beverage') || {};
   prueba('encuentra las lineas del documento', de.length > 0, JSON.stringify(l));
+  // Desde el 2026-11-29 el nombre de un paquete es el de la lista de Crown.
   prueba('con su categoria, aunque se llame category_name', bev.nombres && bev.nombres['Silver Open Bar'] === 1 &&
-    bev.nombres['CONSUMPTION BAR ( after 8pm)'] === 1, JSON.stringify(bev));
+    bev.nombres['Consumption Bar'] === 1, JSON.stringify(bev));
   prueba('o category a secas', de.some(x => x.categoria === 'Food' && x.nombres && x.nombres['Passed Hor D Oeuvres'] === 1),
     JSON.stringify(de));
-  prueba('una descripcion larga se cuenta sin enseñarse', bev.nombres && bev.nombres['(texto largo)'] === 1 &&
+  prueba('una descripcion se cuenta sin enseñarse', bev.nombres && bev.nombres['(texto libre)'] === 1 &&
     !/hand crafted/.test(JSON.stringify(l)), JSON.stringify(bev));
   prueba('y dice como se llaman los campos de las lineas', bev.claves && ['category_name', 'description', 'qty', 'unit'].every(k => bev.claves.includes(k)),
     JSON.stringify(bev.claves));
@@ -459,6 +460,7 @@ grupo('las lineas de verdad: display_name, y sus cifras');
   const bev = (r.body.lineas || []).find(x => x.categoria === 'Beverage') || {};
   prueba('el nombre sale de display_name', bev.nombres && bev.nombres['Silver Open Bar'] === 1 &&
     bev.nombres['CONSUMPTION BAR ( after 8pm)'] === 1, JSON.stringify(bev.nombres));
+  prueba('   (sin la locacion no hay lista: no se reconoce y lo dice)', (bev.items || []).every(i => i.paquete && i.paquete.sinLista));
   const silver = (bev.items || []).find(x => x.nombre === 'Silver Open Bar') || {};
   prueba('con cuantos, a cuanto y el total', silver.cantidad === 31 && silver.precio === '30.0' && silver.total === '930.0',
     JSON.stringify(bev.items));
@@ -466,36 +468,48 @@ grupo('las lineas de verdad: display_name, y sus cifras');
   prueba('sin la descripcion larga', !/hand crafted|precise guest/.test(JSON.stringify(r.body.lineas)));
 }
 
-grupo('cuando display_name viene vacio, se ve como viene el texto');
+grupo('el paquete de bar de cada linea, reconocido con la lista de Crown (Axel, 2026-11-29)');
 {
   entorno();
-  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: {
-    id: 58038602, documents: [{ id: 1, line_items: [
-      { display_name: '', category: 'Beverage', section: 'Beverage', price: null,
-        description: 'Silver Open Barhand crafted brews | house wine | house liquor highballs & Up Drinks | soft drinks| coffee| Tea |Iced Tea | Lemonade | Water',
-        long_description: '<p><strong><u>Silver Open Bar</u></strong></p><p>hand crafted brews | house wine | house liquor highballs & Up Drinks | soft drinks| coffee| Tea</p>' }
-    ] }]
-  } } } };
+  const ev = (loc, items) => ({ status: 200, body: { event: { id: 58038602, location_id: loc, documents: [{ id: 1, line_items: items }] } } });
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': ev(15361, [
+    // Con display_name vacio y el nombre pegado a su texto, como llega.
+    { display_name: '', category: 'Beverage', section: 'Beverage', quantity: 31, price: '26.0', menu_item_id: 4455,
+      description: 'Silver Open Barhand crafted brews | house wine | house liquor highballs & Up Drinks | soft drinks',
+      long_description: '<p><strong><u>Silver Open Bar</u></strong></p><p>hand crafted brews | house wine</p>' },
+    { display_name: 'CONSUMPTION BAR ( after 8pm)', category: 'Beverage', quantity: 1, price: '0.0',
+      description: 'CONSUMPTION BAR ( after 8pm)Charges are based on precise guest consumption' },
+    { display_name: 'Platinum Open Bar · 3 hours | per person', category: 'Beverage', quantity: 80, price: '45.0' },
+    { display_name: 'Gold Open Bar', category: 'Beverage', quantity: 40, price: '32.0' },
+    { display_name: '', category: 'Beverage', quantity: 1, price: '4.0', description: 'Champagne toast for the bride and her sister Colleen' }
+  ]) };
+  const r = await llamar({ accion: 'detalle', params: { event_id: 58038602 } });
+  const items = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || []);
+  const silver = items[0] || {}, cons = items[1] || {}, plat = items[2] || {}, gold = items[3] || {}, raro = items[4] || {};
+  prueba('Silver: reconocido aunque el nombre venga pegado a su texto', silver.paquete && silver.paquete.clave === 'silver' && silver.paquete.nombre === 'Silver Open Bar', JSON.stringify(silver));
+  prueba('   con sus horas por el precio ($26 a $13 la hora = 2)', silver.paquete && silver.paquete.horas === 2 && silver.cantidad === 31, JSON.stringify(silver.paquete));
+  prueba('   y lo que incluye, de la hoja', silver.paquete && JSON.stringify(silver.paquete.incluye) === '["draught","vinoCasa","licorCasa"]');
+  prueba('Consumption Bar: reconocido, sin horas', cons.paquete && cons.paquete.clave === 'consumo' && cons.paquete.horas === null, JSON.stringify(cons.paquete));
+  prueba('las horas escritas en el texto mandan (3 hours)', plat.paquete && plat.paquete.clave === 'platinum' && plat.paquete.horas === 3, JSON.stringify(plat.paquete));
+  prueba('un precio que no es un multiplo de la tarifa: horas sin saber, no adivinadas', gold.paquete && gold.paquete.clave === 'gold' && gold.paquete.horas === null, JSON.stringify(gold.paquete));
+  prueba('lo que no esta en la lista: no reconocido, sin inventarle nombre', raro.paquete && raro.paquete.reconocido === false && !raro.paquete.nombre, JSON.stringify(raro.paquete));
+  prueba('   y su texto (con el nombre de un cliente) no sale', !/Colleen|bride|hand crafted|precise guest/.test(JSON.stringify(r.body.lineas)), JSON.stringify(r.body).match(/.{60}Colleen.{20}/));
+  prueba('sin los campos de diagnostico de antes', !items.some(i => 'texto' in i || 'esqueleto' in i || 'primero' in i || 'menu_item_id' in i), JSON.stringify(silver));
+}
+{
+  entorno();
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: { id: 58038602, location_id: 22225,
+    documents: [{ id: 1, line_items: [{ display_name: 'Silver Open Bar', category: 'Beverage', quantity: 10, price: '26.0' }] }] } } } };
   const r = await llamar({ accion: 'detalle', params: { event_id: 58038602 } });
   const it = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || [])[0] || {};
-  prueba('dice que display_name venia vacio', it.display === null, JSON.stringify(it));
-  prueba('de description dice cuanto mide y si lleva saltos, sin el texto',
-    it.texto && it.texto.largo === 139 && it.texto.saltos === 0 && !/hand crafted/.test(JSON.stringify(it)), JSON.stringify(it.texto));
-  prueba('de long_description, las etiquetas con el texto cambiado por su largo',
-    typeof it.esqueleto === 'string' && it.esqueleto.startsWith('<p><strong><u>[15]</u></strong></p><p>['), JSON.stringify(it.esqueleto));
-  prueba('y el primer trozo, que es el nombre', it.primero === 'Silver Open Bar', JSON.stringify(it.primero));
+  prueba("una locacion sin su lista (Will's & Bill's): lo dice, no adivina con la de Crown", it.paquete && it.paquete.sinLista === true && !it.paquete.clave, JSON.stringify(it.paquete));
+}
+{
+  const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));
+  prueba('el catalogo: los cinco open bar de Crown con su tarifa', ['silver', 'tavern', 'gold', 'platinum', 'brunch'].map(k => (BP.POR_LOCACION[15361].find(p => p.clave === k) || {}).porHora).join(',') === '13,10,15,17,12');
+  prueba('y las marcas de cada nivel', BP.NIVELES.platino.includes('Grey Goose Vodka') && BP.NIVELES.premium.includes("Tito's Vodka") && BP.NIVELES.vinoPremium.includes('Prosecco'));
 }
 
-grupo('el id del producto de cada linea, y el catalogo');
-{
-  entorno();
-  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: {
-    id: 58038602, documents: [{ id: 1, line_items: [
-      { display_name: '', category: 'Beverage', description: 'Silver Open Barhand crafted brews', menu_item_id: 4455 }] }] } } } };
-  const r = await llamar({ accion: 'detalle', params: { event_id: 58038602 } });
-  const it = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || [])[0] || {};
-  prueba('cada linea dice su menu_item_id', it.menu_item_id === 4455, JSON.stringify(it));
-}
 {
   entorno();
   respuestas = { '/oauth2/token': LOGIN_OK,

@@ -2136,10 +2136,27 @@ en la lista sale como "Beverage sin reconocer", sin inventarle nombre.
 Después se decide con Axel dónde se enseña en la app (diseño antes que
 código).
 
-**Limpieza pendiente, como cambio aparte:** en `lib/tripleseat.js`, los
-campos de diagnóstico de cada línea de `lineas()` (`texto`, `esqueleto`,
-`primero`, `menu_item_id`) ya cumplieron su función. Se quitan junto con sus
-tests cuando se haga el reconocimiento.
+**El reconocimiento, hecho para Crown (2026-11-29)** con la hoja
+"Beverage Packages" que mandó Axel: `src/bar-packages.js` (servidor y
+app, como permisos.js) guarda por locación de TripleSeat (Crown 15361)
+los paquetes con su tarifa por persona y hora y lo que incluyen —Silver
+$13 (draught, vino de la casa, licor de la casa), Tavern $10 (draught,
+vino de la casa), Gold $15 (draught, vino premium, licor premium),
+Platinum $17 (draught, vino premium, licor platino), Luxe Brunch $12
+(vino de la casa, draught y cerveza, mimosas y bloody marys),
+Consumption y Cash— y las marcas de cada nivel (`NIVELES`; el licor de
+la casa no viene en la hoja). Cada línea del contrato lleva `paquete`:
+reconocido si su texto EMPIEZA por un nombre de la lista (aunque venga
+pegado, "Silver Open Barhand…"), con las horas sólo si el texto las dice
+o el precio es un múltiplo exacto de la tarifa (un Silver real iba a
+$30: no se adivina); si no, `reconocido: false`, y sin lista para su
+locación (Will's & Bill's, Jockey), `sinLista`. El nombre que enseña una
+línea es el del paquete o un campo de nombre, NUNCA la descripción: con
+60 letras o menos salía tal cual y podía llevar a un cliente. Los campos
+de diagnóstico (`texto`, `esqueleto`, `primero`, `menu_item_id`) se
+quitaron. Falta: las hojas de Will's & Bill's y Jockey, qué es el licor
+de la casa, si Platinum incluye también lo premium, dónde se enseña
+(lámina) y pasarlo a botellas (`docs/plan-pedido.md` § 6).
 
 **Lo que no se debe repetir:** el resumen de valores (`resumir`) enseñó
 entera la `description` de 50 eventos, con nombres de clientes, en un
