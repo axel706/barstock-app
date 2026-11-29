@@ -81,15 +81,15 @@
       <div class="dkn-cab">
         <div><div class="dkn-k">Last count · ${esc(dia(u.fecha, true))}</div><div class="dkn-big">${esc(dur(u.activo))}</div>
           ${u.vs ? `<div class="dkn-vs ${u.vs.rapido ? 'ok' : u.vs.lento ? 'ma' : ''}">${esc(u.vs.txt)} than the one before</div>` : ''}</div>
-        <div class="dkn-m"><b>${esc(u.items)}</b><span>products</span></div>
+        <div class="dkn-m"><b>${u.botellas != null ? esc(n1(u.botellas)) : '—'}</b><span>bottles</span></div>
         <div class="dkn-m"><b>${u.porProducto ? esc(dur(u.porProducto)) : '—'}</b><span>per product</span></div>
         <div class="dkn-m"><b class="${u.live && u.live.corto > 0 ? 'am' : ''}">${u.live ? (u.live.corto > 0 ? '−' + usd(u.live.corto) : u.live.sobra > 0 ? '+' + usd(u.live.sobra) : '$0') : '—'}</b><span>Live vs count</span></div>
         <div class="dkn-ch" aria-hidden="true">${tramo.map((x, i) => `<div><i class="${i === tramo.length - 1 ? 'on' : ''}" style="height:${Math.max(6, Math.round(x.activo / max * 100))}%"></i><small>${esc(dia(x.fecha))}</small></div>`).join('')}</div>
       </div>
-      <div class="dkn-cols dkn-lc"><span>COUNT</span><span>ACTIVE</span><span>PRODUCTS</span><span>PER PRODUCT</span><span>VS THE ONE BEFORE</span><span>LIVE VS COUNT</span></div>
+      <div class="dkn-cols dkn-lc"><span>COUNT</span><span>ACTIVE</span><span>BOTTLES</span><span>PER PRODUCT</span><span>VS THE ONE BEFORE</span><span>LIVE VS COUNT</span></div>
       ${L.map(x => `<button type="button" class="dkn-fila dkn-lc" data-cnt="${esc(x.semana)}">
         <span><b>${esc(dia(x.fecha, true))}</b>${x.reconteos ? `<small>+${x.reconteos} recount${x.reconteos === 1 ? '' : 's'}</small>` : ''}</span>
-        <span class="n">${esc(dur(x.activo))}</span><span class="n">${esc(x.items)}</span><span class="n">${x.porProducto ? esc(dur(x.porProducto)) : '—'}</span>
+        <span class="n">${esc(dur(x.activo))}</span><span class="n">${x.botellas != null ? esc(n1(x.botellas)) : '<span class="gr">—</span>'}</span><span class="n">${x.porProducto ? esc(dur(x.porProducto)) : '—'}</span>
         <span class="n">${vs(x)}</span><span class="n">${live(x)}</span></button>`).join('')}`;
   }
 

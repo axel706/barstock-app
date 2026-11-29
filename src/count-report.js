@@ -122,8 +122,16 @@
 
   // ── La lista (Counts, opción B) ──────────────────────────────────────
   // filas: las de live_expected de los ciclos que se pasan.
-  function armarLista(sesiones, ciclos, filas) {
+  // fotos: inventory_snapshots (week_start, on_hand_start) de esas
+  // semanas: las botellas que se contaron en cada conteo (Axel,
+  // 2026-11-28: "debería mostrar la cantidad de botellas, no de items").
+  function armarLista(sesiones, ciclos, filas, fotos) {
     const G = D();
+    const botellasDe = new Map();
+    for (const f of fotos || []) {
+      if (!f || !f.week_start) continue;
+      botellasDe.set(f.week_start, (botellasDe.get(f.week_start) || 0) + num(f.on_hand_start));
+    }
     const porCiclo = new Map();
     for (const f of filas || []) {
       if (!porCiclo.has(f.cycle_id)) porCiclo.set(f.cycle_id, []);
@@ -138,6 +146,8 @@
       return {
         semana: x.semana, fecha: s.finished_at, reconteos: x.reconteos,
         activo: num(s.active_ms), items, porProducto: items > 0 ? num(s.active_ms) / items : null,
+        // Sin lo contado de esa semana, null: un 0 diría que no había nada.
+        botellas: botellasDe.has(x.semana) ? r1(botellasDe.get(x.semana)) : null,
         vs: vsTiempo(s, antes), primero: !antes, live
       };
     });
@@ -355,7 +365,10 @@
     const l = await loc();
     const [sesiones, ciclos] = await Promise.all([leerSesiones(), l ? leerCiclos(l) : []]);
     const filas = await leerFilas(ciclos.map(c => c.id));
-    return { conteos: armarLista(sesiones, ciclos, filas), sesiones, ciclos, filas };
+    const sems = [...new Set((sesiones || []).map(x => x.week_key).filter(Boolean))];
+    const fotos = l && sems.length ? await R().leerTodo('inventory_snapshots?location_id=eq.' + encodeURIComponent(l) +
+      '&week_start=in.(' + sems.join(',') + ')&select=week_start,on_hand_start&order=id.asc') : [];
+    return { conteos: armarLista(sesiones, ciclos, filas, fotos), sesiones, ciclos, filas };
   }
 
   // El reporte de un conteo (por su semana). base: lo que devolvió

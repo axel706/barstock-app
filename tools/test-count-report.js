@@ -93,6 +93,10 @@ prueba('el reconteo del jueves no es otro conteo: se cuenta', L[0].reconteos ===
 prueba('el tiempo, contra el conteo de antes', L[0].vs && /6 min faster/.test(L[0].vs.txt), L[0].vs && L[0].vs.txt);
 prueba('el primero guardado no se compara', L[3].primero && !L[3].vs);
 prueba('Live vs count del conteo, de su ciclo (cerrado a la misma hora)', !!L[0].live && L[0].live.lejos > 0);
+// Axel, 2026-11-28: "debería mostrar la cantidad de botellas, no de items".
+const LB = CR.armarLista(SES, CIC, FIL, FOTOS);
+prueba('cada conteo con sus botellas (lo contado esa semana)', LB[0].botellas === 54.5 && LB[1].botellas === 36, LB.map(x => x.botellas).join(','));
+prueba('sin lo contado de esa semana, sin número (no un 0)', LB[3].botellas === null, String(LB[3].botellas));
 prueba('sin ciclo guardado (el del 3), sin Live: no se inventa', L[3].live === null);
 prueba('el ciclo se reconoce por la hora del cierre (±6 h), no por la semana', CR.cicloDe(SES[3], CIC) === CIC[0] && CR.cicloDe({ finished_at: '2026-11-20T00:00:00Z' }, CIC) === null);
 

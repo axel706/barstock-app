@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-202641",
+    "items": [
+      "Counts: bottles counted in each count"
+    ]
+  },
+  {
     "build": "20261128-201846",
     "items": [
       "Counts: table headings no longer show rows behind"
@@ -187,13 +193,6 @@
       "Desktop Sent: orders left, the chosen one right",
       "What arrived vs ordered, with search and filters",
       "JPG export kept next to Resend"
-    ]
-  },
-  {
-    "build": "20261126-132134",
-    "items": [
-      "Review: total and send panel together, no gap",
-      "They stay put while the order list scrolls"
     ]
   }
 ]

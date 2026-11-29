@@ -85,6 +85,9 @@ const INDEX = leer('index.html');
   const filas = [...D.querySelectorAll('#dkCnt [data-cnt]')];
   prueba('un renglón por conteo, el más nuevo primero', filas.length === 2 && filas[0].dataset.cnt === '2026-11-23', filas.map(f => f.dataset.cnt).join(','));
   prueba('con su comparación de tiempo', /6 min faster/.test(filas[0].textContent));
+  // Axel, 2026-11-28: "debería mostrar la cantidad de botellas, no de items".
+  prueba('cada conteo con sus BOTELLAS, no sus productos', /BOTTLES/.test(D.querySelector('#dkCnt .dkn-cols').textContent) && !/PRODUCTS/.test(D.querySelector('#dkCnt .dkn-cols').textContent)
+    && filas[0].querySelectorAll('.n')[1].textContent.trim() === '12.9', filas[0].querySelectorAll('.n')[1].textContent);
   prueba('y su Live vs count', /\$62/.test(filas[0].textContent), filas[0].textContent.replace(/\s+/g, ' '));
   prueba('el que no guardó Live vs count lo dice', /not saved/.test(filas[1].textContent));
 
