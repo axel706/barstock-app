@@ -40,7 +40,7 @@ const INDEX = leer('index.html');
 (async () => {
   grupo('1. La sección, su sitio y su orden de carga');
   prueba('desk-counts.js existe', !!DC);
-  prueba('Counts ya no es "Soon": abre su sección', /id: 'counts', label: 'Counts', icon: 'ti-clock-hour-4', sec: 'counts'/.test(leer('src/desk-shell.js')));
+  prueba('Counts ya no es "Soon": abre su sección', /id: 'counts', label: 'Counts', icon: 'ti-list-numbers', sec: 'counts'/.test(leer('src/desk-shell.js')));
   const i = (f) => INDEX.indexOf(f);
   prueba('desk-counts antes de desk-shell (vigila las secciones al montar)', i('src/desk-counts.js') > 0 && i('src/desk-counts.js') < i('src/desk-shell.js'));
   prueba('y después de count-report (sus cuentas)', i('src/count-report.js') > 0 && i('src/count-report.js') < i('src/desk-counts.js'));

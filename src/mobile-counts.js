@@ -5,7 +5,7 @@
   //
   // Sustituye a Time Machine: el botón redondo de la izquierda de la banda
   // (#mTime) ahora se llama Counts, lleva el icono del escritorio
-  // (ti-clock-hour-4) y abre una PANTALLA, no una hoja: la lista de
+  // (ti-list-numbers, la lista numerada) y abre una PANTALLA, no una hoja: la lista de
   // conteos y, al tocar uno, su reporte. "Time Machine" se queda para lo
   // que ya nombraba en la app, los respaldos de antes de borrar.
   //

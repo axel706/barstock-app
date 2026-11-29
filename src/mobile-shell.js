@@ -120,10 +120,11 @@
       // La campana ocupó su esquina y la banda quedó simétrica.
       '<span class="m-band-izq">' +
         // Counts (antes Time Machine; Axel, 2026-11-29): el mismo botón,
-        // con el nombre y el icono de Counts del escritorio. "Time
-        // Machine" se queda para los respaldos de antes de borrar.
+        // con el nombre y el icono de Counts del escritorio, la lista
+        // numerada (opción H): el reloj "me da la hora", no los conteos.
+        // "Time Machine" se queda para los respaldos de antes de borrar.
         '<button type="button" class="m-ico" id="mTime" aria-label="Counts">' +
-          '<i class="ti ti-clock-hour-4" aria-hidden="true"></i></button>' +
+          '<i class="ti ti-list-numbers" aria-hidden="true"></i></button>' +
       '</span>' +
       // El grupo de la derecha. Nace vacío: la campana la mete
       // mobile-notif.js cuando arranca.

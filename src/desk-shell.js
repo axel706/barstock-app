@@ -58,7 +58,9 @@
     { id: 'costReport', label: 'Costs', icon: 'ti-chart-bar', sec: 'costReport' },
     // Counts, en Reports (desk-counts.js, 2026-11-27): los conteos y el reporte de
     // cada uno. Ya no queda nada en "Soon".
-    { id: 'counts', label: 'Counts', icon: 'ti-clock-hour-4', sec: 'counts' },
+    // El icono, la lista numerada (Axel, 2026-11-29, opción H de dos láminas):
+    // el reloj de antes "me da la hora", no los conteos.
+    { id: 'counts', label: 'Counts', icon: 'ti-list-numbers', sec: 'counts' },
     // Transfers (desk-transfers.js, lámina "Transfers · desktop", A,
     // 2026-11-27), con su número de lo que espera que lo confirmes.
     { id: 'transfers', label: 'Transfers', icon: 'ti-arrows-exchange', sec: 'transfers',

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-215906",
+    "items": [
+      "Counts: a new icon, the numbered list"
+    ]
+  },
+  {
     "build": "20261128-204933",
     "items": [
       "Phone: Counts replaces Time Machine",
@@ -184,12 +190,6 @@
       "Sent: Resend opens Review and send for any address",
       "The ⋯ menu opens upward when there is no room",
       "Sent: buttons sit lower"
-    ]
-  },
-  {
-    "build": "20261126-141308",
-    "items": [
-      "Sent: each order shows its bottles as products"
     ]
   }
 ]

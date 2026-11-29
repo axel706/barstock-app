@@ -117,7 +117,8 @@ console.log('\nla banda es del armazon, no del Home');
   // no está en la banda: se abre desde More → Settings.
   ok('con Counts a la izquierda', !!b && !!b.querySelector('.m-band-izq #mTime') && b.querySelector('#mTime').getAttribute('aria-label') === 'Counts');
   // El icono de Counts del escritorio, no el reloj con flecha de "historial".
-  ok('con el icono de Counts del escritorio', !!b && !!b.querySelector('#mTime .ti-clock-hour-4'));
+  // La lista numerada (Axel, 2026-11-29, opción H): el reloj "me da la hora".
+  ok('con el icono de Counts del escritorio (lista numerada, no el reloj)', !!b && !!b.querySelector('#mTime .ti-list-numbers') && !b.querySelector('#mTime .ti-clock-hour-4'));
   ok('sin boton de ajustes', !!b && !b.querySelector('#mSet'));
   ok('y el grupo de la derecha, listo para la campana', !!b && !!b.querySelector('.m-band-ico'));
   eq('y ningun boton mas', b ? b.querySelectorAll('.m-ico').length : 0, 1);

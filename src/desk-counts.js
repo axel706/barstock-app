@@ -69,7 +69,7 @@
   // ── La lista (opción B) ──
   function htmlLista() {
     const L = (_base && _base.conteos) || [];
-    if (!L.length) return '<div class="dkn-nada"><i class="ti ti-clock-hour-4" aria-hidden="true"></i><b>No counts saved yet</b><small>Close a count and it shows up here, with its time and how far it was from Live.</small></div>';
+    if (!L.length) return '<div class="dkn-nada"><i class="ti ti-list-numbers" aria-hidden="true"></i><b>No counts saved yet</b><small>Close a count and it shows up here, with its time and how far it was from Live.</small></div>';
     const u = L[0];
     const tramo = L.slice(0, 12).reverse();
     const max = Math.max.apply(null, tramo.map(x => x.activo)) || 1;
