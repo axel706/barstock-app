@@ -477,7 +477,10 @@ grupo('eventos: los de un periodo con dia, invitados y paquete, para medir lo qu
       { event: { id: 101, name: 'Smith wedding', status: 'DEFINITE', guest_count: 120, event_start: '2026-10-17T18:00:00-04:00', location_id: 15361 } },
       { event: { id: 102, name: 'Lost one', status: 'LOST', guest_count: 50, event_start: '2026-10-18T18:00:00-04:00', location_id: 15361 } },
       { event: { id: 103, name: 'Deleted', status: 'DEFINITE', guest_count: 40, deleted_at: '2026-10-01', event_start: '2026-10-19T18:00:00-04:00', location_id: 15361 } },
-      { event: { id: 104, name: 'Brunch for Colleen', status: 'TENTATIVE', guest_count: 30, event_start: '2026-10-25T00:30:00Z', location_id: 15361 } }
+      { event: { id: 104, name: 'Brunch for Colleen', status: 'TENTATIVE', guest_count: 30, event_start: '2026-10-25T00:30:00Z', location_id: 15361 } },
+      // TripleSeat ignora location_id en la búsqueda y devuelve las tres
+      // locaciones (Axel, 2026-11-29: 304 eventos, 14 un sábado).
+      { event: { id: 105, name: 'Other place', status: 'DEFINITE', guest_count: 60, event_start: '2026-10-17T18:00:00-04:00', location_id: 22225 } }
     ] } },
     '/v1/events/101.json': det(101, [
       { display_name: 'Silver Open Bar · 3 hours', category: 'Beverage', quantity: 118, price: '39.0' },
@@ -496,7 +499,15 @@ grupo('eventos: los de un periodo con dia, invitados y paquete, para medir lo qu
   prueba('sin nombres ni textos de clientes', !/Smith|Colleen|wedding|Mimosa tower|Lost one/.test(JSON.stringify(r.body)), JSON.stringify(r.body).slice(0, 400));
   prueba('dice cuantas paginas hay', r.body.pagina === 1 && r.body.paginas === 1);
   prueba('sólo lee: un POST para el token, lo demas GET', peticiones.filter(x => x.metodo !== 'GET').every(x => /oauth2\/token/.test(x.url)));
-  prueba('el detalle se pide sólo de los que cuentan', !peticiones.some(x => /events\/10[23]\.json/.test(x.url)));
+  prueba('el detalle se pide sólo de los que cuentan', !peticiones.some(x => /events\/10[235]\.json/.test(x.url)));
+  prueba('los de otra locación no salen (la búsqueda no filtra)', !ev.some(e => e.id === 105) && ev.every(e => e.locacion === 15361), JSON.stringify(ev.map(e => [e.id, e.locacion])));
+  // Sin locación en la búsqueda: la del detalle decide.
+  respuestas['/v1/events/search.json'] = { status: 200, body: { results: [
+    { event: { id: 101, status: 'DEFINITE', guest_count: 120, event_start: '2026-10-17T18:00:00-04:00' } },
+    { event: { id: 106, status: 'DEFINITE', guest_count: 60, event_start: '2026-10-17T18:00:00-04:00' } }] } };
+  respuestas['/v1/events/106.json'] = det(106, [{ display_name: 'Silver Open Bar', category: 'Beverage', quantity: 60 }], { location_id: 15362 });
+  const r2 = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
+  prueba('   sin locación en la búsqueda, la del detalle decide', (r2.body.eventos || []).map(e => e.id).join(',') === '101', JSON.stringify(r2.body.eventos));
   const sin = await llamar({ accion: 'eventos', params: { event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
   prueba('sin locacion ni fechas no se llama a TripleSeat', sin.body && sin.body.ok === false && /location_id/.test(sin.body.error) && peticiones.length === 0, JSON.stringify(sin.body));
 }

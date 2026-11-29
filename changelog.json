@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261129-101356",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261129-100010",
     "items": [
       "Behind-the-scenes fixes"
@@ -180,12 +186,6 @@
     "build": "20261126-174156",
     "items": [
       "Tapping Orders in the title goes to Orders, not Home"
-    ]
-  },
-  {
-    "build": "20261126-173438",
-    "items": [
-      "Quick order and To buy: total, Live and Review on one line"
     ]
   }
 ]

@@ -1592,10 +1592,16 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   cada paquete de bar por cada 100 invitados, producto por producto: los
   eventos de ~90 días de TripleSeat (acción `eventos`: día, invitados,
   estado y paquete, sin nombres ni textos) contra lo vendido en Toast un
-  día normal del mismo día de la semana (sin eventos ni open bar). Sólo
-  los días con un evento; uno con "Consumption bar" después va con su
-  open bar. Para pedir de más ANTES de un evento (Axel, 2026-11-29),
-  no para el LIVE: Toast ya descuenta lo servido
+  día normal del mismo día de la semana. Mide sólo el OPEN BAR: en Crown
+  hay algún evento casi todos los días (Consumption y Cash Bar, que paga
+  cada invitado y ya son demanda normal) y "un día sin eventos" dejaba 14
+  días y todo en 0; el día normal es el que no tiene open bar (ni en
+  TripleSeat ni cobrado en Toast). Días con un open bar, o con varios del
+  mismo paquete (invitados sumados). Para pedir de más ANTES de un evento
+  (Axel, 2026-11-29), no para el LIVE: Toast ya descuenta lo servido.
+  **TripleSeat ignora `location_id` en la búsqueda** (devolvió las tres
+  locaciones): la acción `eventos` filtra por la locación de cada evento
+  (la de la búsqueda o, sin ella, la del detalle)
 
 ---
 
