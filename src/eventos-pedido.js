@@ -1,0 +1,133 @@
+// ── Lo que piden los eventos que vienen (TripleSeat) ──────────────────
+//
+// Axel, 2026-11-29: "tienes tantos eventos de esta capacidad con este
+// tipo de bar; aparte de tu orden normal, para tenerlos cubiertos,
+// deberías ordenar también esto". Toast ya descuenta lo que se sirve en
+// un evento: esto NO toca el LIVE ni el conteo, sólo dice qué pedir de
+// más ANTES.
+//
+// Dos piezas, sin pantalla todavía (eso va por lámina):
+//   · proximos(): los eventos DEFINITE de los próximos días del
+//     restaurante abierto, con su paquete (la acción `eventos` de
+//     api/integrations.js, que ya los reconoce con bar-packages). Sólo
+//     DEFINITE: Axel, 2026-11-29; un TENTATIVE puede no hacerse.
+//   · extra(): por producto, lo que piden esos eventos menos lo que trae
+//     una semana TÍPICA de eventos, con las cifras medidas de
+//     bar-packages.CONSUMO. La orden normal (Pour·IQ, la mediana de Toast)
+//     ya lleva dentro la media de eventos (~28 botellas a la semana en
+//     Crown): sumarlo entero pediría dos veces lo de una semana normal.
+//     Por eso una semana de eventos normal no pide nada, y nunca sale
+//     negativo (una semana tranquila no quita de la orden: eso ya lo hace
+//     la demanda, que baja sola).
+(function () {
+  if (window.BarStockEventosPedido) return;
+
+  const DIA = 864e5;
+  const masDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * DIA).toISOString().slice(0, 10);
+  const hoyNY = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+    year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const B = () => window.BarStockBarPackages || {};
+
+  // Lo leído se guarda un rato: TripleSeat pide el detalle de cada evento
+  // y, pedido de golpe, deja de darlo (2026-11-29, seis meses: ninguno).
+  const VIDA = 15 * 60 * 1000;
+  const memo = new Map();
+
+  // El paquete que manda en un evento: su open bar (un open bar con
+  // "Consumption bar (after 8pm)" es un open bar), si no el primero.
+  function paqueteDe(e) {
+    const ps = e.paquetes || [];
+    const p = ps.find(x => x.tipo === 'open') || ps[0];
+    return p ? { clave: p.clave, nombre: p.nombre, tipo: p.tipo, horas: p.horas == null ? null : p.horas } : null;
+  }
+
+  async function proximos(op) {
+    op = op || {};
+    const dias = op.dias || 14;
+    const nombre = (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
+    const loc = B().locacionDe ? B().locacionDe(nombre) : null;
+    if (!loc) return { estado: 'sinLocacion', locacion: null };
+    const desde = op.hoy || hoyNY(), hasta = masDias(desde, dias);
+    const clave = loc + '|' + desde + '|' + hasta;
+    const ya = memo.get(clave);
+    if (ya && Date.now() - ya.t < VIDA) return ya.r;
+
+    const llamar = window.BarStockDevPanel && window.BarStockDevPanel.llamar;
+    if (!llamar) return { estado: 'error', error: 'Falta dev-panel.js (la llamada a TripleSeat).' };
+    const crudos = [];
+    try {
+      for (let pag = 1, total = 1; pag <= total && pag <= 10; pag++) {
+        if (pag > 1 && api._espera) await new Promise(r => setTimeout(r, api._espera));
+        const j = await llamar('tripleseat', 'eventos', { location_id: loc, event_start_date: desde, event_end_date: hasta, page: pag });
+        // Lo que dijo, tal cual: "no hay eventos" sería mentir.
+        if (!j || !j.ok) return { estado: 'error', locacion: loc, error: (j && j.error) || 'TripleSeat no contestó.' };
+        crudos.push(...(j.eventos || []));
+        total = j.paginas || 1;
+      }
+    } catch (e) {
+      return { estado: 'error', locacion: loc, error: String((e && e.message) || e) };
+    }
+
+    const eventos = [];
+    let sinDetalle = 0, sinBar = 0;
+    for (const e of crudos) {
+      if (!/^definite$/i.test(String(e.estado || ''))) continue;
+      if (e.error) { sinDetalle++; continue; }
+      const p = paqueteDe(e);
+      const sinReconocer = !p && (e.sinReconocer > 0 || !!e.sinLista);
+      // Sin ninguna línea de bebida no es un evento de bar.
+      if (!p && !sinReconocer) { sinBar++; continue; }
+      // Sólo esto: ni nombres ni textos del cliente.
+      eventos.push({ id: e.id, dia: e.dia, invitados: Number(e.invitados) || 0, paquete: p, sinReconocer });
+    }
+    eventos.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
+    const r = { estado: 'listo', locacion: loc, desde, hasta, eventos, sinDetalle, sinBar };
+    memo.set(clave, { t: Date.now(), r });
+    return r;
+  }
+
+  // desde y hasta son días 'AAAA-MM-DD'; hasta NO se incluye (la ventana
+  // suele ser de una entrega a la siguiente).
+  function extra(op) {
+    const C = B().CONSUMO && B().CONSUMO[Number(op.locacion)];
+    const vacio = { productos: [], todos: [], eventos: [], sinMedir: [] };
+    if (!C) return Object.assign({ estado: 'sinDatos' }, vacio);
+    const dias = Math.max(0, Math.round((Date.parse(op.hasta + 'T12:00:00Z') - Date.parse(op.desde + 'T12:00:00Z')) / DIA));
+    const semanas = C.dias / 7;
+
+    // Lo que una semana típica de eventos se lleva de cada producto: los
+    // invitados de cada paquete en el periodo medido, por lo suyo.
+    const tipicoSemana = {};
+    for (const p of Object.values(C.paquetes)) {
+      for (const [prod, por100] of Object.entries(p.productos)) {
+        tipicoSemana[prod] = (tipicoSemana[prod] || 0) + p.invitados * por100 / 100 / semanas;
+      }
+    }
+
+    const evs = (op.eventos || []).filter(e => e && e.dia >= op.desde && e.dia < op.hasta);
+    const por = {};
+    const sinMedir = [];
+    for (const e of evs) {
+      const inv = Number(e.invitados) || 0;
+      if (!(inv > 0)) continue;
+      const m = e.paquete && C.paquetes[e.paquete.clave];
+      // Un bar sin reconocer, o un paquete sin medir: se dice, sin
+      // inventarle botellas.
+      if (!m) { sinMedir.push({ dia: e.dia, invitados: inv, paquete: e.paquete ? e.paquete.nombre : null }); continue; }
+      for (const [prod, por100] of Object.entries(m.productos)) {
+        const b = inv * por100 / 100;
+        const x = por[prod] || (por[prod] = { producto: prod, eventos: 0, de: [] });
+        x.eventos += b;
+        x.de.push({ dia: e.dia, paquete: e.paquete.clave, invitados: inv, botellas: b });
+      }
+    }
+    const todos = Object.values(por).map(x => {
+      const tipico = (tipicoSemana[x.producto] || 0) * dias / 7;
+      return Object.assign(x, { tipico, extra: Math.max(0, x.eventos - tipico) });
+    }).sort((a, b) => b.extra - a.extra || b.eventos - a.eventos);
+    return { estado: 'listo', medido: C.medido, dias, eventos: evs, productos: todos.filter(x => x.extra > 0), todos, sinMedir };
+  }
+
+  const api = { proximos, extra, paqueteDe, _espera: 800, _olvidar: () => memo.clear() };
+  window.BarStockEventosPedido = api;
+})();

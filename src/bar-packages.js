@@ -42,6 +42,62 @@
   ];
   const POR_LOCACION = { 15361: CROWN };
 
+  // De qué locación de TripleSeat es cada restaurante, por su nombre en
+  // BarStock. Se emparejan por id porque en TripleSeat el nombre de Crown
+  // empieza con un espacio y Will's & Bill's se escribe con "+". Harvest
+  // no usa TripleSeat.
+  const LOCACIONES = [[/crown/i, 15361], [/jockey/i, 15362], [/will/i, 22225]];
+  function locacionDe(nombre) {
+    const f = LOCACIONES.find(([re]) => re.test(String(nombre || '')));
+    return f ? f[1] : null;
+  }
+
+  // Lo que se lleva cada paquete, MEDIDO (Axel, 2026-11-29): botellas de
+  // más por cada 100 invitados, de la regresión de tools/eventos.js
+  // (bsEventos) sobre seis meses de Crown, 173 eventos DEFINITE con bar
+  // contra 183 días de Toast. Sólo los productos de fiar (su subida pasa
+  // de dos errores estándar); por100 es el total de los de fiar, también
+  // los de menos de 0.3 que aquí no van. eventos e invitados son los del
+  // periodo: con ellos se saca lo que trae una semana TÍPICA de eventos,
+  // que la orden normal ya lleva dentro (eventos-pedido.js).
+  // Platinum (4 eventos) y Luxe Brunch (5) son una primera lectura.
+  // Se rehace corriendo bsEventos({ dias: 183 }) cada pocos meses; los
+  // nombres son los del inventario, como salen de Toast.
+  const CONSUMO = {
+    15361: { medido: '2026-11-29', desde: '2026-05-30', hasta: '2026-11-28', dias: 183, paquetes: {
+      silver: { eventos: 9, invitados: 366, por100: 19.8, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 4.38, 'Triage Vodka': 2.83,
+        'Canyon Oaks Cabernet Sauvignon 1.5L': 2.05, 'Smirnoff Vanilla Vodka': 1.51, 'KAMORA COFFEE LIQUEUR': 1.28,
+        "Tito's Vodka": 1.20, 'Phillips Triple Sec': 1.02, 'Canyon Oaks Chardonnay': 0.79,
+        'Casa Noble Crystal Organic Tequila Blanco': 0.75, 'Triage Vanilla Vodka': 0.68, 'Laboure Roi Chardonnay': 0.68,
+        'Bailey’s Irish Cream': 0.55, "Hendrick's Gin": 0.40, 'The Arborist': 0.33 } },
+      gold: { eventos: 8, invitados: 369, por100: 16.4, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 4.14, 'White Haven Sauvignon Blanc': 3.13, "Tito's Vodka": 1.32,
+        'William Hill Chardonnay': 1.29, 'Aviary Cabernet Sauvignon 2021': 1.16, 'Canal Grando Pinot Grigio 2021': 0.99,
+        "Maker's Mark Bourbon": 0.95, 'Smirnoff Vanilla Vodka': 0.79, 'KAMORA COFFEE LIQUEUR': 0.67,
+        'Milagro Silver Tequila': 0.56, 'Ketel One Vodka': 0.44, 'Tanqueray Dry Gin': 0.38 } },
+      platinum: { eventos: 4, invitados: 229, por100: 20.8, productos: {
+        'White Haven Sauvignon Blanc': 6.92, 'William Hill Chardonnay': 3.34, "Tito's Vodka": 2.50,
+        'Laboure Roi Chardonnay': 1.65, 'Aperol Aperitivo': 0.62, 'Tanqueray Dry Gin': 0.58,
+        'Captain Morgan Spiced Rum': 0.56, 'Woodford Reserve Bourbon': 0.48, 'Beefeater London Dry Gin': 0.44,
+        'Casillo Silver Rum': 0.39, 'Patron Silver Tequila': 0.35, 'Milagro Silver Tequila': 0.32,
+        'Rumple Minze Peppermint Schnapps': 0.32, "Angel's Envy Bourbon": 0.31, 'Buffalo Trace': 0.31 } },
+      tavern: { eventos: 8, invitados: 320, por100: 11.0, productos: {
+        'Villa Brici Pinot Grigio 1.5L': 4.15, 'White Haven Sauvignon Blanc': 3.12, 'Canyon Oaks Chardonnay': 1.08,
+        'Casamigos Tequila Reposado': 0.78, 'Paul Hobbs CrossBarn Sonoma Coast Chardonnay 2007': 0.43,
+        'Fleur De Mer Cotes De Provence Rose Blend': 0.41, 'Jack Daniels Black': 0.38, 'FRENCH BLUE SAUVIGNON BLANC': 0.36 } },
+      brunch: { eventos: 5, invitados: 179, por100: 6.0, productos: {
+        'J Lohr Riesling': 1.96, 'Milagro Silver Tequila': 0.96, 'Tanqueray Dry Gin': 0.78, "Hendrick's Gin": 0.67,
+        'Cabernet Sauvignon Clos du Val The District': 0.50, 'Stolichnaya Vodka': 0.44 } },
+      consumo: { eventos: 101, invitados: 4008, por100: 10.7, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 2.67, 'White Haven Sauvignon Blanc': 1.76, "Tito's Vodka": 0.99,
+        'Canal Grando Pinot Grigio 2021': 0.81, 'William Hill Chardonnay': 0.70, 'Aviary Cabernet Sauvignon 2021': 0.48,
+        "Maker's Mark Bourbon": 0.41 } },
+      cash: { eventos: 38, invitados: 1673, por100: 4.2, productos: {
+        'Villa Brici Pinot Grigio 1.5L': 1.02, "Tito's Vodka": 0.90, 'Mirabeau Rose': 0.58 } }
+    } }
+  };
+
   // Sin mayúsculas, acentos ni signos, y los espacios juntos: "CONSUMPTION
   // BAR ( after 8pm)" empieza por "consumption bar".
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -83,7 +139,7 @@
     return { reconocido: false };
   }
 
-  const api = { reconocer, norm, NIVELES, POR_LOCACION };
+  const api = { reconocer, norm, NIVELES, POR_LOCACION, locacionDe, CONSUMO };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.BarStockBarPackages = api;
 })(typeof window !== 'undefined' ? window : this);

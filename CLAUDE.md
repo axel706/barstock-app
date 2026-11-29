@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 188 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 189 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1521,7 +1521,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 188 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 189 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2194,6 +2194,18 @@ Axel se hizo fuera del repo (es público). **Con seis meses de una vez
 TripleSeat no dio el detalle** (los Silver desaparecieron): bsEventos
 pide mes a mes y `eventos` reintenta el 429/5xx de dos en dos y dice el
 código (`estadoDetalle`).
+**Pasos 1–3 hechos (2026-11-29, sin pantalla; Axel: "sólo DEFINITE"):**
+las cifras viven en `bar-packages.CONSUMO` (por locación de TripleSeat,
+sólo lo de fiar, con eventos e invitados del periodo) y `locacionDe`
+(el nombre del restaurante → su id de TripleSeat; Harvest, ninguno).
+`src/eventos-pedido.js` (`BarStockEventosPedido`): `proximos({ dias })`
+lee los DEFINITE de hoy a N días (todas las páginas, 15 min en memoria;
+sin bebida, `sinBar`; sin detalle, `sinDetalle`; un bar sin reconocer,
+`paquete: null`) y `extra({ locacion, desde, hasta, eventos })` da por
+producto lo de los eventos, lo de una semana típica (los invitados del
+periodo medido por lo suyo, a prorrata de los días) y lo de MÁS, nunca
+negativo; lo sin medir va en `sinMedir`, sin botellas. Falta la lámina
+de dónde se enseña. Prueba: `test-eventos-pedido`.
 
 **Lo que no se debe repetir:** el resumen de valores (`resumir`) enseñó
 entera la `description` de 50 eventos, con nombres de clientes, en un
