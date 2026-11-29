@@ -80,7 +80,7 @@
 
   /* La tabla: su scroll, los títulos pegados arriba */
   #dkCnt .dkn-tb { border-radius: 18px; background: var(--tinta); border: 1px solid var(--tinta-borde); overflow: hidden; }
-  #dkCnt .dkn-sc { max-height: min(560px, calc(100dvh - var(--dk-alto) - 190px)); overflow-y: auto; overscroll-behavior: contain; }
+  #dkCnt .dkn-sc { max-height: min(560px, calc(100dvh - var(--dk-alto) - 190px)); overflow-y: auto; overscroll-behavior: contain; isolation: isolate; }
   #dkCnt .dkn-tr {
     display: grid; grid-template-columns: minmax(0, 1.7fr) 56px 56px 60px 76px 72px 104px 76px 170px;
     gap: 10px; padding: 0 16px; min-height: 40px; align-items: center; font-size: 13.5px; border-top: 1px solid rgba(255, 255, 255, .07);
@@ -91,9 +91,17 @@
   #dkCnt .dkn-tr .c { font-weight: 800; }
   #dkCnt .dkn-tr .usd { font-weight: 700; }
   #dkCnt .dkn-tr.cw { padding-top: 9px; padding-bottom: 10px; }
+  /* Los títulos, OPACOS y en su propia capa (Axel, 2026-11-29, en el
+     iPad: bajo "PRODUCT … HAD" se leía la fila que pasaba por debajo).
+     Eran rgba(…, .97) y sin capa propia: en Safari un sticky dentro de una
+     caja con scroll no siempre se pinta encima de lo que rueda. Ahora el
+     color sólido (el de la tinta sobre el fondo oscuro), z-index 2 y
+     translateZ(0) para que Safari le dé su capa; la caja que rueda aísla
+     su pila (isolation) para que nada de dentro se cuele encima. */
   #dkCnt .dkn-th {
-    position: sticky; top: 0; z-index: 1; border-top: 0; min-height: 34px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #8ea0bd;
-    background: rgba(15, 23, 42, .97); border-bottom: 1px solid rgba(255, 255, 255, .12);
+    position: sticky; top: 0; z-index: 2; border-top: 0; min-height: 34px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #8ea0bd;
+    background: #0f172a; border-bottom: 1px solid rgba(255, 255, 255, .12);
+    -webkit-transform: translateZ(0); transform: translateZ(0);
   }
   #dkCnt .dkn-wy { grid-column: 1 / -1; margin-top: 7px; font-size: 12.5px; border-radius: 10px; padding: 5px 10px; text-align: left; }
   #dkCnt .dkn-wy.a { color: #fde68a; background: rgba(251, 191, 36, .1); }

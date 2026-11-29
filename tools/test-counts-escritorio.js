@@ -96,6 +96,8 @@ const INDEX = leer('index.html');
   prueba('el título lleva Counts como enlace de vuelta', JSON.stringify(w.__spec.titulo()).includes('"miga":"lista"'));
   prueba('la tabla rueda POR DENTRO (su caja con alto máximo y scroll)', !!caja.querySelector('.dkn-tb .dkn-sc') && /\.dkn-sc \{[^}]*max-height:[^}]*overflow-y: auto/.test(CSS));
   prueba('los títulos de las columnas, pegados arriba al rodar', /\.dkn-th \{[^}]*position: sticky; top: 0/.test(CSS));
+  // Axel, 2026-11-29, en el iPad: bajo los títulos se leía la fila que pasaba.
+  prueba('   opacos y en su capa: lo que rueda no se ve a través', /\.dkn-th \{[^}]*background: #[0-9a-f]{6};[^}]*transform: translateZ\(0\)/.test(CSS) && /\.dkn-sc \{[^}]*isolation: isolate/.test(CSS));
   const tito = [...caja.querySelectorAll('.dkn-tr')].find(e => /Tito/.test(e.textContent));
   prueba('la verificación, en la MISMA fila y en su columna', !!tito && !!tito.querySelector(':scope > span > .dkn-ck') && /9 · /.test(tito.querySelector('.dkn-ck').textContent));
   prueba('el porqué, bajo el producto y dentro de su fila', !!tito.querySelector(':scope > .dkn-wy.gx'), tito.innerHTML.slice(0, 300));
