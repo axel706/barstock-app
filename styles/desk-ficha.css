@@ -1312,7 +1312,7 @@
 
   /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */
   #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
-  #dkVentas :is(#mhTabs, #moBase, .m-ts-seg) {
+  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     background: rgba(255,255,255,.08);
@@ -1325,7 +1325,7 @@
       0 6px 18px rgba(0,0,0,.28);
   }
   #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
-  #dkVentas :is(#mhTabs, #moBase, .m-ts-seg)::before {
+  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -1345,11 +1345,11 @@
   #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo)::before {
     z-index: -1;
   }
-  #dkVentas :is(#mhTabs, #moBase, .m-ts-seg) {
+  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) {
     position: relative;
     isolation: isolate;
   }
-  #dkVentas :is(#mhTabs, #moBase, .m-ts-seg)::before {
+  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before {
     z-index: -1;
   }
   #dkVentas button {
@@ -4044,28 +4044,5 @@
     max-height: calc(100% - env(safe-area-inset-top, 0px) - 24px);
     display: flex;
     flex-direction: column;
-  }
-  body.dk .m-sheet.m-tm-sheet {
-    z-index: 9050;
-  }
-  body.dk #mSheet .m-tm-sheet .m-sheet-box {
-    height: 66vh;
-    overflow: hidden;
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  body.dk #mSheet .m-tm-sheet.llena .m-sheet-box {
-    height: calc(100% - 52px - env(safe-area-inset-top, 0px));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    border-radius: 0;
-    border-top-color: transparent;
-    transition: height .22s ease-out, border-radius .22s ease-out;
-  }
-  body.dk #mSheet .m-tm-sheet.llena .m-sheet-grip {
-    display: none;
-  }
-  body.dk #mSheet .m-tm-sheet.llena .m-sheet-bg {
-    pointer-events: none;
   }
 }

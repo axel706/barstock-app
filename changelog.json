@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261128-204933",
+    "items": [
+      "Phone: Counts replaces Time Machine",
+      "Each count with its report, in four tabs"
+    ]
+  },
+  {
     "build": "20261128-203512",
     "items": [
       "Counts: which drinks had no recipe, and how many"
@@ -183,14 +190,6 @@
     "build": "20261126-141308",
     "items": [
       "Sent: each order shows its bottles as products"
-    ]
-  },
-  {
-    "build": "20261126-140425",
-    "items": [
-      "Sent: list and order scroll on their own",
-      "Sent: buttons fixed at the bottom, totals stay on top",
-      "Sent: products shows bottles, not lines"
     ]
   }
 ]

@@ -178,7 +178,7 @@ convenciones en la misma columna se encuentran en algún sitio y ahí el hueco
 desaparece o se dobla. Ya pasó dos veces en dos días.
 
 **La barra de "Do we have"** (Home, su copia acoplada y la de Buscar,
-marcadas `.m-vidrio`) lleva el cristal de Time Machine, la campana y el
+marcadas `.m-vidrio`) lleva el cristal del botón de Counts (antes Time Machine), la campana y el
 escáner (Axel, 2026-11-13, opción A): comparte LA MISMA regla que
 `#mBand .m-ico`, no una copia. Esa regla no puede llevar `position`: con
 su id le ganaba al `absolute` de la copia y al `fixed` de Buscar.
@@ -340,7 +340,7 @@ usa la misma forma: se quedan las pestañas (Open / Sent / Invoices);
 "Quick order" sube con la lista. Inventory y Orders entran ya
 acopladas (`siempre`): el bloque empieza justo donde se pega, sin
 recorrido. Dentro de un detalle de Sent o de Invoices (2026-11-12), el
-nombre del proveedor va a la banda con `enBanda` (el botón de Time
+nombre del proveedor va a la banda con `enBanda` (el botón de Counts, antes Time
 Machine pasa a ser atrás, como Settings) y la sección pega su bloque
 con `BarStockBandDock.fijar(el)`: la tira de tres totales (`.m-itot`;
 en Invoices total, líneas y unidades; en Sent, desde el 2026-11-21,
@@ -357,7 +357,7 @@ reopen debajo). Lo marca con `.m-det-fijo` porque su aviso rehace el
 marco de Orders, y el marco lo vuelve a pegar; sin la marca, el aviso
 deshacía lo pegado. El detalle de un proveedor en Open, igual desde el
 2026-11-20 (Axel: "estilo de un submenú de Settings"): el proveedor en
-la banda, el atrás en el sitio de Time Machine. Desde el 2026-11-22
+la banda, el atrás en el sitio de Counts (antes Time Machine). Desde el 2026-11-22
 (lámina B ajustada: "Review and send" y "Add a product" competían) el
 total y las líneas van en la banda bajo el proveedor (`enBanda(titulo,
 sub, aviso)`, "8 without price" en ámbar), y abajo, donde Done, `#moAcc`
@@ -1078,9 +1078,20 @@ sección de hoy vive tal cual dentro del armazón.
   contado esta vez, contado en 0 con ventas, un salto sin nada que lo
   explique y media caja/una caja corta con una orden que llegó. La cifra
   grande es la del Home (lo corto de lo que se aleja). Sin "Recount": no
-  hay panel de botella fuera de un conteo. El teléfono (Time Machine) va
-  después, con su lámina. Pruebas: `test-count-report` y
-  `test-counts-escritorio`.
+  hay panel de botella fuera de un conteo. **En el teléfono** (Axel,
+  2026-11-29, lámina "Counts · phone", B): el botón redondo de la
+  izquierda de la banda (`#mTime`), que era Time Machine, se llama Counts,
+  lleva el icono del escritorio (`ti-clock-hour-4`) y abre una PANTALLA
+  (`src/mobile-counts.js`, `.m-cnt`, como Running out): la lista y el
+  reporte, éste con el resumen arriba y CUATRO pestañas (Products con su
+  filtro, Check, Short & more, Trend: la cascada, lo que se repite, las
+  semanas y los tragos sin receta), una a la vez para que no sea una lista
+  sin fin; cada producto, una tarjeta con la verificación y el porqué. Las
+  pestañas son `#mcTabs` en la MISMA regla de cristal de `#mhTabs`. Las
+  frases (`frase`, `fraseCascada`) viven en count-report y las dicen los
+  dos. La hoja de Time Machine (`mobile-time-machine.js`) se quitó; "Time
+  Machine" queda para los respaldos de antes de borrar. Pruebas:
+  `test-count-report`, `test-counts-escritorio` y `test-counts-telefono`.
 - **LOS PIES DEL ESCRITORIO: UNA barra de cristal** (Axel, 2026-11-26,
   lámina "Quick order & To buy · the footer", A: "ese pie está HORRIBLE";
   "aplícalo a TODAS las pantallas que llevan barras de ese estilo"). Open

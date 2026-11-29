@@ -406,5 +406,28 @@
     return rep;
   }
 
-  window.BarStockCountReport = { semanas, cicloDe, armarLista, armarReporte, armarSemanas, mensaje, lista, reporte, fechaCorta, SEMANAS, SEGUIDAS };
+  // ── Las frases (el escritorio y el teléfono dicen lo mismo) ───────────
+  // De plantillas que eligen los números: nunca dicen algo que los datos
+  // no digan. Llevan <b> y nada que venga del usuario: sólo números.
+  const fmtUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const usd = (v) => fmtUsd.format(Math.abs(Number(v) || 0));
+  function frase(r) {
+    const R = r.resumen, L = R.live;
+    if (r.cicloCorto) return 'This count closed less than three days after the one before, so Live vs count can\'t be compared for it.';
+    if (!L) return 'Live vs count was not saved for this count: it started with the counts of Nov 15. Below, what was counted against the count before.';
+    const partes = [];
+    if (L.corto > 0) partes.push(`The products that were off came up <b>${usd(L.corto)} short</b> of what Live expected` + (L.sobra > 0 ? `, and ${usd(L.sobra)} more on others` : ''));
+    else if (L.sobra > 0) partes.push(`The products that were off had <b>${usd(L.sobra)} more</b> than Live expected`);
+    else partes.push('Every product Toast sells came out <b>close to what Live expected</b>');
+    if (L.dentro != null) partes.push(`<b>${L.dentro} %</b> of them within the rule`);
+    let t = partes.join('; ') + '.';
+    if (R.revisar) t += ` <b>${R.revisar} look like counting mistakes</b>: check those first.`;
+    return t;
+  }
+  function fraseCascada(c) {
+    if (!c) return '';
+    return `${c.antesTodo != null ? `The whole count: ${usd(c.antesTodo)} last time, ${usd(c.contadoTodo)} now. ` : ''}Of what Toast sells: ${usd(c.antes)} at the last count, ${usd(c.entro)} came in, Toast sold ${usd(c.vendido)} → Live expected ${usd(c.esperado)}; counted ${usd(c.contado)}, ${usd(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected (short and more together).${(c.contadoResto || 0) > 0 ? ` The other ${usd(c.contadoResto)} has no Live to compare.` : ''}`;
+  }
+
+  window.BarStockCountReport = { frase, fraseCascada, usd, semanas, cicloDe, armarLista, armarReporte, armarSemanas, mensaje, lista, reporte, fechaCorta, SEMANAS, SEGUIDAS };
 })();

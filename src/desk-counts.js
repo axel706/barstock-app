@@ -94,19 +94,9 @@
   }
 
   // ── El reporte de un conteo ──
-  function frase(r) {
-    const R = r.resumen, L = R.live;
-    if (r.cicloCorto) return 'This count closed less than three days after the one before, so Live vs count can\'t be compared for it.';
-    if (!L) return 'Live vs count was not saved for this count: it started with the counts of Nov 15. Below, what was counted against the count before.';
-    const partes = [];
-    if (L.corto > 0) partes.push(`The products that were off came up <b>${usd(L.corto)} short</b> of what Live expected` + (L.sobra > 0 ? `, and ${usd(L.sobra)} more on others` : ''));
-    else if (L.sobra > 0) partes.push(`The products that were off had <b>${usd(L.sobra)} more</b> than Live expected`);
-    else partes.push('Every product Toast sells came out <b>close to what Live expected</b>');
-    if (L.dentro != null) partes.push(`<b>${L.dentro} %</b> of them within the rule`);
-    let t = partes.join('; ') + '.';
-    if (R.revisar) t += ` <b>${R.revisar} look like counting mistakes</b>: check those first.`;
-    return t;
-  }
+  // La frase del resumen y la de la cascada viven en count-report.js:
+  // las dice igual el teléfono.
+  const frase = (r) => CR().frase(r);
 
   // A dónde se fue el dinero, con el conteo ENTERO (Axel, 2026-11-29,
   // lámina A: "counted 5873? nunca he tenido un conteo de 5 mil"). Cada
@@ -125,7 +115,7 @@
     return `<div class="dkn-car dkn-wf">
       <div class="dkn-k dkn-kr"><span>Where the money went</span>${resto ? '<span class="dkn-ley"><i class="t"></i>Toast sells it <i class="g"></i>no Live</span>' : ''}</div>
       <div class="dkn-cas">${b([[c.antesResto || 0, 'g'], [c.antes, 't']], 'Last count', usd(antesT))}${b([[c.entroResto, 'g'], [c.entro, 'p']], 'Came in', '+' + usd(entroT))}${b([[c.vendido, 'n']], 'Sold in Toast', '−' + usd(c.vendido))}${b([[c.esperado, 't']], 'Expected', usd(c.esperado), 'sol')}${b([[c.contadoResto, 'g'], [c.contado, 'on']], 'Counted', usd(c.contadoTodo))}</div>
-      <p class="dkn-p">${c.antesTodo != null ? `The whole count: ${usd(c.antesTodo)} last time, ${usd(c.contadoTodo)} now. ` : ''}Of what Toast sells: ${usd(c.antes)} at the last count, ${usd(c.entro)} came in, Toast sold ${usd(c.vendido)} → Live expected ${usd(c.esperado)}; counted ${usd(c.contado)}, ${usd(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected (short and more together).${(c.contadoResto || 0) > 0 ? ` The other ${usd(c.contadoResto)} has no Live to compare.` : ''}</p></div>`;
+      <p class="dkn-p">${CR().fraseCascada(c)}</p></div>`;
   }
 
   function difHtml(x) {

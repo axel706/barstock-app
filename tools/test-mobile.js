@@ -111,11 +111,13 @@ console.log('\nla banda es del armazon, no del Home');
   // la pintaba el Home, al entrar a Buscar o a Inventario desaparecia.
   ok('existe sin que ninguna pantalla se haya registrado', !!b);
   ok('con el logo', !!b && !!b.querySelector('.m-logo'));
-  // Un botón a cada lado: Time Machine a la izquierda y la campana a la
-  // derecha. La campana la mete mobile-notif, que aquí no se carga, así
-  // que del armazón sale sólo el reloj. Ajustes ya no está en la banda:
-  // se abre desde More → Settings.
-  ok('con Time Machine a la izquierda', !!b && !!b.querySelector('.m-band-izq #mTime'));
+  // Un botón a cada lado: Counts (antes Time Machine; 2026-11-29) a la
+  // izquierda y la campana a la derecha. La campana la mete mobile-notif,
+  // que aquí no se carga, así que del armazón sale sólo Counts. Ajustes ya
+  // no está en la banda: se abre desde More → Settings.
+  ok('con Counts a la izquierda', !!b && !!b.querySelector('.m-band-izq #mTime') && b.querySelector('#mTime').getAttribute('aria-label') === 'Counts');
+  // El icono de Counts del escritorio, no el reloj con flecha de "historial".
+  ok('con el icono de Counts del escritorio', !!b && !!b.querySelector('#mTime .ti-clock-hour-4'));
   ok('sin boton de ajustes', !!b && !b.querySelector('#mSet'));
   ok('y el grupo de la derecha, listo para la campana', !!b && !!b.querySelector('.m-band-ico'));
   eq('y ningun boton mas', b ? b.querySelectorAll('.m-ico').length : 0, 1);
@@ -136,13 +138,13 @@ console.log('\nla banda es del armazon, no del Home');
   w.BarStockMobile.ir('inv');
   ok('y sigue ahi dentro de una seccion', !!w.document.getElementById('mBand'));
 
-  // El reloj abre y cierra la hoja de Time Machine. Ya no es una
-  // pantalla del shell: no cambia la pantalla activa.
+  // El botón abre y cierra Counts (mobile-counts.js), una pantalla
+  // encima: no cambia la pantalla activa de debajo.
   let veces = 0;
-  w.BarStockMobileTimeMachine = { alternar() { veces++; } };
+  w.BarStockMobileCounts = { alternar() { veces++; } };
   const antes = w.BarStockMobile.activa();
   w.document.getElementById('mTime').click();
-  eq('y el reloj abre Time Machine', veces, 1);
+  eq('y el botón abre Counts', veces, 1);
   eq('sin cambiar de pantalla', w.BarStockMobile.activa(), antes);
 }
 

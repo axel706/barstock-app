@@ -681,7 +681,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
-  body.m-shell #mScreens :is(#mhTabs, #moBase, .m-ts-seg),
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg),
   body.m-shell #scOverlay #scBnEsc {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
             backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
@@ -699,7 +699,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
-  body.m-shell #mScreens :is(#mhTabs, #moBase, .m-ts-seg)::before,
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell .m-fab::before {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -762,14 +762,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    *     .m-ts-seg button.on, no se toca).
    * Sólo #mhTabs: .m-sx-tabs lo usan también People y Orders › Sent, y
    * esas no se pidieron. */
-  body.m-shell #mScreens :is(#mhTabs, #moBase, .m-ts-seg) { position: relative; isolation: isolate; }
-  body.m-shell #mScreens :is(#mhTabs, #moBase, .m-ts-seg)::before { z-index: -1; }
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) { position: relative; isolation: isolate; }
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before { z-index: -1; }
   /* Sus botones, sin el desenfoque de 6 px ni la sombra que app.css le
    * pone a todo <button>: sobre el carril oscuro no se veían, pero sobre
    * el cristal dibujaban una pastilla fantasma detrás de Movement,
    * Changes y Bottles (visto en Chromium antes de entregarlo). La
    * elegida de las pestañas pone su propia sombra, más abajo, y gana. */
-  body.m-shell #mScreens :is(#mhTabs, #moBase, .m-ts-seg) button {
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) button {
     -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
   }
   /* ── Las semanas de la tarjeta de Toast (2026-11-14) ───────────────
@@ -812,7 +812,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
 
   /* El interruptor Live / Empty shelf de Open (#moBase, 2026-11-23,
    * lámina A) es el mismo carril y la misma elegida. */
-  body.m-shell #mScreens :is(#mhTabs, #moBase) button.on {
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase) button.on {
     color: #fff; background: rgba(125,211,252,.32);
     box-shadow: inset 0 0 0 1px rgba(186,230,253,.55), inset 0 1.5px 0 rgba(255,255,255,.55),
       inset 0 0 10px rgba(125,211,252,.35), 0 2px 8px rgba(0,0,0,.25);
@@ -5662,102 +5662,123 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    *
    * El aire va por arriba, como en el resto de la columna. */
 
-  /* La hoja. Va POR DEBAJO de la banda (9100) y por encima de la barra
-   * de pestañas (9000). Las demás hojas van a 9500, encima de todo,
-   * pero ésta necesita la banda a la vista: el reloj que la cierra y la
-   * X de pantalla completa viven ahí. */
-  .m-sheet.m-tm-sheet { z-index: 9050; }
-
-  /* Tarjeta: dos tercios de la pantalla, sin desplazarse por dentro.
-   * Lo que no cabe se corta a propósito, y asoma la primera tarjeta de
-   * abajo: dice que hay más y que se sube para verlo. Si la caja se
-   * desplazara, subir el dedo moveria la lista en vez de la hoja. */
-  .m-tm-sheet .m-sheet-box {
-    height: 66vh; overflow: hidden;
-    padding-left: 16px; padding-right: 16px;
+  /* ── Counts (mobile-counts.js; Axel, 2026-11-29, lámina "Counts ·
+   * phone", B) ──
+   * Sustituye a la hoja de Time Machine: una PANTALLA fija como Running
+   * out (.m-ro), con lo de debajo escondido (la regla de :has, abajo) y
+   * el fondo de la app detrás. Las tarjetas, en Tinta (las variables).
+   * Todo cuelga de la escala de :root. */
+  .m-cnt {
+    position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background: none;
+    padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 110px);
+    color: #f1f5f9; font-variant-numeric: tabular-nums;
   }
-  /* Pantalla completa: de justo debajo de la banda hasta abajo, sin
-   * asa ni esquinas, porque ya no es una tarjeta. Ahora sí se
-   * desplaza, y sólo eso: el arrastre lo apaga sheet.js (`quieta`). */
-  .m-tm-sheet.llena .m-sheet-box {
-    height: calc(100% - 52px - env(safe-area-inset-top, 0px));
-    overflow-y: auto; -webkit-overflow-scrolling: touch;
-    border-radius: 0; border-top-color: transparent;
-    transition: height .22s ease-out, border-radius .22s ease-out;
+  .m-cnt .am { color: #fcd34d; } .m-cnt .ok { color: #6ee7b7; } .m-cnt .ma { color: #fca5a5; } .m-cnt .gr { color: #94a3b8; }
+  .m-cnt-car {
+    margin-top: 10px; padding: 13px 15px; border-radius: 20px;
+    background: var(--tinta); border: 1px solid var(--tinta-borde);
   }
-  .m-tm-sheet.llena .m-sheet-grip { display: none; }
-  /* Sin velo que tocar: en pantalla completa no hay nada detrás. */
-  .m-tm-sheet.llena .m-sheet-bg { pointer-events: none; }
-
-  .m-tm-t {
-    font-size: var(--m-title); font-weight: 800; color: #fff;
-    letter-spacing: -.3px; line-height: 1.2;
+  .m-cnt > .m-cnt-car:first-child { margin-top: 0; }
+  .m-cnt-car.am { border-color: rgba(251,191,36,.5); }
+  .m-cnt-k { font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  .m-cnt-sk { margin-top: 16px; }
+  .m-cnt-big { margin-top: 4px; font-size: calc(var(--m-figure) * 1.25); font-weight: 850; line-height: 1.05; letter-spacing: -.5px; color: #fff; }
+  .m-cnt-big.am { color: #fcd34d; }
+  .m-cnt-vs { margin-top: 4px; font-size: var(--m-small); font-weight: 800; }
+  .m-cnt-p { margin: 8px 0 0; font-size: var(--m-small); line-height: 1.45; color: #e2e8f0; }
+  .m-cnt-p b { color: #fff; }
+  .m-cnt-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .m-cnt-mini div { border-radius: 12px; background: rgba(255,255,255,.05); padding: 7px 9px; min-width: 0; }
+  .m-cnt-mini b { display: block; font-size: var(--m-strong); font-weight: 850; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-cnt-mini span { font-size: var(--m-meta); color: #a9bacd; }
+  .m-cnt-ch { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 12px; }
+  .m-cnt-ch div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+  .m-cnt-ch i { width: 100%; border-radius: 5px 5px 2px 2px; background: rgba(125,211,252,.35); }
+  .m-cnt-ch i.on { background: #38bdf8; }
+  .m-cnt-ch small { font-size: var(--m-meta); color: #94a3b8; white-space: nowrap; }
+  /* Cada conteo de la lista: un botón (con id delante del radio por la
+   * píldora de app.css). */
+  body.m-shell #mScreens .m-cnt-lc {
+    width: 100%; margin-top: 8px; padding: 12px 14px; text-align: left; cursor: pointer; color: inherit; font: inherit;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px;
+    border-radius: 16px !important; background: var(--tinta); border: 1px solid var(--tinta-borde); box-shadow: none; height: auto;
   }
-  .m-tm-sheet.llena .m-tm-t { font-size: var(--m-screen); margin-top: 8px; }
+  .m-cnt-lc b { font-size: var(--m-strong); color: #fff; }
+  .m-cnt-lc b small { font-size: var(--m-meta); color: #94a3b8; font-weight: 600; }
+  .m-cnt-lc > small { font-size: var(--m-small); color: #a9bacd; }
+  .m-cnt-lc .r { text-align: right; font-weight: 800; font-size: var(--m-small); white-space: nowrap; }
+  .m-cnt-nada { margin-top: 24px; text-align: center; color: #a9bacd; font-size: var(--m-small); line-height: 1.5; }
+  .m-cnt-nada b { display: block; color: #fff; font-size: var(--m-title); margin-bottom: 6px; }
+  .m-cnt-nada.mal b { color: #fca5a5; }
+  /* Las pestañas (#mcTabs): el cristal de #mhTabs, en su MISMA regla
+   * (arriba); aquí sólo su sitio y la cuenta de Check. */
+  .m-cnt #mcTabs { margin-top: 12px; }
+  .m-cnt #mcTabs em { font-style: normal; color: #fcd34d; margin-left: 4px; }
+  .m-cnt-cuerpo { margin-top: 4px; }
+  /* El filtro: 16 px en el dedo, o iOS hace zoom (y el zoom no se va). */
+  .m-cnt-q {
+    display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 13px; border-radius: 999px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); color: #94a3b8;
+  }
+  /* Con el id: app.css le pone a todo input su caja, borde y relleno, y
+   * se veía una pastilla dentro de la pastilla. */
+  .m-cnt-q #mcQ {
+    flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none;
+    color: #fff; font: inherit; font-size: var(--m-body); -webkit-appearance: none; appearance: none;
+  }
+  @media (pointer: coarse) { .m-cnt-q #mcQ { font-size: max(16px, var(--m-body)); } }
+  /* Un producto: nombre y su diferencia, la semana en una línea con el
+   * dinero a la derecha, la verificación y la franja del porqué. */
+  .m-cnt-pr { margin-top: 8px; padding: 11px 13px; border-radius: 16px; background: var(--tinta); border: 1px solid var(--tinta-borde); }
+  .m-cnt-pr.ro { border-color: rgba(248,113,113,.45); }
+  .m-cnt-t1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .m-cnt-t1 b { font-size: var(--m-body); color: #fff; min-width: 0; }
+  .m-cnt-dif { flex: none; display: inline-flex; padding: 3px 10px; border-radius: 999px; font-weight: 850; font-size: var(--m-small); white-space: nowrap; }
+  .m-cnt-dif.m { background: rgba(251,191,36,.2); color: #fde68a; }
+  .m-cnt-dif.p { background: rgba(110,231,183,.18); color: #a7f3d0; }
+  .m-cnt-dif.e { background: rgba(248,113,113,.2); color: #fecaca; }
+  .m-cnt-dif.z { color: #6ee7b7; padding: 0; }
+  .m-cnt-dif.g { color: #94a3b8; padding: 0; font-weight: 700; }
+  .m-cnt-fl { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: var(--m-small); color: #cbd5e1; }
+  .m-cnt-fl .usd { flex: none; font-weight: 800; }
+  .m-cnt-ck { display: inline-flex; margin-top: 6px; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,.18); color: #bae6fd; font-size: var(--m-meta); font-weight: 700; }
+  .m-cnt-wy { margin-top: 7px; padding: 6px 10px; border-radius: 10px; font-size: var(--m-small); line-height: 1.4; }
+  .m-cnt-wy.a { color: #fde68a; background: rgba(251,191,36,.1); }
+  .m-cnt-wy.v { color: #a7f3d0; background: rgba(110,231,183,.08); }
+  .m-cnt-wy.ro { color: #fecaca; background: rgba(248,113,113,.12); }
+  .m-cnt-wy.gx { color: #cbd5e1; background: rgba(255,255,255,.05); }
+  /* Trend: la cascada (el conteo entero, lo sin Live en gris), lo que se
+   * repite y semana tras semana. */
+  .m-cnt-cas { display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 8px; }
+  .m-cnt-cas > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; font-size: var(--m-meta); color: #a9bacd; }
+  .m-cnt-cas b { font-size: var(--m-meta); color: #fff; white-space: nowrap; }
+  .m-cnt-pila { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 7px; overflow: hidden; }
+  .m-cnt-pila i { display: block; width: 100%; flex: none; }
+  .m-cnt-pila .t { background: rgba(125,211,252,.45); } .m-cnt-pila .p { background: rgba(110,231,183,.55); }
+  .m-cnt-pila .n { background: rgba(251,191,36,.6); } .m-cnt-pila .on { background: rgba(56,189,248,.8); } .m-cnt-pila .g { background: rgba(148,163,184,.28); }
+  .m-cnt-li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
+  .m-cnt-k + .m-cnt-li { border-top: 0; }
+  .m-cnt-li b { color: #fff; font-size: var(--m-body); }
+  .m-cnt-li > span { font-weight: 800; font-size: var(--m-small); white-space: nowrap; }
+  .m-cnt-px { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .m-cnt-px span { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.07); font-size: var(--m-meta); color: #cbd5e1; }
+  .m-cnt-bars { display: flex; align-items: flex-end; gap: 7px; height: 84px; margin-top: 8px; }
+  .m-cnt-bars div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; font-size: var(--m-meta); color: #94a3b8; }
+  .m-cnt-bars i { width: 100%; border-radius: 5px; background: rgba(251,191,36,.45); }
+  .m-cnt-bars i.p { background: rgba(110,231,183,.45); }
+  .m-cnt-bars i.on { background: #fbbf24; } .m-cnt-bars i.on.p { background: #34d399; }
+  .m-cnt-bars b { color: #e2e8f0; font-size: var(--m-meta); white-space: nowrap; }
 
-  /* El reloj encendido: la tarjeta está abierta y tocarlo la cierra.
-   * Mismo azul que los enlaces de la app. Clase propia y no `.on`: el
-   * aviso rojo de la banda ya usa `.m-ico-alert.on`, y una regla
-   * `.m-ico.on` lo habría pintado de azul. */
-  /* Con #mBand: la regla de cristal de los botones de la banda lleva el
-   * id y, sin él aquí, le ganaba a ésta y el reloj no se encendía. */
+  /* El botón de la banda encendido: Counts está abierta y tocarlo la
+   * cierra. Mismo azul que los enlaces de la app. Clase propia y no
+   * `.on`: el aviso rojo de la banda ya usa `.m-ico-alert.on`, y una regla
+   * `.m-ico.on` lo habría pintado de azul. Con #mBand: la regla de cristal
+   * de los botones de la banda lleva el id y, sin él aquí, le ganaba. */
   body.m-shell #mBand .m-ico.m-tm-on {
     background: rgba(125,211,252,.26); border-color: rgba(125,211,252,.58); color: #e0f2fe;
   }
-  body.m-shell .m-tm-hero {
-    margin-top: 14px; padding: 16px; border-radius: 20px;
-    background: linear-gradient(160deg, rgba(125,211,252,.16), rgba(110,231,183,.08));
-    border: 1px solid rgba(255,255,255,.12);
-    font-variant-numeric: tabular-nums;
-  }
-  .m-tm-k {
-    font-size: var(--m-meta); font-weight: 800; letter-spacing: .1em;
-    text-transform: uppercase; color: #7dd3fc;
-  }
-  .m-tm-big {
-    margin-top: 4px; font-size: var(--m-figure); font-weight: 800;
-    color: #fff; letter-spacing: -.6px; line-height: 1.1;
-  }
-  .m-tm-vs { margin-top: 2px; font-size: var(--m-small); font-weight: 700; color: #9fb0c4; }
-  .m-tm-par { margin-top: 10px; display: flex; gap: 18px; font-size: var(--m-meta); color: #8193a8; }
-  .m-tm-par b { display: block; color: #fff; font-size: var(--m-strong); }
-
-  /* Las barras son la tendencia, no una gráfica que leer al minuto: la
-   * cifra exacta está en cada tarjeta. Por eso no llevan eje. */
-  .m-tm-barras { margin-top: 14px; height: 64px; display: flex; align-items: flex-end; gap: 10px; }
-  .m-tm-barras span { flex: 1; border-radius: 6px 6px 2px 2px; background: rgba(255,255,255,.22); }
-  .m-tm-barras span.ahora { background: #6ee7b7; }
-  .m-tm-fechas { margin-top: 5px; display: flex; gap: 10px; }
-  .m-tm-fechas span {
-    flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden;
-    font-size: var(--m-meta); color: #8193a8;
-  }
-
-  .m-tm-sec { margin-top: 20px; font-size: var(--m-eyebrow); font-weight: 800; color: #fff; }
-
-  body.m-shell .m-tm-card {
-    margin-top: 9px; padding: 13px 14px; border-radius: 20px;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
-    font-variant-numeric: tabular-nums;
-  }
-  .m-tm-ch { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-  .m-tm-ch b { color: #fff; font-size: var(--m-body); }
-  .m-tm-dif { font-size: var(--m-meta); font-weight: 700; color: #8193a8; white-space: nowrap; }
-  /* Más rápido en verde y más lento en ámbar, no en rojo: tardar más
-   * una semana no es un error, puede ser un pedido grande. */
-  .m-tm-vs.rapido, .m-tm-dif.rapido { color: #6ee7b7; }
-  .m-tm-vs.lento, .m-tm-dif.lento { color: #fbbf24; }
-  .m-tm-tres { margin-top: 9px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .m-tm-tres div { font-size: var(--m-meta); color: #8193a8; min-width: 0; }
-  .m-tm-tres b { display: block; color: #fff; font-size: var(--m-strong); font-weight: 800; }
-
-  .m-tm-nota {
-    margin-top: 14px; padding: 12px; border-radius: 14px;
-    border: 1px dashed rgba(255,255,255,.14);
-    font-size: var(--m-small); color: #9fb0c4; line-height: 1.5;
-  }
-  .m-tm-nota.mal { color: #fca5a5; border-color: rgba(248,113,113,.38); }
-  .m-tm-nota small { display: block; margin-top: 6px; color: #9fb0c4; word-break: break-word; }
 
 /* ── El selector de botella, como hoja del teléfono ──────────────────
  *
@@ -6066,8 +6087,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * salir; al volver, vuelve igual). visibility y no display: lo de
    * debajo conserva su scroll. #mDock es la barra de búsqueda acoplada,
    * que cuelga del body. */
-  body:has(#mScreens > .m-ro) #mScreens > .m-screen,
-  body:has(#mScreens > .m-ro) #mDock,
+  body:has(#mScreens > :is(.m-ro, .m-cnt)) #mScreens > .m-screen,
+  body:has(#mScreens > :is(.m-ro, .m-cnt)) #mDock,
   #mScreens > .m-screen.on:has(> .m-ed) > :not(.m-ed),
   body:has(#mScreens > .m-screen.on > .m-ed) #mDock { visibility: hidden; }
   .m-ro-sum { margin-top: 6px; font-size: var(--m-small); color: #9fb0c4; }

@@ -1,0 +1,266 @@
+(() => {
+  if (window.BarStockMobileCounts) return;
+
+  // ── Counts en el teléfono (Axel, 2026-11-29, lámina "Counts · phone", B) ──
+  //
+  // Sustituye a Time Machine: el botón redondo de la izquierda de la banda
+  // (#mTime) ahora se llama Counts, lleva el icono del escritorio
+  // (ti-clock-hour-4) y abre una PANTALLA, no una hoja: la lista de
+  // conteos y, al tocar uno, su reporte. "Time Machine" se queda para lo
+  // que ya nombraba en la app, los respaldos de antes de borrar.
+  //
+  // Las cuentas, las frases y los porqués son los del escritorio
+  // (count-report.js, una sola cuenta). Lo propio del teléfono:
+  //   · cada producto es una TARJETA (la tabla del escritorio no cabe):
+  //     nombre y píldora, la semana en una línea con el dinero a la
+  //     derecha, la verificación en la misma tarjeta y la franja del porqué;
+  //   · el reporte va en CUATRO pestañas bajo el resumen (Products, Check,
+  //     Short & more, Trend): una a la vez, para que no sea una lista sin
+  //     fin. Una tabla con scroll propio no sirve en el iPhone (un scroll
+  //     dentro de otro);
+  //   · las pestañas, del cristal de las demás (#mcTabs en la MISMA regla
+  //     de #mhTabs en mobile-app.css), la elegida en cristal azul.
+  // Nada escribe.
+
+  const CR = () => window.BarStockCountReport;
+  const M = () => window.BarStockMobile;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n1 = (v) => { const x = Math.round((Number(v) || 0) * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
+  const firma = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + n1(Math.abs(v));
+  const usd = (v) => CR().usd(v);
+  const usdF = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + usd(v);
+  const dur = (ms) => { const S = window.BarStockCountSession; return S && S.fmtDur ? S.fmtDur(ms) : Math.round(ms / 60000) + ' min'; };
+  const dia = (iso, largo) => {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const md = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    return largo ? d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }) + ' ' + md : md;
+  };
+  const hora = (iso) => { const d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); };
+
+  let _el = null, _base = null, _rep = null, _sel = null, _tab = 'prod', _q = '', _tq = 0;
+  let _error = '', _cargando = false, _gen = 0, _quitarIrse = null;
+
+  // ── Leer ──
+  async function cargarLista() {
+    const g = ++_gen;
+    _cargando = true; _error = ''; pintar();
+    try { const b = await CR().lista(); if (g !== _gen) return; _base = b; }
+    catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
+    _cargando = false; pintar();
+  }
+  async function abrirConteo(semana) {
+    const g = ++_gen;
+    _sel = semana; _rep = null; _tab = 'prod'; _q = ''; _cargando = true; _error = ''; pintar();
+    try { const r = await CR().reporte(semana, _base); if (g !== _gen) return; _rep = r; }
+    catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
+    _cargando = false; pintar();
+    if (_el) _el.scrollTop = 0;
+  }
+  function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; pintar(); if (_el) _el.scrollTop = 0; if (!_base) cargarLista(); }
+
+  // La banda dice dónde estás y su atrás sabe a dónde volver: del reporte
+  // a la lista, de la lista fuera.
+  function banda() {
+    const m = M();
+    if (!m || !m.enBanda) return;
+    if (_sel && _rep) {
+      const R = _rep.resumen;
+      m.enBanda(dia(_rep.fecha, true), `${R.productos} products · ${dur(R.activo)}${R.vs ? ' · ' + R.vs.txt : ''}`);
+    } else m.enBanda('Counts', 'Active time, pauses not counted');
+    if (m.alVolverBanda) m.alVolverBanda(() => (_sel ? aLista() : cerrar()));
+  }
+
+  // ── La lista ──
+  function htmlLista() {
+    const L = (_base && _base.conteos) || [];
+    if (!L.length) return '<div class="m-cnt-nada"><b>No counts saved yet</b>Close a count and it shows up here, with its time and how far it was from Live.</div>';
+    const u = L[0];
+    const tramo = L.slice(0, 6).reverse();
+    const max = Math.max.apply(null, tramo.map(x => x.activo)) || 1;
+    const live = (x) => x.live
+      ? (x.live.lejos ? `<span class="${x.live.corto > 0 ? 'am' : 'ok'}">${x.live.corto > 0 ? '−' + usd(x.live.corto) : '+' + usd(x.live.sobra)} · ${x.live.lejos} far</span>` : '<span class="ok">✓ all close</span>')
+      : '<span class="gr">not saved</span>';
+    const vs = (x) => x.vs ? `<span class="${x.vs.rapido ? 'ok' : x.vs.lento ? 'ma' : ''}">${x.vs.rapido ? '↘ ' : x.vs.lento ? '↗ ' : ''}${esc(x.vs.txt)}</span>` : `<span class="gr">${x.primero ? 'first saved' : ''}</span>`;
+    return `
+      <div class="m-cnt-car">
+        <div class="m-cnt-k">Last count · ${esc(dia(u.fecha, true))}</div>
+        <div class="m-cnt-big">${esc(dur(u.activo))}</div>
+        ${u.vs ? `<div class="m-cnt-vs ${u.vs.rapido ? 'ok' : u.vs.lento ? 'ma' : ''}">${esc(u.vs.txt)} than the one before</div>` : ''}
+        <div class="m-cnt-mini">
+          <div><b>${u.botellas != null ? esc(n1(u.botellas)) : '—'}</b><span>bottles</span></div>
+          <div><b>${u.porProducto ? esc(dur(u.porProducto)) : '—'}</b><span>per product</span></div>
+          <div><b class="${u.live && u.live.corto > 0 ? 'am' : ''}">${u.live ? (u.live.corto > 0 ? '−' + usd(u.live.corto) : u.live.sobra > 0 ? '+' + usd(u.live.sobra) : '$0') : '—'}</b><span>Live vs count</span></div>
+        </div>
+        ${tramo.length > 1 ? `<div class="m-cnt-ch" aria-hidden="true">${tramo.map((x, i) => `<div><i class="${i === tramo.length - 1 ? 'on' : ''}" style="height:${Math.max(6, Math.round(x.activo / max * 100))}%"></i><small>${esc(dia(x.fecha))}</small></div>`).join('')}</div>` : ''}
+      </div>
+      ${L.map(x => `<button type="button" class="m-cnt-lc" data-cnt="${esc(x.semana)}">
+        <b>${esc(dia(x.fecha, true))}${x.reconteos ? ` <small>+${x.reconteos} recount${x.reconteos === 1 ? '' : 's'}</small>` : ''}</b><span class="r">${live(x)}</span>
+        <small>${x.botellas != null ? esc(n1(x.botellas)) + ' bottles · ' : ''}${esc(dur(x.activo))}</small><small class="r">${vs(x)}</small>
+      </button>`).join('')}`;
+  }
+
+  // ── El reporte ──
+  function difHtml(x) {
+    if (x.estado === 'sinContar') return '<span class="m-cnt-dif e">not counted</span>';
+    if (x.estado === 'even') return '<span class="m-cnt-dif z">✓ even</span>';
+    if (x.estado === 'sinLive') return '<span class="m-cnt-dif g">no Live</span>';
+    return `<span class="m-cnt-dif ${x.msg && x.msg.tono === 'ro' ? 'e' : x.dif < 0 ? 'm' : 'p'}">${esc(firma(x.dif))}</span>`;
+  }
+  // La semana del producto en una línea: tenía · entró · vendió → esperado ·
+  // contado. Lo que no se sabe no se pone (sin el ciclo, sin esperado).
+  function semanaDe(x) {
+    if (x.estado === 'sinContar') return `had ${n1(x.tenia)} · not counted this time`;
+    const p = [];
+    if (x.tenia != null) p.push('had ' + n1(x.tenia));
+    if (x.entro) p.push('+' + n1(x.entro));
+    if (x.vendido) p.push('−' + n1(x.vendido));
+    const esp = x.esperado != null ? ' → ' + n1(x.esperado) : '';
+    return p.join(' · ') + esp + (x.contado != null ? ' · counted ' + n1(x.contado) : '');
+  }
+  function tarjeta(x) {
+    const ck = x.check ? `<span class="m-cnt-ck">✓ ${esc(n1(x.check.n))} · ${esc(hora(x.check.at))}${x.check.by ? ' · ' + esc(x.check.by) : ''}</span>` : '';
+    return `<div class="m-cnt-pr${x.msg && x.msg.tono === 'ro' ? ' ro' : ''}">
+      <div class="m-cnt-t1"><b>${esc(x.item)}</b>${difHtml(x)}</div>
+      <div class="m-cnt-fl"><span>${esc(semanaDe(x))}</span>${x.dinero ? `<span class="usd ${x.dinero < 0 ? 'am' : 'ok'}">${esc(usdF(x.dinero))}</span>` : ''}</div>
+      ${ck}
+      ${x.msg ? `<div class="m-cnt-wy ${esc(x.msg.tono)}">${esc(x.msg.txt)}</div>` : ''}
+    </div>`;
+  }
+
+  function cascada(c) {
+    if (!c) return '';
+    const antesT = c.antesTodo != null ? c.antesTodo : c.antes;
+    const max = Math.max(antesT, c.contadoTodo, c.esperado, 1);
+    const h = (v) => Math.max(0, Math.round(Math.abs(v) / max * 100));
+    const b = (tramos, et, t) => `<div><b>${t}</b><span class="m-cnt-pila">${tramos.map(([v, k]) => v > 0 ? `<i class="${k}" style="height:${Math.max(2, h(v))}%"></i>` : '').join('')}</span><span>${et}</span></div>`;
+    return `<div class="m-cnt-car">
+      <div class="m-cnt-k">Where the money went</div>
+      <div class="m-cnt-cas">${b([[c.antesResto || 0, 'g'], [c.antes, 't']], 'Last', usd(antesT))}${b([[c.entroResto, 'g'], [c.entro, 'p']], 'In', '+' + usd(c.entro + c.entroResto))}${b([[c.vendido, 'n']], 'Sold', '−' + usd(c.vendido))}${b([[c.esperado, 't']], 'Expected', usd(c.esperado))}${b([[c.contadoResto, 'g'], [c.contado, 'on']], 'Counted', usd(c.contadoTodo))}</div>
+      <p class="m-cnt-p">${CR().fraseCascada(c)}</p></div>`;
+  }
+
+  function tabProductos(r) {
+    const q = _q.trim().toLowerCase();
+    const fs = q ? r.filas.filter(x => x.item.toLowerCase().includes(q)) : r.filas;
+    return `<label class="m-cnt-q"><i class="ti ti-search" aria-hidden="true"></i><input id="mcQ" type="search" autocomplete="off" spellcheck="false" placeholder="Product" value="${esc(_q)}"></label>
+      <div class="m-cnt-lista">${fs.length ? fs.map(tarjeta).join('') : '<div class="m-cnt-nada">No product matches.</div>'}</div>`;
+  }
+  function tabCheck(r) {
+    return r.revisar.length ? `<p class="m-cnt-p">These usually mean a bottle or a shelf was skipped, not a real miss.</p>${r.revisar.map(tarjeta).join('')}`
+      : '<div class="m-cnt-nada">Nothing looks like a counting mistake.</div>';
+  }
+  function tabMas(r) {
+    if (r.sinCiclo) return '<div class="m-cnt-nada">Needs Live vs count, saved since Nov 15.</div>';
+    if (!r.cortos.length && !r.mas.length) return '<div class="m-cnt-nada">Nothing came out far from Live.</div>';
+    return (r.cortos.length ? `<div class="m-cnt-k am m-cnt-sk">${r.cortos.length} short · −${usd(r.dineroCorto)}</div>${r.cortos.map(tarjeta).join('')}` : '')
+      + (r.mas.length ? `<div class="m-cnt-k ok m-cnt-sk">${r.mas.length} more · +${usd(r.dineroMas)}</div>${r.mas.map(tarjeta).join('')}` : '');
+  }
+  function tabTrend(r) {
+    const S = r.semanas || [];
+    const smax = Math.max.apply(null, S.map(x => Math.abs(x.corto > 0 ? x.corto : x.sobra)).concat([1]));
+    const ult = S.length ? S[S.length - 1] : null;
+    const reinc = r.reincidentes.length
+      ? r.reincidentes.map(x => `<div class="m-cnt-li"><div><b>${esc(x.item)}</b><div class="m-cnt-px">${x.difs.map(d => `<span>${esc(firma(d))}</span>`).join('')}</div></div><span class="${x.lado === 'corto' ? 'am' : 'ok'}">${x.lado === 'corto' ? 'short' : 'more'} · ${x.difs.length}</span></div>`).join('')
+      : `<p class="m-cnt-p">${r.sinCiclo ? 'Needs Live vs count, saved since Nov 15.' : 'Nothing off on the same side ' + CR().SEGUIDAS + ' counts in a row.'}</p>`;
+    return cascada(r.cascada)
+      + `<div class="m-cnt-car"><div class="m-cnt-k">Keeps happening · ${r.reincidentes.length}</div>${reinc}</div>`
+      + (S.length ? `<div class="m-cnt-car"><div class="m-cnt-k">Week after week</div>
+        <div class="m-cnt-bars">${S.map(x => { const v = x.corto > 0 ? -x.corto : x.sobra; return `<div><b>${v ? usdF(v) : '$0'}</b><i class="${x.este ? 'on' : ''}${v > 0 ? ' p' : ''}" style="height:${Math.max(4, Math.round(Math.abs(v) / smax * 100))}%"></i><span>${esc(dia(x.fin))}</span></div>`; }).join('')}</div>
+        ${ult && ult.sinReceta ? `<p class="m-cnt-p"><b class="am">${ult.sinReceta} drinks sold without a recipe</b> this week: their recipes are empty in Settings › Toast › Recipes.</p><div class="m-cnt-px">${(ult.sinRecetaLista || []).map(x => `<span>${esc(x.nombre)} · ${esc(x.unidades)}</span>`).join('')}</div>` : ''}</div>` : '');
+  }
+
+  const TABS = [['prod', 'Products'], ['check', 'Check'], ['mas', 'Short & more'], ['trend', 'Trend']];
+  function htmlReporte(r) {
+    const R = r.resumen;
+    const cuenta = { check: r.revisar.length };
+    const cuerpo = { prod: tabProductos, check: tabCheck, mas: tabMas, trend: tabTrend }[_tab](r);
+    return `
+      <div class="m-cnt-car${R.live && R.live.corto > 0 ? ' am' : ''}">
+        <div class="m-cnt-big ${R.live && R.live.corto > 0 ? 'am' : ''}">${R.live ? (R.live.corto > 0 ? '−' + usd(R.live.corto) : R.live.sobra > 0 ? '+' + usd(R.live.sobra) : '$0') : esc(n1(R.botellas)) + ' bottles'}</div>
+        <p class="m-cnt-p">${CR().frase(r)}</p>
+        <div class="m-cnt-mini">
+          <div><b>${esc(n1(R.botellas))}</b><span>bottles${R.botellasAntes != null ? ' · ' + esc(firma(R.botellas - R.botellasAntes)) : ''}</span></div>
+          <div><b>${usd(R.valor)}</b><span>on the shelf</span></div>
+          <div><b class="${R.cortos ? 'am' : ''}">${R.cortos} · ${R.mas}</b><span>short · more</span></div>
+        </div>
+      </div>
+      <div class="m-sx-tabs" id="mcTabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${_tab === k ? 'on' : ''}" aria-selected="${_tab === k}">${t}${cuenta[k] ? `<em>${cuenta[k]}</em>` : ''}</button>`).join('')}</div>
+      <div class="m-cnt-cuerpo">${cuerpo}</div>`;
+  }
+
+  function pintar() {
+    if (!_el) return;
+    let html;
+    if (_error) html = `<div class="m-cnt-nada mal"><b>Could not load the counts</b>${esc(_error)}</div>`;
+    else if (_cargando || (!_sel && !_base) || (_sel && !_rep)) html = '<div class="m-cnt-nada">Loading…</div>';
+    else html = _sel ? htmlReporte(_rep) : htmlLista();
+    _el.innerHTML = html;
+    banda();
+  }
+  // Al escribir en el filtro, sólo la lista: rehacer el campo le quitaría
+  // el teclado.
+  function pintarLista() {
+    const l = _el && _el.querySelector('.m-cnt-lista');
+    if (!l || !_rep) return pintar();
+    const d = document.createElement('div');
+    d.innerHTML = tabProductos(_rep);
+    l.replaceWith(d.querySelector('.m-cnt-lista'));
+  }
+
+  function alTocar(ev) {
+    const f = ev.target.closest('[data-cnt]');
+    if (f) return abrirConteo(f.dataset.cnt);
+    const t = ev.target.closest('[data-tab]');
+    if (t && t.dataset.tab !== _tab) { _tab = t.dataset.tab; pintar(); }
+  }
+  function alEscribir(ev) {
+    if (ev.target.id !== 'mcQ') return;
+    _q = ev.target.value;
+    clearTimeout(_tq);
+    _tq = setTimeout(() => { _tq = 0; pintarLista(); }, 120);
+  }
+
+  function cerrar() {
+    _gen++;
+    if (_el) _el.remove();
+    _el = null; _sel = null; _rep = null;
+    if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }
+    const m = M();
+    if (m && m.salirBanda) m.salirBanda();
+    if (m && m.sinPestana) m.sinPestana(false);
+    pintarBoton();
+  }
+
+  function abrir() {
+    if (_el) return;
+    const donde = document.getElementById('mScreens') || document.body;
+    _el = document.createElement('div');
+    _el.className = 'm-cnt';
+    _el.addEventListener('click', alTocar);
+    _el.addEventListener('input', alEscribir);
+    donde.appendChild(_el);
+    // Cualquier pestaña la cierra y lleva a la suya, y ninguna se enciende
+    // mientras esté abierta: no es de ninguna (como Running out).
+    const m = M();
+    if (m && m.alIrse) _quitarIrse = m.alIrse(cerrar);
+    if (m && m.sinPestana) m.sinPestana(true);
+    pintarBoton();
+    // La lista se lee cada vez: un conteo recién cerrado tiene que salir.
+    _sel = null; _rep = null;
+    cargarLista();
+  }
+  function alternar() { if (_el) cerrar(); else abrir(); }
+
+  // El botón de la banda: encendido mientras la pantalla está abierta.
+  function pintarBoton() {
+    const b = document.getElementById('mTime');
+    if (!b) return;
+    b.classList.toggle('m-tm-on', !!_el);
+    b.setAttribute('aria-expanded', _el ? 'true' : 'false');
+  }
+
+  window.BarStockMobileCounts = { abrir, cerrar, alternar, abierta: () => !!_el, abrirConteo, aLista,
+    _estado: () => ({ sel: _sel, tab: _tab, rep: _rep, base: _base }) };
+})();

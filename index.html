@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="styles/theoretical-usage.css">
   <link rel="stylesheet" href="styles/chip-glow.css">
   <link rel="stylesheet" href="styles/mobile.css?v=mob5">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp297">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp298">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -100,7 +100,7 @@
   <link rel="stylesheet" href="styles/desk-home.css?v=dkh15">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf9">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf9b">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks3">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
   <link rel="stylesheet" href="styles/desk-sales.css?v=dksa3">
@@ -397,7 +397,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261128-203512</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261128-204933</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5617,7 +5617,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      pantallas del telefono porque son ellas las que la usan. -->
 <script src="src/rest-paginado.js?v=rp1"></script>
 <script src="src/toast-usage.js?v=tu8skip"></script>
-<script src="src/mobile-shell.js?v=msh36"></script>
+<script src="src/mobile-shell.js?v=msh37"></script>
 <!-- El gesto de las hojas: arrastrar para cerrar, y que el fondo no se
      mueva. Lo piden CUATRO pantallas (home, search, inventory, history),
      asi que va antes que las cuatro. Estaba debajo de mobile-home con un
@@ -5644,7 +5644,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/live-diagnostico.js?v=ld3"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
-<script src="src/count-report.js?v=cr4"></script>
+<script src="src/count-report.js?v=cr5"></script>
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8"></script>
@@ -5693,9 +5693,11 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/mobile-notif.js?v=mnf12"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
 <script src="src/count-insight.js?v=cnt13"></script>
-<script src="src/count-finish.js?v=cnt26extv"></script>
+<script src="src/count-finish.js?v=cnt26extvb"></script>
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
-<script src="src/mobile-time-machine.js?v=tm2"></script>
+<!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
+     el reporte de cada uno, con las cuentas de count-report.js. -->
+<script src="src/mobile-counts.js?v=mc1"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
 <script src="src/scan-count.js?v=scan21"></script>
 <script>
@@ -6399,7 +6401,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-transfers.js?v=dktx1"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn4"></script>
+<script src="src/desk-counts.js?v=dkn5"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

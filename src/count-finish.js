@@ -112,7 +112,7 @@
   // mejor. Por debajo de un minuto no se dice nada — esa diferencia es
   // ruido y presentarla como una mejora sería mentir.
   //
-  // `cola` existe por Time Machine: en sus tarjetas pequeñas cada conteo
+  // `cola` existe por Counts (antes Time Machine): en su lista cada conteo
   // se compara con el de justo antes y "than last time" sobra. Es esta
   // misma función y no una copia allí, para que la regla del minuto y
   // el redondeo no puedan separarse entre las dos pantallas.
@@ -1140,7 +1140,7 @@
   // `_porPedir` sale sólo para el test: es la cuenta que se enseña en
   // grande al cerrar, y comprobarla leyendo HTML sería comprobar el
   // formato, no la suma.
-  // `comparar` y `MINIMO_PARA_COMPARAR` salen para Time Machine, que
+  // `comparar` y `MINIMO_PARA_COMPARAR` salen para Counts (count-report.js), que
   // compara los mismos tiempos y tiene que hacerlo con la misma regla.
   window.BarStockCountFinish = { open, close, _porPedir: loPorPedir,
                                  comparar, MINIMO_PARA_COMPARAR };

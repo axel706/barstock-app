@@ -109,7 +109,7 @@
       // Sin boton de luna: en el telefono el modo claro no existe (ver
       // la cabecera de mobile-app.css). Un boton que no hace nada es
       // peor que no tener boton.
-      // Un botón a cada lado del logo: Time Machine a la izquierda, la
+      // Un botón a cada lado del logo: Counts a la izquierda, la
       // campana a la derecha.
       //
       // ── Sin botón de Ajustes ───────────────────────────────────────
@@ -119,8 +119,11 @@
       // caminos a la misma pantalla en la misma vista son uno de sobra.
       // La campana ocupó su esquina y la banda quedó simétrica.
       '<span class="m-band-izq">' +
-        '<button type="button" class="m-ico" id="mTime" aria-label="Time Machine">' +
-          '<i class="ti ti-history" aria-hidden="true"></i></button>' +
+        // Counts (antes Time Machine; Axel, 2026-11-29): el mismo botón,
+        // con el nombre y el icono de Counts del escritorio. "Time
+        // Machine" se queda para los respaldos de antes de borrar.
+        '<button type="button" class="m-ico" id="mTime" aria-label="Counts">' +
+          '<i class="ti ti-clock-hour-4" aria-hidden="true"></i></button>' +
       '</span>' +
       // El grupo de la derecha. Nace vacío: la campana la mete
       // mobile-notif.js cuando arranca.
@@ -135,12 +138,11 @@
     // (body.auth-locked > *) también la tapa, como a todo lo demás.
     document.body.insertBefore(_banda, document.body.firstChild);
 
-    // Time Machine es una hoja, no una pantalla: el botón la abre o la
-    // cierra, y es el propio módulo el que cambia el icono a X cuando
-    // pasa a pantalla completa.
+    // Counts es una pantalla (mobile-counts.js): el botón la abre o la
+    // cierra. Dentro, la banda pone su atrás en este mismo sitio.
     const tm = _banda.querySelector('#mTime');
     if (tm) tm.onclick = () => {
-      if (window.BarStockMobileTimeMachine) window.BarStockMobileTimeMachine.alternar();
+      if (window.BarStockMobileCounts) window.BarStockMobileCounts.alternar();
     };
   }
 
