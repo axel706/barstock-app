@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261129-100010",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261129-094044",
     "items": [
       "TripleSeat: Crown bar packages are recognized"
@@ -180,13 +186,6 @@
     "build": "20261126-173438",
     "items": [
       "Quick order and To buy: total, Live and Review on one line"
-    ]
-  },
-  {
-    "build": "20261126-172823",
-    "items": [
-      "To buy on desktop: tick what goes, order it as LOOP",
-      "Ordering from To buy marks the lines Ordered"
     ]
   }
 ]

@@ -1588,6 +1588,14 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   *TripleSeat · Developer tools* (`src/tripleseat-panel.js`)
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
+- `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
+  cada paquete de bar por cada 100 invitados, producto por producto: los
+  eventos de ~90 días de TripleSeat (acción `eventos`: día, invitados,
+  estado y paquete, sin nombres ni textos) contra lo vendido en Toast un
+  día normal del mismo día de la semana (sin eventos ni open bar). Sólo
+  los días con un evento; uno con "Consumption bar" después va con su
+  open bar. Para pedir de más ANTES de un evento (Axel, 2026-11-29),
+  no para el LIVE: Toast ya descuenta lo servido
 
 ---
 
@@ -2154,9 +2162,17 @@ locación (Will's & Bill's, Jockey), `sinLista`. El nombre que enseña una
 línea es el del paquete o un campo de nombre, NUNCA la descripción: con
 60 letras o menos salía tal cual y podía llevar a un cliente. Los campos
 de diagnóstico (`texto`, `esqueleto`, `primero`, `menu_item_id`) se
-quitaron. Falta: las hojas de Will's & Bill's y Jockey, qué es el licor
-de la casa, si Platinum incluye también lo premium, dónde se enseña
-(lámina) y pasarlo a botellas (`docs/plan-pedido.md` § 6).
+quitaron. **El objetivo** (Axel, 2026-11-29): NO el LIVE (Toast ya
+descuenta lo que se sirve en un evento), sino (1) un resumen de los
+eventos de la semana que viene (día, invitados, paquete) y (2) sugerir
+qué pedir de MÁS para cubrirlos, aparte de la orden normal, con lo que
+cada paquete suele consumir. Para (2), primero se MIDE: la acción
+`eventos` de lib/tripleseat.js (una página de la búsqueda por fechas y
+el detalle de cada evento que no es LOST ni borrado, 4 a la vez:
+`{ id, dia, invitados, estado, paquetes, sinReconocer, sinLista }`, sin
+nombres ni textos) y `tools/eventos.js` (`bsEventos`). Falta: lo que
+salga de la medición, las hojas de Will's & Bill's y Jockey, y las
+láminas del resumen y de la sugerencia (`docs/plan-pedido.md` § 6).
 
 **Lo que no se debe repetir:** el resumen de valores (`resumir`) enseñó
 entera la `description` de 50 eventos, con nombres de clientes, en un

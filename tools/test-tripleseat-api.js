@@ -468,6 +468,39 @@ grupo('las lineas de verdad: display_name, y sus cifras');
   prueba('sin la descripcion larga', !/hand crafted|precise guest/.test(JSON.stringify(r.body.lineas)));
 }
 
+grupo('eventos: los de un periodo con dia, invitados y paquete, para medir lo que consume cada paquete (Axel, 2026-11-29)');
+{
+  entorno();
+  const det = (id, items, extra) => ({ status: 200, body: { event: Object.assign({ id, location_id: 15361, documents: [{ id: 1, line_items: items }] }, extra || {}) } });
+  respuestas = { '/oauth2/token': LOGIN_OK,
+    '/v1/events/search.json': { status: 200, body: { total_pages: 1, results: [
+      { event: { id: 101, name: 'Smith wedding', status: 'DEFINITE', guest_count: 120, event_start: '2026-10-17T18:00:00-04:00', location_id: 15361 } },
+      { event: { id: 102, name: 'Lost one', status: 'LOST', guest_count: 50, event_start: '2026-10-18T18:00:00-04:00', location_id: 15361 } },
+      { event: { id: 103, name: 'Deleted', status: 'DEFINITE', guest_count: 40, deleted_at: '2026-10-01', event_start: '2026-10-19T18:00:00-04:00', location_id: 15361 } },
+      { event: { id: 104, name: 'Brunch for Colleen', status: 'TENTATIVE', guest_count: 30, event_start: '2026-10-25T00:30:00Z', location_id: 15361 } }
+    ] } },
+    '/v1/events/101.json': det(101, [
+      { display_name: 'Silver Open Bar · 3 hours', category: 'Beverage', quantity: 118, price: '39.0' },
+      { display_name: 'Consumption bar (after 8pm)', category: 'Beverage', quantity: 1, price: '0.0' },
+      { display_name: 'Tacos', category: 'Food', quantity: 120 }]),
+    '/v1/events/104.json': det(104, [
+      { display_name: '', category: 'Beverage', quantity: 30, description: 'Mimosa tower for Colleen' }])
+  };
+  const r = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
+  const ev = (r.body && r.body.eventos) || [];
+  prueba('contesta la lista, sin los LOST ni los borrados', r.body && r.body.ok && ev.map(e => e.id).join(',') === '101,104', JSON.stringify(r.body).slice(0, 300));
+  const a = ev[0] || {}, b = ev[1] || {};
+  prueba('cada uno con su dia (de Nueva York), sus invitados y su estado', a.dia === '2026-10-17' && a.invitados === 120 && a.estado === 'DEFINITE' && b.dia === '2026-10-24', JSON.stringify(ev));
+  prueba('   y sus paquetes reconocidos, con las horas y cuantos', a.paquetes && a.paquetes.map(p => p.clave).join(',') === 'silver,consumo' && a.paquetes[0].horas === 3 && a.paquetes[0].cantidad === 118, JSON.stringify(a.paquetes));
+  prueba('   y cuantas lineas de bebida no se reconocieron', b.paquetes.length === 0 && b.sinReconocer === 1 && a.sinReconocer === 0, JSON.stringify(b));
+  prueba('sin nombres ni textos de clientes', !/Smith|Colleen|wedding|Mimosa tower|Lost one/.test(JSON.stringify(r.body)), JSON.stringify(r.body).slice(0, 400));
+  prueba('dice cuantas paginas hay', r.body.pagina === 1 && r.body.paginas === 1);
+  prueba('sólo lee: un POST para el token, lo demas GET', peticiones.filter(x => x.metodo !== 'GET').every(x => /oauth2\/token/.test(x.url)));
+  prueba('el detalle se pide sólo de los que cuentan', !peticiones.some(x => /events\/10[23]\.json/.test(x.url)));
+  const sin = await llamar({ accion: 'eventos', params: { event_start_date: '2026-10-01', event_end_date: '2026-10-31' } });
+  prueba('sin locacion ni fechas no se llama a TripleSeat', sin.body && sin.body.ok === false && /location_id/.test(sin.body.error) && peticiones.length === 0, JSON.stringify(sin.body));
+}
+
 grupo('el paquete de bar de cada linea, reconocido con la lista de Crown (Axel, 2026-11-29)');
 {
   entorno();
