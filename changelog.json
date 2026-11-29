@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261128-230737",
+    "items": [
+      "Morning email: invoices moved to the end",
+      "No more standout drink in the morning email"
+    ]
+  },
+  {
     "build": "20261128-225456",
     "items": [
       "Morning email: a clearer subject, status first"
@@ -181,12 +188,6 @@
     "items": [
       "Invoices on desktop: list and invoice side by side",
       "\"It arrived before the count\" links to an earlier order"
-    ]
-  },
-  {
-    "build": "20261126-165250",
-    "items": [
-      "It arrived before the count: link to an earlier order"
     ]
   }
 ]

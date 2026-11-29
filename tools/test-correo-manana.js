@@ -276,21 +276,6 @@ grupo('el lunes: el resumen de la semana (Axel, 2026-11-17, sobre lámina)');
   prueba('   los nombres, escapados', !/<b>x/.test(pourRaro));
 }
 
-grupo('el que destaca ayer (Axel, 2026-11-29, bloque 10)');
-{
-  const base = { local: 'The Crown Tavern', hoy: '2026-11-15', ayer: Object.assign({}, AYER, { fecha: '2026-11-14' }), agotan: [] };
-  const con = (x) => texto(M.armar(Object.assign({}, base, { destacado: x })).html).replace(/ ([,.:;])/g, '$1');
-  const t1 = con({ nombre: 'Espresso Martini', vendido: 23, normal: 11 });
-  prueba('"Yesterday\'s standout" con cuántas veces lo de siempre', /Yesterday's standout/i.test(t1) && /Espresso Martini sold 23, about 2\.1× a usual Saturday \(11\)\./.test(t1), t1.slice(t1.indexOf('tandout') - 20, t1.indexOf('tandout') + 200));
-  const t2 = con({ nombre: 'Old Fashioned', vendido: 15, normal: 9 });
-  prueba('por debajo del doble, en %', /Old Fashioned sold 15, 67% more than a usual Saturday \(9\)\./.test(t2), t2.slice(t2.indexOf('tandout'), t2.indexOf('tandout') + 200));
-  const t3 = con({ nombre: 'Pumpkin Mule', vendido: 9, normal: 0 });
-  prueba('lo que un sábado no suele vender', /Pumpkin Mule sold 9; a usual Saturday doesn't sell it\./.test(t3), t3.slice(t3.indexOf('tandout'), t3.indexOf('tandout') + 200));
-  prueba('sin destacado, no hay bloque', !/standout/i.test(texto(M.armar(base).html)));
-  prueba('el nombre, escapado', !/<b>x/.test(M.armar(Object.assign({}, base, { destacado: { nombre: '<b>x', vendido: 9, normal: 2 } })).html));
-  prueba('basura no entra', !/standout/i.test(texto(M.armar(Object.assign({}, base, { destacado: { nombre: 'x', vendido: 'mucho' } })).html)));
-}
-
 grupo('el lunes: Live vs count, con lo que podría ser (Axel, 2026-11-17)');
 {
   // "Que no sólo ponga el dato sino que sugiera qué estuvo mal, qué
@@ -623,15 +608,6 @@ grupo('en la app: los números salen de los mismos módulos');
   const t0 = d.agotan[0] || {};
   prueba('con cuánto pedir, de cuantoPedir', t0.pedir === 8 && Math.abs(t0.vende - 8.3) < 1e-9 && t0.queda === 0.6 && t0.agota === '2026-11-12', JSON.stringify(t0));
 
-  {
-    const wd = await app();
-    let llamada = null;
-    wd.BarStockToastSales = { ahora: async () => ({ hoy: '2026-11-12', base: { b: 1 }, semana: [{ fecha: '2026-11-10' }, Object.assign({}, AYER)] }),
-      destacado: (o, f) => { llamada = [o, f]; return { nombre: 'Espresso Martini', vendido: 23, normal: 11 }; } };
-    const dd = await wd.BarStockMorningReport.datos();
-    prueba('el que destaca ayer: toast-sales.destacado con la base y la fecha de ayer', !!llamada && llamada[0].b === 1 && llamada[1] === AYER.fecha &&
-      dd.destacado && dd.destacado.nombre === 'Espresso Martini', JSON.stringify([llamada && llamada[1], dd.destacado]));
-  }
   for (const [ro, prev] of [[{ estado: 'contando' }, 'counting'], [{ estado: 'listo', hoy: '2026-11-12', suficiente: false, filas: [] }, 'history'],
     [async () => { throw new Error('cloud down'); }, 'error'], [{ estado: 'sinConteo' }, 'error']]) {
     w = await app(ro);

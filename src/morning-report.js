@@ -154,11 +154,6 @@
       try { out.facturas = await facturasNuevas(dias); }
       catch (e) { console.warn('[morning] facturas:', (e && e.message) || e); out.facturas = null; }
     }
-    // El que destaca ayer (Axel, 2026-11-29, bloque 10 de la lámina):
-    // toast-sales.destacado, sobre la misma lectura de la tarjeta.
-    if (a && v && v.base && TS.destacado) {
-      try { out.destacado = TS.destacado(v.base, a.fecha) || null; } catch (e) { out.destacado = null; }
-    }
 
     let ro = null;
     try { ro = R && R.ahora ? await R.ahora() : null; }

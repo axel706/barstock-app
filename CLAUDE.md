@@ -1881,14 +1881,9 @@ que miente.
    el par al que lo llevaría su Apply (`product-weeks.paso`, ±2, no el
    óptimo) y lo que usa a la semana. Lo reúne `pourIq()` de
    src/morning-report.js; el servidor carga `product-weeks` para eso.
-   **El que destaca ayer** va en el de cada día (Axel, 2026-11-29,
-   bloque 10, aunque el 2026-11-12 quitó "What stood out"): UN artículo
-   de Toast (licor o vino) que se salió de lo que ese día de la semana
-   suele vender, "Espresso Martini sold 23, about 2.1× a usual Saturday
-   (11)". `toast-sales.destacado(base, fecha)`: mediana de los mismos
-   días cargados antes (sin venta = 0, 4 como mínimo), y al menos 6
-   unidades, 4 más y 1.5× lo de siempre; si no, no hay bloque.
-   **Las facturas desde ayer** van en el de cada día (bloque 4): las que
+   **Las facturas desde ayer** van al FINAL del de cada día, tras lo que
+   se acaba (bloque 4; Axel quitó el trago que destacaba, bloque 10, el
+   mismo día que lo pidió): las que
    MarginEdge registró ayer (`created_date`; sin ella, su fecha), y
    anteayer también si el correo de ayer no salió (anteayer cerrado).
    Cada una con su orden y lo que dice el reparto de Sent y del LIVE

@@ -108,6 +108,13 @@ const texto = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/
     const dos = texto(M.armar(Object.assign({}, base, { facturas: Object.assign({}, FAC, { dias: ['2026-11-27', '2026-11-28'] }) })).html);
     prueba('dos días: "since Friday"', /came in since Friday/.test(dos), dos.slice(dos.indexOf('Invoices'), dos.indexOf('Invoices') + 200));
     prueba('sin facturas, no hay bloque', !/Invoices since/i.test(texto(M.armar(Object.assign({}, base, { facturas: { dias: ['2026-11-28'], lista: [] } })).html)));
+    // Axel, 2026-11-29: "manda al final del correo la parte de las
+    // invoices" (y quitó el trago que destacaba).
+    const fin = texto(M.armar(Object.assign({}, base, { facturas: FAC, destacado: { nombre: 'Espresso Martini', vendido: 23, normal: 11 },
+      agotan: [{ producto: "Tito's", queda: 1, agota: '2026-11-30', vende: 3, llega: 0, pedir: 2 }] })).html);
+    prueba('las facturas, al final: después de lo que se acaba y antes de la despedida', fin.indexOf("Won't make it") > 0 &&
+      fin.indexOf('Invoices since') > fin.indexOf("Won't make it") && fin.indexOf('Open BarStock') > fin.indexOf('Invoices since'), fin.slice(0, 200));
+    prueba('sin el trago que destacaba', !/standout|Espresso Martini/i.test(fin));
     prueba('nombres escapados', !/<b>x/.test(M.armar(Object.assign({}, base, { facturas: { dias: ['2026-11-28'], lista: [{ vendor: '<b>x', numero: '1', total: 1, botellas: 1, sinOrden: true, ordenes: [] }] } })).html));
   }
 
