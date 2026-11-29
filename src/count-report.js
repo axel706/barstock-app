@@ -333,10 +333,20 @@
       .sort((a, b) => String(b.cycle_end).localeCompare(String(a.cycle_end))).slice(0, SEMANAS).reverse();
     return lista.map(c => {
       const fs = (filas || []).filter(f => f.cycle_id === c.id);
-      const sinReceta = (Array.isArray(c.unconverted) ? c.unconverted : [])
-        .filter(x => x && /recipe missing/i.test(String(x.motivo || '')))
-        .reduce((t, x) => t + num(x.unidades), 0);
-      return Object.assign({ id: c.id, fin: c.cycle_end, este: !!(hasta && c.id === hasta.id), sinReceta: Math.round(sinReceta) }, resumenCiclo(fs));
+      // Los tragos de Toast cuya receta EXISTE pero está vacía ("Recipe
+      // missing" de toast-usage), con cuántos se vendieron: son TRAGOS, no
+      // recetas (Axel: "ahí sólo hay como 4 items sin receta, ¿de dónde
+      // saca 82?"), así que se dice cuáles. Del más vendido al menos; el
+      // mismo trago con dos motivos se junta.
+      const porNombre = new Map();
+      for (const x of (Array.isArray(c.unconverted) ? c.unconverted : [])) {
+        if (!x || !x.nombre || !/recipe missing/i.test(String(x.motivo || ''))) continue;
+        porNombre.set(String(x.nombre), (porNombre.get(String(x.nombre)) || 0) + num(x.unidades));
+      }
+      const sinRecetaLista = [...porNombre].map(([nombre, u]) => ({ nombre, unidades: Math.round(u) }))
+        .filter(x => x.unidades > 0).sort((a, b) => b.unidades - a.unidades || a.nombre.localeCompare(b.nombre));
+      const sinReceta = sinRecetaLista.reduce((t, x) => t + x.unidades, 0);
+      return Object.assign({ id: c.id, fin: c.cycle_end, este: !!(hasta && c.id === hasta.id), sinReceta, sinRecetaLista }, resumenCiclo(fs));
     });
   }
 

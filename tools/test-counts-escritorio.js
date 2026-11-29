@@ -61,7 +61,7 @@ const INDEX = leer('index.html');
   const fin = (d) => new Date(Date.parse(d + 'T02:30:00Z')).toISOString();
   const SES = [{ id: 1, week_key: '2026-11-16', finished_at: fin('2026-11-17'), active_ms: 78 * 60000, items: 188 },
     { id: 2, week_key: '2026-11-23', finished_at: fin('2026-11-24'), active_ms: 72 * 60000, items: 190 }];
-  const CIC = [{ id: 'c1', cycle_start: fin('2026-11-17'), cycle_end: fin('2026-11-24'), end_day: '2026-11-23', status: 'final', unconverted: [] }];
+  const CIC = [{ id: 'c1', cycle_start: fin('2026-11-17'), cycle_end: fin('2026-11-24'), end_day: '2026-11-23', status: 'final', unconverted: [{ nombre: 'Margarita', motivo: 'Recipe missing', unidades: 31 }, { nombre: 'Bloody Mary', motivo: 'Recipe missing', unidades: 20 }, { nombre: 'Corona', motivo: 'Not matched (Beer)', unidades: 40 }] }];
   const F = [{ cycle_id: 'c1', item_name: "Tito's", start_count: 8, arrived: 12, sold: 9.4, counted: 8, expected: 10.6, difference: -2.6, unit_price: 24, in_toast: true,
     checked: { n: 9, at: '2026-11-20T18:00:00Z', by: 'Mia' } },
   { cycle_id: 'c1', item_name: 'Aperol', start_count: 3, arrived: 6, sold: 4.1, counted: 4.9, expected: 4.9, difference: 0, unit_price: 20, in_toast: true, checked: null }];
@@ -109,6 +109,10 @@ const INDEX = leer('index.html');
   prueba('lo que cuadra: "even" y sin franja', /even/.test(aperol.textContent) && !aperol.querySelector('.dkn-wy'));
   prueba('el resumen y a dónde se fue el dinero', !!caja.querySelector('.dkn-verd') && !!caja.querySelector('.dkn-cas'));
   prueba('las tres tarjetas y semana tras semana', caja.querySelectorAll('.dkn-tres > .dkn-car').length === 3 && /Week after week/.test(caja.textContent));
+  // Axel, 2026-11-28: "ahí sólo hay como 4 items sin receta, ¿de dónde saca 82?".
+  const sr = caja.querySelector('.dkn-sr');
+  prueba('los tragos sin receta, con sus nombres y cuántos (no sólo "51 drinks")', !!sr && /51 drinks sold without a recipe/.test(sr.textContent)
+    && /Margarita · 31/.test(sr.textContent) && /Bloody Mary · 20/.test(sr.textContent) && /recipes are empty/.test(sr.textContent), sr && sr.textContent.replace(/\s+/g, ' '));
   prueba('sin "Recount" (no hay panel de botella fuera de un conteo)', !/Recount/.test(caja.textContent) && !/Recount/.test(DC.replace(/\/\/.*$/gm, '')));
 
   grupo('4. Volver y sólo leer');

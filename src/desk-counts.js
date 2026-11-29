@@ -183,8 +183,15 @@
       : `<p class="dkn-nd">${r.sinCiclo ? 'Needs Live vs count, saved since Nov 15.' : `Nothing off on the same side ${CR().SEGUIDAS} counts in a row.`}</p>`;
     const S = r.semanas || [];
     const smax = Math.max.apply(null, S.map(x => Math.abs(x.corto > 0 ? x.corto : x.sobra)).concat([1]));
-    const semanas = S.length ? `<div class="dkn-car"><div class="dkn-k dkn-kr"><span>Week after week · Live vs count</span>${S.length && S[S.length - 1].sinReceta ? `<span class="am">${S[S.length - 1].sinReceta} drinks sold this week without a recipe</span>` : ''}</div>
-      <div class="dkn-bars">${S.map(x => { const v = x.corto > 0 ? -x.corto : x.sobra; return `<div><b>${v ? usdF(v) : '$0'}</b><i class="${x.este ? 'on' : ''}${v > 0 ? ' p' : ''}" style="height:${Math.max(4, Math.round(Math.abs(v) / smax * 100))}%"></i><span>${esc(dia(x.fin))}${x.dentro != null ? ' · ' + x.dentro + ' %' : ''}</span></div>`; }).join('')}</div></div>` : '';
+    // Los tragos sin receta de ESTE conteo, con sus nombres: "82 drinks"
+    // sin decir cuáles se leía como 82 recetas por escribir (Axel: "ahí
+    // sólo hay como 4 items sin receta"). Son tragos vendidos de cócteles
+    // cuya receta está vacía en Settings › Toast › Recipes.
+    const ult = S.length ? S[S.length - 1] : null;
+    const sinR = ult && ult.sinReceta ? `<p class="dkn-p dkn-sr"><b class="am">${ult.sinReceta} drinks sold without a recipe</b> this week: their recipes are empty in Settings › Toast › Recipes, so Live couldn't take them from any bottle.
+        <span class="dkn-px">${(ult.sinRecetaLista || []).map(x => `<span>${esc(x.nombre)} · ${esc(x.unidades)}</span>`).join('')}</span></p>` : '';
+    const semanas = S.length ? `<div class="dkn-car"><div class="dkn-k">Week after week · Live vs count</div>
+      <div class="dkn-bars">${S.map(x => { const v = x.corto > 0 ? -x.corto : x.sobra; return `<div><b>${v ? usdF(v) : '$0'}</b><i class="${x.este ? 'on' : ''}${v > 0 ? ' p' : ''}" style="height:${Math.max(4, Math.round(Math.abs(v) / smax * 100))}%"></i><span>${esc(dia(x.fin))}${x.dentro != null ? ' · ' + x.dentro + ' %' : ''}</span></div>`; }).join('')}</div>${sinR}</div>` : '';
     return `
       <div class="dkn-top">
         <div class="dkn-car dkn-verd${R.live && R.live.corto > 0 ? ' am' : ''}">

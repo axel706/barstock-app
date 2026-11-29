@@ -149,6 +149,10 @@ prueba("Tito's se repite tres conteos del mismo lado", rep.reincidentes.length =
 const S = CR.armarSemanas(CIC, FIL, CIC[0]);
 prueba('las semanas, de la más vieja a la de este conteo', S.length === 3 && S[2].este && S[0].id === 'c10');
 prueba('con los tragos sin receta del ciclo (no la cerveza sin emparejar)', S[2].sinReceta === 31);
+// Axel, 2026-11-28: "ahí sólo hay como 4 items sin receta, ¿de dónde saca
+// 82?". Son TRAGOS vendidos, no recetas: se dice cuáles y cuántos.
+prueba('cuáles son, con cuántos se vendieron de cada uno', Array.isArray(S[2].sinRecetaLista) && S[2].sinRecetaLista.length === 1
+  && S[2].sinRecetaLista[0].nombre === 'Margarita' && S[2].sinRecetaLista[0].unidades === 31, JSON.stringify(S[2].sinRecetaLista));
 
 grupo('5. Sin el ciclo (los conteos de antes del 15): nada inventado');
 const viejo = CR.armarReporte({ semana: '2026-11-17', previa: null, sesion: SES[2], sesionPrevia: null, fotos: FOTOS, ciclo: null, ciclos: [], filas: [], master: MASTER });

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-203512",
+    "items": [
+      "Counts: which drinks had no recipe, and how many"
+    ]
+  },
+  {
     "build": "20261128-202641",
     "items": [
       "Counts: bottles counted in each count"
@@ -185,14 +191,6 @@
       "Sent: list and order scroll on their own",
       "Sent: buttons fixed at the bottom, totals stay on top",
       "Sent: products shows bottles, not lines"
-    ]
-  },
-  {
-    "build": "20261126-134613",
-    "items": [
-      "Desktop Sent: orders left, the chosen one right",
-      "What arrived vs ordered, with search and filters",
-      "JPG export kept next to Resend"
     ]
   }
 ]
