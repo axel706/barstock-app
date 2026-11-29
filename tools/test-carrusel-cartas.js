@@ -48,7 +48,7 @@ function entorno(items, extra) {
     estado: () => 'done', resetAt: () => '2026-10-25T08:00:00Z',
     fmtDate: () => 'Oct 25', edadCiclo: () => 2 * 86400000, cicloViejo: () => false
   };
-  w.BarStockMobile = { ir() {} };
+  w.BarStockMobile = { ir() {}, register() {} };
   if (extra) extra(w);
   for (const f of ['src/home-orden.js', 'src/bottle-profiles.js', 'src/vendor-logo.js', 'src/running-out.js', 'src/home-cartas.js', 'src/mobile-home.js']) {
     if (fs.existsSync(path.join(RAIZ, f))) new Function(leer(f))();
@@ -337,5 +337,53 @@ grupo('Counting: tres columnas (lámina D)');
   prueba('sin conteo anterior, sin barra ni porcentaje', !!c && !c.querySelector('.m-hc-barra') && !/%/.test(c.textContent));
 }
 
-console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
-process.exit(mal ? 1 : 0);
+grupo('Events · next 7 days (Axel, 2026-11-29, lámina "Events · where they show", 1C)');
+(async () => {
+  const dia = (k) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(new Date(Date.now() + k * 864e5));
+  const ev = (k, clave, nombre, inv) => ({ id: k + nombre, dia: dia(k), invitados: inv, paquete: clave ? { clave, nombre } : null, sinReconocer: !clave });
+  const con = (eventos, items) => (w) => {
+    w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
+    new w.Function('module', leer('src/bar-packages.js'))(undefined);
+    new w.Function(leer('src/eventos-pedido.js'))();
+    w.__pedidas = 0;
+    w.BarStockEventosPedido.proximos = async () => { w.__pedidas++; return { estado: 'listo', locacion: 15361, eventos }; };
+  };
+  const EV = [ev(1, 'silver', 'Silver Open Bar', 88), ev(2, 'consumo', 'Consumption Bar', 60), ev(2, 'gold', 'Gold Open Bar', 45),
+    ev(3, null, null, 30), ev(9, 'silver', 'Silver Open Bar', 200)];
+  let w = entorno([], con(EV));
+  let h = pintar(w);
+  await new Promise(r => setTimeout(r, 20));
+  let c = tarjeta(h, /Events/);
+  prueba('con eventos en los próximos 7 días, su tarjeta (violeta, libre)', !!c && c.classList.contains('m-hero-violet') && c.classList.contains('m-hero-libre'),
+    c ? c.className : Array.from(h.querySelectorAll('.m-hero-k')).map(x => x.textContent).join(' | '));
+  const t = (x) => (x ? x.textContent.replace(/\s+/g, ' ').trim() : '');
+  prueba('el total: eventos con bar e invitados (sin el de dentro de 9 días)', !!c && /4 events · 223 guests/.test(t(c.querySelector('.m-hc-big'))), c && t(c.querySelector('.m-hc-big')));
+  const filas = c ? Array.from(c.querySelectorAll('.m-hc-ev')).map(t) : [];
+  prueba('tres renglones caben: día, paquete e invitados', filas.length === 3 && /Silver/.test(filas[0]) && /88$/.test(filas[0]) && /Gold/.test(filas[2]), filas.join(' | '));
+  prueba('…y el pie dice lo que no cupo', !!c && /and 1 more/.test(t(c.querySelector('.m-hero-vs'))), c && t(c.querySelector('.m-hero-vs')));
+  const b = c && c.querySelector('[data-go]');
+  prueba('"What to order extra · N" con lo de más de esos eventos', !!b && /^What to order extra · \d+$/.test(t(b)) && Number(/\d+$/.exec(t(b))[0]) > 0, b && t(b));
+  let fui = null;
+  w.BarStockMobile.ir = (x) => { fui = x; };
+  if (b) b.click();
+  prueba('…que lleva a Orders, donde cada proveedor tiene su bloque', fui === 'orders', String(fui));
+  prueba('no es del escritorio (sus sitios son fijos): soloTelefono', w.BarStockMobileHome.datos && (w.BarStockMobileHome.datos().tarjetas || []).some(x => x && x.fase === 'eventos' && x.soloTelefono),
+    JSON.stringify((w.BarStockMobileHome.datos && (w.BarStockMobileHome.datos().tarjetas || []).map(x => x && x.fase)) || []));
+
+  w = entorno([], con([ev(1, 'consumo', 'Consumption Bar', 40)]));
+  h = pintar(w);
+  await new Promise(r => setTimeout(r, 20));
+  c = tarjeta(h, /Events/);
+  prueba('una semana normal de eventos: la tarjeta sale, sin botón, y lo dice', !!c && !c.querySelector('[data-go]') && /Covered by the usual order/.test(t(c.querySelector('.m-hero-vs'))),
+    c && t(c));
+
+  w = entorno([], con([ev(9, 'silver', 'Silver Open Bar', 100)]));
+  h = pintar(w);
+  await new Promise(r => setTimeout(r, 20));
+  prueba('sin eventos en 7 días, sin tarjeta', !tarjeta(h, /Events/));
+  prueba('los eventos se piden una vez, no en cada pintado', w.__pedidas === 1, String(w.__pedidas));
+
+  console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
+  process.exit(mal ? 1 : 0);
+})();

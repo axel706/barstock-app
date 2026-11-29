@@ -146,5 +146,17 @@
       '<div class="m-hc-trq"><b>' + esc(o.cantidad) + '</b><span>' + esc(o.producto) + '</span></div>';
   }
 
-  window.BarStockHomeCartas = { botellas, silueta, proveedores, llegadas, pista, pasos, columnas, traslado, esc };
+  // ── Events · next 7 days (Axel, 2026-11-29, lámina 1C) ──────────────
+  // El total grande y un renglón por evento: día, el paquete en su
+  // pastilla (el color de su nivel; sin reconocer, ámbar punteada) e
+  // invitados. Tres renglones, los que caben en el cuerpo de la tarjeta.
+  // o = { titulo, sub, filas: [{ dia, pk, clave, resto, inv }] }
+  function eventos(o) {
+    return '<div class="m-hc-big">' + esc(o.titulo) + (o.sub ? ' <small>' + esc(o.sub) + '</small>' : '') + '</div>' +
+      '<div class="m-hc-evs">' + (o.filas || []).slice(0, 3).map(f =>
+        '<div class="m-hc-ev"><b>' + esc(f.dia) + '</b><i class="m-hc-pk m-hc-pk-' + esc(f.clave || 'no') + '">' + esc(f.pk) + '</i>' +
+        '<span>' + esc(f.resto) + '</span><em>' + esc(f.inv) + '</em></div>').join('') + '</div>';
+  }
+
+  window.BarStockHomeCartas = { botellas, silueta, proveedores, llegadas, pista, pasos, columnas, traslado, eventos, esc };
 })();

@@ -322,8 +322,11 @@
   function sugHtml(r, q, puede) {
     const sg = sugerencia(r);
     if (!sg) return '';
-    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b> &middot; ${esc(sg.texto)}</span>${
-      puede && sg.pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${sg.pedir}">Use ${esc(n2(sg.pedir))}</button>` : ''}</div>`;
+    // Lo de los eventos va dentro (2026-11-29): sin eso, tras "Add" del
+    // bloque de eventos la línea decía "Use 6" y ese botón lo deshacía.
+    const ev = _evN.get(r.item) || 0, pedir = num(sg.pedir) + ev;
+    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''} &middot; ${esc(sg.texto)}</span>${
+      puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>`;
   }
   // ── Lo que no llega a su entrega (Axel, 2026-11-19, lámina C) ──────
   //
@@ -413,6 +416,77 @@
     });
   }
 
+  // ── Los eventos que cubre esta orden (Axel, 2026-11-29, lámina
+  // "Events · where they show", 2B) ────────────────────────────────────
+  //
+  // Arriba del proveedor, como lo que no llega a su entrega: lo que piden
+  // de MÁS los eventos DEFINITE de TripleSeat entre la llegada de esta
+  // orden y la siguiente (sugerencia.ventana), cada uno con SUS
+  // invitados, menos lo de una semana típica de eventos, que la
+  // sugerencia ya lleva (eventos-pedido.js). Sólo los productos de este
+  // proveedor; "Add" pone lo sugerido más lo de los eventos (nunca baja
+  // lo que ya hay) y "Add all" lo de todos. Lo ya pedido así sale
+  // "Covered": se mira la cantidad de la orden contra lo sugerido más lo
+  // de los eventos, así que se sostiene al recargar y no se suma dos
+  // veces. El par no se toca. Sin cifras de la locación, sin bloque.
+  const EP = () => window.BarStockEventosPedido;
+  let _ev = null, _evT = 0, _evPidiendo = false;
+  // Lo de los eventos de cada producto del proveedor abierto, para que la
+  // sugerencia de su línea lo cuente (lo pone pintarDetalle).
+  let _evN = new Map();
+  function prepararEventos() {
+    if (!EP() || _evPidiendo || (_ev && Date.now() - _evT < 15 * 60 * 1000)) return;
+    _evPidiendo = true;
+    // 16 días: la siguiente entrega de un proveedor semanal puede caer a
+    // dos semanas de hoy.
+    EP().proximos({ dias: 16 }).then(r => { _ev = r; _evT = Date.now(); _evPidiendo = false; if (_vendor) repintar(); })
+      .catch(() => { _evPidiendo = false; });
+  }
+  function eventosDe(vendor) {
+    if (!EP() || !EP().paraProveedor || !_ev || !S() || !S().ventana || !_sugListo.has(vendor)) return null;
+    const w = S().ventana(vendor);
+    if (!w) return null;
+    const filas = master().filter(r => r && r.item && r.vendor === vendor);
+    const pp = EP().paraProveedor(_ev, { desde: w.desde, hasta: w.hasta, nombres: new Set(filas.map(r => r.item)) });
+    if (!pp || !pp.lineas.length) return null;
+    const lineas = pp.lineas.map(l => {
+      const r = filas.find(x => x.item === l.producto);
+      const sg = sugerencia(r);
+      const base = sg ? num(sg.pedir) : 0, q = cantidad(r);
+      return Object.assign({ r, i: master().indexOf(r), objetivo: Math.max(q, base) + l.n, cubierto: q >= base + l.n }, l);
+    });
+    return { w, eventos: pp.eventos, sinMedir: pp.sinMedir, lineas };
+  }
+  function eventosHtml(x, vendor) {
+    if (!x) return '';
+    const puede = ajustable({ vendor });
+    const total = x.lineas.reduce((t, l) => t + l.n, 0);
+    const faltan = x.lineas.filter(l => !l.cubierto);
+    const nEv = x.eventos.length;
+    const evs = x.eventos.map(e => EP().etiqueta(e) + ' ' + e.invitados).join(' · ');
+    const sinInv = x.sinMedir.reduce((t, e) => t + e.invitados, 0);
+    return `
+      <div class="m-ord-pte m-ord-ev">
+        <div class="m-ord-ev-k">Events this order covers</div>
+        <div class="m-ord-pte-sum"><span class="m-ord-pte-n">${total}</span><span class="m-ord-pte-t">extra for ${nEv} event${nEv === 1 ? '' : 's'}${
+          faltan.length ? '' : ' · all covered'}<small>${esc(evs)} · ${esc(x.w.llegaTxt)} → next ${esc(x.w.sigTxt)}</small></span></div>
+        ${x.lineas.map(l => `
+          <div class="m-ord-pte-sep"></div>
+          <div class="m-ord-pte-i">
+            <div class="m-ord-pte-top">
+              <b>${esc(l.producto)}</b>
+              <span class="m-ord-ev-n">+${l.n}</span>
+              ${l.cubierto ? '<span class="m-ord-ev-ok">Covered</span>' : puede
+                ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}
+            </div>
+            <small>${esc(l.de.join(' · '))}</small>
+          </div>`).join('')}
+        ${x.sinMedir.length ? `<small class="m-ord-ev-sin">${x.sinMedir.length} event${x.sinMedir.length === 1 ? '' : 's'} with a bar not recognized · ${sinInv} guests</small>` : ''}
+        ${puede && faltan.length ? `<button type="button" class="m-ord-use m-ord-ev-todo" data-evtodo="${esc(JSON.stringify(faltan.map(l => [l.i, l.objetivo])))}">Add all ${
+          faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
+      </div>`;
+  }
+
   // Lo que no sale en la orden (está en su par) y la app pediría: ni
   // excluido a mano ("dije que no"), ni ya colocado este ciclo.
   function noEnLaOrden(v, fuera) {
@@ -435,6 +509,9 @@
     if (!v) { _vendor = null; if (_esc) { host.innerHTML = ''; return; } return pintarResumen(host); }
     const fuera = excluidas(v.nombre);
     prepararSugerencia(v.nombre);
+    prepararEventos();
+    const evx = eventosDe(v.nombre);
+    _evN = new Map(evx ? evx.lineas.map(l => [l.producto, l.n]) : []);
     const extra = noEnLaOrden(v, fuera);
 
     // El mismo orden que el escritorio: lo más urgente arriba. Repasar
@@ -469,6 +546,7 @@
            lo que está al final no se encuentra. -->
       ${baseHtml()}
       ${puentesHtml(v.nombre)}
+      ${eventosHtml(evx, v.nombre)}
 
       ${!enB && v.filas.length ? `<button type="button" class="m-ord-enviar" id="moSend">
         Review and send
@@ -1352,6 +1430,16 @@
   }
 
   function enganchar(host) {
+    // "Add all" de los eventos: lo de cada producto que falta, una vez.
+    host.querySelectorAll('[data-evtodo]').forEach(b => {
+      b.onclick = () => {
+        if (!hay('updateFinalOrder')) return;
+        let pares = [];
+        try { pares = JSON.parse(b.dataset.evtodo) || []; } catch (e) { pares = []; }
+        for (const [i, n] of pares) { _fallos.delete(clave(master()[i] || {})); window.updateFinalOrder(i, n); }
+        repintar();
+      };
+    });
     // "Use N" y "Add N": la cantidad a mano, como el −/+ (updateFinalOrder).
     host.querySelectorAll('[data-use]').forEach(b => {
       b.onclick = () => {

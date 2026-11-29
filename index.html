@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="styles/theoretical-usage.css">
   <link rel="stylesheet" href="styles/chip-glow.css">
   <link rel="stylesheet" href="styles/mobile.css?v=mob5">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp299b">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp300">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -100,7 +100,7 @@
   <link rel="stylesheet" href="styles/desk-home.css?v=dkh15">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf9b">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf9c">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks3">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
   <link rel="stylesheet" href="styles/desk-sales.css?v=dksa3">
@@ -397,7 +397,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261129-111618</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261129-113346</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5599,7 +5599,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      eventos que vienen (sin pantalla todavía): después de dev-panel, que
      hace la llamada a TripleSeat. -->
 <script src="src/bar-packages.js?v=bp1"></script>
-<script src="src/eventos-pedido.js?v=ep1"></script>
+<script src="src/eventos-pedido.js?v=ep2"></script>
 <script src="src/toast-panel.js?v=tp3"></script>
 <script src="src/toast-pours.js?v=tp1"></script>
 <script src="src/toast-links.js?v=tl3"></script>
@@ -5645,7 +5645,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/run-out.js?v=ro14"></script>
 <script src="src/home-orden.js?v=ho2"></script>
 <script src="src/live-cache.js?v=lc14"></script>
-<script src="src/sugerencia.js?v=sg3"></script>
+<script src="src/sugerencia.js?v=sg4"></script>
 <script src="src/live-diagnostico.js?v=ld3"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
@@ -5653,7 +5653,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8e"></script>
-<script src="src/morning-report.js?v=mr8f"></script>
+<script src="src/morning-report.js?v=mr8g"></script>
 <script src="src/mobile-sales.js?v=msl5"></script>
 <!-- La cabecera de producto que comparten la ficha de busqueda y la
      hoja de Inventory. Va ANTES que las dos: ambas la piden al
@@ -5661,7 +5661,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/check-shelf.js?v=cs1"></script>
 <script src="src/bottle-search.js?v=bs6"></script>
 <script src="src/vendor-logo.js?v=vl2"></script>
-<script src="src/home-cartas.js?v=hc4"></script>
+<script src="src/home-cartas.js?v=hc5"></script>
 <script src="src/transfer-confirm.js?v=tc7"></script>
 <script src="src/mobile-transfers.js?v=mtx5"></script>
 <script src="src/product-hero.js?v=ph10"></script>
@@ -5672,11 +5672,11 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/product-weeks.js?v=pw2"></script>
 <script src="src/band-dock.js?v=dock16"></script>
 <script src="src/mobile-running-out.js?v=mro14"></script>
-<script src="src/mobile-home.js?v=mh91"></script>
+<script src="src/mobile-home.js?v=mh92"></script>
 <script src="src/mobile-search.js?v=m34"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
 <script src="src/mobile-inventory.js?v=m29h"></script>
-<script src="src/mobile-orders.js?v=m44"></script>
+<script src="src/mobile-orders.js?v=m45"></script>
 <script src="src/mobile-quick.js?v=mqk7"></script>
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
@@ -6438,7 +6438,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-shell.js?v=dk16"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh13"></script>
+<script src="src/desk-home.js?v=dkh14"></script>
 <!-- El buscador del escritorio: la búsqueda, la tarjeta y la ficha de
      mobile-search.js (más arriba), en un panel bajo la barra de arriba. -->
 <script src="src/desk-search.js?v=dks7"></script>

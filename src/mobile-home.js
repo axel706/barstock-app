@@ -1708,6 +1708,19 @@
       });
     }
 
+    // 5 · Los eventos de la semana (Axel, 2026-11-29, lámina "Events ·
+    //     where they show", 1C) ──────────────────────────────────────
+    // Los DEFINITE con bar de los próximos 7 días (eventos-pedido.js,
+    // de TripleSeat), cada uno con su paquete e invitados, y "What to
+    // order extra · N": los productos que esos eventos piden por ENCIMA
+    // de una semana típica de eventos, la que la orden normal ya lleva.
+    // Lleva a Orders, donde cada proveedor tiene su bloque con lo suyo
+    // (en la ventana de SU orden, por eso allí puede cambiar la cuenta).
+    // Sólo del teléfono: el Home del escritorio tiene sus sitios fijos y
+    // ésta no tiene uno (desk-home la deja fuera, soloTelefono).
+    const te = tarjetaEventos();
+    if (te) t.push(te);
+
     // ── La que importa va primera ────────────────────────────────
     //
     // Con un conteo a medias, su tarjeta se pone delante de la
@@ -1754,6 +1767,50 @@
     // hueco ocupado.
 
     return t;
+  }
+
+  // Lo leído de TripleSeat, una vez cada 15 minutos (eventos-pedido
+  // también lo guarda): al llegar, se repinta.
+  let _evHome = null, _evHomeT = 0, _evHomePidiendo = false;
+  function cargarEventosHome() {
+    const EP = window.BarStockEventosPedido;
+    if (!EP || _evHomePidiendo || (_evHome && Date.now() - _evHomeT < 15 * 60 * 1000)) return;
+    _evHomePidiendo = true;
+    EP.proximos({ dias: 8 }).then(r => { _evHome = r; _evHomeT = Date.now(); _evHomePidiendo = false; refresh(); avisarOyentes(); })
+      .catch(() => { _evHomePidiendo = false; });
+  }
+  function tarjetaEventos() {
+    const EP = window.BarStockEventosPedido, HC = window.BarStockHomeCartas;
+    if (!EP || !HC || !HC.eventos) return null;
+    cargarEventosHome();
+    if (!_evHome || _evHome.estado !== 'listo') return null;
+    const fmt = (k) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(new Date(Date.now() + k * 864e5));
+    const desde = fmt(0), hasta = fmt(7);
+    const evs = (_evHome.eventos || []).filter(e => e.dia >= desde && e.dia < hasta);
+    if (!evs.length) return null;
+    const inv = evs.reduce((s, e) => s + (Number(e.invitados) || 0), 0);
+    const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const diaTxt = (d) => DS[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + Number(d.slice(8));
+    const filas = evs.map(e => {
+      const nombre = e.paquete ? e.paquete.nombre : '';
+      return { dia: diaTxt(e.dia), clave: e.paquete ? e.paquete.clave : '', inv: Number(e.invitados) || 0,
+        pk: e.paquete ? EP.corto(nombre) : 'Bar ?', resto: !e.paquete ? 'not recognized' : /open bar$/i.test(nombre) ? 'open bar' : 'bar' };
+    });
+    const x = EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs });
+    const nExtra = x.estado === 'listo' ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
+    const mas = filas.length - 3;
+    return {
+      fase: 'eventos',
+      soloTelefono: true,
+      tono: 'violet',
+      k: 'Events · next 7 days',
+      kr: diaTxt(evs[0].dia).slice(0, 3) + (evs.length > 1 && evs[evs.length - 1].dia !== evs[0].dia ? '–' + diaTxt(evs[evs.length - 1].dia).slice(0, 3) : ''),
+      libre: HC.eventos({ titulo: evs.length + (evs.length === 1 ? ' event' : ' events'), sub: '· ' + inv + ' guests', filas }),
+      vs: mas > 0 ? 'and ' + mas + ' more' : nExtra ? '' : x.estado === 'listo' ? 'Covered by the usual order' : '',
+      btn: nExtra ? 'What to order extra · ' + nExtra : '',
+      go: () => { if (window.BarStockMobile) window.BarStockMobile.ir('orders'); }
+    };
   }
 
   // La fila de abajo (el pie y los botones), la misma para todas: la

@@ -111,6 +111,27 @@
     return { dias, sync, lista };
   }
 
+  // Los eventos DEFINITE con bar de esta semana (de hoy a 7 días), de
+  // TripleSeat, y lo que piden por encima de una semana típica de
+  // eventos (eventos-pedido.js, la cuenta de la tarjeta del Home y del
+  // bloque de Orders). Sin TripleSeat en la locación (Harvest), null: no
+  // hay bloque. Lo de más, en botellas enteras; menos de media no sale.
+  async function eventosSemana(hoy) {
+    const EP = window.BarStockEventosPedido;
+    if (!EP || !EP.proximos) return null;
+    const r = await EP.proximos({ dias: 7, hoy });
+    if (r.estado === 'sinLocacion') return null;
+    if (r.estado !== 'listo') return { error: r.error || 'TripleSeat did not answer.' };
+    const hasta = new Date(Date.parse(hoy + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+    const evs = (r.eventos || []).filter(e => e.dia >= hoy && e.dia < hasta);
+    const x = EP.extra({ locacion: r.locacion, desde: hoy, hasta, eventos: evs });
+    return {
+      eventos: evs.map(e => ({ dia: e.dia, paquete: e.paquete ? e.paquete.nombre : null, invitados: e.invitados })),
+      extra: x.estado === 'listo' ? x.productos.map(p => ({ producto: p.producto, n: Math.round(p.extra) })).filter(p => p.n >= 1) : [],
+      medido: x.estado === 'listo'
+    };
+  }
+
   // op.semanal: el resumen de la semana aunque no sea lunes (Weekly en
   // Settings). Un lunes sale solo, porque es el correo de ese día, salvo
   // con op.diario (Daily en Settings, para mandar el de cada día).
@@ -137,6 +158,12 @@
       if (out.semanal && DG && DG.semana) {
         try { out.semanal.conteo = await DG.semana(out.semanal.lunes); }
         catch (e) { out.semanal.conteo = { error: String((e && e.message) || e) }; }
+      }
+      // Events this week (Axel, 2026-11-29, lámina 1C): tampoco tumba el
+      // resumen; un fallo de TripleSeat se dice en el bloque.
+      if (out.semanal && hoyF) {
+        try { out.semanal.eventos = await eventosSemana(hoyF); }
+        catch (e) { out.semanal.eventos = { error: String((e && e.message) || e) }; }
       }
     }
     if (a) {

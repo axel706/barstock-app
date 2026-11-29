@@ -253,6 +253,68 @@ grupo('2b · lo que no llega a su entrega: arriba del proveedor y en LOOP (lámi
   EN_LISTA = ['Quieto'];
 }
 
+grupo('2d · los eventos que cubre esta orden (Axel, 2026-11-29, lámina "Events · where they show", 2B)');
+{
+  // Las cifras de mentira, con una semana típica de 0 (invitados 0): lo
+  // de más es todo lo de los eventos. La cuenta de verdad la prueba
+  // test-eventos-pedido; aquí, la pantalla.
+  const { v, host } = pantalla(true);
+  const leerEn = (f) => new v.Function('module', leer(f))(undefined);
+  v.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
+  v.BarStockBarPackages = { locacionDe: () => 15361, CONSUMO: { 15361: { medido: 'x', dias: 7, paquetes: {
+    silver: { eventos: 1, invitados: 0, por100: 8, productos: { Daou: 5, Kentucky: 2, Otro: 3 } } } } } };
+  leerEn('src/eventos-pedido.js');
+  const E = v.BarStockEventosPedido;
+  let pedidas = 0;
+  E.proximos = async () => { pedidas++; return { estado: 'listo', locacion: 15361, eventos: [
+    { id: 1, dia: '2026-12-05', invitados: 100, paquete: { clave: 'silver', nombre: 'Silver Open Bar' }, sinReconocer: false },
+    { id: 2, dia: '2026-12-06', invitados: 30, paquete: null, sinReconocer: true },
+    { id: 3, dia: '2026-12-12', invitados: 200, paquete: { clave: 'silver', nombre: 'Silver Open Bar' }, sinReconocer: false }] }; };
+  v.BarStockSugerencia.ventana = () => ({ desde: '2026-12-03', hasta: '2026-12-10', llegaTxt: 'Wed 4 PM', sigTxt: 'Wed 4 PM' });
+  abrir(host, 'BREAKTHRU');
+  await esperar(20);
+  const b = host.querySelector('.m-ord-ev');
+  const renglones = (el) => Array.from((el && el.querySelectorAll('.m-ord-pte-i')) || []).map(txt);
+  prueba('arriba del proveedor, un bloque con lo de más y por cuántos eventos', !!b && txt(b.querySelector('.m-ord-pte-n')) === '7' &&
+    /extra for 1 event/.test(txt(b.querySelector('.m-ord-pte-t'))), b ? txt(b) : host.innerHTML.slice(0, 300));
+  prueba('…qué eventos, con sus invitados, en la ventana de esta orden (de su llegada a la siguiente)', !!b && /Silver Sat 100/.test(txt(b)) &&
+    /Wed 4 PM → next Wed 4 PM/.test(txt(b)) && !/200/.test(txt(b)), b && txt(b));
+  prueba('…cada producto de ESTE proveedor con +N y de qué evento', renglones(b).join('|') === 'Daou +5 Add Silver Sat|Kentucky +2 Add Silver Sat', renglones(b).join('|'));
+  prueba('…el bar sin reconocer, dicho y sin botellas', !!b && /1 event with a bar not recognized · 30 guests/.test(txt(b)), b && txt(b));
+  prueba('…antes de las líneas', !!b && (b.compareDocumentPosition(host.querySelector('#moList')) & v.Node.DOCUMENT_POSITION_FOLLOWING) > 0);
+  prueba('mirar no cambia nada', v.__guardados.length === 0);
+  const add = Array.from(b.querySelectorAll('[data-use]')).find(x => /Daou/.test(txt(x.parentNode)));
+  add.click();
+  prueba('"Add" pone lo sugerido (9) más lo de los eventos (5), por updateFinalOrder', v.__guardados.length === 1 && v.__guardados[0].i === 0 &&
+    v.__guardados[0].n === 14, JSON.stringify(v.__guardados));
+  const b2 = host.querySelector('.m-ord-ev');
+  prueba('…y queda "Covered", sin botón', /Daou \+5 Covered/.test(renglones(b2).join('|')) && !Array.from(b2.querySelectorAll('[data-use]')).some(x => /Daou/.test(txt(x.parentNode))),
+    renglones(b2).join('|'));
+  const lDaou = Array.from(host.querySelectorAll('#moList .m-ord-l')).find(l => /^Daou/.test(txt(l.querySelector('.m-ord-l-n'))));
+  const sgD = lDaou && lDaou.querySelector('.m-ord-sg');
+  prueba('la sugerencia de la línea cuenta lo de los eventos, y no ofrece "Use 9" que lo deshaga', !!sgD && /Suggested 9 \+ 5 for events/.test(txt(sgD)) &&
+    !sgD.querySelector('[data-use]'), sgD && txt(sgD));
+  const todo = b2.querySelector('[data-evtodo]');
+  prueba('"Add all" con lo que falta', !!todo && /Add all 2/.test(txt(todo)), todo && txt(todo));
+  todo.click();
+  prueba('…lo que no estaba en la orden entra con lo sugerido (4) más lo suyo (2)', v.__guardados.some(g => g.i === 2 && g.n === 6), JSON.stringify(v.__guardados));
+  const b3 = host.querySelector('.m-ord-ev');
+  prueba('todo cubierto: el bloque lo dice, sin "Add all"', !!b3 && !b3.querySelector('[data-evtodo]') && /Covered/.test(txt(b3)), b3 && txt(b3));
+  prueba('los eventos se piden una vez', pedidas === 1, String(pedidas));
+}
+{
+  // Sin eventos que pidan algo: sin bloque.
+  const { v, host } = pantalla(true);
+  v.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
+  v.BarStockBarPackages = { locacionDe: () => 15361, CONSUMO: { 15361: { medido: 'x', dias: 7, paquetes: {} } } };
+  new v.Function('module', leer('src/eventos-pedido.js'))(undefined);
+  v.BarStockEventosPedido.proximos = async () => ({ estado: 'listo', locacion: 15361, eventos: [] });
+  v.BarStockSugerencia.ventana = () => ({ desde: '2026-12-03', hasta: '2026-12-10', llegaTxt: 'Wed 4 PM', sigTxt: 'Wed 4 PM' });
+  abrir(host, 'BREAKTHRU');
+  await esperar(20);
+  prueba('una semana sin eventos: sin bloque', !host.querySelector('.m-ord-ev'));
+}
+
 grupo('2c · el detalle como una subsección de Settings (Axel, 2026-11-20)');
 {
   // "Vendor en el header, el chevron de atrás ocupando el botón de Time

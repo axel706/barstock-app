@@ -150,6 +150,49 @@ grupo('4 · los próximos eventos de TripleSeat');
   const x = await E.proximos({ dias: 14, hoy: '2026-12-01' });
   prueba('si falla, dice lo que contestó, no "no hay eventos"', x.estado === 'error' && /500/.test(x.error) && !x.eventos, JSON.stringify(x));
 
+  grupo('5 · el correo del lunes: Events this week (lámina 1C)');
+  {
+    const M = require(path.join(RAIZ, 'lib/morning-report.js'));
+    const SEM = { lunes: '2026-11-23', cargados: 7, total: { dinero: 24310, normalDinero: 22509 }, top: [], plan: [] };
+    const base = { local: 'The Crown Tavern', hoy: '2026-11-30', agotan: [], prevision: 'ok' };
+    const texto = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&middot;/g, '·').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+    const EV = { eventos: [{ dia: '2026-12-04', paquete: 'Silver Open Bar', invitados: 88 }, { dia: '2026-12-05', paquete: 'Gold Open Bar', invitados: 45 },
+      { dia: '2026-12-06', paquete: null, invitados: 30 }],
+      extra: [{ producto: 'Triage Vodka', n: 2 }, { producto: 'Nino Ardevi Prosecco Extra Dry Veneto Vintage', n: 2 }], medido: true };
+    const t = texto(M.armar(Object.assign({}, base, { semanal: Object.assign({}, SEM, { eventos: EV }) })).html);
+    prueba('el semanal lleva "Events this week" con cuántos y cuántos invitados', /Events this week/.test(t) && /3 events with a bar, 163 guests/.test(t), t.slice(t.indexOf('Events'), t.indexOf('Events') + 200));
+    prueba('…cada uno con su día, su paquete y sus invitados', /Fri Dec 4 Silver Open Bar 88/.test(t) && /Sun Dec 6 Bar not recognized 30/.test(t), t.slice(t.indexOf('Events'), t.indexOf('Events') + 300));
+    prueba('…y lo que hay que pedir por encima de lo de siempre', /Order on top of the usual: Triage Vodka 2 · Nino Ardevi Prosecco Extra Dry Veneto Vintage 2/.test(t), t.slice(t.indexOf('Order on top'), t.indexOf('Order on top') + 140));
+    prueba('…después de lo que suele dar la semana (el orden de la lámina)', t.indexOf('Events this week') > t.indexOf('Last week'));
+    const t2 = texto(M.armar(Object.assign({}, base, { semanal: Object.assign({}, SEM, { eventos: Object.assign({}, EV, { extra: [] }) }) })).html);
+    prueba('una semana de eventos normal lo dice: la orden de siempre los cubre', /the usual order already covers them/.test(t2), t2.slice(t2.indexOf('Events'), t2.indexOf('Events') + 200));
+    const t3 = texto(M.armar(Object.assign({}, base, { semanal: Object.assign({}, SEM, { eventos: Object.assign({}, EV, { extra: [], medido: false }) }) })).html);
+    prueba('sin cifras para la locación lo dice, sin inventar botellas', /not measured for this location yet/.test(t3) && !/Order on top/.test(t3), t3.slice(t3.indexOf('Events'), t3.indexOf('Events') + 240));
+    const t4 = texto(M.armar(Object.assign({}, base, { semanal: Object.assign({}, SEM, { eventos: { error: 'TripleSeat contestó 500 a la búsqueda.' } }) })).html);
+    prueba('si TripleSeat falló, lo dice con lo que contestó', /Events this week/.test(t4) && /TripleSeat contestó 500/.test(t4), t4.slice(t4.indexOf('Events'), t4.indexOf('Events') + 200));
+    const t5 = texto(M.armar(Object.assign({}, base, { semanal: Object.assign({}, SEM, { eventos: { eventos: [], extra: [], medido: true } }) })).html);
+    prueba('una semana sin eventos: sin bloque', !/Events this week/.test(t5));
+    const t6 = texto(M.armar(Object.assign({}, base, { semanal: SEM })).html);
+    prueba('sin el dato (Harvest, sin TripleSeat): sin bloque', !/Events this week/.test(t6));
+    const sucio = M.limpiar(Object.assign({}, base, { semanal: Object.assign({}, SEM, { eventos: { eventos: [{ dia: 'x', paquete: '<b>', invitados: 'mucho' }],
+      extra: [{ producto: 'A', n: 0 }, { producto: 'B', n: 3, nota: 'algo' }], medido: true, cliente: 'Smith' } }) }));
+    prueba('lo que llega se limpia: días válidos, n ≥ 1, sin claves de más', sucio.semanal.eventos.eventos.length === 0 &&
+      JSON.stringify(sucio.semanal.eventos.extra) === '[{"producto":"B","n":3}]' && !('cliente' in sucio.semanal.eventos), JSON.stringify(sucio.semanal.eventos));
+  }
+
+  grupo('6 · en el servidor, los eventos van directo a TripleSeat');
+  {
+    const C = require(path.join(RAIZ, 'lib/morning-cron.js'));
+    const i = (m) => C.MODULOS.indexOf(m);
+    prueba('el correo carga bar-packages y eventos-pedido antes de morning-report', i('bar-packages') >= 0 && i('eventos-pedido') > i('bar-packages') &&
+      i('eventos-pedido') < i('morning-report'), C.MODULOS.join(','));
+    const TS = require(path.join(RAIZ, 'lib/tripleseat.js'));
+    prueba('lib/tripleseat da los eventos sin la sesión de la app (eventosServidor)', typeof TS.eventosServidor === 'function');
+    prueba('morning-cron le da a eventos-pedido una llamada que no pasa por el navegador', typeof C.llamadaServidor === 'function');
+    const r = C.llamadaServidor ? await C.llamadaServidor('toast', 'sync', {}) : null;
+    prueba('…que sólo sabe pedir eventos de TripleSeat (nada que escriba)', !!r && r.ok === false, JSON.stringify(r));
+  }
+
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
   const i = (f) => html.indexOf('src/' + f + '?v=');
   prueba('index.html carga bar-packages y eventos-pedido después de dev-panel', i('dev-panel.js') > 0 && i('bar-packages.js') > i('dev-panel.js') &&

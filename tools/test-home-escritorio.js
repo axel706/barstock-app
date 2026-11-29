@@ -134,7 +134,10 @@ cards = [
   C({ fase: 'agota', tono: 'red', k: 'Running out first', tt: '1 runs out', btn: 'See them', btn2: 'To buy · 2' }),
   C({ ciclo: true, tono: 'teal', k: 'Cycle open', tt: 'Count Sunday', btn: 'Restart', btn2: 'Skip week', ico: 'list-details', go3: () => llamadas.push('ciclo') }),
   C({ fase: 'ordenes', tono: 'blue', k: 'Orders waiting', tt: '2 vendors', btn: 'Review all',
-      prov: [{ nombre: 'Southern', d: '9 lines', go: () => llamadas.push('prov:Southern') }] })
+      prov: [{ nombre: 'Southern', d: '9 lines', go: () => llamadas.push('prov:Southern') }] }),
+  // Los eventos de la semana (2026-11-29) son sólo del teléfono: aquí no
+  // tienen sitio fijo y no salen.
+  C({ fase: 'eventos', soloTelefono: true, tono: 'violet', k: 'Events · next 7 days', tt: '4 events', btn: 'What to order extra · 8' })
 ];
 diag = { hay: true, fin: '2026-11-22', total: 3, corto: 412, sobra: 96, provisional: false };
 
@@ -148,6 +151,7 @@ const H = () => D.getElementById('dkHome');
   prueba('el Home se monta', !!H());
   const primero = H() && H().firstElementChild;
   prueba('lo primero del Home son las cifras', !!primero && primero.classList.contains('dkh-cifras'));
+  prueba('una tarjeta sólo del teléfono (los eventos) no sale en el escritorio', !/Events · next 7 days|What to order extra/.test(H().textContent));
   prueba('el saludo no va en el Home (va en la barra de arriba)', !/saludo/.test(H().innerHTML));
   const ks = [...H().querySelectorAll('.dkh-cf-k > span')].map(e => e.textContent.trim());
   prueba('en su orden: shelf, sold, spent, Live vs count',

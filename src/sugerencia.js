@@ -131,5 +131,24 @@
     return c.dia + ' ' + c.hora;
   }
 
-  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada };
+  // Los días que cubre la orden de este proveedor: desde que llega hasta
+  // que llega la siguiente (Settings › Delivery), la misma ventana de la
+  // sugerencia de cada línea. desde y hasta son días de Nueva York
+  // ('AAAA-MM-DD'; hasta no se incluye). Para los eventos que tiene que
+  // cubrir esta orden (eventos-pedido.js): uno ANTES de que llegue ya no
+  // lo cubre ella, y uno después de la siguiente, la siguiente.
+  const diaNY = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+    year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  function ventana(vendor, ahora) {
+    const vd = VD(), horario = _horario.get(vendor);
+    if (!vd || !horario) return null;
+    const a = vd.siguienteEntrega(horario, ahora == null ? Date.now() : ahora);
+    const b = a ? vd.siguienteEntrega(horario, Date.parse(a) + 60000) : null;
+    if (!a || !b) return null;
+    const ca = cuando(Date.parse(a)), cb = cuando(Date.parse(b));
+    return { desde: diaNY(Date.parse(a)), hasta: diaNY(Date.parse(b)), llegada: a, siguiente: b,
+      llegaTxt: ca.dia + ' ' + ca.hora, sigTxt: cb.dia + ' ' + cb.hora };
+  }
+
+  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada, ventana };
 })();

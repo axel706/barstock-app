@@ -106,7 +106,7 @@
 
     const evs = (op.eventos || []).filter(e => e && e.dia >= op.desde && e.dia < op.hasta);
     const por = {};
-    const sinMedir = [];
+    const sinMedir = [], medidos = [];
     for (const e of evs) {
       const inv = Number(e.invitados) || 0;
       if (!(inv > 0)) continue;
@@ -114,20 +114,45 @@
       // Un bar sin reconocer, o un paquete sin medir: se dice, sin
       // inventarle botellas.
       if (!m) { sinMedir.push({ dia: e.dia, invitados: inv, paquete: e.paquete ? e.paquete.nombre : null }); continue; }
+      medidos.push(e);
       for (const [prod, por100] of Object.entries(m.productos)) {
         const b = inv * por100 / 100;
         const x = por[prod] || (por[prod] = { producto: prod, eventos: 0, de: [] });
         x.eventos += b;
-        x.de.push({ dia: e.dia, paquete: e.paquete.clave, invitados: inv, botellas: b });
+        x.de.push({ dia: e.dia, paquete: e.paquete.clave, nombre: e.paquete.nombre, invitados: inv, botellas: b });
       }
     }
     const todos = Object.values(por).map(x => {
       const tipico = (tipicoSemana[x.producto] || 0) * dias / 7;
       return Object.assign(x, { tipico, extra: Math.max(0, x.eventos - tipico) });
     }).sort((a, b) => b.extra - a.extra || b.eventos - a.eventos);
-    return { estado: 'listo', medido: C.medido, dias, eventos: evs, productos: todos.filter(x => x.extra > 0), todos, sinMedir };
+    return { estado: 'listo', medido: C.medido, dias, eventos: evs, medidos, productos: todos.filter(x => x.extra > 0), todos, sinMedir };
   }
 
-  const api = { proximos, extra, paqueteDe, _espera: 800, _olvidar: () => memo.clear() };
+  // "Silver Fri": el paquete sin "Open Bar"/"Bar" y el día de la semana.
+  const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const diaSem = (d) => DS[new Date(d + 'T12:00:00Z').getUTCDay()];
+  const corto = (nombre) => String(nombre || '').replace(/\s+open bar$/i, '').replace(/\s+bar$/i, '');
+  function etiqueta(e) { return corto(e.paquete ? e.paquete.nombre : '') + ' ' + diaSem(e.dia); }
+
+  // Lo de más que le toca a UN proveedor (Orders › Open, 2026-11-29,
+  // lámina "Events · where they show", 2B): sólo sus productos (nombres),
+  // en la ventana de su orden. Cada línea en botellas enteras (n): lo
+  // que no llega a media botella no sale. → { eventos (los medidos de la
+  // ventana), lineas: [{ producto, n, extra, de: ['Silver Fri'] }],
+  // sinMedir } o null sin cifras para la locación.
+  function paraProveedor(res, op) {
+    if (!res || res.estado !== 'listo') return null;
+    const x = extra({ locacion: res.locacion, desde: op.desde, hasta: op.hasta, eventos: res.eventos });
+    if (x.estado !== 'listo') return null;
+    const nombres = op.nombres instanceof Set ? op.nombres : new Set(op.nombres || []);
+    const lineas = x.productos.filter(p => nombres.has(p.producto))
+      .map(p => ({ producto: p.producto, n: Math.round(p.extra), extra: p.extra,
+        de: [...new Set(p.de.map(d => etiqueta({ dia: d.dia, paquete: { nombre: d.nombre } })))] }))
+      .filter(l => l.n >= 1);
+    return { eventos: x.medidos, lineas, sinMedir: x.sinMedir };
+  }
+
+  const api = { proximos, extra, paqueteDe, paraProveedor, etiqueta, corto, _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

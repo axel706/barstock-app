@@ -1803,6 +1803,25 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-hc-trq { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; min-width: 0; }
   .m-hc-trq b { font-size: var(--m-head); font-weight: 800; color: #fff; }
   .m-hc-trq span { font-size: var(--m-body); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Events · next 7 days (2026-11-29, lámina 1C): el total y tres
+     renglones del alto de los de la plantilla (--m-ren). La pastilla
+     lleva el color de su nivel; un bar sin reconocer, ámbar punteada. */
+  .m-hc-evs { margin-top: 4px; display: grid; }
+  .m-hc-ev { height: var(--m-ren); display: flex; align-items: center; gap: 8px; min-width: 0;
+    font-size: var(--m-small); color: rgba(255,255,255,.88); border-top: 1px solid rgba(255,255,255,.14); }
+  .m-hc-ev b { flex: 0 0 calc(var(--m-base) * 3.2); font-weight: 800; color: #fff; }
+  .m-hc-ev span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-hc-ev em { font-style: normal; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .m-hc-pk { flex: 0 0 auto; font-style: normal; font-size: var(--m-meta); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; }
+  .m-hc-pk-silver { background: #cbd5e1; color: #0f172a; }
+  .m-hc-pk-gold { background: #fbbf24; color: #3b2600; }
+  .m-hc-pk-platinum { background: #e2e8f0; color: #1e1b4b; }
+  .m-hc-pk-tavern { background: #fda4af; color: #4c0519; }
+  .m-hc-pk-brunch { background: #f9a8d4; color: #500724; }
+  .m-hc-pk-consumo { background: #93c5fd; color: #0b2a55; }
+  .m-hc-pk-cash { background: #86efac; color: #052e16; }
+  .m-hc-pk-no { background: rgba(245,158,11,.2); color: #fcd34d; box-shadow: inset 0 0 0 1px #f59e0b; }
 
   /* ── Tres botones en la fila ──────────────────────────────────────
    *
@@ -4014,6 +4033,18 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * teléfono). */
   body.m-shell .m-ord-pte + :is(.m-ord-enviar, #moList) { margin-top: 22px; }
   :is(#mScreens, #mSheet) .m-ord-use.m-ord-tb { background: transparent; color: #fbbf24; box-shadow: inset 0 0 0 1px rgba(251,191,36,.6); }
+  /* Los eventos que cubre esta orden (Axel, 2026-11-29, lámina "Events
+   * · where they show", 2B): el mismo bloque de lo que no llega a su
+   * entrega, en violeta, el color que en la lámina es "por los eventos". */
+  .m-ord-ev { background: linear-gradient(135deg, rgba(139,92,246,.2), var(--tinta) 55%), var(--tinta);
+    border-color: rgba(167,139,250,.55); }
+  .m-ord-ev-k { font-size: var(--m-meta); letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #ddd6fe; }
+  .m-ord-ev .m-ord-pte-n { color: #c4b5fd; }
+  .m-ord-ev-n { font-size: var(--m-body); font-weight: 800; color: #ddd6fe; }
+  .m-ord-ev-ok { font-size: var(--m-small); font-weight: 800; color: #86efac; }
+  .m-ord-ev-sin { font-size: var(--m-small); color: #fcd34d; line-height: 1.45; }
+  :is(#mScreens, #mSheet) .m-ord-use.m-ord-ev-add { background: transparent; color: #ddd6fe; box-shadow: inset 0 0 0 1px rgba(196,181,253,.6); }
+  :is(#mScreens, #mSheet) .m-ord-use.m-ord-ev-todo { width: 100%; padding: 10px 12px; background: #fff; color: #3b0764; }
   .m-ord-k { margin-top: 22px; padding: 0 4px; font-size: var(--m-meta); letter-spacing: .1em; text-transform: uppercase;
     color: #7f93ab; font-weight: 700; }
   /* El título de la sección iba pegado al borde de la primera tarjeta

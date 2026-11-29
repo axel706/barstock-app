@@ -2204,8 +2204,38 @@ sin bebida, `sinBar`; sin detalle, `sinDetalle`; un bar sin reconocer,
 `paquete: null`) y `extra({ locacion, desde, hasta, eventos })` da por
 producto lo de los eventos, lo de una semana típica (los invitados del
 periodo medido por lo suyo, a prorrata de los días) y lo de MÁS, nunca
-negativo; lo sin medir va en `sinMedir`, sin botellas. Falta la lámina
-de dónde se enseña. Prueba: `test-eventos-pedido`.
+negativo; lo sin medir va en `sinMedir`, sin botellas. Prueba:
+`test-eventos-pedido`.
+**Dónde se ve (2026-11-29, lámina "Events · where they show", 1C y 2B;
+cada evento con SUS invitados, nunca con el promedio):**
+- **2B, Orders › Open:** arriba del proveedor, tras lo que no llega a su
+  entrega, `.m-ord-ev` ("Events this order covers"): los eventos entre la
+  llegada de ESTA orden y la siguiente (`sugerencia.ventana`), sólo los
+  productos del proveedor (`eventos-pedido.paraProveedor`, en botellas
+  enteras; menos de media no sale) con "Add" (lo sugerido más lo de los
+  eventos, nunca baja lo que hay) y "Add all". Ya pedido sale "Covered",
+  mirando la cantidad de la orden contra sugerido + eventos: aguanta una
+  recarga y no suma dos veces. **La sugerencia de la línea cuenta lo de
+  los eventos** ("Suggested 6 + 2 for events", y "Use" a ese total): sin
+  eso, su "Use 6" deshacía el Add. También en el escritorio (es Open del
+  teléfono; estilos generados). Prueba: "2d" de `test-sugerencia`.
+- **1C, la tarjeta del Home del teléfono** (`fase: 'eventos'`, violeta,
+  libre con `home-cartas.eventos`): los DEFINITE con bar de los próximos 7
+  días (el total y tres renglones: día, la pastilla de su paquete,
+  invitados; lo demás, "and N more") y "What to order extra · N" a Orders;
+  sin nada de más, "Covered by the usual order". `soloTelefono`: el Home
+  del escritorio tiene sitios fijos y ésta no tiene uno (desk-home la deja
+  fuera hasta su lámina). Pruebas: el último grupo de
+  `test-carrusel-cartas` y `test-home-escritorio`.
+- **1C, el correo del lunes:** "Events this week" tras lo que suele dar
+  la semana (`eventosSemana` de src/morning-report.js; `eventosHtml` de
+  lib): la frase, un renglón por evento y "Order on top of the usual", o
+  que la orden de siempre los cubre; sin cifras para la locación, lo dice;
+  si TripleSeat falla, lo que contestó; sin eventos, no sale. En el
+  servidor no hay sesión: `morning-cron` le da a eventos-pedido
+  `llamadaServidor`, que sólo sabe pedir eventos a
+  `tripleseat.eventosServidor`. Pruebas: grupos 5 y 6 de
+  `test-eventos-pedido`.
 
 **Lo que no se debe repetir:** el resumen de valores (`resumir`) enseñó
 entera la `description` de 50 eventos, con nombres de clientes, en un

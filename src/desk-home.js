@@ -571,7 +571,9 @@
     // Fijo: Running out ancho, el ciclo a su lado; debajo las órdenes,
     // lo demás (el transfer por confirmar) y Toast. Sin nada que se
     // acabe, el sitio ancho es de las órdenes.
-    const todas = _cards.map((c, i) => ({ c, i })).filter(x => x.c);
+    // Las del teléfono solas (los eventos de la semana, 2026-11-29) no
+    // tienen sitio aquí: se quedan fuera hasta tener el suyo, por lámina.
+    const todas = _cards.map((c, i) => ({ c, i })).filter(x => x.c && !x.c.soloTelefono);
     const es = (x, f) => x.c.fase === f;
     const hero = todas.find(x => es(x, 'agota')) || todas.find(x => es(x, 'ordenes')) || todas.find(x => es(x, 'puestas'));
     const lado = todas.find(x => x.c.ciclo && x !== hero) || null;
