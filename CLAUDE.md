@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 187 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 188 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1519,7 +1519,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 187 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 188 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -1888,6 +1888,17 @@ que miente.
    (11)". `toast-sales.destacado(base, fecha)`: mediana de los mismos
    días cargados antes (sin venta = 0, 4 como mínimo), y al menos 6
    unidades, 4 más y 1.5× lo de siempre; si no, no hay bloque.
+   **Las facturas desde ayer** van en el de cada día (bloque 4): las que
+   MarginEdge registró ayer (`created_date`; sin ella, su fecha), y
+   anteayer también si el correo de ayer no salió (anteayer cerrado).
+   Cada una con su orden y lo que dice el reparto de Sent y del LIVE
+   ("2 short · Tito's 6 of 8", All in, No order), con la MISMA lectura y
+   el mismo reparto (`order-receipts.resumenFacturas` sobre `repartir`,
+   que marca en cada recibo la orden que se lo llevó;
+   `live-stock.inicioReparto`). Sólo lee: el enlace automático lo sigue
+   escribiendo Sent. Al pie, el último sync de MarginEdge: el sync es a
+   mano, y lo que se sincroniza después de su día no sale en ningún
+   correo. Prueba: `test-correo-facturas`.
    **Live vs count** va dentro (2026-11-17, "que sugiera qué estuvo
    mal"): del último ciclo de `live_expected` cerrado desde el lunes de
    la semana pasada, lo que se alejó (la regla de Finish count, que vive

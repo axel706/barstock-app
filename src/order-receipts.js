@@ -86,7 +86,7 @@
     try {
       facturas = await leerTodo(url, key,
         `marginedge_invoice_lines?location_id=eq.${locId}` +
-        `&select=order_id,product_id,quantity,unit_price,invoice_date,invoice_number,vendor_name,vendor_item_name` +
+        `&select=order_id,product_id,quantity,unit_price,invoice_date,created_date,invoice_number,vendor_name,vendor_item_name` +
         `&order=order_id.asc`);
       enlaces = await leerTodo(url, key,
         `marginedge_links?location_id=eq.${locId}` +
@@ -333,6 +333,9 @@
           if (!factura && r.factura) factura = r.factura;
           if (r.fecha && r.fecha > ultimaFactura) ultimaFactura = r.fecha;
           r.usado = true;
+          // Qué orden se lo llevó: el correo de la mañana dice de qué
+          // orden es cada factura nueva (resumenFacturas, abajo).
+          r.orden = String(o.id);
         }
         return {
           item: l.item_name || '',
@@ -351,5 +354,65 @@
     return resultado;
   }
 
-  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA };
+  // ── Las facturas registradas ciertos días (correo de la mañana) ─────
+  //
+  // Axel, 2026-11-29, bloque 4 de la lámina: "Invoices since yesterday".
+  // Sobre el reparto YA hecho (repartir, el mismo del LIVE y de Sent):
+  // de qué orden es cada factura y si esa orden llegó entera. Aquí no se
+  // reparte otra vez ni se escribe nada.
+  //
+  // `dias`: los días ('AAAA-MM-DD', Nueva York) en que MarginEdge la
+  // registró (created_date); sin ella, la fecha de la factura. Sólo las
+  // que tienen al menos una línea con botella (un recibo): la comida y el
+  // papel no tienen enlace y no hacen aparecer una factura.
+  const diaNY = (x) => {
+    const t = String(x || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    const ms = Date.parse(t);
+    if (!isFinite(ms)) return '';
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  };
+  function resumenFacturas({ facturas, recibos, recortadas, repartido, dias }) {
+    const quiero = new Set(dias || []);
+    const porFact = new Map();
+    for (const r of recibos || []) {
+      if (!r.factId) continue;
+      if (!porFact.has(r.factId)) porFact.set(r.factId, []);
+      porFact.get(r.factId).push(r);
+    }
+    const ordenDe = new Map((recortadas || []).map(o => [String(o.id), o]));
+    const meta = new Map();
+    for (const l of facturas || []) {
+      const id = String(l.order_id || '');
+      if (!porFact.has(id)) continue;
+      let m = meta.get(id);
+      if (!m) {
+        m = { id, vendor: l.vendor_name || '', numero: l.invoice_number || '', fecha: l.invoice_date || '',
+          dia: diaNY(l.created_date) || diaNY(l.invoice_date) };
+        meta.set(id, m);
+      }
+    }
+    const out = [];
+    for (const [id, rs] of porFact) {
+      const m = meta.get(id);
+      if (!m || !quiero.has(m.dia)) continue;
+      const ids = [...new Set(rs.map(r => r.orden).filter(Boolean))];
+      const ordenes = ids.map(oid => {
+        const o = ordenDe.get(oid) || {};
+        const items = (repartido && repartido.get(oid)) || [];
+        const cortos = items.filter(i => i.recibido < i.pedido).map(i => ({ item: i.item, recibido: i.recibido, pedido: i.pedido }));
+        const sobras = items.filter(i => i.recibido > i.pedido).length;
+        return { po: o.po_number || o.app_order_id || '', estado: cortos.length ? 'short' : sobras ? 'over' : 'ok', cortos, sobras };
+      });
+      out.push({ vendor: m.vendor, numero: m.numero, fecha: m.fecha, dia: m.dia,
+        // El dinero, sólo de las líneas con botella (sus recibos): es lo
+        // de la barra. qty × precio es la línea (en cajas: ×N y ÷N).
+        total: Math.round(rs.reduce((a, r) => a + (Number(r.qty) || 0) * (Number(r.precio) || 0), 0) * 100) / 100,
+        botellas: Math.round(rs.reduce((a, r) => a + (Number(r.qty) || 0), 0) * 10) / 10,
+        sinOrden: !ids.length, ordenes });
+    }
+    return out.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : b.total - a.total));
+  }
+
+  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA };
 })();

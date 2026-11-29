@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-224543",
+    "items": [
+      "Morning email: yesterday's invoices and what came short"
+    ]
+  },
+  {
     "build": "20261128-223907",
     "items": [
       "Morning email: yesterday's standout drink"
@@ -182,12 +188,6 @@
     "items": [
       "Orders: round glass − / + on each line",
       "Quick order: date and time centered"
-    ]
-  },
-  {
-    "build": "20261126-163133",
-    "items": [
-      "Quick order: date, time and note no longer overlap"
     ]
   }
 ]

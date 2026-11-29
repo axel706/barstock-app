@@ -83,6 +83,34 @@
     return { sube: xs.filter(x => x.a > x.de).length, baja: xs.filter(x => x.a < x.de).length, lista: xs.slice(0, 8) };
   }
 
+  // ── Las facturas registradas esos días (bloque 4) ────────────────────
+  // La MISMA lectura y el MISMO reparto del LIVE (order-receipts.leer,
+  // recibosDe, repartir, con live-stock.inicioReparto): de qué orden es
+  // cada una y si llegó entera lo dice lo mismo que Sent y el LIVE. Sólo
+  // lee: el enlace automático (invoice-order-auto) lo escribe Sent, no
+  // esto. Con la hora del último sync de MarginEdge, porque lo que aún no
+  // se sincronizó no puede salir.
+  async function facturasNuevas(dias) {
+    const RC = window.BarStockOrderReceipts;
+    if (!RC || !RC.resumenFacturas) return null;
+    const c = window.BARSTOCK_CONFIG || {};
+    const locId = await window.BarStockInventoryCloud.fetchLocationId();
+    const datos = await RC.leer({ url: c.SUPABASE_URL, key: c.SUPABASE_KEY, locId });
+    const master = (window.state && window.state.master) || [];
+    const dueno = new Map(datos.manuales.map(m => [String(m.order_id), String(m.vendor_order_id)]));
+    const recibos = RC.recibosDe(datos.facturas, datos.enlaces, dueno, master);
+    const L = window.BarStockLive;
+    const ini = L && L.inicioReparto ? await L.inicioReparto() : 0;
+    const repartido = RC.repartir({ recortadas: datos.recortadas, lineas: datos.lineas, recibos, inicioCiclo: ini });
+    const lista = RC.resumenFacturas({ facturas: datos.facturas, recibos, recortadas: datos.recortadas, repartido, dias });
+    let sync = null;
+    try {
+      const f = await window.BarStockRest.leerTodo('location_settings?location_id=eq.' + locId + '&select=marginedge_invoices_synced_at');
+      sync = (f && f[0] && f[0].marginedge_invoices_synced_at) || null;
+    } catch (e) { sync = null; }
+    return { dias, sync, lista };
+  }
+
   // op.semanal: el resumen de la semana aunque no sea lunes (Weekly en
   // Settings). Un lunes sale solo, porque es el correo de ese día, salvo
   // con op.diario (Daily en Settings, para mandar el de cada día).
@@ -115,6 +143,16 @@
       out.ayer = {};
       for (const k of ['fecha', 'cargado', 'dinero', 'licor', 'vino', 'normalDinero', 'normalLicor', 'normalVino',
         'botellas', 'botLicor', 'botVino', 'normalBotellas', 'normalBotLicor', 'normalBotVino']) out.ayer[k] = a[k];
+    }
+    // Las facturas desde ayer (Axel, 2026-11-29, bloque 4). Si el correo
+    // de ayer no salió (anteayer cargado y sin ventas: lib/morning-cron
+    // no manda tras un día cerrado), también las de anteayer. Un fallo
+    // aquí no tumba el correo: sale sin el bloque.
+    if (a && a.fecha) {
+      const ante = sem[sem.length - 2];
+      const dias = (ante && ante.cargado && !(ante.dinero > 0) ? [ante.fecha] : []).concat([a.fecha]);
+      try { out.facturas = await facturasNuevas(dias); }
+      catch (e) { console.warn('[morning] facturas:', (e && e.message) || e); out.facturas = null; }
     }
     // El que destaca ayer (Axel, 2026-11-29, bloque 10 de la lámina):
     // toast-sales.destacado, sobre la misma lectura de la tarjeta.

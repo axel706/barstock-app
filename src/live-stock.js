@@ -251,6 +251,25 @@
     });
   }
 
+  // El inicio del ciclo con el que se reparten las facturas, en ms (0 si
+  // no se sabe). Lo usan ahora() y el correo de la mañana (sus facturas
+  // nuevas): el mismo reparto, o dirían cosas distintas de una orden.
+  async function inicioReparto() {
+    const C = window.BarStockCycle;
+    if (C && C.load && !(C.isLoaded && C.isLoaded())) {
+      try { await C.load(); } catch (e) { console.warn('[live] sin inicio del ciclo:', e && e.message || e); }
+    }
+    // El inicio de verdad: con una semana saltada, el de antes del salto
+    // (count-skip.inicioReal). Con el del salto, las facturas de la
+    // semana se contaban dos veces (ver allí).
+    const SK = window.BarStockCountSkip;
+    let ini = C && C.startedAt && C.startedAt();
+    if (ini && SK && SK.inicioReal) {
+      try { ini = await SK.inicioReal(); } catch (e) { console.warn('[live] salto:', e && e.message || e); }
+    }
+    return ini ? ini.getTime() : 0;
+  }
+
   async function ahora() {
     const U = window.BarStockToastUsage;
     if (!U) return { estado: 'error', error: 'The Toast usage module is not loaded.' };
@@ -264,20 +283,8 @@
     // con inicio 0, otro reparto y otro "llegó"; al recalcular con el
     // ciclo leído salía otro número. Si no se puede leer, sigue sin él,
     // como antes.
-    const C = window.BarStockCycle;
-    if (C && C.load && !(C.isLoaded && C.isLoaded())) {
-      try { await C.load(); } catch (e) { console.warn('[live] sin inicio del ciclo:', e && e.message || e); }
-    }
-    // El inicio de verdad: con una semana saltada, el de antes del salto
-    // (count-skip.inicioReal). Con el del salto, las facturas de la
-    // semana se contaban dos veces (ver allí).
-    const SK = window.BarStockCountSkip;
-    let ini = C && C.startedAt && C.startedAt();
-    if (ini && SK && SK.inicioReal) {
-      try { ini = await SK.inicioReal(); } catch (e) { console.warn('[live] salto:', e && e.message || e); }
-    }
     const filas = await armarFilas({ master: (window.state && window.state.master) || [], uso,
-      conteo: uso.conteo, inicioCiclo: ini ? ini.getTime() : 0 });
+      conteo: uso.conteo, inicioCiclo: await inicioReparto() });
     return { estado: 'listo', conteo: uso.conteo, desde: uso.desde, dias: uso.dias,
       filas, sinConvertir: uso.sinConvertir };
   }
@@ -355,5 +362,5 @@
     });
   }
 
-  window.BarStockLive = { calcular, ahora, entre, diaADia };
+  window.BarStockLive = { calcular, ahora, entre, diaADia, inicioReparto };
 })();
