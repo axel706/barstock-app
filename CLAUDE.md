@@ -1875,6 +1875,12 @@ que miente.
    llega al domingo. `datos()` lo reúne el lunes, o con `{ semanal: true }`
    desde Weekly en Settings (abajo).
    Lo escribe `armarSemana` de `lib/morning-report.js`.
+   **Pour·IQ** va también en el del lunes (Axel, 2026-11-29, bloque 8 de
+   la lámina "more messages for the body"): los pares pendientes con la
+   regla de la portada (`focus-stats`: activo y con ajuste), cada uno con
+   el par al que lo llevaría su Apply (`product-weeks.paso`, ±2, no el
+   óptimo) y lo que usa a la semana. Lo reúne `pourIq()` de
+   src/morning-report.js; el servidor carga `product-weeks` para eso.
    **Live vs count** va dentro (2026-11-17, "que sugiera qué estuvo
    mal"): del último ciclo de `live_expected` cerrado desde el lunes de
    la semana pasada, lo que se alejó (la regla de Finish count, que vive

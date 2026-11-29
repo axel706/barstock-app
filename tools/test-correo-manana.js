@@ -234,6 +234,20 @@ grupo('el lunes: el resumen de la semana (Axel, 2026-11-17, sobre lámina)');
   prueba('otro día, la caja dice "Sunday", no "yesterday"', !/Yesterday · Sunday/i.test(martes) && /Sunday did \$3,440/.test(martes), martes.slice(0, 700));
   const raro = M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { top: [{ nombre: '<script>x', botellas: 2 }] }) })).html;
   prueba('los nombres, escapados', !/<script>x/.test(raro));
+
+  // Pour·IQ (Axel, 2026-11-29, bloque 8 de la lámina): los pares que
+  // sugiere cambiar, con el paso que aplicaría la app (±2), no el óptimo.
+  const POUR = { sube: 3, baja: 1, lista: [{ nombre: "Tito's", de: 6, a: 8, usa: 7.2 }, { nombre: 'Aperol', de: 4, a: 6, usa: 5.1 },
+    { nombre: 'Casamigos', de: 2, a: 3, usa: 2.4 }, { nombre: 'Kahlua', de: 5, a: 3, usa: 1.2 }] };
+  const conPour = texto(M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { pour: POUR }) })).html).replace(/ ([,.:])/g, '$1');
+  prueba('Pour·IQ: cuántos subir y cuántos bajar', /Pour·IQ/.test(conPour) && /suggests raising 3 pars and lowering 1\./.test(conPour), conPour.slice(conPour.indexOf('Pour'), conPour.indexOf('Pour') + 300));
+  prueba('   cada uno con su par de ahora, el nuevo y lo que usa', /Tito's 6 → 8/.test(conPour) && /uses ≈7\.2 a week/.test(conPour) && /Kahlua 5 → 3/.test(conPour), conPour.slice(conPour.indexOf('Pour'), conPour.indexOf('Pour') + 500));
+  prueba('   y dónde se aplica', /Inventory/.test(conPour.slice(conPour.indexOf('Pour·IQ'))));
+  const soloBaja = texto(M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { pour: { sube: 0, baja: 1, lista: [POUR.lista[3]] } }) })).html);
+  prueba('   sólo bajar: lo dice sin "raising 0"', /suggests lowering 1 par/.test(soloBaja) && !/raising 0/.test(soloBaja), soloBaja.slice(soloBaja.indexOf('Pour'), soloBaja.indexOf('Pour') + 200));
+  prueba('   sin nada que cambiar, no hay bloque', !/Pour·IQ/.test(t) && !/Pour·IQ/.test(texto(M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { pour: { sube: 0, baja: 0, lista: [] } }) })).html)));
+  const pourRaro = M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { pour: { sube: 1, baja: 0, lista: [{ nombre: '<b>x', de: 1, a: 3, usa: 2 }] } }) })).html;
+  prueba('   los nombres, escapados', !/<b>x/.test(pourRaro));
 }
 
 grupo('el lunes: Live vs count, con lo que podría ser (Axel, 2026-11-17)');
@@ -716,7 +730,21 @@ grupo('en la app: los números salen de los mismos módulos');
     prueba('el mejor día y lo más vendido', S.mejor && S.mejor.fecha === '2026-11-21' && S.top[0] && S.top[0].nombre === "Tito's" && S.top[0].botellas === 12, JSON.stringify([S.mejor, S.top]));
     prueba('el domingo, con su normal', S.domingo && S.domingo.fecha === '2026-11-22' && Math.round(S.domingo.dinero) === 110 && S.domingo.normalDinero === 100, JSON.stringify(S.domingo));
     prueba('esta semana, día por día, con el lunes en cero', (S.plan || []).length === 7 && S.plan[0].dinero === 0 && S.plan[5].dinero === 700, JSON.stringify(S.plan));
+    // Pour·IQ: lo pendiente (activo y con ajuste), con el paso de la app.
+    {
+      const wp = await mk('2026-11-23');
+      wp.eval(leer('src/product-weeks.js'));
+      wp.state.master = [{ item: "Tito's", suggested: 4 }, { item: 'Sobra', suggested: 4 }, { item: 'Nuevo', suggested: 2 }, { item: 'Kahlua', suggested: 5 }];
+      wp.parAdjustments = new wp.Map([["Tito's||", { status: 'active', adjustment: 1, suggestedOptimal: 9, currentSuggested: 4, avgUsed: 7.2 }],
+        ['Sobra||', { status: 'active', adjustment: 0, suggestedOptimal: 4, currentSuggested: 4, avgUsed: 3 }],
+        ['Nuevo||', { status: 'observing', normalWeeks: 2 }],
+        ['Kahlua||', { status: 'active', adjustment: -1, suggestedOptimal: 3, currentSuggested: 5, avgUsed: 1.2 }]]);
+      const P = ((await wp.BarStockMorningReport.datos()).semanal || {}).pour || {};
+      prueba('Pour·IQ en datos(): sólo lo pendiente, con el paso de ±2 (no el óptimo)', P.sube === 1 && P.baja === 1 && (P.lista || []).length === 2 &&
+        P.lista[0].nombre === "Tito's" && P.lista[0].de === 4 && P.lista[0].a === 6 && P.lista[0].usa === 7.2 && P.lista[1].a === 3, JSON.stringify(P));
+    }
     w2 = await mk('2026-11-24');
+    prueba('el servidor lo calcula igual (product-weeks, antes del correo)', (() => { const m = require(path.join(RAIZ, 'lib/morning-cron.js')).MODULOS; return m.indexOf('product-weeks') >= 0 && m.indexOf('product-weeks') < m.indexOf('morning-report'); })());
     prueba('un martes, no (es el correo de cada día)', !(await w2.BarStockMorningReport.datos()).semanal);
     prueba('un martes con op.semanal, sí: la misma semana pasada', ((await w2.BarStockMorningReport.datos({ semanal: true })).semanal || {}).lunes === '2026-11-16');
 

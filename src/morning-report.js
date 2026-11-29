@@ -62,6 +62,27 @@
     };
   }
 
+  // ── Pour·IQ en el correo del lunes (Axel, 2026-11-29, bloque 8) ──────
+  // Lo pendiente con la regla de la portada (focus-stats: activo y con
+  // ajuste), y el par al que lo llevaría su Apply: el paso de ±2 de
+  // product-weeks, no el óptimo entero. Así el correo dice el mismo
+  // número que el botón. Lo que más se mueve primero; como mucho 8.
+  function pourIq() {
+    const map = window.parAdjustments, PW = window.BarStockProductWeeks;
+    if (!map || !map.size || !PW || !PW.paso) return null;
+    const xs = [];
+    for (const row of (window.state && window.state.master) || []) {
+      const par = row && map.get(row.item + '||' + (row.code || ''));
+      if (!par || par.status !== 'active' || !par.adjustment) continue;
+      const de = Number(row.suggested) || 0;
+      const a = PW.paso(de, par.suggestedOptimal);
+      if (a == null) continue;
+      xs.push({ nombre: row.item, de, a, usa: Number(par.avgUsed) || 0 });
+    }
+    xs.sort((x, y) => Math.abs(y.a - y.de) - Math.abs(x.a - x.de) || (x.a > x.de ? -1 : 1) || x.nombre.localeCompare(y.nombre));
+    return { sube: xs.filter(x => x.a > x.de).length, baja: xs.filter(x => x.a < x.de).length, lista: xs.slice(0, 8) };
+  }
+
   // op.semanal: el resumen de la semana aunque no sea lunes (Weekly en
   // Settings). Un lunes sale solo, porque es el correo de ese día, salvo
   // con op.diario (Daily en Settings, para mandar el de cada día).
@@ -83,6 +104,7 @@
       // Live vs count: lo que encontró el último conteo de la semana
       // pasada, con lo que podría ser (live-diagnostico.js). Un fallo
       // aquí no tumba el resumen: se dice lo que pasó.
+      if (out.semanal) out.semanal.pour = pourIq();
       const DG = window.BarStockLiveDiag;
       if (out.semanal && DG && DG.semana) {
         try { out.semanal.conteo = await DG.semana(out.semanal.lunes); }
