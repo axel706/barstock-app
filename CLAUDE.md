@@ -1899,6 +1899,16 @@ que miente.
    escribiendo Sent. Al pie, el último sync de MarginEdge: el sync es a
    mano, y lo que se sincroniza después de su día no sale en ningún
    correo. Prueba: `test-correo-facturas`.
+   **El asunto es D1** (Axel, 2026-11-29, lámina "Subject D"): sin la
+   locación (ya es el remitente), el semáforo primero y ayer después.
+   🔴 algo se acaba hoy ("🔴 2 out today · Sat $4,812 ↗12%"; con lo de
+   después, "🔴 2 out today, 3 more by Sun · Sat $4,812", sin flecha), 🟠
+   no llega al domingo ("3 running out"), 🟢 "All good", ⏳ conteo a
+   medias, ⚪ "No forecast today"; el domingo "won't last today". Ayer,
+   "on pace" a menos de un 10 %, "closed" o "sales not in yet". El
+   lunes: "📊 Week $28,410 ↗4% · 🟠 2 running out" ("so far (5 of 7
+   days)" a medio cargar). Sin el 🧮 del conteo, que era opcional.
+   `semaforo`, `asuntoDia` y `asuntoSemana` en lib/morning-report.js.
    **Live vs count** va dentro (2026-11-17, "que sugiera qué estuvo
    mal"): del último ciclo de `live_expected` cerrado desde el lunes de
    la semana pasada, lo que se alejó (la regla de Finish count, que vive

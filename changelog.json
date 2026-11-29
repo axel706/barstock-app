@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-225456",
+    "items": [
+      "Morning email: a clearer subject, status first"
+    ]
+  },
+  {
     "build": "20261128-224543",
     "items": [
       "Morning email: yesterday's invoices and what came short"
@@ -181,13 +187,6 @@
     "build": "20261126-165250",
     "items": [
       "It arrived before the count: link to an earlier order"
-    ]
-  },
-  {
-    "build": "20261126-163818",
-    "items": [
-      "Orders: round glass − / + on each line",
-      "Quick order: date and time centered"
     ]
   }
 ]

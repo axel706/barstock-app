@@ -91,8 +91,10 @@ grupo('un día movido');
 {
   const { asunto, html } = M.armar(BASE);
   const t = texto(html);
-  prueba('el asunto dice el día, el dinero y cuántos no llegan',
-    asunto === "The Crown Tavern · Wed $3,717 · 3 won't make it to Sunday", asunto);
+  // El asunto D1 (Axel, 2026-11-29): el semáforo primero, el dinero de
+  // ayer después. Con lo de hoy y lo de después, sin la flecha (cabe).
+  prueba('el asunto: 🔴 lo de hoy, lo de antes del domingo y ayer',
+    asunto === "🔴 2 out today, 1 more by Sun · Wed $3,717", asunto);
   // Varias frases por situación (Axel, 2026-11-15): se acepta cualquiera
   // de las de "un buen día"; lo que no puede cambiar es lo que dicen.
   prueba('la fecha de hoy va sola, arriba, antes del saludo', /Thursday · Nov 12 (Good morning|Morning|Rise and shine)/.test(t) && !/Thursday, Nov 12\./.test(t), t.slice(0, 200));
@@ -124,7 +126,7 @@ grupo('un día tranquilo');
   const t = texto(html);
   prueba('el saludo lo dice', /Wednesday (was a normal night|was right on pace|looked like a usual Wednesday), and nothing runs out before Sunday\./.test(t), t.slice(0, 300));
   prueba('sin la sección', !/Won't make it/.test(t) && !/Order \d/.test(t));
-  prueba('el asunto también', /· nothing runs out$/.test(asunto), asunto);
+  prueba('el asunto también: 🟢 y "on pace" (a menos de un 10 %)', asunto === '🟢 All good · Wed $3,000 on pace', asunto);
   prueba('cerca de lo normal, se dice así', /right around a usual Wednesday|about what a Wednesday usually does|in line with a usual Wednesday/.test(t), t.slice(0, 500));
 }
 {
@@ -172,10 +174,30 @@ grupo('sin previsión, no se dice "nothing runs out"');
   for (const [prev, frase] of [['counting', /A count is in progress/], ['history', /not enough Toast history/], ['error', /Could not work out what runs out/]]) {
     const { asunto, html } = M.armar(Object.assign({}, BASE, { agotan: [], prevision: prev }));
     const t = texto(html);
-    prueba(prev + ': lo dice', frase.test(t) && !/nothing runs out/.test(t) && !/nothing runs out/.test(asunto), t.slice(0, 400) + ' | ' + asunto);
+    prueba(prev + ': lo dice', frase.test(t) && !/nothing runs out/.test(t) && !/All good/.test(asunto), t.slice(0, 400) + ' | ' + asunto);
+    prueba(prev + ': y el asunto, sin semáforo que mienta', asunto === (prev === 'counting' ? '⏳ Count in progress' : '⚪ No forecast today') + ' · Wed $3,717 ↗17%', asunto);
   }
   const t = texto(M.armar(Object.assign({}, BASE, { prevision: 'ok' })).html);
   prueba('con previsión, la sección de siempre', /Won't make it to Sunday/.test(t));
+}
+
+grupo('el asunto D1 (Axel, 2026-11-29): cada situación');
+{
+  const A = (x) => M.armar(Object.assign({}, BASE, x)).asunto;
+  const solo = (agota) => [{ producto: 'X', queda: 1, agota, vende: 2, llega: 0, pedir: 1 }];
+  prueba('sólo hoy: 🔴 N out today, con la flecha', A({ agotan: solo('2026-11-12') }) === '🔴 1 out today · Wed $3,717 ↗17%', A({ agotan: solo('2026-11-12') }));
+  prueba('sólo antes del domingo: 🟠 N running out', A({ agotan: solo('2026-11-14') }) === '🟠 1 running out · Wed $3,717 ↗17%', A({ agotan: solo('2026-11-14') }));
+  const flojo = A({ agotan: [], ayer: Object.assign({}, AYER, { dinero: 2500 }) });
+  prueba('una noche floja: ↘', flojo === '🟢 All good · Wed $2,500 ↘21%', flojo);
+  const cerrado = A({ agotan: [], ayer: Object.assign({}, AYER, { fecha: '2026-11-10', dinero: 0, normalDinero: 0 }) });
+  prueba('ayer cerrado: "Tue closed"', cerrado === '🟢 All good · Tue closed', cerrado);
+  const sinCargar = A({ agotan: solo('2026-11-14'), ayer: Object.assign({}, AYER, { cargado: false }) });
+  prueba('Toast sin cargar: "Wed sales not in yet"', sinCargar === '🟠 1 running out · Wed sales not in yet', sinCargar);
+  const sinNormal = A({ agotan: [], ayer: Object.assign({}, AYER, { normalDinero: null }) });
+  prueba('sin historia para comparar, sin flecha', sinNormal === '🟢 All good · Wed $3,717', sinNormal);
+  const sinAyer = A({ agotan: [], ayer: null });
+  prueba('sin ayer, sólo el semáforo', sinAyer === '🟢 All good', sinAyer);
+  prueba('sin la locación en el asunto (ya es el remitente)', !/Crown/.test(A({})));
 }
 
 grupo('el domingo');
@@ -185,7 +207,7 @@ grupo('el domingo');
     agotan: [{ producto: "Tito's Handmade Vodka", queda: 0.5, agota: '2026-11-15', vende: 1.2, llega: 0, pedir: 1 }] }));
   const t = texto(html);
   prueba('la meta es hoy', /won't make it through today/.test(t) && /Order 1 through today/.test(t) && /Sun usually sells 1\.2/.test(t), t);
-  prueba('y en el asunto', /1 won't make it through today/.test(asunto), asunto);
+  prueba('y en el asunto', /^🔴 1 won't last today · Sat \$3,717 ↗17%$/.test(asunto), asunto);
 }
 
 grupo('el lunes: el resumen de la semana (Axel, 2026-11-17, sobre lámina)');
@@ -222,13 +244,17 @@ grupo('el lunes: el resumen de la semana (Axel, 2026-11-17, sobre lámina)');
   prueba('lo que no llega al domingo, de lunes a domingo', /Won't make it to Sunday/.test(t) && /6\.0 left · Mon–Sun usually sells 19\.0/.test(t) && /Order 13 through Sunday/.test(t), t);
   prueba('sin la tarjeta diaria de ayer (va en la caja del domingo)', !/Yesterday · Sun, Nov 22/.test(t) && (t.match(/\$3,440/g) || []).length === 2, t);
   prueba('un solo correo, que se despide por la semana', /Have a great week\./.test(t) && /Weekly report/.test(t));
-  prueba('el asunto lo dice', /^The Crown Tavern · Weekly · Nov 16–22 \$24,310 · 2 won't make it to Sunday$/.test(asunto), asunto);
+  prueba('el asunto lo dice (D1)', asunto === '📊 Week $24,310 ↗8% · 🟠 2 running out', asunto);
   // Sin historia para comparar: se dice la cifra, sin inventar el %.
   const sinN = M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { total: Object.assign({}, SEM.total, { normalDinero: null, normalBotellas: null }) }) }));
   prueba('sin semanas para comparar, sin porcentaje', /Last week did \$24,310 in drinks\./.test(texto(sinN.html)) && !/more than a usual week/.test(texto(sinN.html)));
   // Una semana a medio cargar no se presenta como entera.
   const media = texto(M.armar(Object.assign({}, LUNES, { semanal: Object.assign({}, SEM, { cargados: 5 }) })).html);
   prueba('a medio cargar, lo dice', /only 5 of its 7 days/.test(media), media.slice(0, 500));
+  const AS = (x, sem) => M.armar(Object.assign({}, LUNES, x, { semanal: Object.assign({}, SEM, sem || {}) })).asunto;
+  prueba('asunto semanal sin nada que se acabe: 🟢 all good', AS({ agotan: [] }) === '📊 Week $24,310 ↗8% · 🟢 all good', AS({ agotan: [] }));
+  prueba('asunto semanal a medio cargar: "so far", sin flecha', AS({}, { cargados: 5 }) === '📊 Week $24,310 so far (5 of 7 days) · 🟠 2 running out', AS({}, { cargados: 5 }));
+  prueba('asunto semanal contando: ⏳', AS({ prevision: 'counting', agotan: [] }) === '📊 Week $24,310 ↗8% · ⏳ count in progress', AS({ prevision: 'counting', agotan: [] }));
   // El botón de prueba lo pide un martes: la caja no dice "yesterday".
   const martes = texto(M.armar(Object.assign({}, LUNES, { hoy: '2026-11-24' })).html).replace(/ ([,.])/g, '$1');
   prueba('otro día, la caja dice "Sunday", no "yesterday"', !/Yesterday · Sunday/i.test(martes) && /Sunday did \$3,440/.test(martes), martes.slice(0, 700));
@@ -332,7 +358,7 @@ grupo('por la función de integraciones');
   prueba('send: lo manda', r.body && r.body.ok && enviados.length === 1, JSON.stringify(r.body));
   prueba('SÓLO al correo de la sesión, aunque pidan otro', JSON.stringify(e.to) === JSON.stringify(['axel@crown.test']), JSON.stringify(e.to));
   prueba('dice a quién se mandó', r.body.to === 'axel@crown.test');
-  prueba('marcado como prueba en el asunto', /^\[Test\] The Crown Tavern · /.test(e.subject), e.subject);
+  prueba('marcado como prueba en el asunto', /^\[Test\] 🔴 /.test(e.subject), e.subject);
   prueba('desde reports@barstockpro.com', /<reports@barstockpro\.com>$/.test(e.from), e.from);
   r = await llamar({ accion: 'nada', params: {} });
   prueba('una acción que no existe, 400', r.code === 400, String(r.code));
@@ -398,7 +424,7 @@ grupo('a la lista de la locación (Settings › Emails)');
   enviados.length = 0;
   r = await llamar({ accion: 'send', params: { datos: BASE, para: 'otros', to: ['gm@crown.test', 'Chef@Crown.test', 'chef@crown.test'] } });
   prueba('a otros correos: a esos, sin repetir', r.body && r.body.ok && JSON.stringify((enviados[0] || {}).to) === JSON.stringify(['gm@crown.test', 'Chef@Crown.test']), JSON.stringify(r.body) + ' ' + JSON.stringify((enviados[0] || {}).to));
-  prueba('es el correo de verdad: sin "[Test]"', /^The Crown Tavern/.test((enviados[0] || {}).subject || ''), (enviados[0] || {}).subject);
+  prueba('es el correo de verdad: sin "[Test]"', !!(enviados[0] || {}).subject && !/\[Test\]/.test(enviados[0].subject), (enviados[0] || {}).subject);
   enviados.length = 0;
   r = await llamar({ accion: 'send', params: { datos: BASE, para: 'otros', to: ['gm@crown.test', 'no es correo'] } });
   prueba('uno que no es un correo: lo dice y no manda a nadie', r.code === 400 && /no es correo/.test(r.body.error || '') && enviados.length === 0, JSON.stringify(r.body));
@@ -485,7 +511,7 @@ grupo('cada mañana, solo: Vercel lo manda al reply-to');
   // Axel, 2026-11-17: "configurar algunos a los que siempre se envía".
   // El automático va al reply-to y a la lista "Every morning", sin repetir.
   prueba('al reply-to y a la lista de siempre', JSON.stringify(e.to) === JSON.stringify(['axel@crown.test', 'gm@crown.test', 'bar@crown.test']), JSON.stringify(e.to));
-  prueba('es el de verdad: sin "[Test]"', /^The Crown Tavern/.test(e.subject || ''), e.subject);
+  prueba('es el de verdad: sin "[Test]"', !!e.subject && !/\[Test\]/.test(e.subject), e.subject);
   prueba('el mismo correo de la app', /Good morning|Morning ☕|Rise and shine/.test(e.html || '') && /Sent via BarStock Pro/.test(e.html || ''));
   prueba('los números salen de Supabase con la llave del servidor', pedidas.some(p => /toast_sales\?/.test(p.u)) && pedidas.some(p => /inventory_items\?/.test(p.u)) &&
     pedidas.filter(p => p.u.startsWith(SB)).every(p => p.llave === 'srv' || p.llave === 'Bearer srv'), [...new Set(pedidas.map(p => p.u.split('?')[0]))].join(', '));
@@ -515,9 +541,10 @@ grupo('cada mañana, solo: Vercel lo manda al reply-to');
   };
   enviados.length = 0; pedidas.length = 0;
   r = await llamarCron('Bearer cron-ok');
-  const aWB = enviados.find(x => /^Will's & Bill's/.test(x.subject || ''));
-  prueba("Will's & Bill's recibe el suyo, en su reply-to", !!aWB && JSON.stringify(aWB.to) === JSON.stringify(['axel@wb.test']), JSON.stringify(enviados.map(x => [x.subject, x.to])));
-  prueba('y Crown el suyo, sin mezclarse', enviados.some(x => /^The Crown Tavern/.test(x.subject || '') && JSON.stringify(x.to) === JSON.stringify(['axel@crown.test'])) && enviados.length === 2, JSON.stringify(enviados.map(x => [x.subject, x.to])));
+  // La locación es el remitente (el asunto ya no la lleva, D1).
+  const aWB = enviados.find(x => /^Will's & Bill's </.test(x.from || ''));
+  prueba("Will's & Bill's recibe el suyo, en su reply-to", !!aWB && JSON.stringify(aWB.to) === JSON.stringify(['axel@wb.test']), JSON.stringify(enviados.map(x => [x.from, x.to])));
+  prueba('y Crown el suyo, sin mezclarse', enviados.some(x => /^The Crown Tavern </.test(x.from || '') && JSON.stringify(x.to) === JSON.stringify(['axel@crown.test'])) && enviados.length === 2, JSON.stringify(enviados.map(x => [x.subject, x.to])));
   prueba('cada uno con su inventario', pedidas.some(p => /inventory_items\?location_id=eq\.loc-2/.test(p.u)) && pedidas.some(p => /inventory_items\?location_id=eq\.loc-1/.test(p.u)));
   const jt = ((r.body && r.body.locaciones) || []).find(x => /Jockey/.test(x.local || ''));
   prueba('la que no tiene reply-to no se manda, se dice cuál y no tumba a las demás', !!jt && !jt.ok && /reply-to/i.test(jt.error || '') && enviados.length === 2, JSON.stringify(r.body).slice(0, 400));
