@@ -1,11 +1,11 @@
-/* ── ¿Cuánto consume cada paquete de bar? ──────────────────────────────
+/* ── ¿Cuánto consume cada tipo de evento? ──────────────────────────────
  *
  * SÓLO LECTURA. Pide a TripleSeat los eventos de los últimos ~90 días
  * (la acción `eventos` de api/integrations.js: día, invitados, estado y
- * paquete reconocido, sin nombres ni textos de clientes) y lee lo vendido
- * en Toast con la misma lectura del LIVE (toast-usage.ventasDesde: las
- * botellas de cada producto por día). No escribe nada, ni en Supabase ni
- * en TripleSeat.
+ * paquete reconocido, sin nombres ni textos de clientes; sólo los de esta
+ * locación) y lee lo vendido en Toast con la misma lectura del LIVE
+ * (toast-usage.ventasDesde: las botellas de cada producto por día). No
+ * escribe nada, ni en Supabase ni en TripleSeat.
  *
  *   1. Abre app.barstockpro.com en la locación (Crown).
  *   2. Consola. Pega este archivo entero y Enter.
@@ -15,43 +15,41 @@
  *
  * Para qué (Axel, 2026-11-29): Toast ya descuenta lo que se sirve en un
  * evento, así que esto NO es para el LIVE. Es para pedir de más ANTES:
- * "tienes un Silver de 120 el sábado, además de tu orden, pide esto".
- * Para eso hay que saber cuántas botellas de más se lleva cada paquete
- * por invitado, producto por producto.
+ * "tienes un Silver de 120 y un Cash Bar de 80 el sábado, además de tu
+ * orden, pide esto". Cuentan TODOS los eventos con bar, también Cash y
+ * Consumption: sus invitados pagan como cualquier cliente, pero son 80 o
+ * 100 personas de más esa noche (Axel: "son personas que no estoy
+ * considerando en el ingreso día a día").
  *
- * Cómo se mide (corregido el 2026-11-29 con la primera corrida de Axel):
- * en Crown hay algún evento casi TODOS los días (Consumption y Cash Bar),
- * así que "un día sin eventos" casi no existe: quedaban 14 días y todo
- * salía en 0. Pero un Consumption o Cash Bar lo paga cada invitado y pasa
- * a diario: ya es la demanda normal que la app aprende de Toast. Lo que
- * se sale de lo normal es el OPEN BAR (en Toast, "Banquet Beverage"). Así
- * que:
- *   · lo de un día normal = la mediana de los mismos días de la semana
- *     SIN open bar (ni en TripleSeat ni cobrado en Toast), con al menos 3;
- *   · se miden los días con un open bar, o con varios del MISMO paquete
- *     (sus invitados se suman); con paquetes distintos el mismo día no se
- *     sabe de cuál es cada botella (salen en la tabla, marcados);
- *   · lo de más se reparte entre sus invitados.
- * Un open bar con "Consumption bar (after 8pm)" va con su open bar.
+ * Cómo se mide: en Crown hay algún evento casi todos los días, así que
+ * comparar contra "un día sin eventos" no se puede (en la primera corrida
+ * quedaron 14 días y todo salía en 0). Se separa todo A LA VEZ con una
+ * regresión sobre los días cargados de Toast, producto por producto:
+ *
+ *   lo vendido ese día = lo normal de ese día de la semana
+ *                      + Σ (invitados de cada tipo de evento × lo que se
+ *                           lleva cada invitado de ese tipo)
+ *
+ * Así los días con varios eventos también sirven. Cada número sale con
+ * su margen (dos errores estándar): si el número es más grande que su
+ * margen, es de fiar; si no, puede ser ruido. Los tipos son cada open bar
+ * por su paquete, Consumption Bar y Cash Bar (un open bar con
+ * "Consumption bar (after 8pm)" va con su open bar). Un tipo con menos de
+ * 3 días con invitados no se mide (sale en la tabla de tipos).
  *
  * Lo que dice cada tabla:
- *   · Open bars: cada uno, con lo que Toast cobró como open bar ese día
- *     (los invitados de "Banquet Beverage") para ver si cuadra con
- *     TripleSeat, y las botellas de más de todo el día.
- *   · Por paquete: cuántos eventos, invitados en total y, por cada
- *     producto, botellas de más por cada 100 invitados, en cuántos
- *     eventos subió (de cuántos) y la mediana de día a día. Si la
- *     mediana y el total se parecen y sube en casi todos, el número es de
- *     fiar; si sube en la mitad, es ruido.
+ *   · Tipos de evento: cuántos eventos y días, cuántos invitados en total
+ *     y si se mide.
+ *   · Por tipo: botellas de más por cada 100 invitados sumando todos los
+ *     productos, y cada producto con las suyas, su margen y si es de fiar.
  */
 (() => {
   const n1 = (x) => x == null || !isFinite(x) ? '—' : (Math.round(x * 10) / 10).toFixed(1);
   const masDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
   const dow = (d) => new Date(d + 'T12:00:00Z').getUTCDay();
-  const D3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const mediana = (xs) => { if (!xs.length) return null; const o = xs.slice().sort((a, b) => a - b), m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
   const LOCS = [[/crown/i, 15361], [/jockey/i, 15362], [/will/i, 22225]];
-  const MIN_NORMALES = 3;
+  const MIN_DIAS_SEMANA = 3;   // días cargados de un día de la semana para tener su "normal"
+  const MIN_DIAS_TIPO = 3;     // días con invitados de un tipo para medirlo
 
   async function llamar(accion, params) {
     const S = window.BarStockSupabase;
@@ -66,6 +64,32 @@
     if (!j.ok) throw new Error(j.error || 'TripleSeat falló');
     return j;
   }
+
+  // La inversa de una matriz (Gauss-Jordan). null si es singular.
+  function inversa(A) {
+    const n = A.length, M = A.map((f, i) => f.concat(Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))));
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-9) return null;
+      [M[c], M[p]] = [M[p], M[c]];
+      const v = M[c][c];
+      for (let k = 0; k < 2 * n; k++) M[c][k] /= v;
+      for (let r = 0; r < n; r++) {
+        if (r === c) continue;
+        const f = M[r][c];
+        if (f) for (let k = 0; k < 2 * n; k++) M[r][k] -= f * M[c][k];
+      }
+    }
+    return M.map(f => f.slice(n));
+  }
+
+  // El tipo de un evento: su open bar, o Consumption / Cash. Sin bar, null.
+  const tipoDe = (e) => {
+    const ps = e.paquetes || [];
+    const o = ps.find(p => p.tipo === 'open') || ps[0];
+    return o ? o.nombre : null;
+  };
 
   window.bsEventos = async function (op) {
     op = op || {};
@@ -87,102 +111,78 @@
     }
     const estados = {};
     for (const e of eventos) estados[e.estado || '—'] = (estados[e.estado || '—'] || 0) + 1;
-    console.log('Eventos que no son LOST ni borrados: ' + eventos.length + ' · por estado:', estados);
+    console.log('Eventos de esta locación que no son LOST ni borrados: ' + eventos.length + ' · por estado:', estados);
     // Sólo lo que pasó: un TENTATIVE o PROSPECT del pasado probablemente
     // no se hizo.
     const hechos = eventos.filter(e => e.dia && /DEFINITE|CLOSED|COMPLETE/i.test(e.estado || ''));
-    console.log('Cuentan (DEFINITE o cerrados, con día): ' + hechos.length);
 
-    // 2. Toast: botellas por producto y día, y el open bar cobrado.
+    // 2. Toast: botellas por producto y día.
     console.log('Leyendo Toast…');
     const h = await U.ventasDesde(masDias(desde, -1));
-    const cargado = new Set((h.dias || []).filter(d => d && d.complete && d.closed).map(d => d.business_date));
-    const banq = {};
-    for (const v of h.ventas || []) {
-      if (!/banquet/i.test(String(v.sales_category || ''))) continue;
-      banq[v.business_date] = (banq[v.business_date] || 0) + (Number(v.quantity) || 0);
-    }
     const productos = (h.productos || []).filter(p => p && p.porDia);
+    const cargados = (h.dias || []).filter(d => d && d.complete && d.closed && d.business_date >= desde && d.business_date <= hasta)
+      .map(d => d.business_date);
 
-    // 3. Los días con open bar: en TripleSeat (un paquete `open`) o
-    //    cobrado en Toast (Banquet Beverage). Los demás son normales.
-    const esOpen = (e) => (e.paquetes || []).some(p => p.tipo === 'open');
-    const conOpen = new Set(hechos.filter(esOpen).map(e => e.dia));
-    const normales = [...cargado].filter(d => !conOpen.has(d) && !(banq[d] > 0));
-    const normalDe = new Map();   // producto|dow → mediana
+    // 3. Los invitados de cada tipo, por día.
+    const G = {};          // tipo → { dia → invitados }
+    const ev = {};         // tipo → cuántos eventos
+    const sinBar = { 'beverage no reconocido': 0, 'sin bebida': 0 };
+    for (const e of hechos) {
+      const t = tipoDe(e);
+      if (!t) { sinBar[e.sinReconocer ? 'beverage no reconocido' : 'sin bebida']++; continue; }
+      const o = (e.paquetes || []).find(p => p.nombre === t) || {};
+      const inv = e.invitados || o.cantidad || 0;
+      if (!(inv > 0)) continue;
+      (G[t] = G[t] || {})[e.dia] = (G[t][e.dia] || 0) + inv;
+      ev[t] = (ev[t] || 0) + 1;
+    }
+    // Las columnas: un "normal" por cada día de la semana con días
+    // cargados (el lunes cerrado no tiene) y un tipo por cada uno con
+    // días suficientes.
+    const porSemana = [0, 1, 2, 3, 4, 5, 6].filter(w => cargados.filter(d => dow(d) === w).length >= MIN_DIAS_SEMANA);
+    const dias = cargados.filter(d => porSemana.includes(dow(d)));
+    const diasDe = (t) => dias.filter(d => (G[t] || {})[d] > 0).length;
+    const tipos = Object.keys(G).filter(t => diasDe(t) >= MIN_DIAS_TIPO).sort();
+    console.log('━━ Tipos de evento (' + dias.length + ' días de Toast) ━━');
+    console.table(Object.keys(G).sort().map(t => ({ tipo: t, eventos: ev[t], 'días': diasDe(t),
+      invitados: dias.reduce((s, d) => s + ((G[t] || {})[d] || 0), 0), 'se mide': tipos.includes(t) ? 'sí' : 'no · menos de ' + MIN_DIAS_TIPO + ' días' })));
+    console.log('Eventos sin bar (no se miden):', sinBar);
+    if (!tipos.length) { console.log('Ningún tipo tiene días suficientes para medirse.'); return; }
+
+    // 4. La regresión: X (días × columnas) es la misma para todos los
+    //    productos; sólo cambia lo vendido.
+    const X = dias.map(d => porSemana.map(w => (dow(d) === w ? 1 : 0)).concat(tipos.map(t => ((G[t] || {})[d] || 0))));
+    const k = X[0].length, n = X.length;
+    const XtX = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => X.reduce((s, f) => s + f[i] * f[j], 0)));
+    const inv = inversa(XtX);
+    if (!inv || n <= k) { console.log('No se puede separar (pocos días, o dos tipos que siempre caen el mismo día).'); return; }
+    const res = {};    // tipo → [{ producto, b, se }]
+    const suma = {};   // tipo → botellas por invitado, todos los productos
     for (const p of productos) {
-      for (let w = 0; w < 7; w++) {
-        const xs = normales.filter(d => dow(d) === w).map(d => Number(p.porDia[d]) || 0);
-        normalDe.set(p.producto + '|' + w, xs.length >= MIN_NORMALES ? mediana(xs) : null);
-      }
+      const y = dias.map(d => Number(p.porDia[d]) || 0);
+      if (!(y.reduce((s, v) => s + v, 0) > 0)) continue;
+      const Xty = Array.from({ length: k }, (_, i) => X.reduce((s, f, r) => s + f[i] * y[r], 0));
+      const beta = inv.map(f => f.reduce((s, v, j) => s + v * Xty[j], 0));
+      const rss = X.reduce((s, f, r) => { const e = y[r] - f.reduce((a, v, j) => a + v * beta[j], 0); return s + e * e; }, 0);
+      const s2 = rss / (n - k);
+      tipos.forEach((t, i) => {
+        const j = porSemana.length + i;
+        const b = beta[j], se = Math.sqrt(Math.max(0, s2 * inv[j][j]));
+        (res[t] = res[t] || []).push({ producto: p.producto, b, se });
+        suma[t] = (suma[t] || 0) + b;
+      });
     }
-    const deMas = (p, d) => { const n = normalDe.get(p.producto + '|' + dow(d)); return n == null ? null : (Number(p.porDia[d]) || 0) - n; };
 
-    // 4. Cada open bar.
-    const opens = hechos.filter(esOpen).sort((a, b) => (a.dia < b.dia ? -1 : 1));
-    const porDia = {};
-    for (const e of opens) (porDia[e.dia] = porDia[e.dia] || []).push(e);
-    const otros = {};
-    for (const e of hechos) if (!esOpen(e)) {
-      const k = (e.paquetes || [])[0] ? e.paquetes[0].nombre : e.sinReconocer ? 'beverage no reconocido' : 'sin bebida';
-      otros[k] = (otros[k] || 0) + 1;
-    }
-    console.log('Eventos SIN open bar (ya son demanda normal; no se miden):', otros);
-    const filasEv = [];
-    const grupos = {};
-    const yaContado = new Set();
-    for (const e of opens) {
-      const o = e.paquetes.find(p => p.tipo === 'open');
-      // Varios open bars el mismo día cuentan si son del MISMO paquete
-      // (el 17 de octubre, dos Silver): se suman sus invitados y es una
-      // sola medición. De paquetes distintos no se sabe de cuál es cada
-      // botella.
-      const delDia = porDia[e.dia];
-      const solo = delDia.every(x => x.paquetes.find(p => p.tipo === 'open').nombre === o.nombre);
-      const conNormal = productos.some(p => deMas(p, e.dia) != null);
-      const total = productos.reduce((s, p) => { const x = deMas(p, e.dia); return x == null ? s : s + x; }, 0);
-      const inv = e.invitados || o.cantidad || null;
-      const cuenta = solo && inv > 0 && cargado.has(e.dia) && conNormal;
-      const invDia = delDia.reduce((t, x) => t + (x.invitados || x.paquetes.find(p => p.tipo === 'open').cantidad || 0), 0);
-      filasEv.push({ día: D3[dow(e.dia)] + ' ' + e.dia,
-        paquete: o.nombre + (e.paquetes.length > 1 ? ' + ' + e.paquetes.filter(p => p !== o).map(p => p.nombre).join(' + ') : ''),
-        horas: o.horas ?? '', invitados: inv ?? '—',
-        'open bar en Toast': banq[e.dia] ? Math.round(banq[e.dia]) : '',
-        'botellas de más (día)': !cargado.has(e.dia) ? 'Toast sin cargar' : conNormal ? n1(total) : 'sin días normales',
-        cuenta: cuenta ? (delDia.length > 1 ? 'sí · ' + delDia.length + ' juntos, ' + invDia + ' invitados' : 'sí') : !solo ? 'no · open bars de distinto paquete ese día' : !cargado.has(e.dia) ? 'no · Toast' : !conNormal ? 'no · sin días normales' : 'no' });
-      if (!cuenta || yaContado.has(e.dia)) continue;
-      yaContado.add(e.dia);
-      const g = grupos[o.nombre] || (grupos[o.nombre] = { eventos: [], inv: 0 });
-      g.eventos.push({ dia: e.dia, inv: invDia });
-      g.inv += invDia;
-    }
-    console.log('━━ Open bars (' + opens.length + ') ━━');
-    console.table(filasEv);
-
-    // 5. Por paquete, producto por producto.
-    for (const [pk, g] of Object.entries(grupos)) {
-      const filas = [];
-      for (const p of productos) {
-        let suma = 0, sube = 0, n = 0;
-        const tasas = [];
-        for (const ev of g.eventos) {
-          const x = deMas(p, ev.dia);
-          if (x == null) continue;
-          n++; suma += x; if (x > 0.05) sube++;
-          tasas.push(x / ev.inv * 100);
-        }
-        if (!n) continue;
-        const por100 = suma / g.inv * 100;
-        if (por100 < (op.minimo || 0.3)) continue;
-        filas.push({ producto: p.producto, 'por 100 invitados': n1(por100), 'mediana por día': n1(mediana(tasas)), 'subió en': sube + ' de ' + n, _o: por100 });
-      }
-      filas.sort((a, b) => b._o - a._o);
-      console.log('━━ ' + pk + ' · ' + g.eventos.length + ' día' + (g.eventos.length === 1 ? '' : 's') + ' · ' + g.inv + ' invitados ━━');
+    // 5. Por tipo.
+    for (const t of tipos) {
+      const filas = (res[t] || []).filter(x => x.b * 100 >= (op.minimo || 0.3)).sort((a, b) => b.b - a.b);
+      const fiables = filas.filter(x => x.b > 2 * x.se).length;
+      console.log('━━ ' + t + ' · ' + diasDe(t) + ' días · ' + n1(suma[t] * 100) + ' botellas de más por cada 100 invitados (todos los productos) · ' +
+        fiables + ' productos de fiar ━━');
       if (!filas.length) { console.log('  Ningún producto sube de forma visible.'); continue; }
-      console.table(filas.slice(0, op.max || 20).map(({ _o, ...f }) => f));
+      console.table(filas.slice(0, op.max || 20).map(x => ({ producto: x.producto,
+        'por 100 invitados': n1(x.b * 100), 'margen ±': n1(2 * x.se * 100), 'de fiar': x.b > 2 * x.se ? 'sí' : 'no' })));
     }
-    if (!Object.keys(grupos).length) console.log('Ningún open bar se pudo medir (mira la columna "cuenta").');
-    console.log('Días normales usados: ' + normales.length + ' (sin open bar; mínimo ' + MIN_NORMALES + ' del mismo día de la semana).');
   };
   console.log('Listo:  (async () => { await bsEventos(); })();');
 })();

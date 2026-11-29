@@ -1589,19 +1589,23 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
-  cada paquete de bar por cada 100 invitados, producto por producto: los
+  cada tipo de evento por cada 100 invitados, producto por producto: los
   eventos de ~90 días de TripleSeat (acción `eventos`: día, invitados,
-  estado y paquete, sin nombres ni textos) contra lo vendido en Toast un
-  día normal del mismo día de la semana. Mide sólo el OPEN BAR: en Crown
-  hay algún evento casi todos los días (Consumption y Cash Bar, que paga
-  cada invitado y ya son demanda normal) y "un día sin eventos" dejaba 14
-  días y todo en 0; el día normal es el que no tiene open bar (ni en
-  TripleSeat ni cobrado en Toast). Días con un open bar, o con varios del
-  mismo paquete (invitados sumados). Para pedir de más ANTES de un evento
-  (Axel, 2026-11-29), no para el LIVE: Toast ya descuenta lo servido.
-  **TripleSeat ignora `location_id` en la búsqueda** (devolvió las tres
-  locaciones): la acción `eventos` filtra por la locación de cada evento
-  (la de la búsqueda o, sin ella, la del detalle)
+  estado y paquete, sin nombres ni textos) y lo vendido en Toast. Cuentan
+  TODOS los eventos con bar, también Consumption y Cash (Axel,
+  2026-11-29: pagan como cualquier cliente, "pero son 80 o 100 invitados
+  para los que sí necesito tener más alcohol"). Como en Crown hay algún
+  evento casi todos los días, no se compara contra "un día sin eventos"
+  (dejaba 14 días y todo en 0): es una REGRESIÓN por producto, lo vendido
+  = lo normal de su día de la semana + Σ invitados de cada tipo × lo suyo,
+  con su margen (dos errores estándar; "de fiar" si el número lo supera).
+  Tipos: cada open bar por paquete, Consumption y Cash; un open bar con
+  Consumption después va con su open bar; un tipo con menos de 3 días no
+  se mide. Para pedir de más ANTES de un evento, no para el LIVE: Toast
+  ya descuenta lo servido. **TripleSeat ignora `location_id` en la
+  búsqueda** (devolvió las tres locaciones): la acción `eventos` filtra
+  por la locación de cada evento (la de la búsqueda o, sin ella, la del
+  detalle)
 
 ---
 
