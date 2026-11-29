@@ -107,7 +107,7 @@
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki13">
   <link rel="stylesheet" href="styles/desk-orders.css?v=dko23">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
-  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn1">
+  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn2">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc20">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -397,7 +397,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261128-120518</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261128-201346</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5644,7 +5644,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/live-diagnostico.js?v=ld3"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
-<script src="src/count-report.js?v=cr1"></script>
+<script src="src/count-report.js?v=cr2"></script>
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8"></script>
@@ -6399,7 +6399,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-transfers.js?v=dktx1"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn1"></script>
+<script src="src/desk-counts.js?v=dkn2"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

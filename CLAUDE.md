@@ -1057,7 +1057,11 @@ sección de hoy vive tal cual dentro del armazón.
   producto, contra el anterior y su Live vs count. Tocar uno abre su
   reporte, en el orden de Axel: el resumen junto a la cascada ("Where the
   money went": lo que había, lo que llegó, lo vendido, lo esperado y lo
-  contado, sólo de lo que Toast vende); la tabla de TODOS los productos con
+  contado; con el conteo ENTERO en Last count y Counted, los mismos de "on
+  the shelf", y dentro de cada barra lo de Toast de color y el resto sin
+  Live en gris: sólo con lo de Toast, "Counted $6,455" se leía como el
+  conteo y Axel: "nunca he tenido un conteo de 5 mil", 2026-11-29, lámina
+  A; un solo precio por producto para las dos, `precioDe`); la tabla de TODOS los productos con
   SU scroll (la página no crece), la diferencia en una píldora, el dinero
   aparte, la verificación de la semana en su columna en la MISMA línea
   ("en un renglón extra está mal") y, bajo el producto, la franja del

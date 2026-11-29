@@ -27,6 +27,7 @@ function prueba(n, c, d) {
   else { mal++; console.log('  MAL  ' + n + (d ? '   → ' + d : '')); }
 }
 const grupo = t => console.log('\n' + t);
+const r2t = (n) => Math.round(n * 100) / 100;
 
 global.window = global;
 window.BarStockCountFinish = { MINIMO_PARA_COMPARAR: 5 * 60000, comparar: (a, b) => (a < b ? Math.round((b - a) / 60000) + ' min faster' : Math.round((a - b) / 60000) + ' min slower') };
@@ -110,6 +111,14 @@ const DG = window.BarStockLiveDiag.diagnosticar({ ciclos: CIC, filas: FIL });
 prueba('"Live vs count" es la misma cifra que el Home (diagnosticar)', rep.resumen.live.corto === DG.corto && rep.resumen.live.sobra === DG.sobra,
   rep.resumen.live.corto + '/' + DG.corto + ' ' + rep.resumen.live.sobra + '/' + DG.sobra);
 prueba('y antes + entró − vendido = esperado', Math.abs(rep.cascada.antes + rep.cascada.entro - rep.cascada.vendido - rep.cascada.esperado) < 0.01);
+// Axel, 2026-11-29: "counted 5873? nunca he tenido un conteo de 5 mil".
+// La cascada contaba SÓLO lo que Toast vende y sus barras decían "Last
+// count" y "Counted": ahora llevan el conteo ENTERO (el mismo de "on the
+// shelf"), con lo que no tiene Live aparte (lámina A).
+prueba('la cascada lleva el conteo entero: lo contado es "on the shelf"', rep.cascada.contadoTodo === rep.resumen.valor, rep.cascada.contadoTodo + ' / ' + rep.resumen.valor);
+prueba('y lo de la vez anterior, el conteo entero de antes', rep.cascada.antesTodo === rep.resumen.valorAntes, rep.cascada.antesTodo + ' / ' + rep.resumen.valorAntes);
+prueba('lo que no tiene Live, aparte (Dad\'s Hat, Kamora, Woodford)', rep.cascada.contadoResto === r2t(rep.resumen.valor - rep.cascada.contado) && rep.cascada.contadoResto > 0);
+prueba('lo de Toast sigue cuadrando solo: contado − esperado = la diferencia neta', Math.abs(rep.cascada.contado - rep.cascada.esperado - rep.resumen.live.neto) < 0.01);
 prueba('la verificación de la semana, en su fila', de('Triage Vodka').check && de('Triage Vodka').check.by === 'Axel');
 prueba('botellas y dinero en la estantería, contra el conteo de antes', rep.resumen.botellas === 54.5 && rep.resumen.botellasAntes === 36, rep.resumen.botellas + ' / ' + rep.resumen.botellasAntes);
 

@@ -108,15 +108,24 @@
     return t;
   }
 
+  // A dónde se fue el dinero, con el conteo ENTERO (Axel, 2026-11-29,
+  // lámina A: "counted 5873? nunca he tenido un conteo de 5 mil"). Cada
+  // barra apila lo que Toast vende (de color: lo que tiene esperado) y el
+  // resto (gris, sin Live); vendido y esperado son sólo de lo de Toast.
+  // Arriba de cada barra, su total: Last count y Counted son los del
+  // conteo entero, los mismos de "on the shelf".
   function cascada(c) {
     if (!c) return '';
-    const max = Math.max(c.antes, c.esperado, c.contado, 1);
-    const h = (v) => Math.max(4, Math.round(Math.abs(v) / max * 100));
-    const b = (v, cl, et, t) => `<div><b>${t}</b><i class="${cl}" style="height:${h(v)}%"></i><span>${et}</span></div>`;
+    const antesT = c.antesTodo != null ? c.antesTodo : c.antes;
+    const entroT = c.entro + c.entroResto;
+    const max = Math.max(antesT, c.contadoTodo, c.esperado, 1);
+    const h = (v) => Math.max(0, Math.round(Math.abs(v) / max * 100));
+    const b = (tramos, et, t, cl) => `<div><b>${t}</b><span class="dkn-pila${cl ? ' ' + cl : ''}">${tramos.map(([v, k]) => v > 0 ? `<i class="${k}" style="height:${Math.max(2, h(v))}%"></i>` : '').join('')}</span><span>${et}</span></div>`;
+    const resto = (c.contadoResto || 0) > 0 || (c.antesResto || 0) > 0;
     return `<div class="dkn-car dkn-wf">
-      <div class="dkn-k">Where the money went</div>
-      <div class="dkn-cas">${b(c.antes, '', 'Last count', usd(c.antes))}${b(c.entro, 'p', 'Came in', '+' + usd(c.entro))}${b(c.vendido, 'n', 'Sold in Toast', '−' + usd(c.vendido))}${b(c.esperado, '', 'Expected', usd(c.esperado))}${b(c.contado, 'on', 'Counted', usd(c.contado))}</div>
-      <p class="dkn-p">Of what Toast sells: ${usd(c.antes)} at the last count, ${usd(c.entro)} came in, Toast sold ${usd(c.vendido)} → Live expected ${usd(c.esperado)}. Counted ${usd(c.contado)}: ${usd(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected, short and more together.</p></div>`;
+      <div class="dkn-k dkn-kr"><span>Where the money went</span>${resto ? '<span class="dkn-ley"><i class="t"></i>Toast sells it <i class="g"></i>no Live</span>' : ''}</div>
+      <div class="dkn-cas">${b([[c.antesResto || 0, 'g'], [c.antes, 't']], 'Last count', usd(antesT))}${b([[c.entroResto, 'g'], [c.entro, 'p']], 'Came in', '+' + usd(entroT))}${b([[c.vendido, 'n']], 'Sold in Toast', '−' + usd(c.vendido))}${b([[c.esperado, 't']], 'Expected', usd(c.esperado), 'sol')}${b([[c.contadoResto, 'g'], [c.contado, 'on']], 'Counted', usd(c.contadoTodo))}</div>
+      <p class="dkn-p">${c.antesTodo != null ? `The whole count: ${usd(c.antesTodo)} last time, ${usd(c.contadoTodo)} now. ` : ''}Of what Toast sells: ${usd(c.antes)} at the last count, ${usd(c.entro)} came in, Toast sold ${usd(c.vendido)} → Live expected ${usd(c.esperado)}; counted ${usd(c.contado)}, ${usd(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected (short and more together).${(c.contadoResto || 0) > 0 ? ` The other ${usd(c.contadoResto)} has no Live to compare.` : ''}</p></div>`;
   }
 
   function difHtml(x) {

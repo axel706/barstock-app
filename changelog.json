@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-201346",
+    "items": [
+      "Counts: the money bars show the whole count"
+    ]
+  },
+  {
     "build": "20261128-120518",
     "items": [
       "Phone greeting: the full green-to-blue gradient"
@@ -189,13 +195,6 @@
     "items": [
       "Review: tap Orders or the vendor in the title to go back",
       "Order list starts right under the header"
-    ]
-  },
-  {
-    "build": "20261126-130131",
-    "items": [
-      "Review and send on desktop: the order left, send right",
-      "LOOP on desktop: place and download the CSV, no email"
     ]
   }
 ]

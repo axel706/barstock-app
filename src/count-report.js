@@ -240,21 +240,40 @@
     const peso = (x) => (x.msg && x.msg.tono === 'ro' ? 1e9 : 0) + Math.abs(x.dinero || 0) + (x.dif != null && x.estado !== 'even' ? Math.abs(x.dif) / 1e3 : 0);
     filas.sort((p, q) => peso(q) - peso(p) || p.item.localeCompare(q.item));
 
-    const valor = (m) => { let t = 0; for (const [item, f] of m) t += num(f.on_hand_start) * (precio.get(item) || 0); return r2(t); };
+    // El precio de un producto: el guardado en su fila del ciclo (el de ese
+    // conteo) y, sin ella, el del maestro. UNO para el resumen y la
+    // cascada: con dos, "on the shelf" y "Counted" no sumaban lo mismo.
+    const pDe = new Map();
+    for (const f of (ciclo ? (d.filas || []).filter(f => f.cycle_id === ciclo.id) : [])) if (num(f.unit_price) > 0) pDe.set(f.item_name, num(f.unit_price));
+    const precioDe = (item) => pDe.get(item) || precio.get(item) || 0;
+    const valor = (m) => { let t = 0; for (const [item, f] of m) t += num(f.on_hand_start) * precioDe(item); return r2(t); };
     const botellas = (m) => { let t = 0; for (const f of m.values()) t += num(f.on_hand_start); return r1(t); };
     const ciclar = ciclo ? (d.filas || []).filter(f => f.cycle_id === ciclo.id) : [];
+    // A dónde se fue el dinero (Axel, 2026-11-29, lámina A: "counted
+    // 5873? nunca he tenido un conteo de 5 mil"). Contaba SÓLO lo que
+    // Toast vende y sus barras decían "Last count" y "Counted" a secas: se
+    // leían como el conteo entero, que anda arriba de nueve mil. Ahora
+    // lleva el conteo ENTERO (antesTodo y contadoTodo, los mismos de
+    // "on the shelf"), y dentro de cada barra lo que Toast vende (lo que
+    // tiene esperado) y el resto, sin Live, aparte (…Resto). Vendido y
+    // esperado sólo existen para lo de Toast: no se inventan para el resto.
     let cascada = null;
     if (ciclo) {
-      cascada = { antes: 0, entro: 0, vendido: 0, esperado: 0, contado: 0 };
+      cascada = { antes: 0, entro: 0, vendido: 0, esperado: 0, contado: 0, entroResto: 0 };
       for (const f of ciclar) {
-        const p = num(f.unit_price) > 0 ? num(f.unit_price) : (precio.get(f.item_name) || 0);
-        if (!(p > 0) || !f.in_toast) continue;
+        const p = precioDe(f.item_name);
+        if (!(p > 0)) continue;
+        if (!f.in_toast) { cascada.entroResto += num(f.arrived) * p; continue; }
         cascada.antes += num(f.start_count) * p; cascada.entro += num(f.arrived) * p;
         cascada.vendido += num(f.sold) * p; cascada.esperado += num(f.expected) * p; cascada.contado += num(f.counted) * p;
       }
       for (const k in cascada) cascada[k] = r2(cascada[k]);
+      cascada.antesTodo = d.previa ? valor(antes) : null;
+      cascada.contadoTodo = valor(ahora);
+      cascada.antesResto = cascada.antesTodo == null ? null : r2(Math.max(0, cascada.antesTodo - cascada.antes));
+      cascada.contadoResto = r2(Math.max(0, cascada.contadoTodo - cascada.contado));
     }
-    const live = ciclo ? resumenCiclo(ciclar.map(f => Object.assign({}, f, { unit_price: num(f.unit_price) > 0 ? f.unit_price : (precio.get(f.item_name) || 0) }))) : null;
+    const live = ciclo ? resumenCiclo(ciclar.map(f => Object.assign({}, f, { unit_price: precioDe(f.item_name) }))) : null;
     const cortos = filas.filter(x => x.estado === 'corto').sort((p, q) => (p.dinero || 0) - (q.dinero || 0));
     const mas = filas.filter(x => x.estado === 'mas').sort((p, q) => (q.dinero || 0) - (p.dinero || 0));
     const sum = (xs) => r2(xs.reduce((t, x) => t + (x.dinero || 0), 0));
