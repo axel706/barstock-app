@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 189 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 190 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1521,7 +1521,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 189 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 190 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2222,8 +2222,28 @@ cada evento con SUS invitados, nunca con el promedio):**
 - **1C, la tarjeta del Home del teléfono** (`fase: 'eventos'`, violeta,
   libre con `home-cartas.eventos`): los DEFINITE con bar de los próximos 7
   días (el total y tres renglones: día, la pastilla de su paquete,
-  invitados; lo demás, "and N more") y "What to order extra · N" a Orders;
-  sin nada de más, "Covered by the usual order". `soloTelefono`: el Home
+  invitados; lo demás, "and N more"). **Se llama TripleSeat** (Axel, el
+  mismo día: "llamémoslo tripleseat, no events"), con su logo en el
+  encabezado (`assets/brands/tripleseat.png`, blanco y rosa para fondo
+  oscuro, sacado de la imagen de Axel; `tripleseat-color.png` es el
+  original, para fondo claro). "See events" abre la pantalla TripleSeat
+  (abajo) y "Order extra · N", en blanco, va a Orders; sin nada de más,
+  "Covered by the usual order".
+- **La pantalla TripleSeat del teléfono** (Axel, 2026-11-29, lámina
+  "Events · the week on one screen", mezcla de B y C:
+  `src/mobile-tripleseat.js`, `.m-trip`, fija como Counts): arriba el
+  logo y la semana en barras con los invitados de cada día (tocar un día
+  filtra, tocarlo otra vez vuelve a la semana); pestañas Events | Bottles
+  (`#mtTabs`, en la MISMA regla de cristal de `#mhTabs`). Events: un
+  renglón por evento (día, paquete, invitados, "≈17 btl") que se abre con
+  lo que incluye su paquete (`eventos-pedido.incluye`, las palabras de la
+  hoja), vino contra licor y lo que más se lleva, con SUS invitados
+  (`eventos-pedido.delEvento`; licor o vino por el nombre, `esLicor`).
+  Bottles: la semana por producto, lo de los eventos y lo de más, vino y
+  licor aparte. Al final lo de más de la semana y "Go to Orders". Lo de
+  cada evento es lo que SE LLEVA; lo de más es de la semana (por encima
+  de una semana típica): la suma de los eventos es mayor, y así lo dice.
+  Prueba: `test-tripleseat-telefono`. `soloTelefono`: el Home
   del escritorio tiene sitios fijos y ésta no tiene uno (desk-home la deja
   fuera hasta su lámina). Pruebas: el último grupo de
   `test-carrusel-cartas` y `test-home-escritorio`.

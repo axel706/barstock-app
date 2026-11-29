@@ -92,6 +92,22 @@ grupo('2 · lo de más: lo de los eventos menos una semana típica');
     JSON.stringify(t3) + ' ' + f.eventos.length);
 }
 
+grupo('2b · lo que se lleva UN evento (la pantalla TripleSeat, 2026-11-29)');
+{
+  const d = E.delEvento && E.delEvento(15361, ev('2026-12-05', 'silver', 88));
+  prueba('un Silver de 88: lo que suele llevarse, con sus invitados (no los de otro)', d && cerca(d.total, 88 * 19.8 / 100) &&
+    cerca(d.productos[0].b, 88 * 4.38 / 100) && d.productos[0].producto === 'Nino Ardevi Prosecco Extra Dry Veneto Vintage', JSON.stringify(d && d.productos.slice(0, 2)));
+  const d30 = E.delEvento(15361, ev('2026-12-05', 'silver', 30));
+  prueba('…y uno de 30, lo suyo', d30 && cerca(d30.total, 30 * 19.8 / 100), d30 && d30.total);
+  prueba('vino y licor por separado (por el nombre)', d && d.vino > 0 && d.licor > 0 && cerca(d.vino + d.licor, d.productos.reduce((t, x) => t + x.b, 0)),
+    d && [d.vino, d.licor].join());
+  prueba('Triage Vodka es licor, el Prosecco y el Canyon Oaks vino', E.esLicor('Triage Vodka') && E.esLicor('KAMORA COFFEE LIQUEUR') && E.esLicor('Phillips Triple Sec') &&
+    !E.esLicor('Nino Ardevi Prosecco Extra Dry Veneto Vintage') && !E.esLicor('Canyon Oaks Cabernet Sauvignon 1.5L'));
+  prueba('sin paquete, o sin medir, null', E.delEvento(15361, ev('2026-12-05', null, 30)) === null && E.delEvento(22225, ev('2026-12-05', 'silver', 30)) === null);
+  prueba('lo que incluye cada paquete, en palabras de la hoja', E.incluye(15361, 'silver') === 'Draught, house wine, house liquor' &&
+    E.incluye(15361, 'consumo') === 'The host pays for what is poured' && E.incluye(15361, 'cash') === 'Each guest pays for their own drinks', E.incluye(15361, 'silver'));
+}
+
 grupo('3 · lo que no se sabe se dice, no se inventa');
 {
   const r = E.extra({ locacion: 15361, desde: '2026-12-01', hasta: '2026-12-08',

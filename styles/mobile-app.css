@@ -681,7 +681,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg),
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg),
   body.m-shell #scOverlay #scBnEsc {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
             backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
@@ -699,7 +699,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before,
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell .m-fab::before {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -762,14 +762,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    *     .m-ts-seg button.on, no se toca).
    * Sólo #mhTabs: .m-sx-tabs lo usan también People y Orders › Sent, y
    * esas no se pidieron. */
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) { position: relative; isolation: isolate; }
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before { z-index: -1; }
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg) { position: relative; isolation: isolate; }
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg)::before { z-index: -1; }
   /* Sus botones, sin el desenfoque de 6 px ni la sombra que app.css le
    * pone a todo <button>: sobre el carril oscuro no se veían, pero sobre
    * el cristal dibujaban una pastilla fantasma detrás de Movement,
    * Changes y Bottles (visto en Chromium antes de entregarlo). La
    * elegida de las pestañas pone su propia sombra, más abajo, y gana. */
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) button {
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg) button {
     -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
   }
   /* ── Las semanas de la tarjeta de Toast (2026-11-14) ───────────────
@@ -812,7 +812,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
 
   /* El interruptor Live / Empty shelf de Open (#moBase, 2026-11-23,
    * lámina A) es el mismo carril y la misma elegida. */
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #moBase) button.on {
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase) button.on {
     color: #fff; background: rgba(125,211,252,.32);
     box-shadow: inset 0 0 0 1px rgba(186,230,253,.55), inset 0 1.5px 0 rgba(255,255,255,.55),
       inset 0 0 10px rgba(125,211,252,.35), 0 2px 8px rgba(0,0,0,.25);
@@ -1878,6 +1878,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell .m-hero-b2.m-hero-b2-blanco {
     background: #fff; color: #7f1d1d; border-color: transparent;
   }
+  /* En la tarjeta de TripleSeat, violeta: el texto en su violeta oscuro. */
+  body.m-shell .m-hero-violet .m-hero-b2.m-hero-b2-blanco { color: #3b0764; }
   /* Reiniciar el ciclo es la única acción de la app sin deshacer, y es
    * la principal de su tarjeta. Rojo sólido, igual que el "See them"
    * de la tarjeta roja: translúcido se leía como secundario, y no lo
@@ -5737,6 +5739,81 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cnt-nada.mal b { color: #fca5a5; }
   /* Las pestañas (#mcTabs): el cristal de #mhTabs, en su MISMA regla
    * (arriba); aquí sólo su sitio y la cuenta de Check. */
+  /* ── TripleSeat en el teléfono (2026-11-29, lámina "Events · the week
+   * on one screen", B + C): una pantalla fija como Counts; las tarjetas
+   * en Tinta (las variables), las pestañas (#mtTabs) en la regla de
+   * cristal de #mhTabs, y los botones con id delante del radio (la
+   * píldora de app.css). */
+  .m-trip {
+    position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background: none;
+    padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 110px);
+    color: #f1f5f9; font-variant-numeric: tabular-nums;
+  }
+  .m-trip-car { margin-top: 10px; padding: 13px 15px; border-radius: 20px; background: var(--tinta); border: 1px solid var(--tinta-borde); }
+  .m-trip > .m-trip-car:first-child { margin-top: 0; }
+  .m-trip-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--m-meta); font-weight: 800;
+    letter-spacing: .08em; text-transform: uppercase; color: #a9bacd; }
+  .m-trip-logo { display: block; height: calc(var(--m-base) * 1.6); width: auto; }
+  /* En el encabezado de la tarjeta, del alto de su letra y un poco más. */
+  .m-hero-tslogo { display: inline-block; vertical-align: middle; height: calc(var(--m-base) * 1.25); width: auto; margin: -2px 4px 0 0; }
+  .m-trip-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: calc(var(--m-base) * 8); margin-top: 12px; }
+  body.m-shell #mScreens .m-trip-d {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0;
+    padding: 0; border: 0; background: none; border-radius: 0 !important; box-shadow: none; cursor: pointer; color: #a9bacd; font: inherit;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .m-trip-d i { display: block; width: 100%; border-radius: 8px 8px 3px 3px; background: rgba(167,139,250,.75); }
+  .m-trip-d.vacio i { background: rgba(255,255,255,.14); }
+  .m-trip-d.on i { background: #fff; }
+  .m-trip-d em { font-style: normal; font-size: var(--m-meta); font-weight: 800; color: #fff; min-height: 1.2em; }
+  .m-trip-d small { font-size: var(--m-meta); font-weight: 800; }
+  .m-trip-d.on small { color: #fff; }
+  .m-trip #mtTabs { margin-top: 12px; }
+  .m-trip-dh { margin: 14px 4px 0; font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  .m-trip-evs { padding: 4px 13px; }
+  .m-trip-ev + .m-trip-ev { border-top: 1px solid rgba(255,255,255,.08); }
+  body.m-shell #mScreens .m-trip-evb {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 11px 0; min-width: 0; text-align: left; cursor: pointer;
+    border: 0; background: none; border-radius: 0 !important; box-shadow: none; color: inherit; font: inherit; height: auto;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .m-trip-evb .d { flex: 0 0 calc(var(--m-base) * 3.6); font-size: var(--m-small); font-weight: 800; color: #fff; }
+  .m-trip-evb .p { flex: 1; min-width: 0; font-size: var(--m-small); color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-trip-evb .g { font-size: var(--m-strong); font-weight: 850; color: #fff; }
+  .m-trip-evb .b { flex: 0 0 calc(var(--m-base) * 4.4); text-align: right; font-size: var(--m-small); font-weight: 800; color: #ddd6fe; }
+  .m-trip-det { padding: 0 0 12px; }
+  .m-trip-p { margin: 0 0 8px; font-size: var(--m-small); line-height: 1.45; color: #cbd5e1; }
+  .m-trip-vl { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.08); }
+  .m-trip-vl i { display: block; } .m-trip-vl .v { background: #f0abfc; } .m-trip-vl .l { background: #fbbf24; }
+  .m-trip-ley { display: flex; gap: 14px; margin-top: 6px; font-size: var(--m-meta); font-weight: 700; color: #cbd5e1; }
+  .m-trip-ley span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .m-trip-ley .v::before { background: #f0abfc; } .m-trip-ley .l::before { background: #fbbf24; }
+  .m-trip-prods { margin-top: 8px; display: grid; gap: 2px; }
+  .m-trip-prods div, .m-trip-bt { display: flex; align-items: baseline; gap: 10px; font-size: var(--m-small); color: #e2e8f0; min-width: 0; }
+  .m-trip-prods span, .m-trip-bt span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-trip-prods b { font-weight: 800; color: #fff; }
+  .m-trip-bt { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .m-trip-bt b, .m-trip-bt em { flex: 0 0 calc(var(--m-base) * 3.4); text-align: right; font-style: normal; font-weight: 700; color: #fff; }
+  .m-trip-bt em { color: #64748b; } .m-trip-bt em.si { color: #ddd6fe; font-weight: 850; }
+  .m-trip-gh { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; }
+  .m-trip-gh + .m-trip-bt { border-top: 0; }
+  .m-trip-bt + .m-trip-gh { margin-top: 10px; }
+  .m-trip-gk { flex: 1; font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  .m-trip-gh small { flex: 0 0 calc(var(--m-base) * 3.4); text-align: right; font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+  .m-trip-pie { margin-top: 14px; padding: 14px 15px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(139,92,246,.22), var(--tinta) 60%), var(--tinta); border: 1px solid rgba(167,139,250,.55); }
+  .m-trip-pie .k { font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ddd6fe; }
+  .m-trip-pie .big { margin: 4px 0 6px; font-size: var(--m-title); font-weight: 850; color: #fff; }
+  body.m-shell #mScreens .m-trip-ir {
+    display: block; width: 100%; margin-top: 4px; padding: 11px; border: 0; cursor: pointer; border-radius: 999px !important;
+    background: #fff; color: #3b0764; font: inherit; font-size: var(--m-small); font-weight: 800; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .m-trip-nada { margin: 18px 0 6px; text-align: center; color: #a9bacd; font-size: var(--m-small); line-height: 1.5; }
+  .m-trip-nada b { display: block; color: #fff; font-size: var(--m-strong); margin-bottom: 4px; }
+  .m-trip-nada.mal b { color: #fca5a5; }
   .m-conteos #mcTabs { margin-top: 12px; }
   .m-conteos #mcTabs em { font-style: normal; color: #fcd34d; margin-left: 4px; }
   .m-cnt-cuerpo { margin-top: 4px; }
@@ -6110,8 +6187,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * salir; al volver, vuelve igual). visibility y no display: lo de
    * debajo conserva su scroll. #mDock es la barra de búsqueda acoplada,
    * que cuelga del body. */
-  body:has(#mScreens > :is(.m-ro, .m-conteos)) #mScreens > .m-screen,
-  body:has(#mScreens > :is(.m-ro, .m-conteos)) #mDock,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip)) #mScreens > .m-screen,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip)) #mDock,
   #mScreens > .m-screen.on:has(> .m-ed) > :not(.m-ed),
   body:has(#mScreens > .m-screen.on > .m-ed) #mDock { visibility: hidden; }
   .m-ro-sum { margin-top: 6px; font-size: var(--m-small); color: #9fb0c4; }

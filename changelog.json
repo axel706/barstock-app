@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261129-115012",
+    "items": [
+      "TripleSeat: the week of events on one screen",
+      "What each event drinks, wine and liquor"
+    ]
+  },
+  {
     "build": "20261129-113346",
     "items": [
       "Events this week card on the Home",
@@ -181,12 +188,6 @@
     "build": "20261126-180903",
     "items": [
       "Bigger greeting with the logo gradient, no date"
-    ]
-  },
-  {
-    "build": "20261126-175906",
-    "items": [
-      "Only the ‹ goes Home; the section name stays in it"
     ]
   }
 ]

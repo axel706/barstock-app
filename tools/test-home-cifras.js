@@ -352,13 +352,13 @@ grupo('los botones, de cristal');
   // Axel, 2026-11-13: las pestañas del Home (B) y el Bottles / $ (A).
   // Desde el 2026-11-23 el interruptor Live / Empty shelf de Open
   // (#moBase) comparte las mismas reglas.
-  prueba('las pestañas del Home y Bottles / $, del mismo cristal', !!reg && /#mScreens :is\(#mhTabs, (#mcTabs, )?#moBase, \.m-ts-seg\)\s*[,{]/.test(reg[0]) &&
-    /#mScreens :is\(#mhTabs, (#mcTabs, )?#moBase, \.m-ts-seg\)::before,/.test(css));
-  prueba('la elegida de las pestañas, cristal azul (B)', /#mScreens :is\(#mhTabs, (#mcTabs, )?#moBase\) button\.on \{[^}]*background: rgba\(125,211,252,\.32\)/.test(css));
+  prueba('las pestañas del Home y Bottles / $, del mismo cristal', !!reg && /#mScreens :is\(#mhTabs, (#mcTabs, )?(#mtTabs, )?#moBase, \.m-ts-seg\)\s*[,{]/.test(reg[0]) &&
+    /#mScreens :is\(#mhTabs, (#mcTabs, )?(#mtTabs, )?#moBase, \.m-ts-seg\)::before,/.test(css));
+  prueba('la elegida de las pestañas, cristal azul (B)', /#mScreens :is\(#mhTabs, (#mcTabs, )?(#mtTabs, )?#moBase\) button\.on \{[^}]*background: rgba\(125,211,252,\.32\)/.test(css));
   prueba('la de Bottles / $, sólida como siempre (A)', /body\.m-shell \.m-ts-seg button\.on \{ background: #7dd3fc;/.test(css) &&
     !/#mScreens \.m-ts-seg button\.on/.test(css));
   prueba('sus botones, sin el desenfoque de app.css (pastilla fantasma)',
-    /#mScreens :is\(#mhTabs, (#mcTabs, )?#moBase, \.m-ts-seg\) button \{\s*-webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;/.test(css));
+    /#mScreens :is\(#mhTabs, (#mcTabs, )?(#mtTabs, )?#moBase, \.m-ts-seg\) button \{\s*-webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;/.test(css));
   prueba('People no cambia: sólo #mhTabs, no .m-sx-tabs', !/:is\([^)]*\.m-sx-tabs[^)]*\)\s*(::before)?\s*[,{]/.test(css));
 }
 

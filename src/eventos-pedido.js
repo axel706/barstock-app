@@ -153,6 +153,37 @@
     return { eventos: x.medidos, lineas, sinMedir: x.sinMedir };
   }
 
-  const api = { proximos, extra, paqueteDe, paraProveedor, etiqueta, corto, _espera: 800, _olvidar: () => memo.clear() };
+  // ── Lo de UN evento (la pantalla TripleSeat del teléfono, 2026-11-29) ──
+  // Lo que suele llevarse ese evento con SUS invitados (no lo de más: eso
+  // es de la semana, extra()), por producto, y el vino y el licor aparte.
+  // El inventario casi no tiene categorías, así que licor o vino se dice
+  // por el nombre; lo que no dice licor, es vino (todo es licor y vino).
+  const LICOR = /vodka|tequila|\bgin\b|bourbon|\brum\b|\brye\b|whiske?y|liqueur|triple sec|aperol|aperitivo|schnapps|irish cream|buffalo trace|casamigos|patr[oó]n|stolichnaya|jack daniels|cognac|brandy|mezcal|scotch|amaretto|campari|vermouth|bitters/i;
+  const esLicor = (nombre) => LICOR.test(String(nombre || ''));
+  function delEvento(locacion, e) {
+    const C = B().CONSUMO && B().CONSUMO[Number(locacion)];
+    const m = C && e && e.paquete && C.paquetes[e.paquete.clave];
+    const inv = Number(e && e.invitados) || 0;
+    if (!m || !(inv > 0)) return null;
+    const productos = Object.entries(m.productos).map(([producto, por100]) => ({ producto, b: inv * por100 / 100, licor: esLicor(producto) }))
+      .sort((a, b) => b.b - a.b);
+    return { total: inv * m.por100 / 100, productos,
+      vino: productos.filter(x => !x.licor).reduce((t, x) => t + x.b, 0),
+      licor: productos.filter(x => x.licor).reduce((t, x) => t + x.b, 0) };
+  }
+  // Lo que trae cada paquete, con las palabras de la hoja de Crown.
+  const PALABRAS = { draught: 'draught', vinoCasa: 'house wine', vinoPremium: 'premium wine', licorCasa: 'house liquor',
+    licorPremium: 'premium liquor', licorPlatino: 'platinum liquor', botella: 'bottled beer', mimosas: 'mimosas', bloody: 'bloody marys' };
+  function incluye(locacion, clave) {
+    const p = ((B().POR_LOCACION || {})[Number(locacion)] || []).find(x => x.clave === clave);
+    if (!p) return '';
+    if (p.tipo === 'consumo') return 'The host pays for what is poured';
+    if (p.tipo === 'cash') return 'Each guest pays for their own drinks';
+    const t = p.incluye.map(k => PALABRAS[k] || k).join(', ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  const api = { proximos, extra, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+    _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

@@ -354,7 +354,10 @@ grupo('Events · next 7 days (Axel, 2026-11-29, lámina "Events · where they sh
   let w = entorno([], con(EV));
   let h = pintar(w);
   await new Promise(r => setTimeout(r, 20));
-  let c = tarjeta(h, /Events/);
+  const deTS = (h) => Array.from(h.querySelectorAll('.m-hero')).find(c => c.querySelector('img.m-hero-tslogo'));
+  let c = deTS(h);
+  prueba('se llama TripleSeat: su logo en el encabezado, y "Next 7 days"', !!c && /assets\/brands\/tripleseat\.png$/.test(c.querySelector('img.m-hero-tslogo').getAttribute('src')) &&
+    /Next 7 days/.test(c.querySelector('.m-hero-k').textContent) && !/Events ·/.test(c.querySelector('.m-hero-k').textContent), c && c.querySelector('.m-hero-k').innerHTML);
   prueba('con eventos en los próximos 7 días, su tarjeta (violeta, libre)', !!c && c.classList.contains('m-hero-violet') && c.classList.contains('m-hero-libre'),
     c ? c.className : Array.from(h.querySelectorAll('.m-hero-k')).map(x => x.textContent).join(' | '));
   const t = (x) => (x ? x.textContent.replace(/\s+/g, ' ').trim() : '');
@@ -363,10 +366,17 @@ grupo('Events · next 7 days (Axel, 2026-11-29, lámina "Events · where they sh
   prueba('tres renglones caben: día, paquete e invitados', filas.length === 3 && /Silver/.test(filas[0]) && /88$/.test(filas[0]) && /Gold/.test(filas[2]), filas.join(' | '));
   prueba('…y el pie dice lo que no cupo', !!c && /and 1 more/.test(t(c.querySelector('.m-hero-vs'))), c && t(c.querySelector('.m-hero-vs')));
   const b = c && c.querySelector('[data-go]');
-  prueba('"What to order extra · N" con lo de más de esos eventos', !!b && /^What to order extra · \d+$/.test(t(b)) && Number(/\d+$/.exec(t(b))[0]) > 0, b && t(b));
+  let abierta = 0;
+  w.BarStockMobileTripleSeat = { abrir: () => { abierta++; } };
+  prueba('"See events", el primero', !!b && t(b) === 'See events', b && t(b));
+  if (b) b.click();
+  prueba('…abre la pantalla TripleSeat', abierta === 1, String(abierta));
+  const b2 = c && c.querySelector('[data-go2]');
+  prueba('"Order extra · N" en blanco, con lo de más de esos eventos', !!b2 && /^Order extra · \d+$/.test(t(b2)) && Number(/\d+$/.exec(t(b2))[0]) > 0 &&
+    b2.classList.contains('m-hero-b2-blanco'), b2 && b2.outerHTML);
   let fui = null;
   w.BarStockMobile.ir = (x) => { fui = x; };
-  if (b) b.click();
+  if (b2) b2.click();
   prueba('…que lleva a Orders, donde cada proveedor tiene su bloque', fui === 'orders', String(fui));
   prueba('no es del escritorio (sus sitios son fijos): soloTelefono', w.BarStockMobileHome.datos && (w.BarStockMobileHome.datos().tarjetas || []).some(x => x && x.fase === 'eventos' && x.soloTelefono),
     JSON.stringify((w.BarStockMobileHome.datos && (w.BarStockMobileHome.datos().tarjetas || []).map(x => x && x.fase)) || []));
@@ -374,14 +384,15 @@ grupo('Events · next 7 days (Axel, 2026-11-29, lámina "Events · where they sh
   w = entorno([], con([ev(1, 'consumo', 'Consumption Bar', 40)]));
   h = pintar(w);
   await new Promise(r => setTimeout(r, 20));
-  c = tarjeta(h, /Events/);
-  prueba('una semana normal de eventos: la tarjeta sale, sin botón, y lo dice', !!c && !c.querySelector('[data-go]') && /Covered by the usual order/.test(t(c.querySelector('.m-hero-vs'))),
+  c = deTS(h);
+  prueba('una semana normal de eventos: "See events" y que la orden de siempre los cubre', !!c && t(c.querySelector('[data-go]')) === 'See events' && !c.querySelector('[data-go2]') &&
+    /Covered by the usual order/.test(t(c.querySelector('.m-hero-vs'))),
     c && t(c));
 
   w = entorno([], con([ev(9, 'silver', 'Silver Open Bar', 100)]));
   h = pintar(w);
   await new Promise(r => setTimeout(r, 20));
-  prueba('sin eventos en 7 días, sin tarjeta', !tarjeta(h, /Events/));
+  prueba('sin eventos en 7 días, sin tarjeta', !deTS(h));
   prueba('los eventos se piden una vez, no en cada pintado', w.__pedidas === 1, String(w.__pedidas));
 
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

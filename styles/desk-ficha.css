@@ -1312,7 +1312,7 @@
 
   /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */
   #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
-  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) {
+  #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg) {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     background: rgba(255,255,255,.08);
@@ -1325,7 +1325,7 @@
       0 6px 18px rgba(0,0,0,.28);
   }
   #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
-  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before {
+  #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -1345,11 +1345,11 @@
   #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo)::before {
     z-index: -1;
   }
-  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg) {
+  #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg) {
     position: relative;
     isolation: isolate;
   }
-  #dkVentas :is(#mhTabs, #mcTabs, #moBase, .m-ts-seg)::before {
+  #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg)::before {
     z-index: -1;
   }
   #dkVentas button {

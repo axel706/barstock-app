@@ -1804,12 +1804,21 @@
       fase: 'eventos',
       soloTelefono: true,
       tono: 'violet',
-      k: 'Events · next 7 days',
+      // TripleSeat, con su logo (Axel, 2026-11-29: "llamémoslo tripleseat,
+      // no events"); el de fondo oscuro, como el de Toast en su tarjeta.
+      kHtml: true,
+      k: '<img class="m-hero-tslogo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"> Next 7 days',
       kr: diaTxt(evs[0].dia).slice(0, 3) + (evs.length > 1 && evs[evs.length - 1].dia !== evs[0].dia ? '–' + diaTxt(evs[evs.length - 1].dia).slice(0, 3) : ''),
       libre: HC.eventos({ titulo: evs.length + (evs.length === 1 ? ' event' : ' events'), sub: '· ' + inv + ' guests', filas }),
       vs: mas > 0 ? 'and ' + mas + ' more' : nExtra ? '' : x.estado === 'listo' ? 'Covered by the usual order' : '',
-      btn: nExtra ? 'What to order extra · ' + nExtra : '',
-      go: () => { if (window.BarStockMobile) window.BarStockMobile.ir('orders'); }
+      // "See events" abre la semana en una pantalla (mobile-tripleseat.js,
+      // lámina "Events · the week on one screen", B + C); lo de más sigue
+      // llevando a Orders, en blanco.
+      btn: 'See events',
+      go: () => { const T = window.BarStockMobileTripleSeat; if (T && T.abrir) T.abrir(); },
+      btn2: nExtra ? 'Order extra · ' + nExtra : '',
+      btn2Tono: 'blanco',
+      go2: () => { if (window.BarStockMobile) window.BarStockMobile.ir('orders'); }
     };
   }
 
