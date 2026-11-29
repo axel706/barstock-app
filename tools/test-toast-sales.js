@@ -109,6 +109,43 @@ grupo('la semana y sus números');
     !td.some(x => x.nombre === 'IPA' || x.nombre === 'Silver Bar'), JSON.stringify(td));
 }
 
+grupo('el que destaca ayer (correo de la mañana, bloque 10)');
+{
+  const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });
+  global.window = dom.window; global.document = dom.window.document;
+  cargar();
+  const TS = window.BarStockToastSales;
+  // Seis sábados antes: el Espresso Martini vende ~11; el Old Fashioned,
+  // 6; la cerveza no cuenta. Ayer (sábado 14): 23, 7 y 40 IPA.
+  const AY = '2026-11-14', dias = [], ventas = [];
+  for (let k = 1; k <= 49; k++) dias.push({ business_date: sumar(AY, -k), complete: true, closed: true });
+  dias.push({ business_date: AY, complete: true, closed: true });
+  for (let k = 1; k <= 6; k++) {
+    const f = sumar(AY, -7 * k);
+    ventas.push({ business_date: f, toast_item_name: 'Espresso Martini', quantity: [10, 11, 12, 11, 9, 13][k - 1], net: 100, sales_category: 'Liquor' });
+    ventas.push({ business_date: f, toast_item_name: 'Old Fashioned', quantity: 6, net: 60, sales_category: 'Liquor' });
+  }
+  ventas.push({ business_date: AY, toast_item_name: 'Espresso Martini', quantity: 15, net: 150, sales_category: 'Liquor' });
+  ventas.push({ business_date: AY, toast_item_name: 'Espresso Martini', quantity: 8, net: 80, sales_category: 'Liquor' });
+  ventas.push({ business_date: AY, toast_item_name: 'Old Fashioned', quantity: 7, net: 70, sales_category: 'Liquor' });
+  ventas.push({ business_date: AY, toast_item_name: 'IPA', quantity: 40, net: 200, sales_category: 'Beer' });
+  const o = { hoy: sumar(AY, 1), productos: [], ventas, dias };
+  const d = TS.destacado(o, AY);
+  prueba('el que más se sale de un sábado normal: sus filas sumadas, contra la mediana', !!d && d.nombre === 'Espresso Martini' && d.vendido === 23 && d.normal === 11, JSON.stringify(d));
+  prueba('la cerveza no cuenta (sólo licor y vino)', !d || d.nombre !== 'IPA');
+  const o2 = { hoy: o.hoy, productos: [], dias, ventas: ventas.filter(v => !(v.business_date === AY && v.toast_item_name === 'Espresso Martini')) };
+  prueba('un día sin nada fuera de lo normal: nada', TS.destacado(o2, AY) === null, JSON.stringify(TS.destacado(o2, AY)));
+  // Un trago nuevo que nunca se había vendido un sábado: 9 contra 0.
+  const o3 = { hoy: o.hoy, productos: [], dias, ventas: o2.ventas.concat([{ business_date: AY, toast_item_name: 'Pumpkin Mule', quantity: 9, net: 90, sales_category: 'Liquor' }]) };
+  const d3 = TS.destacado(o3, AY);
+  prueba('lo que un sábado no suele vender, también (normal 0)', !!d3 && d3.nombre === 'Pumpkin Mule' && d3.normal === 0, JSON.stringify(d3));
+  const o4 = { hoy: o.hoy, productos: [], dias, ventas: o2.ventas.concat([{ business_date: AY, toast_item_name: 'Pumpkin Mule', quantity: 3, net: 30, sales_category: 'Liquor' }]) };
+  prueba('pocas unidades no destacan (3 de 0 es ruido)', TS.destacado(o4, AY) === null);
+  const corto = { hoy: o.hoy, productos: [], ventas, dias: dias.filter(x => x.business_date >= sumar(AY, -15)) };
+  prueba('sin cuatro sábados cargados no hay con qué comparar', TS.destacado(corto, AY) === null);
+  prueba('ayer sin cargar: nada', TS.destacado({ hoy: o.hoy, productos: [], ventas, dias: dias.filter(x => x.business_date !== AY) }, AY) === null);
+}
+
 async function home(o) {
   o = o || {};
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261128-223907",
+    "items": [
+      "Morning email: yesterday's standout drink"
+    ]
+  },
+  {
     "build": "20261128-223511",
     "items": [
       "Weekly email: the pars Pour·IQ suggests changing"
@@ -182,13 +188,6 @@
     "build": "20261126-163133",
     "items": [
       "Quick order: date, time and note no longer overlap"
-    ]
-  },
-  {
-    "build": "20261126-153127",
-    "items": [
-      "Desktop Quick order: pick the vendor, then its products",
-      "Asks if it counts in Live, then Review and send"
     ]
   }
 ]

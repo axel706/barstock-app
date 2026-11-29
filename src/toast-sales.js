@@ -243,6 +243,48 @@
       .filter(x => x.botellas > 0).sort((a, b) => b.botellas - a.botellas);
   }
 
+  // ── El que destaca un día (correo de la mañana, Axel 2026-11-29) ──
+  //
+  // El artículo de Toast (licor o vino, como el dinero) que más se salió
+  // de lo que ese día de la semana suele vender: la mediana de las
+  // unidades en los mismos días de la semana cargados ANTES (un día
+  // cargado sin ese artículo cuenta como 0), con al menos MIN_MUESTRAS.
+  // Para no llamar "destacado" al ruido: al menos DEST_MIN unidades,
+  // DEST_DIF más que lo de siempre y DEST_VECES veces. Gana el que más
+  // veces se sale (a igualdad, el que más vendió); sin ninguno, null.
+  const DEST_MIN = 6, DEST_DIF = 4, DEST_VECES = 1.5;
+  function destacado(o, fecha) {
+    const cargado = new Set((o.dias || []).filter(d => d && d.complete && d.closed).map(d => d.business_date));
+    if (!cargado.has(fecha)) return null;
+    const w = diaSemana(fecha);
+    const antes = [...cargado].filter(d => d < fecha && diaSemana(d) === w);
+    if (antes.length < MIN_MUESTRAS) return null;
+    const enAntes = new Set(antes);
+    const ese = new Map(), hist = new Map();   // nombre → unidades; nombre → { fecha → unidades }
+    for (const v of o.ventas || []) {
+      if (!esLicor(v.sales_category) && !esVino(v.sales_category)) continue;
+      const k = v.toast_item_name, q = Number(v.quantity) || 0;
+      if (!k || !q) continue;
+      if (v.business_date === fecha) ese.set(k, (ese.get(k) || 0) + q);
+      else if (enAntes.has(v.business_date)) {
+        if (!hist.has(k)) hist.set(k, new Map());
+        const m = hist.get(k);
+        m.set(v.business_date, (m.get(v.business_date) || 0) + q);
+      }
+    }
+    let mejor = null;
+    for (const [nombre, q] of ese) {
+      const m = hist.get(nombre) || new Map();
+      const normal = mediana(antes.map(d => m.get(d) || 0));
+      if (q < DEST_MIN || q - normal < DEST_DIF || q < normal * DEST_VECES) continue;
+      const veces = normal > 0 ? q / normal : Infinity;
+      if (!mejor || veces > mejor.veces || (veces === mejor.veces && q > mejor.vendido)) mejor = { nombre, vendido: r2(q), normal: r2(normal), veces };
+    }
+    if (!mejor) return null;
+    delete mejor.veces;
+    return mejor;
+  }
+
   // Lo que el dinero deja FUERA ese día (la cerveza, el open bar): el
   // Full report lo dice al pie, para que no desaparezca en silencio.
   // [{ categoria, dinero }] con el nombre de la categoría de Toast.
@@ -379,7 +421,7 @@
   function olvidar() { _datos = null; _en = 0; _de = ''; }
   if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('toastSalesUpdated', olvidar);
 
-  window.BarStockToastSales = { resumir, masVendido, fuera, semanaDe, ahora, MIN_MUESTRAS, SEMANA, semanaConHoy, sincronizarHoy,
+  window.BarStockToastSales = { resumir, masVendido, destacado, fuera, semanaDe, ahora, MIN_MUESTRAS, SEMANA, semanaConHoy, sincronizarHoy,
     semanaCal, semanasAtras, etiquetaSemana,
     ultimaCarga, textoCarga, cargaVieja, VIEJA_H,
     _reset: () => { _datos = null; _en = 0; _de = ''; _pidiendo = null; } };
