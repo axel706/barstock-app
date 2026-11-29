@@ -111,7 +111,7 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
   prueba('Running out ya no es "Soon": es un botón que abre su sección', !!item('runningOut') && item('runningOut').tagName === 'BUTTON' && !/Soon/.test(item('runningOut').textContent));
   // Las secciones de hoy están en index.html; las que se rehacen para el
   // escritorio las crea su módulo (Running out: desk-running-out.js).
-  const PROPIAS = { runningOut: 'src/desk-running-out.js', sales: 'src/desk-sales.js', transfers: 'src/desk-transfers.js', counts: 'src/desk-counts.js' };
+  const PROPIAS = { runningOut: 'src/desk-running-out.js', sales: 'src/desk-sales.js', transfers: 'src/desk-transfers.js', counts: 'src/desk-counts.js', tripleseat: 'src/desk-tripleseat.js' };
   for (const it of S.ITEMS.filter(x => x.sec)) {
     const donde = PROPIAS[it.sec];
     prueba(`${it.label} apunta a una sección (#${it.sec}Section)` + (donde ? ' de ' + donde : ' de index.html'),

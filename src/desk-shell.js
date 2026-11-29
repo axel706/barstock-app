@@ -65,6 +65,10 @@
     // 2026-11-27), con su número de lo que espera que lo confirmes.
     { id: 'transfers', label: 'Transfers', icon: 'ti-arrows-exchange', sec: 'transfers',
       cuenta: () => { const M = window.BarStockMobileTransfers; return M && M.pendientes ? M.pendientes() : 0; } },
+    // TripleSeat (desk-tripleseat.js, lámina "TripleSeat · on the desktop",
+    // S1, 2026-11-29), con los eventos de los próximos 7 días.
+    { id: 'tripleseat', label: 'TripleSeat', icon: 'ti-calendar-event', sec: 'tripleseat',
+      cuenta: () => { const T = window.BarStockDeskTripleSeat; return T && T.cuenta ? T.cuenta() : 0; } },
     { id: 'settings', label: 'Settings', icon: 'ti-settings', pie: true },
     { id: 'admin', label: 'Admin', icon: 'ti-shield-lock', sec: 'admin', admin: true, pie: true }
   ];

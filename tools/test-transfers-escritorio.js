@@ -113,7 +113,7 @@ const INDEX = leer('index.html');
   }
 
   grupo('5. El pie y la carga');
-  prueba('el pie, en la barra de cristal de todos', /#dkTx \.dktx-pie\) \{\s*position: sticky;/.test(leer('styles/desk-header.css')));
+  prueba('el pie, en la barra de cristal de todos', /#dkTx \.dktx-pie(, [^)]*)?\) \{\s*position: sticky;/.test(leer('styles/desk-header.css')));
   const pos = s => INDEX.indexOf(s);
   prueba('desk-botella antes que quien la usa, desk-transfers antes de desk-shell', pos('src/desk-botella.js') > 0 && pos('src/desk-botella.js') < pos('src/desk-transfers.js') && pos('src/desk-botella.js') < pos('src/desk-invoices.js') && pos('src/desk-transfers.js') < pos('src/desk-shell.js') && pos('src/mobile-transfers.js') < pos('src/desk-transfers.js'));
   prueba('su hoja carga', /styles\/desk-transfers\.css\?v=/.test(INDEX));

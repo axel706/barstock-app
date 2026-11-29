@@ -109,8 +109,8 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~169 módulos
-`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 41 hojas
+Frontend estático, sin build. `index.html` es un monolito y hay ~173 módulos
+`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 42 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
 12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 190 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 191 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1521,7 +1521,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 190 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 191 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2243,10 +2243,40 @@ cada evento con SUS invitados, nunca con el promedio):**
   licor aparte. Al final lo de más de la semana y "Go to Orders". Lo de
   cada evento es lo que SE LLEVA; lo de más es de la semana (por encima
   de una semana típica): la suma de los eventos es mayor, y así lo dice.
-  Prueba: `test-tripleseat-telefono`. `soloTelefono`: el Home
-  del escritorio tiene sitios fijos y ésta no tiene uno (desk-home la deja
-  fuera hasta su lámina). Pruebas: el último grupo de
-  `test-carrusel-cartas` y `test-home-escritorio`.
+  Prueba: `test-tripleseat-telefono`. La tarjeta del teléfono no se pinta
+  en el escritorio (`soloTelefono`): el escritorio pinta la suya (abajo).
+  Prueba: el último grupo de `test-carrusel-cartas`.
+- **En el Home del escritorio** (Axel, 2026-11-29: "running out del mismo
+  tamaño que toast […] y dos tarjetas pequeñitas del mismo tamaño que la
+  del ciclo"; R1): la fila de Running out toma la forma de la de Toast,
+  `.dkh-ahora.con-ts`: Running out de DOS columnas con CUATRO botellas del
+  tamaño de siempre (el pie cuenta las demás), el ciclo y TripleSeat de una.
+  **Sólo cambia el ancho**: el alto es el de siempre (las dos chicas son
+  `.dkh-fija`). La tarjeta (`desk-home.tarjetaTripleSeat`) sale de
+  `datos().tripleseat`, que es `mobile-home.semanaEventos()`, la MISMA
+  cuenta de la tarjeta del teléfono: el logo, el total, cinco renglones y
+  "and N more", "See events" (a la sección) y "Order extra · N" (a
+  Orders). Sin eventos, se queda en su sitio y lo dice; leyendo o con un
+  fallo, lo dice; sin TripleSeat (Harvest), no hay tarjeta y Running out
+  vuelve a tres columnas y seis botellas. En el iPad (dos columnas),
+  Running out a lo ancho y el ciclo y TripleSeat debajo. Las pastillas de
+  los paquetes son las del teléfono, GENERADAS bajo `#dkHome` y `#dkTrip`
+  (`rePk` en compartir-ficha.js): viven dentro del @media del teléfono.
+  Prueba: 3c de `test-home-escritorio`.
+- **La sección TripleSeat del escritorio** (lámina "TripleSeat · on the
+  desktop", S1: "como Sent"): `src/desk-tripleseat.js` y
+  `styles/desk-tripleseat.css`, en la barra lateral tras Transfers con los
+  eventos de los próximos 7 días (`cuenta`), creada antes de desk-shell
+  como Transfers. Arriba el logo, las cifras (eventos, invitados, ≈
+  botellas) y la semana en barras (tocar un día filtra); vistas Events ·
+  Bottles en el header. Events: los eventos por día a la izquierda y el
+  elegido a la derecha (lo que incluye su paquete, ≈ botellas, vino y
+  licor y TODO lo que se lleva, con SUS invitados); Bottles: la semana por
+  producto, vino y licor lado a lado. Abajo LA barra de cristal (`#dkTrip
+  .dktr-pie` en la lista de desk-header.css) con lo de más y "Go to
+  Orders"; sus botones, en la regla de cristal de `#dkInv, #dkOrd, #dkTx,
+  #dkTrip`. Las cuentas, de eventos-pedido. Prueba:
+  `test-tripleseat-escritorio`.
 - **1C, el correo del lunes:** "Events this week" tras lo que suele dar
   la semana (`eventosSemana` de src/morning-report.js; `eventosHtml` de
   lib): la frase, un renglón por evento y "Order on top of the usual", o

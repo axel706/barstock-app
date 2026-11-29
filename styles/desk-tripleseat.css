@@ -1,0 +1,101 @@
+/* ── TripleSeat en el escritorio (desk-tripleseat.js; lámina "TripleSeat ·
+   on the desktop", S1, Axel 2026-11-29: "como Sent") ──
+   Arriba el logo, las cifras y la semana en barras; debajo la columna de
+   eventos y el elegido, cada uno con su scroll (la página no rueda: la
+   vista mide la pantalla bajo el header, como Transfers); abajo LA barra
+   de cristal de todos los pies (desk-header.css). Con el estándar de las
+   secciones (dk-pantalla). Todo con el prefijo de id: app.css fuerza el
+   radio de los botones. Las pastillas de los paquetes son las del
+   teléfono, generadas bajo #dkTrip (desk-ficha.css). */
+@media (min-width: 641px) {
+  body.dk #tripleseatSection.bs-active-section { display: block; }
+  body.dk #tripleseatSection.dk-pantalla { padding: 18px 28px 0 !important; }
+  body.dk .wrap:has(> #tripleseatSection.bs-active-section) { padding-bottom: 0 !important; }
+  #dkTrip {
+    display: flex; flex-direction: column; gap: 14px;
+    height: calc(100dvh - var(--dk-alto) - 18px); color: #f8fafc; font-variant-numeric: tabular-nums;
+  }
+  #dkTrip > * { flex: none; }
+  #dkTrip .dktr-nada { color: #a9bacd; margin: 18px 2px; font-size: 14px; line-height: 1.5; }
+  #dkTrip .dktr-nada b { display: block; color: #fff; font-size: 17px; margin-bottom: 4px; }
+  #dkTrip .dktr-nada.mal b { color: #fca5a5; }
+  #dkTrip .dktr-k { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; margin: 16px 2px 8px; }
+  #dkTrip .dktr-col > .dktr-k:first-child { margin-top: 2px; }
+
+  /* Arriba: el logo y las cifras a la izquierda, la semana a la derecha. */
+  #dkTrip .dktr-cab { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: end; }
+  #dkTrip .dktr-logo { display: block; height: 30px; width: auto; }
+  #dkTrip .dktr-res small { display: block; margin-top: 6px; color: #94a3b8; font-size: 12px; }
+  #dkTrip .dktr-cifras { display: flex; gap: 26px; margin-top: 12px; color: #a9bacd; font-size: 13px; }
+  #dkTrip .dktr-cifras b { display: block; font-size: 28px; font-weight: 850; color: #fff; line-height: 1.1; }
+  #dkTrip .dktr-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; height: 110px; }
+  body.dk #dkTrip .dktr-d {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0;
+    padding: 0; border: 0; background: none; border-radius: 0 !important; box-shadow: none; cursor: pointer; color: #a9bacd; font: inherit;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  #dkTrip .dktr-d i { display: block; width: 100%; border-radius: 9px 9px 3px 3px; background: rgba(167, 139, 250, .75); }
+  #dkTrip .dktr-d:hover i { background: rgba(196, 181, 253, .9); }
+  #dkTrip .dktr-d.vacio i { background: rgba(255, 255, 255, .12); }
+  #dkTrip .dktr-d.on i { background: #fff; }
+  #dkTrip .dktr-d em { font-style: normal; font-size: 12.5px; font-weight: 800; color: #fff; min-height: 1.2em; }
+  #dkTrip .dktr-d small { font-size: 12px; font-weight: 800; }
+  #dkTrip .dktr-d.on small { color: #fff; }
+
+  /* Events: la columna y el elegido, cada uno con su scroll. */
+  #dkTrip .dktr-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; }
+  #dkTrip :is(.dktr-col, .dktr-det, .dktr-una) { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #dkTrip .dktr-una { flex: 1 1 auto; }
+  #dkTrip .dktr-col { padding: 0 6px 18px 0; }
+  body.dk #dkTrip .dktr-ev {
+    width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; text-align: left;
+    margin: 8px 0 0; padding: 12px 14px; border-radius: 16px !important; cursor: pointer; color: inherit; font: inherit; height: auto;
+    background: var(--tinta); border: 1px solid var(--tinta-borde); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  #dkTrip .dktr-ev:hover { border-color: rgba(196, 181, 253, .4); }
+  #dkTrip .dktr-ev.sel { border-color: rgba(196, 181, 253, .9); box-shadow: 0 0 0 1px rgba(196, 181, 253, .5); }
+  #dkTrip .dktr-ev .d { font-size: 14px; color: #fff; }
+  #dkTrip .dktr-ev .p { min-width: 0; font-size: 13px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkTrip .dktr-ev .g { font-size: 18px; font-weight: 850; color: #fff; }
+  #dkTrip .dktr-ev .bt { min-width: 62px; text-align: right; font-size: 12.5px; font-weight: 800; color: #ddd6fe; }
+  #dkTrip .m-hc-pk { font-size: 11px; }
+
+  /* El elegido. */
+  #dkTrip .dktr-det { padding: 2px 4px 18px 0; }
+  #dkTrip .dktr-det h3 { margin: 10px 0 2px; font-size: 22px; font-weight: 850; color: #fff; }
+  #dkTrip .dktr-p { margin: 4px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+  #dkTrip .dktr-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  #dkTrip .dktr-tres div { border-radius: 14px; background: var(--tinta); border: 1px solid var(--tinta-borde); padding: 10px 14px; color: #a9bacd; font-size: 13px; }
+  #dkTrip .dktr-tres b { display: block; font-size: 24px; font-weight: 850; color: #fff; }
+  #dkTrip .dktr-vl { display: flex; height: 9px; margin-top: 12px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .08); }
+  #dkTrip .dktr-vl i { display: block; }
+  #dkTrip .dktr-vl .v { background: #f0abfc; }
+  #dkTrip .dktr-vl .l { background: #fbbf24; }
+  #dkTrip .dktr-prods { border-radius: 16px; background: var(--tinta); border: 1px solid var(--tinta-borde); padding: 4px 14px; }
+  #dkTrip .dktr-pr { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; font-size: 14px; color: #e2e8f0; }
+  #dkTrip .dktr-pr + .dktr-pr { border-top: 1px solid rgba(255, 255, 255, .07); }
+  #dkTrip .dktr-pr span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkTrip .dktr-pr i { font-style: normal; font-size: 11.5px; color: #94a3b8; }
+  #dkTrip .dktr-pr b { min-width: 40px; text-align: right; color: #fff; }
+  #dkTrip .dktr-nota { margin: 12px 2px 0; color: #94a3b8; font-size: 12.5px; line-height: 1.5; }
+
+  /* Bottles: vino y licor, lado a lado. */
+  #dkTrip .dktr-bots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; padding-bottom: 18px; }
+  #dkTrip .dktr-bcol { border-radius: 16px; background: var(--tinta); border: 1px solid var(--tinta-borde); padding: 8px 16px; }
+  #dkTrip .dktr-gh, #dkTrip .dktr-bt { display: grid; grid-template-columns: minmax(0, 1fr) 70px 60px; gap: 10px; align-items: baseline; }
+  #dkTrip .dktr-gh { padding: 6px 0; }
+  #dkTrip .dktr-gk { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  #dkTrip .dktr-gh small { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+  #dkTrip .dktr-bt { padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .07); font-size: 14px; color: #e2e8f0; }
+  #dkTrip .dktr-bt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkTrip .dktr-bt b { text-align: right; color: #fff; }
+  #dkTrip .dktr-bt em { text-align: right; font-style: normal; color: #64748b; }
+  #dkTrip .dktr-bt em.si { color: #ddd6fe; font-weight: 850; }
+
+  /* Abajo: lo de más (LA barra de cristal, desk-header.css). */
+  #dkTrip .dktr-pie { margin-top: auto; }
+  #dkTrip .dktr-pie-t { min-width: 0; color: #cbd5e1; }
+  #dkTrip .dktr-pie-t b { display: block; font-size: 16px; color: #fff; }
+  #dkTrip .dktr-pie-t small { display: block; color: #a9bacd; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkTrip .dktr-pie .dktr-go { margin-left: auto; height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 800; width: auto; flex: none; }
+}

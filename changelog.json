@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261129-145421",
+    "items": [
+      "TripleSeat card on the desktop Home",
+      "TripleSeat section on the desktop"
+    ]
+  },
+  {
     "build": "20261129-115012",
     "items": [
       "TripleSeat: the week of events on one screen",
@@ -182,12 +189,6 @@
       "Sidebar: Orders opens into To buy, Open, Sent, Invoices",
       "Running out right after Home; History is now Sent",
       "The cycle button is liquid glass"
-    ]
-  },
-  {
-    "build": "20261126-180903",
-    "items": [
-      "Bigger greeting with the logo gradient, no date"
     ]
   }
 ]

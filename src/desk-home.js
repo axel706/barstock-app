@@ -453,14 +453,59 @@
   // teléfono (running-out.js) y la misma silueta (home-cartas.silueta, la
   // del conteo: formaDe), llena contra su par como en el teléfono; debajo,
   // el número, el día y cuánto pedir, y el nombre. Hasta seis.
-  function tarjetaAgota(c, i) {
+  // ── TripleSeat en el Home (Axel, 2026-11-29: "la primera línea […]
+  // running out del mismo tamaño que toast […] y dos tarjetas pequeñitas
+  // del mismo tamaño que la del ciclo"; R1) ─────────────────────────────
+  // La fila de Running out toma la forma de la de Toast: Running out de dos
+  // columnas, el ciclo y TripleSeat de una, con el alto de siempre. La
+  // cuenta es la del teléfono (mobile-home.semanaEventos, en
+  // datos().tripleseat); la tarjeta del teléfono no se pinta aquí. Sin
+  // eventos se queda en su sitio y lo dice; sin TripleSeat en la locación
+  // (Harvest), no hay tarjeta y Running out vuelve a sus tres columnas.
+  const LOGO_TS = '<img class="dkh-ts-logo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat">';
+  const conTripleSeat = (t) => !!t && t.estado !== 'sinLocacion' && t.estado !== 'sinModulo';
+  function tarjetaTripleSeat(t) {
+    const EP = window.BarStockEventosPedido;
+    const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dia = (d) => DS[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + Number(String(d).slice(8));
+    const corto = (n) => (EP && EP.corto ? EP.corto(n) : String(n || ''));
+    let cuerpo, botones = '';
+    if (t.estado === 'cargando') cuerpo = '<p class="dkh-ts-nada">Loading…</p>';
+    else if (t.estado === 'error') cuerpo = `<p class="dkh-ts-nada">Could not read TripleSeat: ${esc(t.error || '')}</p>`;
+    else if (!t.eventos.length) cuerpo = '<p class="dkh-ts-nada">No events with a bar in the next 7 days</p>';
+    else {
+      const MAX = 5;
+      const filas = t.eventos.slice(0, MAX).map(e => {
+        const pk = e.paquete ? corto(e.paquete.nombre) : 'Bar ?';
+        const que = !e.paquete ? 'not recognized' : /open bar$/i.test(e.paquete.nombre) ? 'open bar' : 'bar';
+        return `<div class="dkh-ts-ev"><b>${esc(dia(e.dia))}</b><span><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(pk)}</i> ${esc(que)}</span><em>${Number(e.invitados) || 0}</em></div>`;
+      }).join('');
+      const mas = t.eventos.length > MAX ? `<span class="dkh-vs">and ${t.eventos.length - MAX} more</span>` : '';
+      cuerpo = `<h3>${t.eventos.length} event${t.eventos.length === 1 ? '' : 's'} <small>· ${t.invitados} guests</small></h3>
+        <div class="dkh-ts-evs">${filas}</div>${mas}`;
+      botones = `<button type="button" class="dkh-b" data-ts="ver">See events</button>` +
+        (t.nExtra ? `<button type="button" class="dkh-b dkh-b1" data-ts="orders">Order extra · ${t.nExtra}</button>` : '');
+      if (!t.nExtra && t.medido) cuerpo += '<span class="dkh-vs">Covered by the usual order</span>';
+    }
+    return `
+      <article class="dkh-card dkh-violet dkh-ts dkh-fija">
+        <div class="dkh-k"><span>${LOGO_TS}</span><i>Next 7 days</i></div>
+        ${cuerpo}
+        ${botones ? `<div class="dkh-acts">${botones}</div>` : ''}
+      </article>`;
+  }
+
+  function tarjetaAgota(c, i, max) {
     const RO = window.BarStockRunningOut;
     const LC = window.BarStockLiveCache;
     const HC = window.BarStockHomeCartas;
     const BP = window.BarStockBottleProfiles;
     const lista = RO ? RO.lista() : [];
     const r1 = (v) => String(Math.round(v * 10) / 10);
-    const cols = lista.slice(0, 6).map((x, k) => {
+    // Seis con la fila para ella; cuatro, del mismo tamaño, cuando la
+    // comparte con el ciclo y TripleSeat (R1).
+    const MAX = max || 6;
+    const cols = lista.slice(0, MAX).map((x, k) => {
       const par = Number(x.r && x.r.suggested) || 0;
       const hay = LC && LC.cuanto ? LC.cuanto(x.r) : (Number(x.r && x.r.onHand) || 0);
       const lleno = par > 0 ? Math.max(0, Math.min(1, hay / par)) : 0;
@@ -477,7 +522,7 @@
           <b class="dkh-ro-n" title="${esc(x.item)}">${esc(x.item)}</b>
         </div>`;
     }).join('');
-    const mas = lista.length > 6 ? `<span class="dkh-vs">and ${lista.length - 6} more</span>` : '';
+    const mas = lista.length > MAX ? `<span class="dkh-vs">and ${lista.length - MAX} more</span>` : '';
     // "See all" abre la sección Running out (desk-running-out.js): toda la
     // lista con sus acciones. Sólo con la sección montada.
     const todo = lista.length && document.getElementById('runningOutSection')
@@ -571,15 +616,17 @@
     // Fijo: Running out ancho, el ciclo a su lado; debajo las órdenes,
     // lo demás (el transfer por confirmar) y Toast. Sin nada que se
     // acabe, el sitio ancho es de las órdenes.
-    // Las del teléfono solas (los eventos de la semana, 2026-11-29) no
-    // tienen sitio aquí: se quedan fuera hasta tener el suyo, por lámina.
-    const todas = _cards.map((c, i) => ({ c, i })).filter(x => x.c && !x.c.soloTelefono);
+    // La tarjeta de eventos del teléfono no entra: el escritorio pinta la
+    // suya, TripleSeat, en su sitio fijo junto al ciclo (tarjetaTripleSeat,
+    // de datos().tripleseat). Lo mismo cualquier otra sólo del teléfono.
+    const todas = _cards.map((c, i) => ({ c, i })).filter(x => x.c && !x.c.soloTelefono && x.c.fase !== 'eventos');
     const es = (x, f) => x.c.fase === f;
     const hero = todas.find(x => es(x, 'agota')) || todas.find(x => es(x, 'ordenes')) || todas.find(x => es(x, 'puestas'));
     const lado = todas.find(x => x.c.ciclo && x !== hero) || null;
     const rango = (x) => es(x, 'ordenes') ? 0 : es(x, 'puestas') ? 1 : x.c.transfer ? 2 : 3;
     const demas = todas.filter(x => x !== hero && x !== lado).sort((a, b) => rango(a) - rango(b) || a.i - b.i);
-    const pintaHero = (x) => x.c.fase === 'agota' ? tarjetaAgota(x.c, x.i) : tarjeta(x.c, x.i, 'dkh-hero');
+    const tsd = d.tripleseat, conTs = conTripleSeat(tsd);
+    const pintaHero = (x) => x.c.fase === 'agota' ? tarjetaAgota(x.c, x.i, conTs ? 4 : 6) : tarjeta(x.c, x.i, 'dkh-hero');
     // El sitio a la derecha de Toast es SIEMPRE de Transfers (Axel,
     // 2026-11-27, lámina "the gap next to Toast", B): el transfer por
     // confirmar, o la tarjeta Transfers. Iba antes de Toast y, sin
@@ -590,9 +637,10 @@
 
     _host.innerHTML = `
       <div class="dkh-cifras">${cifras.map(htmlCifra).join('')}</div>
-      <div class="dkh-ahora${lado ? '' : ' solo'}">
+      <div class="dkh-ahora${lado ? '' : ' solo'}${conTs ? ' con-ts' : ''}">
         ${hero ? pintaHero(hero) : ''}
         ${lado ? tarjeta(lado.c, lado.i, 'dkh-lado') : ''}
+        ${conTs ? tarjetaTripleSeat(tsd) : ''}
       </div>
       <div class="dkh-resto">
         ${fila.map(x => x.c.fase === 'agota' ? tarjetaAgota(x.c, x.i) : tarjeta(x.c, x.i)).join('')}
@@ -635,6 +683,14 @@
         if (S && S.ir) S.ir('transfers');
         const T = window.BarStockDeskTransfers;
         if (b.dataset.tx === 'nuevo' && T && T.nuevo) T.nuevo();
+      };
+    });
+    // TripleSeat: See events a su sección; Order extra a Orders (como el
+    // teléfono: BarStockMobile.ir se lo pasa al armazón del escritorio).
+    _host.querySelectorAll('[data-ts]').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.ts === 'ver') { const S = window.BarStockDeskShell; if (S && S.ir) S.ir('tripleseat'); }
+        else if (window.BarStockMobile && window.BarStockMobile.ir) window.BarStockMobile.ir('orders');
       };
     });
     _host.querySelectorAll('[data-ro-todo]').forEach(b => {

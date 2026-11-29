@@ -71,6 +71,9 @@ Object.defineProperty(w, 'innerWidth', { value: 1440, configurable: true });
 
 const llamadas = [];
 let cards = [];
+// TripleSeat (2026-11-29): lo que da mobile-home.semanaEventos. null = una
+// versión sin TripleSeat: el Home de siempre.
+let ts = null;
 let diag = null;
 const cifras = [
   { id: 'estante', k: 'On the shelf', v: '$18,420', d: 'Live now', btn: 'Details' },
@@ -80,7 +83,7 @@ const cifras = [
 let oyente = null;
 const ventasPintadas = [];
 w.BarStockMobileHome = {
-  datos: () => ({ saludo: 'Hello, Axel', tarjetas: cards, cifras, ventas: null }),
+  datos: () => ({ saludo: 'Hello, Axel', tarjetas: cards, cifras, ventas: null, tripleseat: ts }),
   // La tarjeta de Toast es la del teléfono: aquí se ve en qué caja y con
   // qué se pidió.
   ventas: (caja, repintar, opts) => { ventasPintadas.push({ caja, repintar, opts }); caja.innerHTML = '<div class="m-ts"><img class="m-ts-logo" data-logo="toast"></div>'; },
@@ -135,9 +138,9 @@ cards = [
   C({ ciclo: true, tono: 'teal', k: 'Cycle open', tt: 'Count Sunday', btn: 'Restart', btn2: 'Skip week', ico: 'list-details', go3: () => llamadas.push('ciclo') }),
   C({ fase: 'ordenes', tono: 'blue', k: 'Orders waiting', tt: '2 vendors', btn: 'Review all',
       prov: [{ nombre: 'Southern', d: '9 lines', go: () => llamadas.push('prov:Southern') }] }),
-  // Los eventos de la semana (2026-11-29) son sólo del teléfono: aquí no
-  // tienen sitio fijo y no salen.
-  C({ fase: 'eventos', soloTelefono: true, tono: 'violet', k: 'Events · next 7 days', tt: '4 events', btn: 'What to order extra · 8' })
+  // La tarjeta de eventos del TELÉFONO no se pinta aquí: el escritorio
+  // pinta la suya, con sitio fijo, de datos().tripleseat (grupo 3c).
+  C({ fase: 'eventos', tono: 'violet', k: 'Events · next 7 days', tt: '4 events', btn: 'What to order extra · 8' })
 ];
 diag = { hay: true, fin: '2026-11-22', total: 3, corto: 412, sobra: 96, provisional: false };
 
@@ -151,7 +154,7 @@ const H = () => D.getElementById('dkHome');
   prueba('el Home se monta', !!H());
   const primero = H() && H().firstElementChild;
   prueba('lo primero del Home son las cifras', !!primero && primero.classList.contains('dkh-cifras'));
-  prueba('una tarjeta sólo del teléfono (los eventos) no sale en el escritorio', !/Events · next 7 days|What to order extra/.test(H().textContent));
+  prueba('la tarjeta de eventos del teléfono no sale tal cual en el escritorio', !/Events · next 7 days|What to order extra/.test(H().textContent));
   prueba('el saludo no va en el Home (va en la barra de arriba)', !/saludo/.test(H().innerHTML));
   const ks = [...H().querySelectorAll('.dkh-cf-k > span')].map(e => e.textContent.trim());
   prueba('en su orden: shelf, sold, spent, Live vs count',
@@ -296,6 +299,75 @@ const H = () => D.getElementById('dkHome');
     prueba('sin leer todavía, no inventa un "0 this week"', !/this week/.test(H().querySelector('.dkh-txs').textContent));
     delete w.BarStockMobileTransfers; delete w.BarStockDeskTransfers; delete w.BarStockDeskShell;
     cards = antes;
+    w.BarStockDeskHome.pintar();
+  }
+
+  grupo('3c. TripleSeat: la fila de Running out como la de Toast (Axel, 2026-11-29, R1)');
+  {
+    const ev = (d, clave, nombre, inv) => ({ id: d + nombre, dia: d, invitados: inv, paquete: clave ? { clave, nombre } : null, sinReconocer: !clave });
+    const EVS = [ev('2026-12-03', 'silver', 'Silver Open Bar', 88), ev('2026-12-04', 'consumo', 'Consumption Bar', 60),
+      ev('2026-12-04', 'gold', 'Gold Open Bar', 45), ev('2026-12-05', null, null, 30)];
+    const listaAntes = w.BarStockRunningOut.lista;
+    const siete = Array.from({ length: 7 }, (_, k) => ({ r: { item: 'P' + k, suggested: 2 }, item: 'P' + k, vivo: true, out: { txt: 'Out Thu', tono: 'r' } }));
+    w.BarStockRunningOut = { lista: () => siete };
+    const irA = [];
+    w.BarStockDeskShell = { ir: (x) => irA.push('ir:' + x) };
+    const movAntes = w.BarStockMobile;
+    w.BarStockMobile = { ir: (x) => irA.push('mov:' + x) };
+    w.BarStockEventosPedido = { corto: (n) => String(n).replace(/\s+open bar$/i, '').replace(/\s+bar$/i, '') };
+
+    ts = { estado: 'listo', eventos: EVS, invitados: 223, nExtra: 8, medido: true };
+    w.BarStockDeskHome.pintar();
+    const fila = H().querySelector('.dkh-ahora');
+    const hijos = [...fila.children];
+    prueba('con TripleSeat, la fila lleva tres: Running out, el ciclo y TripleSeat', fila.classList.contains('con-ts') && hijos.length === 3 &&
+      hijos[0].classList.contains('dkh-agota') && /Cycle open/.test(hijos[1].textContent) && hijos[2].classList.contains('dkh-ts'), hijos.map(x => x.className).join(' | '));
+    prueba('Running out de dos columnas y el ciclo y TripleSeat de una (desk-home.css)', /\.dkh-ahora\.con-ts \{ grid-template-columns: minmax\(0, 2fr\) minmax\(0, 1fr\) minmax\(0, 1fr\); \}/.test(CSS_DH));
+    prueba('Running out enseña CUATRO botellas del tamaño de siempre (R1)', fila.querySelectorAll('.dkh-ro').length === 4 && /\.dkh-ahora\.con-ts \.dkh-ros \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/.test(CSS_DH),
+      String(fila.querySelectorAll('.dkh-ro').length));
+    prueba('…y el pie cuenta las que no caben', /and 3 more/.test(fila.querySelector('.dkh-agota').textContent));
+    const t = fila.querySelector('.dkh-ts');
+    const txt = (x) => (x ? x.textContent.replace(/\s+/g, ' ').trim() : '');
+    prueba('TripleSeat con su logo, del alto de las de al lado (dkh-fija)', !!t.querySelector('img[src="assets/brands/tripleseat.png"]') && t.classList.contains('dkh-fija'));
+    prueba('…los eventos y los invitados', /4 events/.test(txt(t)) && /223 guests/.test(txt(t)), txt(t));
+    const evs = [...t.querySelectorAll('.dkh-ts-ev')];
+    prueba('…un renglón por evento: día, paquete, invitados', evs.length === 4 && /Thu 3/.test(txt(evs[0])) && /Silver/.test(txt(evs[0])) && /88/.test(txt(evs[0])) &&
+      /not recognized/i.test(txt(evs[3])), evs.map(txt).join(' | '));
+    const b = (x) => [...t.querySelectorAll('button')].find(y => y.textContent.trim() === x);
+    prueba('…y sus dos botones', !!b('See events') && !!b('Order extra · 8'));
+    b('See events').click();
+    b('Order extra · 8').click();
+    prueba('See events abre la sección TripleSeat; Order extra, Orders', irA.join(',') === 'ir:tripleseat,mov:orders', irA.join(','));
+
+    ts = { estado: 'listo', eventos: EVS.concat([ev('2026-12-05', 'cash', 'Cash Bar', 40), ev('2026-12-06', 'cash', 'Cash Bar', 20)]), invitados: 283, nExtra: 0, medido: true };
+    w.BarStockDeskHome.pintar();
+    const t2 = H().querySelector('.dkh-ts');
+    prueba('con más de cinco, cinco renglones y "and N more"', t2.querySelectorAll('.dkh-ts-ev').length === 5 && /and 1 more/.test(txt(t2)), txt(t2));
+    prueba('sin nada de más, sin "Order extra" y lo dice', !/Order extra/.test(txt(t2)) && /Covered by the usual order/.test(txt(t2)), txt(t2));
+
+    ts = { estado: 'listo', eventos: [], invitados: 0, nExtra: 0 };
+    w.BarStockDeskHome.pintar();
+    prueba('sin eventos, TripleSeat se queda en su sitio y lo dice', /No events with a bar in the next 7 days/.test(txt(H().querySelector('.dkh-ts'))) &&
+      H().querySelector('.dkh-ahora').classList.contains('con-ts'));
+    ts = { estado: 'cargando' };
+    w.BarStockDeskHome.pintar();
+    prueba('leyendo, lo dice', /Loading/.test(txt(H().querySelector('.dkh-ts'))));
+    ts = { estado: 'error', error: 'TripleSeat contestó 500 a la búsqueda.' };
+    w.BarStockDeskHome.pintar();
+    prueba('si TripleSeat falla, lo que contestó', /contestó 500/.test(txt(H().querySelector('.dkh-ts'))));
+
+    ts = { estado: 'sinLocacion' };
+    w.BarStockDeskHome.pintar();
+    const f3 = H().querySelector('.dkh-ahora');
+    prueba('una locación sin TripleSeat (Harvest): sin tarjeta, y Running out vuelve a tres columnas y seis botellas', !H().querySelector('.dkh-ts') &&
+      !f3.classList.contains('con-ts') && f3.querySelectorAll('.dkh-ro').length === 6, f3.className + ' ' + f3.querySelectorAll('.dkh-ro').length);
+    prueba('en el iPad (dos columnas), Running out a lo ancho y el ciclo y TripleSeat debajo, lado a lado',
+      /\.dkh-ahora\.con-ts \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/.test(CSS_DH) && /\.dkh-ahora\.con-ts \.dkh-hero \{ grid-column: 1 \/ -1; \}/.test(CSS_DH));
+
+    ts = null;
+    w.BarStockRunningOut = { lista: listaAntes };
+    w.BarStockMobile = movAntes;
+    delete w.BarStockDeskShell; delete w.BarStockEventosPedido;
     w.BarStockDeskHome.pintar();
   }
 

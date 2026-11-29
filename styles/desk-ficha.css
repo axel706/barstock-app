@@ -1735,6 +1735,62 @@
     cursor: default;
   }
 
+  /* Las pastillas de los paquetes de TripleSeat, en el Home y en su sección. */
+  #dkHome .m-hc-pk,
+  #dkTrip .m-hc-pk {
+    flex: 0 0 auto;
+    font-style: normal;
+    font-size: var(--m-meta);
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: 1px 8px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.2);
+    color: #fff;
+  }
+  #dkHome .m-hc-pk-silver,
+  #dkTrip .m-hc-pk-silver {
+    background: #cbd5e1;
+    color: #0f172a;
+  }
+  #dkHome .m-hc-pk-gold,
+  #dkTrip .m-hc-pk-gold {
+    background: #fbbf24;
+    color: #3b2600;
+  }
+  #dkHome .m-hc-pk-platinum,
+  #dkTrip .m-hc-pk-platinum {
+    background: #e2e8f0;
+    color: #1e1b4b;
+  }
+  #dkHome .m-hc-pk-tavern,
+  #dkTrip .m-hc-pk-tavern {
+    background: #fda4af;
+    color: #4c0519;
+  }
+  #dkHome .m-hc-pk-brunch,
+  #dkTrip .m-hc-pk-brunch {
+    background: #f9a8d4;
+    color: #500724;
+  }
+  #dkHome .m-hc-pk-consumo,
+  #dkTrip .m-hc-pk-consumo {
+    background: #93c5fd;
+    color: #0b2a55;
+  }
+  #dkHome .m-hc-pk-cash,
+  #dkTrip .m-hc-pk-cash {
+    background: #86efac;
+    color: #052e16;
+  }
+  #dkHome .m-hc-pk-no,
+  #dkTrip .m-hc-pk-no {
+    background: rgba(245,158,11,.2);
+    color: #fcd34d;
+    box-shadow: inset 0 0 0 1px #f59e0b;
+  }
+
   /* Orders (mobile-orders.js en modo escritorio), en el panel #dkoDet. */
   #dkoDet .m-cab {
     display: flex;

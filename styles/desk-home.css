@@ -169,6 +169,29 @@
   #dkHome .dkh-ahora { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 14px; }
   #dkHome .dkh-ahora.solo { grid-template-columns: minmax(0, 1fr); }
   #dkHome .dkh-hero h3 { font-size: 24px; }
+  /* ── Con TripleSeat (Axel, 2026-11-29, R1): la fila como la de Toast.
+     Running out de dos columnas con cuatro botellas del tamaño de
+     siempre; el ciclo y TripleSeat de una. Sólo cambia el ancho: el alto
+     es el de siempre (las dos chicas son .dkh-fija y copian el de Running
+     out). */
+  #dkHome .dkh-ahora.con-ts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  #dkHome .dkh-ahora.con-ts .dkh-ros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* La tarjeta TripleSeat: el logo en el encabezado, el total y un
+     renglón por evento (día, la pastilla de su paquete, invitados). */
+  #dkHome .dkh-ts { display: flex; flex-direction: column; }
+  #dkHome .dkh-ts-logo { display: block; height: 22px; width: auto; }
+  #dkHome .dkh-ts h3 small { font-size: 14px; font-weight: 600; color: rgba(237, 233, 254, .85); }
+  #dkHome .dkh-ts-evs { display: flex; flex-direction: column; margin-top: 8px; min-height: 0; }
+  #dkHome .dkh-ts-ev { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0;
+    border-top: 1px solid rgba(255, 255, 255, .14); font-size: 13px; color: rgba(255, 255, 255, .88); }
+  #dkHome .dkh-ts-ev b { color: #fff; }
+  #dkHome .dkh-ts-ev span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkHome .dkh-ts-ev em { font-style: normal; font-weight: 800; color: #fff; }
+  #dkHome .dkh-ts-nada { margin: auto 0; text-align: center; font-size: 14px; color: rgba(237, 233, 254, .9); line-height: 1.5; }
+  /* Los dos botones en un renglón: en una columna (~250 px) se partían
+     en dos. */
+  #dkHome .dkh-ts .dkh-acts { margin-top: auto; flex-wrap: nowrap; gap: 6px; }
+  #dkHome .dkh-ts .dkh-acts .dkh-b { flex: 1 1 0; min-width: 0; padding-inline: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ── Tamaño fijo (Axel, 2026-11-25: "las tarjetas una vez en su
      posición deben tener un tamaño fijo […] lo que hay que diseñar es
@@ -316,6 +339,10 @@
   #dkHome .dkh-reps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dkHome .dkh-ahora { grid-template-columns: minmax(0, 1fr); }
   #dkHome .dkh-ros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Con TripleSeat: Running out a lo ancho y, debajo, el ciclo y
+     TripleSeat lado a lado. */
+  #dkHome .dkh-ahora.con-ts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #dkHome .dkh-ahora.con-ts .dkh-hero { grid-column: 1 / -1; }
 }
 
 /* ── El modo claro: lo que va en Tinta pasa al vidrio claro ──────────

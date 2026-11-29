@@ -1779,17 +1779,34 @@
     EP.proximos({ dias: 8 }).then(r => { _evHome = r; _evHomeT = Date.now(); _evHomePidiendo = false; refresh(); avisarOyentes(); })
       .catch(() => { _evHomePidiendo = false; });
   }
-  function tarjetaEventos() {
-    const EP = window.BarStockEventosPedido, HC = window.BarStockHomeCartas;
-    if (!EP || !HC || !HC.eventos) return null;
+  // La semana de eventos, UNA cuenta para la tarjeta del teléfono y la del
+  // Home del escritorio (desk-home, por datos().tripleseat): los DEFINITE
+  // con bar de los próximos 7 días, sus invitados y cuántos productos piden
+  // de más. estado: 'sinModulo', 'cargando', 'sinLocacion' (Harvest),
+  // 'error' (con lo que contestó TripleSeat) o 'listo'.
+  function semanaEventos() {
+    const EP = window.BarStockEventosPedido;
+    if (!EP) return { estado: 'sinModulo' };
     cargarEventosHome();
-    if (!_evHome || _evHome.estado !== 'listo') return null;
+    if (!_evHome) return { estado: 'cargando' };
+    if (_evHome.estado === 'sinLocacion') return { estado: 'sinLocacion' };
+    if (_evHome.estado !== 'listo') return { estado: 'error', error: _evHome.error || 'TripleSeat did not answer.' };
     const fmt = (k) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
       .format(new Date(Date.now() + k * 864e5));
     const desde = fmt(0), hasta = fmt(7);
     const evs = (_evHome.eventos || []).filter(e => e.dia >= desde && e.dia < hasta);
-    if (!evs.length) return null;
     const inv = evs.reduce((s, e) => s + (Number(e.invitados) || 0), 0);
+    const x = evs.length ? EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs }) : { estado: 'listo', productos: [] };
+    const nExtra = x.estado === 'listo' ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
+    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo', desde, hasta };
+  }
+
+  function tarjetaEventos() {
+    const EP = window.BarStockEventosPedido, HC = window.BarStockHomeCartas;
+    if (!EP || !HC || !HC.eventos) return null;
+    const S = semanaEventos();
+    if (S.estado !== 'listo' || !S.eventos.length) return null;
+    const evs = S.eventos, inv = S.invitados;
     const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const diaTxt = (d) => DS[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + Number(d.slice(8));
     const filas = evs.map(e => {
@@ -1797,8 +1814,7 @@
       return { dia: diaTxt(e.dia), clave: e.paquete ? e.paquete.clave : '', inv: Number(e.invitados) || 0,
         pk: e.paquete ? EP.corto(nombre) : 'Bar ?', resto: !e.paquete ? 'not recognized' : /open bar$/i.test(nombre) ? 'open bar' : 'bar' };
     });
-    const x = EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs });
-    const nExtra = x.estado === 'listo' ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
+    const nExtra = S.nExtra;
     const mas = filas.length - 3;
     return {
       fase: 'eventos',
@@ -1810,7 +1826,7 @@
       k: '<img class="m-hero-tslogo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"> Next 7 days',
       kr: diaTxt(evs[0].dia).slice(0, 3) + (evs.length > 1 && evs[evs.length - 1].dia !== evs[0].dia ? '–' + diaTxt(evs[evs.length - 1].dia).slice(0, 3) : ''),
       libre: HC.eventos({ titulo: evs.length + (evs.length === 1 ? ' event' : ' events'), sub: '· ' + inv + ' guests', filas }),
-      vs: mas > 0 ? 'and ' + mas + ' more' : nExtra ? '' : x.estado === 'listo' ? 'Covered by the usual order' : '',
+      vs: mas > 0 ? 'and ' + mas + ' more' : nExtra ? '' : S.medido ? 'Covered by the usual order' : '',
       // "See events" abre la semana en una pantalla (mobile-tripleseat.js,
       // lámina "Events · the week on one screen", B + C); lo de más sigue
       // llevando a Orders, en blanco.
@@ -3218,7 +3234,7 @@
   function datos() {
     if (window.BarStockLiveCache) window.BarStockLiveCache.cargar();
     if (!_pidiendoVentas) cargarVentas();
-    return { saludo: saludo(), tarjetas: tarjetas(), cifras: cifras().partes, ventas: _ventas };
+    return { saludo: saludo(), tarjetas: tarjetas(), cifras: cifras().partes, ventas: _ventas, tripleseat: semanaEventos() };
   }
 
   window.BarStockMobileHome = {

@@ -82,6 +82,12 @@ const reRo = /\.m-ro-[A-Za-z0-9_-]+/;
 // m-ts y m-ts-*.
 const reTs = /\.m-ts(?![A-Za-z0-9_-])|\.m-ts-[A-Za-z0-9_-]+/;
 
+// TripleSeat (2026-11-29): las pastillas de cada paquete (Silver, Gold…,
+// m-hc-pk) son las del teléfono y viven dentro de su @media; la tarjeta del
+// Home del escritorio (#dkHome) y la sección TripleSeat (#dkTrip) las
+// usan con sus mismos colores, generados, no copiados.
+const rePk = /\.m-hc-pk(?![A-Za-z0-9_-])|\.m-hc-pk-[A-Za-z0-9_-]+/;
+
 // Orders (desk-orders.js, lámina "Orders · desktop", A, 2026-11-26): Open
 // del teléfono (mobile-orders.js en modo escritorio) en el panel de la
 // derecha, #dkoDet: sus líneas (m-ord-*), lo que no llega a su entrega, la
@@ -175,7 +181,7 @@ function aTeclado(s) {
 
 function generar() {
   const css = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8');
-  const reglas = [], teclado = [], ro = [], ts = [], ord = [], sent = [], inv = [];
+  const reglas = [], teclado = [], ro = [], ts = [], ord = [], sent = [], inv = [], pk = [];
   const deMedia = trozos(css);
   const fuera = new Set(sueltas(css));
   for (const r of deMedia.concat([...fuera])) {
@@ -193,7 +199,7 @@ function generar() {
       if (ch === ',' && prof === 0) { sel.push(cur.trim()); cur = ''; } else cur += ch;
     }
     if (cur.trim()) sel.push(cur.trim());
-    const nuevos = [], deRo = [], deTs = [], deOrd = [], deSent = [], deInv = [];
+    const nuevos = [], deRo = [], deTs = [], deOrd = [], deSent = [], deInv = [], dePk = [];
     for (let s of sel) {
       if (soloSent) {
         const limpio = (x) => { let t = x, q = true;
@@ -206,6 +212,11 @@ function generar() {
           const t = limpio(s); if (t) deInv.push(INV_RAIZ + t);
         }
         continue;
+      }
+      if (rePk.test(s) && !/:has\(|m-txt-|bs-guest|bs-sin-|fondo-vivo/.test(s)) {
+        let t = s, q = true;
+        while (q) { q = false; for (const a of ARMAZON) { if (a.test(t)) { t = t.replace(a, ''); q = true; } } }
+        if (!/^(html|body)\b/.test(t)) dePk.push('#dkHome ' + t, '#dkTrip ' + t);
       }
       if (reTs.test(s) && !/:has\(|m-txt-|bs-guest|bs-sin-|fondo-vivo|m-vl/.test(s)) {
         let t = s, q = true;
@@ -257,6 +268,7 @@ function generar() {
     if (nuevos.length) reglas.push('  ' + nuevos.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deRo.length) ro.push('  ' + deRo.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deTs.length) ts.push('  ' + deTs.join(',\n  ') + ' {\n' + decl + '\n  }');
+    if (dePk.length) pk.push('  ' + dePk.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deInv.length) inv.push('  ' + deInv.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deSent.length) sent.push('  ' + deSent.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deOrd.length) ord.push('  ' + deOrd.join(',\n  ') + ' {\n' + decl + '\n  }');
@@ -276,6 +288,8 @@ function generar() {
     ro.join('\n') + '\n\n' +
     '  /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */\n' +
     ts.join('\n') + '\n\n' +
+    '  /* Las pastillas de los paquetes de TripleSeat, en el Home y en su sección. */\n' +
+    pk.join('\n') + '\n\n' +
     '  /* Orders (mobile-orders.js en modo escritorio), en el panel #dkoDet. */\n' +
     ord.join('\n') + '\n\n' +
     '  /* Sent (mobile-history.js en modo escritorio), en la vista Sent de Orders. */\n' +
