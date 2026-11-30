@@ -97,6 +97,10 @@ function entorno() {
   prueba('el aire de los avisos de arriba a la lista, aunque entre ellos esté el "Review and send" escondido (2026-11-30)',
     /#dkOrd #dkoDet \.m-ord-pte ~ #moList \{ margin-top: 22px; \}/.test(CSS) && /#dkOrd #dkoDet \.m-ord-enviar \{ display: none; \}/.test(CSS));
 
+  prueba('"Auto was 3 · undo" es una píldora, no el recuadro cuadrado (2026-11-30), en el teléfono y en el escritorio',
+    /\.m-ord-undo \{ border-radius: 999px !important;/.test(leer('styles/mobile-app.css')) && /#dkoDet \.m-ord-undo \{\s*border-radius: 999px !important;/.test(GEN) &&
+    !/\.m-ord-undo \{\s*border-radius: 0 !important;/.test(GEN + leer('styles/mobile-app.css')));
+
   grupo('2. Una sola lista de proveedores');
   prueba('el resumen del teléfono y la columna leen listaResumen', /function pintarResumen\(host\) \{\s*const vs = listaResumen\(\);/.test(MO) && /MO\(\)\.listaResumen\(\)/.test(DO));
 

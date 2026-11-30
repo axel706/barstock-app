@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261130-003601",
+    "items": [
+      "Orders: the \"Auto was N · undo\" chip is rounded again"
+    ]
+  },
+  {
     "build": "20261130-002821",
     "items": [
       "Order suggestions show the full reasoning again"
@@ -181,12 +187,6 @@
     "build": "20261126-183911",
     "items": [
       "Animated backgrounds on desktop: Aurora, Liquid, Bokeh"
-    ]
-  },
-  {
-    "build": "20261126-183353",
-    "items": [
-      "Orders with nothing to order: centered message with icon"
     ]
   }
 ]

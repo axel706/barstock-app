@@ -4386,7 +4386,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-zon-t { border-radius: 999px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-ord-q button { border-radius: 11px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-ord-q input { border-radius: 11px !important; }
-  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-ord-undo { border-radius: 0 !important; }
+  /* "Auto was 3 · undo" es una píldora, como las demás de la línea: con
+   * radio 0 se quedaba en el recuadro gris que app.css pone a todo botón,
+   * cuadrado (Axel, 2026-11-30: "no debería ser un cuadrado"). */
+  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-ord-undo { border-radius: 999px !important; padding: 4px 12px;
+    background: rgba(56,189,248,.12); border: 1px solid rgba(125,211,252,.35); }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-chip { border-radius: 999px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-step button { border-radius: 12px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-step input { border-radius: 12px !important; }

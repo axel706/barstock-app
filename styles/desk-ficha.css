@@ -2843,7 +2843,10 @@
     border-radius: 11px !important;
   }
   #dkoDet .m-ord-undo {
-    border-radius: 0 !important;
+    border-radius: 999px !important;
+    padding: 4px 12px;
+    background: rgba(56,189,248,.12);
+    border: 1px solid rgba(125,211,252,.35);
   }
 
   /* Sent (mobile-history.js en modo escritorio), en la vista Sent de Orders. */
