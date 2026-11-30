@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261130-002821",
+    "items": [
+      "Order suggestions show the full reasoning again"
+    ]
+  },
+  {
     "build": "20261130-001710",
     "items": [
       "Orders: events block explains what is extra",
@@ -181,13 +187,6 @@
     "build": "20261126-183353",
     "items": [
       "Orders with nothing to order: centered message with icon"
-    ]
-  },
-  {
-    "build": "20261126-182818",
-    "items": [
-      "No flash without blur when switching sections",
-      "Sidebar fits the iPad screen height"
     ]
   }
 ]

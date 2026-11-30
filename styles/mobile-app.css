@@ -4043,7 +4043,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* Explicado (Axel, 2026-11-30, lámina "Events this order covers,
    * explained", C): el logo y la ventana, los eventos y sus invitados con
    * su porqué, y la resta por producto en una tabla (Events · Usual ·
-   * Extra). La ⓘ de la sugerencia de cada línea (L2) va con ella. */
+   * Extra). */
   .m-ord-ev-k { display: flex; align-items: center; justify-content: space-between; gap: 10px;
     font-size: var(--m-meta); letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #ddd6fe; }
   .m-ord-ev-logo { display: block; height: calc(var(--m-body) * 1.4); width: auto; }
@@ -4063,10 +4063,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ord-ev-o b { color: #fff; font-weight: 700; }
   :is(#mScreens, #mSheet) .m-ord-ev-ver { justify-self: start; width: auto; height: auto; min-height: 0; padding: 0; border: 0; background: none;
     box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: inherit; font-size: var(--m-small); font-weight: 700; color: #c4b5fd; }
-  :is(#mScreens, #mSheet) .m-ord-sg-i { display: inline; width: auto; height: auto; min-height: 0; padding: 0 2px; border: 0; background: none;
-    box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: inherit; color: #7dd3fc; cursor: pointer; }
-  .m-ord-sg-l { display: block; margin-top: 4px; color: #cbd5e1; line-height: 1.45; }
-  .m-ord-sg-l[hidden] { display: none; }
   .m-ord-ev-sin { font-size: var(--m-small); color: #fcd34d; line-height: 1.45; }
   :is(#mScreens, #mSheet) .m-ord-use.m-ord-ev-add { background: transparent; color: #ddd6fe; box-shadow: inset 0 0 0 1px rgba(196,181,253,.6); }
   :is(#mScreens, #mSheet) .m-ord-use.m-ord-ev-todo { width: 100%; padding: 10px 12px; background: #fff; color: #3b0764; }

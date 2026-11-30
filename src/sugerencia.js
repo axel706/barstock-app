@@ -87,12 +87,7 @@
     const corto = antes(r, t);
     const texto = (corto ? 'short this week · ' : '') + 'to last until next ' + sig.dia + ' ' + sig.hora + ': uses ' + uno(c.uso) +
       ' + cushion ' + uno(c.colchon) + ', ' + uno(c.queda) + ' left ' + lleg.dia;
-    // L2 (Axel, 2026-11-30): en la línea, sólo lo corto; la cuenta, en
-    // palabras, detrás de ⓘ. `texto` sigue para "Not on this order".
-    const corta = (corto ? 'short this week · ' : '') + (c.pedir > 0 ? 'to last until next ' : 'enough until next ') + sig.dia;
-    const largo = (corto ? 'Short this week. ' : '') + "You'll have " + uno(c.queda) + ' on ' + lleg.dia + ' and use about ' +
-      uno(c.uso + c.colchon) + ' until next ' + sig.dia + ' ' + sig.hora + ' (' + uno(c.uso) + ' + ' + uno(c.colchon) + ' to be safe).';
-    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, texto, corta, largo };
+    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, texto };
   }
 
   // ── Se acaba antes de que llegue esta orden (Axel, 2026-11-19, C) ──

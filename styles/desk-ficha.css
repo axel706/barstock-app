@@ -2709,30 +2709,6 @@
     font-weight: 700;
     color: #c4b5fd;
   }
-  #dkoDet .m-ord-sg-i {
-    display: inline;
-    width: auto;
-    height: auto;
-    min-height: 0;
-    padding: 0 2px;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    font: inherit;
-    color: #7dd3fc;
-    cursor: pointer;
-  }
-  #dkoDet .m-ord-sg-l {
-    display: block;
-    margin-top: 4px;
-    color: #cbd5e1;
-    line-height: 1.45;
-  }
-  #dkoDet .m-ord-sg-l[hidden] {
-    display: none;
-  }
   #dkoDet .m-ord-ev-sin {
     font-size: var(--m-small);
     color: #fcd34d;

@@ -2230,13 +2230,10 @@ cada evento con SUS invitados, nunca con el promedio):**
   `prepararTodos`), y "See the 9 events" (la pantalla TripleSeat, o la
   sección en el escritorio). **Con eventos en la ventana y nada de más
   para el proveedor, el bloque sale igual** ("nothing extra from
-  SOUTHERN"): desaparecer no decía si se habían mirado. **La sugerencia
-  de cada línea, L2**: "Suggested 0 · enough until next Tue ⓘ" o
-  "Suggested 8 · 7 + 1 for events ⓘ"; la cuenta en palabras ("You'll
-  have 3.5 on Tue and use about 2.1 until next Tue 7 AM (1.5 + 0.6 to be
-  safe)") detrás de la ⓘ, DENTRO de la franja (en el escritorio la franja
-  es un área de la rejilla; `corta` y `largo` de `sugerencia.para`;
-  `texto` sigue en "Not on this order"). En el escritorio la lista iba
+  SOUTHERN"): desaparecer no decía si se habían mirado. La sugerencia
+  de cada línea sigue con su cuenta ENTERA a la vista: la versión corta
+  con la cuenta detrás de una ⓘ (L2) duró un despliegue (Axel, el mismo
+  día: "sí necesito la sugerencia anterior"). En el escritorio la lista iba
   pegada al bloque: el aire del teléfono va al hermano de al lado, y ahí
   está el "Review and send" escondido (`.m-ord-pte ~ #moList` en
   desk-orders.css). Prueba: "2d" de `test-sugerencia` y el grupo 1 de

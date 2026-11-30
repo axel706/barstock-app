@@ -325,14 +325,10 @@
     // Lo de los eventos va dentro (2026-11-29): sin eso, tras "Add" del
     // bloque de eventos la línea decía "Use 6" y ese botón lo deshacía.
     const ev = _evN.get(r.item) || 0, pedir = num(sg.pedir) + ev;
-    // L2 (Axel, 2026-11-30, lámina "Events this order covers, explained"):
-    // una línea corta y la cuenta entera detrás de ⓘ. "uses 1.5 + cushion
-    // 0.6, 3.5 left Tue" en la línea no se entendía. La cuenta va DENTRO de
-    // la franja: en el escritorio la franja es un área de la rejilla de la
-    // línea, y un hermano nuevo la descolocaría.
-    const corta = ev ? n2(sg.pedir) + ' + ' + ev + ' for events' : (sg.corta || sg.texto);
-    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(pedir))}</b> &middot; ${esc(corta)} <button type="button" class="m-ord-sg-i" data-sgi
-      aria-expanded="false" aria-label="How it's worked out">ⓘ</button><small class="m-ord-sg-l" hidden>${esc(sg.largo || sg.texto)}</small></span>${
+    // La cuenta entera a la vista (Axel, 2026-11-30): la versión corta con
+    // la cuenta detrás de una ⓘ (L2) duró un despliegue; "sí necesito la
+    // sugerencia anterior".
+    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''} &middot; ${esc(sg.texto)}</span>${
       puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>`;
   }
   // ── Lo que no llega a su entrega (Axel, 2026-11-19, lámina C) ──────
@@ -1476,17 +1472,6 @@
   }
 
   function enganchar(host) {
-    // ⓘ de la sugerencia: enseña o esconde su cuenta. Sin repintar: es
-    // mirar, y repintar cerraría las demás.
-    host.querySelectorAll('[data-sgi]').forEach(b => {
-      b.onclick = (e) => {
-        e.stopPropagation();
-        const l = b.parentNode.querySelector('.m-ord-sg-l');
-        if (!l) return;
-        l.hidden = !l.hidden;
-        b.setAttribute('aria-expanded', String(!l.hidden));
-      };
-    });
     // "See the N events": la pantalla de TripleSeat del teléfono, o la
     // sección en el escritorio.
     host.querySelectorAll('[data-evver]').forEach(b => {

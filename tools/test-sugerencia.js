@@ -67,11 +67,6 @@ if (S) {
     JSON.stringify([sg, esperado.pedir]));
   prueba('y dice de dónde sale', sg && sg.texto === 'to last until next Tue 4 PM: uses ' + (Math.round(esperado.uso * 10) / 10).toFixed(1).replace(/\.0$/, '') +
     ' + cushion ' + (Math.round(esperado.colchon * 10) / 10).toFixed(1).replace(/\.0$/, '') + ', ' + (Math.round(esperado.queda * 10) / 10).toFixed(1).replace(/\.0$/, '') + ' left Tue', sg && sg.texto);
-  const u = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '');
-  prueba('lo corto (L2, 2026-11-30): "to last until next Tue", o "enough…" sin nada que pedir',
-    sg && sg.corta === (sg.pedir > 0 ? 'to last until next Tue' : 'enough until next Tue'), sg && sg.corta);
-  prueba('…y la cuenta en palabras, para ⓘ', sg && sg.largo === "You'll have " + u(esperado.queda) + ' on Tue and use about ' + u(esperado.uso + esperado.colchon) +
-    ' until next Tue 4 PM (' + u(esperado.uso) + ' + ' + u(esperado.colchon) + ' to be safe).', sg && sg.largo);
   const t = S.para({ item: 'Tito', vendor: 'BREAKTHRU', code: '' }, DOMINGO);
   const t0 = P.cuantoPedir({ dem, stock: 4, viene: [{ cuando: NY('2026-11-24 16:00'), n: 2 }], ahora: DOMINGO, llegada: NY('2026-11-24 16:00'), siguiente: NY('2026-12-01 16:00'), multiplo: 1 });
   prueba('lo que ya viene cuenta (de la fila de run-out)', t && t.pedir === t0.pedir && t0.llegaAntes === 2, JSON.stringify([t && t.pedir, t0]));
@@ -144,9 +139,7 @@ function pantalla(conS, conBanda) {
   v.resetFinalOrder = () => {};
   v.BarStockVendorDefaults = { getDefaults: async () => ({}) };
   if (conS) v.BarStockSugerencia = { preparar: async () => {},
-    para: (r) => (r.item in SUG ? { pedir: SUG[r.item], texto: 'to last until next Tue 4 PM: uses 1 + cushion 1, 1 left Tue',
-      corta: (SUG[r.item] > 0 ? 'to last until next Tue' : 'enough until next Tue'),
-      largo: "You'll have 1 on Tue and use about 2 until next Tue (1 + 1 to be safe)." } : null),
+    para: (r) => (r.item in SUG ? { pedir: SUG[r.item], texto: 'to last until next Tue 4 PM: uses 1 + cushion 1, 1 left Tue' } : null),
     antes: (r) => (conS === 'antes' && ANTES[r.item]) || null };
   v.__anadidos = [];
   v.BarStockShoppingList = { anadir: async (o) => { v.__anadidos.push(o); return { ok: true }; } };
@@ -175,18 +168,12 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   abrir(host, 'BREAKTHRU');
   await esperar(10);
   const linea = (n) => Array.from(host.querySelectorAll('#moList .m-ord-l')).find(l => /^\S+/.exec(txt(l.querySelector('.m-ord-l-n')))[0] === n);
-  let daou = linea('Daou');
+  const daou = linea('Daou');
   const sg = daou && daou.querySelector('.m-ord-sg');
-  // L2 (Axel, 2026-11-30, lámina "Events this order covers, explained"):
-  // una línea corta y la cuenta al tocar ⓘ.
-  prueba('cada línea lleva su franja corta: "Suggested N · to last until next Tue"', !!sg && /^Suggested 9 · to last until next Tue ⓘ/.test(txt(sg)) && !/cushion/.test(txt(sg)), txt(sg));
-  const ojo = sg && sg.querySelector('[data-sgi]');
-  const largo = () => daou.querySelector('.m-ord-sg-l');
-  prueba('…con la cuenta escondida detrás de ⓘ', !!ojo && !!largo() && largo().hidden && /You'll have 1 on Tue and use about 2 until next Tue/.test(txt(largo())));
-  ojo.click();
-  prueba('…ⓘ la enseña, sin guardar nada', !largo().hidden && v.__guardados.length === 0);
-  ojo.click();
-  prueba('…y la vuelve a esconder', largo().hidden);
+  // La cuenta entera a la vista: la versión corta con ⓘ (L2) se quitó
+  // (Axel, 2026-11-30: "sí necesito la sugerencia anterior").
+  prueba('cada línea lleva su franja con "Suggested N" y su cuenta entera, sin ⓘ', !!sg && /Suggested 9 · to last until next Tue 4 PM: uses 1 \+ cushion 1, 1 left Tue/.test(txt(sg)) &&
+    !sg.querySelector('[data-sgi]'), txt(sg));
   prueba('…debajo de la cantidad', !!sg && !!daou.querySelector('.m-ord-q') &&
     (daou.querySelector('.m-ord-q').compareDocumentPosition(sg) & v.Node.DOCUMENT_POSITION_FOLLOWING) > 0);
   prueba('con "Use 9" si no coincide', /Use 9/.test(txt(sg && sg.querySelector('[data-use]'))));
@@ -316,7 +303,7 @@ grupo('2d · los eventos que cubre esta orden (2B, 2026-11-29; explicado en C, 2
   prueba('…y queda ✓, sin botón', filas()[0] === 'Daou 5.0 3.5 +2 ✓', filas().join('|'));
   const lDaou = Array.from(host.querySelectorAll('#moList .m-ord-l')).find(l => /^Daou/.test(txt(l.querySelector('.m-ord-l-n'))));
   const sgD = lDaou && lDaou.querySelector('.m-ord-sg');
-  prueba('la línea (L2): "Suggested 11 · 9 + 2 for events", sin un "Use 9" que lo deshaga', !!sgD && /^Suggested 11 · 9 \+ 2 for events ⓘ/.test(txt(sgD)) &&
+  prueba('la línea: "Suggested 9 + 2 for events" con su cuenta, sin un "Use 9" que lo deshaga', !!sgD && /^Suggested 9 \+ 2 for events · to last until next Tue 4 PM/.test(txt(sgD)) &&
     !sgD.querySelector('[data-use]'), sgD && txt(sgD));
   const todo = host.querySelector('.m-ord-ev [data-evtodo]');
   prueba('"Add all" con lo que falta', !!todo && /Add all 1/.test(txt(todo)), todo && txt(todo));
