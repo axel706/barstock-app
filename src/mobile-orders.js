@@ -325,7 +325,14 @@
     // Lo de los eventos va dentro (2026-11-29): sin eso, tras "Add" del
     // bloque de eventos la línea decía "Use 6" y ese botón lo deshacía.
     const ev = _evN.get(r.item) || 0, pedir = num(sg.pedir) + ev;
-    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''} &middot; ${esc(sg.texto)}</span>${
+    // L2 (Axel, 2026-11-30, lámina "Events this order covers, explained"):
+    // una línea corta y la cuenta entera detrás de ⓘ. "uses 1.5 + cushion
+    // 0.6, 3.5 left Tue" en la línea no se entendía. La cuenta va DENTRO de
+    // la franja: en el escritorio la franja es un área de la rejilla de la
+    // línea, y un hermano nuevo la descolocaría.
+    const corta = ev ? n2(sg.pedir) + ' + ' + ev + ' for events' : (sg.corta || sg.texto);
+    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(pedir))}</b> &middot; ${esc(corta)} <button type="button" class="m-ord-sg-i" data-sgi
+      aria-expanded="false" aria-label="How it's worked out">ⓘ</button><small class="m-ord-sg-l" hidden>${esc(sg.largo || sg.texto)}</small></span>${
       puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>`;
   }
   // ── Lo que no llega a su entrega (Axel, 2026-11-19, lámina C) ──────
@@ -448,42 +455,81 @@
     if (!w) return null;
     const filas = master().filter(r => r && r.item && r.vendor === vendor);
     const pp = EP().paraProveedor(_ev, { desde: w.desde, hasta: w.hasta, nombres: new Set(filas.map(r => r.item)) });
-    if (!pp || !pp.lineas.length) return null;
+    // Con eventos en la ventana, el bloque sale AUNQUE no pidan nada de más
+    // a este proveedor (Axel, 2026-11-30): desaparecer no decía si se
+    // habían tenido en cuenta.
+    if (!pp || (!pp.lineas.length && !pp.enVentana.length)) return null;
+    // Lo de los demás proveedores necesita sus horarios: se piden juntos
+    // una vez y se repinta al tenerlos (la misma carga de LOOP).
+    prepararTodos();
     const lineas = pp.lineas.map(l => {
       const r = filas.find(x => x.item === l.producto);
       const sg = sugerencia(r);
       const base = sg ? num(sg.pedir) : 0, q = cantidad(r);
       return Object.assign({ r, i: master().indexOf(r), objetivo: Math.max(q, base) + l.n, cubierto: q >= base + l.n }, l);
     });
-    return { w, eventos: pp.eventos, sinMedir: pp.sinMedir, lineas };
+    return { w, pp, eventos: pp.eventos, sinMedir: pp.sinMedir, lineas, otros: eventosOtros(vendor) };
   }
+  // Lo de más que piden los eventos a los DEMÁS proveedores, cada uno en la
+  // ventana de SU orden: "Other vendors: WINE MERCHANT +6 · SOUTHERN +2".
+  function eventosOtros(vendor) {
+    const out = [];
+    for (const ov of vendoresConPar()) {
+      if (ov === vendor || !_sugListo.has(ov)) continue;
+      const w = S().ventana(ov);
+      if (!w) continue;
+      const nombres = new Set(master().filter(r => r && r.vendor === ov).map(r => r.item));
+      const pp = EP().paraProveedor(_ev, { desde: w.desde, hasta: w.hasta, nombres });
+      const n = pp ? pp.lineas.reduce((t, l) => t + l.n, 0) : 0;
+      if (n > 0) out.push({ vendor: ov, n });
+    }
+    return out.sort((a, b) => b.n - a.n);
+  }
+  const DSEM = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const diaCorto = (d) => DSEM[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + Number(String(d).slice(8, 10));
+  // ≈270, no ≈273: es un promedio, y la cifra exacta aparenta más de lo
+  // que sabe.
+  const aprox = (x) => (x >= 100 ? Math.round(x / 10) * 10 : Math.round(x));
+  // ── El bloque, opción C (Axel, 2026-11-30, lámina "Events this order
+  // covers, explained"): "1 extra for 9 events · all covered" con los nueve
+  // eventos en fila no se entendía, ni por qué 460 invitados pedían una
+  // botella. Ahora: los eventos y sus invitados; que una semana normal ya
+  // trae ~N y va en la orden; por producto, lo de los eventos, lo de
+  // siempre y lo de más (la resta a la vista); lo de los demás proveedores;
+  // y la lista de eventos, en la pantalla de TripleSeat.
   function eventosHtml(x, vendor) {
     if (!x) return '';
     const puede = ajustable({ vendor });
-    const total = x.lineas.reduce((t, l) => t + l.n, 0);
     const faltan = x.lineas.filter(l => !l.cubierto);
-    const nEv = x.eventos.length;
-    const evs = x.eventos.map(e => EP().etiqueta(e) + ' ' + e.invitados).join(' · ');
+    const enV = x.pp.enVentana;
+    const nEv = enV.length, inv = enV.reduce((t, e) => t + (Number(e.invitados) || 0), 0);
+    const pl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
+    const dias = x.pp.dias || 7;
+    const usual = aprox((x.pp.invitadosSemana || 0) * dias / 7);
     const sinInv = x.sinMedir.reduce((t, e) => t + e.invitados, 0);
+    const uno = (n) => (Number(n) || 0).toFixed(1);
+    const cuerpo = x.lineas.length ? `
+        <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; ${inv} guests</div>
+          <small class="m-ord-ev-p">${dias === 7 ? 'Usual week' : 'Usually, in ' + dias + ' days,'} ≈${usual} event guests, already in your order. Only what's above it is extra.</small></div>
+        <div class="m-ord-ev-tb">
+          <div class="m-ord-ev-th"><span>From ${esc(vendor)}</span> <span>Events</span> <span>Usual</span> <span>Extra</span></div>
+          ${x.lineas.map(l => `
+          <div class="m-ord-ev-f"><b>${esc(l.producto)}</b> <span>${uno(l.eventos)}</span> <span>${uno(l.tipico)}</span> <span class="m-ord-ev-x"><em>+${l.n}</em> ${
+            l.cubierto ? '<i class="m-ord-ev-ok" title="In this order">✓</i>' : puede
+              ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}</span></div>`).join('')}
+        </div>` : `
+        <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; nothing extra from ${esc(vendor)}</div>
+          <small class="m-ord-ev-p">Your usual order covers what they take from ${esc(vendor)}.</small></div>`;
     return `
       <div class="m-ord-pte m-ord-ev">
-        <div class="m-ord-ev-k">Events this order covers</div>
-        <div class="m-ord-pte-sum"><span class="m-ord-pte-n">${total}</span><span class="m-ord-pte-t">extra for ${nEv} event${nEv === 1 ? '' : 's'}${
-          faltan.length ? '' : ' · all covered'}<small>${esc(evs)} · ${esc(x.w.llegaTxt)} → next ${esc(x.w.sigTxt)}</small></span></div>
-        ${x.lineas.map(l => `
-          <div class="m-ord-pte-sep"></div>
-          <div class="m-ord-pte-i">
-            <div class="m-ord-pte-top">
-              <b>${esc(l.producto)}</b>
-              <span class="m-ord-ev-n">+${l.n}</span>
-              ${l.cubierto ? '<span class="m-ord-ev-ok">Covered</span>' : puede
-                ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}
-            </div>
-            <small>${esc(l.de.join(' · '))}</small>
-          </div>`).join('')}
-        ${x.sinMedir.length ? `<small class="m-ord-ev-sin">${x.sinMedir.length} event${x.sinMedir.length === 1 ? '' : 's'} with a bar not recognized · ${sinInv} guests</small>` : ''}
+        <div class="m-ord-ev-k"><img class="m-ord-ev-logo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"><span>${
+          esc(diaCorto(x.w.desde))} → ${esc(diaCorto(x.w.hasta))}</span></div>
+        ${cuerpo}
+        ${x.sinMedir.length ? `<small class="m-ord-ev-sin">${pl(x.sinMedir.length, 'event')} with a bar not recognized · ${sinInv} guests</small>` : ''}
         ${puede && faltan.length ? `<button type="button" class="m-ord-use m-ord-ev-todo" data-evtodo="${esc(JSON.stringify(faltan.map(l => [l.i, l.objetivo])))}">Add all ${
           faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
+        ${x.otros.length ? `<small class="m-ord-ev-o">Other vendors: ${x.otros.map(o => `<b>${esc(o.vendor)} +${o.n}</b>`).join(' &middot; ')}</small>` : ''}
+        <button type="button" class="m-ord-ev-ver" data-evver>See the ${pl(nEv, 'event')} ›</button>
       </div>`;
   }
 
@@ -1430,6 +1476,26 @@
   }
 
   function enganchar(host) {
+    // ⓘ de la sugerencia: enseña o esconde su cuenta. Sin repintar: es
+    // mirar, y repintar cerraría las demás.
+    host.querySelectorAll('[data-sgi]').forEach(b => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const l = b.parentNode.querySelector('.m-ord-sg-l');
+        if (!l) return;
+        l.hidden = !l.hidden;
+        b.setAttribute('aria-expanded', String(!l.hidden));
+      };
+    });
+    // "See the N events": la pantalla de TripleSeat del teléfono, o la
+    // sección en el escritorio.
+    host.querySelectorAll('[data-evver]').forEach(b => {
+      b.onclick = () => {
+        const D = window.BarStockDeskShell, T = window.BarStockMobileTripleSeat;
+        if (_esc && D && D.ir) D.ir('tripleseat');
+        else if (T && T.abrir) T.abrir();
+      };
+    });
     // "Add all" de los eventos: lo de cada producto que falta, una vez.
     host.querySelectorAll('[data-evtodo]').forEach(b => {
       b.onclick = () => {

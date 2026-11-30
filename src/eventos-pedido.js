@@ -126,7 +126,10 @@
       const tipico = (tipicoSemana[x.producto] || 0) * dias / 7;
       return Object.assign(x, { tipico, extra: Math.max(0, x.eventos - tipico) });
     }).sort((a, b) => b.extra - a.extra || b.eventos - a.eventos);
-    return { estado: 'listo', medido: C.medido, dias, eventos: evs, medidos, productos: todos.filter(x => x.extra > 0), todos, sinMedir };
+    // Los invitados de una semana típica (todos los paquetes): el bloque de
+    // Orders lo dice para que "tan poco" se entienda (Axel, 2026-11-30).
+    const invitadosSemana = Object.values(C.paquetes).reduce((t, p) => t + (Number(p.invitados) || 0), 0) / semanas;
+    return { estado: 'listo', medido: C.medido, dias, eventos: evs, medidos, productos: todos.filter(x => x.extra > 0), todos, sinMedir, invitadosSemana };
   }
 
   // "Silver Fri": el paquete sin "Open Bar"/"Bar" y el día de la semana.
@@ -139,18 +142,21 @@
   // lámina "Events · where they show", 2B): sólo sus productos (nombres),
   // en la ventana de su orden. Cada línea en botellas enteras (n): lo
   // que no llega a media botella no sale. → { eventos (los medidos de la
-  // ventana), lineas: [{ producto, n, extra, de: ['Silver Fri'] }],
-  // sinMedir } o null sin cifras para la locación.
+  // ventana), lineas: [{ producto, n, extra, eventos, tipico, de:
+  // ['Silver Fri'] }], sinMedir, enVentana, dias, invitadosSemana } o null
+  // sin cifras para la locación.
   function paraProveedor(res, op) {
     if (!res || res.estado !== 'listo') return null;
     const x = extra({ locacion: res.locacion, desde: op.desde, hasta: op.hasta, eventos: res.eventos });
     if (x.estado !== 'listo') return null;
     const nombres = op.nombres instanceof Set ? op.nombres : new Set(op.nombres || []);
     const lineas = x.productos.filter(p => nombres.has(p.producto))
-      .map(p => ({ producto: p.producto, n: Math.round(p.extra), extra: p.extra,
+      .map(p => ({ producto: p.producto, n: Math.round(p.extra), extra: p.extra, eventos: p.eventos, tipico: p.tipico,
         de: [...new Set(p.de.map(d => etiqueta({ dia: d.dia, paquete: { nombre: d.nombre } })))] }))
       .filter(l => l.n >= 1);
-    return { eventos: x.medidos, lineas, sinMedir: x.sinMedir };
+    // enVentana: todos los eventos de la ventana (también los sin medir),
+    // para el título del bloque; dias e invitadosSemana, para su porqué.
+    return { eventos: x.medidos, lineas, sinMedir: x.sinMedir, enVentana: x.eventos, dias: x.dias, invitadosSemana: x.invitadosSemana };
   }
 
   // ── Lo de UN evento (la pantalla TripleSeat del teléfono, 2026-11-29) ──

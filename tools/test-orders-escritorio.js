@@ -94,6 +94,9 @@ function entorno() {
   prueba('elige solo el proveedor que más pesa y pinta SUS líneas', w.BarStockDeskOrders._estado().vendor === 'SOUTHERN' && det.querySelectorAll('.m-ord-l').length === 2, w.BarStockDeskOrders._estado().vendor + ' ' + det.querySelectorAll('.m-ord-l').length);
   prueba('sin proveedor elegido, el panel no pinta el resumen del teléfono', /else if \(_esc\) cuerpo\.innerHTML = '';/.test(MO) && /if \(_esc\) \{ host\.innerHTML = ''; return; \}/.test(MO));
 
+  prueba('el aire de los avisos de arriba a la lista, aunque entre ellos esté el "Review and send" escondido (2026-11-30)',
+    /#dkOrd #dkoDet \.m-ord-pte ~ #moList \{ margin-top: 22px; \}/.test(CSS) && /#dkOrd #dkoDet \.m-ord-enviar \{ display: none; \}/.test(CSS));
+
   grupo('2. Una sola lista de proveedores');
   prueba('el resumen del teléfono y la columna leen listaResumen', /function pintarResumen\(host\) \{\s*const vs = listaResumen\(\);/.test(MO) && /MO\(\)\.listaResumen\(\)/.test(DO));
 

@@ -65,6 +65,11 @@
   /* "Review and send" sale en el pie, con el total; el del teléfono sigue
      en el DOM (el pie le hace clic). */
   #dkOrd #dkoDet .m-ord-enviar { display: none; }
+  /* Y por eso el aire de los avisos de arriba (lo que no llega, los
+     eventos) a la primera línea no llegaba: la regla del teléfono va a su
+     hermano de al lado, y aquí ése es este botón escondido. La lista iba
+     pegada al bloque de eventos (Axel, 2026-11-30, en la Mac). */
+  #dkOrd #dkoDet .m-ord-pte ~ #moList { margin-top: 22px; }
   /* El proveedor va en el título del header ("Orders › SOUTHERN") y el
      total, sólo abajo, en el pie (Axel, 2026-11-26): la cabecera de dentro
      (nombre y total) se va. En la revisión se queda: es su título y su

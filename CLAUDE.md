@@ -2218,7 +2218,29 @@ cada evento con SUS invitados, nunca con el promedio):**
   recarga y no suma dos veces. **La sugerencia de la línea cuenta lo de
   los eventos** ("Suggested 6 + 2 for events", y "Use" a ese total): sin
   eso, su "Use 6" deshacía el Add. También en el escritorio (es Open del
-  teléfono; estilos generados). Prueba: "2d" de `test-sugerencia`.
+  teléfono; estilos generados). **Explicado, opción C** (Axel, 2026-11-30,
+  lámina "Events this order covers, explained": "1 extra for 9 events ·
+  all covered" con los nueve eventos en fila no se entendía, ni por qué
+  460 invitados pedían UNA botella): el logo y la ventana ("Tue 1 → Tue
+  8"), "9 events · 460 guests", que una semana normal trae ≈270 invitados
+  de eventos y ya va en la orden (`invitadosSemana` de `extra`), y por
+  producto la resta a la vista: Events · Usual · Extra, con Add o ✓. Debajo
+  lo de los DEMÁS proveedores, cada uno en la ventana de SU orden
+  ("Other vendors: WINE MERCHANT +6"; pide sus horarios con
+  `prepararTodos`), y "See the 9 events" (la pantalla TripleSeat, o la
+  sección en el escritorio). **Con eventos en la ventana y nada de más
+  para el proveedor, el bloque sale igual** ("nothing extra from
+  SOUTHERN"): desaparecer no decía si se habían mirado. **La sugerencia
+  de cada línea, L2**: "Suggested 0 · enough until next Tue ⓘ" o
+  "Suggested 8 · 7 + 1 for events ⓘ"; la cuenta en palabras ("You'll
+  have 3.5 on Tue and use about 2.1 until next Tue 7 AM (1.5 + 0.6 to be
+  safe)") detrás de la ⓘ, DENTRO de la franja (en el escritorio la franja
+  es un área de la rejilla; `corta` y `largo` de `sugerencia.para`;
+  `texto` sigue en "Not on this order"). En el escritorio la lista iba
+  pegada al bloque: el aire del teléfono va al hermano de al lado, y ahí
+  está el "Review and send" escondido (`.m-ord-pte ~ #moList` en
+  desk-orders.css). Prueba: "2d" de `test-sugerencia` y el grupo 1 de
+  `test-orders-escritorio`.
 - **1C, la tarjeta del Home del teléfono** (`fase: 'eventos'`, violeta,
   libre con `home-cartas.eventos`): los DEFINITE con bar de los próximos 7
   días (el total y tres renglones: día, la pastilla de su paquete,

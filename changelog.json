@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261130-001710",
+    "items": [
+      "Orders: events block explains what is extra",
+      "Shorter order suggestions, details behind ⓘ"
+    ]
+  },
+  {
     "build": "20261129-145421",
     "items": [
       "TripleSeat card on the desktop Home",
@@ -181,14 +188,6 @@
     "items": [
       "No flash without blur when switching sections",
       "Sidebar fits the iPad screen height"
-    ]
-  },
-  {
-    "build": "20261126-181829",
-    "items": [
-      "Sidebar: Orders opens into To buy, Open, Sent, Invoices",
-      "Running out right after Home; History is now Sent",
-      "The cycle button is liquid glass"
     ]
   }
 ]
