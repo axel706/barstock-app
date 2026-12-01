@@ -99,16 +99,15 @@ const nombres = (w) => [...hoja(w).querySelectorAll('.m-vl-r')].map(r => r.datas
 grupo('el botón');
 {
   const { host } = await entorno();
-  prueba('en la vista botellas', !!host.querySelector('#mhVentas [data-mas]'));
-  host.querySelector('#mhVentas [data-v="dinero"]').click();
-  const b = host.querySelector('#mhVentas [data-mas]');
-  prueba('en la de $, "Full report"', !!b && /Full report/.test(b.textContent), b && b.textContent);
+  // Desde el 2026-12-01 los dos al pie, siempre (la tarjeta estándar).
+  const ap = host.querySelector('#mhVentas [data-mas="botellas"]'), fr = host.querySelector('#mhVentas [data-mas="dinero"]');
+  prueba('All products y Full report, los dos', !!ap && /All products/.test(ap.textContent) && !!fr && /Full report/.test(fr.textContent));
 }
 
 grupo('la hoja');
 {
   const { w, host } = await entorno();
-  host.querySelector('#mhVentas [data-mas]').click();
+  host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
   const h = hoja(w);
   prueba('se abre', !!h);
@@ -144,13 +143,13 @@ grupo('la hoja');
   const { w, host } = await entorno();
   // En la semana entera, si eso es lo elegido…
   host.querySelector('#mhVentas [data-semt]').click();
-  host.querySelector('#mhVentas [data-mas]').click();
+  host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
   prueba('abre en la semana entera, si es lo elegido', hoja(w).querySelectorAll('.m-vl-c')[0].classList.contains('on'));
   w.document.querySelector('#mSheet').remove();
   // …y en el día, si es un día.
   host.querySelectorAll('#mhVentas .m-ts-b')[1].click();
-  host.querySelector('#mhVentas [data-mas]').click();
+  host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
   prueba('abre en el día elegido en la tarjeta', hoja(w).querySelectorAll('.m-vl-c')[2].classList.contains('on'));
 }
@@ -158,8 +157,7 @@ grupo('la hoja');
 grupo('Full report');
 {
   const { w, host } = await entorno();
-  host.querySelector('#mhVentas [data-v="dinero"]').click();
-  host.querySelector('#mhVentas [data-mas]').click();
+  host.querySelector('#mhVentas [data-mas="dinero"]').click();
   await esperar(20);
   const h = hoja(w);
   prueba('se abre como Full report', !!h && /Full report/.test(h.querySelector('.m-vl-t').textContent));
@@ -187,8 +185,7 @@ grupo('hoy, a medias');
   // Tras el Sync de "Sold": la hoja abre en hoy, llamado "Today", y no
   // lo compara en % contra un día entero.
   const { w, host } = await entorno({ conHoy: true });
-  host.querySelector('#mhVentas [data-v="dinero"]').click();
-  host.querySelector('#mhVentas [data-mas]').click();
+  host.querySelector('#mhVentas [data-mas="dinero"]').click();
   await esperar(20);
   const h = hoja(w);
   const chips = [...h.querySelectorAll('.m-vl-c')];
@@ -198,7 +195,7 @@ grupo('hoy, a medias');
   prueba('$120 · Today, "So far today"', /\$120\s*net · Today/.test(tot) && /So far today/.test(tot), tot);
   w.document.querySelector('#mSheet').remove();
   host.querySelector('#mhVentas [data-v="botellas"]').click();
-  host.querySelector('#mhVentas [data-mas]').click();
+  host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
   const tb = hoja(w).querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('en botellas, igual', /0\.8\s*bottles · 1 product · Today/.test(tb) && /So far today/.test(tb), tb);

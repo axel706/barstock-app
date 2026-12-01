@@ -2,6 +2,12 @@
 /*
  * ── Home: Sales · Movement · Changes ─────────────────────────────────
  *
+ * Desde el 2026-12-01 (Axel, lámina "one card, three connections"): las
+ * pestañas son Toast · TripleSeat · MarginEdge, siempre las tres, con
+ * tarjetas de un mismo alto fijo. Movement y Changes se esconden, pero
+ * su código sigue: con window.BarStockHomeViejas vuelven detrás de las
+ * tres, y los grupos de Movement y Changes las prueban así.
+ *
  * Axel, 2026-11-12, sobre lámina. Debajo del carrusel, tres pestañas;
  * Movement y Changes con el molde de la tarjeta de Toast Sales.
  *
@@ -50,6 +56,7 @@ async function entorno(o) {
   o = o || {};
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });
   const w = dom.window;
+  if (o.viejas) w.BarStockHomeViejas = true;
   global.window = w; global.document = w.document;
   w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
   const par = o.par || PAR;
@@ -71,6 +78,21 @@ async function entorno(o) {
   w.BarStockMobileSearch = { abrirItem: (n) => { w.__ficha = n; } };
   let def = null;
   w.BarStockMobile = { register(d) { def = d; }, ir: (x) => w.__ir.push(x) };
+  if (o.eventos !== undefined) {
+    w.BARSTOCK_CONFIG = { LOCATION_NAME: o.locNombre || 'The Crown Tavern' };
+    new Function(leer('src/bar-packages.js'))();
+    new Function(leer('src/eventos-pedido.js'))();
+    w.__lecturasEv = [];
+    w.BarStockEventosPedido.proximos = async (op) => {
+      w.__lecturasEv.push(op);
+      if (o.eventos === 'error') return { estado: 'error', locacion: 15361, error: 'HTTP 503' };
+      if (o.eventos === 'sinLocacion') return { estado: 'sinLocacion', locacion: null };
+      const desde = op.hoy || o.hoyEv, hasta = sumar(desde, op.dias || 8);
+      return { estado: 'listo', locacion: 15361, desde, hasta, eventos: o.eventos.filter(e => e.dia >= desde && e.dia < hasta) };
+    };
+    w.__tsAbierta = 0;
+    w.BarStockMobileTripleSeat = { abrir: () => { w.__tsAbierta++; } };
+  }
   new Function(leer('src/mobile-home.js'))();
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   const host = w.document.createElement('div');
@@ -87,37 +109,114 @@ const txt = (el) => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
 
 (async () => {
 
-grupo('las pestañas');
+grupo('las pestañas: Toast · TripleSeat · MarginEdge (2026-12-01)');
 {
   const { host, def } = await entorno();
-  prueba('tres, en su orden', JSON.stringify(tabs(host).map(t => t.textContent.trim())) === JSON.stringify(['Sales', 'Movement', 'Changes']),
+  prueba('tres, en su orden', JSON.stringify(tabs(host).map(t => t.textContent.trim())) === JSON.stringify(['Toast', 'TripleSeat', 'MarginEdge']),
     tabs(host).map(t => t.textContent.trim()).join(','));
-  // Se llamó .m-hs y heredó la pastilla de estado de Orders › Sent
-  // (inline-block): el bloque se encogía al ancho de su contenido.
   const sx = host.querySelector('#mhSecciones');
   prueba('el bloque no lleva una clase de otra pantalla', sx.classList.contains('m-sx') && !sx.classList.contains('m-hs'), sx.className);
-  prueba('abren en Sales', tabs(host)[0].classList.contains('on') && visible(host, '#mhVentas') && !visible(host, '#mhMov') && !visible(host, '#mhCamb'));
+  prueba('abren en Toast', tabs(host)[0].classList.contains('on') && visible(host, '#mhVentas') && !visible(host, '#mhTrip') && !visible(host, '#mhMe'));
+  prueba('Movement y Changes, escondidas', host.querySelector('#mhMov').hidden && host.querySelector('#mhCamb').hidden &&
+    !tabs(host).some(t => /Movement|Changes/.test(t.textContent)));
   tabs(host)[1].click();
-  prueba('Movement enseña su tarjeta y esconde las demás', visible(host, '#mhMov') && !visible(host, '#mhVentas') && !visible(host, '#mhCamb'));
+  prueba('TripleSeat enseña su tarjeta y esconde las demás', visible(host, '#mhTrip') && !visible(host, '#mhVentas') && !visible(host, '#mhMe'));
   def.show(host);
   await esperar(20);
-  prueba('al volver al Home sigue en Movement', tabs(host)[1].classList.contains('on') && visible(host, '#mhMov'));
+  prueba('al volver al Home sigue en TripleSeat', tabs(host)[1].classList.contains('on') && visible(host, '#mhTrip'));
 }
 {
   const { host } = await entorno({ sinToast: true });
-  prueba('sin Toast no hay Sales', !tabs(host).some(t => /Sales/.test(t.textContent)));
-  prueba('y abre en la primera que haya', visible(host, '#mhMov'));
+  prueba('sin Toast, las tres siguen ahí', tabs(host).length === 3 && !host.querySelector('#mhTabs').hidden);
+  const c = host.querySelector('#mhVentas .m-ts.m-tj');
+  prueba('y la tarjeta de Toast dice por qué, del mismo alto', !!c && /No sales from Toast/.test(txt(c)), txt(host.querySelector('#mhVentas')));
+}
+
+grupo('Toast: la tarjeta estándar, de alto fijo');
+{
+  const { host } = await entorno();
+  const c = host.querySelector('#mhVentas .m-ts');
+  prueba('lleva la marca del alto fijo', c.classList.contains('m-tj'));
+  prueba('dos botones al pie: Full report y All products', !!c.querySelector('.m-ts-pie [data-mas="dinero"]') && !!c.querySelector('.m-ts-pie [data-mas="botellas"]') &&
+    /Full report/.test(txt(c.querySelector('[data-mas="dinero"]'))) && /All products/.test(txt(c.querySelector('[data-mas="botellas"]'))));
+  const css = leer('styles/mobile-app.css');
+  const r = (/\.m-tj\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
+  prueba('el alto es fijo, de la escala (40 × --m-base), y no crece', /height:\s*calc\(var\(--m-base\) \* 40\)/.test(r) && /overflow:\s*hidden/.test(r) && !/min-height/.test(r), r.trim());
 }
 {
-  // Sólo Movement: nada cambió y sin Toast.
-  const { host } = await entorno({ sinToast: true, par: [['Prosecco', 10, 10, 12], ["Tito's", 8, 8, 44]] });
-  prueba('con una sola sección, sin pestañas', host.querySelector('#mhTabs').hidden && visible(host, '#mhMov'));
+  const { host } = await entorno({ par: [['A', 9, 9, 1], ['B', 8, 8, 1], ['C', 7, 7, 1], ['D', 6, 6, 1], ['E', 5, 5, 1]] });
+  prueba('cuatro renglones en lo más vendido como mucho', host.querySelectorAll('#mhVentas .m-ts-r').length <= 4);
 }
+
+grupo('TripleSeat: la tarjeta estándar');
+{
+  // Las fechas, de hoy en Nueva York (la tarjeta cuenta desde hoy).
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const ev = (k, inv, clave, nombre, tipo) => ({ id: k * 10 + inv, dia: sumar(hoy, k), invitados: inv, paquete: clave ? { clave, nombre } : null, sinReconocer: !clave, tipo });
+  const EVS = [ev(0, 60, 'consumo', 'Consumption Bar', 'Holiday party'), ev(1, 19, 'consumo', 'Consumption Bar', 'Business dinner'),
+    ev(2, 72, 'silver', 'Silver Open Bar', 'Holiday party'), ev(3, 37, 'cash', 'Cash Bar', 'Corporate'), ev(4, 16, null, null, 'Other'),
+    ev(9, 50, 'gold', 'Gold Open Bar', 'Wedding')];
+  const { w, host } = await entorno({ eventos: EVS, hoyEv: hoy });
+  tabs(host)[1].click();
+  await esperar(30);
+  const c = host.querySelector('#mhTrip .m-ts');
+  prueba('la tarjeta, de alto fijo, con el logo de TripleSeat', !!c && c.classList.contains('m-tj') && !!c.querySelector('img[src="assets/brands/tripleseat.png"]'));
+  prueba('Events | Bottles', !!c.querySelector('[data-tv="eventos"].on') && !!c.querySelector('[data-tv="botellas"]'));
+  prueba('sólo los DEFINITE, y cuándo se leyó', /Only DEFINITE/i.test(txt(c.querySelector('.m-ts-sync'))), txt(c.querySelector('.m-ts-sync')));
+  prueba('‹ la semana ›: 5 eventos', /5 events/.test(txt(c.querySelector('[data-tsemt]'))) && !!c.querySelector('[data-tsem="-1"]') && !!c.querySelector('[data-tsem="1"]'),
+    txt(c.querySelector('.m-ts-sem')));
+  prueba('la cifra: los invitados de la semana', /^204\s*guests/.test(txt(c.querySelector('.m-ts-hero'))), txt(c.querySelector('.m-ts-hero')));
+  prueba('la píldora: ≈ botellas', /≈\d+ bottles/.test(txt(c.querySelector('.m-ts-pill'))), txt(c.querySelector('.m-ts-pill')));
+  const barras = [...c.querySelectorAll('.m-ts-g [data-td]')];
+  prueba('siete barras con los invitados de cada día', barras.length === 7 && barras.map(b => txt(b.querySelector('em'))).join(',') === '60,19,72,37,16,,',
+    barras.map(b => txt(b.querySelector('em'))).join(','));
+  const filas = () => [...host.querySelectorAll('#mhTrip .m-tj-r')];
+  prueba('cuatro renglones: día, paquete, tipo, invitados', filas().length === 4 && /Consumption/.test(txt(filas()[0])) && /Holiday party/.test(txt(filas()[0])) && /60/.test(txt(filas()[0])),
+    filas().map(txt).join(' | '));
+  prueba('…y lo demás al pie, "+1 more"', /\+1 more/.test(txt(host.querySelector('#mhTrip .m-ts-pie'))), txt(host.querySelector('#mhTrip .m-ts-pie')));
+  host.querySelector('#mhTrip [data-td="2"]').click();
+  prueba('tocar un día filtra la lista y la cifra', filas().length === 1 && /72/.test(txt(filas()[0])) && /^72\s*guests/.test(txt(host.querySelector('#mhTrip .m-ts-hero'))),
+    filas().map(txt).join(' | '));
+  host.querySelector('#mhTrip [data-td="2"]').click();
+  prueba('otra vez, la semana', filas().length === 4);
+  host.querySelector('#mhTrip [data-tv="botellas"]').click();
+  prueba('Bottles: la lista son productos', filas().length > 0 && filas().every(f => !f.querySelector('.m-hc-pk')), filas().map(txt).join(' | '));
+  host.querySelector('#mhTrip [data-tall]').click();
+  prueba('All events abre la pantalla TripleSeat', w.__tsAbierta === 1);
+  host.querySelector('#mhTrip [data-tsem="1"]').click();
+  await esperar(30);
+  prueba('› la semana siguiente: se lee desde ese día', w.__lecturasEv.some(op => op.hoy === sumar(hoy, 7)) &&
+    /1 event\b/.test(txt(host.querySelector('#mhTrip [data-tsemt]'))), txt(host.querySelector('#mhTrip .m-ts-sem')));
+}
+{
+  const { host } = await entorno({ eventos: 'sinLocacion' });
+  tabs(host)[1].click(); await esperar(30);
+  prueba('sin TripleSeat en la locación, lo dice', /not connected/i.test(txt(host.querySelector('#mhTrip'))), txt(host.querySelector('#mhTrip')));
+}
+{
+  const { host } = await entorno({ eventos: 'error' });
+  tabs(host)[1].click(); await esperar(30);
+  prueba('si TripleSeat falla, lo que contestó', /HTTP 503/.test(txt(host.querySelector('#mhTrip'))), txt(host.querySelector('#mhTrip')));
+}
+{
+  const { host } = await entorno({ eventos: [], hoyEv: '2026-11-11' });
+  tabs(host)[1].click(); await esperar(30);
+  prueba('sin eventos, la tarjeta entera y lo dice', !!host.querySelector('#mhTrip .m-ts-g') && /No events with a bar/.test(txt(host.querySelector('#mhTrip'))), txt(host.querySelector('#mhTrip')));
+}
+
+grupo('Movement y Changes siguen, escondidas (BarStockHomeViejas)');
+{
+  const { host } = await entorno({ viejas: true });
+  prueba('vuelven detrás de las tres', JSON.stringify(tabs(host).map(t => t.textContent.trim())) === JSON.stringify(['Toast', 'TripleSeat', 'MarginEdge', 'Movement', 'Changes']),
+    tabs(host).map(t => t.textContent.trim()).join(','));
+}
+
+const pest = (h, n) => tabs(h).find(t => t.textContent.trim() === n);
 
 grupo('Movement');
 {
-  const { w, host } = await entorno();
-  tabs(host)[1].click();
+  const { w, host } = await entorno({ viejas: true });
+  pest(host, 'Movement').click();
   prueba('los cinco que más se mueven, de mayor a menor',
     JSON.stringify(filas(host, '#mhMov')) === JSON.stringify(['Prosecco', 'White Haven', 'Canyon Oaks', 'Villa Brici', "Tito's"]),
     filas(host, '#mhMov').join(' | '));
@@ -142,8 +241,8 @@ grupo('Movement');
 
 grupo('Changes');
 {
-  const { host } = await entorno();
-  tabs(host)[2].click();
+  const { host } = await entorno({ viejas: true });
+  pest(host, 'Changes').click();
   const t = txt(host.querySelector('#mhCamb .m-ts-t'));
   prueba('Took off: cuántos', /^1\s*product using more than usual/.test(t), t);
   const r = host.querySelector('#mhCamb .m-hb-r');
@@ -154,7 +253,7 @@ grupo('Changes');
   prueba('Chambord (sin cambio) no entra en ninguno', !/Chambord/.test(txt(host.querySelector('#mhCamb'))));
 }
 {
-  const { host } = await entorno({ par: [['Kendall Jackson', 5, 2.4, 13]] });
+  const { host } = await entorno({ viejas: true, par: [['Kendall Jackson', 5, 2.4, 13]] });
   tabs(host).find(t => /Changes/.test(t.textContent)).click();
   host.querySelector('#mhCamb [data-vc="abajo"]').click();
   prueba('un lado vacío lo dice', /Nothing went quiet/.test(txt(host.querySelector('#mhCamb'))));

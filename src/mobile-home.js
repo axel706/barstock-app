@@ -2173,7 +2173,7 @@
     // parpadeaban y la tarjeta saltaba al entrar a la app (Axel,
     // 2026-11-18, en vídeo). Se apartan antes y vuelven a su sitio
     // después; sus pintar*() sólo reescriben si algo cambió.
-    const guardadas = ['mhCifras', 'mhVentas'].map(id => host.querySelector('#' + id)).filter(Boolean);
+    const guardadas = ['mhCifras', 'mhVentas', 'mhTrip', 'mhMe'].map(id => host.querySelector('#' + id)).filter(Boolean);
 
     host.innerHTML = `
       <div class="m-body">
@@ -2205,16 +2205,20 @@
         : ''}
 
       <div class="m-body">
-        <!-- Las tres secciones (Axel, 2026-11-12, sobre lámina): Sales,
-             Movement y Changes, cada una con la tarjeta de Toast Sales
-             como molde. Las pinta pintarSecciones() aparte: al cambiar
-             de pestaña o de vista sólo se repinta su tarjeta, sin mover
-             el carrusel. Vacías no ocupan. -->
+        <!-- Las secciones: Toast, TripleSeat y MarginEdge (Axel,
+             2026-12-01, lámina "one card, three connections"), las tres
+             siempre y con UNA tarjeta estándar de alto fijo. Movement y
+             Changes (2026-11-12) se esconden: su código sigue, y vuelven
+             con window.BarStockHomeViejas. Las pinta pintarSecciones()
+             aparte: al cambiar de pestaña o de vista sólo se repinta su
+             tarjeta, sin mover el carrusel. -->
         <div class="m-sx" id="mhSecciones">
           <div class="m-sx-tabs" id="mhTabs" role="tablist"></div>
           <div id="mhVentas"></div>
-          <div id="mhMov"></div>
-          <div id="mhCamb"></div>
+          <div id="mhTrip" hidden></div>
+          <div id="mhMe" hidden></div>
+          <div id="mhMov" hidden></div>
+          <div id="mhCamb" hidden></div>
         </div>
       </div>`;
 
@@ -2229,41 +2233,188 @@
     pintarSecciones(host);
   }
 
-  // ── Las tres secciones: Sales · Movement · Changes ────────────────────
+  // ── Las secciones: Toast · TripleSeat · MarginEdge ────────────────────
   //
-  // Sólo salen las pestañas que tienen algo: sin Toast no hay Sales (y
-  // mientras se lee, sí, para no saltar de pestaña al llegar); sin
-  // productos con consumo no hay Movement; sin cambios no hay Changes. Si
-  // la elegida no está, se abre la primera que haya. La elegida se
-  // recuerda mientras la app está abierta: al volver al Home sigues donde
-  // estabas.
-  let _pestana = 'sales', _vistaMov = 'botellas', _vistaCamb = 'arriba';
+  // Axel, 2026-12-01 (lámina "one card, three connections"): las tres
+  // conexiones, SIEMPRE, cada una con la tarjeta estándar de alto fijo;
+  // sin datos, la tarjeta dice por qué (una pestaña que desaparece no
+  // dice si se miró). Movement y Changes (2026-11-12) se esconden sin
+  // borrarse ("no elimines el código"): con window.BarStockHomeViejas
+  // vuelven detrás de las tres, y sus pruebas las miran así. La elegida
+  // se recuerda mientras la app está abierta: al volver al Home sigues
+  // donde estabas.
+  let _pestana = 'toast', _vistaMov = 'botellas', _vistaCamb = 'arriba';
+  const PESTANAS = { toast: ['Toast', '#mhVentas'], tripleseat: ['TripleSeat', '#mhTrip'], marginedge: ['MarginEdge', '#mhMe'] };
+  const VIEJAS = { movement: ['Movement', '#mhMov'], changes: ['Changes', '#mhCamb'] };
 
   function pintarSecciones(host) {
     const tabs = host && host.querySelector('#mhTabs');
     if (!tabs) return;
-    const ch = cambios();
+    const viejas = !!window.BarStockHomeViejas;
+    const todas = Object.assign({}, PESTANAS, VIEJAS);
+    const ch = viejas ? cambios() : null;
     const hay = {
-      sales: !_ventas || !!_ventas.cargados,
-      movement: movers('botellas').length > 0,
-      changes: ch.arriba.length > 0 || ch.abajo.length > 0
+      movement: viejas && movers('botellas').length > 0,
+      changes: viejas && (ch.arriba.length > 0 || ch.abajo.length > 0)
     };
-    const nombres = { sales: 'Sales', movement: 'Movement', changes: 'Changes' };
-    const lista = Object.keys(nombres).filter(k => hay[k]);
-    if (!lista.includes(_pestana)) _pestana = lista[0] || 'sales';
-    tabs.hidden = lista.length < 2;
+    const lista = Object.keys(PESTANAS).concat(Object.keys(VIEJAS).filter(k => hay[k]));
+    if (!lista.includes(_pestana)) _pestana = 'toast';
     tabs.innerHTML = lista.map(k => `
       <button type="button" role="tab" class="${k === _pestana ? 'on' : ''}" data-tab="${k}"
-              aria-selected="${k === _pestana}">${nombres[k]}</button>`).join('');
+              aria-selected="${k === _pestana}">${todas[k][0]}</button>`).join('');
     tabs.querySelectorAll('[data-tab]').forEach(b => {
       b.onclick = () => { _pestana = b.dataset.tab; pintarSecciones(host); };
     });
-    const ver = (id, k) => { const el = host.querySelector(id); if (el) el.hidden = _pestana !== k; };
-    ver('#mhVentas', 'sales');
-    ver('#mhMov', 'movement');
-    ver('#mhCamb', 'changes');
-    pintarMovement(host);
-    pintarChanges(host, ch);
+    Object.keys(todas).forEach(k => { const el = host.querySelector(todas[k][1]); if (el) el.hidden = _pestana !== k; });
+    if (viejas) { pintarMovement(host); pintarChanges(host, ch); }
+    pintarTrip(host);
+  }
+
+  // ── TripleSeat: la tarjeta estándar (2026-12-01) ──────────────────────
+  //
+  // Las piezas de la de Toast, en su sitio: el logo y Events | Bottles;
+  // "Only DEFINITE events" y cuándo se leyó; ‹ la semana › (siete días
+  // desde hoy, y las tres siguientes); los invitados con ≈ botellas y lo
+  // de más; los invitados por día (tocar uno filtra; otra vez, la semana);
+  // cuatro renglones y, al pie, "+N more", All events (la pantalla
+  // TripleSeat) y "Order N extra" (a Orders). Las cuentas son las de la
+  // tarjeta del carrusel y la pantalla: eventos-pedido (extra, delEvento).
+  // La semana de hoy es _evHome (la del carrusel); las siguientes se leen
+  // al ir a ellas, una vez cada una.
+  let _tsSem = 0, _tsDia = null, _tsVista = 'eventos';
+  const _evSem = new Map(), _evSemPidiendo = new Set();
+  const TS_SEMANAS = 4;
+  const LOGO_TS = '<img class="m-ts-logo m-tj-tslogo" data-logo="tripleseat" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat">';
+  const fechaNY = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  const masDiasF = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
+  const DSEM = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const diaCorto = (d) => DSEM[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + Number(d.slice(8));
+
+  function semanaTrip(k) {
+    const EP = window.BarStockEventosPedido;
+    if (!EP) return { estado: 'sinModulo' };
+    if (k === 0) { cargarEventosHome(); return _evHome || { estado: 'cargando' }; }
+    const desde = masDiasF(fechaNY(Date.now()), 7 * k);
+    const ya = _evSem.get(desde);
+    if (ya) return ya;
+    if (!_evSemPidiendo.has(desde)) {
+      _evSemPidiendo.add(desde);
+      EP.proximos({ hoy: desde, dias: 8 })
+        .catch(e => ({ estado: 'error', error: String((e && e.message) || e) }))
+        .then(r => {
+          _evSem.set(desde, r); _evSemPidiendo.delete(desde);
+          const host = document.querySelector('.m-screen[data-screen="home"]');
+          if (host) pintarTrip(host);
+        });
+    }
+    return { estado: 'cargando' };
+  }
+
+  function pintarTrip(host) {
+    const caja = host && host.querySelector('#mhTrip');
+    if (!caja) return;
+    const EP = window.BarStockEventosPedido;
+    const k = Math.max(0, Math.min(TS_SEMANAS - 1, _tsSem));
+    const R = semanaTrip(k);
+    const nada = (t) => `<div class="m-ts m-tj"><div class="m-ts-h m-ts-marca"><span class="m-ts-ti">${LOGO_TS}</span></div><p class="m-tj-nada">${esc(t)}</p></div>`;
+    let html;
+    if (R.estado === 'sinModulo' || R.estado === 'sinLocacion') html = nada('TripleSeat is not connected at this location.');
+    else if (R.estado === 'cargando') html = nada('Reading events from TripleSeat…');
+    else if (R.estado !== 'listo') html = nada('TripleSeat did not answer: ' + (R.error || 'no reason given') + '.');
+    else {
+      const desde = masDiasF(fechaNY(Date.now()), 7 * k), hasta = masDiasF(desde, 7);
+      const dias = Array.from({ length: 7 }, (_, j) => masDiasF(desde, j));
+      const semana = (R.eventos || []).filter(e => e.dia >= desde && e.dia < hasta);
+      const dia = _tsDia && dias.includes(_tsDia) ? _tsDia : null;
+      const evs = dia ? semana.filter(e => e.dia === dia) : semana;
+      const inv = (l) => l.reduce((t, e) => t + (Number(e.invitados) || 0), 0);
+      const porDia = dias.map(d => inv(semana.filter(e => e.dia === d)));
+      const tope = Math.max(1, ...porDia);
+      const btl = (e) => { const x = EP.delEvento(R.locacion, e); return x ? x.total : 0; };
+      const bot = evs.reduce((t, e) => t + btl(e), 0);
+      // Lo de más es de la SEMANA (por encima de una típica), no de un día.
+      const x = EP.extra({ locacion: R.locacion, desde, hasta, eventos: semana });
+      const nExtra = x.estado === 'listo' ? x.productos.reduce((t, p) => t + (Math.round(p.extra) >= 1 ? Math.round(p.extra) : 0), 0) : 0;
+      const rot = (d) => MES[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
+      const etiqueta = rot(desde) + ' – ' + (desde.slice(5, 7) === masDiasF(desde, 6).slice(5, 7) ? Number(masDiasF(desde, 6).slice(8)) : rot(masDiasF(desde, 6)));
+      const pill = semana.length ? `<em class="m-ts-pill m-tj-pv">≈${Math.round(bot)} bottles${!dia && nExtra ? ' · ' + nExtra + ' extra to order' : ''}</em>` : '';
+      const leido = _evHomeT && k === 0 ? ' · read ' + new Date(_evHomeT).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) : '';
+      // Los renglones: los eventos, o (Bottles) lo que se llevan, con lo
+      // de más de la semana a la derecha.
+      let filas, mas = 0;
+      if (_tsVista === 'botellas') {
+        const por = {};
+        evs.forEach(e => { const d = EP.delEvento(R.locacion, e); if (d) d.productos.forEach(p => { por[p.producto] = (por[p.producto] || 0) + p.b; }); });
+        const extraDe = {};
+        if (x.estado === 'listo') x.productos.forEach(p => { extraDe[p.producto] = Math.round(p.extra); });
+        const lista = Object.entries(por).sort((a, b) => (extraDe[b[0]] || 0) - (extraDe[a[0]] || 0) || b[1] - a[1]);
+        mas = Math.max(0, lista.length - 4);
+        filas = lista.slice(0, 4).map(([n, b]) => `<div class="m-ts-r m-tj-r"><span class="n">${esc(n)}</span>
+          <span class="v"><b>≈${bot1(b)}</b><small>${extraDe[n] >= 1 ? '+' + extraDe[n] + ' extra' : 'covered'}</small></span></div>`);
+      } else {
+        mas = Math.max(0, evs.length - 4);
+        filas = evs.slice(0, 4).map(e => {
+          const b = btl(e);
+          return `<div class="m-ts-r m-tj-r m-tj-re"><span class="n"><span class="m-tj-d">${esc(diaCorto(e.dia))}</span>${e.paquete
+            ? `<i class="m-hc-pk m-hc-pk-${esc(e.paquete.clave)}">${esc(EP.corto(e.paquete.nombre))}</i>` : '<i class="m-hc-pk m-hc-pk-no">Bar ?</i>'}${e.tipo ? `<span class="m-tj-ty">${esc(e.tipo)}</span>` : ''}</span>
+            <span class="v"><b>${Number(e.invitados) || 0}</b><small>${b ? '≈' + Math.round(b) + ' btl' : '—'}</small></span></div>`;
+        });
+      }
+      const vacio = !evs.length ? `<p class="m-tj-vacio">${dia ? 'No events with a bar that day.' : 'No events with a bar this week.'}</p>` : '';
+      html = `
+      <div class="m-ts m-tj">
+        <div class="m-ts-h m-ts-marca">
+          <span class="m-ts-ti">${LOGO_TS}
+            <span class="m-ts-sync">Only DEFINITE events${esc(leido)}<i aria-hidden="true"></i></span></span>
+          <span class="m-ts-acc"><span class="m-ts-seg" role="group" aria-label="Show events or bottles">
+            <button type="button" class="${_tsVista === 'botellas' ? '' : 'on'}" data-tv="eventos">Events</button>
+            <button type="button" class="${_tsVista === 'botellas' ? 'on' : ''}" data-tv="botellas">Bottles</button>
+          </span></span>
+        </div>
+        <div class="m-ts-sem" role="group" aria-label="Week">
+          <button type="button" class="m-ts-flecha" data-tsem="-1" aria-label="Previous week"${k <= 0 ? ' disabled' : ''}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="m-ts-semt${dia ? '' : ' on'}" data-tsemt>${esc(etiqueta)} · <b>${semana.length} event${semana.length === 1 ? '' : 's'}</b></button>
+          <button type="button" class="m-ts-flecha" data-tsem="1" aria-label="Next week"${k >= TS_SEMANAS - 1 ? ' disabled' : ''}><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="m-ts-t m-ts-hero"><b>${inv(evs)}</b><span>guests · ${dia ? esc(diaCorto(dia)) : k === 0 ? 'next 7 days' : 'that week'}</span></div>
+        ${pill}
+        <div class="m-ts-g m-tj-g">
+          ${dias.map((d, j) => `<div class="m-ts-b${dia === d ? ' on' : ''}${porDia[j] ? '' : ' vacio'}" data-td="${j}" role="button" tabindex="0" aria-label="${esc(diaCorto(d))}: ${porDia[j]} guests">
+            <em>${porDia[j] || ''}</em><i style="height:${porDia[j] ? Math.max(6, porDia[j] / tope * 100).toFixed(1) : 3}%"></i></div>`).join('')}
+        </div>
+        <div class="m-ts-d">${dias.map(d => `<span class="${dia === d ? 'on' : ''}">${DSEM[new Date(d + 'T12:00:00Z').getUTCDay()]}</span>`).join('')}</div>
+        <div class="m-ts-top">
+          <div class="m-ts-top-h m-tj-h"><span>${_tsVista === 'botellas' ? 'Bottles' : 'Events'} · ${dia ? esc(diaCorto(dia)) : 'this week'}</span><small>${dia ? 'tap again for the week' : 'tap a day to filter'}</small></div>
+          ${filas.join('')}${vacio}
+        </div>
+        <div class="m-ts-pie">
+          ${mas ? `<span class="m-tj-mas">+${mas} more</span>` : ''}
+          <button type="button" class="m-ts-mas" data-tall>All events <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+          ${nExtra ? `<button type="button" class="m-ts-mas m-tj-blanco" data-textra>Order ${nExtra} extra</button>` : ''}
+        </div>
+      </div>`;
+    }
+    if (caja._html !== html) { caja.innerHTML = html; caja._html = html; conservarLogos(caja); }
+    const repintar = () => pintarTrip(host);
+    caja.querySelectorAll('[data-tv]').forEach(b => { b.onclick = () => { _tsVista = b.dataset.tv; repintar(); }; });
+    caja.querySelectorAll('[data-tsem]').forEach(b => {
+      b.onclick = () => { if (b.disabled) return; _tsSem = Math.max(0, Math.min(TS_SEMANAS - 1, k + Number(b.dataset.tsem))); _tsDia = null; repintar(); };
+    });
+    const semt = caja.querySelector('[data-tsemt]');
+    if (semt) semt.onclick = () => { _tsDia = null; repintar(); };
+    caja.querySelectorAll('[data-td]').forEach(b => {
+      const elegir = () => {
+        const d = masDiasF(masDiasF(fechaNY(Date.now()), 7 * k), Number(b.dataset.td));
+        _tsDia = _tsDia === d ? null : d; repintar();
+      };
+      b.onclick = elegir;
+      b.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(); } };
+    });
+    const all = caja.querySelector('[data-tall]');
+    if (all) all.onclick = () => { const T = window.BarStockMobileTripleSeat; if (T && T.abrir) T.abrir(); };
+    const ex = caja.querySelector('[data-textra]');
+    if (ex) ex.onclick = () => { if (window.BarStockMobile) window.BarStockMobile.ir('orders'); };
   }
 
   // La pastilla de tendencia en texto: "↗ 20%", "↘ 12%", "— steady".
@@ -2782,7 +2933,14 @@
     if (!_pidiendoVentas) cargarVentas();
     const V = _ventas;
     const TS = window.BarStockToastSales;
-    if (!V || !V.cargados || !V.semana || !V.semana.length || !TS || !TS.semanaCal) { caja.innerHTML = ''; caja._html = ''; return; }
+    if (!V || !V.cargados || !V.semana || !V.semana.length || !TS || !TS.semanaCal) {
+      // El escritorio no enseña la tarjeta sin ventas. El teléfono sí: su
+      // pestaña está siempre (2026-12-01) y la tarjeta dice por qué.
+      const html = compacta ? '' : `<div class="m-ts m-tj"><div class="m-ts-h m-ts-marca"><span class="m-ts-ti">${LOGO_TOAST}</span></div>
+        <p class="m-tj-nada">${!V ? 'Reading sales from Toast…' : 'No sales from Toast yet at this location.'}</p></div>`;
+      if (caja._html !== html) { caja.innerHTML = html; caja._html = html; conservarLogos(caja); }
+      return;
+    }
 
     // ── La semana de lunes a domingo (Axel, 2026-11-14, opción B) ──────
     //
@@ -2825,7 +2983,9 @@
       : '';
     const sube = n && valor(d) >= n;
 
-    const top = TS.masVendido(V.base, esSem ? W.fechas : d.fecha, din ? 'dinero' : 'botellas').slice(0, 3);
+    // Cuatro en el teléfono (la tarjeta estándar de alto fijo, 2026-12-01),
+    // tres en el escritorio.
+    const top = TS.masVendido(V.base, esSem ? W.fechas : d.fecha, din ? 'dinero' : 'botellas').slice(0, compacta ? 3 : 4);
 
     // ── El encabezado (Axel, 2026-11-12, opción C sobre lámina) ──────
     //
@@ -2843,10 +3003,11 @@
     const pill = !cmp ? ''
       : `<em class="m-ts-pill${d.cargado && n ? (sube ? ' m-ts-up' : ' m-ts-dn') : ''}">${esc(cmp.replace(/ vs usual \w+$/, ' vs usual'))}</em>`;
 
-    // Qué es azul y qué morado en $. En la compacta (el escritorio) va en
-    // el renglón de la píldora, a la derecha: debajo de las barras era un
-    // renglón que sólo existía en $ y la tarjeta crecía al cambiar de
-    // vista (Axel, 2026-11-25).
+    // Qué es azul y qué morado en $. Va en el renglón de la píldora, a la
+    // derecha: debajo de las barras era un renglón que sólo existía en $ y
+    // la tarjeta crecía al cambiar de vista (Axel, 2026-11-25, en el
+    // escritorio; desde el 2026-12-01 también en el teléfono, cuya tarjeta
+    // es de alto fijo y en $ se salía 21 px).
     const leyenda = `<div class="m-ts-ley">
             <span><i class="licor"></i>Liquor & cocktails ${dinero0(d.licor)}</span>
             <span><i class="vino"></i>Wine ${dinero0(d.vino)}</span></div>`;
@@ -2854,7 +3015,7 @@
     // Igual que las cifras: si no cambió nada no se reescribe, o el logo
     // de Toast se crea de nuevo y parpadea al arrancar (Axel, 2026-11-18).
     const html = `
-      <div class="m-ts">
+      <div class="m-ts${compacta ? '' : ' m-tj'}">
         <div class="m-ts-h m-ts-marca">
           <span class="m-ts-ti">
             ${LOGO_TOAST}
@@ -2877,7 +3038,7 @@
           <b>${din ? dinero0(d.dinero) : bot1(d.botellas)}</b>
           <span>${din ? 'net' : 'bottles'} · ${nomDia(d)}</span>
         </div>
-        ${compacta ? `<div class="m-ts-fila">${pill}${din ? leyenda : ''}</div>` : pill}
+        <div class="m-ts-fila">${pill}${din ? leyenda : ''}</div>
         <div class="m-ts-g">
           ${sem.map((x, k) => x.futuro ? `<div class="m-ts-b fut" aria-hidden="true"></div>` : `
             <div class="m-ts-b${esSem || k === i ? ' on' : ''}" data-d="${k}" role="button" tabindex="0"
@@ -2889,7 +3050,6 @@
             </div>`).join('')}
         </div>
         <div class="m-ts-d">${sem.map((x, k) => `<span class="${x.futuro ? 'fut' : !esSem && k === i ? 'on' : ''}">${nomDia(x)}</span>`).join('')}</div>
-        ${din && !compacta ? leyenda : ''}
         ${top.length && !compacta ? `
           <div class="m-ts-top">
             <div class="m-ts-top-h">Most sold · ${nomDia(d)}</div>
@@ -2897,8 +3057,9 @@
               <span class="v"><b>${din ? dinero0(x.dinero) : bot1(x.botellas)}</b><small>${din
                 ? esc(String(Math.round(x.unidades))) + ' sold' : 'bottles'}</small></span></div>`).join('')}
           </div>` : ''}
-        ${top.length && !compacta ? `<div class="m-ts-pie">
-            <button type="button" class="m-ts-mas" data-mas>${din ? 'Full report' : 'All products'} <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        ${!compacta ? `<div class="m-ts-pie">
+            <button type="button" class="m-ts-mas" data-mas="dinero">Full report</button>
+            <button type="button" class="m-ts-mas" data-mas="botellas">All products <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
           </div>` : ''}
       </div>`;
     if (caja._html !== html) { caja.innerHTML = html; caja._html = html; conservarLogos(caja); }
@@ -2907,11 +3068,14 @@
       b.onclick = () => { _vista = b.dataset.v; repintar(); };
     });
     // La lista entera del día elegido, o el reporte en $ (mobile-sales.js).
-    const mas = caja.querySelector('[data-mas]');
-    if (mas) mas.onclick = () => {
-      const S = window.BarStockMobileSales;
-      if (S) S.abrir({ vista: _vista, atras, dia: esSem ? 'sem' : i });
-    };
+    // En el teléfono, uno para cada una (2026-12-01): Full report es el
+    // de $ y All products el de botellas. El de la compacta, el de la vista.
+    caja.querySelectorAll('[data-mas]').forEach(mas => {
+      mas.onclick = () => {
+        const S = window.BarStockMobileSales;
+        if (S) S.abrir({ vista: mas.dataset.mas || _vista, atras, dia: esSem ? 'sem' : i });
+      };
+    });
     // ‹ una semana atrás, › una adelante. Al cambiar, se elige su último
     // día que ya pasó (en la de hoy, el de por defecto).
     caja.querySelectorAll('[data-sem]').forEach(b => {

@@ -255,7 +255,10 @@ grupo('la tarjeta del Home');
 }
 {
   const { host } = await home({ sinDatos: true });
-  prueba('sin Toast cargado, no hay tarjeta', !tarjeta(host));
+  // Desde el 2026-12-01 la pestaña de Toast está siempre: la tarjeta va,
+  // sin cifras, y dice por qué.
+  const c = host.querySelector('#mhVentas .m-ts');
+  prueba('sin Toast cargado, la tarjeta sin cifras dice por qué', !!c && !c.querySelector('.m-ts-hero') && /No sales from Toast yet/.test(c.textContent), c && c.textContent);
 }
 
 grupo('hoy, cargado a medias con el Sync de "Sold"');
