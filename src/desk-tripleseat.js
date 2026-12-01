@@ -80,14 +80,17 @@
     const por = dias.map(d => invDe(es.filter(e => e.dia === d)));
     const max = Math.max(1, ...por);
     const bot = es.reduce((t, e) => { const d = E.delEvento(_res.locacion, e); return t + (d ? d.total : 0); }, 0);
-    return `<div class="dktr-cab">
+    // UN bloque Tinta (lámina "TripleSeat · the top block", Axel 2026-12-01:
+    // A con los títulos de C): suelto sobre el vidrio no se leía como una pieza.
+    return `<div class="dktr-cab dktr-bloque">
       <div class="dktr-res">${LOGO}
         <div class="dktr-cifras"><div><b>${es.length}</b> event${es.length === 1 ? '' : 's'}</div><div><b>${invDe(es)}</b> guests</div><div><b>≈${Math.round(bot)}</b> bottles</div></div>
         <small>Next 7 days · only DEFINITE events</small></div>
+      <div class="dktr-semw"><div class="dktr-semk">Guests per day<span>Tap a day to filter</span></div>
       <div class="dktr-sem">${dias.map((d, k) => `
         <button type="button" class="dktr-d${_dia === d ? ' on' : ''}${por[k] ? '' : ' vacio'}" data-dia="${d}" aria-pressed="${_dia === d}">
           <em>${por[k] || ''}</em><i style="height:${por[k] ? Math.max(8, Math.round(por[k] / max * 100)) : 4}%"></i><small>${DS[f12(d).getUTCDay()]}</small>
-        </button>`).join('')}</div>
+        </button>`).join('')}</div></div>
     </div>`;
   }
 
@@ -160,7 +163,7 @@
     if (D && D.refrescar && abierta()) D.refrescar('tripleseat');
     if (!_sec || !abierta()) return;
     const el = _sec.querySelector('#dkTrip');
-    const solo = (html) => { el.innerHTML = `<div class="dktr-cab"><div class="dktr-res">${LOGO}</div></div>${html}`; };
+    const solo = (html) => { el.innerHTML = `<div class="dktr-cab dktr-bloque"><div class="dktr-res">${LOGO}</div></div>${html}`; };
     if (_error) return solo(`<p class="dktr-nada mal"><b>Could not read TripleSeat</b>${esc(_error)}</p>`);
     if (_cargando || !_res) return solo('<p class="dktr-nada">Loading…</p>');
     const es = eventos();

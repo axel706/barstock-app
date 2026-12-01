@@ -2311,7 +2311,10 @@ cada evento con SUS invitados, nunca con el promedio):**
   Bottles en el header. Events: los eventos por día a la izquierda y el
   elegido a la derecha (lo que incluye su paquete, ≈ botellas, vino y
   licor y TODO lo que se lleva, con SUS invitados); Bottles: la semana por
-  producto, vino y licor lado a lado. Abajo LA barra de cristal (`#dkTrip
+  producto, vino y licor lado a lado. El logo, las cifras y la semana van
+  en UN bloque Tinta (Axel, 2026-12-01, lámina "TripleSeat · the top
+  block", A con los títulos de C: "Guests per day" y "Tap a day to
+  filter" sobre la semana). Abajo LA barra de cristal (`#dkTrip
   .dktr-pie` en la lista de desk-header.css) con lo de más y "Go to
   Orders"; sus botones, en la regla de cristal de `#dkInv, #dkOrd, #dkTx,
   #dkTrip`. Las cuentas, de eventos-pedido. Prueba:

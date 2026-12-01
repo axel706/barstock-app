@@ -79,6 +79,17 @@ async function abrir(w) {
   const cab = () => el().querySelector('.dktr-cab');
   prueba('arriba el logo de TripleSeat', !!cab().querySelector('img[src="assets/brands/tripleseat.png"]'));
   prueba('…las cifras de la semana: eventos, invitados, ≈ botellas (sin el de dentro de 10 días)', /4 events/.test(t(cab())) && /223 guests/.test(t(cab())) && /≈31 bottles/.test(t(cab())), t(cab()));
+  // Lámina "TripleSeat · the top block" (Axel, 2026-12-01): A con los
+  // títulos de C. Todo en UN bloque Tinta; la semana con su rótulo.
+  prueba('arriba es UN bloque: el resumen y la semana dentro', cab().classList.contains('dktr-bloque') &&
+    !!cab().querySelector('.dktr-res') && !!cab().querySelector('.dktr-sem'));
+  prueba('…la semana con su rótulo y cómo se usa', /Guests per day/.test(t(cab().querySelector('.dktr-semk'))) &&
+    /Tap a day to filter/.test(t(cab().querySelector('.dktr-semk'))), t(cab()));
+  {
+    const css = leer('styles/desk-tripleseat.css');
+    prueba('…con el fondo y el borde de Tinta (las variables, sin desenfoque)', /#dkTrip \.dktr-cab\s*\{[^}]*var\(--tinta\)[^}]*var\(--tinta-borde\)/.test(css) &&
+      !/#dkTrip \.dktr-cab\s*\{[^}]*backdrop-filter/.test(css));
+  }
   const barras = () => [...cab().querySelectorAll('[data-dia]')];
   prueba('…y los siete días en barras, con sus invitados', barras().length === 7 && barras().map(b => t(b.querySelector('em'))).join(',') === ',,,,88,105,30',
     barras().map(b => t(b.querySelector('em'))).join(','));
