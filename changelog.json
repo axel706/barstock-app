@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261130-194811",
+    "items": [
+      "TripleSeat: dinners get their own event type"
+    ]
+  },
+  {
     "build": "20261130-194513",
     "items": [
       "TripleSeat: Kitchen sheet tab removed"
@@ -181,12 +187,6 @@
     "build": "20261127-110624",
     "items": [
       "Desktop Home: Transfers card centered, with its icon"
-    ]
-  },
-  {
-    "build": "20261127-104709",
-    "items": [
-      "Desktop Home: Transfers card next to Toast sales"
     ]
   }
 ]

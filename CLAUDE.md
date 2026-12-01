@@ -2303,8 +2303,10 @@ cada evento con SUS invitados, nunca con el promedio):**
   (`.m-trip-ty`, en mobile-app.css fuera de su @media: vale también en el
   escritorio) junto al paquete, que decide el SERVIDOR por las palabras
   del nombre (`tipoDe` de lib/tripleseat.js: Rehearsal dinner, Baby
-  shower, Birthday, Holiday party, Corporate…; sin palabra, "Other"): el
-  nombre del evento no sale nunca. **La kitchen sheet se quitó el mismo
+  shower, Birthday, Holiday party, Corporate…, y desde el mismo día
+  Business dinner y Dinner, al final de la lista: el del miércoles era un
+  business dinner y salía "Other"; sin palabra, "Other"): el nombre del
+  evento no sale nunca. **La kitchen sheet se quitó el mismo
   día** (Axel, al verla en el teléfono: "no es muy útil"): era una pestaña
   con las líneas del contrato y "Open in TripleSeat". La API no da el PDF
   de la hoja de cocina (los documentos traen título y `line_items`, sin

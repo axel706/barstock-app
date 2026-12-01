@@ -659,7 +659,10 @@ grupo('eventos: el tipo de evento, sin la kitchen sheet (Axel, 2026-12-01)');
   respuestas = { '/oauth2/token': LOGIN_OK,
     '/v1/events/search.json': { status: 200, body: { total_pages: 1, results: [
       ev(201, 'Smith Rehearsal Dinner'), ev(202, "Jenna's Baby Shower"), ev(203, 'Kowalski 70th Birthday'),
-      ev(204, 'Acme Corp holiday party'), ev(205, 'Party at the bar'), ev(206, null)] } },
+      ev(204, 'Acme Corp holiday party'), ev(205, 'Party at the bar'), ev(206, null),
+      // "dinner" (Axel, 2026-12-01: el del miércoles era un business dinner y
+      // salía "Other").
+      ev(207, 'Jones Business Dinner'), ev(208, 'Miller family dinner')] } },
     '/v1/events/201.json': det(201, [
       { display_name: '', category: 'Food', quantity: 54, price: '9.0', total_price: '486.0', description: 'Caesar saladromaine, parmesan',
         long_description: '<p><strong>Caesar salad</strong></p><p>romaine, parmesan</p>' },
@@ -669,6 +672,7 @@ grupo('eventos: el tipo de evento, sin la kitchen sheet (Axel, 2026-12-01)');
         description: 'Silver Open Barhand crafted brews | house wine',
         long_description: '<p><strong><u>Silver Open Bar</u></strong></p><p>hand crafted brews | house wine</p>' }]),
     '/v1/events/202.json': det(202, [{ display_name: 'Consumption Bar', category: 'Beverage', quantity: 1, price: '0.0' }]),
+    '/v1/events/207.json': det(207, []), '/v1/events/208.json': det(208, []),
     '/v1/events/203.json': det(203, []), '/v1/events/204.json': det(204, []), '/v1/events/205.json': det(205, []), '/v1/events/206.json': det(206, [])
   };
   const r = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-12-01', event_end_date: '2026-12-08' } });
@@ -676,8 +680,10 @@ grupo('eventos: el tipo de evento, sin la kitchen sheet (Axel, 2026-12-01)');
   const de = (id) => es.find(e => e.id === id) || {};
   prueba('el tipo, de las palabras del nombre', de(201).tipo === 'Rehearsal dinner' && de(202).tipo === 'Baby shower' && de(203).tipo === 'Birthday' &&
     de(204).tipo === 'Holiday party', JSON.stringify(es.map(e => [e.id, e.tipo])));
+  prueba('   "dinner": un business dinner y cualquier otra cena; el rehearsal dinner sigue siendo el suyo', de(207).tipo === 'Business dinner' &&
+    de(208).tipo === 'Dinner' && de(201).tipo === 'Rehearsal dinner', JSON.stringify([de(207).tipo, de(208).tipo]));
   prueba('   sin una palabra conocida, "Other"; sin nombre, nada', de(205).tipo === 'Other' && de(206).tipo === null, JSON.stringify([de(205).tipo, de(206).tipo]));
-  prueba('   y el nombre no sale nunca', !/Smith|Jenna|Kowalski|Acme|Party at the bar/.test(JSON.stringify(r.body)), JSON.stringify(r.body).match(/.{40}(Smith|Jenna|Kowalski|Acme).{20}/));
+  prueba('   y el nombre no sale nunca', !/Smith|Jenna|Kowalski|Acme|Party at the bar|Jones|Miller/.test(JSON.stringify(r.body)), JSON.stringify(r.body).match(/.{40}(Smith|Jenna|Kowalski|Acme).{20}/));
   prueba('sin la kitchen sheet: ni la hoja ni el texto de sus líneas', es.every(e => !('hoja' in e)) &&
     !/Caesar|piccata|romaine|Allergy|hand crafted/.test(JSON.stringify(r.body)), JSON.stringify(de(201)));
 }
