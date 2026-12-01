@@ -681,7 +681,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg),
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
   body.m-shell #scOverlay #scBnEsc {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
             backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
@@ -699,7 +699,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg)::before,
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell .m-fab::before {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -762,14 +762,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    *     .m-ts-seg button.on, no se toca).
    * Sólo #mhTabs: .m-sx-tabs lo usan también People y Orders › Sent, y
    * esas no se pidieron. */
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg) { position: relative; isolation: isolate; }
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg)::before { z-index: -1; }
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg) { position: relative; isolation: isolate; }
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before { z-index: -1; }
   /* Sus botones, sin el desenfoque de 6 px ni la sombra que app.css le
    * pone a todo <button>: sobre el carril oscuro no se veían, pero sobre
    * el cristal dibujaban una pastilla fantasma detrás de Movement,
    * Changes y Bottles (visto en Chromium antes de entregarlo). La
    * elegida de las pestañas pone su propia sombra, más abajo, y gana. */
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase, .m-ts-seg) button {
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg) button {
     -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
   }
   /* ── Las semanas de la tarjeta de Toast (2026-11-14) ───────────────
@@ -812,7 +812,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
 
   /* El interruptor Live / Empty shelf de Open (#moBase, 2026-11-23,
    * lámina A) es el mismo carril y la misma elegida. */
-  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #moBase) button.on {
+  body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase) button.on {
     color: #fff; background: rgba(125,211,252,.32);
     box-shadow: inset 0 0 0 1px rgba(186,230,253,.55), inset 0 1.5px 0 rgba(255,255,255,.55),
       inset 0 0 10px rgba(125,211,252,.35), 0 2px 8px rgba(0,0,0,.25);
@@ -5853,7 +5853,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * en Tinta (las variables), las pestañas (#mtTabs) en la regla de
    * cristal de #mhTabs, y los botones con id delante del radio (la
    * píldora de app.css). */
-  .m-trip {
+  /* La pantalla Toast (.m-tsc, mobile-sales.js, 2026-12-01) es una
+     pantalla fija como ésta: la misma regla, no una copia. */
+  :is(.m-trip, .m-tsc) {
     position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
     overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     background: none;
@@ -5880,6 +5882,37 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-trip-d small { font-size: var(--m-meta); font-weight: 800; }
   .m-trip-d.on small { color: #fff; }
   .m-trip #mtTabs { margin-top: 12px; }
+
+  /* ── La pantalla Toast del teléfono (mobile-sales.js; Axel, 2026-12-01,
+   * lámina "Toast on the phone · a screen of its own", B): la tarjeta de
+   * arriba en Tinta con la semana, tres cifras y los siete días (las
+   * barras y la raya de lo normal, las de la tarjeta del Home), las
+   * pestañas (#mvTabs, en la regla de cristal de #mhTabs) y las listas
+   * de las hojas de antes (.m-vl-*). */
+  .m-tsc-logo { height: calc(var(--m-base) * 1.7); }
+  .m-tsc-car .m-ts-sem { margin-top: 12px; }
+  .m-tsc-cifs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .m-tsc-cifs > div { min-width: 0; padding: 9px 10px; border-radius: 14px; background: rgba(255,255,255,.05);
+    font-size: var(--m-meta); color: #a9bacd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-tsc-cifs b { display: block; font-size: var(--m-head); font-weight: 850; color: #fff; }
+  .m-tsc-cifs em { font-style: normal; font-weight: 800; }
+  .m-tsc-cifs em.up { color: #86efac; } .m-tsc-cifs em.dn { color: #fca5a5; }
+  .m-tsc .m-tsc-g { height: calc(var(--m-base) * 6.4); }
+  .m-tsc #mvTabs { margin-top: 12px; }
+  .m-tsc-lista { margin-top: 12px; }
+  .m-tsc-lista > .m-vl-tot { margin-top: 0; }
+  .m-tsc-k { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px;
+    font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  .m-tsc-k small { font-size: var(--m-meta); font-weight: 600; letter-spacing: 0; text-transform: none; color: #8fa3b8; }
+  .m-tsc-w { display: grid; grid-template-columns: calc(var(--m-base) * 6.6) minmax(0, 1fr) calc(var(--m-base) * 3.6) calc(var(--m-base) * 4.6);
+    gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: var(--m-small); color: #e2e8f0; }
+  .m-tsc-w .b { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); position: relative; overflow: hidden; }
+  .m-tsc-w .b i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #38bdf8; }
+  .m-tsc-w b { text-align: right; font-weight: 800; color: #fff; }
+  .m-tsc-w small { text-align: right; font-size: var(--m-meta); color: #8fa3b8; white-space: nowrap; }
+  .m-tsc-w[data-vsk] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .m-tsc-w.on span:first-child { color: #7dd3fc; font-weight: 800; }
+  .m-tsc-p { margin: 8px 0 0; font-size: var(--m-meta); line-height: 1.45; color: #8fa3b8; }
   .m-trip-dh { margin: 14px 4px 0; font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
   .m-trip-evs { padding: 4px 13px; }
   .m-trip-ev + .m-trip-ev { border-top: 1px solid rgba(255,255,255,.08); }
@@ -6302,8 +6335,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * salir; al volver, vuelve igual). visibility y no display: lo de
    * debajo conserva su scroll. #mDock es la barra de búsqueda acoplada,
    * que cuelga del body. */
-  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip)) #mScreens > .m-screen,
-  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip)) #mDock,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc)) #mScreens > .m-screen,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc)) #mDock,
   #mScreens > .m-screen.on:has(> .m-ed) > :not(.m-ed),
   body:has(#mScreens > .m-screen.on > .m-ed) #mDock { visibility: hidden; }
   .m-ro-sum { margin-top: 6px; font-size: var(--m-small); color: #9fb0c4; }

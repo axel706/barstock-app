@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261130-234617",
+    "items": [
+      "Toast has its own screen: Products, Money and Week",
+      "The usual of each weekday and the last 8 weeks"
+    ]
+  },
+  {
     "build": "20261130-210625",
     "items": [
       "Home cards a bit taller",
@@ -183,12 +190,6 @@
     "build": "20261128-202641",
     "items": [
       "Counts: bottles counted in each count"
-    ]
-  },
-  {
-    "build": "20261128-201846",
-    "items": [
-      "Counts: table headings no longer show rows behind"
     ]
   }
 ]

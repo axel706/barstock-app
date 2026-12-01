@@ -306,7 +306,20 @@ todo lo ancho bajo el logo y el selector (en su columna pasaba por debajo
 de Invoices | Vendors) y el logo de MarginEdge todo blanco; nada la hace
 crecer, lo que no cabe va detrás de su botón ("+N more"). Antes de añadir
 algo, medir que cabe en las tres vistas de cada una. Toast: Bottles | $,
-Full report y All products al pie. TripleSeat (`pintarTrip`): Events |
+Full report y All products al pie, que abren la **pantalla Toast**
+(Axel, 2026-12-01, lámina "Toast on the phone · a screen of its own", B:
+"necesita una pantalla dedicada como triple seat"): ya no hay hojas;
+`mobile-sales.abrir` monta `.m-tsc`, fija como la de TripleSeat (la MISMA
+regla `:is(.m-trip, .m-tsc)` y la de `:has` que esconde lo de debajo),
+"Toast" en la banda con su atrás. Arriba la semana ‹ ›, tres cifras
+(botellas y dinero contra lo normal; el mejor día o cuántos productos) y
+los siete días con la raya de lo normal (tocar uno filtra; otra vez, la
+semana); pestañas `#mvTabs` (regla de cristal de `#mhTabs`) Products (lo
+de All products, con su filtro, que no se rehace en cada letra) | Money
+(lo de Full report) | Week (lo normal de cada día y el total de las
+últimas 8 semanas; tocar una la pone arriba). Sin Bottles | $: lo
+deciden las pestañas. All products abre en Products y Full report en
+Money, en la misma semana y día. Prueba: `test-ventas-lista`. TripleSeat (`pintarTrip`): Events |
 Bottles, la semana desde hoy y las tres siguientes (cada una se lee al ir
 a ella), invitados con ≈ botellas y lo de más (eventos-pedido), All
 events (la pantalla) y "Order N extra". MarginEdge (`pintarMe`): Invoices

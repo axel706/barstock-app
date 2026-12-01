@@ -17,6 +17,12 @@
  *      cócteles; al pie, la cerveza y el open bar que quedan fuera, y
  *      las líneas sin precio, dichas.
  *
+ *
+ * Desde el 2026-12-01 (lámina "Toast on the phone · a screen of its own",
+ * B) no son hojas: es UNA pantalla, como la de TripleSeat, con la semana
+ * ‹ ›, tres cifras, los siete días en barras (tocar uno filtra; otra
+ * vez, la semana) y las pestañas Products | Money | Week.
+ *
  *   node tools/test-ventas-lista.js
  */
 const { JSDOM } = require('jsdom');
@@ -81,17 +87,22 @@ async function entorno(o) {
   w.__abierto = null;
   w.BarStockMobileSearch = { abrirItem: (n) => { w.__abierto = n; } };
   let def = null;
-  w.BarStockMobile = { register(d) { def = d; }, ir() {} };
+  w.__banda = null; w.__sinPestana = null;
+  w.BarStockMobile = { register(d) { def = d; }, ir() {}, enBanda(t, sub) { w.__banda = t + '|' + sub; return true; },
+    alVolverBanda(fn) { w.__volver = fn; }, salirBanda() { w.__banda = null; }, alIrse() { return () => {}; }, sinPestana(x) { w.__sinPestana = x; } };
   new Function(leer('src/mobile-home.js'))();
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+  const screens = w.document.createElement('div'); screens.id = 'mScreens'; w.document.body.appendChild(screens);
+  w.document.body.classList.add('m-shell');
   const host = w.document.createElement('div');
   host.className = 'm-screen on'; host.dataset.screen = 'home';
-  w.document.body.appendChild(host);
+  screens.appendChild(host);
   def.mount(host);
   await esperar(30);
   return { w, host };
 }
-const hoja = (w) => w.document.querySelector('#mSheet .m-vl');
+const hoja = (w) => w.document.querySelector('#mScreens > .m-tsc');
+const barras = (w) => [...hoja(w).querySelectorAll('.m-tsc-g .m-ts-b')];
 const nombres = (w) => [...hoja(w).querySelectorAll('.m-vl-r')].map(r => r.dataset.item);
 
 (async () => {
@@ -104,18 +115,24 @@ grupo('el botón');
   prueba('All products y Full report, los dos', !!ap && /All products/.test(ap.textContent) && !!fr && /Full report/.test(fr.textContent));
 }
 
-grupo('la hoja');
+grupo('la pantalla');
 {
   const { w, host } = await entorno();
   host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
   const h = hoja(w);
-  prueba('se abre', !!h);
-  // Desde el 2026-11-14: la pastilla Week y lunes a domingo (HOY es el
-  // miércoles 11, así que ayer, martes, es la tercera).
-  prueba('en el día elegido (ayer)', h.querySelectorAll('.m-vl-c')[2].classList.contains('on'));
-  prueba('Week primero y lunes a domingo; lo que aún no llega, quieto', h.querySelectorAll('.m-vl-c').length === 8 &&
-    /^Week/.test(h.querySelectorAll('.m-vl-c')[0].textContent.trim()) && [...h.querySelectorAll('.m-vl-c')].slice(4).every(c => !c.dataset.d));
+  prueba('se abre una PANTALLA, no una hoja', !!h && !w.document.querySelector('#mSheet'));
+  prueba('con "Toast" en la banda y sin la barra de pestañas', /^Toast\|/.test(w.__banda || '') && w.__sinPestana === true, w.__banda);
+  prueba('el logo de Toast arriba', !!h.querySelector('img[src="assets/brands/toast.png"]'));
+  prueba('las pestañas Products | Money | Week, en Products', JSON.stringify([...h.querySelectorAll('#mvTabs [data-vt]')].map(b => b.textContent.trim())) === JSON.stringify(['Products', 'Money', 'Week']) &&
+    h.querySelector('#mvTabs [data-vt="botellas"]').classList.contains('on'));
+  prueba('sin Bottles | $: lo deciden las pestañas', !h.querySelector('.m-ts-seg'));
+  // HOY es el miércoles 11: ayer, martes, es el segundo; lo que aún no
+  // llega, quieto.
+  prueba('en el día elegido (ayer)', barras(w)[1].classList.contains('on'));
+  prueba('lunes a domingo; lo que aún no llega, quieto', barras(w).length === 7 && barras(w).slice(3).every(b => b.classList.contains('fut')));
+  const cifs = h.querySelector('.m-tsc-cifs').textContent.replace(/\s+/g, ' ');
+  prueba('tres cifras: botellas, dinero y cuántos productos', /6\.3\s*bottles/.test(cifs) && /\$1,213\s*net/.test(cifs) && /3\s*products/.test(cifs), cifs);
   prueba('todo lo vendido, del que más al que menos', JSON.stringify(nombres(w)) === JSON.stringify(['Nino Ardevi Prosecco', "Tito's Vodka 1L", 'Kahlua']), nombres(w).join(' | '));
   const tot = h.querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('con el total y cuántos productos', /6\.3\s*bottles · 3 products · Tue/.test(tot), tot);
@@ -123,35 +140,57 @@ grupo('la hoja');
   prueba('contra lo normal: la mediana de run-out (2.1 − 1.6)', /↗ 0\.5/.test(tito.querySelector('.v small').textContent), tito.textContent.replace(/\s+/g, ' '));
   prueba('con su proveedor', /LOOP/.test(tito.querySelector('.n small').textContent));
 
-  h.querySelectorAll('.m-vl-c')[1].click();
-  prueba('otra pastilla, otro día (el lunes, sin ventas)', hoja(w).querySelectorAll('.m-vl-c')[1].classList.contains('on') &&
+  barras(w)[0].click();
+  prueba('tocar otro día lo filtra (el lunes, sin ventas)', barras(w)[0].classList.contains('on') &&
     /Nothing sold this day/.test(hoja(w).querySelector('#mvLista').textContent));
-  hoja(w).querySelectorAll('.m-vl-c')[0].click();
+  barras(w)[0].click();
   const tw = hoja(w).querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
-  prueba('Week: lo de toda la semana, sin % (está en curso)', /6\.3\s*bottles · 3 products · Nov 9 – 15/.test(tw) && /So far this week/.test(tw), tw);
+  prueba('tocarlo otra vez: la semana, sin % (está en curso)', !barras(w).some(b => b.classList.contains('on')) && /6\.3\s*bottles · 3 products · Nov 9 – 15/.test(tw) && /So far this week/.test(tw), tw);
 
   const q = hoja(w).querySelector('#mvQ');
   q.value = 'tito'; q.oninput();
   prueba('el filtro acota', JSON.stringify(nombres(w)) === JSON.stringify(["Tito's Vodka 1L"]), nombres(w).join(' | '));
+  prueba('y el campo es el mismo (no se rehace en cada letra)', hoja(w).querySelector('#mvQ') === q);
 
   hoja(w).querySelector('.m-vl-r').click();
   prueba('tocar un producto abre su ficha', w.__abierto === "Tito's Vodka 1L", String(w.__abierto));
-  prueba('y cierra la hoja', !w.document.querySelector('#mSheet'));
+  prueba('y cierra la pantalla, con la banda y las pestañas', !hoja(w) && w.__banda === null && w.__sinPestana === false);
 }
 {
   // Abre en el día que estaba elegido en la tarjeta, no siempre en ayer.
   const { w, host } = await entorno();
-  // En la semana entera, si eso es lo elegido…
   host.querySelector('#mhVentas [data-semt]').click();
   host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
-  prueba('abre en la semana entera, si es lo elegido', hoja(w).querySelectorAll('.m-vl-c')[0].classList.contains('on'));
-  w.document.querySelector('#mSheet').remove();
-  // …y en el día, si es un día.
+  prueba('abre en la semana entera, si es lo elegido', !barras(w).some(b => b.classList.contains('on')));
+  w.__volver();
+  prueba('el atrás de la banda la cierra', !hoja(w));
   host.querySelectorAll('#mhVentas .m-ts-b')[1].click();
   host.querySelector('#mhVentas [data-mas="botellas"]').click();
   await esperar(20);
-  prueba('abre en el día elegido en la tarjeta', hoja(w).querySelectorAll('.m-vl-c')[2].classList.contains('on'));
+  prueba('abre en el día elegido en la tarjeta', barras(w)[1].classList.contains('on'));
+}
+
+grupo('lo de debajo se esconde, y las pestañas son de cristal');
+{
+  const css = leer('styles/mobile-app.css');
+  prueba('la regla de :has de Counts, TripleSeat y Running out', /body:has\(#mScreens > :is\([^)]*\.m-tsc\)\) #mScreens > \.m-screen/.test(css));
+  prueba('la misma pantalla fija de TripleSeat, no una copia', /:is\(\.m-trip, \.m-tsc\) \{\s*position: fixed/.test(css));
+  prueba('#mvTabs en la regla de cristal de #mhTabs', /:is\(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, \.m-ts-seg\)/.test(css));
+}
+
+grupo('Week');
+{
+  const { w, host } = await entorno();
+  host.querySelector('#mhVentas [data-mas="botellas"]').click();
+  await esperar(20);
+  hoja(w).querySelector('#mvTabs [data-vt="semana"]').click();
+  const h = hoja(w);
+  const filas = [...h.querySelectorAll('.m-tsc-w')];
+  prueba('lo normal de cada día de la semana: siete renglones', filas.filter(f => !f.dataset.vsk).length === 7, filas.length);
+  prueba('y cada semana, la de hoy primero', filas.filter(f => f.dataset.vsk).length >= 2 && /Nov 9 – 15/.test(filas.find(f => f.dataset.vsk === '0').textContent));
+  h.querySelector('[data-vsk="1"]').click();
+  prueba('tocar una semana la pone arriba', /Nov 2 – 8/.test(hoja(w).querySelector('[data-vsemt]').textContent), hoja(w).querySelector('[data-vsemt]').textContent);
 }
 
 grupo('Full report');
@@ -160,8 +199,9 @@ grupo('Full report');
   host.querySelector('#mhVentas [data-mas="dinero"]').click();
   await esperar(20);
   const h = hoja(w);
-  prueba('se abre como Full report', !!h && /Full report/.test(h.querySelector('.m-vl-t').textContent));
-  prueba('en el día elegido (ayer)', h.querySelectorAll('.m-vl-c')[2].classList.contains('on'));
+  prueba('"Full report" abre la pantalla en Money', !!h && h.querySelector('#mvTabs [data-vt="dinero"]').classList.contains('on'));
+  prueba('en el día elegido (ayer)', barras(w)[1].classList.contains('on'));
+  prueba('las barras, en dinero: licor y vino', barras(w)[1].querySelectorAll('i').length === 2);
   prueba('sin filtro: es un reporte', !h.querySelector('#mvQ'));
   const tot = h.querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('Net sales del día: licor + vino', /\$1,213\s*net · Tue/.test(tot), tot);
@@ -177,7 +217,7 @@ grupo('Full report');
   prueba('y la línea sin precio, dicha', /1 line came without a price and is not counted/.test(pie), pie);
   prueba('sin cerveza en la lista', !filas.some(f => /IPA|Silver Bar/.test(f)));
   h.querySelector('.m-vl-r-din').click();
-  prueba('un artículo de Toast no abre ficha', w.__abierto === null && !!w.document.querySelector('#mSheet'));
+  prueba('un artículo de Toast no abre ficha', w.__abierto === null && !!hoja(w));
 }
 
 grupo('hoy, a medias');
@@ -188,15 +228,12 @@ grupo('hoy, a medias');
   host.querySelector('#mhVentas [data-mas="dinero"]').click();
   await esperar(20);
   const h = hoja(w);
-  const chips = [...h.querySelectorAll('.m-vl-c')];
-  prueba('hoy, en su día de la semana y elegido', chips.length === 8 && /^Today/.test(chips[3].textContent.trim()) && chips[3].classList.contains('on'),
-    chips.map(c => c.textContent.replace(/\s+/g, ' ').trim()).join(','));
+  const dias = [...h.querySelectorAll('.m-tsc-car .m-ts-d span')];
+  prueba('hoy, en su día de la semana y elegido', /^Today/.test(dias[2].textContent.trim()) && barras(w)[2].classList.contains('on'),
+    dias.map(c => c.textContent.trim()).join(','));
   const tot = h.querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('$120 · Today, "So far today"', /\$120\s*net · Today/.test(tot) && /So far today/.test(tot), tot);
-  w.document.querySelector('#mSheet').remove();
-  host.querySelector('#mhVentas [data-v="botellas"]').click();
-  host.querySelector('#mhVentas [data-mas="botellas"]').click();
-  await esperar(20);
+  hoja(w).querySelector('#mvTabs [data-vt="botellas"]').click();
   const tb = hoja(w).querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('en botellas, igual', /0\.8\s*bottles · 1 product · Today/.test(tb) && /So far today/.test(tb), tb);
 }

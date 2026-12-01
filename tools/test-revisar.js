@@ -312,7 +312,7 @@ grupo('8 · el fondo de la app, no uno opaco (Axel, 2026-11-15)');
   prueba('con Running out abierta, las pantallas y la barra acoplada no se ven',
     // Desde el 2026-11-29 la regla es la misma para Counts (.m-conteos).
     // Y TripleSeat (.m-trip), el mismo día.
-    /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?\)\) #mScreens > \.m-screen/.test(css) && /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?\)\) #mDock/.test(css));
+    /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?\)\) #mScreens > \.m-screen/.test(css) && /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?\)\) #mDock/.test(css));
   prueba('con Edit item abierta, el resto de Inventory y la barra acoplada no se ven',
     /\.m-screen\.on:has\(> \.m-ed\) > :not\(\.m-ed\)/.test(css) && /body:has\(#mScreens > \.m-screen\.on > \.m-ed\) #mDock/.test(css));
   prueba('sin la marca de antes en el body', !/m-ro-abierta/.test(css + leer('src/mobile-running-out.js')));

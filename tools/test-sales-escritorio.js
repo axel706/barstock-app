@@ -90,7 +90,8 @@ function entorno(clase) {
     const w = entorno('dk m-shell');
     w.BarStockMobileSales.abrir({ vista: 'dinero', atras: 0, dia: 1 });
     await esperar(30);
-    prueba('en el teléfono, la hoja de siempre', !!w.document.getElementById('mSheet') && !w.__ir.includes('sales'));
+    // Desde el 2026-12-01 el teléfono no abre una hoja: su pantalla Toast.
+    prueba('en el teléfono, la pantalla Toast del teléfono', !!w.document.querySelector('.m-tsc') && !w.__ir.includes('sales'));
   }
 
   grupo('2. Arriba: la semana, cinco cifras y los días');

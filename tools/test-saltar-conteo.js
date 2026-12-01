@@ -188,7 +188,7 @@ const fila = (o) => Object.assign({ id: 1, skipped_at: SALTO, prev_reset_at: DOM
     prueba('el interruptor va arriba de Open y del detalle', (mo.match(/\$\{baseHtml\(\)\}/g) || []).length === 2);
     prueba('"Auto was" y "auto wanted" dicen lo mismo que la cantidad',
       /Auto was \$\{n2\(auto\(r\)\)\}/.test(mo) && /auto wanted \$\{n2\(auto\(r\)\)\}/.test(mo) && !/n2\(r\.toOrder\)/.test(mo));
-    prueba('con el cristal de las pestañas del Home', /:is\(#mhTabs, (#mcTabs, )?(#mtTabs, )?#moBase\) button\.on/.test(leer('styles/mobile-app.css')));
+    prueba('con el cristal de las pestañas del Home', /:is\(#mhTabs, (#mcTabs, )?(#mtTabs, )?(#mvTabs, )?#moBase\) button\.on/.test(leer('styles/mobile-app.css')));
   }
 
   grupo('saltar no infla el LIVE: las facturas de la semana no se cuentan dos veces');
