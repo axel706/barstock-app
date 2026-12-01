@@ -57,6 +57,25 @@ grupo('1 · las cifras medidas, en un sitio');
   prueba('las claves son las de la hoja de paquetes', C && Object.keys(C.paquetes).every(k => B.POR_LOCACION[15361].some(p => p.clave === k)));
 }
 
+grupo("1b · Will's & Bill's, medido (2026-12-01)");
+{
+  const W = B.CONSUMO && B.CONSUMO[22225];
+  prueba('tiene sus medidas: Main Line, Seasonal, Consumption y Cash', W && ['mainline', 'seasonal', 'consumo', 'cash'].every(k => W.paquetes[k]),
+    W && Object.keys(W.paquetes).join());
+  prueba('   lo que no tuvo días suficientes (Cosmopolitan, Uptown, Luxe Brunch) no se inventa', W && !W.paquetes.cosmo && !W.paquetes.uptown && !W.paquetes.brunch);
+  prueba('   con los días de Toast que se midieron (109)', W && W.dias === 109, W && W.dias);
+  prueba('   las claves son las de SU hoja', W && Object.keys(W.paquetes).every(k => B.POR_LOCACION[22225].some(p => p.clave === k)));
+  const sobra = W ? Object.entries(W.paquetes).filter(([k, p]) => Object.values(p.productos).reduce((s, v) => s + v, 0) > p.por100 + 0.05) : [1];
+  prueba('   ningún paquete suma más productos que su total', !sobra.length, JSON.stringify(sobra.map(x => x[0])));
+  const licor = /vodka|rye|bourbon|whiske?y|crown royal|rum|gin\b|tequila/i;
+  prueba('   Seasonal (cerveza y vino) sin el licor que salió por casualidad', W && !Object.keys(W.paquetes.seasonal.productos).some(n => licor.test(n)),
+    W && Object.keys(W.paquetes.seasonal.productos).join());
+  const r = E.extra({ locacion: 22225, desde: '2026-12-01', hasta: '2026-12-08', eventos: [ev2('2026-12-05', 'mainline', 40), ev2('2026-12-06', 'cosmo', 40)] });
+  prueba('un Main Line de 40 pide lo suyo; un Cosmopolitan, sin medir, se dice', r.estado === 'listo' && r.todos.some(x => x.producto === 'French Blue Bordeaux Sauvignon Blanc 2022') &&
+    r.sinMedir.length === 1 && r.sinMedir[0].paquete === 'cosmo', JSON.stringify([r.estado, r.sinMedir]));
+}
+function ev2(dia, clave, invitados) { return { id: dia + clave, dia, invitados, paquete: { clave, nombre: clave } }; }
+
 const ev = (dia, clave, invitados) => ({ id: dia + clave, dia, invitados, paquete: clave ? { clave, nombre: clave } : null });
 
 grupo('2 · lo de más: lo de los eventos menos una semana típica');
@@ -115,8 +134,8 @@ grupo('3 · lo que no se sabe se dice, no se inventa');
   prueba('un bar sin reconocer va aparte, con sus invitados', r.sinMedir.length === 1 && r.sinMedir[0].invitados === 120, JSON.stringify(r.sinMedir));
   prueba('   y no suma botellas', !r.todos.some(x => x.de.some(d => d.dia === '2026-12-04')));
   prueba('el Gold sí suma', r.todos.some(x => x.de.some(d => d.dia === '2026-12-05')));
-  const w = E.extra({ locacion: 22225, desde: '2026-12-01', hasta: '2026-12-08', eventos: [ev('2026-12-05', 'silver', 100)] });
-  prueba("una locación sin cifras (Will's & Bill's) dice que no las tiene", w.estado === 'sinDatos' && !w.productos.length, JSON.stringify(w));
+  const w = E.extra({ locacion: 15362, desde: '2026-12-01', hasta: '2026-12-08', eventos: [ev('2026-12-05', 'silver', 100)] });
+  prueba("una locación sin cifras (Jockey) dice que no las tiene", w.estado === 'sinDatos' && !w.productos.length, JSON.stringify(w));
   const s = E.extra({ locacion: 15361, desde: '2026-12-01', hasta: '2026-12-08', eventos: [ev('2026-12-05', 'silver', 0)] });
   prueba('un evento sin invitados no suma', s.todos.every(x => x.eventos === 0));
 }

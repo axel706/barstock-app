@@ -2193,9 +2193,16 @@ y Silver. Un "Silver Open Bar" allí NO es suyo (no reconocido). Sus
 píldoras llevan el color del de Crown que más se les parece (Uptown =
 Silver, Main Line = Gold, Cosmopolitan = Platinum, Seasonal = Tavern), y
 `test-tripleseat-escritorio` (6b) pide un color para cada paquete de cada
-locación. Falta MEDIRLA (`bsEventos` en Will's & Bill's) para su
-`CONSUMO[22225]`; hasta entonces sus eventos salen con su paquete pero
-"not measured for this location yet". Jockey sigue sin hoja.
+locación. **Medida el mismo día** (`bsEventos({ dias: 183 })` EN su
+locación: corrida desde Crown mide Crown), `CONSUMO[22225]`: 63 eventos
+DEFINITE pero sólo 109 días de Toast cargados. Botellas de más por cada
+100 invitados, lo de fiar: Main Line 14.0 (6 eventos), Consumption 8.9
+(33), Seasonal 6.8 (5, primera lectura; sin Bulleit Rye ni Crown Royal
+Apple, "de fiar" en 3 días en un paquete sin licor) y Cash 1.4 (5,
+primera lectura: su total salió −1.6, ruido). Cosmopolitan (2 días),
+Uptown y Luxe Brunch, sin medir: salen sin botellas. 7 eventos con
+bebida no se reconocieron (nombres fuera de la hoja). Jockey sigue sin
+hoja.
 **Medido en Crown (2026-11-29, seis meses, 173 eventos con bar, 7,144
 invitados)**, botellas de más por cada 100 invitados, sólo lo de fiar:
 Platinum 20.8, Silver 19.8, Gold 16.4, Tavern 11.0, Consumption 10.7,

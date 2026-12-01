@@ -121,6 +121,30 @@
         "Maker's Mark Bourbon": 0.41 } },
       cash: { eventos: 38, invitados: 1673, por100: 4.2, productos: {
         'Villa Brici Pinot Grigio 1.5L': 1.02, "Tito's Vodka": 0.90, 'Mirabeau Rose': 0.58 } }
+    } },
+    // Will's & Bill's (Axel, 2026-12-01, bsEventos({ dias: 183 }) en su
+    // locación): 63 eventos DEFINITE, pero Toast sólo tiene 109 días
+    // cargados ahí, y sólo cuentan los eventos de esos días. Consumption
+    // (33 eventos) y Main Line (6) son lo más firme; Seasonal (5 en 3
+    // días) y Cash (5 en 4 días; en total salió −1.6, ruido) son una
+    // primera lectura. Cosmopolitan (2 días), Uptown y Luxe Brunch (sin
+    // eventos) no se midieron: salen como "sin medir", sin botellas. De
+    // Seasonal se quitaron Bulleit Rye y Crown Royal Regal Apple: salieron
+    // "de fiar" en 3 días, pero ese paquete no lleva licor; por100 es lo
+    // de fiar sin ellos.
+    22225: { medido: '2026-12-01', desde: '2026-06-01', hasta: '2026-11-30', dias: 109, paquetes: {
+      mainline: { eventos: 6, invitados: 143, por100: 14.0, productos: {
+        'French Blue Bordeaux Sauvignon Blanc 2022': 5.22, 'William Hill Chardonnay': 3.59, 'Meiomi Pinot Noir': 1.89,
+        'Glass Blower Cabernet Sauvignon Napa Valley 2022': 0.82, 'Saint Cosme Cotes Du Rhone 2020': 0.79,
+        'Absolut Vodka': 0.45, 'Calypso Silver Rum': 0.33 } },
+      seasonal: { eventos: 5, invitados: 84, por100: 6.8, productos: {
+        'Canyon Oaks Cabernet Sauvignon 1.5L': 4.55, 'Belle Glos Clark & Telephone Vineyard Pinot Noir 2023': 1.34,
+        'Saint Cosme Cotes Du Rhone 2020': 0.96 } },
+      consumo: { eventos: 33, invitados: 825, por100: 8.9, productos: {
+        'Canal Grando Prosecco Veneto': 3.28, 'White Haven Sauvignon Blanc': 2.62, 'High Note Malbec 2021': 1.37,
+        'Ca’ Del Sarto Pinot Grigio': 1.30 } },
+      cash: { eventos: 5, invitados: 143, por100: 1.4, productos: {
+        'Belle Glos Clark & Telephone Vineyard Pinot Noir 2023': 0.90, 'Glass Blower Cabernet Sauvignon Napa Valley 2022': 0.37 } }
     } }
   };
 
