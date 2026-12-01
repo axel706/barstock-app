@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261130-210625",
+    "items": [
+      "Home cards a bit taller",
+      "MarginEdge card: white logo, sync line no longer overlaps"
+    ]
+  },
+  {
     "build": "20261130-205519",
     "items": [
       "Home tabs: Toast, TripleSeat and MarginEdge, same size",
@@ -182,12 +189,6 @@
     "build": "20261128-201846",
     "items": [
       "Counts: table headings no longer show rows behind"
-    ]
-  },
-  {
-    "build": "20261128-201346",
-    "items": [
-      "Counts: the money bars show the whole count"
     ]
   }
 ]

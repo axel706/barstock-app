@@ -151,7 +151,9 @@ grupo('Toast: la tarjeta estándar, de alto fijo');
     /Full report/.test(txt(c.querySelector('[data-mas="dinero"]'))) && /All products/.test(txt(c.querySelector('[data-mas="botellas"]'))));
   const css = leer('styles/mobile-app.css');
   const r = (/\.m-tj\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
-  prueba('el alto es fijo, de la escala (40 × --m-base), y no crece', /height:\s*calc\(var\(--m-base\) \* 40\)/.test(r) && /overflow:\s*hidden/.test(r) && !/min-height/.test(r), r.trim());
+  prueba('la línea de estado va a todo lo ancho, bajo el logo y el selector', /\.m-tj \.m-ts-sync \{[^}]*grid-column: 1 \/ -1/.test(css));
+  prueba('el logo de MarginEdge, todo blanco', /\.m-tj-melogo \{[^}]*filter: brightness\(0\) invert\(1\)/.test(css));
+  prueba('el alto es fijo, de la escala (42 × --m-base), y no crece', /height:\s*calc\(var\(--m-base\) \* 42\)/.test(r) && /overflow:\s*hidden/.test(r) && !/min-height/.test(r), r.trim());
 }
 {
   const { host } = await entorno({ par: [['A', 9, 9, 1], ['B', 8, 8, 1], ['C', 7, 7, 1], ['D', 6, 6, 1], ['E', 5, 5, 1]] });

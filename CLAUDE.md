@@ -299,8 +299,11 @@ forma** (`.m-tj` sobre `.m-ts`, la de Toast), pieza por pieza en el
 mismo sitio: logo y selector, la línea de estado, ‹ periodo ›, la cifra
 con su píldora (y en Toast $ la leyenda en el mismo renglón,
 `.m-ts-fila`), siete barras (tocar un día filtra; otra vez, todo), cuatro
-renglones y los botones al pie. **De alto FIJO**: 40 × `--m-base` (560
-px), "entre el actual de toast y tu mockup de triple seat"; nada la hace
+renglones y los botones al pie. **De alto FIJO**: 42 × `--m-base` (588
+px; eran 40, "entre el actual de toast y tu mockup de triple seat", y
+el mismo día "pueden crecer un pelín más"), con la línea de estado a
+todo lo ancho bajo el logo y el selector (en su columna pasaba por debajo
+de Invoices | Vendors) y el logo de MarginEdge todo blanco; nada la hace
 crecer, lo que no cabe va detrás de su botón ("+N more"). Antes de añadir
 algo, medir que cabe en las tres vistas de cada una. Toast: Bottles | $,
 Full report y All products al pie. TripleSeat (`pintarTrip`): Events |

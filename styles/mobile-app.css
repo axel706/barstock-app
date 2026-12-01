@@ -2261,8 +2261,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * siempre; sube con ella si se agranda la letra. */
   .m-tj {
     display: flex; flex-direction: column;
-    height: calc(var(--m-base) * 40); overflow: hidden;
+    height: calc(var(--m-base) * 42); overflow: hidden;
   }
+  /* La línea de estado, a todo lo ancho bajo el logo y el selector: en
+     la columna del logo, "Invoices · synced 1 hour ago" pasaba por debajo
+     de Invoices | Vendors (Axel, 2026-12-01, en el iPhone). */
+  .m-tj .m-ts-marca { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+  .m-tj .m-ts-ti { display: contents; }
+  .m-tj .m-ts-logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .m-tj .m-ts-acc { grid-column: 2; grid-row: 1; }
+  .m-tj .m-ts-sync { grid-column: 1 / -1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .m-tj > * { flex: none; }
   .m-tj > .m-ts-pill { align-self: flex-start; }
   /* La píldora y, en $, la leyenda de licor y vino en UN renglón de alto
@@ -2274,7 +2282,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   .m-tj .m-ts-fila .m-ts-pill { margin: 0; }
   .m-tj .m-ts-fila .m-ts-ley { flex-direction: column; align-items: flex-end; gap: 2px; margin: 0; }
-  .m-tj .m-ts-g { height: calc(var(--m-base) * 7.2); }
+  .m-tj .m-ts-g { height: calc(var(--m-base) * 8.2); }
   .m-tj .m-ts-pie { margin-top: auto; padding-top: 8px; }
   .m-tj-nada { margin: auto 0; text-align: center; font-size: var(--m-body); color: #c3d2e2; line-height: 1.45; }
   .m-tj-vacio { margin: 10px 0 0; font-size: var(--m-small); color: #a9bacd; }
@@ -2306,7 +2314,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* MarginEdge: su logo, las barras de dinero en verde, el logo de cada
      proveedor (vendor-logo.js) y el estado de cada factura. Lo que hay
      que arreglar, en ámbar, como el Review de la cifra de arriba. */
-  .m-tj-melogo { height: calc(var(--m-screen) * .62); margin: 6px 0 4px; }
+  /* Todo blanco (Axel, 2026-12-01): sus colores no se leían sobre el
+     fondo oscuro. Sólo en la tarjeta; la cifra de arriba sigue igual. */
+  .m-tj-melogo { height: calc(var(--m-screen) * .62); margin: 6px 0 4px; filter: brightness(0) invert(1); }
   .m-tj-gm .m-ts-b i { background: #34d399; opacity: .6; }
   .m-tj-gm .m-ts-b.on i { background: #6ee7b7; opacity: 1; }
   .m-ts-pill.m-tj-pm { color: #a7f3d0; background: rgba(52,211,153,.12); border-color: rgba(110,231,183,.35); }

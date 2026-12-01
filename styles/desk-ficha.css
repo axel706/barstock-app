@@ -137,7 +137,7 @@
   }
   #dkBuscar .m-tj .m-ts-g,
   #dkiPanel .m-tj .m-ts-g {
-    height: calc(var(--m-base) * 7.2);
+    height: calc(var(--m-base) * 8.2);
   }
   #dkBuscar .m-tj-g .m-ts-b,
   #dkiPanel .m-tj-g .m-ts-b {
@@ -1756,6 +1756,31 @@
     gap: 8px;
     margin-top: 12px;
   }
+  #dkVentas .m-tj .m-ts-marca {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+  }
+  #dkVentas .m-tj .m-ts-ti {
+    display: contents;
+  }
+  #dkVentas .m-tj .m-ts-logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  #dkVentas .m-tj .m-ts-acc {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #dkVentas .m-tj .m-ts-sync {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   #dkVentas .m-tj > .m-ts-pill {
     align-self: flex-start;
   }
@@ -1777,7 +1802,7 @@
     margin: 0;
   }
   #dkVentas .m-tj .m-ts-g {
-    height: calc(var(--m-base) * 7.2);
+    height: calc(var(--m-base) * 8.2);
   }
   #dkVentas .m-tj .m-ts-pie {
     margin-top: auto;
