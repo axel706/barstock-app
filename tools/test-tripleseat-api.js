@@ -576,11 +576,44 @@ grupo('el paquete de bar de cada linea, reconocido con la lista de Crown (Axel, 
 }
 {
   entorno();
-  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: { id: 58038602, location_id: 22225,
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: { id: 58038602, location_id: 15362,
     documents: [{ id: 1, line_items: [{ display_name: 'Silver Open Bar', category: 'Beverage', quantity: 10, price: '26.0' }] }] } } } };
   const r = await llamar({ accion: 'detalle', params: { event_id: 58038602 } });
   const it = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || [])[0] || {};
-  prueba("una locacion sin su lista (Will's & Bill's): lo dice, no adivina con la de Crown", it.paquete && it.paquete.sinLista === true && !it.paquete.clave, JSON.stringify(it.paquete));
+  prueba("una locacion sin su lista (Jockey): lo dice, no adivina con la de Crown", it.paquete && it.paquete.sinLista === true && !it.paquete.clave, JSON.stringify(it.paquete));
+}
+
+grupo("los paquetes de Will's & Bill's, de su hoja \"Beverage Packages\" (Axel, 2026-12-01)");
+{
+  entorno();
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/7001.json': { status: 200, body: { event: { id: 7001, location_id: 22225,
+    documents: [{ id: 1, line_items: [
+      { display_name: '', category: 'Beverage', quantity: 40, price: '30.0', description: 'Main Line Open Barcraft draft beer, premium wines',
+        long_description: '<p><strong>Main Line Open Bar</strong></p><p>craft draft beer</p>' },
+      { display_name: 'Cosmopolitan Open Bar · 3 hours', category: 'Beverage', quantity: 60, price: '51.0' },
+      { display_name: 'Seasonal Open Bar', category: 'Beverage', quantity: 20, price: '20.0' },
+      { display_name: 'Uptown Open Bar', category: 'Beverage', quantity: 25, price: '39.0' },
+      { display_name: 'Luxe Brunch Open Bar', category: 'Beverage', quantity: 30, price: '28.0' },
+      { display_name: 'Consumption Bar', category: 'Beverage', quantity: 1, price: '0.0' },
+      { display_name: 'Cash Bar', category: 'Beverage', quantity: 1, price: '0.0' },
+      { display_name: 'Silver Open Bar', category: 'Beverage', quantity: 10, price: '26.0' }] }] } } } };
+  const r = await llamar({ accion: 'detalle', params: { event_id: 7001 } });
+  const its = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || []).map(i => i.paquete || {});
+  prueba('cada paquete de su hoja, reconocido aunque venga pegado a su texto', its.map(p => p.clave || '·').join(',') === 'mainline,cosmo,seasonal,uptown,brunch,consumo,cash,·',
+    its.map(p => p.clave || JSON.stringify(p)).join(','));
+  prueba('   con las horas por el precio o por el texto (Main Line $30 a $15 = 2; Cosmopolitan "3 hours")', its[0].horas === 2 && its[1].horas === 3 && its[2].horas === 2 && its[3].horas === 3 && its[4].horas === 2,
+    its.map(p => p.horas).join(','));
+  prueba('   un paquete de Crown (Silver) no es de aquí: no reconocido, sin lista no', its[7].reconocido === false && !its[7].sinLista, JSON.stringify(its[7]));
+  const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));
+  const wb = BP.POR_LOCACION[22225] || [];
+  prueba('las tarifas de la hoja: Seasonal 10, Uptown 13, Luxe Brunch 14, Main Line 15, Cosmopolitan 17',
+    ['seasonal', 'uptown', 'brunch', 'mainline', 'cosmo'].map(k => (wb.find(p => p.clave === k) || {}).porHora).join(',') === '10,13,14,15,17');
+  prueba('lo que incluye cada uno', JSON.stringify((wb.find(p => p.clave === 'mainline') || {}).incluye) === '["draught","vinoPremium","licorSilver","upCocktails"]' &&
+    JSON.stringify((wb.find(p => p.clave === 'cosmo') || {}).incluye) === '["draught","vinoPremium","licorGold","upCocktails"]');
+  const nv = (BP.NIVELES_POR || {})[22225] || {};
+  prueba('y las marcas de cada nivel (Gold y Silver de su hoja)', (nv.gold || []).includes('Woodford Reserve Bourbon') && (nv.silver || []).includes('Jose Cuervo Tequila') &&
+    (nv.vinoPremium || []).includes('Riesling'));
+  prueba('Crown no cambia', (BP.NIVELES_POR || {})[15361] === BP.NIVELES && (BP.POR_LOCACION[15361] || []).length === 7);
 }
 {
   const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));

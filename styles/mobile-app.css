@@ -1814,10 +1814,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-hc-ev em { font-style: normal; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
   .m-hc-pk { flex: 0 0 auto; font-style: normal; font-size: var(--m-meta); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
     padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; }
-  .m-hc-pk-silver { background: #cbd5e1; color: #0f172a; }
-  .m-hc-pk-gold { background: #fbbf24; color: #3b2600; }
-  .m-hc-pk-platinum { background: #e2e8f0; color: #1e1b4b; }
-  .m-hc-pk-tavern { background: #fda4af; color: #4c0519; }
+  /* Los de Will's & Bill's (2026-12-01) llevan el color del de Crown que
+   * más se les parece por lo que incluye: Uptown (licor de la casa) el de
+   * Silver, Main Line (licor Silver, vino premium) el de Gold, Cosmopolitan
+   * (el de arriba) el de Platinum y Seasonal (cerveza y vino) el de Tavern. */
+  .m-hc-pk-silver, .m-hc-pk-uptown { background: #cbd5e1; color: #0f172a; }
+  .m-hc-pk-gold, .m-hc-pk-mainline { background: #fbbf24; color: #3b2600; }
+  .m-hc-pk-platinum, .m-hc-pk-cosmo { background: #e2e8f0; color: #1e1b4b; }
+  .m-hc-pk-tavern, .m-hc-pk-seasonal { background: #fda4af; color: #4c0519; }
   .m-hc-pk-brunch { background: #f9a8d4; color: #500724; }
   .m-hc-pk-consumo { background: #93c5fd; color: #0b2a55; }
   .m-hc-pk-cash { background: #86efac; color: #052e16; }

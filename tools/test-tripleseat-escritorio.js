@@ -143,6 +143,15 @@ async function abrir(w) {
   await abrir(w);
   prueba('sin TripleSeat en la locación, lo dice', /not linked to TripleSeat/.test(t(w.document.getElementById('dkTrip'))));
 
+  grupo('6b. Cada paquete de cada locación tiene el color de su píldora (Will\'s & Bill\'s, 2026-12-01)');
+  {
+    const BP = require(path.join(RAIZ, 'src/bar-packages.js'));
+    const claves = [...new Set(Object.values(BP.POR_LOCACION).flat().map(p => p.clave))];
+    const app = leer('styles/mobile-app.css'), gen = leer('styles/desk-ficha.css');
+    const sin = claves.filter(k => !new RegExp('\\.m-hc-pk-' + k + '[ ,{]').test(app) || !new RegExp('#dkTrip \\.m-hc-pk-' + k + '[ ,{]').test(gen));
+    prueba('en el teléfono y en el escritorio (generado)', !sin.length, sin.join(','));
+  }
+
   grupo('7. Cargado en su sitio');
   const i = (f) => INDEX.indexOf(f);
   prueba('desk-tripleseat.js después de eventos-pedido y antes de desk-shell.js', i('src/desk-tripleseat.js') > i('src/eventos-pedido.js') &&

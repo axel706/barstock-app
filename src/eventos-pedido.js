@@ -179,9 +179,10 @@
       vino: productos.filter(x => !x.licor).reduce((t, x) => t + x.b, 0),
       licor: productos.filter(x => x.licor).reduce((t, x) => t + x.b, 0) };
   }
-  // Lo que trae cada paquete, con las palabras de la hoja de Crown.
+  // Lo que trae cada paquete, con las palabras de la hoja de su locación.
   const PALABRAS = { draught: 'draught', vinoCasa: 'house wine', vinoPremium: 'premium wine', licorCasa: 'house liquor',
-    licorPremium: 'premium liquor', licorPlatino: 'platinum liquor', botella: 'bottled beer', mimosas: 'mimosas', bloody: 'bloody marys' };
+    licorPremium: 'premium liquor', licorPlatino: 'platinum liquor', licorSilver: 'silver liquor', licorGold: 'gold top-shelf liquor',
+    upCocktails: 'up cocktails', botella: 'bottled beer', mimosas: 'mimosas', bloody: 'bloody marys' };
   function incluye(locacion, clave) {
     const p = ((B().POR_LOCACION || {})[Number(locacion)] || []).find(x => x.clave === clave);
     if (!p) return '';

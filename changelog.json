@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261130-195952",
+    "items": [
+      "TripleSeat: Will's & Bill's bar packages recognized"
+    ]
+  },
+  {
     "build": "20261130-194811",
     "items": [
       "TripleSeat: dinners get their own event type"
@@ -181,12 +187,6 @@
     "items": [
       "Desktop: Counts, every count with its report",
       "What was short or over, and what it could be"
-    ]
-  },
-  {
-    "build": "20261127-110624",
-    "items": [
-      "Desktop Home: Transfers card centered, with its icon"
     ]
   }
 ]

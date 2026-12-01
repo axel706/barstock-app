@@ -2183,6 +2183,19 @@ el detalle de cada evento que no es LOST ni borrado, 4 a la vez:
 nombres ni textos) y `tools/eventos.js` (`bsEventos`). Falta: lo que
 salga de la medición, las hojas de Will's & Bill's y Jockey, y las
 láminas del resumen y de la sugerencia (`docs/plan-pedido.md` § 6).
+**La hoja de Will's & Bill's (2026-12-01)**, en `bar-packages.js`
+(`POR_LOCACION[22225]`, `NIVELES_POR[22225]`): Seasonal $10 (draught, vino
+de la casa), Uptown $13 (más licor de la casa), Luxe Brunch $14 (vino,
+draught, mimosas y bloody marys), Main Line $15 (vino premium, licor
+Silver y up cocktails), Cosmopolitan $17 (vino premium, licor Gold
+top-shelf y up cocktails), Consumption y Cash; sus niveles se llaman Gold
+y Silver. Un "Silver Open Bar" allí NO es suyo (no reconocido). Sus
+píldoras llevan el color del de Crown que más se les parece (Uptown =
+Silver, Main Line = Gold, Cosmopolitan = Platinum, Seasonal = Tavern), y
+`test-tripleseat-escritorio` (6b) pide un color para cada paquete de cada
+locación. Falta MEDIRLA (`bsEventos` en Will's & Bill's) para su
+`CONSUMO[22225]`; hasta entonces sus eventos salen con su paquete pero
+"not measured for this location yet". Jockey sigue sin hoja.
 **Medido en Crown (2026-11-29, seis meses, 173 eventos con bar, 7,144
 invitados)**, botellas de más por cada 100 invitados, sólo lo de fiar:
 Platinum 20.8, Silver 19.8, Gold 16.4, Tavern 11.0, Consumption 10.7,

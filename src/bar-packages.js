@@ -12,9 +12,11 @@
 // Una vez, para el servidor (lib/tripleseat.js, require) y para la app
 // (window.BarStockBarPackages), como permisos.js.
 //
-// Por locación de TripleSeat (Crown 15361). Will's & Bill's (22225) y
-// Jockey (15362) aún no tienen su hoja: sin lista, nada se reconoce y
-// se dice que falta la lista, no que la línea sea rara.
+// Por locación de TripleSeat: Crown 15361 y, desde el 2026-12-01 con su
+// propia hoja, Will's & Bill's 22225 (otros nombres y otras tarifas: un
+// "Silver Open Bar" allí NO es un paquete suyo). Jockey (15362) aún no
+// tiene su hoja: sin lista, nada se reconoce y se dice que falta la
+// lista, no que la línea sea rara.
 (function (raiz) {
   // Lo que puede llevar un paquete. Las marcas de cada nivel, de la hoja;
   // el licor de la casa no viene en ella (son los "well" de la barra).
@@ -29,8 +31,8 @@
 
   // tipo: 'open' (por persona y hora), 'consumo' (lo que se beba) o
   // 'cash' (paga cada invitado). incluye: draught, vinoCasa,
-  // vinoPremium, licorCasa, licorPremium, licorPlatino, botella (cerveza
-  // embotellada), mimosas, bloody.
+  // vinoPremium, licorCasa, licorPremium, licorPlatino, licorSilver,
+  // licorGold, upCocktails, botella (cerveza embotellada), mimosas, bloody.
   const CROWN = [
     { clave: 'silver', nombre: 'Silver Open Bar', tipo: 'open', porHora: 13, incluye: ['draught', 'vinoCasa', 'licorCasa'] },
     { clave: 'tavern', nombre: 'Tavern Open Bar', tipo: 'open', porHora: 10, incluye: ['draught', 'vinoCasa'] },
@@ -40,7 +42,31 @@
     { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo', porHora: null, incluye: [] },
     { clave: 'cash', nombre: 'Cash Bar', tipo: 'cash', porHora: null, incluye: [] }
   ];
-  const POR_LOCACION = { 15361: CROWN };
+  // Will's & Bill's (Axel, 2026-12-01, su hoja "Beverage Packages",
+  // mínimo 15 invitados). Sus niveles de licor se llaman Gold y Silver; el
+  // Luxe Brunch se llama igual que el de Crown pero cuesta $14.
+  const WILLS = [
+    { clave: 'seasonal', nombre: 'Seasonal Open Bar', tipo: 'open', porHora: 10, incluye: ['draught', 'vinoCasa'] },
+    { clave: 'uptown', nombre: 'Uptown Open Bar', tipo: 'open', porHora: 13, incluye: ['draught', 'vinoCasa', 'licorCasa'] },
+    { clave: 'brunch', nombre: 'Luxe Brunch Open Bar', tipo: 'open', porHora: 14, incluye: ['vinoCasa', 'draught', 'mimosas', 'bloody'] },
+    { clave: 'mainline', nombre: 'Main Line Open Bar', tipo: 'open', porHora: 15, incluye: ['draught', 'vinoPremium', 'licorSilver', 'upCocktails'] },
+    { clave: 'cosmo', nombre: 'Cosmopolitan Open Bar', tipo: 'open', porHora: 17, incluye: ['draught', 'vinoPremium', 'licorGold', 'upCocktails'] },
+    { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo', porHora: null, incluye: [] },
+    { clave: 'cash', nombre: 'Cash Bar', tipo: 'cash', porHora: null, incluye: [] }
+  ];
+  const POR_LOCACION = { 15361: CROWN, 22225: WILLS };
+  // Las marcas de cada nivel, por locación (las de Crown siguen en NIVELES).
+  const NIVELES_POR = {
+    15361: NIVELES,
+    22225: {
+      gold: ['Grey Goose Vodka', 'Ciroc Vodka', 'Belvedere Vodka', "Hendrick's Gin", 'The Botanist Gin', 'Johnnie Walker Black',
+        'Casamigos Blanco Tequila', 'Knob Creek Rye', 'Bulleit Bourbon', 'Woodford Reserve Bourbon'],
+      silver: ["Jack Daniel's Whiskey", "Tito's Vodka", 'Absolut Vodka', 'Bluecoat Gin', "Dad's Hat Rye", 'Captain Morgan Rum',
+        "Dewar's Scotch", 'Jose Cuervo Tequila', 'Wild Turkey Bourbon'],
+      vinoCasa: ['Pinot Grigio', 'Chardonnay', 'Merlot', 'Cabernet Sauvignon'],
+      vinoPremium: ['Dry Rose', 'Prosecco', 'Pinot Noir', 'Sauvignon Blanc', 'Cabernet Sauvignon', 'Riesling', 'Malbec']
+    }
+  };
 
   // De qué locación de TripleSeat es cada restaurante, por su nombre en
   // BarStock. Se emparejan por id porque en TripleSeat el nombre de Crown
@@ -139,7 +165,7 @@
     return { reconocido: false };
   }
 
-  const api = { reconocer, norm, NIVELES, POR_LOCACION, locacionDe, CONSUMO };
+  const api = { reconocer, norm, NIVELES, NIVELES_POR, POR_LOCACION, locacionDe, CONSUMO };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.BarStockBarPackages = api;
 })(typeof window !== 'undefined' ? window : this);

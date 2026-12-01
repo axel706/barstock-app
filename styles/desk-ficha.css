@@ -1750,22 +1750,30 @@
     color: #fff;
   }
   #dkHome .m-hc-pk-silver,
-  #dkTrip .m-hc-pk-silver {
+  #dkTrip .m-hc-pk-silver,
+  #dkHome .m-hc-pk-uptown,
+  #dkTrip .m-hc-pk-uptown {
     background: #cbd5e1;
     color: #0f172a;
   }
   #dkHome .m-hc-pk-gold,
-  #dkTrip .m-hc-pk-gold {
+  #dkTrip .m-hc-pk-gold,
+  #dkHome .m-hc-pk-mainline,
+  #dkTrip .m-hc-pk-mainline {
     background: #fbbf24;
     color: #3b2600;
   }
   #dkHome .m-hc-pk-platinum,
-  #dkTrip .m-hc-pk-platinum {
+  #dkTrip .m-hc-pk-platinum,
+  #dkHome .m-hc-pk-cosmo,
+  #dkTrip .m-hc-pk-cosmo {
     background: #e2e8f0;
     color: #1e1b4b;
   }
   #dkHome .m-hc-pk-tavern,
-  #dkTrip .m-hc-pk-tavern {
+  #dkTrip .m-hc-pk-tavern,
+  #dkHome .m-hc-pk-seasonal,
+  #dkTrip .m-hc-pk-seasonal {
     background: #fda4af;
     color: #4c0519;
   }
