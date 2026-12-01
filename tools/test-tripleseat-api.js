@@ -647,13 +647,12 @@ grupo('lo anidado, por sus nombres y nunca por sus valores');
   prueba('sin un solo valor', !/Anabela|ana@cliente|Rober|555|Wine Cellar|Bud/.test(txt), txt);
 }
 
-grupo('eventos: el tipo de evento y la kitchen sheet (Axel, 2026-12-01, lámina "where the kitchen sheet goes", M2 con T2 y K3)');
+grupo('eventos: el tipo de evento, sin la kitchen sheet (Axel, 2026-12-01)');
 {
   // T2: el tipo sale de las palabras del NOMBRE del evento, en el
   // servidor, y sólo viaja la categoría: el nombre (con el del cliente)
-  // nunca sale. K3: las líneas del contrato (cantidad, nombre y precio) por
-  // categoría, con el nombre de display_name o del primer trozo de
-  // long_description; NUNCA de description, que pega el nombre a su texto.
+  // nunca sale. La kitchen sheet (K3) se quitó el mismo día ("no es muy
+  // útil"): las líneas del contrato no viajan.
   entorno();
   const det = (id, items) => ({ status: 200, body: { event: { id, location_id: 15361, documents: [{ id: 1, title: 'Contract & Event Order', line_items: items }] } } });
   const ev = (id, name) => ({ event: { id, name, status: 'DEFINITE', guest_count: 54, event_start: '2026-12-05T18:00:00-05:00', location_id: 15361 } });
@@ -679,16 +678,8 @@ grupo('eventos: el tipo de evento y la kitchen sheet (Axel, 2026-12-01, lámina 
     de(204).tipo === 'Holiday party', JSON.stringify(es.map(e => [e.id, e.tipo])));
   prueba('   sin una palabra conocida, "Other"; sin nombre, nada', de(205).tipo === 'Other' && de(206).tipo === null, JSON.stringify([de(205).tipo, de(206).tipo]));
   prueba('   y el nombre no sale nunca', !/Smith|Jenna|Kowalski|Acme|Party at the bar/.test(JSON.stringify(r.body)), JSON.stringify(r.body).match(/.{40}(Smith|Jenna|Kowalski|Acme).{20}/));
-  const h = de(201).hoja || {};
-  const g = (c) => (h.grupos || []).find(x => x.cat === c) || {};
-  prueba('la hoja, por categoría: Food y Beverage, en ese orden', (h.grupos || []).map(x => x.cat).join(',') === 'Food,Beverage', JSON.stringify(h));
-  prueba('   cada línea con cantidad, nombre y precio', JSON.stringify((g('Food').lineas || [])[0]) === JSON.stringify({ n: 54, nombre: 'Caesar salad', precio: 9 }) &&
-    ((g('Food').lineas || [])[1] || {}).nombre === 'Chicken piccata', JSON.stringify(g('Food').lineas));
-  prueba('   el nombre del primer trozo de long_description, nunca de description', ((g('Beverage').lineas || [])[0] || {}).nombre === 'Silver Open Bar' &&
-    !/hand crafted|romaine|Allergy|Smith family/.test(JSON.stringify(h)), JSON.stringify(h));
-  prueba('   una línea sin nombre se queda, sin nombre', (g('Food').lineas || [])[2] && (g('Food').lineas || [])[2].nombre === null, JSON.stringify(g('Food').lineas));
-  prueba('   y el total de cada categoría', g('Food').total === 1326 && g('Beverage').total === 1404, JSON.stringify([g('Food').total, g('Beverage').total]));
-  prueba('un evento sin líneas, sin hoja', de(203).hoja === null, JSON.stringify(de(203).hoja));
+  prueba('sin la kitchen sheet: ni la hoja ni el texto de sus líneas', es.every(e => !('hoja' in e)) &&
+    !/Caesar|piccata|romaine|Allergy|hand crafted/.test(JSON.stringify(r.body)), JSON.stringify(de(201)));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') +

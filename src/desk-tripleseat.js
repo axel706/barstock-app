@@ -22,10 +22,9 @@
   // invitados), lo de más (extra, por encima de una semana típica), lo
   // que incluye cada paquete y licor o vino son de eventos-pedido.js, la
   // cuenta de la pantalla del teléfono, la tarjeta del Home y el correo.
-  // Ni nombres ni notas del cliente: día, paquete, invitados, el tipo
-  // (que el servidor saca del nombre sin mandarlo) y la kitchen sheet (sus
-  // líneas, con el nombre que escribe el coordinador; Axel lo aceptó,
-  // 2026-12-01, M2 con T2 y K3). Nada escribe. La sección existe ANTES de que arranque desk-shell (este
+  // Ni nombres ni notas del cliente: día, paquete, invitados y el tipo
+  // (que el servidor saca del nombre sin mandarlo; 2026-12-01). Nada
+  // escribe. La sección existe ANTES de que arranque desk-shell (este
   // archivo se carga antes que él), como Transfers.
 
   const EP = () => window.BarStockEventosPedido;
@@ -45,12 +44,6 @@
 
   let _sec = null, _res = null, _error = '', _cargando = false, _gen = 0;
   let _dia = null, _vista = 'ev', _sel = null;
-  // La pestaña del elegido (Axel, 2026-12-01, lámina "where the kitchen
-  // sheet goes", M2): 'lleva' (lo que se lleva en botellas) u 'hoja' (la
-  // kitchen sheet). Se queda al elegir otro evento: quien está mirando
-  // hojas pasa de una a otra.
-  let _pest = 'lleva';
-  const dinero = (v) => '$' + (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v) || 0) ? 0 : 2, maximumFractionDigits: 2 });
   // El tipo de evento, la píldora rosa junto al paquete. Lo decide el
   // servidor por las palabras del nombre, que no llega aquí.
   const tipoHtml = (e) => (e && e.tipo ? `<i class="m-trip-ty">${esc(e.tipo)}</i>` : '');
@@ -120,8 +113,6 @@
     const inv = Number(e.invitados) || 0;
     const pk = `<i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(e.paquete ? e.paquete.nombre : 'Bar not recognized')}</i>`;
     const cab = `<div class="dktr-pks">${pk}${tipoHtml(e)}</div><h3>${esc(largo(e.dia))} · ${inv} guests</h3>`;
-    // Arriba lo que no cambia con la pestaña (lo que incluye, las cifras);
-    // abajo, lo de la pestaña: las botellas o la kitchen sheet.
     let arriba = '', lleva = '';
     if (!e.paquete) lleva = `<p class="dktr-p">TripleSeat's beverage line matches no package on the sheet, so there is no estimate.</p>`;
     else {
@@ -138,21 +129,7 @@
           <p class="dktr-nota">What each guest of a ${esc(e.paquete.nombre)} usually adds, measured on six months of events, times ${inv} guests. The extra to order is for the whole week, at the bottom.</p>`;
       }
     }
-    const pest = [['lleva', 'What it takes'], ['hoja', 'Kitchen sheet']].map(([k, l]) =>
-      `<button type="button" role="tab" data-hoja="${k}" class="${_pest === k ? 'on' : ''}" aria-selected="${_pest === k}">${l}</button>`).join('');
-    return `${cab}${arriba}<div class="dktr-tabs" role="tablist">${pest}</div>${_pest === 'hoja' ? htmlHoja(e) : lleva}`;
-  }
-  // La kitchen sheet: las líneas del contrato por categoría, como las da el
-  // servidor (lib/tripleseat.js, hojaDe), y el evento en TripleSeat, donde
-  // está el PDF (la API no lo da).
-  function htmlHoja(e) {
-    const url = EP().enlace ? EP().enlace(e.id) : null;
-    const ir = url ? `<a class="dktr-ts" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open in TripleSeat ↗</a>` : '';
-    if (!e.hoja) return `<p class="dktr-p">TripleSeat sent no kitchen sheet lines for this event.</p>${ir}`;
-    const gs = e.hoja.grupos;
-    return gs.map(g => `<div class="dktr-k">${esc(g.cat)}</div>
-      <div class="dktr-prods">${g.lineas.map(l => `<div class="dktr-pr dktr-hl"><b>${l.n == null ? '—' : esc(n1(l.n))}</b> <span>${l.nombre ? esc(l.nombre) : '—'}</span> <i>${l.precio ? esc(dinero(l.precio)) : '—'}</i></div>`).join('')}</div>`).join('') +
-      `<div class="dktr-tot">${gs.map(g => `<div>${esc(g.cat)} <b>${esc(dinero(g.total))}</b></div>`).join('')}</div>${ir}`;
+    return `${cab}${arriba}${lleva}`;
   }
 
   // ── Bottles: la semana por producto ──
@@ -202,8 +179,6 @@
   function alClic(ev) {
     const d = ev.target.closest('[data-dia]');
     if (d) { _dia = _dia === d.dataset.dia ? null : d.dataset.dia; _vista = 'ev'; return pintar(); }
-    const h = ev.target.closest('[data-hoja]');
-    if (h) { if (h.dataset.hoja !== _pest) { _pest = h.dataset.hoja; pintar(); } return; }
     const e = ev.target.closest('[data-ev]');
     if (e) { _sel = e.dataset.ev; return pintar(); }
     if (ev.target.closest('[data-orders]')) { const M = window.BarStockMobile; if (M && M.ir) M.ir('orders'); }

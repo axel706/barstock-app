@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261130-194513",
+    "items": [
+      "TripleSeat: Kitchen sheet tab removed"
+    ]
+  },
+  {
     "build": "20261130-193301",
     "items": [
       "TripleSeat: event type next to the bar package",
@@ -181,13 +187,6 @@
     "build": "20261127-104709",
     "items": [
       "Desktop Home: Transfers card next to Toast sales"
-    ]
-  },
-  {
-    "build": "20261127-101700",
-    "items": [
-      "Transfers on desktop: confirm, choose yours, undo",
-      "New transfer from the desktop"
     ]
   }
 ]
