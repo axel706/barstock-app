@@ -78,7 +78,10 @@
       // Sin ninguna línea de bebida no es un evento de bar.
       if (!p && !sinReconocer) { sinBar++; continue; }
       // Sólo esto: ni nombres ni textos del cliente.
-      eventos.push({ id: e.id, dia: e.dia, invitados: Number(e.invitados) || 0, paquete: p, sinReconocer });
+      // El tipo y la kitchen sheet ya llegan del servidor sin el nombre del
+      // evento (lib/tripleseat.js: tipoDe, hojaDe; 2026-12-01, M2).
+      eventos.push({ id: e.id, dia: e.dia, invitados: Number(e.invitados) || 0, paquete: p, sinReconocer,
+        tipo: e.tipo || null, hoja: e.hoja && Array.isArray(e.hoja.grupos) && e.hoja.grupos.length ? e.hoja : null });
     }
     eventos.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
     const r = { estado: 'listo', locacion: loc, desde, hasta, eventos, sinDetalle, sinBar };
@@ -189,7 +192,11 @@
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
-  const api = { proximos, extra, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  // El evento en TripleSeat, donde está el PDF de la hoja de cocina (la API
+  // no lo da). Sólo el id: la dirección no lleva nada del cliente.
+  const enlace = (id) => (id == null || id === '' ? null : 'https://app.tripleseat.com/events/' + encodeURIComponent(String(id)));
+
+  const api = { proximos, extra, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye, enlace,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

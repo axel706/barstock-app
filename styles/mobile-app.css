@@ -5837,6 +5837,28 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-trip-nada { margin: 18px 0 6px; text-align: center; color: #a9bacd; font-size: var(--m-small); line-height: 1.5; }
   .m-trip-nada b { display: block; color: #fff; font-size: var(--m-strong); margin-bottom: 4px; }
   .m-trip-nada.mal b { color: #fca5a5; }
+  /* El tipo de evento y la kitchen sheet (Axel, 2026-12-01, lámina "where
+   * the kitchen sheet goes", M2): la píldora rosa junto al paquete, y en el
+   * evento abierto dos pestañas, What it takes | Kitchen sheet. La píldora
+   * la usa también la sección del escritorio (generada bajo #dkTrip). */
+  .m-trip-evb .p:has(.m-trip-ty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: normal; overflow: visible; }
+  .m-trip-ty { display: inline-block; vertical-align: middle; border-radius: 99px; padding: 1px 8px; font-style: normal; font-size: var(--m-meta);
+    font-weight: 700; line-height: 1.5; background: rgba(244,114,182,.16); color: #fbcfe8; box-shadow: inset 0 0 0 1px rgba(244,114,182,.4); }
+  .m-trip-tabs { display: inline-flex; gap: 2px; margin: 4px 0 10px; padding: 3px; border-radius: 99px; background: rgba(255,255,255,.06);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  body.m-shell #mScreens .m-trip-tabs button { width: auto; height: auto; min-height: 0; margin: 0; padding: 5px 12px; border: 0; border-radius: 99px !important;
+    background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: inherit; font-size: var(--m-meta); font-weight: 700; color: #cbd5e1; }
+  body.m-shell #mScreens .m-trip-tabs button.on { background: rgba(196,181,253,.3); color: #fff; }
+  .m-trip-hk { margin: 8px 0 2px; font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  .m-trip-hl { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: var(--m-small); color: #e2e8f0; }
+  .m-trip-hl b { flex: 0 0 calc(var(--m-base) * 2.2); text-align: right; font-weight: 800; color: #fff; }
+  .m-trip-hl span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .m-trip-hl i { font-style: normal; color: #94a3b8; }
+  .m-trip-tot { display: flex; gap: 8px; margin-top: 10px; }
+  .m-trip-tot div { flex: 1; padding: 7px 10px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: var(--m-meta); color: #a9bacd; }
+  .m-trip-tot b { display: block; font-size: var(--m-strong); color: #fff; }
+  .m-trip-ts { display: inline-block; margin-top: 10px; padding: 6px 13px; border-radius: 99px; font-size: var(--m-small); font-weight: 800; text-decoration: none;
+    background: rgba(56,189,248,.16); color: #bae6fd; box-shadow: inset 0 0 0 1px rgba(125,211,252,.45); }
   .m-conteos #mcTabs { margin-top: 12px; }
   .m-conteos #mcTabs em { font-style: normal; color: #fcd34d; margin-left: 4px; }
   .m-cnt-cuerpo { margin-top: 4px; }

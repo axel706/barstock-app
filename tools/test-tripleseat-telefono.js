@@ -34,7 +34,11 @@ const t = (x) => (x ? x.textContent.replace(/\s+/g, ' ').trim() : '');
 const dia = (k) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
   .format(new Date(Date.now() + k * 864e5));
 const ev = (k, clave, nombre, inv) => ({ id: k + String(nombre), dia: dia(k), invitados: inv, paquete: clave ? { clave, nombre, tipo: 'open', horas: null } : null, sinReconocer: !clave });
-const SEMANA = [ev(4, 'silver', 'Silver Open Bar', 88), ev(5, 'consumo', 'Consumption Bar', 60), ev(5, 'gold', 'Gold Open Bar', 45),
+const HOJA = { grupos: [
+  { cat: 'Food', total: 1326, lineas: [{ n: 54, nombre: 'Caesar salad', precio: 9 }, { n: 30, nombre: 'Chicken piccata', precio: 28 }] },
+  { cat: 'Beverage', total: 1404, lineas: [{ n: 54, nombre: 'Silver Open Bar', precio: 26 }] }] };
+const SEMANA = [Object.assign(ev(4, 'silver', 'Silver Open Bar', 88), { id: 58038602, tipo: 'Rehearsal dinner', hoja: HOJA }),
+  Object.assign(ev(5, 'consumo', 'Consumption Bar', 60), { tipo: 'Baby shower', hoja: null }), ev(5, 'gold', 'Gold Open Bar', 45),
   ev(6, null, null, 30), ev(10, 'silver', 'Silver Open Bar', 200)];
 
 function entorno(resp) {
@@ -87,6 +91,32 @@ function entorno(resp) {
   prueba('al tocarlo: lo que incluye el paquete', /Draught, house wine, house liquor/.test(t(ab)), t(ab));
   prueba('…el vino y el licor', /Wine 7/.test(t(ab)) && /Liquor 9/.test(t(ab)) && !!ab.querySelector('.m-trip-vl'), t(ab));
   prueba('…y lo que más se lleva, con su número', /Nino Ardevi Prosecco Extra Dry Veneto Vintage 3\.9/.test(t(ab)) && /Triage Vodka 2\.5/.test(t(ab)), t(ab));
+
+  grupo('2b · el tipo de evento y la kitchen sheet (Axel, 2026-12-01, lámina "where the kitchen sheet goes", M2)');
+  prueba('el tipo, una píldora junto al paquete', /Rehearsal dinner/.test(t(filas()[0].querySelector('.m-trip-ty'))) &&
+    /Baby shower/.test(t(filas()[1].querySelector('.m-trip-ty'))) && !filas()[2].querySelector('.m-trip-ty'), filas().map(t).join(' | '));
+  const pest = () => Array.from(filas()[0].querySelectorAll('[data-hoja]'));
+  prueba('abierto, dos pestañas bajo lo que incluye: What it takes | Kitchen sheet, la primera puesta', pest().map(t).join('|') === 'What it takes|Kitchen sheet' &&
+    pest()[0].classList.contains('on'), pest().map(t).join('|'));
+  pest()[1].click();
+  await esperar();
+  const h = () => t(filas()[0]);
+  prueba('Kitchen sheet: cada línea por categoría, con cantidad, nombre y precio', /Food/.test(h()) && /54 Caesar salad \$9/.test(h()) && /Beverage/.test(h()) &&
+    /54 Silver Open Bar \$26/.test(h()), h());
+  prueba('…los totales', /Food \$1,326/.test(t(filas()[0].querySelector('.m-trip-tot'))) && /Beverage \$1,404/.test(t(filas()[0].querySelector('.m-trip-tot'))));
+  const a = filas()[0].querySelector('a.m-trip-ts');
+  prueba('…y "Open in TripleSeat" al evento, fuera de la app', !!a && a.getAttribute('href') === 'https://app.tripleseat.com/events/58038602' && a.target === '_blank', a && a.outerHTML);
+  prueba('…sin las botellas', !/Nino Ardevi/.test(h()) && !filas()[0].querySelector('.m-trip-vl'));
+  filas()[1].querySelector('[data-ev]').click();
+  await esperar();
+  prueba('otro evento abre en la misma pestaña; sin líneas lo dice, con el enlace', /TripleSeat sent no kitchen sheet lines for this event/.test(t(filas()[1])) &&
+    !!filas()[1].querySelector('a.m-trip-ts'), t(filas()[1]));
+  filas()[1].querySelector('[data-hoja="lleva"]').click();
+  await esperar();
+  prueba('What it takes vuelve a las botellas', /Nino Ardevi/.test(t(filas()[0])) && /Consumption|host pays/i.test(t(filas()[1])), t(filas()[1]));
+  filas()[1].querySelector('[data-ev]').click();
+  await esperar();
+
   filas()[3].querySelector('[data-ev]').click();
   await esperar();
   prueba('el sin reconocer, abierto, dice por qué no hay estimado', /matches no package/i.test(t(filas()[3])), t(filas()[3]));

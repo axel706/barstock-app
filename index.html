@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="styles/theoretical-usage.css">
   <link rel="stylesheet" href="styles/chip-glow.css">
   <link rel="stylesheet" href="styles/mobile.css?v=mob5">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp304">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp305">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -107,7 +107,7 @@
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki13">
   <link rel="stylesheet" href="styles/desk-orders.css?v=dko24">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
-  <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr1">
+  <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr2">
   <link rel="stylesheet" href="styles/desk-counts.css?v=dkn4">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc21">
 
@@ -398,7 +398,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261130-003601</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261130-193301</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5600,7 +5600,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      eventos que vienen (sin pantalla todavía): después de dev-panel, que
      hace la llamada a TripleSeat. -->
 <script src="src/bar-packages.js?v=bp1"></script>
-<script src="src/eventos-pedido.js?v=ep4"></script>
+<script src="src/eventos-pedido.js?v=ep5"></script>
 <script src="src/toast-panel.js?v=tp3"></script>
 <script src="src/toast-pours.js?v=tp1"></script>
 <script src="src/toast-links.js?v=tl3"></script>
@@ -5675,7 +5675,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/mobile-running-out.js?v=mro14"></script>
 <!-- TripleSeat: la semana de eventos en una pantalla (la abre la
      tarjeta del Home): antes de mobile-home, que la usa. -->
-<script src="src/mobile-tripleseat.js?v=mt1"></script>
+<script src="src/mobile-tripleseat.js?v=mt2"></script>
 <script src="src/mobile-home.js?v=mh94"></script>
 <script src="src/mobile-search.js?v=m34"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
@@ -6410,7 +6410,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-transfers.js?v=dktx1"></script>
 <!-- TripleSeat del escritorio: la sección (antes de desk-shell.js, que
      vigila las secciones al montar). Las cuentas, de eventos-pedido.js. -->
-<script src="src/desk-tripleseat.js?v=dktr1"></script>
+<script src="src/desk-tripleseat.js?v=dktr2"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
 <script src="src/desk-counts.js?v=dkn6"></script>

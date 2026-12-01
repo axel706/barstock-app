@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261130-193301",
+    "items": [
+      "TripleSeat: event type next to the bar package",
+      "TripleSeat: Kitchen sheet tab in each event"
+    ]
+  },
+  {
     "build": "20261130-003601",
     "items": [
       "Orders: the \"Auto was N · undo\" chip is rounded again"
@@ -181,12 +188,6 @@
     "items": [
       "Transfers on desktop: confirm, choose yours, undo",
       "New transfer from the desktop"
-    ]
-  },
-  {
-    "build": "20261126-183911",
-    "items": [
-      "Animated backgrounds on desktop: Aurora, Liquid, Bokeh"
     ]
   }
 ]

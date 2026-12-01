@@ -22,8 +22,10 @@
   // invitados), lo de más (extra, por encima de una semana típica), lo
   // que incluye cada paquete y licor o vino son de eventos-pedido.js, la
   // cuenta de la pantalla del teléfono, la tarjeta del Home y el correo.
-  // Ni nombres ni notas del cliente: sólo día, paquete e invitados. Nada
-  // escribe. La sección existe ANTES de que arranque desk-shell (este
+  // Ni nombres ni notas del cliente: día, paquete, invitados, el tipo
+  // (que el servidor saca del nombre sin mandarlo) y la kitchen sheet (sus
+  // líneas, con el nombre que escribe el coordinador; Axel lo aceptó,
+  // 2026-12-01, M2 con T2 y K3). Nada escribe. La sección existe ANTES de que arranque desk-shell (este
   // archivo se carga antes que él), como Transfers.
 
   const EP = () => window.BarStockEventosPedido;
@@ -43,6 +45,15 @@
 
   let _sec = null, _res = null, _error = '', _cargando = false, _gen = 0;
   let _dia = null, _vista = 'ev', _sel = null;
+  // La pestaña del elegido (Axel, 2026-12-01, lámina "where the kitchen
+  // sheet goes", M2): 'lleva' (lo que se lleva en botellas) u 'hoja' (la
+  // kitchen sheet). Se queda al elegir otro evento: quien está mirando
+  // hojas pasa de una a otra.
+  let _pest = 'lleva';
+  const dinero = (v) => '$' + (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v) || 0) ? 0 : 2, maximumFractionDigits: 2 });
+  // El tipo de evento, la píldora rosa junto al paquete. Lo decide el
+  // servidor por las palabras del nombre, que no llega aquí.
+  const tipoHtml = (e) => (e && e.tipo ? `<i class="m-trip-ty">${esc(e.tipo)}</i>` : '');
 
   function abierta() { return !!(_sec && _sec.classList.contains('bs-active-section')); }
   function ventana() { const d = hoyNY(); return { desde: d, hasta: masDias(d, 7) }; }
@@ -98,7 +109,7 @@
       const que = !e.paquete ? 'not recognized' : /open bar$/i.test(e.paquete.nombre) ? 'open bar' : 'bar';
       return `<button type="button" class="dktr-ev${_sel === k ? ' sel' : ''}" data-ev="${esc(k)}">
         <b class="d">${esc(corto(e.dia))}</b>
-        <span class="p"><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(e.paquete ? E.corto(e.paquete.nombre) : 'Bar ?')}</i> ${esc(que)}</span>
+        <span class="p"><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(e.paquete ? E.corto(e.paquete.nombre) : 'Bar ?')}</i> ${e.tipo ? tipoHtml(e) : esc(que)}</span>
         <b class="g">${Number(e.invitados) || 0}</b>
         <span class="bt">${x ? '≈' + Math.round(x.total) + ' btl' : '—'}</span></button>`;
     }).join('')).join('');
@@ -108,18 +119,40 @@
     if (!e) return '<p class="dktr-nada">Choose an event on the left.</p>';
     const inv = Number(e.invitados) || 0;
     const pk = `<i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(e.paquete ? e.paquete.nombre : 'Bar not recognized')}</i>`;
-    const titulo = `<h3>${esc(largo(e.dia))} · ${inv} guests</h3>`;
-    if (!e.paquete) return `${pk}${titulo}<p class="dktr-p">TripleSeat's beverage line matches no package on the sheet, so there is no estimate.</p>`;
-    const x = E.delEvento(loc, e);
-    const inc = E.incluye(loc, e.paquete.clave);
-    if (!x) return `${pk}${titulo}${inc ? `<p class="dktr-p">${esc(inc)}</p>` : ''}<p class="dktr-p">What this package drinks is not measured for this location yet.</p>`;
-    const tot = x.vino + x.licor || 1;
-    return `${pk}${titulo}${inc ? `<p class="dktr-p">${esc(inc)}</p>` : ''}
-      <div class="dktr-tres"><div><b>≈${Math.round(x.total)}</b> bottles</div><div><b>${Math.round(x.vino)}</b> wine</div><div><b>${Math.round(x.licor)}</b> liquor</div></div>
-      <div class="dktr-vl"><i class="v" style="width:${Math.round(x.vino / tot * 100)}%"></i><i class="l" style="width:${Math.round(x.licor / tot * 100)}%"></i></div>
-      <div class="dktr-k">What it usually takes</div>
-      <div class="dktr-prods">${x.productos.map(p => `<div class="dktr-pr"><span>${esc(p.producto)}</span> <i>${p.licor ? 'Liquor' : 'Wine'}</i> <b>${esc(n1(p.b))}</b></div>`).join('')}</div>
-      <p class="dktr-nota">What each guest of a ${esc(e.paquete.nombre)} usually adds, measured on six months of events, times ${inv} guests. The extra to order is for the whole week, at the bottom.</p>`;
+    const cab = `<div class="dktr-pks">${pk}${tipoHtml(e)}</div><h3>${esc(largo(e.dia))} · ${inv} guests</h3>`;
+    // Arriba lo que no cambia con la pestaña (lo que incluye, las cifras);
+    // abajo, lo de la pestaña: las botellas o la kitchen sheet.
+    let arriba = '', lleva = '';
+    if (!e.paquete) lleva = `<p class="dktr-p">TripleSeat's beverage line matches no package on the sheet, so there is no estimate.</p>`;
+    else {
+      const x = E.delEvento(loc, e);
+      const inc = E.incluye(loc, e.paquete.clave);
+      arriba = inc ? `<p class="dktr-p">${esc(inc)}</p>` : '';
+      if (!x) lleva = `<p class="dktr-p">What this package drinks is not measured for this location yet.</p>`;
+      else {
+        const tot = x.vino + x.licor || 1;
+        arriba += `<div class="dktr-tres"><div><b>≈${Math.round(x.total)}</b> bottles</div><div><b>${Math.round(x.vino)}</b> wine</div><div><b>${Math.round(x.licor)}</b> liquor</div></div>
+          <div class="dktr-vl"><i class="v" style="width:${Math.round(x.vino / tot * 100)}%"></i><i class="l" style="width:${Math.round(x.licor / tot * 100)}%"></i></div>`;
+        lleva = `<div class="dktr-k">What it usually takes</div>
+          <div class="dktr-prods">${x.productos.map(p => `<div class="dktr-pr"><span>${esc(p.producto)}</span> <i>${p.licor ? 'Liquor' : 'Wine'}</i> <b>${esc(n1(p.b))}</b></div>`).join('')}</div>
+          <p class="dktr-nota">What each guest of a ${esc(e.paquete.nombre)} usually adds, measured on six months of events, times ${inv} guests. The extra to order is for the whole week, at the bottom.</p>`;
+      }
+    }
+    const pest = [['lleva', 'What it takes'], ['hoja', 'Kitchen sheet']].map(([k, l]) =>
+      `<button type="button" role="tab" data-hoja="${k}" class="${_pest === k ? 'on' : ''}" aria-selected="${_pest === k}">${l}</button>`).join('');
+    return `${cab}${arriba}<div class="dktr-tabs" role="tablist">${pest}</div>${_pest === 'hoja' ? htmlHoja(e) : lleva}`;
+  }
+  // La kitchen sheet: las líneas del contrato por categoría, como las da el
+  // servidor (lib/tripleseat.js, hojaDe), y el evento en TripleSeat, donde
+  // está el PDF (la API no lo da).
+  function htmlHoja(e) {
+    const url = EP().enlace ? EP().enlace(e.id) : null;
+    const ir = url ? `<a class="dktr-ts" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open in TripleSeat ↗</a>` : '';
+    if (!e.hoja) return `<p class="dktr-p">TripleSeat sent no kitchen sheet lines for this event.</p>${ir}`;
+    const gs = e.hoja.grupos;
+    return gs.map(g => `<div class="dktr-k">${esc(g.cat)}</div>
+      <div class="dktr-prods">${g.lineas.map(l => `<div class="dktr-pr dktr-hl"><b>${l.n == null ? '—' : esc(n1(l.n))}</b> <span>${l.nombre ? esc(l.nombre) : '—'}</span> <i>${l.precio ? esc(dinero(l.precio)) : '—'}</i></div>`).join('')}</div>`).join('') +
+      `<div class="dktr-tot">${gs.map(g => `<div>${esc(g.cat)} <b>${esc(dinero(g.total))}</b></div>`).join('')}</div>${ir}`;
   }
 
   // ── Bottles: la semana por producto ──
@@ -169,6 +202,8 @@
   function alClic(ev) {
     const d = ev.target.closest('[data-dia]');
     if (d) { _dia = _dia === d.dataset.dia ? null : d.dataset.dia; _vista = 'ev'; return pintar(); }
+    const h = ev.target.closest('[data-hoja]');
+    if (h) { if (h.dataset.hoja !== _pest) { _pest = h.dataset.hoja; pintar(); } return; }
     const e = ev.target.closest('[data-ev]');
     if (e) { _sel = e.dataset.ev; return pintar(); }
     if (ev.target.closest('[data-orders]')) { const M = window.BarStockMobile; if (M && M.ir) M.ir('orders'); }

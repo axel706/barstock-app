@@ -41,7 +41,11 @@ const INDEX = leer('index.html');
 const dia = (k) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
   .format(new Date(Date.now() + k * 864e5));
 const ev = (k, clave, nombre, inv) => ({ id: k + String(nombre), dia: dia(k), invitados: inv, paquete: clave ? { clave, nombre, tipo: 'open' } : null, sinReconocer: !clave });
-const SEMANA = [ev(4, 'silver', 'Silver Open Bar', 88), ev(5, 'consumo', 'Consumption Bar', 60), ev(5, 'gold', 'Gold Open Bar', 45),
+const HOJA = { grupos: [
+  { cat: 'Food', total: 1326, lineas: [{ n: 54, nombre: 'Caesar salad', precio: 9 }, { n: 30, nombre: 'Chicken piccata', precio: 28 }, { n: 1, nombre: null, precio: 0 }] },
+  { cat: 'Beverage', total: 1404, lineas: [{ n: 54, nombre: 'Silver Open Bar', precio: 26 }] }] };
+const SEMANA = [Object.assign(ev(4, 'silver', 'Silver Open Bar', 88), { id: 58038602, tipo: 'Rehearsal dinner', hoja: HOJA }),
+  Object.assign(ev(5, 'consumo', 'Consumption Bar', 60), { tipo: 'Baby shower', hoja: null }), ev(5, 'gold', 'Gold Open Bar', 45),
   ev(6, null, null, 30), ev(10, 'silver', 'Silver Open Bar', 200)];
 
 function escenario(resp, nombre) {
@@ -121,6 +125,32 @@ async function abrir(w) {
   prueba('es LA barra de cristal de todos los pies (desk-header.css)', /#dkTrip \.dktr-pie/.test(leer('styles/desk-header.css').match(/:is\(#dkOrd \.dko-pie[^{]*\{/)[0]));
   prueba('el número de la barra lateral: los eventos de los próximos 7 días', w.BarStockDeskTripleSeat.cuenta() === 4, String(w.BarStockDeskTripleSeat.cuenta()));
   prueba('ni nombres ni notas del cliente', !/Smith|wedding/i.test(el().innerHTML));
+
+  grupo('5b. El tipo de evento y la kitchen sheet (Axel, 2026-12-01, lámina "where the kitchen sheet goes", M2)');
+  spec.alClic({}, tmp.querySelector('[data-vista="ev"]')); await esperar();
+  filas()[0].click(); await esperar();
+  prueba('el tipo, una píldora junto al paquete, en la lista', /Rehearsal dinner/.test(t(filas()[0].querySelector('.m-trip-ty'))) &&
+    /Baby shower/.test(t(filas()[1].querySelector('.m-trip-ty'))) && !filas()[2].querySelector('.m-trip-ty'), filas().map(f => t(f)).join(' | '));
+  prueba('…y en el elegido', /Rehearsal dinner/.test(t(det().querySelector('.m-trip-ty'))));
+  const pest = () => [...det().querySelectorAll('[data-hoja]')];
+  prueba('debajo de las cifras, dos pestañas: What it takes | Kitchen sheet, la primera puesta', pest().map(t).join('|') === 'What it takes|Kitchen sheet' &&
+    pest()[0].classList.contains('on') && /What it usually takes/.test(t(det())), pest().map(t).join('|'));
+  pest()[1].click(); await esperar();
+  prueba('Kitchen sheet: cada línea por categoría, con cantidad, nombre y precio', /Food/.test(t(det())) && /54 Caesar salad \$9/.test(t(det())) &&
+    /30 Chicken piccata \$28/.test(t(det())) && /Beverage/.test(t(det())) && /54 Silver Open Bar \$26/.test(t(det())), t(det()));
+  prueba('…el total de cada categoría', /Food \$1,326/.test(t(det().querySelector('.dktr-tot'))) && /Beverage \$1,404/.test(t(det().querySelector('.dktr-tot'))), t(det().querySelector('.dktr-tot')));
+  prueba('…una línea sin nombre no se inventa uno', /1 — —/.test(t(det())) || /1 —/.test(t(det())), t(det()));
+  const a = det().querySelector('a.dktr-ts');
+  prueba('…y "Open in TripleSeat", al evento, en otra pestaña', !!a && a.getAttribute('href') === 'https://app.tripleseat.com/events/58038602' && a.target === '_blank' && /noopener/.test(a.rel), a && a.outerHTML);
+  prueba('…sin lo de las botellas', !/What it usually takes/.test(t(det())) && pest()[1].classList.contains('on'));
+  filas()[1].click(); await esperar();
+  prueba('otro evento se abre en la misma pestaña; sin líneas lo dice, con el enlace', pest()[1].classList.contains('on') &&
+    /TripleSeat sent no kitchen sheet lines for this event/.test(t(det())) && !!det().querySelector('a.dktr-ts'), t(det()));
+  filas()[3].click(); await esperar();
+  prueba('un bar sin reconocer también tiene las dos pestañas', pest().length === 2);
+  pest()[0].click(); await esperar();
+  prueba('…y vuelve a What it takes', /not recognized/i.test(t(det())) && pest()[0].classList.contains('on'));
+  filas()[0].click(); await esperar();
 
   grupo('6. Sin eventos, un fallo, y sin TripleSeat');
   w = escenario({ estado: 'listo', locacion: 15361, eventos: [] });

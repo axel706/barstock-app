@@ -2296,6 +2296,27 @@ cada evento con SUS invitados, nunca con el promedio):**
   Orders"; sus botones, en la regla de cristal de `#dkInv, #dkOrd, #dkTx,
   #dkTrip`. Las cuentas, de eventos-pedido. Prueba:
   `test-tripleseat-escritorio`.
+- **El tipo de evento y la kitchen sheet** (Axel, 2026-12-01, lámina
+  "where the kitchen sheet goes": M2, con T2 y K3), en la pantalla del
+  teléfono y en la sección del escritorio. El campo de tipo de TripleSeat
+  (`event_type`, `event_style`) viene VACÍO en todos los eventos de WJM, y
+  la API no da el PDF de la hoja de cocina (los documentos traen título y
+  `line_items`, sin enlace). **El tipo** es una píldora rosa (`.m-trip-ty`,
+  en mobile-app.css fuera de su @media: vale también en el escritorio)
+  junto al paquete, que decide el SERVIDOR por las palabras del nombre
+  (`tipoDe` de lib/tripleseat.js: Rehearsal dinner, Baby shower, Birthday,
+  Holiday party, Corporate…; sin palabra, "Other"): el nombre del evento
+  no sale nunca. **La kitchen sheet** es una pestaña dentro del evento,
+  "What it takes | Kitchen sheet" (la elegida se queda al cambiar de
+  evento): las líneas del "Contract & Event Order" por categoría (Food,
+  Beverage…) con cantidad, nombre y precio, el total de cada una y "Open
+  in TripleSeat ↗" (`eventos-pedido.enlace`, `app.tripleseat.com/events/
+  <id>`, sin comprobar contra su TripleSeat). El nombre de cada línea sale
+  de `display_name` o del primer trozo de `long_description` (`hojaDe`),
+  NUNCA de `description`: es texto del coordinador y Axel aceptó
+  enseñarlo sólo aquí (K3); el título del documento no sale. Pruebas: el
+  último grupo de `test-tripleseat-api`, grupo 4 de `test-eventos-pedido`,
+  5b de `test-tripleseat-escritorio` y 2b de `test-tripleseat-telefono`.
 - **1C, el correo del lunes:** "Events this week" tras lo que suele dar
   la semana (`eventosSemana` de src/morning-report.js; `eventosHtml` de
   lib): la frase, un renglón por evento y "Order on top of the usual", o

@@ -647,6 +647,50 @@ grupo('lo anidado, por sus nombres y nunca por sus valores');
   prueba('sin un solo valor', !/Anabela|ana@cliente|Rober|555|Wine Cellar|Bud/.test(txt), txt);
 }
 
+grupo('eventos: el tipo de evento y la kitchen sheet (Axel, 2026-12-01, lámina "where the kitchen sheet goes", M2 con T2 y K3)');
+{
+  // T2: el tipo sale de las palabras del NOMBRE del evento, en el
+  // servidor, y sólo viaja la categoría: el nombre (con el del cliente)
+  // nunca sale. K3: las líneas del contrato (cantidad, nombre y precio) por
+  // categoría, con el nombre de display_name o del primer trozo de
+  // long_description; NUNCA de description, que pega el nombre a su texto.
+  entorno();
+  const det = (id, items) => ({ status: 200, body: { event: { id, location_id: 15361, documents: [{ id: 1, title: 'Contract & Event Order', line_items: items }] } } });
+  const ev = (id, name) => ({ event: { id, name, status: 'DEFINITE', guest_count: 54, event_start: '2026-12-05T18:00:00-05:00', location_id: 15361 } });
+  respuestas = { '/oauth2/token': LOGIN_OK,
+    '/v1/events/search.json': { status: 200, body: { total_pages: 1, results: [
+      ev(201, 'Smith Rehearsal Dinner'), ev(202, "Jenna's Baby Shower"), ev(203, 'Kowalski 70th Birthday'),
+      ev(204, 'Acme Corp holiday party'), ev(205, 'Party at the bar'), ev(206, null)] } },
+    '/v1/events/201.json': det(201, [
+      { display_name: '', category: 'Food', quantity: 54, price: '9.0', total_price: '486.0', description: 'Caesar saladromaine, parmesan',
+        long_description: '<p><strong>Caesar salad</strong></p><p>romaine, parmesan</p>' },
+      { display_name: 'Chicken piccata', category: 'Food', quantity: 30, price: '28.0', total_price: '840.0' },
+      { display_name: '', category: 'Food', quantity: 1, price: '0.0', description: 'Allergy note for the Smith family' },
+      { display_name: '', category: 'Beverage', section: 'Beverage', quantity: 54, price: '26.0', total_price: '1404.0',
+        description: 'Silver Open Barhand crafted brews | house wine',
+        long_description: '<p><strong><u>Silver Open Bar</u></strong></p><p>hand crafted brews | house wine</p>' }]),
+    '/v1/events/202.json': det(202, [{ display_name: 'Consumption Bar', category: 'Beverage', quantity: 1, price: '0.0' }]),
+    '/v1/events/203.json': det(203, []), '/v1/events/204.json': det(204, []), '/v1/events/205.json': det(205, []), '/v1/events/206.json': det(206, [])
+  };
+  const r = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-12-01', event_end_date: '2026-12-08' } });
+  const es = (r.body && r.body.eventos) || [];
+  const de = (id) => es.find(e => e.id === id) || {};
+  prueba('el tipo, de las palabras del nombre', de(201).tipo === 'Rehearsal dinner' && de(202).tipo === 'Baby shower' && de(203).tipo === 'Birthday' &&
+    de(204).tipo === 'Holiday party', JSON.stringify(es.map(e => [e.id, e.tipo])));
+  prueba('   sin una palabra conocida, "Other"; sin nombre, nada', de(205).tipo === 'Other' && de(206).tipo === null, JSON.stringify([de(205).tipo, de(206).tipo]));
+  prueba('   y el nombre no sale nunca', !/Smith|Jenna|Kowalski|Acme|Party at the bar/.test(JSON.stringify(r.body)), JSON.stringify(r.body).match(/.{40}(Smith|Jenna|Kowalski|Acme).{20}/));
+  const h = de(201).hoja || {};
+  const g = (c) => (h.grupos || []).find(x => x.cat === c) || {};
+  prueba('la hoja, por categoría: Food y Beverage, en ese orden', (h.grupos || []).map(x => x.cat).join(',') === 'Food,Beverage', JSON.stringify(h));
+  prueba('   cada línea con cantidad, nombre y precio', JSON.stringify((g('Food').lineas || [])[0]) === JSON.stringify({ n: 54, nombre: 'Caesar salad', precio: 9 }) &&
+    ((g('Food').lineas || [])[1] || {}).nombre === 'Chicken piccata', JSON.stringify(g('Food').lineas));
+  prueba('   el nombre del primer trozo de long_description, nunca de description', ((g('Beverage').lineas || [])[0] || {}).nombre === 'Silver Open Bar' &&
+    !/hand crafted|romaine|Allergy|Smith family/.test(JSON.stringify(h)), JSON.stringify(h));
+  prueba('   una línea sin nombre se queda, sin nombre', (g('Food').lineas || [])[2] && (g('Food').lineas || [])[2].nombre === null, JSON.stringify(g('Food').lineas));
+  prueba('   y el total de cada categoría', g('Food').total === 1326 && g('Beverage').total === 1404, JSON.stringify([g('Food').total, g('Beverage').total]));
+  prueba('un evento sin líneas, sin hoja', de(203).hoja === null, JSON.stringify(de(203).hoja));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') +
             '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

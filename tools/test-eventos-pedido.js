@@ -126,7 +126,8 @@ grupo('4 · los próximos eventos de TripleSeat');
   const llamadas = [];
   const paginas = {
     1: { ok: true, paginas: 2, eventos: [
-      { id: 1, dia: '2026-12-03', invitados: 80, estado: 'DEFINITE', paquetes: [{ clave: 'silver', nombre: 'Silver Open Bar', tipo: 'open', horas: 3 }], sinReconocer: 0 },
+      { id: 1, dia: '2026-12-03', invitados: 80, estado: 'DEFINITE', paquetes: [{ clave: 'silver', nombre: 'Silver Open Bar', tipo: 'open', horas: 3 }], sinReconocer: 0,
+        tipo: 'Rehearsal dinner', hoja: { grupos: [{ cat: 'Food', total: 486, lineas: [{ n: 54, nombre: 'Caesar salad', precio: 9 }] }] }, nombre: 'Smith Rehearsal' },
       { id: 2, dia: '2026-12-04', invitados: 50, estado: 'TENTATIVE', paquetes: [{ clave: 'gold', nombre: 'Gold Open Bar', tipo: 'open' }], sinReconocer: 0 },
       { id: 3, dia: '2026-12-05', invitados: 30, estado: 'DEFINITE', paquetes: [], sinReconocer: 0 }] },
     2: { ok: true, paginas: 2, eventos: [
@@ -150,8 +151,12 @@ grupo('4 · los próximos eventos de TripleSeat');
     r.eventos.find(e => e.id === 4).sinReconocer === true, JSON.stringify(r.eventos.find(e => e.id === 4)));
   prueba('sin bebida no es un evento de bar: se cuenta aparte', !r.eventos.some(e => e.id === 3) && r.sinBar === 1, r.sinBar);
   prueba('lo que TripleSeat no dio se cuenta aparte, con su código', !r.eventos.some(e => e.id === 5) && r.sinDetalle === 1, r.sinDetalle);
-  prueba('sin nombres ni textos: sólo id, día, invitados y paquete', r.eventos.every(e => Object.keys(e).every(k => ['id', 'dia', 'invitados', 'paquete', 'sinReconocer'].includes(k))),
-    JSON.stringify(Object.keys(r.eventos[0] || {})));
+  prueba('sin nombres ni textos: id, día, invitados, paquete, y el tipo y la hoja que da el servidor', r.eventos.every(e => Object.keys(e).every(k => ['id', 'dia', 'invitados', 'paquete', 'sinReconocer', 'tipo', 'hoja'].includes(k))) &&
+    !/Smith/.test(JSON.stringify(r.eventos)), JSON.stringify(Object.keys(r.eventos[0] || {})));
+  const e1 = r.eventos.find(e => e.id === 1) || {};
+  prueba('el tipo y la kitchen sheet pasan tal cual (2026-12-01, M2)', e1.tipo === 'Rehearsal dinner' && e1.hoja && e1.hoja.grupos[0].lineas[0].nombre === 'Caesar salad', JSON.stringify(e1));
+  prueba('   sin ellos (un servidor de antes), null', (r.eventos.find(e => e.id === 6) || {}).tipo === null && r.eventos.find(e => e.id === 6).hoja === null);
+  prueba('el enlace al evento en TripleSeat, sólo con su id', E.enlace && E.enlace(58038602) === 'https://app.tripleseat.com/events/58038602' && E.enlace(null) === null);
 
   llamadas.length = 0;
   const r2 = await E.proximos({ dias: 14, hoy: '2026-12-01' });

@@ -25,7 +25,8 @@
   // Una pantalla fija como Counts y Running out (.m-trip, en la regla de
   // :has que esconde lo de debajo). Las pestañas, en la MISMA regla de
   // cristal de #mhTabs (#mtTabs). Ni nombres ni notas del cliente: sólo
-  // lo que da eventos-pedido (día, paquete, invitados). Nada escribe.
+  // lo que da eventos-pedido (día, paquete, invitados, el tipo y la
+  // kitchen sheet; 2026-12-01, M2). Nada escribe.
 
   const EP = () => window.BarStockEventosPedido;
   const M = () => window.BarStockMobile;
@@ -44,6 +45,24 @@
 
   let _el = null, _res = null, _error = '', _cargando = false, _gen = 0, _quitarIrse = null;
   let _dia = null, _tab = 'ev', _abiertos = new Set();
+  // La pestaña de un evento abierto (Axel, 2026-12-01, lámina "where the
+  // kitchen sheet goes", M2): 'lleva' (lo que se lleva) u 'hoja' (la
+  // kitchen sheet). Una para todos: quien mira hojas pasa de una a otra.
+  let _pest = 'lleva';
+  const dinero = (v) => '$' + (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v) || 0) ? 0 : 2, maximumFractionDigits: 2 });
+
+  // La kitchen sheet: las líneas del contrato por categoría, como las da el
+  // servidor (lib/tripleseat.js, hojaDe), y el evento en TripleSeat, donde
+  // está el PDF (la API no lo da).
+  function htmlHoja(e) {
+    const url = EP().enlace ? EP().enlace(e.id) : null;
+    const ir = url ? `<a class="m-trip-ts" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open in TripleSeat ↗</a>` : '';
+    if (!e.hoja) return `<p class="m-trip-p">TripleSeat sent no kitchen sheet lines for this event.</p>${ir}`;
+    const gs = e.hoja.grupos;
+    return gs.map(g => `<div class="m-trip-hk">${esc(g.cat)}</div>${g.lineas.map(l =>
+      `<div class="m-trip-hl"><b>${l.n == null ? '—' : esc(n1(l.n))}</b> <span>${l.nombre ? esc(l.nombre) : '—'}</span> <i>${l.precio ? esc(dinero(l.precio)) : '—'}</i></div>`).join('')}`).join('') +
+      `<div class="m-trip-tot">${gs.map(g => `<div>${esc(g.cat)} <b>${esc(dinero(g.total))}</b></div>`).join('')}</div>${ir}`;
+  }
 
   // La semana: de hoy a 7 días (lo de la tarjeta del Home).
   function ventana() { const d = hoyNY(); return { desde: d, hasta: masDias(d, 7) }; }
@@ -97,21 +116,30 @@
     const que = e.paquete ? (/open bar$/i.test(e.paquete.nombre) ? 'open bar' : 'bar') : 'not recognized';
     let det = '';
     if (abierto) {
-      if (!e.paquete) det = `<p class="m-trip-p">TripleSeat's beverage line matches no package on the sheet, so there is no estimate.</p>`;
-      else if (!d) det = `<p class="m-trip-p">What this package drinks is not measured for this location yet.</p>`;
+      // Arriba lo que no cambia con la pestaña (lo que incluye); abajo, lo
+      // de la pestaña: las botellas o la kitchen sheet.
+      let arriba = '', lleva = '';
+      if (!e.paquete) lleva = `<p class="m-trip-p">TripleSeat's beverage line matches no package on the sheet, so there is no estimate.</p>`;
       else {
-        const tot = d.vino + d.licor || 1;
-        det = `${E.incluye(loc, e.paquete.clave) ? `<p class="m-trip-p">${esc(E.incluye(loc, e.paquete.clave))}</p>` : ''}
-          <div class="m-trip-vl"><i class="v" style="width:${Math.round(d.vino / tot * 100)}%"></i><i class="l" style="width:${Math.round(d.licor / tot * 100)}%"></i></div>
-          <div class="m-trip-ley"><span class="v">Wine ${Math.round(d.vino)}</span> <span class="l">Liquor ${Math.round(d.licor)}</span></div>
-          <div class="m-trip-prods">${d.productos.filter(x => x.b >= 0.3).slice(0, 6).map(x =>
-            `<div><span>${esc(x.producto)}</span> <b>${esc(n1(x.b))}</b></div>`).join('')}</div>`;
+        const inc = E.incluye(loc, e.paquete.clave);
+        arriba = inc ? `<p class="m-trip-p">${esc(inc)}</p>` : '';
+        if (!d) lleva = `<p class="m-trip-p">What this package drinks is not measured for this location yet.</p>`;
+        else {
+          const tot = d.vino + d.licor || 1;
+          lleva = `<div class="m-trip-vl"><i class="v" style="width:${Math.round(d.vino / tot * 100)}%"></i><i class="l" style="width:${Math.round(d.licor / tot * 100)}%"></i></div>
+            <div class="m-trip-ley"><span class="v">Wine ${Math.round(d.vino)}</span> <span class="l">Liquor ${Math.round(d.licor)}</span></div>
+            <div class="m-trip-prods">${d.productos.filter(x => x.b >= 0.3).slice(0, 6).map(x =>
+              `<div><span>${esc(x.producto)}</span> <b>${esc(n1(x.b))}</b></div>`).join('')}</div>`;
+        }
       }
+      const pest = [['lleva', 'What it takes'], ['hoja', 'Kitchen sheet']].map(([k, l]) =>
+        `<button type="button" role="tab" data-hoja="${k}" class="${_pest === k ? 'on' : ''}" aria-selected="${_pest === k}">${l}</button>`).join('');
+      det = `${arriba}<div class="m-trip-tabs" role="tablist">${pest}</div>${_pest === 'hoja' ? htmlHoja(e) : lleva}`;
     }
     return `<div class="m-trip-ev${abierto ? ' abierto' : ''}">
       <button type="button" class="m-trip-evb" data-ev="${i}" aria-expanded="${abierto}">
         <span class="d">${esc(corto(e.dia))}</span>
-        <span class="p"><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(pk)}</i> ${esc(que)}</span>
+        <span class="p"><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(pk)}</i> ${e.tipo ? `<i class="m-trip-ty">${esc(e.tipo)}</i>` : esc(que)}</span>
         <span class="g">${Number(e.invitados) || 0}</span>
         <span class="b">${d ? '≈' + Math.round(d.total) + ' btl' : '—'}</span>
       </button>
@@ -173,6 +201,8 @@
   function alTocar(ev) {
     const d = ev.target.closest('[data-dia]');
     if (d) { _dia = _dia === d.dataset.dia ? null : d.dataset.dia; _tab = 'ev'; return pintar(); }
+    const h = ev.target.closest('[data-hoja]');
+    if (h) { if (h.dataset.hoja !== _pest) { _pest = h.dataset.hoja; pintar(); } return; }
     const t = ev.target.closest('[data-tab]');
     if (t) { if (t.dataset.tab !== _tab) { _tab = t.dataset.tab; pintar(); } return; }
     const e = ev.target.closest('[data-ev]');
@@ -201,7 +231,7 @@
     const m = M();
     if (m && m.alIrse) _quitarIrse = m.alIrse(cerrar);
     if (m && m.sinPestana) m.sinPestana(true);
-    _dia = null; _tab = 'ev'; _abiertos = new Set();
+    _dia = null; _tab = 'ev'; _abiertos = new Set(); _pest = 'lleva';
     cargar();
   }
 
