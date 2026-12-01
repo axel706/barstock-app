@@ -461,5 +461,7 @@
     };
   }
 
-  window.BarStockMorningReport = { datos, montar, esc, partir };
+  // `facturas`: la tarjeta MarginEdge del Home lee el estado de cada
+  // factura (All in, short, No order) con esta MISMA lectura y reparto.
+  window.BarStockMorningReport = { datos, montar, esc, partir, facturas: facturasNuevas };
 })();

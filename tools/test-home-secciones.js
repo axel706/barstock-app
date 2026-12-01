@@ -93,6 +93,16 @@ async function entorno(o) {
     w.__tsAbierta = 0;
     w.BarStockMobileTripleSeat = { abrir: () => { w.__tsAbierta++; } };
   }
+  if (o.me !== undefined) {
+    w.__me = { sync: 0, inv: 0 };
+    w.BarStockWeeklyCycle = { estado: () => 'done', resetAt: () => o.meDesde + 'T17:00:00Z', fmtDate: () => o.meDesde };
+    w.BarStockMobileInvoices = { resumen: async () => {
+      if (o.me === 'error') throw new Error('HTTP 500 reading invoices');
+      return o.me; } };
+    w.BarStockIntegrations = { ultimoSync: async () => '2026-11-11T13:00:00Z' };
+    w.BarStockMorningReport = { facturas: async () => ({ lista: o.meEstados || [] }) };
+    w.BarStockMobileOrders = { abrirSeccion: (x) => { w.__me.inv++; w.__me.sec = x; } };
+  }
   new Function(leer('src/mobile-home.js'))();
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   const host = w.document.createElement('div');
@@ -202,6 +212,50 @@ grupo('TripleSeat: la tarjeta estándar');
   const { host } = await entorno({ eventos: [], hoyEv: '2026-11-11' });
   tabs(host)[1].click(); await esperar(30);
   prueba('sin eventos, la tarjeta entera y lo dice', !!host.querySelector('#mhTrip .m-ts-g') && /No events with a bar/.test(txt(host.querySelector('#mhTrip'))), txt(host.querySelector('#mhTrip')));
+}
+
+grupo('MarginEdge: la tarjeta estándar');
+const hoyNY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const D1 = sumar(hoyNY, -2), D2 = sumar(hoyNY, -1);
+{
+  const F = (id, vendor, fecha, total, sueltas) => ({ id, vendor, fecha, total, sueltas: sueltas || 0 });
+  const me = { n: 5, unidades: 80, dinero: 6400, sueltas: 3, ultima: D2, conectado: true,
+    porDia: {},
+    facturas: [F('a', 'SOUTHERN GLAZER', D2, 2100), F('b', 'BREAKTHRU', D2, 1600, 3), F('c', 'WINE MERCHANT', D2, 1200),
+      F('d', 'LOOP', D1, 200), F('e', 'SOUTHERN GLAZER', D1, 1300)] };
+  const estados = [{ id: 'a', sinOrden: false, ordenes: [{ estado: 'ok' }] }, { id: 'b', sinOrden: false, ordenes: [{ estado: 'short', cortos: [{}, {}] }] },
+    { id: 'e', sinOrden: true, ordenes: [] }];
+  const { w, host } = await entorno({ me, meEstados: estados, meDesde: D1 });
+  tabs(host)[2].click();
+  await esperar(40);
+  const c = host.querySelector('#mhMe .m-ts');
+  prueba('la tarjeta, de alto fijo, con el logo de MarginEdge', !!c && c.classList.contains('m-tj') && !!c.querySelector('img[src^="assets/brands/marginedge.png"]'));
+  prueba('Invoices | Vendors', !!c.querySelector('[data-mv="facturas"].on') && !!c.querySelector('[data-mv="proveedores"]'));
+  prueba('cuándo se sincronizó', /synced/i.test(txt(c.querySelector('.m-ts-sync'))), txt(c.querySelector('.m-ts-sync')));
+  prueba('la cifra: lo facturado del ciclo y cuántas facturas', /\$6,400/.test(txt(c.querySelector('.m-ts-hero'))) && /5 invoices/.test(txt(c.querySelector('.m-ts-hero'))),
+    txt(c.querySelector('.m-ts-hero')));
+  const barras = [...c.querySelectorAll('.m-ts-g [data-md]')];
+  prueba('siete barras (lo que aún no llega, quieto), el dinero de cada día', c.querySelectorAll('.m-ts-g .m-ts-b').length === 7 && barras.some(b => /\$4\.9k/.test(txt(b))) && barras.some(b => /\$1\.5k/.test(txt(b))),
+    barras.map(b => txt(b)).join(','));
+  const filas = () => [...host.querySelectorAll('#mhMe .m-tj-r')];
+  prueba('cuatro facturas, la más nueva primero, con su estado', filas().length === 4 && /SOUTHERN/.test(txt(filas()[0])) && /All in/.test(txt(filas()[0])) &&
+    /2 short/.test(txt(filas()[1])) && /No order/.test(txt(filas()[3])), filas().map(txt).join(' | '));
+  prueba('…y "+1 more" al pie', /\+1 more/.test(txt(host.querySelector('#mhMe .m-ts-pie'))));
+  prueba('lo que arreglar, en ámbar: "3 to fix"', /3 to fix/.test(txt(host.querySelector('#mhMe [data-mfix]'))));
+  host.querySelector('#mhMe [data-mv="proveedores"]').click();
+  prueba('Vendors: el dinero por proveedor', /SOUTHERN GLAZER/.test(txt(filas()[0])) && /\$3,400/.test(txt(filas()[0])), filas().map(txt).join(' | '));
+  host.querySelector('#mhMe [data-minv]').click();
+  prueba('Invoices › lleva a Orders › Invoices', w.__me.inv === 1 && w.__me.sec === 'inv');
+}
+{
+  const { host } = await entorno({ meDesde: D1, me: { n: 0, unidades: 0, dinero: 0, sueltas: 0, ultima: '', conectado: false, porDia: {}, facturas: [] } });
+  tabs(host)[2].click(); await esperar(40);
+  prueba('sin MarginEdge en la locación, lo dice', /not connected/i.test(txt(host.querySelector('#mhMe'))), txt(host.querySelector('#mhMe')));
+}
+{
+  const { host } = await entorno({ me: 'error', meDesde: D1 });
+  tabs(host)[2].click(); await esperar(40);
+  prueba('si falla la lectura, lo que pasó', /HTTP 500/.test(txt(host.querySelector('#mhMe'))), txt(host.querySelector('#mhMe')));
 }
 
 grupo('Movement y Changes siguen, escondidas (BarStockHomeViejas)');

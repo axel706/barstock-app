@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261130-205519",
+    "items": [
+      "Home tabs: Toast, TripleSeat and MarginEdge, same size",
+      "TripleSeat card: the week of events and what to order",
+      "MarginEdge card: this cycle by day and vendor, with Sync"
+    ]
+  },
+  {
     "build": "20261130-203009",
     "items": [
       "TripleSeat on the desktop: the week summary sits in one card"
@@ -180,12 +188,6 @@
     "build": "20261128-201346",
     "items": [
       "Counts: the money bars show the whole count"
-    ]
-  },
-  {
-    "build": "20261128-120518",
-    "items": [
-      "Phone greeting: the full green-to-blue gradient"
     ]
   }
 ]

@@ -372,8 +372,10 @@
     if (!isFinite(ms)) return '';
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
   };
+  // Sin `dias`, todas (la tarjeta MarginEdge del Home: sólo quiere el
+  // estado de cada una, por su id).
   function resumenFacturas({ facturas, recibos, recortadas, repartido, dias }) {
-    const quiero = new Set(dias || []);
+    const quiero = dias ? new Set(dias) : null;
     const porFact = new Map();
     for (const r of recibos || []) {
       if (!r.factId) continue;
@@ -395,7 +397,7 @@
     const out = [];
     for (const [id, rs] of porFact) {
       const m = meta.get(id);
-      if (!m || !quiero.has(m.dia)) continue;
+      if (!m || (quiero && !quiero.has(m.dia))) continue;
       const ids = [...new Set(rs.map(r => r.orden).filter(Boolean))];
       const ordenes = ids.map(oid => {
         const o = ordenDe.get(oid) || {};
@@ -404,7 +406,7 @@
         const sobras = items.filter(i => i.recibido > i.pedido).length;
         return { po: o.po_number || o.app_order_id || '', estado: cortos.length ? 'short' : sobras ? 'over' : 'ok', cortos, sobras };
       });
-      out.push({ vendor: m.vendor, numero: m.numero, fecha: m.fecha, dia: m.dia,
+      out.push({ id, vendor: m.vendor, numero: m.numero, fecha: m.fecha, dia: m.dia,
         // El dinero, sólo de las líneas con botella (sus recibos): es lo
         // de la barra. qty × precio es la línea (en cajas: ×N y ÷N).
         total: Math.round(rs.reduce((a, r) => a + (Number(r.qty) || 0) * (Number(r.precio) || 0), 0) * 100) / 100,

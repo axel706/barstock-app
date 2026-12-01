@@ -289,6 +289,33 @@ dónde a dónde, en `transfer-confirm.js`, por eso `home-cartas.js` carga
 antes que él). Pruebas:
 `test-carrusel-cartas` y 1b de `test-transfer-confirm`.
 
+**Debajo del carrusel, Toast · TripleSeat · MarginEdge** (Axel,
+2026-12-01, lámina "one card, three connections"): las pestañas
+(`#mhTabs`) son las tres conexiones, SIEMPRE las tres; una tarjeta sin
+datos dice por qué (sin conectar, leyendo, lo que contestó). Movement y
+Changes se escondieron sin borrar el código: con
+`window.BarStockHomeViejas` vuelven detrás. **Las tres tarjetas son UNA
+forma** (`.m-tj` sobre `.m-ts`, la de Toast), pieza por pieza en el
+mismo sitio: logo y selector, la línea de estado, ‹ periodo ›, la cifra
+con su píldora (y en Toast $ la leyenda en el mismo renglón,
+`.m-ts-fila`), siete barras (tocar un día filtra; otra vez, todo), cuatro
+renglones y los botones al pie. **De alto FIJO**: 40 × `--m-base` (560
+px), "entre el actual de toast y tu mockup de triple seat"; nada la hace
+crecer, lo que no cabe va detrás de su botón ("+N more"). Antes de añadir
+algo, medir que cabe en las tres vistas de cada una. Toast: Bottles | $,
+Full report y All products al pie. TripleSeat (`pintarTrip`): Events |
+Bottles, la semana desde hoy y las tres siguientes (cada una se lee al ir
+a ella), invitados con ≈ botellas y lo de más (eventos-pedido), All
+events (la pantalla) y "Order N extra". MarginEdge (`pintarMe`): Invoices
+| Vendors ("Vendors" y no "Categories" de la lámina: casi nada tiene
+categoría), todo de UNA lectura, la de Spent this cycle
+(`mobile-invoices.resumen`, que da también cada factura), el estado de
+cada factura con `morning-report.facturas` (el reparto del correo y de
+Sent), y al pie "N to fix" en ámbar (la hoja de Spent), Sync e Invoices ›;
+sin ‹ › (sólo se leen las del ciclo abierto). La tarjeta TripleSeat del
+carrusel y la cifra Spent this cycle se quedan: son los avisos cortos.
+Prueba: `test-home-secciones`.
+
 El radio de las tarjetas del carrusel (`.m-hero`) es **20px**, y es la
 referencia cuando pida "como las tarjetas". Las filas de Inventory (`.m-inv`) son
 del tamaño de las tarjetas de Running out (Axel, 2026-11-15, opción B):

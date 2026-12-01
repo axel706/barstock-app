@@ -2268,6 +2268,158 @@
     Object.keys(todas).forEach(k => { const el = host.querySelector(todas[k][1]); if (el) el.hidden = _pestana !== k; });
     if (viejas) { pintarMovement(host); pintarChanges(host, ch); }
     pintarTrip(host);
+    pintarMe(host);
+  }
+
+  // ── MarginEdge: la tarjeta estándar (2026-12-01) ──────────────────────
+  //
+  // Las piezas de la de Toast: el logo e Invoices | Vendors; cuándo se
+  // sincronizó; el ciclo; lo facturado con cuántas facturas; el dinero
+  // de cada día (tocar uno filtra); cuatro facturas con su estado (o el
+  // dinero por proveedor) y, al pie, lo que hay que arreglar en ámbar,
+  // Sync e Invoices ›. TODO sale de UNA lectura, la de "Spent this cycle"
+  // (_entregas, mobile-invoices.resumen): el total, cada factura, los días
+  // y los proveedores suman lo mismo. El estado de cada factura (All in,
+  // short, No order) es el del correo y de Sent: morning-report.facturas,
+  // sobre el reparto de order-receipts; se lee al abrir la pestaña.
+  // "Vendors" y no "Categories" (la lámina): casi nada del inventario
+  // tiene categoría, y la tarjeta diría "uncategorized" en casi todo.
+  // Sin ‹ › en el periodo: las facturas se leen sólo del ciclo abierto, y
+  // unas flechas que no llevan a ningún sitio mentirían.
+  let _meVista = 'facturas', _meDia = null;
+  let _meEstados = null, _meEstadosDe = null, _meEstadosPidiendo = false;
+  // Otra clave de logo que la cifra de arriba (data-logo="marginedge"):
+  // conservarLogos MUEVE el elemento guardado, y uno solo para las dos se
+  // iría de la cifra a la tarjeta.
+  const LOGO_ME_TJ = '<img class="m-ts-logo m-tj-melogo" data-logo="marginedge-tj" src="assets/brands/marginedge.png?v=1" width="480" height="65" alt="MarginEdge">';
+  const kDinero = (n) => n >= 1000 ? '$' + (Math.round(n / 100) / 10) + 'k' : '$' + Math.round(n);
+
+  function cargarEstadosMe() {
+    const MR = window.BarStockMorningReport;
+    if (!MR || !MR.facturas || _meEstadosPidiendo || _meEstadosDe === _entregasDe) return;
+    _meEstadosPidiendo = true;
+    const de = _entregasDe;
+    Promise.resolve().then(() => MR.facturas())
+      .then(r => { _meEstados = new Map(((r && r.lista) || []).map(f => [String(f.id), f])); })
+      .catch(e => { console.warn('[home] estado de las facturas', e); _meEstados = new Map(); })
+      .then(() => {
+        _meEstadosDe = de; _meEstadosPidiendo = false;
+        const host = document.querySelector('.m-screen[data-screen="home"]');
+        if (host) pintarMe(host);
+      });
+  }
+
+  function estadoMe(id) {
+    const f = _meEstados && _meEstados.get(String(id));
+    if (!f) return null;
+    if (f.sinOrden) return { t: 'No order', c: 'no' };
+    const cortos = (f.ordenes || []).reduce((t, o) => t + ((o.cortos || []).length), 0);
+    if (cortos) return { t: cortos + ' short', c: 'sh' };
+    if ((f.ordenes || []).some(o => o.estado === 'over')) return { t: 'More than ordered', c: 'sh' };
+    return { t: 'All in', c: 'ok' };
+  }
+
+  function pintarMe(host) {
+    const caja = host && host.querySelector('#mhMe');
+    if (!caja) return;
+    const E = _entregas;
+    const nada = (t) => `<div class="m-ts m-tj"><div class="m-ts-h m-ts-marca"><span class="m-ts-ti">${LOGO_ME_TJ}</span></div><p class="m-tj-nada">${esc(t)}</p></div>`;
+    let html;
+    if (E === null) html = nada('Reading invoices from MarginEdge…');
+    else if (!E) html = nada('MarginEdge is not connected at this location.');
+    else if (E.error) html = nada('Could not read invoices: ' + E.error);
+    else if (E.conectado === false) html = nada('MarginEdge is not connected at this location yet. Connect it from Settings › Connections on a computer.');
+    else {
+      if (!caja.hidden) cargarEstadosMe();
+      const W = window.BarStockWeeklyCycle;
+      const ini = W && W.resetAt && W.resetAt();
+      const hoy = fechaNY(Date.now());
+      let desde = ini ? fechaNY(Date.parse(ini)) : masDiasF(hoy, -6);
+      // Un ciclo de más de una semana (un salto): los siete últimos días.
+      if (masDiasF(desde, 6) < hoy) desde = masDiasF(hoy, -6);
+      const dias = Array.from({ length: 7 }, (_, j) => masDiasF(desde, j));
+      const fs = (E.facturas || []).slice().sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.total - a.total));
+      const porDia = dias.map(d => fs.filter(f => f.fecha === d).reduce((t, f) => t + (Number(f.total) || 0), 0));
+      const tope = Math.max(1, ...porDia);
+      const dia = _meDia && dias.includes(_meDia) ? _meDia : null;
+      const lista = dia ? fs.filter(f => f.fecha === dia) : fs;
+      const total = dia ? lista.reduce((t, f) => t + (Number(f.total) || 0), 0) : E.dinero;
+      const n = dia ? lista.length : E.n;
+      const arreglar = (E.sueltas || 0) + (_precios || 0);
+      const rot = (d) => MES[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
+      const VL = window.BarStockVendorLogo;
+      let filas, mas;
+      if (_meVista === 'proveedores') {
+        const por = new Map();
+        lista.forEach(f => { const x = por.get(f.vendor) || { v: f.vendor, t: 0, n: 0 }; x.t += Number(f.total) || 0; x.n++; por.set(f.vendor, x); });
+        const ps = [...por.values()].sort((a, b) => b.t - a.t);
+        mas = Math.max(0, ps.length - 4);
+        filas = ps.slice(0, 4).map(x => `<div class="m-ts-r m-tj-r m-tj-re"><span class="n">${VL ? VL.html(x.v) : ''}<span class="m-tj-v">${esc(x.v)}</span></span>
+          <span class="v"><b>${dinero0(x.t)}</b><small>${x.n} invoice${x.n === 1 ? '' : 's'}</small></span></div>`);
+      } else {
+        mas = Math.max(0, lista.length - 4);
+        filas = lista.slice(0, 4).map(f => {
+          const st = estadoMe(f.id);
+          return `<div class="m-ts-r m-tj-r m-tj-re"><span class="n">${VL ? VL.html(f.vendor) : ''}<span class="m-tj-v">${esc(f.vendor)}</span>${st ? `<i class="m-tj-st ${st.c}">${esc(st.t)}</i>` : ''}</span>
+            <span class="v"><b>${dinero0(f.total)}</b><small>${f.fecha ? esc(diaCorto(f.fecha)) : ''}</small></span></div>`;
+        });
+      }
+      const vacio = !lista.length ? `<p class="m-tj-vacio">${dia ? 'No invoices that day.' : 'No invoices yet this cycle.'}</p>` : '';
+      html = `
+      <div class="m-ts m-tj">
+        <div class="m-ts-h m-ts-marca">
+          <span class="m-ts-ti">${LOGO_ME_TJ}
+            <span class="m-ts-sync${E.revisado ? '' : ' vieja'}">Invoices · <span data-mpie>${E.revisado ? 'synced ' + esc(hace(E.revisado)) : 'never synced'}</span><i aria-hidden="true"></i></span></span>
+          <span class="m-ts-acc"><span class="m-ts-seg" role="group" aria-label="Show invoices or vendors">
+            <button type="button" class="${_meVista === 'proveedores' ? '' : 'on'}" data-mv="facturas">Invoices</button>
+            <button type="button" class="${_meVista === 'proveedores' ? 'on' : ''}" data-mv="proveedores">Vendors</button>
+          </span></span>
+        </div>
+        <div class="m-ts-sem"><button type="button" class="m-ts-semt${dia ? '' : ' on'}" data-msemt>${ini ? 'This cycle · since ' + esc(rot(fechaNY(Date.parse(ini)))) : 'Last 7 days'}</button></div>
+        <div class="m-ts-t m-ts-hero"><b>${dinero0(total)}</b><span>${n} invoice${n === 1 ? '' : 's'}${dia ? ' · ' + esc(diaCorto(dia)) : ''}</span></div>
+        <div class="m-ts-fila"><em class="m-ts-pill m-tj-pm">${dia ? 'Invoiced that day' : (E.unidades || 0) + ' unit' + (E.unidades === 1 ? '' : 's') + ' in'}</em></div>
+        <div class="m-ts-g m-tj-g m-tj-gm">
+          ${dias.map((d, j) => d > hoy ? `<div class="m-ts-b fut" aria-hidden="true"></div>` : `<div class="m-ts-b${dia === d ? ' on' : ''}${porDia[j] ? '' : ' vacio'}" data-md="${j}" role="button" tabindex="0" aria-label="${esc(diaCorto(d))}: ${dinero0(porDia[j])}">
+            <em>${porDia[j] ? kDinero(porDia[j]) : ''}</em><i style="height:${porDia[j] ? Math.max(6, porDia[j] / tope * 100).toFixed(1) : 3}%"></i></div>`).join('')}
+        </div>
+        <div class="m-ts-d">${dias.map(d => `<span class="${d > hoy ? 'fut' : dia === d ? 'on' : ''}">${DSEM[new Date(d + 'T12:00:00Z').getUTCDay()]}</span>`).join('')}</div>
+        <div class="m-ts-top">
+          <div class="m-ts-top-h m-tj-h"><span>${_meVista === 'proveedores' ? 'Vendors' : 'Invoices'} · ${dia ? esc(diaCorto(dia)) : 'this cycle'}</span><small>${dia ? 'tap again for the cycle' : 'tap a day to filter'}</small></div>
+          ${filas.join('')}${vacio}
+        </div>
+        <div class="m-ts-pie">
+          ${mas ? `<span class="m-tj-mas">+${mas} more</span>` : ''}
+          ${arreglar ? `<button type="button" class="m-ts-mas m-tj-ambar" data-mfix>${arreglar} to fix</button>` : ''}
+          <button type="button" class="m-ts-mas m-tj-sync" data-msync aria-label="Sync with MarginEdge"><i class="ti ti-refresh" aria-hidden="true"></i> Sync</button>
+          <button type="button" class="m-ts-mas" data-minv>Invoices <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>`;
+    }
+    if (caja._html !== html) { caja.innerHTML = html; caja._html = html; conservarLogos(caja); }
+    const repintar = () => pintarMe(host);
+    caja.querySelectorAll('[data-mv]').forEach(b => { b.onclick = () => { _meVista = b.dataset.mv; repintar(); }; });
+    const semt = caja.querySelector('[data-msemt]');
+    if (semt) semt.onclick = () => { _meDia = null; repintar(); };
+    caja.querySelectorAll('[data-md]').forEach(b => {
+      const elegir = () => {
+        const W = window.BarStockWeeklyCycle, ini = W && W.resetAt && W.resetAt(), hoy = fechaNY(Date.now());
+        let desde = ini ? fechaNY(Date.parse(ini)) : masDiasF(hoy, -6);
+        if (masDiasF(desde, 6) < hoy) desde = masDiasF(hoy, -6);
+        const d = masDiasF(desde, Number(b.dataset.md));
+        _meDia = _meDia === d ? null : d; repintar();
+      };
+      b.onclick = elegir;
+      b.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(); } };
+    });
+    const fix = caja.querySelector('[data-mfix]');
+    if (fix) fix.onclick = () => hojaGasto(false);
+    const sync = caja.querySelector('[data-msync]');
+    if (sync) {
+      if (_sincronizando) { sync.classList.add('girando'); sync.disabled = true; _botonesSync.add(sync); }
+      sync.onclick = () => sincronizarMarginEdge(sync, caja.querySelector('[data-mpie]'));
+    }
+    const inv = caja.querySelector('[data-minv]');
+    if (inv) inv.onclick = () => { const O = window.BarStockMobileOrders; if (O && O.abrirSeccion) O.abrirSeccion('inv'); };
   }
 
   // ── TripleSeat: la tarjeta estándar (2026-12-01) ──────────────────────
@@ -2357,7 +2509,7 @@
         filas = evs.slice(0, 4).map(e => {
           const b = btl(e);
           return `<div class="m-ts-r m-tj-r m-tj-re"><span class="n"><span class="m-tj-d">${esc(diaCorto(e.dia))}</span>${e.paquete
-            ? `<i class="m-hc-pk m-hc-pk-${esc(e.paquete.clave)}">${esc(EP.corto(e.paquete.nombre))}</i>` : '<i class="m-hc-pk m-hc-pk-no">Bar ?</i>'}${e.tipo ? `<span class="m-tj-ty">${esc(e.tipo)}</span>` : ''}</span>
+            ? `<i class="m-hc-pk m-tj-pk m-hc-pk-${esc(e.paquete.clave)}">${esc(EP.corto(e.paquete.nombre))}</i>` : '<i class="m-hc-pk m-tj-pk m-hc-pk-no">Bar ?</i>'}${e.tipo ? `<span class="m-tj-ty">${esc(e.tipo)}</span>` : ''}</span>
             <span class="v"><b>${Number(e.invitados) || 0}</b><small>${b ? '≈' + Math.round(b) + ' btl' : '—'}</small></span></div>`;
         });
       }

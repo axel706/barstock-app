@@ -1633,7 +1633,10 @@
       const k = String(f.fecha || '').slice(0, 10);
       if (k) porDia[k] = (porDia[k] || 0) + 1;
     }
-    return { n: fs_.length, unidades: Math.round(unidades), dinero, sueltas, ultima, porDia,
+    // Y cada factura, en corto: la tarjeta MarginEdge del Home (2026-12-01)
+    // las lista y suma por día y por proveedor con LO MISMO que da el total.
+    const facturas = fs_.map(f => ({ id: f.id, vendor: f.vendor, fecha: String(f.fecha || '').slice(0, 10), total: f.total, sueltas: f.sueltas }));
+    return { n: fs_.length, unidades: Math.round(unidades), dinero, sueltas, ultima, porDia, facturas,
              conectado: prods > 0 };
   }
 
