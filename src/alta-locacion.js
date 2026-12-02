@@ -466,6 +466,38 @@
     s.tsMedido = !!(ts && B.CONSUMO && B.CONSUMO[ts]);
     return s;
   }
+  // ── Paso 2, lo que comparten el escritorio y el teléfono ────────────
+  // La tabla del escritorio (desk-alta) y las tarjetas del teléfono
+  // (mobile-alta, lámina "Setup on the phone", A) ofrecen las mismas
+  // botellas, categorías y vendors, proponen lo mismo y guardan igual.
+  const BOTELLAS = [[375, '375'], [750, '750'], [1000, '1 L'], [1750, '1.75 L']];
+  const botella = (ml) => { const b = BOTELLAS.find(x => x[0] === Number(ml)); return b ? b[1] : ml ? ml + ' ml' : ''; };
+  function categorias() {
+    const ops = [...document.querySelectorAll('#categoryModalSelect option')].map(o => o.value).filter(Boolean);
+    return ops.length ? ops : ['Vodka', 'Gin', 'Tequila & Mezcal', 'Whiskey & Bourbon', 'Rum', 'Brandy & Cognac', 'Liqueur', 'Wine', 'Beer & Cider', 'Non-Alcoholic'];
+  }
+  // Los vendors de ESTA locación (los del paso 1) o, sin ellos, los activos.
+  function nombresVendors(vend) {
+    const de = (vend && vend.length) ? vend.map(v => v.vendor) : (typeof window.getActiveVendors === 'function' ? window.getActiveVendors() : []);
+    return [...new Set(de.filter(v => v && v !== 'UNKNOWN'))];
+  }
+  // Lo que se propone para un producto, sólo en lo que tiene vacío.
+  function sugerencias(r, idx) {
+    if (!idx) return { sug: {}, de: [] };
+    const f = fila({ item: r.item, code: r.code, vendor: r.vendor === 'UNKNOWN' ? '' : r.vendor }, idx);
+    const s = {};
+    Object.keys(f.sug).forEach(k => { const v = r[k]; if (!v || (k === 'vendor' && v === 'UNKNOWN')) s[k] = f.sug[k]; });
+    return { sug: s, de: f.de };
+  }
+  // Un campo: el código por la función de renombrar, lo demás un PATCH; un
+  // precio que no es un número no se guarda y se dice.
+  async function guardarUno(r, c, valor) {
+    if (c === 'code') return guardarCodigo(r, valor);
+    let v = valor;
+    if (c === 'value') { v = String(v).replace(/[$,\s]/g, ''); if (v !== '' && !isFinite(Number(v))) throw new Error(`"${valor}" is not a price`); }
+    return guardarCampos(r, { [c]: v });
+  }
+
   // ── Paso 5: conectar Toast sin Supabase (Axel, 2026-12-02, lámina A) ─
   // "La conexión a Toast, ¿no debe ser más fácil?". Se pregunta a Toast
   // qué restaurantes abre el login (la acción `restaurants`, la del botón
@@ -600,5 +632,6 @@
     guardarCampos, guardarCodigo, aprender,
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
-    nucleo, toastRestaurantes, toastVincular, toastHistoria };
+    nucleo, toastRestaurantes, toastVincular, toastHistoria,
+    BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno };
 })();

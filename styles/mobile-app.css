@@ -5843,6 +5843,40 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-alta-tx { flex: 1; min-width: 0; }
   .m-alta-pc { flex: none; font-size: var(--m-small); color: #94a3b8; }
   .m-alta-f .ti-chevron-right { flex: none; color: #94a3b8; }
+  /* El paso 2: un producto a la vez (lámina "every step, right there", A).
+   * Los chips y los botones sin el cristal de app.css: van con id delante. */
+  .m-alta-err { margin: 12px 0 0; font-size: var(--m-small); color: #fca5a5; }
+  .m-altp { padding: 14px 15px 16px; }
+  .m-altp-nm { margin: 0; font-size: var(--m-figure); line-height: 1.15; color: #fff; }
+  .m-altp-lb { margin-top: 14px; font-size: var(--m-small); font-weight: 800; letter-spacing: .06em; color: #94a3b8; }
+  .m-altp-lb.am { color: #fcd34d; }
+  .m-altp-in {
+    display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff;
+    font: inherit; font-size: max(16px, var(--m-strong));
+  }
+  .m-altp-ta { margin-top: 12px; min-height: calc(var(--m-base) * 14); line-height: 1.45; resize: vertical; }
+  .m-altp-chs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .m-altp-chs:empty { display: none; }
+  #mScreens .m-altp-ch, #mScreens .m-altp-todo, #mScreens .m-alta-link {
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; cursor: pointer; font: inherit;
+  }
+  #mScreens .m-altp-ch {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.08); color: #e2e8f0; font-size: var(--m-small); font-weight: 700;
+  }
+  #mScreens .m-altp-ch.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+  #mScreens .m-altp-ch.sug { border-style: dashed; border-color: rgba(147,197,253,.7); background: rgba(37,99,235,.18); color: #93c5fd; font-style: italic; }
+  #mScreens .m-altp-todo {
+    display: block; width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 12px !important;
+    border: 1px solid rgba(147,197,253,.5); background: rgba(37,99,235,.28); color: #fff; font-size: var(--m-base); font-weight: 800;
+  }
+  /* iOS hace zoom en un campo de menos de 16 px: el de arriba va a 16 como
+   * mínimo. Esta pantalla sólo existe en el teléfono (mobile-alta). */
+  #mScreens .m-alta-link {
+    display: block; margin-top: 14px; padding: 4px 0; border: 0; border-radius: 0 !important;
+    background: none; color: #7dd3fc; font-size: var(--m-base); font-weight: 700;
+  }
   .m-cnt-car.am { border-color: rgba(251,191,36,.5); }
   .m-cnt-k { font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
   .m-cnt-sk { margin-top: 16px; }

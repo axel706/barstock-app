@@ -153,24 +153,13 @@
 
   // ── Paso 2 · la tabla de los productos (A) ───────────────────────
   const master = () => (window.state && window.state.master) || [];
-  const BOTELLAS = [[375, '375'], [750, '750'], [1000, '1 L'], [1750, '1.75 L']];
-  const botella = (ml) => { const b = BOTELLAS.find(x => x[0] === Number(ml)); return b ? b[1] : ml ? ml + ' ml' : ''; };
-  function categorias() {
-    const ops = [...document.querySelectorAll('#categoryModalSelect option')].map(o => o.value).filter(Boolean);
-    return ops.length ? ops : ['Vodka', 'Gin', 'Tequila & Mezcal', 'Whiskey & Bourbon', 'Rum', 'Brandy & Cognac', 'Liqueur', 'Wine', 'Beer & Cider', 'Non-Alcoholic'];
-  }
-  function listaVendors() {
-    const de = (_vend && _vend.length) ? _vend.map(v => v.vendor) : (typeof window.getActiveVendors === 'function' ? window.getActiveVendors() : []);
-    return [...new Set(de.filter(v => v && v !== 'UNKNOWN'))];
-  }
-  // Lo que se propone para una fila, sólo en lo que está vacío.
-  function sugDe(r) {
-    if (!_idx) return { sug: {}, de: [] };
-    const f = A().fila({ item: r.item, code: r.code, vendor: r.vendor === 'UNKNOWN' ? '' : r.vendor }, _idx);
-    const s = {};
-    Object.keys(f.sug).forEach(k => { const v = r[k]; if (!v || (k === 'vendor' && v === 'UNKNOWN')) s[k] = f.sug[k]; });
-    return { sug: s, de: f.de };
-  }
+  // Botellas, categorías, vendors, lo propuesto y el guardado de un campo
+  // viven en alta-locacion: los usa también el teléfono (mobile-alta).
+  const BOTELLAS = A() ? A().BOTELLAS : [];
+  const botella = (ml) => A().botella(ml);
+  const categorias = () => A().categorias();
+  const listaVendors = () => A().nombresVendors(_vend);
+  const sugDe = (r) => A().sugerencias(r, _idx);
   function ordenar() {
     const m = master();
     const listo = (r) => !A().faltan(r).length;
@@ -273,15 +262,7 @@
 
   // Guardar un campo de una fila.
   function guardarCampo(r, c, valor) {
-    return enFila(async () => {
-      if (c === 'code') await A().guardarCodigo(r, valor);
-      else {
-        let v = valor;
-        if (c === 'value') { v = String(v).replace(/[$,\s]/g, ''); if (v !== '' && !isFinite(Number(v))) throw new Error(`"${valor}" is not a price`); }
-        await A().guardarCampos(r, { [c]: v });
-      }
-      guardado();
-    });
+    return enFila(async () => { await A().guardarUno(r, c, valor); guardado(); });
   }
   // Varias filas a la vez (Accept, vendor para las elegidas), de cuatro en
   // cuatro, con su avance.

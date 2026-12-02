@@ -3131,6 +3131,23 @@ cerrado (sólo en el teléfono, con permiso; si no se puede leer, no), con
 "Setup" en More (`#mMoreAlta`) hasta que se cierra el primer conteo; su
 `decidido` también calla la bienvenida de antes (onboarding.js). Prueba:
 `test-alta-telefono`.
+**Todo desde el teléfono** (Axel, el mismo día, con una captura de esa
+pantalla: "creo que sí debemos permitir set up desde el móvil"; lámina
+"Setup on the phone · every step, right there"): cada fila abrirá su
+paso, una pantalla con "Setup" de vuelta en la banda y Next abajo, por
+pasos. **Hecho: 2 Products, A** ("un producto a la vez, desde el
+principio", frente a la lista C): directo al primero al que le falta
+algo, tarjeta tras tarjeta (`_p.cola`, fija al entrar: completar uno no
+lo hace saltar), con CODE, VENDOR, PRICE, CATEGORY y BOTTLE (lo que falta
+con su rótulo en ámbar; vendor, categoría y botella son chips), lo
+propuesto de las otras locaciones en chips azules discontinuos "Use $24.00"
+y "Use the suggestions" si hay más de uno, "Next ›" y al final "Back to
+Setup". Sin productos, los nombres pegados ("Add N products"). **Es la
+misma cuenta que la tabla del escritorio**: botellas, categorías, vendors,
+lo propuesto y el guardado de un campo salieron de desk-alta a
+alta-locacion (`BOTELLAS`, `categorias`, `nombresVendors`,
+`sugerencias`, `guardarUno`), y los dos las usan. Siguen en "Computer":
+Vendors, Emails y Connections, a construir uno por uno.
 
 ## Pendientes conocidos
 
