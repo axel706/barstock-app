@@ -44,6 +44,15 @@
             <span class="m-item-t">${esc(m.label)}</span>
             <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
           </button>`).join('')}
+        <!-- Setup de una locación nueva (mobile-alta.js): sólo mientras no
+             haya un conteo cerrado. Se monta siempre y se enseña o esconde
+             desde allí, porque More se monta una vez y el "¿es nueva?" llega
+             después. -->
+        <button type="button" class="m-item" id="mMoreAlta"${window.BarStockMobileAlta && window.BarStockMobileAlta.pendiente() ? '' : ' hidden'}>
+          <i class="ti ti-rocket" aria-hidden="true"></i>
+          <span class="m-item-t">Setup</span>
+          <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
+        </button>
         <!-- Transfers (Axel, 2026-11-18, lámina B): su sección, con el
              número de lo que espera que esta locación lo confirme. -->
         ${window.BarStockMobileTransfers && window.BarStockTransfers && window.BarStockTransfers.puede() ? `
@@ -81,6 +90,9 @@
     // porque no abre una sección, abre una pantalla del armazón.
     const vc = host.querySelector('#mVerCenter');
     if (vc && window.BarStockVersionCenter) window.BarStockVersionCenter.montar(vc);
+
+    const alta = host.querySelector('#mMoreAlta');
+    if (alta) alta.onclick = () => { if (window.BarStockMobileAlta) window.BarStockMobileAlta.abrir(); };
 
     const trf = host.querySelector('#mMoreTrf');
     if (trf) {

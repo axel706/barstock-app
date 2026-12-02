@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-013603",
+    "items": [
+      "Setup on the phone: every step at a glance",
+      "Zones, people and the first count from there"
+    ]
+  },
+  {
     "build": "20261202-012525",
     "items": [
       "Setup step 7: start the first count"
@@ -185,12 +192,6 @@
     "build": "20261129-100010",
     "items": [
       "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261129-094044",
-    "items": [
-      "TripleSeat: Crown bar packages are recognized"
     ]
   }
 ]

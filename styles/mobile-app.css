@@ -678,7 +678,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -696,7 +696,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -851,7 +851,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Antes era azul sólido con el texto oscuro (.m-tab.on, más abajo:
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -860,13 +860,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo):active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* "It arrived before the count" de la factura (Axel, 2026-11-18,
    * lámina B): el mismo cristal, en violeta, para que no se confunda
@@ -5815,6 +5815,34 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     background: var(--tinta); border: 1px solid var(--tinta-borde);
   }
   .m-conteos > .m-cnt-car:first-child { margin-top: 0; }
+  /* ── Setup en el teléfono (mobile-alta.js, Axel 2026-12-02, lámina B) ──
+   * La forma de .m-conteos: fija, el fondo de la app detrás, la tarjeta
+   * en Tinta. Las filas que llevan a algún sitio son botones con su ›; las
+   * de la computadora, no (sin › ni toque: no llevan a ningún sitio). */
+  .m-alta {
+    position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 110px);
+    color: #f1f5f9;
+  }
+  .m-alta .ok { color: #6ee7b7; } .m-alta .am { color: #fcd34d; } .m-alta .ma { color: #fca5a5; } .m-alta .gr { color: #94a3b8; }
+  .m-alta-exp { margin: 0; font-size: var(--m-small); color: #a5b4c8; line-height: 1.45; }
+  .m-alta-exp + .m-alta-car, .m-alta-car + .m-alta-exp { margin-top: 12px; }
+  .m-alta-car {
+    padding: 4px 15px; border-radius: 20px;
+    background: var(--tinta); border: 1px solid var(--tinta-borde);
+  }
+  #mScreens .m-alta-f {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 11px 0; border: 0; border-top: 1px solid rgba(255,255,255,.08);
+    background: none; color: inherit; font: inherit; font-size: var(--m-base); line-height: 1.35;
+    border-radius: 0 !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  #mScreens .m-alta-f:first-child { border-top: 0; }
+  .m-alta-f b { font-size: var(--m-strong); }
+  .m-alta-tx { flex: 1; min-width: 0; }
+  .m-alta-pc { flex: none; font-size: var(--m-small); color: #94a3b8; }
+  .m-alta-f .ti-chevron-right { flex: none; color: #94a3b8; }
   .m-cnt-car.am { border-color: rgba(251,191,36,.5); }
   .m-cnt-k { font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
   .m-cnt-sk { margin-top: 16px; }
@@ -6335,8 +6363,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * salir; al volver, vuelve igual). visibility y no display: lo de
    * debajo conserva su scroll. #mDock es la barra de búsqueda acoplada,
    * que cuelga del body. */
-  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc)) #mScreens > .m-screen,
-  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc)) #mDock,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc, .m-alta)) #mScreens > .m-screen,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc, .m-alta)) #mDock,
   #mScreens > .m-screen.on:has(> .m-ed) > :not(.m-ed),
   body:has(#mScreens > .m-screen.on > .m-ed) #mDock { visibility: hidden; }
   .m-ro-sum { margin-top: 6px; font-size: var(--m-small); color: #9fb0c4; }
@@ -6386,13 +6414,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
     font-size: var(--m-strong); font-weight: 800; cursor: pointer;
   }
-  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear):disabled { opacity: .55 !important; }
+  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear, #maGo):disabled { opacity: .55 !important; }
   /* Resend / Reopen de Sent van juntos en un bloque (#mhAcc), fijo con
    * la regla de arriba: el bloque reparte, los botones llevan el alto
    * de Done. Reopen, redondo: tan ancho como alto. Confirmando, el

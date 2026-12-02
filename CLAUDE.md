@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 199 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 200 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 199 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 200 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3099,8 +3099,23 @@ ciclo: con el ciclo sin abrir, `BarStockWeeklyCycle.empezarDeNuevo()`
 aviso de "mixes this week with last week's numbers", falso en una
 locación sin semana anterior. **El alta termina con un conteo CERRADO**,
 no con un botón: con `inventoryUpdated`, si `hayConteo` ya dice que sí,
-"Setup" se va sin recargar. Prueba: `test-alta-conteo`. Falta: el
-teléfono.
+"Setup" se va sin recargar. Prueba: `test-alta-conteo`.
+
+**En el teléfono** (2026-12-02, lámina "Setup on the phone", B: "el
+teléfono revisa, la computadora escribe"): `src/mobile-alta.js`
+(`BarStockMobileAlta`), UNA pantalla fija (`.m-alta`, como Counts) con los
+siete pasos y cómo va cada uno; "Setup Jockey" en la banda. Vendors,
+Products, Emails y Connections dicen "Computer" y lo que les falta, y no
+son botones (no llevan a ningún sitio). Zones y People abren SU panel de
+Settings (`BarStockMobileSettings.abrirPanel`, el de siempre), y First
+count y el botón fijo (`#maGo`, el cristal azul de Done) empiezan el
+conteo. **Las reglas de "listo" son UNA** en alta-locacion.js
+(`correosListos`, `conexiones`, `empezarConteo`, `resumen`), y el
+escritorio las usa también. Se abre sola en una locación sin conteo
+cerrado (sólo en el teléfono, con permiso; si no se puede leer, no), con
+"Setup" en More (`#mMoreAlta`) hasta que se cierra el primer conteo; su
+`decidido` también calla la bienvenida de antes (onboarding.js). Prueba:
+`test-alta-telefono`.
 
 ## Pendientes conocidos
 

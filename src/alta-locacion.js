@@ -420,7 +420,88 @@
     return out.sort((a, b) => b.n - a.n);
   }
 
+  // ── Cómo va cada paso: las reglas, una vez ──────────────────────────
+  // Las usan el asistente del escritorio (desk-alta.js) y la pantalla del
+  // teléfono (mobile-alta.js, lámina B: "el teléfono revisa, la
+  // computadora escribe"). Dos copias de "¿está listo?" acabarían diciendo
+  // cosas distintas en cada sitio.
+  const pareceCorreo = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+  // Paso 3: quién firma (su nombre) y a dónde van las respuestas.
+  const correosListos = (pf, aj) => !!(pf && String(pf.name || '').trim() && pareceCorreo(aj && aj.reply_to_email));
+  // Paso 5: Toast por locations.toast_restaurant_guid (se pone a mano en
+  // Supabase), MarginEdge por el restaurante elegido, TripleSeat por
+  // bar-packages (su id, su hoja y su consumo medido). Lo que no se puede
+  // leer va con lo que contestó, nunca como "sin conectar".
+  async function conexiones() {
+    const { url, key, account, loc } = cfg();
+    const s = {};
+    try {
+      const r = await fetch(`${url}/rest/v1/locations?account_id=eq.${encodeURIComponent(account)}&name=eq.${encodeURIComponent(loc)}&select=toast_restaurant_guid`, { headers: H(key) });
+      if (!r.ok) throw new Error('locations answered ' + r.status + ': ' + (await r.text()).slice(0, 160));
+      const f = (await r.json())[0] || {};
+      s.toast = String(f.toast_restaurant_guid || '').trim() ? 'si' : 'no';
+    } catch (e) { s.toast = 'error'; s.toastError = String((e && e.message) || e); }
+    try {
+      const I = window.BarStockIntegrations;
+      const u = I && I.cargarUnidad ? await I.cargarUnidad() : '';
+      s.me = u ? 'si' : 'no';
+      s.meNombre = u && I.nombreUnidad ? I.nombreUnidad() || u : u;
+    } catch (e) { s.me = 'error'; s.meError = String((e && e.message) || e); }
+    const B = window.BarStockBarPackages;
+    const ts = B && B.locacionDe ? B.locacionDe(loc) : null;
+    s.ts = ts;
+    s.tsHoja = !!(ts && B.POR_LOCACION && B.POR_LOCACION[ts]);
+    s.tsMedido = !!(ts && B.CONSUMO && B.CONSUMO[ts]);
+    return s;
+  }
+  // Paso 7: empezar el primer conteo por el camino del botón del ciclo.
+  // Con el ciclo sin abrir, empezarDeNuevo() (con todo a 0, una locación
+  // nueva, no pregunta nada) y luego el escáner, como Count. Count a secas
+  // avisaba "Counting now mixes this week with last week's numbers", falso
+  // donde no hay semana anterior. Con un conteo abierto, sólo lo retoma.
+  async function empezarConteo() {
+    const W = window.BarStockWeeklyCycle;
+    if (W && W.estado && W.estado() === 'step1' && W.empezarDeNuevo) await W.empezarDeNuevo();
+    if (window.BarStockScanCount && window.BarStockScanCount.open) window.BarStockScanCount.open();
+  }
+  const contando = () => { const W = window.BarStockWeeklyCycle; return !!(W && W.estado && W.estado() === 'counting'); };
+  // Los siete de una vez, para la pantalla del teléfono. Cada uno con lo
+  // suyo o con `error`: uno que falla no tapa a los demás.
+  async function resumen() {
+    const { loc } = cfg();
+    const out = {};
+    const paso = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e) }; } };
+    await Promise.all([
+      paso('vendores', async () => {
+        const v = vendores(await window.BarStockVendorMappingCloud.listMappings(), await window.BarStockVendorDefaults.getAllDefaults());
+        return { total: v.length, listos: v.filter(vendorListo).length };
+      }),
+      paso('productos', async () => {
+        const m = (window.state && window.state.master) || [];
+        return { total: m.length, listos: m.filter(f => !faltan(f).length).length };
+      }),
+      paso('correos', async () => {
+        const [aj, pf] = await Promise.all([window.BarStockLocationSettings.getSettings(), window.BarStockSenderProfile.getProfile()]);
+        return { listo: correosListos(pf || {}, aj || {}) };
+      }),
+      paso('zonas', async () => ({ total: (await window.BarStockZones.cargar(true)).length })),
+      paso('conexiones', conexiones),
+      paso('gente', async () => {
+        const AA = window.BarStockAdminApi;
+        if (!AA) throw new Error('People is not loaded');
+        const [b, l] = await Promise.all([AA.llamar('listPeople'), AA.llamar('listLocations')]);
+        if (!b || !b.ok) throw new Error((b && b.error) || 'no answer');
+        if (!l || !l.ok) throw new Error((l && l.error) || 'no answer');
+        const aqui = (l.locations || []).find(x => x.name === loc);
+        return { total: aqui ? (b.people || []).filter(p => (p.access || []).some(a => a.locationId === aqui.id)).length : 0 };
+      })
+    ]);
+    out.conteo = { contando: contando() };
+    return out;
+  }
+
   window.BarStockAlta = { dePegado, deFilas, separar, indice, fila, aceptar, faltan, CAMPOS, leerOtras, anadir,
     guardarCampos, guardarCodigo, aprender,
-    vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras };
+    vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
+    pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen };
 })();

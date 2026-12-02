@@ -424,7 +424,7 @@
 
 
   // ── Paso 3 · quién firma y a dónde van las respuestas ──────────────
-  const pareceCorreo = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+  const pareceCorreo = (s) => A().pareceCorreo(s);
   async function cargar3() {
     _s3 = { leyendo: true };
     pintar();
@@ -438,7 +438,7 @@
     pintar();
   }
   // Listo: quién firma (su nombre) y a dónde van las respuestas.
-  const listo3 = () => !!(_s3 && _s3.pf && String(_s3.pf.name || '').trim() && pareceCorreo(_s3.aj && _s3.aj.reply_to_email));
+  const listo3 = () => !!(_s3 && A().correosListos(_s3.pf, _s3.aj));
   function paso3() {
     // Leyendo, también con su pie: sin él no había ni Next ni Do it later.
     const leyendo = `<p class="alz-exp">Reading…</p><div class="alz-pie"><span class="alz-est"></span>${pieBotones()}</div>`;
@@ -615,27 +615,7 @@
   // No bloquea: Toast puede tardar días y la app funciona sin él.
   async function cargar5() {
     _s5 = { leyendo: true };
-    const c = window.BARSTOCK_CONFIG || {};
-    const s = {};
-    try {
-      const r = await fetch(`${c.SUPABASE_URL}/rest/v1/locations?account_id=eq.${encodeURIComponent(c.ACCOUNT_ID || 'wjm-hospitality')}&name=eq.${encodeURIComponent(loc())}&select=toast_restaurant_guid`,
-        { headers: { apikey: c.SUPABASE_KEY, Authorization: `Bearer ${c.SUPABASE_KEY}` } });
-      if (!r.ok) throw new Error('locations answered ' + r.status + ': ' + (await r.text()).slice(0, 160));
-      const f = (await r.json())[0] || {};
-      s.toast = String(f.toast_restaurant_guid || '').trim() ? 'si' : 'no';
-    } catch (e) { s.toast = 'error'; s.toastError = String((e && e.message) || e); }
-    try {
-      const I = window.BarStockIntegrations;
-      const u = I && I.cargarUnidad ? await I.cargarUnidad() : '';
-      s.me = u ? 'si' : 'no';
-      s.meNombre = u && I.nombreUnidad ? I.nombreUnidad() || u : u;
-    } catch (e) { s.me = 'error'; s.meError = String((e && e.message) || e); }
-    const B = window.BarStockBarPackages;
-    const ts = B && B.locacionDe ? B.locacionDe(loc()) : null;
-    s.ts = ts;
-    s.tsHoja = !!(ts && B.POR_LOCACION && B.POR_LOCACION[ts]);
-    s.tsMedido = !!(ts && B.CONSUMO && B.CONSUMO[ts]);
-    _s5 = s;
+    _s5 = await A().conexiones();
     pintar();
   }
   function irAjustes(panel) {
@@ -826,8 +806,7 @@
     const l = corto(loc());
     const m = master();
     const listos = m.filter(f => !A().faltan(f).length).length;
-    const W = window.BarStockWeeklyCycle;
-    const contando = W && W.estado && W.estado() === 'counting';
+    const contando = A().contando();
     const resumen = !m.length ? 'No products yet'
       : `${m.length} products · ${listos} ready${m.length - listos ? ` · ${m.length - listos} missing something` : ''}`;
     return `
@@ -842,17 +821,13 @@
         <button type="button" class="alz-b alz-b1" data-p7="contar"${m.length ? '' : ' disabled'}>${contando ? 'Continue the count' : 'Start the first count'}</button></div>`;
   }
   async function contar7() {
-    const W = window.BarStockWeeklyCycle;
     cerrar();
-    try {
-      if (W && W.estado && W.estado() === 'step1' && W.empezarDeNuevo) await W.empezarDeNuevo();
-    } catch (e) {
+    try { await A().empezarConteo(); } catch (e) {
       // Sin ciclo no se cuenta a ciegas: vuelve el asistente con lo que pasó.
       abrir(7);
       _error = 'Could not start the cycle: ' + ((e && e.message) || e);
       return pintar();
     }
-    if (window.BarStockScanCount && window.BarStockScanCount.open) window.BarStockScanCount.open();
   }
   function engancharPaso7() {
     const b = _el.querySelector('[data-p7="contar"]');

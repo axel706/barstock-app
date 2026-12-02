@@ -710,7 +710,16 @@
     if (_panel === null) valores(host);
   }
 
-  window.BarStockMobileSettings = { montar };
+  // Entrar directo a un panel desde fuera (Setup del teléfono, paso 4
+  // Zones y 6 People): el mismo panel de siempre, no una copia. Lo coge
+  // show() al entrar; su atrás vuelve al menú de Settings.
+  let _pend = null;
+  function abrirPanel(p) {
+    _pend = p;
+    if (window.BarStockMobile && window.BarStockMobile.ir) window.BarStockMobile.ir('settings');
+  }
+
+  window.BarStockMobileSettings = { montar, abrirPanel };
 
   function registrar() {
     if (!window.BarStockMobile) return;
@@ -718,7 +727,7 @@
       id: 'settings', icon: 'ti-settings', label: 'Settings',
       tab: false,
       mount: montar,
-      show(host) { _panel = null; _vendor = null; montar(host); },
+      show(host) { _panel = _pend || null; _pend = null; _vendor = null; montar(host); },
       atras(host, hacerlo) {
         // Desde la raíz, el gesto sale de Ajustes en vez de no hacer
         // nada: es lo que espera cualquiera que entró desde More.
