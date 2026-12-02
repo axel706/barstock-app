@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 197 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 198 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 197 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 198 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3076,7 +3076,19 @@ nombre), y "Set up MarginEdge" CIERRA el asistente (se queda en el paso
 medido: sin hoja sale "◐ Needs its sheet", no "Connected" (lee los
 eventos pero no reconoce ningún paquete); Harvest, "Not used here". Lo
 que no se puede leer, con lo que contestó. Prueba:
-`test-alta-conexiones`. Falta: los pasos 6–7 y el teléfono.
+`test-alta-conexiones`.
+
+**Paso 6, la gente (opcional)** (2026-12-02): el escritorio no tiene
+pantalla de People, así que el paso lleva lo justo para abrir una
+locación, con las acciones de People del teléfono (`api/admin.js`): quién
+entra ya aquí (rol, "Waiting for PIN"), "+ Give access" a quien está en
+otras locaciones (`setPerson` con sus locaciones de antes MÁS ésta:
+`locationIds` REEMPLAZA, mandar sólo ésta le quitaría las demás) y "Add a
+person" sin PIN, sólo aquí (`createPerson`, con correo opcional): el
+código sale una vez en el paso; sin código de vuelta, dice cómo sacarlo.
+Sin Owner entre los roles; cambiar rol, permisos o pausar, en People del
+teléfono. Sin el permiso "People and roles", lo que contestó el servidor,
+y Next sigue. Prueba: `test-alta-gente`. Falta: el paso 7 y el teléfono.
 
 ## Pendientes conocidos
 

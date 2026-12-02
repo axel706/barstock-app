@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-012017",
+    "items": [
+      "Setup step 6: who works at the new location"
+    ]
+  },
+  {
     "build": "20261202-005517",
     "items": [
       "Setup step 5: your Toast, MarginEdge and TripleSeat"
@@ -185,13 +191,6 @@
     "build": "20261128-232033",
     "items": [
       "Do we have: the match count no longer covers the search"
-    ]
-  },
-  {
-    "build": "20261128-230737",
-    "items": [
-      "Morning email: invoices moved to the end",
-      "No more standout drink in the morning email"
     ]
   }
 ]

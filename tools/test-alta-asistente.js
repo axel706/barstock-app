@@ -170,9 +170,9 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   Z().querySelector('[data-ir="sig"]').click();
   prueba('Next lleva al paso 2', /STEP 2 OF 7 · PRODUCTS/.test(txt(Z())));
   prueba('el paso 2 (sin productos) empieza por los nombres, con Next', !!Z().querySelector('#altNombres') && !!Z().querySelector('[data-ir="sig"]'));
-  for (let k = 0; k < 4; k++) { Z().querySelector('[data-ir="sig"]').click(); await espera(5); }
-  prueba('un paso sin construir lo dice, sin bloquear Next', /STEP 6 OF 7/.test(txt(Z())) && /being built/.test(txt(Z())) && !!Z().querySelector('[data-ir="sig"]'), txt(Z()).slice(0, 80));
-  for (let k = 0; k < 4; k++) { Z().querySelector('[data-ir="atras"]').click(); await espera(5); }
+  for (let k = 0; k < 5; k++) { Z().querySelector('[data-ir="sig"]').click(); await espera(5); }
+  prueba('un paso sin construir lo dice, con Back', /STEP 7 OF 7/.test(txt(Z())) && /being built/.test(txt(Z())) && !!Z().querySelector('[data-ir="atras"]'), txt(Z()).slice(0, 80));
+  for (let k = 0; k < 5; k++) { Z().querySelector('[data-ir="atras"]').click(); await espera(5); }
   Z().querySelector('[data-ir="luego"]').click();
   prueba('Do it later cierra', !Z());
   prueba('y se queda en su paso', w.localStorage.getItem('bs-alta-paso:The Jockey Tavern') === '2');

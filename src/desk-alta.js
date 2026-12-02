@@ -66,6 +66,8 @@
 
   // Paso 5: el estado de cada conexión. null = sin leer.
   let _s5 = null;
+  // Paso 6: { leyendo } o { gente, roles, locs, locId, nuevo, creado, error }.
+  let _s6 = null;
 
   // Si el asistente se encarga de esta locación. La bienvenida vieja
   // (onboarding.js: Reply To y remitente) lo espera y no sale encima: el
@@ -678,6 +680,138 @@
     _el.querySelectorAll('[data-ajustes]').forEach(b => { b.onclick = () => irAjustes(b.dataset.ajustes); });
   }
 
+  // ── Paso 6 · la gente (opcional) ──────────────────────────────────
+  // Es People del teléfono (mobile-bartenders.js), las mismas acciones de
+  // api/admin.js: el escritorio no tiene pantalla de People, así que aquí
+  // va lo que hace falta para abrir una locación y nada más:
+  //   · quién entra ya aquí (con su rol y si espera su PIN),
+  //   · dar acceso aquí a alguien de las otras locaciones (setPerson con
+  //     sus locaciones de antes MÁS ésta: locationIds las reemplaza),
+  //   · añadir a alguien nuevo SIN PIN ("They set it"): el código sale
+  //     una sola vez, aquí, y por correo si se da uno. Con PIN puesto por
+  //     otro, cambiar roles, permisos o pausar, en People del teléfono.
+  // Sin el permiso "People and roles" el servidor contesta que no, y se
+  // dice tal cual. Opcional: se puede contar solo.
+  async function cargar6() {
+    const prev = _s6;
+    _s6 = { leyendo: true };
+    const s = { nuevo: (prev && prev.nuevo) || null, creado: (prev && prev.creado) || null };
+    try {
+      const AA = window.BarStockAdminApi;
+      if (!AA) throw new Error('People is not loaded');
+      const [b, l] = await Promise.all([AA.llamar('listPeople'), AA.llamar('listLocations')]);
+      if (!b || !b.ok) throw new Error((b && b.error) || 'no answer');
+      if (!l || !l.ok) throw new Error((l && l.error) || 'no answer');
+      s.gente = b.people || [];
+      s.roles = (b.roles || []).filter(r => r.key !== 'owner');
+      s.locs = l.locations || [];
+      const aqui = s.locs.find(x => x.name === loc());
+      if (!aqui) throw new Error(loc() + ' is not in the list of locations');
+      s.locId = aqui.id;
+    } catch (e) { s.error = 'Could not read the people: ' + ((e && e.message) || e); }
+    if (!s.nuevo && s.roles) s.nuevo = { nombre: '', correo: '', rol: (s.roles.find(r => r.key === 'bartender') || s.roles[0] || {}).key || '' };
+    _s6 = s;
+    pintar();
+  }
+  const tieneAqui = (p, id) => (p.access || []).some(a => a.locationId === id);
+  function estadoPersona(p) {
+    if (p.pausado) return 'Paused';
+    if (p.pendiente) return p.pendiente.vencido ? 'Code expired' : 'Waiting for PIN';
+    return p.lastSignIn ? 'Has signed in' : 'Never signed in';
+  }
+  function paso6() {
+    const leyendo = `<p class="alz-exp">Reading…</p><div class="alz-pie"><span class="alz-est"></span>${pieBotones()}</div>`;
+    if (!_s6) { setTimeout(cargar6, 0); return leyendo; }
+    if (_s6.leyendo) return leyendo;
+    const s = _s6;
+    const l = corto(loc());
+    const exp = `<p class="alz-exp">Who can sign in at ${esc(l)}: each person with a name, a 6-digit PIN and a role, the same at all their locations. Optional: you can count alone and add people later. Changing a role, permissions or pausing someone is in People on the phone.</p>`;
+    if (s.error) return exp + `<p class="alz-err">${esc(s.error)}</p><div class="alz-pie"><span class="alz-est">Optional · you can skip it</span>${pieBotones()}</div>`;
+    const rol = (k) => ((s.roles || []).find(r => r.key === k) || {}).name || (k === 'owner' ? 'Owner' : k || 'Full access');
+    const aqui = s.gente.filter(p => tieneAqui(p, s.locId));
+    const otras = s.gente.filter(p => !tieneAqui(p, s.locId));
+    const n = s.nuevo;
+    const c = s.creado;
+    return exp + `
+      ${c ? `<div class="alz-bloque alz-codigo">
+        <h3>${esc(c.nombre)}'s code</h3>
+        <b class="alz-cod6">${esc(String(c.code || '').replace(/^(\d{3})(\d{3})$/, '$1 $2'))}</b>
+        <p class="alz-nota">${esc(c.nombre)} types it in the PIN boxes when signing in, then sets a PIN. It works for 24 hours and is shown only now${c.enviado ? `; it was also emailed to ${esc(c.enviado)}` : ''}.</p>
+        ${c.envioError ? `<p class="alz-aviso">The email did not go out: ${esc(c.envioError)}</p>` : ''}
+        <button type="button" class="alz-b" data-p6="listo">Done</button>
+      </div>` : ''}
+      <div class="alz-bloque">
+        <h3>At ${esc(l)} · ${aqui.length}</h3>
+        ${aqui.length ? aqui.map(p => `<div class="alz-per"><b>${esc(p.name || p.email)}</b><span>${esc(rol(p.role))}</span><em${p.pendiente || p.pausado ? ' class="am"' : ''}>${esc(estadoPersona(p))}</em></div>`).join('') : '<p class="alz-nota">Nobody yet.</p>'}
+      </div>
+      ${otras.length ? `<div class="alz-bloque">
+        <h3>From your other locations</h3>
+        ${otras.map(p => `<div class="alz-per"><b>${esc(p.name || p.email)}</b><span>${esc(rol(p.role))}</span><em>${esc((p.access || []).map(a => corto(a.name)).join(', '))}</em><button type="button" class="alz-chip" data-p6dar="${esc(p.id)}">+ Give access</button></div>`).join('')}
+      </div>` : ''}
+      <div class="alz-bloque">
+        <h3>Add a person</h3>
+        <div class="alz-campos">
+          <label class="alz-campo">Name<input class="alz-in" id="alpNombre" value="${esc(n.nombre)}" placeholder="Drew" autocomplete="off"></label>
+          <label class="alz-campo">Email · optional<input class="alz-in" id="alpCorreo" type="email" value="${esc(n.correo)}" placeholder="To send the code" autocomplete="off"></label>
+        </div>
+        <div class="alz-add">Role:
+          <span class="alz-seg">${(s.roles || []).map(r => `<button type="button" data-p6rol="${esc(r.key)}" class="${r.key === n.rol ? 'on' : ''}">${esc(r.name)}</button>`).join('')}</span>
+          <button type="button" class="alz-b alz-b1" data-p6="crear">Add to ${esc(l)}</button>
+        </div>
+        <p class="alz-nota">They set their own PIN with a code you get here.</p>
+      </div>
+      <div class="alz-pie"><span class="alz-est">${aqui.length ? `${aqui.length} ${aqui.length === 1 ? 'person' : 'people'} at ${esc(l)}` : 'Optional · you can skip it'}</span>${pieBotones()}</div>`;
+  }
+  function dar6(id) {
+    const s = _s6, p = s.gente.find(x => x.id === id);
+    if (!p) return;
+    return enFila(async () => {
+      const ids = (p.access || []).map(a => a.locationId).concat(s.locId);
+      const r = await window.BarStockAdminApi.llamar('setPerson', { userId: p.id, locationIds: ids });
+      if (!r || !r.ok) throw new Error('Not saved: ' + ((r && r.error) || 'no answer'));
+      p.access = (p.access || []).concat({ locationId: s.locId, name: loc(), role: p.role });
+      guardado();
+    });
+  }
+  function crear6() {
+    const s = _s6, n = s.nuevo;
+    const nombre = n.nombre.trim();
+    const ID = window.BarStockBartenderId;
+    if (!(ID && ID.nombreValido ? ID.nombreValido(nombre) : nombre)) { _error = 'Enter a name.'; return pintar(); }
+    if (!n.rol) { _error = 'Choose a role.'; return pintar(); }
+    const correo = n.correo.trim();
+    if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { _error = 'That email doesn’t look right.'; return pintar(); }
+    return enFila(async () => {
+      const cuerpo = { name: nombre, role: n.rol, locationIds: [s.locId] };
+      if (correo) cuerpo.email = correo;
+      const r = await window.BarStockAdminApi.llamar('createPerson', cuerpo);
+      if (!r || !r.ok) throw new Error('Not created: ' + ((r && r.error) || 'no answer'));
+      // Creada pero sin código (un servidor sin el alta): se dice cómo
+      // sacarlo, en vez de un recuadro vacío.
+      s.creado = r.code ? { nombre: r.name || nombre, code: r.code, enviado: r.enviado || '', envioError: r.envioError || '' } : null;
+      s.nuevo = Object.assign({}, n, { nombre: '', correo: '' });
+      _error = r.code ? '' : nombre + ' was created, but no code came back. In People on the phone, open ' + nombre + ' and tap “Show code and QR again”.';
+      const errAntes = _error;
+      await cargar6();
+      _error = errAntes;
+      _guardado = errAntes ? '' : 'Saved';
+      pintar();
+    });
+  }
+  function engancharPaso6() {
+    if (!_s6 || _s6.leyendo || _s6.error) return;
+    const n = _s6.nuevo;
+    const nom = _el.querySelector('#alpNombre'), cor = _el.querySelector('#alpCorreo');
+    if (nom) { nom.oninput = () => { n.nombre = nom.value; }; nom.onkeydown = (ev) => { if (ev.key === 'Enter') crear6(); }; }
+    if (cor) { cor.oninput = () => { n.correo = cor.value; }; cor.onkeydown = (ev) => { if (ev.key === 'Enter') crear6(); }; }
+    _el.querySelectorAll('[data-p6rol]').forEach(b => { b.onclick = () => { n.rol = b.dataset.p6rol; pintar(); }; });
+    _el.querySelectorAll('[data-p6dar]').forEach(b => { b.onclick = () => dar6(b.dataset.p6dar); });
+    const cb = _el.querySelector('[data-p6="crear"]');
+    if (cb) cb.onclick = () => crear6();
+    const lb = _el.querySelector('[data-p6="listo"]');
+    if (lb) lb.onclick = () => { _s6.creado = null; pintar(); };
+  }
+
   // ── Pintar ────────────────────────────────────────────────────────
   function barra() {
     return `<div class="alz-pasos">${PASOS.map((p, i) => `<span class="${i + 1 < _paso ? 'ok' : i + 1 === _paso ? 'on' : ''}" title="${esc(p.t)}"></span>`).join('')}</div>`;
@@ -745,14 +879,14 @@
     const foco = act && act.closest('.alz-v') ? { i: act.closest('.alz-v').dataset.i, c: act.dataset.c, pos: act.selectionStart }
       : act && act.closest('.alt-f[data-n]') && act.dataset.c ? { n: act.closest('.alt-f').dataset.n, c: act.dataset.c, pos: act.selectionStart }
       : act && act.dataset.g ? { g: act.dataset.g, k: act.dataset.k, pos: act.selectionStart }
-      : act && (act.id === 'alzNuevo' || act.id === 'altNombres' || act.id === 'alzZona') ? { id: act.id, v: act.value } : null;
+      : act && (act.id === 'alzNuevo' || act.id === 'altNombres' || act.id === 'alzZona' || act.id === 'alpNombre' || act.id === 'alpCorreo') ? { id: act.id, v: act.value } : null;
     _el.innerHTML = `
       <div class="alz-caja">
         ${barra()}
         <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
-        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : _paso === 5 ? paso5() : pasoLuego()}
+        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : _paso === 5 ? paso5() : _paso === 6 ? paso6() : pasoLuego()}
       </div>`;
     if (foco) {
       const el = foco.id ? _el.querySelector('#' + foco.id)
@@ -790,6 +924,7 @@
     if (_paso === 3) engancharPaso3();
     if (_paso === 4) engancharPaso4();
     if (_paso === 5) engancharPaso5();
+    if (_paso === 6) engancharPaso6();
     _el.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => anadir(b.dataset.add); });
     const nuevo = _el.querySelector('#alzNuevo');
     const anadeNuevo = () => { if (nuevo && nuevo.value.trim()) { const n = nuevo.value; nuevo.value = ''; anadir(n); } };
@@ -804,6 +939,7 @@
     if (_paso === 3) _s3 = null;
     if (_paso === 4) _s4 = null;
     if (_paso === 5) _s5 = null;
+    if (_paso === 6) _s6 = null;
     _guardado = '';
     A().guardarPaso(loc(), _paso);
     pintar();
