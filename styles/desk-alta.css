@@ -1,0 +1,111 @@
+/* ── El asistente del alta de una locación (desk-alta.js) ──────────────
+   Axel, 2026-12-02, O2 sobre lámina: a pantalla completa, encima de todo,
+   un paso por pantalla. El vidrio y los botones, los del escritorio. */
+#alWz {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; justify-content: center; align-items: flex-start;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(28px + env(safe-area-inset-top)) 24px 28px;
+  background: rgba(8, 13, 24, .72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: #e2e8f0; font-size: 14px;
+}
+body.alz-abierto { overflow: hidden; }
+#alWz .alz-caja {
+  width: 100%; max-width: 1240px;
+  padding: 26px 30px 22px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(43, 74, 107, .55), rgba(15, 23, 42, .82));
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+}
+#alWz .alz-pasos { display: flex; gap: 6px; }
+#alWz .alz-pasos span { flex: 1; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); }
+#alWz .alz-pasos .ok { background: #22c55e; }
+#alWz .alz-pasos .on { background: #38bdf8; }
+#alWz .alz-k { margin-top: 16px; font-size: 11.5px; letter-spacing: .08em; font-weight: 800; color: #93c5fd; }
+#alWz h2 { margin: 4px 0 0; font-size: 28px; font-weight: 850; color: #fff; letter-spacing: -.3px; }
+#alWz .alz-exp { margin: 8px 0 0; max-width: 1060px; line-height: 1.5; color: #b6c3d6; }
+#alWz .alz-err { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(220, 38, 38, .18); border: 1px solid rgba(248, 113, 113, .5); color: #fecaca; }
+#alWz .alz-ok { margin: 10px 0 0; color: #86efac; font-weight: 700; font-size: 12.5px; }
+#alWz .alz-aviso { margin: 10px 0 0; color: #fcd34d; font-weight: 700; }
+
+/* Una fila por vendor: nombre · códigos · entrega · correo · ✕ */
+#alWz .alz-v {
+  display: grid; grid-template-columns: 170px minmax(230px, 1.1fr) 230px minmax(200px, 1fr) 76px;
+  gap: 14px; align-items: center;
+  margin-top: 8px; padding: 12px 14px; border-radius: 16px;
+  background: var(--tinta, rgba(15, 23, 42, .62)); border: 1px solid var(--tinta-borde, rgba(255, 255, 255, .12));
+}
+#alWz .alz-cab { margin-top: 18px; padding-block: 0; background: none; border: 0; color: #94a3b8; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; }
+#alWz .alz-nm { font-size: 15px; font-weight: 900; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#alWz .alz-cod, #alWz .alz-ent { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#alWz .alz-in {
+  min-width: 0; width: 100%; height: 34px; padding: 0 10px; border-radius: 10px;
+  font: inherit; font-size: 13px; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .2);
+}
+#alWz select.alz-in { width: auto; flex: 1; }
+#alWz .alz-in::placeholder { color: rgba(226, 232, 240, .45); }
+#alWz .alz-in:focus { outline: 2px solid #38bdf8; outline-offset: 0; }
+#alWz .alz-vac { border-color: #f59e0b; background: rgba(245, 158, 11, .12); }
+#alWz .alz-seg { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+/* app.css redondea y desenfoca todo <button>: el id le gana. */
+#alWz .alz-seg button {
+  padding: 4px 10px; border: 0; border-radius: 999px !important; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 700; color: #cbd5e1; background: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
+}
+#alWz .alz-seg button.on { background: #2563eb; color: #fff; }
+#alWz .alz-x {
+  justify-self: end; height: 30px; min-width: 30px; padding: 0 10px; border-radius: 999px !important; cursor: pointer;
+  font: inherit; font-weight: 800; color: #cbd5e1; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#alWz .alz-x.seguro { color: #fff; background: rgba(220, 38, 38, .8); border-color: transparent; }
+
+#alWz .alz-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; color: #a5b4c8; }
+#alWz .alz-add small { flex-basis: 100%; color: #94a3b8; }
+#alWz .alz-nuevo { display: inline-flex; gap: 6px; align-items: center; }
+#alWz .alz-nuevo .alz-in { width: 160px; }
+#alWz .alz-chip {
+  height: 32px; padding: 0 13px; border-radius: 999px !important; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 800; color: #fff;
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#alWz .alz-chip:hover { background: rgba(37, 99, 235, .5); }
+
+/* El pie: lo que falta, Back, Do it later y Next (la barra de cristal de
+   los pies del escritorio, en pequeño). */
+#alWz .alz-pie {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 18px; padding: 12px 16px; border-radius: 22px;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16);
+}
+#alWz .alz-est { margin-right: auto; color: #cbd5e1; }
+#alWz .alz-est em { font-style: normal; font-weight: 700; color: #fcd34d; }
+#alWz .alz-b {
+  height: 38px; padding: 0 16px; border-radius: 999px !important; cursor: pointer;
+  font: inherit; font-weight: 800; color: #fff;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#alWz .alz-b1 { background: #2563eb; border-color: #2563eb; }
+
+/* Con poco ancho (el iPad con la barra), la fila se parte en dos. */
+@media (max-width: 1100px) {
+  #alWz .alz-v { grid-template-columns: 1fr 1fr 76px; }
+  #alWz .alz-cab { display: none; }
+  #alWz .alz-nm { grid-column: 1 / 3; }
+  #alWz .alz-x { grid-column: 3; grid-row: 1; }
+  /* El correo, a lo ancho en su renglón: en la tercera columna (la del ✕)
+     no cabía. */
+  #alWz .alz-v > [data-c="email"] { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  #alWz { padding-inline: 12px; }
+  #alWz .alz-caja { padding: 18px 16px; }
+  #alWz .alz-v { grid-template-columns: 1fr; }
+  #alWz .alz-nm, #alWz .alz-x { grid-column: auto; grid-row: auto; }
+}

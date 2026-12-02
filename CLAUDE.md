@@ -110,7 +110,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 ## La arquitectura
 
 Frontend estático, sin build. `index.html` es un monolito y hay ~173 módulos
-`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 42 hojas
+`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 43 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
 12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 192 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 193 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 192 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 193 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2990,8 +2990,33 @@ vendor sale del código con las reglas de ESTA locación (`inferVendor`);
 de las otras (Crown, Will's & Bill's, leídas paginadas y comprobadas
 contra el total) sólo se PROPONE vendor (sin código), precio, categoría y
 botella, por nombre igual; aceptar sólo rellena lo vacío. Prueba:
-`test-alta-locacion`. Falta: la tabla, el asistente y su lámina de cada
-paso que no exista ya en Settings.
+`test-alta-locacion`.
+
+**El asistente y su paso 1 ya están** (lámina "step 1 and step 2",
+2026-12-02): `src/desk-alta.js` y `styles/desk-alta.css`, sólo en el
+escritorio por ahora. Se abre solo si la locación no tiene un
+`count_sessions` cerrado (`alta.hayConteo`; si la lectura falla NO se
+abre), nunca al invitado ni sin "Location settings", y pone "Setup"
+(`#dkAltaNav`) primero en la barra lateral. El paso donde se dejó, en
+`localStorage` por locación (`bs-alta-paso:`). Paso 1, "Who sells to …":
+una fila por vendor (reglas de código ∪ fichas de `vendor_defaults`:
+`alta.vendores`), con "Start with…" y sus prefijos o "Numbers", el día y
+la hora de entrega y el correo; listo = códigos y entrega
+(`vendorListo`), el correo no (LOOP sale por CSV); dos vendors con el
+mismo prefijo se avisan (`choques`). Cada cambio se guarda al momento y
+EN FILA (replaceMappings borra y reinserta): las reglas con
+`replaceMappings` + `hydrateVendorMappings`, la entrega con
+`saveDelivery` (sólo con día Y hora), el correo con `saveEmail` (nuevo:
+`saveDefaults` manda la ficha entera y borraría el representante), un
+vendor nuevo crea su ficha (`saveEmail(v, '')`) y el ✕ (dos toques) la
+quita (`removeVendor`, nuevo). **No llama a `reapplyVendorMapping`**:
+pone a TODO el inventario el vendor de su código (sin código, UNKNOWN,
+aunque se hubiera puesto a mano) y reescribe la tabla entera.
+**`replaceMappings` ya no deja la locación sin códigos**: comprueba el
+borrado y, si el insert falla, vuelve a poner las de antes y dice lo que
+contestó Supabase. Los pasos 2–7 dicen "being built" sin bloquear Next.
+Prueba: `test-alta-asistente`. Falta: el paso 2 (la tabla A), los demás
+pasos y el teléfono.
 
 ## Pendientes conocidos
 

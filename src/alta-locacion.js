@@ -232,5 +232,111 @@
     return { anadidos: cuerpo.length };
   }
 
-  window.BarStockAlta = { dePegado, deFilas, separar, indice, fila, aceptar, faltan, CAMPOS, leerOtras, anadir };
+  // ── Paso 1: los vendors, sus códigos y su entrega ───────────────────
+  //
+  // La lista de vendors de una locación SON sus reglas de código
+  // (vendor_code_mappings; getActiveVendors de index.html la lee de ahí)
+  // más los que ya tienen ficha en vendor_defaults (un vendor recién
+  // añadido, aún sin código, vive ahí: sin eso desaparecía al recargar).
+  // Una fila: los prefijos ("STN", "NVO NVA") o "Numbers" (LOOP), el día
+  // y la hora de entrega y el correo de las órdenes.
+  function vendores(reglas, fichas) {
+    const por = new Map();
+    const de = (v) => {
+      const k = String(v || '').trim().toUpperCase();
+      if (!k || k === 'UNKNOWN') return null;
+      if (!por.has(k)) por.set(k, { vendor: k, prefijos: [], numeros: false, dia: null, hora: '', email: '' });
+      return por.get(k);
+    };
+    (reglas || []).forEach(r => {
+      const v = de(r.vendor);
+      if (!v) return;
+      if (r.is_numeric) v.numeros = true;
+      const t = String(r.search_term || '').trim().toUpperCase();
+      if (t && !v.prefijos.includes(t)) v.prefijos.push(t);
+    });
+    (fichas || []).forEach(f => {
+      const v = de(f.vendor);
+      if (!v) return;
+      if (f.delivery_day != null && f.delivery_day !== '') v.dia = Number(f.delivery_day);
+      if (f.delivery_time) v.hora = String(f.delivery_time).slice(0, 5);
+      if (f.vendor_email) v.email = String(f.vendor_email);
+    });
+    return [...por.values()];
+  }
+  // Lo que se escribe en vendor_code_mappings: una fila por prefijo, o
+  // UNA con is_numeric (sin prefijo: las dos cosas a la vez no las lee
+  // inferVendor, que mira primero los prefijos y luego los números).
+  function reglas(lista) {
+    const out = [];
+    (lista || []).forEach(v => {
+      if (v.numeros) out.push({ vendor: v.vendor, search_term: '', is_numeric: true });
+      else v.prefijos.forEach(p => out.push({ vendor: v.vendor, search_term: p, is_numeric: false }));
+    });
+    return out;
+  }
+  // "stn, NVA  nvo" → ['STN', 'NVA', 'NVO'].
+  function prefijos(texto) {
+    return [...new Set(String(texto || '').toUpperCase().split(/[\s,;/]+/).map(x => x.trim()).filter(Boolean))];
+  }
+  // Lo que le falta a un vendor. Listo = sus códigos y su entrega; el
+  // correo no (LOOP sale por CSV), pero se dice.
+  function faltaVendor(v) {
+    const f = [];
+    if (!v.numeros && !v.prefijos.length) f.push('codes');
+    if (v.dia == null || !v.hora) f.push('delivery');
+    if (!v.email) f.push('email');
+    return f;
+  }
+  const vendorListo = (v) => !faltaVendor(v).some(x => x !== 'email');
+  // Dos vendors con el mismo prefijo (o los dos con "Numbers"): el código
+  // iría al primero que encuentre inferVendor, en silencio. Se avisa.
+  function choques(lista) {
+    const vistos = new Map(), out = [];
+    (lista || []).forEach(v => {
+      const claves = v.numeros ? ['#'] : v.prefijos;
+      claves.forEach(p => {
+        if (vistos.has(p) && vistos.get(p) !== v.vendor) out.push({ prefijo: p === '#' ? 'Numbers' : p, vendors: [vistos.get(p), v.vendor] });
+        else vistos.set(p, v.vendor);
+      });
+    });
+    return out;
+  }
+
+  // ── El asistente: dónde se quedó y si toca abrirlo ──────────────────
+  // El paso donde se dejó, por locación y por dispositivo. Sin
+  // almacenamiento funciona igual: empieza en el 1.
+  const CLAVE_PASO = 'bs-alta-paso:';
+  function pasoGuardado(loc) {
+    try { const n = Number(window.localStorage.getItem(CLAVE_PASO + loc)); return n >= 1 && n <= 7 ? n : 1; } catch (e) { return 1; }
+  }
+  function guardarPaso(loc, n) {
+    try { window.localStorage.setItem(CLAVE_PASO + loc, String(n)); } catch (e) { /* sólo se olvida */ }
+  }
+  // ¿Esta locación ya cerró un conteo? Mientras no, es nueva y el asistente
+  // se abre solo. Si no se puede leer, lanza: no se abre a ciegas ni se da
+  // por nueva una locación que no lo es.
+  async function hayConteo() {
+    const { url, key, loc } = cfg();
+    if (!url || !key || !loc) throw new Error('Missing Supabase config.');
+    const r = await fetch(`${url}/rest/v1/count_sessions?location_name=eq.${encodeURIComponent(loc)}` +
+      '&finished_at=not.is.null&select=id&limit=1', { headers: H(key) });
+    if (!r.ok) throw new Error('count_sessions answered ' + r.status + ': ' + (await r.text()));
+    return (await r.json()).length > 0;
+  }
+  // Los vendors que usan las OTRAS locaciones, para añadirlos con un toque
+  // (sólo el nombre: sus códigos son de allí).
+  async function vendoresDeOtras() {
+    const { url, key, account, loc } = cfg();
+    const rl = await fetch(`${url}/rest/v1/locations?account_id=eq.${encodeURIComponent(account)}&select=id,name`, { headers: H(key) });
+    if (!rl.ok) throw new Error('locations answered ' + rl.status + ': ' + (await rl.text()));
+    const ids = (await rl.json()).filter(l => l.name !== loc).map(l => l.id);
+    if (!ids.length) return [];
+    const r = await fetch(`${url}/rest/v1/vendor_code_mappings?location_id=in.(${ids.join(',')})&select=vendor`, { headers: H(key) });
+    if (!r.ok) throw new Error('vendor_code_mappings answered ' + r.status + ': ' + (await r.text()));
+    return [...new Set((await r.json()).map(x => String(x.vendor || '').trim().toUpperCase()).filter(v => v && v !== 'UNKNOWN'))].sort();
+  }
+
+  window.BarStockAlta = { dePegado, deFilas, separar, indice, fila, aceptar, faltan, CAMPOS, leerOtras, anadir,
+    vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras };
 })();

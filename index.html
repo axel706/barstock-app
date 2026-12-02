@@ -98,6 +98,7 @@
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
   <link rel="stylesheet" href="styles/desk-shell.css?v=dk18">
   <link rel="stylesheet" href="styles/desk-home.css?v=dkh18">
+  <link rel="stylesheet" href="styles/desk-alta.css?v=dal1">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
   <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf9l">
@@ -398,7 +399,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261201-214624</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261201-234807</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5541,7 +5542,7 @@ initSectionToggles();
 if(state.master.length){ setStatus(`Persistent master ready. ${state.master.length} items loaded from local storage. Excel-style TO ORDER rounding refreshed, and Final Order overrides are available for Southern, Breakthru, and Wine Merchant.`); }
 </script>
 
-<script src="src/vendor-mapping-cloud.js"></script>
+<script src="src/vendor-mapping-cloud.js?v=vm2"></script>
 <script src="src/settings-vendor-codes.js"></script>
 <script src="src/skeleton.js"></script>
 <script src="src/week.js?v=wk1"></script>
@@ -5633,8 +5634,12 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- El LIVE y lo que lo alimenta: horarios de entrega, el reparto de
      facturas, el cálculo y "cuándo se acaba". Va ANTES que la cabecera
      de producto, que lo enseña, y que las pantallas que lo piden. -->
-<script src="src/vendor-defaults-cloud.js?v=vd2"></script>
+<script src="src/vendor-defaults-cloud.js?v=vd3"></script>
 <script src="src/vendor-delivery.js?v=vdl3"></script>
+<!-- El alta de una locación nueva: las cuentas (alta-locacion.js), después
+     de lo que usa (inventory-cloud, vendor-mapping-cloud, vendor-defaults);
+     el asistente (desk-alta.js) va con el escritorio, más abajo. -->
+<script src="src/alta-locacion.js?v=alt1"></script>
 <script src="src/order-receipts.js?v=or7g"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
@@ -6446,6 +6451,9 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
 <script src="src/desk-home.js?v=dkh16"></script>
+<!-- El asistente del alta (O2): se abre solo en una locación sin conteo
+     cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
+<script src="src/desk-alta.js?v=dal1"></script>
 <!-- El buscador del escritorio: la búsqueda, la tarjeta y la ficha de
      mobile-search.js (más arriba), en un panel bajo la barra de arriba. -->
 <script src="src/desk-search.js?v=dks7"></script>

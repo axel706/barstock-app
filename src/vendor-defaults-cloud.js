@@ -130,8 +130,56 @@
     }
   }
 
+  // Sólo el correo de las órdenes (el paso 1 del alta de una locación,
+  // desk-alta.js). saveDefaults manda TODOS los campos de la ficha y
+  // pondría a vacío el representante, la cuenta y lo demás; con
+  // merge-duplicates esto sólo toca vendor_email. Con '' crea la fila: es
+  // lo que guarda a un vendor recién añadido que aún no tiene código.
+  async function saveEmail(vendor, email) {
+    const { url, key } = getConfig();
+    try {
+      const locationId = await fetchLocationId();
+      const res = await fetch(
+        `${url}/rest/v1/vendor_defaults?on_conflict=location_id,vendor`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({ location_id: locationId, vendor, vendor_email: String(email || '').trim(), updated_at: new Date().toISOString() })
+        }
+      );
+      if (!res.ok) return { ok: false, error: 'Supabase answered ' + res.status + ': ' + (await res.text()).slice(0, 200) };
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  }
+
+  // Quitar la ficha de un vendor (el ✕ del paso 1 del alta): sin ella, un
+  // vendor sin reglas de código desaparece de la lista de la locación.
+  async function removeVendor(vendor) {
+    const { url, key } = getConfig();
+    try {
+      const locationId = await fetchLocationId();
+      const res = await fetch(
+        `${url}/rest/v1/vendor_defaults?location_id=eq.${locationId}&vendor=eq.${encodeURIComponent(vendor)}`,
+        { method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}` } }
+      );
+      if (!res.ok) return { ok: false, error: 'Supabase answered ' + res.status + ': ' + (await res.text()).slice(0, 200) };
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  }
+
   window.BarStockVendorDefaults = {
     active: true,
+    saveEmail,
+    removeVendor,
     getDefaults,
     getAllDefaults,
     saveDefaults,
