@@ -1,0 +1,24 @@
+-- ── 049 · El total de la locación en Toast, por categoría y por hora ──
+--
+-- Axel, 2026-12-02 (lámina "Switch location", C2): la pantalla de
+-- cambiar de locación compara cuánto de lo vendido es licor y vino
+-- contra el TOTAL de la locación, comida incluida, y contra lo que un
+-- día normal lleva vendido a esa hora. La carga diaria de Toast (sync)
+-- sólo guardaba la bebida (toast_sales); la comida se tiraba.
+--
+-- Cada día cargado guarda ahora el dinero del día entero, partido por
+-- categoría de venta de Toast y por hora de Nueva York:
+--
+--   totals = { "net": total neto, "lines": líneas, "no_price": líneas
+--              sin precio, "no_hour": dinero sin hora conocida,
+--              "cats": { "Liquor": { "net": 2960.5, "hours": [24] }, … } }
+--
+-- Sólo importes por categoría: ni artículos ni texto. null en los días
+-- cargados antes de esta migración: un día sin total es un día que no se
+-- sabe, no uno sin ventas. Se rellenan volviendo a cargar esos días.
+--
+-- La escribe la función de Toast (sync) con la llave de servicio, como el
+-- resto de la fila. Sin esta columna la carga sigue, sin el total, y lo
+-- dice. Se puede correr dos veces.
+
+alter table public.toast_sales_days add column if not exists totals jsonb;

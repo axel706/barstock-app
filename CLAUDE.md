@@ -3386,6 +3386,40 @@ sobre crema: blanco y su dorado). UNA regla por el nombre,
 `mobile-locations.logo`/`insignia` (Will's & Bill's también con "+"); si
 se cambia un archivo, se sube `V_LOGO`.
 
+### Cambiar de locación: la pantalla (2026-12-02, en curso)
+
+Axel, sobre láminas: la pastilla de locación (Home del teléfono y barra de
+arriba del escritorio) deja de abrir una lista de nombres y abre una
+pantalla con una tarjeta por locación a la que tiene acceso, con lo de
+HOY hasta el último sync. **Diseño aprobado, sin construir**: la tarjeta
+C2 (Net sales con su "vs usual" a ESTA hora, Liquor & wine en ámbar,
+Events de TripleSeat si los hay y, debajo, "N% liquor & wine" con una
+barra partida: Liquor & wine resaltado, Beer y Food & other en gris);
+la pastilla, P2 con SÓLO el logo (sin logo, el nombre); en el teléfono una
+pantalla propia con Sync all donde Done y ↻ en cada tarjeta; en el
+escritorio una VENTANA que baja de la pastilla, en lista (una fila por
+locación), con el vidrio de la app; y la cortina de "Switching to" pasa a
+ser el logo grande y "Opening …". Decidido con Axel: **Liquor & wine =
+licor + cócteles + vino + Banquet Beverage** (el open bar: sus tragos se
+timbran a $0 y el dinero entra como el paquete por invitado); la cerveza,
+fuera. **Events NO se suma** a Net sales: las fiestas se cobran casi
+todas por Toast y ya están dentro ("≈ included in Net sales"). Sync all
+sincroniza a la vez cada locación con Toast a la que tiene acceso: al
+construirlo, el servidor tiene que comprobar ESE acceso (hoy `sync` mira
+el permiso del rol, no la locación).
+
+**Paso 1, los datos (hecho):** `sync` guarda además el dinero de TODO el
+día, comida incluida, por categoría de venta y por hora de Nueva York, en
+`toast_sales_days.totals` (migración 049; `totalesDelDia` de lib/toast.js:
+la misma regla de hora que la bebida, sólo importes por categoría, sin
+artículos ni texto; una línea sin precio se cuenta, no es $0). Sin la 049
+la carga sigue y lo dice. `bsToastHistoria(90, { sinTotales: true })`
+rellena los días de atrás. Falta: (2) correr la 049 y rellenar, (3)
+comprobar que la suma cuadra con el "Total net sales" del informe de
+Toast (service charges, gift cards) y mirar un día con evento, (4) la
+pantalla. Prueba: "sync: guarda el total de la locación" en
+`test-toast-api` y `sinTotales` en `test-toast-historia`.
+
 ## Pendientes conocidos
 
 - **Fase 0**: las 16 políticas RLS en `using (true)` con repo público.

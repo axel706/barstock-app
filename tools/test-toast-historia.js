@@ -47,7 +47,7 @@ function entorno(o) {
     // primero: así se escondió "Banquet Beverage" la primera vez.
     const evento = w.__llamadas.length === 2;
     const j = (o.falla === d) ? { ok: false, paso: 'orders', status: 500 }
-      : { ok: true, filas: 10, ordenes: 50, diaCompleto: true, dinero: !o.sinDinero, horas: !o.sinHoras,
+      : { ok: true, filas: 10, ordenes: 50, diaCompleto: true, dinero: !o.sinDinero, horas: !o.sinHoras, totales: o.sinTotales ? false : { net: 100 },
           aviso: o.sinDinero ? 'Sales saved without money (migration 034).' : undefined,
           categorias: evento ? { guardadas: ['Banquet Beverage', 'Liquor'], fuera: ['Food'] } : { guardadas: ['Liquor'], fuera: ['Food'] } };
     return { status: 200, json: async () => j };
@@ -134,6 +134,29 @@ grupo('sinHoras: carga otra vez sólo los días que no tienen horas');
   const r = await w.bsToastHistoria(5, { sinHoras: true });
   prueba('sin horas en la respuesta: se para en el primer día', w.__llamadas.length === 1, String(w.__llamadas.length));
   prueba('y lo apunta', r.sinHoras && r.sinHoras.length === 1, JSON.stringify(r));
+}
+
+grupo('sinTotales: carga otra vez sólo los días sin el total de la locación');
+{
+  // Axel, 2026-12-02: la pantalla de locaciones compara contra lo que un
+  // día normal lleva vendido A ESTA HORA, y eso pide semanas de atrás con
+  // el total (migración 049). Lo que ya lo trae no se pide otra vez.
+  const w = entorno({ cargados: [
+    { business_date: ayer, complete: true, closed: true, hours: { q: [] }, totals: { net: 1 } },
+    { business_date: antier, complete: true, closed: true, hours: { q: [] }, totals: null } ] });
+  const r = await w.bsToastHistoria(2, { sinTotales: true });
+  const dias = w.__llamadas.map(p => p.params.businessDate);
+  prueba('ayer, con su total, no se pide', !dias.includes(ayer.replace(/-/g, '')), dias.join(','));
+  prueba('antier, cerrado pero sin total, sí', dias.includes(antier.replace(/-/g, '')), dias.join(','));
+  prueba('cuenta lo cargado', r.cargados === 2, JSON.stringify(r));
+}
+{
+  // Sin la 049 (o con main sin desplegar) rehacer la historia no sirve: se
+  // para en el primero y lo dice.
+  const w = entorno({ sinTotales: true });
+  const r = await w.bsToastHistoria(5, { sinTotales: true });
+  prueba('sin total en la respuesta: se para en el primer día', w.__llamadas.length === 1, String(w.__llamadas.length));
+  prueba('y lo apunta', r.sinTotales && r.sinTotales.length === 1, JSON.stringify(r));
 }
 
 grupo('se para en el primer error');

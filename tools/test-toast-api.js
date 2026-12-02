@@ -820,7 +820,9 @@ grupo('sync: guarda lo vendido por hora (el ritmo del día)');
     '/orders/v2/ordersBulk': (url) => ({ status: 200, body: /page=1(&|$)/.test(url) ? ordenes : [] }),
     'sb.test/rest/v1/locations': { status: 200, body: [{ toast_restaurant_guid: GUID }] },
     // Sin la migración 041, PostgREST no conoce `hours`.
-    'sb.test/rest/v1/toast_sales_days': (url, op) => (!conColumna && op && op.method === 'POST' && /"hours"/.test(op.body || '')
+    // Mira las columnas de la fila (las claves de arriba), no el texto: el
+    // total de la 049 lleva "hours" DENTRO de cada categoría.
+    'sb.test/rest/v1/toast_sales_days': (url, op) => (!conColumna && op && op.method === 'POST' && 'hours' in JSON.parse(op.body || '{}')
       ? { status: 400, body: { code: 'PGRST204', message: "Could not find the 'hours' column of 'toast_sales_days' in the schema cache" } }
       : { status: 201, body: [] }),
     'sb.test/rest/v1/toast_sales': { status: 201, body: [] }
@@ -861,6 +863,84 @@ grupo('sync: guarda lo vendido por hora (el ritmo del día)');
     ? fs.readFileSync(path.join(RAIZ, 'database/migrations/041_toast_sales_hours.sql'), 'utf8').replace(/--.*$/gm, '') : '';
   prueba('la migración 041 añade la columna, y se puede correr dos veces',
     /alter table public\.toast_sales_days add column if not exists hours jsonb/.test(m41));
+}
+
+grupo('sync: guarda el total de la locación, comida incluida (049)');
+{
+  // Axel, 2026-12-02 (lámina "Switch location", C2): comparar cuánto de
+  // lo vendido es licor y vino contra el TOTAL de la locación, y contra
+  // lo que un día normal lleva A ESTA HORA. Sync tiraba la comida: ahora
+  // guarda el dinero de todo el día por categoría y por hora, sin
+  // artículos ni texto. El open bar SÍ entra (es dinero).
+  const LOC = '11111111-2222-3333-4444-555555555555';
+  const menu = { menus: [{ name: 'DRINKS', menuGroups: [
+    { name: 'Liquor', menuGroups: [{ name: 'Vodka', menuItems: [{ guid: 'l-tito', name: "Tito's" }] }] } ] }] };
+  const sel = (g, cat, q, extra) => Object.assign({ item: { guid: g }, displayName: g, salesCategory: { guid: cat }, quantity: q }, extra || {});
+  const ordenes = [
+    { openedDate: '2026-11-05T23:10:00.000+0000', checks: [
+      { openedDate: '2026-11-05T22:05:00.000+0000', selections: [
+        sel('l-tito', 'c-liq', 2, { price: 20, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM
+        sel('l-tito', 'c-liq', 3, { price: 30 }),                                                // su cuenta: 5 PM
+        sel('p-silver', 'c-ban', 31, { price: 806, createdDate: '2026-11-05T19:00:00.000+0000' }),
+        sel('f-burger', 'c-food', 4, { price: 60.5, createdDate: '2026-11-05T19:00:00.000+0000' }),
+        sel('f-fries', 'c-food', 1, { createdDate: '2026-11-05T19:00:00.000+0000' }),            // sin precio
+        sel('l-tito', 'c-liq', 9, { price: 90, voided: true, createdDate: '2026-11-05T19:00:00.000+0000' }) ] } ] },
+    { voided: true, checks: [{ selections: [sel('f-burger', 'c-food', 1, { price: 15 })] }] },
+    { checks: [{ selections: [sel('w-sb', 'c-wine', 1, { price: 12 })] }] }                      // sin hora
+  ];
+  let faltan = [];
+  const rutas = () => ({
+    '/authentication/': LOGIN_OK,
+    '/config/v2/salesCategories': { status: 200, body: [{ guid: 'c-liq', name: 'Liquor' }, { guid: 'c-wine', name: 'Wine' },
+      { guid: 'c-ban', name: 'Banquet Beverage' }, { guid: 'c-food', name: 'Food' }] },
+    '/menus/v2/menus': { status: 200, body: menu },
+    '/orders/v2/ordersBulk': (url) => ({ status: 200, body: /page=1(&|$)/.test(url) ? ordenes : [] }),
+    'sb.test/rest/v1/locations': { status: 200, body: [{ toast_restaurant_guid: GUID }] },
+    // Sin la migración, PostgREST no conoce la columna y lo dice con su nombre.
+    'sb.test/rest/v1/toast_sales_days': (url, op) => {
+      const col = faltan.find(c => op && op.method === 'POST' && c in JSON.parse(op.body || '{}'));
+      return col ? { status: 400, body: { code: 'PGRST204', message: "Could not find the '" + col + "' column of 'toast_sales_days' in the schema cache" } }
+        : { status: 201, body: [] };
+    },
+    'sb.test/rest/v1/toast_sales': { status: 201, body: [] }
+  });
+  const ultimo = () => { const d = peticiones.filter(p => p.metodo === 'POST' && p.url.includes('toast_sales_days')); return d.length ? JSON.parse(d[d.length - 1].cuerpo) : {}; };
+
+  entorno();
+  require(path.join(RAIZ, 'lib/toast.js'))._olvidarCatalogo();
+  respuestas = rutas();
+  const r = await llamar({ accion: 'sync', params: { businessDate: '20261105', locationId: LOC } });
+  const fin = ultimo();
+  const T = fin.totals || {};
+  const C = T.cats || {};
+  prueba('contesta bien', r.body && r.body.ok === true, JSON.stringify(r.body).slice(0, 300));
+  prueba('el día lleva su total: todo menos lo anulado y lo sin precio', T.net === 928.5, JSON.stringify(T).slice(0, 300));
+  prueba('la comida entra, con su dinero', C.Food && C.Food.net === 60.5, JSON.stringify(C.Food));
+  prueba('el open bar entra: es dinero', C['Banquet Beverage'] && C['Banquet Beverage'].net === 806);
+  prueba('el licor, sin lo anulado', C.Liquor && C.Liquor.net === 50, JSON.stringify(C.Liquor));
+  prueba('cada categoría por hora: el licor a las 2 PM y a las 5 PM',
+    C.Liquor && C.Liquor.hours.length === 24 && C.Liquor.hours[14] === 20 && C.Liquor.hours[17] === 30, JSON.stringify(C.Liquor && C.Liquor.hours));
+  prueba('lo que no tiene hora va aparte, sin inventarle una', T.no_hour === 12 && C.Wine && C.Wine.net === 12 && C.Wine.hours.every(x => x === 0), JSON.stringify(T));
+  prueba('una línea sin precio no es $0: se cuenta', T.no_price === 1 && T.lines === 6, JSON.stringify(T).slice(0, 200));
+  prueba('ni artículos ni texto: sólo categorías e importes',
+    !/tito|burger|fries|silver/i.test(JSON.stringify(T)), JSON.stringify(T).slice(0, 300));
+  prueba('la respuesta dice el total que guardó', r.body.totales && r.body.totales.net === 928.5, JSON.stringify(r.body).slice(0, 300));
+
+  // Sin la 049 (o sin la 041 y la 049): las ventas no dejan de cargarse.
+  for (const f of [['totals'], ['hours', 'totals']]) {
+    faltan = f;
+    respuestas = rutas();
+    const r2 = await llamar({ accion: 'sync', params: { businessDate: '20261105', locationId: LOC } });
+    const fin2 = ultimo();
+    prueba('sin ' + f.join(' ni ') + ', la carga sigue y el día se marca completo',
+      r2.body.ok === true && fin2.complete === true && !('totals' in fin2) && (f.includes('hours') ? !('hours' in fin2) : 'hours' in fin2), JSON.stringify(r2.body).slice(0, 300));
+    prueba('y lo dice, sin adivinar (049)', r2.body.totales === false && /049/.test(r2.body.aviso || ''), JSON.stringify(r2.body).slice(0, 300));
+  }
+  const fs = require('fs');
+  const ruta49 = path.join(RAIZ, 'database/migrations/049_toast_sales_totals.sql');
+  const m49 = fs.existsSync(ruta49) ? fs.readFileSync(ruta49, 'utf8').replace(/--.*$/gm, '') : '';
+  prueba('la migración 049 añade la columna, y se puede correr dos veces',
+    /alter table public\.toast_sales_days add column if not exists totals jsonb/.test(m49));
 }
 
 grupo('el token de Toast se guarda mientras dura');
