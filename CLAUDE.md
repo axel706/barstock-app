@@ -847,6 +847,10 @@ sección de hoy vive tal cual dentro del armazón.
   con su icono. Se mide siempre en la forma ancha; Edit home y Logout
   cambian de ancho después de la primera medida (la fuente de iconos),
   así que se vigilan todos los botones de la derecha y `fonts.ready`.
+  La caja de la locación va `relative`, NUNCA `static`: el cambio de
+  locación es un `<select>` invisible con `inset: 0`, y con `static` se
+  medía contra el header y lo tapaba entero (tocar el botón de la barra
+  lateral abría las locaciones).
   Sin pista de teclado en el campo (Axel: "¿qué es ese / en la barra?";
   el atajo sigue). La ventana va CENTRADA junto a la barra lateral
   (`left`/`right` con `max-width` y `margin-inline: auto`). **Detrás no

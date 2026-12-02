@@ -191,7 +191,13 @@ w.eval(DS);
   prueba('vigila los botones de la derecha (Edit home y Logout cambian de ancho)', /#authLogoutBtn/.test(DS) && /#dkEditHome/.test(DS));
   prueba('estrecho: sin saludo', /body\.dk\.dk-estrecho \.bs-header \.dk-saludo \{ display: none; \}/.test(SH));
   prueba('estrecho: la locación sale del centro, tras Do we have',
-    /body\.dk\.dk-estrecho \.bs-header \.bs-header-line1 > \.bs-loc-wrap \{\s*position: static; transform: none; order: 1;/.test(SH));
+    /body\.dk\.dk-estrecho \.bs-header \.bs-header-line1 > \.bs-loc-wrap \{\s*position: relative; left: auto; top: auto; transform: none; order: 1;/.test(SH));
+  // El <select> invisible del cambio de locación lleva `inset: 0`: si su
+  // caja no es posicionada, tapa el header entero (tocar el menú abría la
+  // locación).
+  prueba('estrecho: la caja de la locación sigue posicionada (el select no tapa el header)',
+    /\.bs-loc-wrap \{[^}]*position: relative/.test((SH.match(/body\.dk\.dk-estrecho \.bs-header \.bs-header-line1 > \.bs-loc-wrap \{[^}]*\}/) || [''])[0]) &&
+    !/dk-estrecho[^{]*bs-loc-wrap \{[^}]*position: static/.test(SH));
   prueba('estrecho: Logout sólo con su icono', /body\.dk\.dk-estrecho \.bs-header #authLogoutBtn \{\s*font-size: 0 !important;/.test(SH));
 
   grupo('6. Carga y versiones');

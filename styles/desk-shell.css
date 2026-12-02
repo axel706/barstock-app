@@ -391,8 +391,12 @@ body.dk .bs-header #dkMenu { display: none; }
      centro y va justo tras Do we have, con su nombre entero, y Logout se
      queda con su icono. */
   body.dk.dk-estrecho .bs-header .dk-saludo { display: none; }
+  /* `relative`, no `static`: el cambio de locación es un <select>
+     invisible con `inset: 0` que se mide contra esta caja. Con `static` se
+     medía contra el header entero y lo tapaba todo: tocar el botón de la
+     barra lateral abría el cambio de locación (Axel, 2026-12-02). */
   body.dk.dk-estrecho .bs-header .bs-header-line1 > .bs-loc-wrap {
-    position: static; transform: none; order: 1; flex: none;
+    position: relative; left: auto; top: auto; transform: none; order: 1; flex: none;
   }
   body.dk.dk-estrecho .bs-header #authLogoutBtn {
     font-size: 0 !important; gap: 0; width: 38px; height: 38px;
