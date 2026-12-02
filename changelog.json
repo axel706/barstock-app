@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-144029",
+    "items": [
+      "Count view: E&J VS label fixed"
+    ]
+  },
+  {
     "build": "20261202-143351",
     "items": [
       "Count view: Don Julio and E&J labels redrawn"
@@ -187,12 +193,6 @@
       "Home tabs: Toast, TripleSeat and MarginEdge, same size",
       "TripleSeat card: the week of events and what to order",
       "MarginEdge card: this cycle by day and vendor, with Sync"
-    ]
-  },
-  {
-    "build": "20261130-203009",
-    "items": [
-      "TripleSeat on the desktop: the week summary sits in one card"
     ]
   }
 ]

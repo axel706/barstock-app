@@ -1430,7 +1430,9 @@ flecha entre el LARGO del renglón (`flecha = arco × largo`), no una altura:
 lámina: la etiqueta de Don Julio, CALCADA, se comía los brillos del vidrio y
 salía deforme, y las de E&J, a ojo, anchas y con esquinas cortadas. Se
 rehicieron MIDIENDO cada fila por su color (`bordes2.py` en el
-scratchpad: el primer y el último píxel del color en cada altura, simétrico). Casamigos de 1 L en Crown y
+scratchpad: el primer y el último píxel del color en cada altura, simétrico). Y en E&J VS la etiqueta es SÓLO el panel crema (Axel: "solo la del
+centro es etiqueta"): lo rojo de alrededor es el brandy visto por el
+vidrio, no papel. Casamigos de 1 L en Crown y
 Bombay: fotos de otro tamaño.
 
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
