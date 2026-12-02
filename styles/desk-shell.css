@@ -385,6 +385,21 @@ body.dk .bs-header #dkMenu { display: none; }
   body.dk .bs-header #themeToggle { order: 7; }
   body.dk .bs-header #authLogoutBtn { order: 8; }
 
+  /* El iPad en vertical (Axel, 2026-12-02, lámina A): sin sitio para la
+     fila entera, desk-search.ajustarAncho pone `dk-estrecho`. El saludo se
+     va (la ruta de una sección no: es el volver), la locación deja el
+     centro y va justo tras Do we have, con su nombre entero, y Logout se
+     queda con su icono. */
+  body.dk.dk-estrecho .bs-header .dk-saludo { display: none; }
+  body.dk.dk-estrecho .bs-header .bs-header-line1 > .bs-loc-wrap {
+    position: static; transform: none; order: 1; flex: none;
+  }
+  body.dk.dk-estrecho .bs-header #authLogoutBtn {
+    font-size: 0 !important; gap: 0; width: 38px; height: 38px;
+    padding: 0 !important; justify-content: center;
+  }
+  body.dk.dk-estrecho .bs-header #authLogoutBtn .ti { font-size: 18px; }
+
   /* La navegación de antes la hace la barra: fuera la mini barra de abajo
      de cada sección y el "← Overview". La portada se queda hasta que el
      Home nuevo la sustituya. */

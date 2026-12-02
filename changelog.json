@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-160537",
+    "items": [
+      "iPad portrait: the top bar no longer overlaps"
+    ]
+  },
+  {
     "build": "20261202-154521",
     "items": [
       "iPad app: no white strip at the bottom of the screen"
@@ -184,12 +190,6 @@
     "items": [
       "Edit home on the desktop: move cards anywhere",
       "Hide a card and bring it back from the tray"
-    ]
-  },
-  {
-    "build": "20261201-200735",
-    "items": [
-      "Desktop Home: the cards line up in their columns"
     ]
   }
 ]

@@ -183,6 +183,17 @@ w.eval(DS);
   prueba('el CSS usa el ancho medido', /#dkBusca \{[\s\S]{0,200}width: var\(--dkb-ancho/.test(CSS));
   prueba('no mide al escribir', !/function alEscribir[\s\S]{0,700}ajustarAncho/.test(DS));
 
+  grupo('5b. iPad vertical: el header no se encima (Axel, 2026-12-02, opción A)');
+  const SH = leer('styles/desk-shell.css');
+  prueba('choca con los botones de la derecha → dk-estrecho',
+    /function ajustarAncho[\s\S]{0,3000}choca = [\s\S]{0,200}B\.add\('dk-estrecho'\)/.test(DS));
+  prueba('cada medida empieza sin dk-estrecho', /function ajustarAncho[\s\S]{0,1500}B\.remove\('dk-estrecho'\)/.test(DS));
+  prueba('vigila los botones de la derecha (Edit home y Logout cambian de ancho)', /#authLogoutBtn/.test(DS) && /#dkEditHome/.test(DS));
+  prueba('estrecho: sin saludo', /body\.dk\.dk-estrecho \.bs-header \.dk-saludo \{ display: none; \}/.test(SH));
+  prueba('estrecho: la locación sale del centro, tras Do we have',
+    /body\.dk\.dk-estrecho \.bs-header \.bs-header-line1 > \.bs-loc-wrap \{\s*position: static; transform: none; order: 1;/.test(SH));
+  prueba('estrecho: Logout sólo con su icono', /body\.dk\.dk-estrecho \.bs-header #authLogoutBtn \{\s*font-size: 0 !important;/.test(SH));
+
   grupo('6. Carga y versiones');
   const pos = s => INDEX.indexOf(s);
   prueba('desk-search va después de mobile-search y del armazón',

@@ -839,6 +839,14 @@ sección de hoy vive tal cual dentro del armazón.
   `absolute` y el flex no la esquiva: el ancho del campo se MIDE contra
   ella (`ajustarAncho`, al montar y con un ResizeObserver, nunca al
   escribir), y sin sitio la fecha del saludo se va (`dkb-apretado`).
+  **En el iPad vertical** (Axel, 2026-12-02, lámina A: "el header se
+  encima"): si la locación centrada choca con los botones de la derecha
+  (o el campo no llega a su mínimo), `ajustarAncho` pone `dk-estrecho`:
+  sin saludo (la ruta de una sección se queda), la locación sale del
+  centro y va justo tras Do we have con su nombre entero, y Logout sólo
+  con su icono. Se mide siempre en la forma ancha; Edit home y Logout
+  cambian de ancho después de la primera medida (la fuente de iconos),
+  así que se vigilan todos los botones de la derecha y `fonts.ready`.
   Sin pista de teclado en el campo (Axel: "¿qué es ese / en la barra?";
   el atajo sigue). La ventana va CENTRADA junto a la barra lateral
   (`left`/`right` con `max-width` y `margin-inline: auto`). **Detrás no

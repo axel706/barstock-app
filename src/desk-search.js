@@ -69,6 +69,11 @@
     // a 1180 con la barra.
     const nombre = document.querySelector('#dkMiga b');
     const saludo = document.querySelector('#dkSaludo b');
+    const B = document.body.classList;
+    // Se mide SIEMPRE en la forma ancha (la locación centrada): la estrecha
+    // se decide desde ella. Quitar y poner la clase en la misma vuelta no
+    // llega a pintarse.
+    B.remove('dk-estrecho');
     [nombre, saludo].forEach(el => { if (el) el.style.maxWidth = ''; });
     let ancho = medir();
     const cede = nombre && nombre.offsetParent ? nombre : (saludo && saludo.offsetParent ? saludo : null);
@@ -77,6 +82,36 @@
       const w = cede.getBoundingClientRect().width;
       cede.style.maxWidth = Math.max(60, Math.floor(w - (minimo - ancho))) + 'px';
       ancho = medir();
+    }
+    // El iPad en vertical (Axel, 2026-12-02, lámina "Desktop header · iPad
+    // portrait", A): a 820 px no cabe la fila; los botones de la derecha
+    // pisaban la locación centrada y el saludo quedaba en "Hell…". Si los
+    // botones llegan a la locación, o el campo no tiene sus 130 ni cediendo
+    // lo de la izquierda: fuera el saludo, la locación deja el centro y va
+    // tras el campo, entera, y Logout se queda con su icono (desk-shell.css,
+    // `dk-estrecho`). Dentro de una sección la ruta se queda: es el volver.
+    const btn = [document.getElementById('dkEditHome'), document.querySelector('.bs-header .dk-imp')]
+      .find(b => b && b.offsetParent);
+    const choca = !!(loc && loc.offsetParent && btn && loc.getBoundingClientRect().right + 12 > btn.getBoundingClientRect().left);
+    if (choca || ancho < minimo) {
+      B.add('dk-estrecho');
+      if (saludo) saludo.style.maxWidth = '';
+      // Con el ancho de antes el campo empujaba la fila y los botones
+      // salían corridos (Logout se cortaba): se mide con el campo corto.
+      cont.style.setProperty('--dkb-ancho', '120px');
+      const header = cont.parentElement;
+      const gap = parseFloat(getComputedStyle(header).columnGap) || 10;
+      const libre = () => {
+        const tope = btn ? btn.getBoundingClientRect().left : cont.getBoundingClientRect().left + 340;
+        const locW = loc && loc.offsetParent ? loc.getBoundingClientRect().width + gap : 0;
+        return Math.round(tope - 16 - locW - cont.getBoundingClientRect().left);
+      };
+      ancho = libre();
+      if (ancho < minimo && nombre && nombre.offsetParent) {
+        const w = nombre.getBoundingClientRect().width;
+        nombre.style.maxWidth = Math.max(60, Math.floor(w - (minimo - ancho))) + 'px';
+        ancho = libre();
+      }
     }
     ancho = Math.max(120, Math.min(340, ancho));
     cont.style.setProperty('--dkb-ancho', ancho + 'px');
@@ -262,12 +297,27 @@
       // La ruta de una sección (#dkMiga, desk-shell) ocupa el sitio del
       // saludo dentro de las secciones, y cambia de ancho de una a otra.
       [saludo, header, document.querySelector('.bs-header .bs-loc-wrap'), document.getElementById('dkMiga')].forEach(e => { if (e) ro.observe(e); });
+      // Los botones de la derecha también: Edit home (desk-home) llega
+      // después de la primera medida, y se esconde y vuelve al entrar y
+      // salir de una sección. Sin esto la fila del iPad en vertical se
+      // quedaba unas veces encimada.
+      // Todos los de la derecha: van pegados al borde, así que cualquiera
+      // que cambie de ancho (Logout al llegar la fuente de sus iconos)
+      // mueve a los demás.
+      const vigilarBotones = () => ['#dkEditHome', '.dk-imp', '.dk-exp', '.dk-mas', '#themeToggle', '#authLogoutBtn']
+        .map(q => document.querySelector('.bs-header ' + q))
+        .forEach(b => { if (b && !b.__dkbVisto) { b.__dkbVisto = true; ro.observe(b); } });
+      vigilarBotones();
+      if (header) new MutationObserver(() => { vigilarBotones(); requestAnimationFrame(ajustarAncho); }).observe(header, { childList: true, subtree: true });
     }
     // Recortada, la ruta mide lo mismo en cada sección y el ResizeObserver
     // no se entera de que cambió el nombre: se mide también al cambiar.
     const miga = document.getElementById('dkMiga');
     if (miga) new MutationObserver(() => requestAnimationFrame(ajustarAncho)).observe(miga, { childList: true });
     ajustarAncho();
+    // Los iconos llegan con su fuente y cambian el ancho de los botones
+    // (no el de lo observado): se mide otra vez cuando están.
+    try { document.fonts && document.fonts.ready.then(() => requestAnimationFrame(ajustarAncho)); } catch (e) {}
     // Ir a otra sección con el panel abierto lo cierra: lo que se busca ya
     // no está delante.
     const wrap = document.querySelector('.wrap');
