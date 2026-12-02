@@ -626,6 +626,49 @@
     if (!locationId) throw new Error('Could not find this location’s id.');
     return llamarToast('vincular', { restaurante: g, locationId });
   }
+  // ── MarginEdge, como Toast (Axel, 2026-12-02: "¿por qué no podemos
+  // conectar MarginEdge desde el teléfono?"; lámina "Setup · the welcome,
+  // MarginEdge and the master file", 2) ────────────────────────────────
+  // Los restaurantes que ve la clave (la acción `units`, la misma de
+  // marginedge-connect), con el que ya tiene otra locación marcado y el
+  // que se llama como ésta propuesto. La regla de proponer es la de Toast.
+  async function meRestaurantes() {
+    const { url, key, account, loc } = cfg();
+    const C = window.BarStockMarginEdgeConnect;
+    if (!C || !C.restaurantes) throw new Error('MarginEdge module not loaded.');
+    const rl = await fetch(`${url}/rest/v1/locations?account_id=eq.${encodeURIComponent(account)}&select=id,name`, { headers: H(key) });
+    if (!rl.ok) throw new Error('locations answered ' + rl.status + ': ' + (await rl.text()).slice(0, 160));
+    const locs = await rl.json();
+    const nombreDe = new Map(locs.map(x => [x.id, x.name]));
+    const [unidades, rs] = await Promise.all([
+      C.restaurantes(),
+      locs.length ? fetch(`${url}/rest/v1/location_settings?location_id=in.(${locs.map(x => x.id).join(',')})&select=location_id,marginedge_unit_id`, { headers: H(key) }) : null
+    ]);
+    if (rs && !rs.ok) throw new Error('location_settings answered ' + rs.status + ': ' + (await rs.text()).slice(0, 160));
+    const enUso = new Map((rs ? await rs.json() : []).filter(x => String(x.marginedge_unit_id || '').trim() && nombreDe.get(x.location_id) !== loc)
+      .map(x => [String(x.marginedge_unit_id), nombreDe.get(x.location_id) || 'another location']));
+    const yo = nucleo(loc);
+    const lista = unidades.map(x => ({ id: x.id, nombre: x.nombre || x.id, enUso: enUso.get(String(x.id)) || null,
+      parecido: !!yo && nucleo(x.nombre) === yo }));
+    const cand = lista.filter(x => x.parecido && !x.enUso);
+    lista.forEach(x => { x.propuesto = cand.length === 1 && x === cand[0]; });
+    return lista.sort((a, b) => (b.propuesto - a.propuesto) || ((a.enUso ? 1 : 0) - (b.enUso ? 1 : 0)));
+  }
+  // Conectar: lo guarda el SERVIDOR (`vincular`, que mira que ninguna otra
+  // locación lo tenga) y después lo mismo que el asistente de Settings
+  // (marginedge-connect.conectar: el catálogo, las facturas del ciclo y
+  // emparejar lo obvio), con su avance a `alAvance`. Un fallo del
+  // servidor lanza con lo que dijo; uno de después queda en el estado.
+  async function meConectar(unit, nombre, alAvance) {
+    const I = window.BarStockIntegrations, C = window.BarStockMarginEdgeConnect;
+    if (!I || !I.llamar || !C || !C.conectar) throw new Error('MarginEdge module not loaded.');
+    const IC = window.BarStockInventoryCloud;
+    const locationId = IC && IC.fetchLocationId ? await IC.fetchLocationId() : null;
+    if (!locationId) throw new Error('Could not find this location’s id.');
+    const r = await I.llamar('vincular', { restaurantUnitId: String(unit), locationId });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'MarginEdge did not answer.');
+    return C.conectar(String(unit), r.nombre || nombre || '', { guardado: true, alCambiar: alAvance });
+  }
   // La historia de ventas: sin ella no hay Live ni "runs out" hasta que se
   // juntan semanas (la mediana de cada día de la semana pide ~13). Un día
   // por llamada (el tope de 10 s de Vercel), de ayer hacia atrás, y se
@@ -709,7 +752,7 @@
     guardarCampos, guardarCodigo, aprender,
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
-    nucleo, toastRestaurantes, toastVincular, toastHistoria,
+    nucleo, toastRestaurantes, toastVincular, toastHistoria, meRestaurantes, meConectar,
     BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno,
     cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe, cambiarCorreo };
 })();

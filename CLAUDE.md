@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 200 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 201 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 200 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 201 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3083,15 +3083,30 @@ con `toast_restaurant_guid` y nada más (otra columna sigue fallando; el
 test lo comprueba). Después carga 90 días de ventas (`alta.toastHistoria`,
 un `sync` por día, de ayer hacia atrás, saltando lo cargado), con su
 avance, mientras la app siga abierta; un fallo se para, dice el día y
-"Try again". Conectado sin ventas, "Load 90 days of sales". MarginEdge,
-por el restaurante elegido (`BarStockIntegrations.cargarUnidad`, con su
-nombre), y "Set up MarginEdge" CIERRA el asistente (se queda en el paso
-5) y abre su asistente de Settings (`integrations`); TripleSeat, por
+"Try again". Conectado sin ventas, "Load 90 days of sales". **MarginEdge
+también se conecta aquí** (Axel, el mismo día: "¿por qué no podemos
+conectar MarginEdge desde el teléfono?"; lámina "Setup · the welcome,
+MarginEdge and the master file", 2): igual que Toast, los restaurantes
+que ve la clave (`alta.meRestaurantes`), "In use · Crown" en lo que tiene
+otra locación, el que se llama como ésta propuesto, y Connect por el
+SERVIDOR (`vincular` de api/marginedge.js: "Location settings", que la
+clave lo vea, que ninguna otra locación lo tenga y que ésta no tenga ya
+otro; escribe SÓLO `marginedge_unit_id`). Antes el navegador lo escribía
+directo (`guardarUnidad`) sin mirar a las demás, y Settings › MarginEdge
+lo sigue haciendo así. Después lo mismo que su asistente de Settings
+(`marginedge-connect.conectar` con `guardado`): el catálogo, las facturas
+del ciclo y lo obvio emparejado, con su avance paso a paso (`alCambiar`);
+lo demás por emparejar, en Settings › MarginEdge, en la computadora.
+**Ojo con `marginedge-connect.js`**: tenía DOS `function paso` en el mismo
+IIFE; gana la última (la que sólo devuelve HTML, hoy `pasoVista`), así
+que el avance de "Set up MarginEdge" no se movía hasta terminar.
+Conectado, "Open" lleva a su panel de Settings. TripleSeat, por
 `bar-packages.locacionDe` (Jockey, 15362), con su hoja y su consumo
 medido: sin hoja sale "◐ Needs its sheet", no "Connected" (lee los
 eventos pero no reconoce ningún paquete); Harvest, "Not used here". Lo
-que no se puede leer, con lo que contestó. Prueba:
-`test-alta-conexiones`.
+que no se puede leer, con lo que contestó. Pruebas:
+`test-alta-conexiones`, `test-me-vincular` y el último grupo de
+`test-conectar`.
 
 **Paso 6, la gente (opcional)** (2026-12-02): el escritorio no tiene
 pantalla de People, así que el paso lleva lo justo para abrir una
@@ -3168,8 +3183,8 @@ queda nada en "Computer": Toast se conecta como en el escritorio (los
 restaurantes del login, el propuesto con Connect, "In use · Crown" sin
 botón, pegar el GUID) por `alta.toastVincular`, y después la historia de
 90 días con su avance (`_hist`, fuera del paso: sigue al volver);
-MarginEdge sólo dice dónde se elige (su asistente es del escritorio) y
-TripleSeat, si tiene su hoja. "Next: People ›" abre su panel. La banda
+MarginEdge igual que en el escritorio (la lista, Connect por el
+servidor y su avance) y TripleSeat, si tiene su hoja. "Next: People ›" abre su panel. La banda
 de Setup dice cuántos pasos de los que cuentan están listos ("2 of 4
 steps ready").
 

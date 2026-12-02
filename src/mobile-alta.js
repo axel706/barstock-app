@@ -41,6 +41,7 @@
   // paso para que salir y volver la siga enseñando (corre mientras la app
   // esté abierta).
   let _hist = null;
+  let _meAv = null;   // el avance de conectar MarginEdge, fuera del paso como _hist
   let _decidir;
   const decidido = new Promise(r => { _decidir = r; });
 
@@ -341,6 +342,33 @@
       catch (e) { x.rest = { error: String((e && e.message) || e) }; }
       if (_x === x) pintar();
     }
+    if (x.me === 'no' && !(_meAv && _meAv.corriendo)) {
+      x.meRest = { leyendo: true };
+      try { x.meRest = { lista: await A().meRestaurantes() }; }
+      catch (e) { x.meRest = { error: String((e && e.message) || e) }; }
+      if (_x === x) pintar();
+    }
+  }
+  // Conectar MarginEdge: el servidor lo guarda y luego el catálogo, las
+  // facturas y lo obvio emparejado (alta.meConectar). El avance vive fuera
+  // del paso, como el de Toast: salir y volver no lo pierde.
+  function conectarMe(unit, nombre) {
+    const x = _x;
+    x.meError = ''; x.meConectando = unit; x.meNombre = nombre;
+    _meAv = { corriendo: true, fase: 0, detalle: {}, pasos: [] };
+    pintar();
+    A().meConectar(unit, nombre, (e) => { if (e) _meAv = Object.assign({}, e, { corriendo: !!e.corriendo }); if (_x) pintar(); })
+      .then(e => {
+        if (e) _meAv = Object.assign({}, e, { corriendo: false });
+        if (_x) { _x.me = 'si'; _x.meNombre = nombre; _x.meRest = null; }
+      })
+      .catch(e => {
+        // El servidor dijo que no (otra locación lo tiene, la clave no lo
+        // ve…): nada se guardó y la lista sigue.
+        _meAv = null;
+        if (_x) _x.meError = String((e && e.message) || e);
+      })
+      .then(() => { if (_x) { _x.meConectando = null; pintar(); } });
   }
   function historiaX() {
     if (_hist && _hist.corriendo) return;
@@ -364,7 +392,7 @@
   function pintarX() {
     const x = _x, M_ = M();
     if (M_ && M_.enBanda) {
-      M_.enBanda('Connections', x.leyendo ? 'Step 5 of 7' : `Step 5 of 7 · ${[x.toast === 'si', x.me === 'si'].filter(Boolean).length} of 2 connected`);
+      M_.enBanda('Connections', x.leyendo ? 'Step 5 of 7' : `Step 5 of 7 · ${[x.toast === 'si', x.me === 'si' || !!(_meAv && !_meAv.error)].filter(Boolean).length} of 2 connected`);
       if (M_.alVolverBanda) M_.alVolverBanda(() => { _x = null; cargar(); });
     }
     if (x.leyendo) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
@@ -396,15 +424,41 @@
               : `<button type="button" class="m-altp-ch${y.propuesto ? ' on' : ''}" data-xg="${esc(y.guid)}"${x.conectando ? ' disabled' : ''}>${x.conectando === y.guid ? 'Connecting…' : y.propuesto ? 'Connect' : 'Use'}</button>`}</div>`).join('')}
         ${pegar}`;
     } else toast = `<p class="m-alta-err">${esc(x.toastError || '')}</p>`;
-    const me = x.me === 'si' ? `Paired with <b>${esc(x.meNombre)}</b>: invoices, prices and what came in.`
-      : x.me === 'no' ? 'Its restaurant is picked on the computer: Settings › Connections › MarginEdge.' : esc(x.meError || '');
+    let me;
+    const av = _meAv;
+    if (av && (av.corriendo || av.error || av.hecho)) {
+      const pasos = av.pasos && av.pasos.length ? av.pasos : ['Restaurant found', 'Copying the catalog', 'Invoices of this cycle', 'Matching what is obvious'];
+      const ids = ['unit', 'cat', 'inv', 'match'];
+      me = `<div class="gr m-altv-nota">Paired with <b>${esc(x.meNombre || '')}</b>.</div>` +
+        pasos.map((t, i) => {
+          const hecho = av.hecho || i < av.fase, aqui = !av.hecho && i === av.fase;
+          const mal = aqui && av.error;
+          return `<div class="m-altx-p${hecho ? ' hecho' : aqui ? ' run' : ''}"><i>${mal ? '!' : hecho ? '✓' : i + 1}</i><span><b>${esc(t)}</b>${(av.detalle || {})[ids[i]] ? ' · ' + esc(av.detalle[ids[i]]) : ''}</span></div>`;
+        }).join('') +
+        (av.corriendo ? '<div class="gr m-altv-nota">You can keep going: it goes on while the app is open.</div>' : '') +
+        (av.error ? `<p class="m-alta-err">${esc(av.error)}</p>` : '') +
+        (av.hecho && av.hecho.dudosos ? `<div class="am m-altv-nota">${av.hecho.dudosos} products need your eye: Settings › MarginEdge › Match products, on the computer.</div>` : '') +
+        '<div class="gr m-altv-nota">Matching the rest of its products to your inventory is on the computer: Settings › MarginEdge › Match products.</div>';
+    } else if (x.me === 'si') {
+      me = `<div class="gr m-altv-nota">Paired with <b>${esc(x.meNombre)}</b>: invoices, prices and what came in.</div>`;
+    } else if (x.me === 'no') {
+      const r = x.meRest;
+      me = `<div class="gr m-altv-nota">Pick ${esc(l)}'s restaurant: invoices, prices and what came in.</div>
+        ${x.meError ? `<p class="m-alta-err">${esc(x.meError)}</p>` : ''}
+        ${!r || r.leyendo ? '<div class="gr m-altv-nota">Asking MarginEdge which restaurants this key sees…</div>'
+          : r.error ? `<p class="m-alta-err">Could not ask MarginEdge: ${esc(r.error)}</p>`
+          : !r.lista.length ? '<div class="gr m-altv-nota">This MarginEdge key sees no restaurants.</div>'
+          : r.lista.map(y => `<div class="m-altx-r${y.propuesto ? ' sug' : ''}"><span><b>${esc(y.nombre)}</b>${y.propuesto ? '<br><span class="gr">looks like this location</span>' : ''}</span>${
+              y.enUso ? `<span class="gr">In use · ${esc(corto(y.enUso))}</span>`
+              : `<button type="button" class="m-altp-ch${y.propuesto ? ' on' : ''}" data-xm="${esc(y.id)}" data-xn="${esc(y.nombre)}"${x.meConectando ? ' disabled' : ''}>${x.meConectando === y.id ? 'Connecting…' : y.propuesto ? 'Connect' : 'Use'}</button>`}</div>`).join('')}`;
+    } else me = `<p class="m-alta-err">${esc(x.meError || '')}</p>`;
     const tsE = !x.ts ? 'na' : x.tsHoja ? 'si' : 'medio';
     const ts = !x.ts ? `${esc(l)} has no TripleSeat location.` : `Location ${esc(x.ts)}. ${x.tsHoja ? 'Its bar packages are known' + (x.tsMedido ? ', and what each package uses is measured.' : '; what each package uses is not measured yet.') : '<b>No bar packages sheet yet</b>: send it so events are recognized.'}`;
     _el.innerHTML = `
       <p class="m-alta-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something.</p>
       ${x.error ? `<p class="m-alta-err">${esc(x.error)}</p>` : ''}
       <div class="m-alta-car m-altp"><div class="m-altx-t"><b>Toast</b>${est(x.toast)}</div>${toast}</div>
-      <div class="m-alta-car m-altp"><div class="m-altx-t"><b>MarginEdge</b>${est(x.me)}</div><div class="gr m-altv-nota">${me}</div></div>
+      <div class="m-alta-car m-altp"><div class="m-altx-t"><b>MarginEdge</b>${est(_meAv && !_meAv.error ? 'si' : x.me)}</div>${me}</div>
       <div class="m-alta-car m-altp"><div class="m-altx-t"><b>TripleSeat</b>${est(tsE)}</div><div class="gr m-altv-nota">${ts}</div></div>
       <div class="m-tx-hueco"></div>
       <button type="button" id="maGo" data-x="sig">Next: People ›</button>`;
@@ -413,9 +467,10 @@
   }
   function alTocarX(ev) {
     const x = _x;
-    const b = ev.target.closest('[data-x], [data-xg]');
+    const b = ev.target.closest('[data-x], [data-xg], [data-xm]');
     if (!b || b.disabled) return;
     if (b.dataset.xg) return conectarX(b.dataset.xg);
+    if (b.dataset.xm) return conectarMe(b.dataset.xm, b.dataset.xn || '');
     const k = b.dataset.x;
     if (k === 'verpegar') { x.pegar = true; pintar(); const i = _el.querySelector('#maxGuid'); if (i) i.focus(); return; }
     if (k === 'pegar') {

@@ -395,6 +395,22 @@ grupo('sin inventario no se puede conectar');
     e2.textContent.slice(0, 160));
 }
 
+  grupo('el avance de conectar se mueve (antes una segunda `paso` lo tapaba)');
+  {
+    const w = entorno({ master: [B("Tito's Vodka")], catalogo: [P('p1', "TITO'S VODKA")], vueltasCatalogo: 2 });
+    let guardo = 0;
+    w.BarStockIntegrations.guardarUnidad = async () => { guardo++; return true; };
+    const vistos = [];
+    await w.BarStockMarginEdgeConnect.conectar('u-1', 'Jockey Tavern', { guardado: true, alCambiar: (e) => vistos.push(e) });
+    const e = w.BarStockMarginEdgeConnect.estado();
+    prueba('avisa de cada paso, con su fase', vistos.some(v => v.fase === 1) && vistos.some(v => v.fase === 3), vistos.map(v => v.fase).join(','));
+    prueba('el catálogo dice cuántos lleva', vistos.some(v => /products so far/.test(v.detalle.cat || '')));
+    prueba('termina con lo hecho y sin error', !!(e && e.hecho) && !e.error && e.hecho.facturas === 0, JSON.stringify(e));
+    prueba('guardado por el servidor: el navegador no escribe el restaurante', guardo === 0);
+    const html = w.document.getElementById('meConectar').innerHTML;
+    prueba('y la vista de Settings sigue pintando', /is connected/.test(html), html.slice(0, 120));
+  }
+
 console.log('\n' + (mal ? mal + ' fallos' : 'todo bien') +
     '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);

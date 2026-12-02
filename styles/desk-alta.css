@@ -232,5 +232,11 @@ body.alz-abierto { overflow: hidden; }
 #alWz .alz-tl-q, #alWz .alz-gr { color: #94a3b8; }
 #alWz .alz-tl-pega .alz-in { flex: 1; font-family: ui-monospace, monospace; }
 #alWz .alz-con-deb > .alz-link { margin-top: 10px; }
+/* Conectar MarginEdge: los cuatro pasos de marginedge-connect, con su avance. */
+#alWz .alz-mep { display: flex; gap: 10px; align-items: baseline; margin: 8px 0 0; color: #94a3b8; font-size: 13px; }
+#alWz .alz-mep i { font-style: normal; width: 20px; height: 20px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .1); font-size: 12px; font-weight: 800; }
+#alWz .alz-mep b { color: #e2e8f0; font-weight: 700; font-size: 13px; }
+#alWz .alz-mep.hecho i { background: rgba(52, 211, 153, .25); color: #6ee7b7; }
+#alWz .alz-mep.run i { background: #38bdf8; color: #0b111c; }
 #alWz .alz-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 #alWz .alz-barra i { display: block; height: 100%; background: #38bdf8; }

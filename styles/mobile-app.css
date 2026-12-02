@@ -5878,6 +5878,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-altx-r.sug { padding: 8px 10px; border-radius: 12px; border-top-color: transparent; background: rgba(37,99,235,.22); }
   .m-altx-r > span:first-child { min-width: 0; }
   .m-altx-r b { font-size: var(--m-base); }
+  .m-altx-p { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; font-size: var(--m-small); color: #94a3b8; }
+  .m-altx-p i { font-style: normal; width: 20px; height: 20px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); font-size: var(--m-small); font-weight: 800; }
+  .m-altx-p b { color: #e2e8f0; font-weight: 700; }
+  .m-altx-p.hecho i { background: rgba(52,211,153,.25); color: #6ee7b7; }
+  .m-altx-p.run i { background: #38bdf8; color: #0b111c; }
   .m-altx-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
   .m-altx-barra i { display: block; height: 100%; background: #38bdf8; }
   #mScreens .m-alta-link.m-altv-x { color: #fca5a5; }

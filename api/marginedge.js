@@ -1,4 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
+// Los permisos de quien llama: el mismo archivo que usa la app.
+const P = require('../src/permisos.js');
 
 // ── MarginEdge, sólo lectura ─────────────────────────────────────────
 //
@@ -884,6 +886,74 @@ module.exports = async function handler(req, res) {
         totalCategorias: Object.keys(todas).length,
         nextPage: cursor
       });
+    }
+
+    // ── Enlazar el restaurante de una locación (Axel, 2026-12-02) ────
+    //
+    // "¿Por qué no podemos conectar MarginEdge desde el teléfono?": el
+    // restaurante se elegía sólo en el escritorio, y el navegador lo
+    // escribía directo en location_settings (guardarUnidad) sin mirar si
+    // otra locación ya lo tenía: Jockey podía quedarse con el de Crown y
+    // cada factura contaría en las dos. Como el `vincular` de Toast, aquí
+    // con la llave de servicio y sólo si:
+    //   · quien llama tiene "Location settings";
+    //   · la clave de MarginEdge de verdad ve ese restaurante;
+    //   · ninguna otra locación lo tiene;
+    //   · ESTA locación no tiene ya otro (cambiarlo movería de golpe lo
+    //     facturado; no se hace desde aquí).
+    // Escribe UNA columna, marginedge_unit_id: la fila de ajustes lleva
+    // también el reply-to y los destinatarios, que no se tocan.
+    if (action === 'vincular') {
+      const perms = P.deUsuario(userData.user);
+      if (perms.indexOf('ajustes_locacion') < 0) {
+        return res.status(403).json({ ok: false, action, error: 'Your role can’t change the location’s connections.' });
+      }
+      const loc = String((params && params.locationId) || '');
+      const unit = String((params && params.restaurantUnitId) || '').trim();
+      if (!/^[0-9a-f-]{36}$/i.test(loc)) return res.status(200).json({ ok: false, action, paso: 'location', error: 'Location id missing or malformed.' });
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(unit)) return res.status(200).json({ ok: false, action, paso: 'unit', error: 'Which MarginEdge restaurant? Its id is missing.' });
+
+      // Las mismas rutas que la acción `units`: la primera que conteste.
+      let lista = null, ultimo = null;
+      for (const ruta of RUTAS.units) {
+        const r = await pedir(construirUrl(ruta, {}), apiKey);
+        ultimo = r;
+        if (r.ok) { lista = sacarLista(r.cuerpo); if (lista) break; }
+      }
+      if (!lista) {
+        return res.status(200).json({ ok: false, action, paso: 'marginedge', status: ultimo && ultimo.status,
+          error: 'MarginEdge did not list its restaurants' + (ultimo && ultimo.status ? ' (' + ultimo.status + ')' : '') + '.' });
+      }
+      const suya = lista.find(o => o && Object.keys(o).some(k => /^(id|.*Id|uuid|guid)$/i.test(k) && String(o[k]) === unit));
+      if (!suya) return res.status(200).json({ ok: false, action, paso: 'unit', error: 'This MarginEdge key does not see that restaurant.' });
+      const kNm = Object.keys(suya).find(k => /name|title|label/i.test(k));
+      const nombre = kNm ? String(suya[kNm] || '').trim() : '';
+
+      const { data: filas, error: e1 } = await supabase.from('location_settings')
+        .select('location_id, marginedge_unit_id').or('location_id.eq.' + loc + ',marginedge_unit_id.eq.' + unit);
+      if (e1) return res.status(200).json({ ok: false, action, paso: 'leer', error: 'Supabase: ' + e1.message });
+      const otra = (filas || []).find(f => f.location_id !== loc && String(f.marginedge_unit_id || '') === unit);
+      if (otra) {
+        const { data: l } = await supabase.from('locations').select('name').eq('id', otra.location_id);
+        return res.status(200).json({ ok: false, action, paso: 'en-uso',
+          error: 'That MarginEdge restaurant is already linked to ' + ((l && l[0] && l[0].name) || 'another location') + '.' });
+      }
+      const esta = (filas || []).find(f => f.location_id === loc);
+      const ya = String((esta && esta.marginedge_unit_id) || '');
+      if (ya && ya !== unit) {
+        return res.status(200).json({ ok: false, action, paso: 'ya', error: 'This location is already linked to another MarginEdge restaurant. Changing it is not done from here.' });
+      }
+      if (!ya) {
+        // Sin fila de ajustes todavía, se crea con esa sola columna.
+        const q = esta
+          ? supabase.from('location_settings').update({ marginedge_unit_id: unit }).eq('location_id', loc).select('location_id')
+          : supabase.from('location_settings').insert({ location_id: loc, marginedge_unit_id: unit }).select('location_id');
+        const { data: w, error: e2 } = await q;
+        if (e2 || !w || w.length !== 1) {
+          return res.status(200).json({ ok: false, action, paso: 'guardar', error: 'Supabase: ' + ((e2 && e2.message) || 'nothing was saved') });
+        }
+      }
+      return res.status(200).json({ ok: true, action, unit, nombre });
     }
 
     const candidatas = RUTAS[action];

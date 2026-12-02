@@ -8,8 +8,11 @@
  *      elegido (cargarUnidad), TripleSeat por bar-packages (su id, su hoja
  *      y su consumo medido).
  *   2. No conecta nada por su cuenta: no escribe en la base.
- *   3. "Set up MarginEdge" cierra el asistente (quedándose en el paso 5)
- *      y abre el asistente de MarginEdge de Settings.
+ *   3. MarginEdge se conecta aquí como Toast (Axel, 2026-12-02: "¿por qué
+ *      no podemos conectar MarginEdge desde el teléfono?"): la lista que ve
+ *      la clave, el propuesto, lo de otra locación sin botón; lo guarda el
+ *      SERVIDOR (`vincular`) y luego el catálogo, las facturas y lo obvio,
+ *      con su avance. "Open" (conectado) lleva a su panel de Settings.
  *   4. Si algo no se puede leer, lo dice con lo que contestó.
  *   5. No bloquea Next.
  *   6. Toast se conecta desde aquí (Axel, 2026-12-02, lámina A: "¿no
@@ -41,13 +44,15 @@ function montar(o) {
     { url: 'https://x.test/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   w.BARSTOCK_CONFIG = { SUPABASE_URL: 'https://sb', SUPABASE_KEY: 'k', ACCOUNT_ID: 'wjm', LOCATION_NAME: o.loc || 'The Jockey Tavern' };
-  const escrituras = [], ajustes = [];
+  const escrituras = [], ajustes = [], llamadas = [];
   w.fetch = async (u, op) => {
     if (op && op.method && op.method !== 'GET') escrituras.push(u);
     if (/count_sessions/.test(u)) return { ok: true, json: async () => [] };
     if (/select=name,toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [
       { name: 'The Crown Tavern', toast_restaurant_guid: CR }, { name: "Will's & Bill's", toast_restaurant_guid: WB }, { name: 'The Jockey Tavern', toast_restaurant_guid: null }] };
     if (/toast_sales_days/.test(u)) return { ok: true, json: async () => o.dias || [] };
+    if (/locations\?account_id=eq\.[^&]+&select=id,name$/.test(u)) return { ok: true, json: async () => [{ id: 'c', name: 'The Crown Tavern' }, { id: 'j', name: 'The Jockey Tavern' }] };
+    if (/location_settings\?location_id=in/.test(u)) return { ok: true, json: async () => [{ location_id: 'c', marginedge_unit_id: 'u-cr' }] };
     if (/select=toast_restaurant_guid/.test(u)) {
       if (o.toastFalla) return { ok: false, status: 401, text: async () => 'JWT expired' };
       return { ok: true, json: async () => [{ toast_restaurant_guid: o.guid || null }] };
@@ -56,9 +61,18 @@ function montar(o) {
   };
   w.BarStockVendorMappingCloud = { listMappings: async () => [], replaceMappings: async r => r };
   w.BarStockVendorDefaults = { getAllDefaults: async () => [], saveDelivery: async () => ({ ok: true }), saveEmail: async () => ({ ok: true }), removeVendor: async () => ({ ok: true }) };
-  w.BarStockIntegrations = { cargarUnidad: async () => o.unidad || '', nombreUnidad: () => o.unidadNombre || '' };
+  w.BarStockIntegrations = { cargarUnidad: async () => o.unidad || '', nombreUnidad: () => o.unidadNombre || '',
+    llamar: async (a, p) => { llamadas.push({ accion: 'me-' + a, params: p });
+      return o.meFalla ? { ok: false, error: 'That MarginEdge restaurant is already linked to The Crown Tavern.' } : { ok: true, nombre: 'Jockey Tavern' }; } };
+  w.BarStockMarginEdgeConnect = {
+    restaurantes: async () => [{ id: 'u-cr', nombre: 'The Crown Tavern' }, { id: 'u-jk', nombre: 'Jockey Tavern' }],
+    conectar: async (u, n, op) => {
+      llamadas.push({ accion: 'me-conectar', params: { u, guardado: !!op.guardado } });
+      op.alCambiar({ fase: 2, detalle: { unit: n, cat: '2,400 products', inv: '3 of 6 invoices' }, pasos: ['Restaurant found', 'Copying the catalog', 'Invoices of this cycle', 'Matching what is obvious'], corriendo: true });
+      await new Promise(r => setTimeout(r, 30));
+      op.alCambiar({ fase: 3, detalle: { unit: n, cat: '2,400 products', inv: '6 invoices · 40 lines', match: '180 matched automatically' }, pasos: ['Restaurant found', 'Copying the catalog', 'Invoices of this cycle', 'Matching what is obvious'], hecho: { productos: 2400, facturas: 6, emparejados: 180, dudosos: 0 }, corriendo: false });
+    } };
   w.BarStockInventoryCloud = { fetchLocationId: async () => 'loc-jockey' };
-  const llamadas = [];
   w.BarStockDevPanel = { llamar: async (prov, accion, params) => {
     llamadas.push({ accion, params });
     if (accion === 'restaurants') return o.restFalla ? { ok: false, paso: 'grupo', status: 401 } : { ok: true, restaurantes: [
@@ -92,14 +106,39 @@ const con = (D, n) => [...D.querySelectorAll('#alWz .alz-con')].find(c => txt(c.
     const Z = D.getElementById('alWz');
     prueba('paso 5 de 7: Connections', /STEP 5 OF 7 · CONNECTIONS/.test(txt(Z)), txt(Z).slice(0, 60));
     prueba('Toast: sin conectar, pide elegir su restaurante (no manda a Supabase)', /Not connected/.test(txt(con(D, 'Toast'))) && /Pick Jockey's restaurant/.test(txt(con(D, 'Toast'))) && !/Supabase/.test(txt(con(D, 'Toast'))));
-    prueba('MarginEdge: sin conectar, con "Set up MarginEdge"', /Not connected/.test(txt(con(D, 'MarginEdge'))) && !!con(D, 'MarginEdge').querySelector('[data-ajustes="integrations"]'));
+    const m = (id) => con(D, 'MarginEdge').querySelector(`[data-t5m="${id}"]`);
+    prueba('MarginEdge: sin conectar, pide su restaurante aquí', /Not connected/.test(txt(con(D, 'MarginEdge'))) && /Pick Jockey's restaurant/.test(txt(con(D, 'MarginEdge'))), txt(con(D, 'MarginEdge')));
+    prueba('…el que se llama como la locación, propuesto; el de Crown, "In use" sin botón', !!m('u-jk') && txt(m('u-jk')) === 'Connect' && !m('u-cr') && /In use · Crown/.test(txt(con(D, 'MarginEdge'))));
     prueba('TripleSeat: Jockey es la 15362, sin hoja de paquetes todavía', /Location 15362/.test(txt(con(D, 'TripleSeat'))) && /No bar packages sheet yet/.test(txt(con(D, 'TripleSeat'))), txt(con(D, 'TripleSeat')));
     prueba('…y sin hoja no dice "Connected" (no reconoce ningún paquete)', /Needs its sheet/.test(txt(con(D, 'TripleSeat'))) && !/● Connected/.test(txt(con(D, 'TripleSeat'))));
     prueba('el pie: 0 of 2 y TripleSeat esperando su hoja; Next sigue', /0 of 2 connected · TripleSeat waiting for its sheet/.test(txt(Z.querySelector('.alz-pie'))) && !!Z.querySelector('[data-ir="sig"]'), txt(Z.querySelector('.alz-pie')));
     prueba('no escribe nada en la base', escrituras.length === 0, escrituras.join(','));
+  }
+
+  grupo('1b. Conectar MarginEdge desde el paso 5');
+  {
+    const { w, D, llamadas, ajustes } = montar();
+    await listo(w);
+    con(D, 'MarginEdge').querySelector('[data-t5m="u-jk"]').click();
+    await espera(10);
+    prueba('va al servidor (vincular) y conecta sin que el navegador guarde', llamadas.some(l => l.accion === 'me-vincular' && l.params.restaurantUnitId === 'u-jk' && l.params.locationId === 'loc-jockey') &&
+      llamadas.some(l => l.accion === 'me-conectar' && l.params.guardado));
+    prueba('mientras, el avance de cada paso', /Invoices of this cycle · 3 of 6 invoices/.test(txt(con(D, 'MarginEdge'))) && !!con(D, 'MarginEdge').querySelector('.alz-mep.run'), txt(con(D, 'MarginEdge')));
+    await listo(w); await espera(40);
+    prueba('al terminar: conectado, con lo emparejado y "Open"', /● Connected/.test(txt(con(D, 'MarginEdge'))) && /180 matched automatically/.test(txt(con(D, 'MarginEdge'))) &&
+      !!con(D, 'MarginEdge').querySelector('[data-ajustes="integrations"]'), txt(con(D, 'MarginEdge')));
+    prueba('el pie cuenta MarginEdge', /1 of 2 connected/.test(txt(D.querySelector('#alWz .alz-pie'))), txt(D.querySelector('#alWz .alz-pie')));
     con(D, 'MarginEdge').querySelector('[data-ajustes]').click();
-    prueba('"Set up MarginEdge" cierra el asistente y abre su asistente de Settings', !D.getElementById('alWz') && ajustes.join(',') === 'abrir,integrations', ajustes.join(','));
+    prueba('"Open" cierra el asistente y abre su panel de Settings', !D.getElementById('alWz') && ajustes.join(',') === 'abrir,integrations', ajustes.join(','));
     prueba('…quedándose en el paso 5 para volver', w.localStorage.getItem('bs-alta-paso:The Jockey Tavern') === '5');
+  }
+  {
+    const { w, D, llamadas } = montar({ meFalla: true });
+    await listo(w);
+    con(D, 'MarginEdge').querySelector('[data-t5m="u-jk"]').click();
+    await listo(w); await espera(20);
+    prueba('si el servidor dice que no: lo que dijo, sin conectar y sin catálogo', /already linked to The Crown Tavern/.test(txt(con(D, 'MarginEdge'))) && /Not connected/.test(txt(con(D, 'MarginEdge'))) &&
+      !llamadas.some(l => l.accion === 'me-conectar'), txt(con(D, 'MarginEdge')));
   }
 
   grupo('2. Crown: todo conectado');

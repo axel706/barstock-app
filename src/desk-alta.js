@@ -545,8 +545,12 @@
   //     llama como la locación propuesto, y Connect lo guarda por el
   //     SERVIDOR (lib/toast.js, `vincular`); después la historia de ventas.
   //   · MarginEdge: el restaurante elegido (location_settings.
-  //     marginedge_unit_id, integraciones.cargarUnidad); se elige en su
-  //     propio asistente de Settings (settings-integrations.js).
+  //     marginedge_unit_id, integraciones.cargarUnidad). Desde el
+  //     2026-12-02 (lámina "Setup · the welcome, MarginEdge and the master
+  //     file", 2) se elige AQUÍ como Toast: la lista que ve la clave, el
+  //     propuesto, "In use · Crown", y Connect por el servidor
+  //     (alta.meConectar → `vincular` de api/marginedge.js) seguido del
+  //     catálogo, las facturas y lo obvio emparejado, con su avance.
   //   · TripleSeat: el id de la locación (bar-packages.locacionDe) y si
   //     tiene su hoja de paquetes de bar y su consumo medido.
   // No bloquea: Toast puede tardar días y la app funciona sin él.
@@ -558,6 +562,57 @@
     if (hist) _s5.hist = hist;
     pintar();
     if (_s5.toast === 'no') cargarRest();
+    if (_s5.me === 'no' && !(_meAv && _meAv.corriendo)) cargarMe();
+  }
+  // MarginEdge sin restaurante: los que ve la clave.
+  async function cargarMe() {
+    const s = _s5;
+    s.meRest = { leyendo: true };
+    pintar();
+    try { s.meRest = { lista: await A().meRestaurantes() }; }
+    catch (e) { s.meRest = { error: String((e && e.message) || e) }; }
+    if (_s5 === s) pintar();
+  }
+  // El avance de conectar MarginEdge vive fuera de _s5 (cargar5 lo
+  // rehace), como la historia de Toast: cerrar el asistente no lo corta.
+  let _meAv = null;
+  function conectarMe(unit, nombre) {
+    const s = _s5;
+    s.meError = ''; s.meConectando = unit; s.meNombre = nombre;
+    _meAv = { corriendo: true, fase: 0, detalle: {}, pasos: [] };
+    pintar();
+    A().meConectar(unit, nombre, (e) => { if (e) _meAv = Object.assign({}, e, { corriendo: !!e.corriendo }); if (_s5 === s) pintar(); })
+      .then(e => {
+        if (e) _meAv = Object.assign({}, e, { corriendo: false });
+        s.me = 'si'; s.meNombre = nombre; s.meRest = null;
+      })
+      .catch(e => { _meAv = null; s.meError = String((e && e.message) || e); })
+      .then(() => { s.meConectando = null; if (_s5 === s) pintar(); });
+  }
+  function meHtml(s) {
+    const av = _meAv;
+    if (av && (av.corriendo || av.error || av.hecho)) {
+      const pasos = av.pasos && av.pasos.length ? av.pasos : ['Restaurant found', 'Copying the catalog', 'Invoices of this cycle', 'Matching what is obvious'];
+      const ids = ['unit', 'cat', 'inv', 'match'];
+      return pasos.map((t, i) => {
+        const hecho = av.hecho || i < av.fase, aqui = !av.hecho && i === av.fase;
+        return `<p class="alz-mep${hecho ? ' hecho' : aqui ? ' run' : ''}"><i>${aqui && av.error ? '!' : hecho ? '✓' : i + 1}</i><span><b>${esc(t)}</b>${(av.detalle || {})[ids[i]] ? ' · ' + esc(av.detalle[ids[i]]) : ''}</span></p>`;
+      }).join('') +
+        (av.corriendo ? '<p class="alz-nota">You can keep going: it goes on while the app is open.</p>' : '') +
+        (av.error ? `<p class="alz-aviso">${esc(av.error)}</p>` : '') +
+        (av.hecho && av.hecho.dudosos ? `<p class="alz-nota">${av.hecho.dudosos} products need your eye: <button type="button" class="alz-link" data-ajustes="meMatch">Match products</button></p>` : '');
+    }
+    if (s.me !== 'no') return '';
+    const r = s.meRest;
+    const err = s.meError ? `<p class="alz-aviso">${esc(s.meError)}</p>` : '';
+    if (!r || r.leyendo) return err + '<p class="alz-nota">Asking MarginEdge which restaurants this key sees…</p>';
+    if (r.error) return err + `<p class="alz-aviso">Could not ask MarginEdge: ${esc(r.error)}</p>`;
+    if (!r.lista.length) return err + '<p class="alz-nota">This MarginEdge key sees no restaurants.</p>';
+    return err + r.lista.map(x => {
+      const lado = x.enUso ? `<span class="alz-tl-q">In use · ${esc(corto(x.enUso))}</span>`
+        : `<button type="button" class="alz-b${x.propuesto ? ' alz-b1' : ''}" data-t5m="${esc(x.id)}" data-t5n="${esc(x.nombre)}"${s.meConectando ? ' disabled' : ''}>${s.meConectando === x.id ? 'Connecting…' : x.propuesto ? 'Connect' : 'Use'}</button>`;
+      return `<div class="alz-tl${x.propuesto ? ' sug' : ''}"><span><b>${esc(x.nombre)}</b>${x.propuesto ? ' <span class="alz-gr">· looks like this location</span>' : ''}</span>${lado}</div>`;
+    }).join('');
   }
   // Sin restaurante: qué restaurantes abre el login (lámina A).
   async function cargarRest() {
@@ -619,10 +674,12 @@
       : s.toast === 'no'
         ? fila('Toast', 'no', `Pick ${esc(l)}'s restaurant: BarStock checks with Toast that this login opens it. Without it the inventory works from the counts, without Live or "runs out".`, '', restHtml(s))
         : fila('Toast', 'error', esc(s.toastError || ''));
-    const me = s.me === 'si'
-      ? fila('MarginEdge', 'si', `Paired with <b>${esc(s.meNombre)}</b>: invoices, prices and what came in.`, '<button type="button" class="alz-b" data-ajustes="integrations">Open</button>')
+    const meSi = s.me === 'si' || !!(_meAv && !_meAv.error);
+    const me = meSi
+      ? fila('MarginEdge', 'si', `Paired with <b>${esc(s.meNombre || '')}</b>: invoices, prices and what came in. Matching the rest of its products: Settings › MarginEdge.`,
+          _meAv && _meAv.corriendo ? '' : '<button type="button" class="alz-b" data-ajustes="integrations">Open</button>', meHtml(s))
       : s.me === 'no'
-        ? fila('MarginEdge', 'no', 'Pick this location\'s restaurant in MarginEdge to read its invoices and prices.', '<button type="button" class="alz-b alz-b1" data-ajustes="integrations">Set up MarginEdge</button>')
+        ? fila('MarginEdge', 'no', `Pick ${esc(l)}'s restaurant: invoices, prices and what came in.`, '', meHtml(s))
         : fila('MarginEdge', 'error', esc(s.meError || ''));
     const ts = !s.ts
       ? fila('TripleSeat', 'na', `${esc(l)} has no TripleSeat location.`)
@@ -630,9 +687,9 @@
       // eventos pero no reconoce ningún paquete.
       : fila('TripleSeat', s.tsHoja ? 'si' : 'medio', `Location ${esc(s.ts)}. ${s.tsHoja ? 'Its bar packages are known' : '<b>No bar packages sheet yet</b>: send it so events are recognized'}${s.tsHoja ? (s.tsMedido ? ', and what each package uses is measured.' : '; what each package uses is not measured yet.') : '.'}`);
     return `
-      <p class="alz-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something. Toast connects right here; MarginEdge has its own setup.</p>
+      <p class="alz-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something.</p>
       <div class="alz-bloque alz-cons">${toast}${me}${ts}</div>
-      <div class="alz-pie"><span class="alz-est">${[s.toast === 'si', s.me === 'si'].filter(Boolean).length} of 2 connected${s.ts ? ' · TripleSeat ' + (s.tsHoja ? 'ready' : 'waiting for its sheet') : ''}</span>${pieBotones()}</div>`;
+      <div class="alz-pie"><span class="alz-est">${[s.toast === 'si', meSi].filter(Boolean).length} of 2 connected${s.ts ? ' · TripleSeat ' + (s.tsHoja ? 'ready' : 'waiting for its sheet') : ''}</span>${pieBotones()}</div>`;
   }
   // La lista de restaurantes del login: el propuesto arriba y en azul; lo
   // que usa otra locación o el login no abre, sin botón y diciendo por qué.
@@ -662,6 +719,7 @@
   function engancharPaso5() {
     _el.querySelectorAll('[data-ajustes]').forEach(b => { b.onclick = () => irAjustes(b.dataset.ajustes); });
     _el.querySelectorAll('[data-t5g]').forEach(b => { b.onclick = () => conectar(b.dataset.t5g); });
+    _el.querySelectorAll('[data-t5m]').forEach(b => { b.onclick = () => conectarMe(b.dataset.t5m, b.dataset.t5n || ''); });
     const t = (k) => _el.querySelector(`[data-t5="${k}"]`);
     if (t('verpegar')) t('verpegar').onclick = () => { _s5.pegar = true; pintar(); const i = _el.querySelector('#altGuid'); if (i) i.focus(); };
     const pegar = () => { const i = _el.querySelector('#altGuid'); if (i && i.value.trim()) conectar(i.value.trim()); };

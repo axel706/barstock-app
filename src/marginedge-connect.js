@@ -289,16 +289,29 @@
     _estado = { fase: 0, detalle: {}, error: '', hecho: null };
   }
 
+  // Quien conecta desde otro sitio (el paso 5 de Setup) pinta su propio
+  // avance: se le avisa en cada paso, además de pintar aquí.
+  let _alCambiar = null;
   function paso(i, texto) {
     if (!_estado) return;
     _estado.fase = Math.max(_estado.fase, i);
     _estado.detalle[PASOS[i].id] = texto;
     pintar();
+    if (_alCambiar) { try { _alCambiar(estado()); } catch (e) {} }
+  }
+  function estado() {
+    return _estado ? { fase: _estado.fase, detalle: Object.assign({}, _estado.detalle), error: _estado.error,
+      hecho: _estado.hecho, pasos: PASOS.map(p => p.t), corriendo: _corriendo } : null;
   }
 
-  async function conectar(unitId, nombreUnit) {
-    if (_corriendo) return;
+  // opc.guardado: el restaurante ya lo guardó el servidor (`vincular`,
+  // que mira que no lo tenga otra locación); aquí sólo se pone la copia
+  // de este navegador. opc.alCambiar: el avance, a quien lo pinte.
+  async function conectar(unitId, nombreUnit, opc) {
+    opc = opc || {};
+    if (_corriendo) return estado();
     _corriendo = true;
+    _alCambiar = opc.alCambiar || null;
     arranca();
     pintar();
 
@@ -307,7 +320,8 @@
       const locId = await api.locationId();
       if (!locId) throw new Error('No location.');
 
-      await api.guardarUnidad(unitId);
+      if (opc.guardado) { if (api.cargarUnidad) await api.cargarUnidad(); }
+      else await api.guardarUnidad(unitId);
       if (api.guardarNombreUnidad) api.guardarNombreUnidad(nombreUnit || '');
       paso(0, nombreUnit || unitId);
 
@@ -335,6 +349,8 @@
     } finally {
       _corriendo = false;
       pintar();
+      if (_alCambiar) { try { _alCambiar(estado()); } catch (e) {} }
+      _alCambiar = null;
       // La pantalla de Conexiones vuelve a leer sus cifras.
       if (api && api.render) { try { api.render(); } catch (e) {} }
     }
@@ -374,7 +390,11 @@
   // El número en vez de un círculo vacío: esto es una secuencia, y
   // "2" dice que falta su turno. Un círculo gris sin nada dentro se
   // lee como un bullet que no cargó.
-  function paso(n, estado, titulo, nota) {
+  // Se llamaba `paso`, como la de arriba que apunta el avance de
+  // conectar(). Dos `function` con el mismo nombre en el mismo IIFE: gana
+  // la ÚLTIMA, así que conectar() llamaba a ésta, que sólo devuelve HTML,
+  // y el avance ("Copying the catalog…") no se movía hasta terminar.
+  function pasoVista(n, estado, titulo, nota) {
     const ic = { ok: '✓', ahora: String(n), esp: String(n) }[estado] || String(n);
     const cls = { ok: 'ok', ahora: 'run', esp: 'esp' }[estado] || 'esp';
     return '<div class="mec-step">' +
@@ -394,12 +414,12 @@
         'Two steps, and the second is one button.</div>' +
 
       '<div class="mec-pasos">' +
-        paso(1, hay ? 'ok' : 'ahora', 'Your inventory',
+        pasoVista(1, hay ? 'ok' : 'ahora', 'Your inventory',
           hay ? n.toLocaleString('en-US') + ' bottles ready to match'
               // Corto. El porqué va en la nota de abajo; aquí lo que
               // hace falta es qué hacer y dónde.
               : 'No bottles yet — load it from Import › Load master.') +
-        paso(2, hay ? 'ahora' : 'esp', 'Connect MarginEdge',
+        pasoVista(2, hay ? 'ahora' : 'esp', 'Connect MarginEdge',
           'Finds the restaurant, copies the catalog, pulls the invoices ' +
           'and matches every exact name.') +
       '</div>' +
@@ -676,7 +696,7 @@
   }
 
   window.BarStockMarginEdgeConnect = {
-    montar, pintar, conectar, buscarFacturas, alArrancar,
+    montar, pintar, conectar, estado, restaurantes, buscarFacturas, alArrancar,
     _emparejar: emparejar, _catalogo: catalogo, _facturas: facturas
   };
 })();

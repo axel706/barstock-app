@@ -53,7 +53,7 @@ function montar(o) {
   w.BARSTOCK_CONFIG = { SUPABASE_URL: 'https://sb', SUPABASE_KEY: 'k', ACCOUNT_ID: 'wjm', LOCATION_NAME: 'The Jockey Tavern' };
   if (o.sinPermiso) w.document.documentElement.classList.add('bs-sin-ajustes_locacion');
   let cerrado = false;
-  const hecho = [], banda = [];
+  const hecho = [], banda = [], llamadas = [];
   w.fetch = async (u) => {
     if (/count_sessions/.test(u)) {
       if (o.conteoFalla) return { ok: false, status: 500, text: async () => 'boom' };
@@ -62,6 +62,7 @@ function montar(o) {
     if (/select=name,toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [
       { name: 'The Crown Tavern', toast_restaurant_guid: CR }, { name: 'The Jockey Tavern', toast_restaurant_guid: null }] };
     if (/toast_sales_days/.test(u)) return { ok: true, json: async () => [] };
+    if (/location_settings\?location_id=in/.test(u)) return { ok: true, json: async () => [{ location_id: 'c', marginedge_unit_id: 'u-cr' }] };
     if (/select=toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [{ toast_restaurant_guid: o.sinToast ? null : 'g' }] };
     if (/locations\?account_id=eq\.[^&]+&select=id,name/.test(u)) return { ok: true, json: async () => [{ id: 'c', name: 'The Crown Tavern' }, { id: 'j', name: 'The Jockey Tavern' }] };
     if (/vendor_code_mappings\?location_id=in/.test(u)) return { ok: true, json: async () => [{ vendor: 'SOUTHERN' }, { vendor: 'RNDC' }] };
@@ -79,14 +80,25 @@ function montar(o) {
   w.BarStockSenderProfile = { getProfile: async () => ({ name: 'Axel', title: '', email: 'axel@x.co', phone: '' }),
     saveProfile: async (x) => { hecho.push('firma:' + JSON.stringify(x)); return true; } };
   w.BarStockZones = { cargar: async () => [] };
-  w.BarStockIntegrations = { cargarUnidad: async () => '' };
+  w.BarStockIntegrations = { cargarUnidad: async () => '',
+    llamar: async (a, p) => { llamadas.push('me-' + a + ':' + p.restaurantUnitId);
+      return o.meFalla ? { ok: false, error: 'That MarginEdge restaurant is already linked to The Crown Tavern.' } : { ok: true, nombre: 'Jockey Tavern' }; } };
+  w.BarStockMarginEdgeConnect = {
+    restaurantes: async () => [{ id: 'u-jk', nombre: 'Jockey Tavern' }, { id: 'u-cr', nombre: 'The Crown Tavern' }, { id: 'u-hv', nombre: 'Harvest Seasonal' }],
+    conectar: async (u, n, op) => {
+      llamadas.push('conectar:' + u + ':' + !!op.guardado);
+      const pasos = ['Restaurant found', 'Copying the catalog', 'Invoices of this cycle', 'Matching what is obvious'];
+      op.alCambiar({ fase: 1, detalle: { unit: n, cat: '1,200 products so far' }, pasos, corriendo: true });
+      await new Promise(r => setTimeout(r, 30));
+      op.alCambiar({ fase: 3, detalle: { unit: n, cat: '2,400 products', inv: '6 invoices · 40 lines', match: '180 matched automatically' }, pasos,
+        hecho: { productos: 2400, facturas: 6, emparejados: 180, dudosos: 12 }, corriendo: false });
+    } };
   w.BarStockAdminApi = { llamar: async (a) => a === 'listLocations' ? { ok: true, locations: [{ id: 'j', name: 'The Jockey Tavern' }] }
     : { ok: true, people: [{ id: 1, access: [{ locationId: 'j' }] }], roles: [] } };
   let est = 'step1';
   w.BarStockWeeklyCycle = { estado: () => est, empezarDeNuevo: async () => { hecho.push('ciclo'); est = 'step2'; } };
   w.BarStockScanCount = { open: () => hecho.push('escaner') };
   w.BarStockMobile = { enBanda: (t, s) => banda.push(t + ' | ' + s), alVolverBanda: () => {}, salirBanda: () => {}, sinPestana: () => {}, alIrse: () => () => {} };
-  const llamadas = [];
   w.BarStockDevPanel = { llamar: async (prov, accion, params) => {
     llamadas.push(accion + (params && params.restaurante ? ':' + params.restaurante : '') + (params && params.fecha ? ':' + params.fecha : ''));
     if (accion === 'restaurants') return { ok: true, restaurantes: [
@@ -300,7 +312,7 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('el que se llama como la locación, propuesto con Connect', !!r(JK) && txt(r(JK)) === 'Connect' && r(JK).closest('.m-altx-r').classList.contains('sug'));
     prueba('lo de otra locación, sin botón: "In use · Crown"', !r(CR) && /In use · Crown/.test(txt(car('Toast'))));
     prueba('lo que el login no abre, sin botón y con su código', !r(HV) && /Can't open it \(403\)/.test(txt(car('Toast'))));
-    prueba('MarginEdge dice dónde se elige (su asistente es del escritorio)', /Settings › Connections › MarginEdge/.test(txt(car('MarginEdge'))));
+    prueba('MarginEdge también se elige aquí, con su lista', /Pick Jockey's restaurant/.test(txt(car('MarginEdge'))) && !!car('MarginEdge').querySelector('[data-xm]'));
     prueba('TripleSeat: 15362, sin hoja', /Location 15362/.test(txt(car('TripleSeat'))) && /Needs its sheet/.test(txt(car('TripleSeat'))));
     r(JK).click();
     await espera(300);
@@ -326,6 +338,40 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     D.querySelector('[data-x="pegar"]').click();
     await listo();
     prueba('pegar un GUID mal escrito: lo dice y no llama', llamadas.filter(l => l.startsWith('vincular')).length === 1 && /look right/.test(txt(D.querySelector('.m-alta'))), txt(D.querySelector('.m-alta')).slice(0, 200));
+  }
+
+  grupo('7. MarginEdge en el paso 5, como Toast');
+  {
+    const { D, banda, llamadas } = montar();
+    await listo();
+    fila(D, 5).click();
+    await listo();
+    const Z = () => D.querySelector('.m-alta');
+    const car = (n) => [...Z().querySelectorAll('.m-alta-car')].find(c => txt(c.querySelector('.m-altx-t b')) === n);
+    const m = (id) => car('MarginEdge').querySelector(`[data-xm="${id}"]`);
+    prueba('MarginEdge sin conectar pide su restaurante', /Not connected/.test(txt(car('MarginEdge'))) && /Pick Jockey's restaurant/.test(txt(car('MarginEdge'))), txt(car('MarginEdge')));
+    prueba('el que se llama como la locación, propuesto con Connect', !!m('u-jk') && txt(m('u-jk')) === 'Connect' && m('u-jk').closest('.m-altx-r').classList.contains('sug'));
+    prueba('el de otra locación, sin botón: "In use · Crown"', !m('u-cr') && /In use · Crown/.test(txt(car('MarginEdge'))));
+    prueba('los demás, con Use', !!m('u-hv') && txt(m('u-hv')) === 'Use');
+    m('u-jk').click();
+    await espera(10);
+    prueba('Connect va al servidor (vincular) y después conecta sin volver a guardar', llamadas.includes('me-vincular:u-jk') && llamadas.includes('conectar:u-jk:true'), llamadas.join(','));
+    prueba('mientras, el avance paso a paso', /Copying the catalog · 1,200 products so far/.test(txt(car('MarginEdge'))) && !!car('MarginEdge').querySelector('.m-altx-p.run'), txt(car('MarginEdge')));
+    await listo();
+    prueba('al terminar: conectado, lo hecho y lo que queda para la computadora', /● Connected/.test(txt(car('MarginEdge'))) && /180 matched automatically/.test(txt(car('MarginEdge'))) &&
+      /12 products need your eye/.test(txt(car('MarginEdge'))) && /Match products/.test(txt(car('MarginEdge'))), txt(car('MarginEdge')));
+    prueba('la banda cuenta las dos conectadas', banda.at(-1) === 'Connections | Step 5 of 7 · 2 of 2 connected', banda.at(-1));
+  }
+  {
+    const { D, llamadas } = montar({ meFalla: true });
+    await listo();
+    fila(D, 5).click();
+    await listo();
+    D.querySelector('[data-xm="u-jk"]').click();
+    await listo();
+    const t = txt(D.querySelector('.m-alta'));
+    prueba('si el servidor dice que no, lo dice, sigue sin conectar y no conecta', /already linked to The Crown Tavern/.test(t) && !llamadas.some(l => l.startsWith('conectar')) &&
+      /Not connected/.test(txt([...D.querySelectorAll('.m-alta-car')].find(c => /MarginEdge/.test(txt(c.querySelector('.m-altx-t')))))), t.slice(0, 300));
   }
 
   grupo('2. Sin productos, un fallo, y cuándo no se abre');
