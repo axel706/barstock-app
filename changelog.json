@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261201-194225",
+    "items": [
+      "TripleSeat on the desktop scrolls like Sales"
+    ]
+  },
+  {
     "build": "20261130-234617",
     "items": [
       "Toast has its own screen: Products, Money and Week",
@@ -184,12 +190,6 @@
     "build": "20261128-203512",
     "items": [
       "Counts: which drinks had no recipe, and how many"
-    ]
-  },
-  {
-    "build": "20261128-202641",
-    "items": [
-      "Counts: bottles counted in each count"
     ]
   }
 ]

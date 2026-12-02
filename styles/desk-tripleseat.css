@@ -1,8 +1,12 @@
 /* ── TripleSeat en el escritorio (desk-tripleseat.js; lámina "TripleSeat ·
    on the desktop", S1, Axel 2026-11-29: "como Sent") ──
    Arriba el logo, las cifras y la semana en barras; debajo la columna de
-   eventos y el elegido, cada uno con su scroll (la página no rueda: la
-   vista mide la pantalla bajo el header, como Transfers); abajo LA barra
+   eventos y el elegido. Rueda la PÁGINA, como Sales (Axel, 2026-12-02: "debe
+   haber scroll en esa página, ese header se debe comportar como el de
+   toast"): medía la pantalla y cada columna rodaba por su cuenta, y en un
+   monitor de 1080 el bloque de arriba se comía media pantalla para
+   siempre. Ahora se va al bajar, y el elegido se queda pegado bajo la
+   barra de arriba; abajo LA barra
    de cristal de todos los pies (desk-header.css). Con el estándar de las
    secciones (dk-pantalla). Todo con el prefijo de id: app.css fuerza el
    radio de los botones. Las pastillas de los paquetes son las del
@@ -13,7 +17,7 @@
   body.dk .wrap:has(> #tripleseatSection.bs-active-section) { padding-bottom: 0 !important; }
   #dkTrip {
     display: flex; flex-direction: column; gap: 14px;
-    height: calc(100dvh - var(--dk-alto) - 18px); color: #f8fafc; font-variant-numeric: tabular-nums;
+    min-height: calc(100dvh - var(--dk-alto) - 18px); color: #f8fafc; font-variant-numeric: tabular-nums;
   }
   #dkTrip > * { flex: none; }
   #dkTrip .dktr-nada { color: #a9bacd; margin: 18px 2px; font-size: 14px; line-height: 1.5; }
@@ -55,8 +59,8 @@
   #dkTrip .dktr-d.on small { color: #fff; }
 
   /* Events: la columna y el elegido, cada uno con su scroll. */
-  #dkTrip .dktr-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; }
-  #dkTrip :is(.dktr-col, .dktr-det, .dktr-una) { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #dkTrip .dktr-cols { flex: 1 1 auto; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; align-items: start; }
+  #dkTrip :is(.dktr-col, .dktr-det, .dktr-una) { min-width: 0; }
   #dkTrip .dktr-una { flex: 1 1 auto; }
   #dkTrip .dktr-col { padding: 0 6px 18px 0; }
   body.dk #dkTrip .dktr-ev {
@@ -73,7 +77,12 @@
   #dkTrip .m-hc-pk { font-size: 11px; }
 
   /* El elegido. */
-  #dkTrip .dktr-det { padding: 2px 4px 18px 0; }
+  /* El elegido, quieto al bajar por una lista larga; si él mismo no cabe,
+     rueda dentro (lo que se lleva un evento puede ser largo). */
+  #dkTrip .dktr-det {
+    padding: 2px 4px 18px 0; position: sticky; top: calc(var(--dk-alto) + 14px);
+    max-height: calc(100dvh - var(--dk-alto) - 120px); overflow-y: auto; overscroll-behavior: contain;
+  }
   #dkTrip .dktr-det h3 { margin: 10px 0 2px; font-size: 22px; font-weight: 850; color: #fff; }
   #dkTrip .dktr-p { margin: 4px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
   #dkTrip .dktr-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }

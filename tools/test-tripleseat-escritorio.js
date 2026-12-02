@@ -163,6 +163,15 @@ async function abrir(w) {
     prueba('en el teléfono y en el escritorio (generado)', !sin.length, sin.join(','));
   }
 
+  grupo('6c. Rueda la PÁGINA y lo de arriba se va con ella, como Sales (Axel, 2026-12-02)');
+  {
+    const css = leer('styles/desk-tripleseat.css');
+    const reg = (sel) => { const m = new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}').exec(css); return m ? m[1] : ''; };
+    prueba('la vista no mide la pantalla: crece con lo suyo', !/(^|[^-])height:\s*calc\(100dvh/.test(reg('#dkTrip')) && /min-height:\s*calc\(100dvh/.test(reg('#dkTrip')), reg('#dkTrip'));
+    prueba('la lista de eventos y Bottles no llevan scroll propio', !/overflow-y:\s*auto/.test(css.replace(/#dkTrip \.dktr-det[^{]*\{[^}]*\}/g, '')), '');
+    prueba('el elegido se queda a la vista al bajar (pegado bajo la barra de arriba)', /position:\s*sticky/.test(reg('#dkTrip .dktr-det')) && /top:\s*calc\(var\(--dk-alto\)/.test(reg('#dkTrip .dktr-det')), reg('#dkTrip .dktr-det'));
+  }
+
   grupo('7. Cargado en su sitio');
   const i = (f) => INDEX.indexOf(f);
   prueba('desk-tripleseat.js después de eventos-pedido y antes de desk-shell.js', i('src/desk-tripleseat.js') > i('src/eventos-pedido.js') &&

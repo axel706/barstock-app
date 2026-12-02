@@ -2357,7 +2357,12 @@ cada evento con SUS invitados, nunca con el promedio):**
   producto, vino y licor lado a lado. El logo, las cifras y la semana van
   en UN bloque Tinta (Axel, 2026-12-01, lámina "TripleSeat · the top
   block", A con los títulos de C: "Guests per day" y "Tap a day to
-  filter" sobre la semana). Abajo LA barra de cristal (`#dkTrip
+  filter" sobre la semana). **Rueda la PÁGINA, como Sales** (Axel, 2026-12-02: "debe haber
+  scroll en esa página, ese header se debe comportar como el de toast"):
+  medía la pantalla y cada columna rodaba por su cuenta, y en un monitor
+  de 1080 el bloque de arriba se comía media pantalla; ahora se va al
+  bajar y el elegido se queda pegado bajo la barra de arriba (con su
+  propio scroll sólo si no cabe). Abajo LA barra de cristal (`#dkTrip
   .dktr-pie` en la lista de desk-header.css) con lo de más y "Go to
   Orders"; sus botones, en la regla de cristal de `#dkInv, #dkOrd, #dkTx,
   #dkTrip`. Las cuentas, de eventos-pedido. Prueba:
