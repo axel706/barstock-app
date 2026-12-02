@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 191 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 192 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 191 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 192 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2961,6 +2961,37 @@ deja de acabarse se conserva y vuelve a su sitio. Prueba:
 `test-orden-running-out`, con el arrastre simulado.
 
 ---
+
+### El alta de una locación nueva (2026-12-02, en curso)
+
+Axel, al empezar Jockey Tavern: "no tenemos ningún sistema sencillo";
+cargar el master trae sólo nombres y después había que editar producto
+por producto. Eligió, sobre lámina, la **tabla A** (todo en una tabla
+como Excel: pegar columnas, Tab/Enter, elegir vendor de varios, "Accept
+suggestions", lo que falta en ámbar) dentro de un **asistente O2** (un
+paso por pantalla, Back / Next / "Do it later"; **se reabre solo** cada
+vez que se abre una locación sin conteo cerrado, en el paso donde se
+dejó, y hay un "Setup" en la barra lateral / More). Los pasos se dan por
+hechos por los DATOS, nunca a mano. El orden, con sus respuestas: (1)
+vendors, **sus códigos** (Settings › Vendor codes, `vendor_code_mappings`
+es POR LOCACIÓN: Jockey puede escribir Southern STN y no ST, y sus
+números de LOOP) y la entrega de cada uno; (2) los productos; (3)
+correos; (4) zonas, opcional; (5) conexiones (Toast se enlaza a mano en
+Supabase, `locations.toast_restaurant_guid`: el paso sólo lo dice;
+MarginEdge tiene su propio asistente en `settings-integrations.js`;
+TripleSeat, Jockey es 15362 sin hoja de paquetes); (6) gente, opcional;
+(7) el primer conteo, que lo termina.
+
+**Las cuentas ya están**, sin pantalla: `src/alta-locacion.js`
+(`BarStockAlta`). Sólo AÑADE (un insert de lo que no está por nombre;
+"Load master" reemplaza el inventario entero), on_hand y par a 0 (Axel:
+"empezar sin pares"), y **el código nunca se copia de otra locación**: el
+vendor sale del código con las reglas de ESTA locación (`inferVendor`);
+de las otras (Crown, Will's & Bill's, leídas paginadas y comprobadas
+contra el total) sólo se PROPONE vendor (sin código), precio, categoría y
+botella, por nombre igual; aceptar sólo rellena lo vacío. Prueba:
+`test-alta-locacion`. Falta: la tabla, el asistente y su lámina de cada
+paso que no exista ya en Settings.
 
 ## Pendientes conocidos
 

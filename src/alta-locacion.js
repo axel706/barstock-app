@@ -1,0 +1,236 @@
+// ── El alta de una locación nueva: las cuentas (Axel, 2026-12-02) ──────
+//
+// "Voy a empezar a dar de alta Jockey Tavern, pero no tenemos ningún
+// sistema sencillo": cargar el master trae sólo los nombres, y después
+// había que ir producto por producto a Inventory a poner código, vendor,
+// precio… Eligió la tabla A (todo en una tabla, como Excel) dentro del
+// asistente O2. Aquí viven las cuentas, sin pantalla; la tabla y el
+// asistente las usan.
+//
+// Lo que no puede pasar:
+//   - Borrar algo. "Load master" (index.html, loadMasterFile) REEMPLAZA el
+//     inventario entero; el alta sólo AÑADE lo que no está (por nombre).
+//   - Escribir on_hand: empieza en 0 y lo escribe el primer conteo.
+//   - Copiar el CÓDIGO de otra locación: cada una tiene los suyos (Axel:
+//     "cada locación puede tener códigos numéricos distintos o poner
+//     southern como STN en lugar de ST"). El vendor sale del código con
+//     las reglas de ESTA locación (Settings › Vendor codes, inferVendor);
+//     de las otras sólo se propone lo que es del producto: vendor si no
+//     hay código, precio, categoría y botella.
+//   - Proponer el par: Jockey empieza sin pares (Axel).
+//   - Leer a medias: PostgREST corta en 1000 filas en silencio, así que
+//     lo de las otras locaciones se pagina y se comprueba contra el total.
+(() => {
+  if (window.BarStockAlta) return;
+
+  const norm = (s) => (typeof window.normalizeName === 'function'
+    ? window.normalizeName(s)
+    : String(s || '').trim().toUpperCase().replace(/\s+/g, ' '));
+  const num = (v) => { const n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; };
+
+  // ── Los nombres que llegan ──────────────────────────────────────────
+  // Pegados (un nombre por renglón; si el renglón trae tabuladores, como
+  // al copiar de Excel, la primera columna con letras es el nombre y una
+  // que parezca código va al código) o filas de un Excel/CSV (las columnas
+  // las reconoce detectColumns, la de siempre del master).
+  function dePegado(texto) {
+    return String(texto || '').split(/\r?\n/).map(l => {
+      const partes = l.split('\t').map(x => x.trim()).filter(Boolean);
+      if (!partes.length) return null;
+      if (partes.length === 1) return { item: partes[0], code: '' };
+      // Con dos o más columnas: el código es la corta sin espacios con
+      // algún dígito; el nombre, la más larga de las demás.
+      const cod = partes.find(x => /\d/.test(x) && !/\s/.test(x) && x.length <= 16) || '';
+      const resto = partes.filter(x => x !== cod);
+      const item = resto.sort((a, b) => b.length - a.length)[0] || '';
+      return item ? { item, code: cod } : null;
+    }).filter(Boolean);
+  }
+  function deFilas(filas) {
+    const primera = (filas || []).find(r => Object.values(r || {}).some(v => String(v).trim() !== ''));
+    if (!primera) return [];
+    const cols = typeof window.detectColumns === 'function' ? window.detectColumns(primera) : {};
+    const itemCol = cols.item || Object.keys(primera)[0];
+    return filas.map(r => ({
+      item: String(r[itemCol] == null ? '' : r[itemCol]).trim(),
+      code: cols.code ? String(r[cols.code] == null ? '' : r[cols.code]).trim() : '',
+      vendor: cols.vendor ? String(r[cols.vendor] == null ? '' : r[cols.vendor]).trim().toUpperCase() : ''
+    })).filter(x => x.item);
+  }
+
+  // Lo que ya está en el inventario (o repetido en la lista) no entra.
+  function separar(lista, master) {
+    const hay = new Set((master || []).map(r => norm(r.item)));
+    const vistos = new Set();
+    const nuevos = [], yaEstan = [];
+    (lista || []).forEach(x => {
+      const k = norm(x.item);
+      if (!k || vistos.has(k)) return;
+      vistos.add(k);
+      (hay.has(k) ? yaEstan : nuevos).push(x);
+    });
+    return { nuevos, yaEstan };
+  }
+
+  // ── Lo que se propone desde las otras locaciones ────────────────────
+  // Por nombre igual (normalizado). Si dos locaciones dicen distinto, gana
+  // lo que más se repite; el precio, el más reciente no se sabe, así que
+  // también el más repetido (y con empate, el mayor: mejor quedarse corto
+  // de margen que inflar el estante).
+  function masComun(vals) {
+    const c = new Map();
+    vals.filter(v => v !== '' && v != null && v !== 0).forEach(v => c.set(v, (c.get(v) || 0) + 1));
+    let mejor = null, n = 0;
+    c.forEach((k, v) => { if (k > n || (k === n && typeof v === 'number' && v > mejor)) { mejor = v; n = k; } });
+    return mejor;
+  }
+  function indice(filasOtras) {
+    const por = new Map();
+    (filasOtras || []).forEach(r => {
+      const k = norm(r.item_name);
+      if (!k) return;
+      if (!por.has(k)) por.set(k, []);
+      por.get(k).push(r);
+    });
+    const out = new Map();
+    por.forEach((rs, k) => {
+      out.set(k, {
+        vendor: masComun(rs.map(r => String(r.vendor || '').trim().toUpperCase()).filter(v => v && v !== 'UNKNOWN')),
+        value: masComun(rs.map(r => num(r.value))),
+        category: masComun(rs.map(r => r.category || '')),
+        bottleSizeMl: masComun(rs.map(r => num(r.bottle_size_ml))),
+        bottleShape: masComun(rs.map(r => r.bottle_shape || '')),
+        de: [...new Set(rs.map(r => r._loc).filter(Boolean))]
+      });
+    });
+    return out;
+  }
+
+  // Una fila de la tabla: lo puesto (del archivo o a mano) y lo propuesto
+  // aparte, para que la tabla los pinte distinto y "Accept" sepa qué
+  // copiar. El vendor del CÓDIGO (reglas de esta locación) es puesto, no
+  // propuesto: es lo que la locación ya enseñó a la app.
+  function fila(x, idx) {
+    const code = String(x.code || '').trim();
+    let vendor = String(x.vendor || '').trim().toUpperCase();
+    if (!vendor && code && typeof window.inferVendor === 'function') {
+      const v = window.inferVendor(code);
+      if (v && v !== 'UNKNOWN') vendor = v;
+    }
+    const s = idx ? idx.get(norm(x.item)) : null;
+    const sug = {};
+    if (s) {
+      if (!vendor && s.vendor) sug.vendor = s.vendor;
+      if (s.value) sug.value = s.value;
+      if (s.category) sug.category = s.category;
+      if (s.bottleSizeMl) sug.bottleSizeMl = s.bottleSizeMl;
+      if (s.bottleShape) sug.bottleShape = s.bottleShape;
+    }
+    return {
+      item: String(x.item).trim(),
+      code,
+      vendor,
+      suggested: 0,
+      value: x.value ? num(x.value) : 0,
+      category: x.category || '',
+      bottleSizeMl: x.bottleSizeMl ? num(x.bottleSizeMl) : 0,
+      bottleShape: x.bottleShape || '',
+      sug,
+      de: s ? s.de : []
+    };
+  }
+
+  // Aceptar lo propuesto: sólo rellena lo vacío, nunca pisa lo puesto.
+  function aceptar(f) {
+    Object.keys(f.sug || {}).forEach(k => {
+      if (!f[k]) f[k] = f.sug[k];
+    });
+    f.sug = {};
+    return f;
+  }
+
+  // Lo que le falta a una fila para estar lista. El par no: Jockey empieza
+  // sin pares (Axel, 2026-12-02); Pour·IQ los propone con los conteos.
+  const CAMPOS = ['code', 'vendor', 'value', 'category', 'bottleSizeMl'];
+  function faltan(f) {
+    return CAMPOS.filter(k => {
+      const v = f[k];
+      if (k === 'vendor') return !v || v === 'UNKNOWN';
+      return !v;
+    });
+  }
+
+  // ── La nube ─────────────────────────────────────────────────────────
+  function cfg() {
+    const c = window.BARSTOCK_CONFIG || {};
+    return { url: c.SUPABASE_URL, key: c.SUPABASE_KEY, account: c.ACCOUNT_ID || 'wjm-hospitality', loc: c.LOCATION_NAME || '' };
+  }
+  function H(key, extra) { return Object.assign({ apikey: key, Authorization: `Bearer ${key}` }, extra || {}); }
+
+  // Lo de las OTRAS locaciones de la cuenta, paginado y contado: una
+  // lectura corta no se toma por completa (se lanza).
+  const PAGINA = 1000;
+  async function leerOtras() {
+    const { url, key, account, loc } = cfg();
+    if (!url || !key) throw new Error('Missing Supabase config.');
+    const rl = await fetch(`${url}/rest/v1/locations?account_id=eq.${encodeURIComponent(account)}&select=id,name`, { headers: H(key) });
+    if (!rl.ok) throw new Error('locations answered ' + rl.status + ': ' + (await rl.text()));
+    const otras = (await rl.json()).filter(l => l.name !== loc);
+    const filas = [];
+    for (const l of otras) {
+      let esperados = null, leidas = 0;
+      for (let p = 0; p < 40; p++) {
+        const r = await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${l.id}` +
+          `&select=item_name,vendor,value,category,bottle_size_ml,bottle_shape&order=item_name.asc&limit=${PAGINA}&offset=${p * PAGINA}`,
+          { headers: H(key, { Prefer: 'count=exact' }) });
+        if (!r.ok) throw new Error('inventory_items (' + l.name + ') answered ' + r.status + ': ' + (await r.text()));
+        if (esperados === null) {
+          const n = Number(String(r.headers.get('content-range') || '').split('/')[1]);
+          if (isFinite(n)) esperados = n;
+        }
+        const pag = await r.json();
+        pag.forEach(x => filas.push(Object.assign({ _loc: l.name }, x)));
+        leidas += pag.length;
+        if (pag.length < PAGINA) break;
+      }
+      if (esperados !== null && leidas !== esperados) {
+        throw new Error(`Read ${leidas} of ${esperados} products of ${l.name}; not using a partial list.`);
+      }
+    }
+    return filas;
+  }
+
+  // Añadir: UN insert con lo nuevo, on_hand y par a 0. Antes vuelve a
+  // mirar el maestro de ahora (otra pestaña o el tiempo real pudieron
+  // traer alguno), para no duplicar un nombre.
+  async function anadir(filas) {
+    const { url, key } = cfg();
+    const C = window.BarStockInventoryCloud;
+    if (!url || !key || !C || !C.fetchLocationId) throw new Error('Missing Supabase config.');
+    const master = (window.state && window.state.master) || [];
+    const { nuevos } = separar(filas, master);
+    if (!nuevos.length) return { anadidos: 0 };
+    const locationId = await C.fetchLocationId();
+    const cuerpo = nuevos.map(f => ({
+      location_id: locationId,
+      code: String(f.code || ''),
+      item_name: String(f.item).trim(),
+      vendor: String(f.vendor || 'UNKNOWN').trim().toUpperCase() || 'UNKNOWN',
+      on_hand: 0,
+      suggested: 0,
+      value: num(f.value),
+      category: f.category || null,
+      bottle_size_ml: f.bottleSizeMl ? num(f.bottleSizeMl) : null,
+      bottle_shape: f.bottleShape || null
+    }));
+    const r = await fetch(`${url}/rest/v1/inventory_items`, {
+      method: 'POST',
+      headers: H(key, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify(cuerpo)
+    });
+    if (!r.ok) throw new Error('inventory_items answered ' + r.status + ': ' + (await r.text()));
+    return { anadidos: cuerpo.length };
+  }
+
+  window.BarStockAlta = { dePegado, deFilas, separar, indice, fila, aceptar, faltan, CAMPOS, leerOtras, anadir };
+})();

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261201-214624",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261201-202844",
     "items": [
       "Edit home on the desktop: move cards anywhere",
@@ -184,12 +190,6 @@
     "items": [
       "Morning email: edit who gets it every morning",
       "Adding someone no longer sends them a copy"
-    ]
-  },
-  {
-    "build": "20261128-215906",
-    "items": [
-      "Counts: a new icon, the numbered list"
     ]
   }
 ]
