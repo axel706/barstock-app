@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-005517",
+    "items": [
+      "Setup step 5: your Toast, MarginEdge and TripleSeat"
+    ]
+  },
+  {
     "build": "20261202-002804",
     "items": [
       "Setup step 4: the zones of the new location"
@@ -186,12 +192,6 @@
     "items": [
       "Morning email: invoices moved to the end",
       "No more standout drink in the morning email"
-    ]
-  },
-  {
-    "build": "20261128-225456",
-    "items": [
-      "Morning email: a clearer subject, status first"
     ]
   }
 ]

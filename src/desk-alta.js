@@ -8,7 +8,7 @@
 //
 // Los siete pasos (lámina "step 1 and step 2"): 1 vendors (sus códigos y
 // su entrega), 2 productos (la tabla A), 3 correos, 4 zonas, 5
-// conexiones, 6 gente, 7 el primer conteo. Están del 1 al 4; los demás
+// conexiones, 6 gente, 7 el primer conteo. Están del 1 al 5; los demás
 // dicen que se están construyendo (Next nunca se bloquea).
 //
 // El paso 2 es la tabla A: primero los nombres (pegados o de un archivo;
@@ -63,6 +63,9 @@
 
   // Paso 4: las zonas (locations.zones, zones.js). null = sin leer.
   let _s4 = null;
+
+  // Paso 5: el estado de cada conexión. null = sin leer.
+  let _s5 = null;
 
   // Si el asistente se encarga de esta locación. La bienvenida vieja
   // (onboarding.js: Reply To y remitente) lo espera y no sale encima: el
@@ -595,6 +598,86 @@
     _el.querySelectorAll('[data-zdef]').forEach(b => { b.onclick = () => guardar4(_s4.zonas.slice(), _s4.zonas[Number(b.dataset.zdef)]); });
   }
 
+
+  // ── Paso 5 · las conexiones ────────────────────────────────────────
+  // Sólo DICE cómo está cada una y lleva a donde se conecta; no conecta
+  // nada por su cuenta:
+  //   · Toast: la locación tiene su restaurante en
+  //     locations.toast_restaurant_guid, que se pone a mano en Supabase
+  //     (no hay pantalla para eso). Linked o no, y lo que pasa sin él.
+  //   · MarginEdge: el restaurante elegido (location_settings.
+  //     marginedge_unit_id, integraciones.cargarUnidad); se elige en su
+  //     propio asistente de Settings (settings-integrations.js).
+  //   · TripleSeat: el id de la locación (bar-packages.locacionDe) y si
+  //     tiene su hoja de paquetes de bar y su consumo medido.
+  // No bloquea: Toast puede tardar días y la app funciona sin él.
+  async function cargar5() {
+    _s5 = { leyendo: true };
+    const c = window.BARSTOCK_CONFIG || {};
+    const s = {};
+    try {
+      const r = await fetch(`${c.SUPABASE_URL}/rest/v1/locations?account_id=eq.${encodeURIComponent(c.ACCOUNT_ID || 'wjm-hospitality')}&name=eq.${encodeURIComponent(loc())}&select=toast_restaurant_guid`,
+        { headers: { apikey: c.SUPABASE_KEY, Authorization: `Bearer ${c.SUPABASE_KEY}` } });
+      if (!r.ok) throw new Error('locations answered ' + r.status + ': ' + (await r.text()).slice(0, 160));
+      const f = (await r.json())[0] || {};
+      s.toast = String(f.toast_restaurant_guid || '').trim() ? 'si' : 'no';
+    } catch (e) { s.toast = 'error'; s.toastError = String((e && e.message) || e); }
+    try {
+      const I = window.BarStockIntegrations;
+      const u = I && I.cargarUnidad ? await I.cargarUnidad() : '';
+      s.me = u ? 'si' : 'no';
+      s.meNombre = u && I.nombreUnidad ? I.nombreUnidad() || u : u;
+    } catch (e) { s.me = 'error'; s.meError = String((e && e.message) || e); }
+    const B = window.BarStockBarPackages;
+    const ts = B && B.locacionDe ? B.locacionDe(loc()) : null;
+    s.ts = ts;
+    s.tsHoja = !!(ts && B.POR_LOCACION && B.POR_LOCACION[ts]);
+    s.tsMedido = !!(ts && B.CONSUMO && B.CONSUMO[ts]);
+    _s5 = s;
+    pintar();
+  }
+  function irAjustes(panel) {
+    cerrar();
+    if (typeof window.openSettingsModal === 'function') window.openSettingsModal();
+    if (typeof window.showSettingsPanel === 'function') window.showSettingsPanel(panel);
+  }
+  function paso5() {
+    const leyendo = `<p class="alz-exp">Reading…</p><div class="alz-pie"><span class="alz-est"></span>${pieBotones()}</div>`;
+    if (!_s5) { setTimeout(cargar5, 0); return leyendo; }
+    if (_s5.leyendo) return leyendo;
+    const s = _s5;
+    const l = corto(loc());
+    const fila = (nombre, estado, texto, boton) => `
+      <div class="alz-con">
+        <b>${nombre}</b>
+        <span class="alz-est-${estado}">${estado === 'si' ? '● Connected' : estado === 'no' ? '○ Not connected' : estado === 'medio' ? '◐ Needs its sheet' : estado === 'na' ? '— Not used here' : '! Could not read'}</span>
+        <p>${texto}</p>
+        ${boton || ''}
+      </div>`;
+    const toast = s.toast === 'si'
+      ? fila('Toast', 'si', `${esc(l)}'s restaurant is linked: sales turn into bottles, Live and "runs out".`)
+      : s.toast === 'no'
+        ? fila('Toast', 'no', `No Toast restaurant yet. It is set in Supabase, in <code>locations.toast_restaurant_guid</code> for ${esc(l)}. Until then the inventory works from the counts, without Live or "runs out".`)
+        : fila('Toast', 'error', esc(s.toastError || ''));
+    const me = s.me === 'si'
+      ? fila('MarginEdge', 'si', `Paired with <b>${esc(s.meNombre)}</b>: invoices, prices and what came in.`, '<button type="button" class="alz-b" data-ajustes="integrations">Open</button>')
+      : s.me === 'no'
+        ? fila('MarginEdge', 'no', 'Pick this location\'s restaurant in MarginEdge to read its invoices and prices.', '<button type="button" class="alz-b alz-b1" data-ajustes="integrations">Set up MarginEdge</button>')
+        : fila('MarginEdge', 'error', esc(s.meError || ''));
+    const ts = !s.ts
+      ? fila('TripleSeat', 'na', `${esc(l)} has no TripleSeat location.`)
+      // Sin su hoja, "Connected" sería una afordancia que miente: lee los
+      // eventos pero no reconoce ningún paquete.
+      : fila('TripleSeat', s.tsHoja ? 'si' : 'medio', `Location ${esc(s.ts)}. ${s.tsHoja ? 'Its bar packages are known' : '<b>No bar packages sheet yet</b>: send it so events are recognized'}${s.tsHoja ? (s.tsMedido ? ', and what each package uses is measured.' : '; what each package uses is not measured yet.') : '.'}`);
+    return `
+      <p class="alz-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something. This step only shows how each one is and takes you to where it is set up.</p>
+      <div class="alz-bloque alz-cons">${toast}${me}${ts}</div>
+      <div class="alz-pie"><span class="alz-est">${[s.toast === 'si', s.me === 'si'].filter(Boolean).length} of 2 connected${s.ts ? ' · TripleSeat ' + (s.tsHoja ? 'ready' : 'waiting for its sheet') : ''}</span>${pieBotones()}</div>`;
+  }
+  function engancharPaso5() {
+    _el.querySelectorAll('[data-ajustes]').forEach(b => { b.onclick = () => irAjustes(b.dataset.ajustes); });
+  }
+
   // ── Pintar ────────────────────────────────────────────────────────
   function barra() {
     return `<div class="alz-pasos">${PASOS.map((p, i) => `<span class="${i + 1 < _paso ? 'ok' : i + 1 === _paso ? 'on' : ''}" title="${esc(p.t)}"></span>`).join('')}</div>`;
@@ -669,7 +752,7 @@
         <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
-        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : pasoLuego()}
+        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : _paso === 5 ? paso5() : pasoLuego()}
       </div>`;
     if (foco) {
       const el = foco.id ? _el.querySelector('#' + foco.id)
@@ -706,6 +789,7 @@
     if (_paso === 2) engancharPaso2();
     if (_paso === 3) engancharPaso3();
     if (_paso === 4) engancharPaso4();
+    if (_paso === 5) engancharPaso5();
     _el.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => anadir(b.dataset.add); });
     const nuevo = _el.querySelector('#alzNuevo');
     const anadeNuevo = () => { if (nuevo && nuevo.value.trim()) { const n = nuevo.value; nuevo.value = ''; anadir(n); } };
@@ -719,6 +803,7 @@
     if (_paso === 2) { _orden = null; _sel = new Set(); _aviso = ''; }
     if (_paso === 3) _s3 = null;
     if (_paso === 4) _s4 = null;
+    if (_paso === 5) _s5 = null;
     _guardado = '';
     A().guardarPaso(loc(), _paso);
     pintar();

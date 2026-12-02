@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 196 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 197 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 196 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 197 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3063,8 +3063,20 @@ se guarda ENTERA con `guardarLista` a cada cambio (limpia vacíos y
 repetidos). Las de las otras locaciones se ofrecen con un toque, sin
 repetir (Bar y bar son una); ★ elige con qué zona empieza cada conteo
 (`default_zone`), y quitar la ★ deja otra en su lugar. Sin zonas, Next
-sigue: "Optional · you can skip it". Prueba: `test-alta-zonas`. Falta:
-los pasos 5–7 y el teléfono.
+sigue: "Optional · you can skip it". Prueba: `test-alta-zonas`.
+
+**Paso 5, las conexiones** (2026-12-02): sólo DICE cómo está cada una y
+lleva a donde se conecta; no escribe nada. Toast, por
+`locations.toast_restaurant_guid` de la locación (se pone a mano en
+Supabase: lo dice, y que sin él no hay Live ni "runs out"); MarginEdge,
+por el restaurante elegido (`BarStockIntegrations.cargarUnidad`, con su
+nombre), y "Set up MarginEdge" CIERRA el asistente (se queda en el paso
+5) y abre su asistente de Settings (`integrations`); TripleSeat, por
+`bar-packages.locacionDe` (Jockey, 15362), con su hoja y su consumo
+medido: sin hoja sale "◐ Needs its sheet", no "Connected" (lee los
+eventos pero no reconoce ningún paquete); Harvest, "Not used here". Lo
+que no se puede leer, con lo que contestó. Prueba:
+`test-alta-conexiones`. Falta: los pasos 6–7 y el teléfono.
 
 ## Pendientes conocidos
 
