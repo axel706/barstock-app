@@ -3092,8 +3092,12 @@ otra locación, el que se llama como ésta propuesto, y Connect por el
 SERVIDOR (`vincular` de api/marginedge.js: "Location settings", que la
 clave lo vea, que ninguna otra locación lo tenga y que ésta no tenga ya
 otro; escribe SÓLO `marginedge_unit_id`). Antes el navegador lo escribía
-directo (`guardarUnidad`) sin mirar a las demás, y Settings › MarginEdge
-lo sigue haciendo así. Después lo mismo que su asistente de Settings
+directo (`guardarUnidad`) sin mirar a las demás. **Settings › MarginEdge
+también pasa por ahí** (el mismo día): `guardarUnidad` llama a `vincular`
+con `cambiar` (allí se puede elegir OTRO restaurante, como siempre; el de
+otra locación, nunca), lanza con lo que contestó el servidor (decía
+"puede que falte la columna marginedge_unit_id" ante cualquier fallo) y
+"Set up MarginEdge" se para sin copiar el catálogo. Después lo mismo que su asistente de Settings
 (`marginedge-connect.conectar` con `guardado`): el catálogo, las facturas
 del ciclo y lo obvio emparejado, con su avance paso a paso (`alCambiar`);
 lo demás por emparejar, en Settings › MarginEdge, en la computadora.

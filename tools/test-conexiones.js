@@ -55,7 +55,8 @@ const HTML = `<!doctype html><body>
   </details>
 </body>`;
 
-function entorno(unidadGuardada) {
+function entorno(unidadGuardada, o) {
+  o = o || {};
   const dom = new JSDOM(HTML, { url: 'https://x.test/' });
   const w = dom.window;
   global.window = w; global.document = w.document;
@@ -67,18 +68,28 @@ function entorno(unidadGuardada) {
     setItem: (k, v) => { store[k] = String(v); },
     removeItem: k => { delete store[k]; }
   };
+  // El módulo corre con new Function en node: su `localStorage` es el global.
+  global.localStorage = w.localStorage;
 
   w.BARSTOCK_CONFIG = {
     SUPABASE_URL: 'https://db.test', SUPABASE_KEY: 'k',
     LOCATION_NAME: 'Will’s & Bill’s'
   };
   w.BarStockParIntelligence = { fetchLocationId: async () => 'loc-2' };
-  w.BarStockSupabase = { getClient: () => null };
+  w.BarStockSupabase = { getClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 't' } } }) } }) };
   w.showSettingsPanel = () => {};
 
   w.__llamadas = [];
-  const f = async (u) => {
-    w.__llamadas.push(String(u));
+  w.__api = [];
+  const f = async (u, op) => {
+    w.__llamadas.push((op && op.method ? op.method + ' ' : '') + String(u));
+    // La función de MarginEdge: lo que se le pide y lo que contesta.
+    if (/\/api\/marginedge/.test(u)) {
+      const b = JSON.parse(op.body);
+      w.__api.push(b);
+      const r = b.action === 'vincular' && o.vincularFalla ? { ok: false, error: 'That MarginEdge restaurant is already linked to The Crown Tavern.' } : { ok: true, nombre: 'Jockey Tavern' };
+      return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) };
+    }
     return { ok: true, status: 200, headers: { get: () => '0-0/0' },
              json: async () => [], text: async () => '' };
   };
@@ -126,6 +137,24 @@ function entorno(unidadGuardada) {
     // test protege es que los botones sigan respondiendo.
     prueba('y sigue sin romperse al repintar',
       typeof w.document.getElementById('meSync').onclick === 'function');
+  }
+
+  grupo('elegir el restaurante lo guarda el SERVIDOR (no el navegador)');
+  {
+    const w = entorno(null);
+    await w.BarStockIntegrations.guardarUnidad('u-jk');
+    const v = w.__api.find(b => b.action === 'vincular');
+    prueba('va a vincular, con esta locación y `cambiar` (aquí se puede cambiar)', !!v && v.params.restaurantUnitId === 'u-jk' && v.params.locationId === 'loc-2' && v.params.cambiar === true, JSON.stringify(w.__api));
+    prueba('el navegador no escribe en location_settings', !w.__llamadas.some(l => /^(PATCH|POST) .*location_settings/.test(l)), w.__llamadas.join(' | '));
+    prueba('y guarda su copia local de lo guardado', w.BarStockIntegrations.unidad() === 'u-jk');
+  }
+  {
+    const w = entorno(null, { vincularFalla: true });
+    let error = '';
+    try { await w.BarStockIntegrations.guardarUnidad('u-cr'); } catch (e) { error = String(e.message || e); }
+    prueba('si el servidor dice que no, lanza con lo que dijo (no adivina)', /already linked to The Crown Tavern/.test(error), error);
+    prueba('…y la copia local no cambia', !w.BarStockIntegrations.unidad());
+    prueba('ya no dice "puede que falte la columna"', !/'Puede que falte la columna/.test(leer('src/settings-integrations.js')));
   }
 
   grupo('el cableado va ANTES de cualquier return');

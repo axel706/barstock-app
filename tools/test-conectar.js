@@ -411,6 +411,16 @@ grupo('sin inventario no se puede conectar');
     prueba('y la vista de Settings sigue pintando', /is connected/.test(html), html.slice(0, 120));
   }
 
+  grupo('si el servidor no guarda el restaurante, conectar se para');
+  {
+    const w = entorno({ master: [B("Tito's Vodka")], catalogo: [P('p1', "TITO'S VODKA")] });
+    w.BarStockIntegrations.guardarUnidad = async () => { throw new Error('That MarginEdge restaurant is already linked to The Crown Tavern.'); };
+    await w.BarStockMarginEdgeConnect.conectar('u-cr', 'The Crown Tavern');
+    const e = w.BarStockMarginEdgeConnect.estado();
+    prueba('dice lo que contestó', !!e && /already linked to The Crown Tavern/.test(e.error), JSON.stringify(e));
+    prueba('y no copia el catálogo ni trae facturas', !w.__llamadas.some(x => x.action === 'sync-catalog' || x.action === 'sync-invoices'));
+  }
+
 console.log('\n' + (mal ? mal + ' fallos' : 'todo bien') +
     '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);

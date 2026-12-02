@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-132237",
+    "items": [
+      "MarginEdge in Settings checks no other location has it"
+    ]
+  },
+  {
     "build": "20261202-105805",
     "items": [
       "The Setup welcome shows until products or codes exist"
@@ -185,12 +191,6 @@
     "items": [
       "TripleSeat: event type next to the bar package",
       "TripleSeat: Kitchen sheet tab in each event"
-    ]
-  },
-  {
-    "build": "20261130-003601",
-    "items": [
-      "Orders: the \"Auto was N · undo\" chip is rounded again"
     ]
   }
 ]

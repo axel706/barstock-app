@@ -107,49 +107,21 @@
     }
   }
 
+  // Lo guarda el SERVIDOR (`vincular` de api/marginedge.js, 2026-12-02),
+  // no el navegador: escribía directo en location_settings sin mirar si
+  // otra locación ya tenía ese restaurante (Jockey podía quedarse con el de
+  // Crown y cada factura contaría en las dos). Desde aquí se puede CAMBIAR
+  // a otro (`cambiar`), como siempre; el servidor sigue negando el de otra
+  // locación. Si no se guarda, lanza con lo que contestó: antes devolvía
+  // false y el panel adivinaba "puede que falte la columna".
   async function guardarUnidad(unitId) {
-    try {
-      unitId ? localStorage.setItem(claveCache(), unitId)
-             : localStorage.removeItem(claveCache());
-    } catch (e) {}
-
-    const { url, key } = cfg();
     const id = await locationId();
-    if (!url || !key || !id) return false;
-
-    // Se escribe SÓLO esta columna. Un upsert con el objeto entero
-    // borraría el correo de respuesta y los destinatarios, que viven en
-    // la misma fila y no tienen nada que ver con esto.
-    const cab = {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      // `return=representation` no es cosmético: es cómo sabemos si el
-      // PATCH encontró fila que tocar o no tocó nada.
-      Prefer: 'return=representation,resolution=merge-duplicates'
-    };
-
-    try {
-      const r = await fetch(
-        `${url}/rest/v1/location_settings?location_id=eq.${id}`,
-        { method: 'PATCH', headers: cab,
-          body: JSON.stringify({ marginedge_unit_id: unitId || null }) });
-
-      // Si la locación todavía no tiene fila de ajustes, PATCH no toca
-      // nada y hay que crearla.
-      if (r.ok) {
-        const texto = await r.text();
-        if (texto && texto !== '[]') return true;
-      }
-
-      const r2 = await fetch(`${url}/rest/v1/location_settings`, {
-        method: 'POST', headers: cab,
-        body: JSON.stringify({ location_id: id, marginedge_unit_id: unitId || null })
-      });
-      return r2.ok;
-    } catch (e) {
-      return false;
-    }
+    if (!id) throw new Error('No location.');
+    const r = await llamar('vincular', { restaurantUnitId: String(unitId || ''), locationId: id, cambiar: true });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'MarginEdge did not answer.');
+    // La copia de este navegador, sólo con lo guardado de verdad.
+    try { localStorage.setItem(claveCache(), String(unitId)); } catch (e) {}
+    return true;
   }
 
   async function llamar(action, params) {
@@ -203,7 +175,9 @@
 
     cont.querySelectorAll('[data-unit]').forEach(b => {
       b.onclick = async () => {
-        const ok = await guardarUnidad(b.dataset.unit);
+        let error = '';
+        try { await guardarUnidad(b.dataset.unit); } catch (e) { error = String((e && e.message) || e); }
+        if (error) return pintarEstado(error);
         // El nombre se guarda aquí porque es el único momento en que se
         // conoce: la lista de restaurantes sólo llega cuando se pide.
         guardarNombreUnidad(idYNombre(
@@ -212,8 +186,7 @@
         // La pantalla entera, no sólo la tarjeta de arriba: elegir
         // restaurante cambia las cifras, los avisos y los accesos.
         pintarAccion();
-        pintarEstado(ok ? null : 'Elegido, pero no se pudo guardar en la nube. ' +
-          'Puede que falte la columna marginedge_unit_id en location_settings.');
+        pintarEstado(null);
       };
     });
   }

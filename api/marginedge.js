@@ -940,10 +940,14 @@ module.exports = async function handler(req, res) {
       }
       const esta = (filas || []).find(f => f.location_id === loc);
       const ya = String((esta && esta.marginedge_unit_id) || '');
-      if (ya && ya !== unit) {
+      // `cambiar`: Settings › MarginEdge, donde se elige otro restaurante a
+      // propósito (siempre se pudo). Setup no lo manda: allí, uno ya puesto
+      // no se pisa.
+      const cambiar = !!(params && params.cambiar === true);
+      if (ya && ya !== unit && !cambiar) {
         return res.status(200).json({ ok: false, action, paso: 'ya', error: 'This location is already linked to another MarginEdge restaurant. Changing it is not done from here.' });
       }
-      if (!ya) {
+      if (ya !== unit) {
         // Sin fila de ajustes todavía, se crea con esa sola columna.
         const q = esta
           ? supabase.from('location_settings').update({ marginedge_unit_id: unit }).eq('location_id', loc).select('location_id')

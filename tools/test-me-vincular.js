@@ -90,6 +90,18 @@ async function llamar(params, meta) {
     escena = { ajustes: [{ location_id: LOC, marginedge_unit_id: 'u-viejo' }] };
     r = await llamar({ locationId: LOC, restaurantUnitId: 'u-jk' });
     prueba('esta locación ya tiene otro: no se cambia desde aquí', !r.cuerpo.ok && r.cuerpo.paso === 'ya' && escrituras.length === 0);
+    escena = { ajustes: [{ location_id: LOC, marginedge_unit_id: 'u-viejo' }] };
+    escrituras.length = 0;
+    r = await llamar({ locationId: LOC, restaurantUnitId: 'u-jk', cambiar: true });
+    prueba('con `cambiar` (Settings) sí lo cambia, sólo esa columna', r.cuerpo.ok && escrituras.length === 1 && escrituras[0].op === 'update' &&
+      JSON.stringify(escrituras[0].cuerpo) === JSON.stringify({ marginedge_unit_id: 'u-jk' }), JSON.stringify(escrituras));
+    escena = { ajustes: [{ location_id: LOC, marginedge_unit_id: 'u-viejo' }, { location_id: CROWN, marginedge_unit_id: 'u-cr' }] };
+    escrituras.length = 0;
+    r = await llamar({ locationId: LOC, restaurantUnitId: 'u-cr', cambiar: true });
+    prueba('…pero ni con `cambiar` el de otra locación', !r.cuerpo.ok && r.cuerpo.paso === 'en-uso' && escrituras.length === 0);
+    escena = { ajustes: [{ location_id: LOC, marginedge_unit_id: 'u-jk' }] };
+    r = await llamar({ locationId: LOC, restaurantUnitId: 'u-jk' });
+    prueba('el mismo que ya tiene: ok sin escribir', r.cuerpo.ok && escrituras.length === 0);
     escena = { ajustes: [] };
     r = await llamar({ locationId: LOC, restaurantUnitId: 'u-jk' }, { role: 'bartender' });
     prueba('sin "Location settings": 403 y nada escrito', r.codigo === 403 && escrituras.length === 0, r.codigo + ' ' + JSON.stringify(r.cuerpo));
