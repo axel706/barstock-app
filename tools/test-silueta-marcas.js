@@ -441,7 +441,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // Caravella, Bombay y Absolut ─────────────────────────────────────────
 {
   const W = 200, H = 260, PAD = 12;
-  for (const k of ['titos', 'angels_envy', 'caravella', 'bombay', 'v360']) {
+  for (const k of ['titos', 'angels_envy', 'caravella', 'bombay', 'v360', 'absolut']) {
     const P = B.PROFILES[k];
     prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 6 && B.marcasFor(k, W, H, PAD).length > 0,
       P ? (P.marcas || []).length : 'no existe');
@@ -450,9 +450,12 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   // aún no tienen sus etiquetas dibujadas").
   const ray = (B.PROFILES.v360.marcas || []).find(m => m.tipo === 'dibujo' && m.puntos.some(([x]) => x <= -1.1) && m.puntos.some(([, y]) => y < 0.05));
   prueba('360: lleva la etiqueta grande de los rayos, que envuelve', !!ray);
-  // Absolut: la foto es Raspberri; sus etiquetas mentirían en Vodka, Citron y
-  // Pear, que son los que hay.
-  prueba('Absolut: silueta sí, marcas no (la foto es de otro sabor)', !!B.PROFILES.absolut && !(B.PROFILES.absolut.marcas || []).length);
+  // Absolut: de la foto de Raspberri, que Axel mandó por el contraste; la
+  // distribución es la misma en todos los sabores. ABSOLUT y el sabor, los
+  // dos renglones grandes, uno encima del otro.
+  const ab = (B.PROFILES.absolut.marcas || []).filter(m => m.tipo === 'texto').sort((a, b) => b.y[0] - a.y[0]);
+  prueba('Absolut: sus marcas, con ABSOLUT y el sabor arriba, los dos grandes', ab.length >= 6 && ab[0].y[1] - ab[0].y[0] > 0.05 && ab[1].y[1] - ab[1].y[0] > 0.05 && ab[1].y[1] <= ab[0].y[0],
+    ab.slice(0, 2).map(m => m.y.join('–')).join(' / '));
   // Las reglas de nombre dan su silueta a un producto nuevo.
   global.window.BarStockBottleProfiles = B;
   if (!global.window.BarStockBottleAssign) new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/bottle-assign.js'), 'utf8'))();

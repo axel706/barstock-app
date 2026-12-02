@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-140425",
+    "items": [
+      "Count view: smoother Caravella bottle",
+      "Count view: labels for every Absolut"
+    ]
+  },
+  {
     "build": "20261202-135114",
     "items": [
       "Count view: labels for Tito's, Angel's Envy, Caravella",
@@ -185,12 +192,6 @@
     "build": "20261130-195952",
     "items": [
       "TripleSeat: Will's & Bill's bar packages recognized"
-    ]
-  },
-  {
-    "build": "20261130-194811",
-    "items": [
-      "TripleSeat: dinners get their own event type"
     ]
   }
 ]

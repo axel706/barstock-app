@@ -1395,8 +1395,13 @@ NUEVAS de Tito's (`titos`), Angel's Envy (`angels_envy`), Caravella
 (`caravella`), Bombay Sapphire (`bombay`) y Absolut (`absolut`), cada una
 con sus reglas en `bottle-assign.js`; la de 360 (`v360`) REHECHA (la de
 antes salía de una foto de 103 px y no calzaba: esbeltez 3.94 contra
-4.21) con la etiqueta de los rayos, que le faltaba. Absolut va SIN marcas:
-la foto es Raspberri y lo que hay es Vodka, Citron y Pear. Bombay, de la
+4.21) con la etiqueta de los rayos, que le faltaba. Las marcas de Absolut
+salen de la foto de Raspberri y valen para TODOS (Vodka, Citron, Pear):
+Axel la mandó a propósito, porque en el transparente no se distingue el
+texto, y "la distribución de la etiqueta es la misma" (ABSOLUT grande y el
+subtítulo debajo; cambia el largo del subtítulo, no su alto). Caravella,
+con el cuerpo RECTO (Axel: "bordes muy irregulares"): el vidrio esmerilado
+se confundía con el fondo blanco y el borde salía a saltos. Bombay, de la
 foto de 1 L con la 750 en el inventario: sus marcas pueden no caer en su
 sitio hasta ver la 750. **El panel cuenta con la forma GUARDADA**
 (`bottle_shape`), y la asignación automática sólo llena lo vacío: los

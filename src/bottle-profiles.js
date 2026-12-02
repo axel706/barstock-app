@@ -1737,10 +1737,32 @@
       name: 'Absolut', asp: 3.105, yFull: 0.765, pourable: true,
       // La de Absolut (tanda 8, 2026-12-02), de la foto de Absolut Raspberri
       // que mandó Axel (340 × 1040, fondo blanco). La botella es la misma en
-      // todos los Absolut; las etiquetas NO (Raspberri va pintada de rosa y
-      // la de Absolut Vodka es otra): sin marcas hasta tener la foto de los
-      // que hay (Vodka, Citron, Pear). yFull: donde llega el líquido rosa.
+      // todos los Absolut, y también la distribución de la etiqueta (abajo).
+      // yFull: donde llega el líquido rosa.
       p: [[0,0.2216], [0.001,0.4012], [0.0019,0.4012], [0.0029,0.497], [0.0039,0.7365], [0.0048,0.7485], [0.0058,0.7964], [0.0068,0.8144], [0.0087,0.8922], [0.0125,0.9401], [0.0222,0.976], [0.0357,0.994], [0.0878,1], [0.6699,0.994], [0.6988,0.9401], [0.7181,0.8743], [0.7297,0.8144], [0.7432,0.7246], [0.75,0.6647], [0.7577,0.5749], [0.7587,0.5449], [0.7645,0.4671], [0.7683,0.4431], [0.778,0.4251], [0.7896,0.3473], [0.8069,0.3353], [0.9218,0.3293], [0.9237,0.3413], [0.9266,0.3892], [0.9295,0.3952], [0.9952,0.3952], [0.9971,0.3832], [0.9981,0.3473], [0.999,0.3473], [1,0.2515]],
+      // Las marcas (tanda 8), de la foto de Raspberri: Axel la mandó a
+      // propósito ("el contraste del color hace que el texto se note […] la
+      // distribución de la etiqueta es la misma") para Absolut, Citron y
+      // Pear: dos textos grandes, ABSOLUT y debajo el sabor, y lo demás en
+      // su sitio. Las alturas se midieron por las letras claras sobre el rojo;
+      // el SUBTÍTULO es el de Raspberri (9 letras): en Citron o Pear es más
+      // corto, pero su ALTURA, que es lo que cuenta para el nivel, es la
+      // misma. Anchos de los manuscritos y del panel, leídos en la rejilla.
+      marcas: [
+        // El sello del retrato.
+        {tipo: 'dibujo', puntos: [[0.260, 0.7200], [0.240, 0.7338], [0.184, 0.7455], [0.099, 0.7533], [0.000, 0.7560], [-0.099, 0.7533], [-0.184, 0.7455], [-0.240, 0.7338], [-0.260, 0.7200], [-0.240, 0.7062], [-0.184, 0.6945], [-0.099, 0.6867], [-0.000, 0.6840], [0.099, 0.6867], [0.184, 0.6945], [0.240, 0.7062]]},
+        {tipo: 'texto', y: [0.560, 0.627], ancho: 0.95, renglones: [{g: 0.067, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.490, 0.556], ancho: 0.95, renglones: [{g: 0.066, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.463, 0.475], ancho: 0.62, renglones: [{g: 0.012, largo: 1, palabras: [9, 8, 5]}]},
+        {tipo: 'texto', y: [0.413, 0.447], ancho: 0.85, x: 0.05, renglones: [{g: 0.034, largo: 1, palabras: [4, 2, 3, 7]}]},
+        {tipo: 'texto', y: [0.365, 0.400], ancho: 0.75, x: 0.02, renglones: [{g: 0.035, largo: 1, palabras: [2, 4, 7]}]},
+        {tipo: 'texto', y: [0.313, 0.348], ancho: 0.82, x: 0.05, renglones: [{g: 0.035, largo: 1, palabras: [7, 5, 4]}]},
+        // El panel blanco de abajo (0.164–0.261 en tres columnas).
+        {tipo: 'dibujo', puntos: [[-0.86, 0.164], [0.86, 0.164], [0.86, 0.261], [-0.86, 0.261]]},
+        {tipo: 'texto', y: [0.103, 0.123], ancho: 0.85, renglones: [{g: 0.020, largo: 1, palabras: [7, 2, 6]}]},
+        // La tapa (envuelve).
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.924], [-1.15, 0.924]]}
+      ],
     },
     angels_envy: {
       name: "Angel's Envy", asp: 2.752, yFull: 0.775, pourable: true,
@@ -1821,8 +1843,13 @@
       name: 'Caravella', asp: 4.004, yFull: 0.86, pourable: true,
       // La de Caravella Limoncello (tanda 8), de la foto de Axel (1000 ×
       // 1000, fondo blanco). La rosca de la tapa daba dientes: arriba se
-      // dejó el ancho del cuello. yFull: donde llega el amarillo.
-      p: [[0,0.2377], [0.001,0.2869], [0.0031,0.2951], [0.0061,0.418], [0.0092,0.4672], [0.0102,0.5164], [0.0113,0.5246], [0.0133,0.5738], [0.0164,0.5984], [0.0174,0.6393], [0.042,0.8361], [0.0461,0.8361], [0.0502,0.8607], [0.0574,0.8607], [0.0625,0.8852], [0.1363,0.918], [0.2018,0.918], [0.3002,0.9426], [0.3371,0.9344], [0.374,0.9508], [0.4334,0.9426], [0.4467,0.959], [0.5236,0.959], [0.6219,0.9836], [0.6414,0.9754], [0.6445,1], [0.6537,0.9754], [0.6988,0.9918], [0.7572,0.9918], [0.7838,0.9426], [0.793,0.8852], [0.7971,0.877], [0.7982,0.8607], [0.8033,0.8443], [0.8084,0.7951], [0.8105,0.7951], [0.8145,0.7459], [0.8166,0.7459], [0.8289,0.6475], [0.832,0.6475], [0.833,0.623], [0.8422,0.5492], [0.8443,0.5492], [0.8525,0.4754], [0.8658,0.418], [0.89,0.4], [0.975,0.41], [0.985,0.41], [0.995,0.35], [1,0.3]],
+      // dejó el ancho del cuello. yFull: donde llega el amarillo. El CUERPO
+      // va recto (Axel: "Caravella tiene bordes muy irregulares"): es un
+      // cilindro, y la foto lo daba más angosto abajo (0.90 contra 0.99)
+      // porque el vidrio esmerilado claro se confunde con el fondo blanco.
+      // El pie, el hombro y el cuello, los de la foto alisados (mediana de
+      // 31 filas).
+      p: [[0,0.46], [0.004,0.52], [0.01,0.58], [0.017,0.65], [0.042,0.85], [0.06,0.93], [0.085,0.97], [0.11,1], [0.757,1], [0.784,0.95], [0.797,0.885], [0.81,0.8], [0.83,0.65], [0.853,0.48], [0.866,0.42], [0.893,0.388], [0.975,0.388], [0.985,0.41], [0.995,0.36], [1,0.3]],
       // Las marcas (tanda 8), medidas en la misma foto.
       marcas: [
         // La etiqueta de papel, que da la vuelta: arriba recta (0.659 en las
