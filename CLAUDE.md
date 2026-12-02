@@ -1388,7 +1388,7 @@ y la silueta las recorta; sólo queda por dentro lo que en la foto es más
 angosto que la botella. Y cada calco se mira también como el dibujo SOLO,
 recortado por la silueta: es lo que ve Axel en la lámina.
 
-**La tanda 8** (2026-12-02, en `develop`, esperando la lámina): de las fotos
+**La tanda 8** (aprobada y en main el 2026-12-02; las formas guardadas las cambia Axel a mano): de las fotos
 que mandó Axel ("hablo de botellas como 360 que aún no tienen sus
 etiquetas dibujadas, caravella necesita silueta y etiqueta"). Siluetas
 NUEVAS de Tito's (`titos`), Angel's Envy (`angels_envy`), Caravella
