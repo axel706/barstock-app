@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-143351",
+    "items": [
+      "Count view: Don Julio and E&J labels redrawn"
+    ]
+  },
+  {
     "build": "20261202-142519",
     "items": [
       "Count view: labels for Casamigos, Chambord, Crown Royal",
@@ -187,12 +193,6 @@
     "build": "20261130-203009",
     "items": [
       "TripleSeat on the desktop: the week summary sits in one card"
-    ]
-  },
-  {
-    "build": "20261130-201410",
-    "items": [
-      "TripleSeat: Will's & Bill's events now suggest extra bottles"
     ]
   }
 ]

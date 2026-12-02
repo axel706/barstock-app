@@ -1426,7 +1426,11 @@ Douglas-Peucker a 0.01, `suave.py` en el scratchpad): la de Casamigos sin
 suavizar tenía una muesca de 0.41 a 0.21 en el cuello, y
 `test-silueta-marcas` ya falla con una muesca así. Un `arco` de texto es la
 flecha entre el LARGO del renglón (`flecha = arco × largo`), no una altura:
-0.089 de alto en Don Julio es `arco: 0.23`. Casamigos de 1 L en Crown y
+0.089 de alto en Don Julio es `arco: 0.23`. Don Julio y E&J salieron "muy mal hechas" (Axel) en la primera
+lámina: la etiqueta de Don Julio, CALCADA, se comía los brillos del vidrio y
+salía deforme, y las de E&J, a ojo, anchas y con esquinas cortadas. Se
+rehicieron MIDIENDO cada fila por su color (`bordes2.py` en el
+scratchpad: el primer y el último píxel del color en cada altura, simétrico). Casamigos de 1 L en Crown y
 Bombay: fotos de otro tamaño.
 
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
