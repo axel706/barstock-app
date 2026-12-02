@@ -429,36 +429,14 @@
       </div>
       <div class="alz-pie"><span class="alz-est">${listo3() ? 'Ready' : `<em>${[!String(pf.name || '').trim() ? 'who signs' : '', !pareceCorreo(aj.reply_to_email) ? 'where replies go' : ''].filter(Boolean).join(' and ')} missing</em>`}</span>${pieBotones()}</div>`;
   }
-  // Guardar el remitente: los cuatro campos, que es lo que manda
-  // saveProfile. Los ajustes de la locación, con TODO lo que ya tenía:
-  // saveSettings pone a vacío lo que no le llega (borraría los destinatarios
-  // de los reportes y del correo de la mañana).
+  // Guardar el remitente y los correos: alta.cambiarCorreo, el mismo del
+  // teléfono (los cuatro campos del remitente; los ajustes con TODO lo que
+  // ya tenía la locación). Un correo mal escrito no se guarda y se dice.
   function guardar3(g, k, valor) {
-    const v = String(valor || '').trim();
-    if (g === 'pf') {
-      _s3.pf = Object.assign({}, _s3.pf, { [k]: v });
-      const pf = _s3.pf;
-      return enFila(async () => {
-        const okp = await window.BarStockSenderProfile.saveProfile({ name: pf.name || '', title: pf.title || '', email: pf.email || '', phone: pf.phone || '' });
-        if (!okp) throw new Error('Could not save who signs the orders (see the console for what Supabase answered).');
-        guardado();
-      });
-    }
-    if (k === 'reply_to_email' && v && !pareceCorreo(v)) { _error = `"${v}" is not an email`; pintar(); return _cola; }
-    if (k === 'morning_recipients') {
-      const malos = v.split(/[\s,;]+/).filter(Boolean).filter(x => !pareceCorreo(x));
-      if (malos.length) { _error = `"${malos[0]}" is not an email`; pintar(); return _cola; }
-    }
-    _s3.aj = Object.assign({}, _s3.aj, { [k]: v });
-    const aj = _s3.aj;
-    return enFila(async () => {
-      await window.BarStockLocationSettings.saveSettings({
-        reply_to_email: aj.reply_to_email || null,
-        report_recipients: aj.report_recipients || '',
-        morning_recipients: aj.morning_recipients || ''
-      });
-      guardado();
-    });
+    let guardar;
+    try { guardar = A().cambiarCorreo(_s3, g, k, valor); }
+    catch (e) { _error = String((e && e.message) || e); pintar(); return _cola; }
+    return enFila(async () => { await guardar(); guardado(); });
   }
   function engancharPaso3() {
     _el.querySelectorAll('input[data-g]').forEach(inp => {

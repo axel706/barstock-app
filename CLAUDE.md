@@ -3157,7 +3157,13 @@ con dos toques. "Next: Products ›" lleva al paso 2. Guardar un vendor
 también es UNO: `cambiarVendor`, `anadirVendor`, `quitarVendor` y
 `guardarReglasDe` salieron de desk-alta a alta-locacion; devuelven lo
 que hay que guardar y cada pantalla lo pone en SU fila (replaceMappings
-borra y reinserta). Siguen en "Computer": Emails y Connections.
+borra y reinserta). **Hecho: 3 Emails**: Sender y Emails de Settings
+en una pantalla (SIGNED BY, TITLE, THEIR EMAIL, PHONE; REPLIES GO TO y
+MORNING EMAIL ALSO TO, en ámbar lo que falta para estar listo), cada campo
+al salir de él con `alta.cambiarCorreo` (también salió de desk-alta: el
+remitente con sus cuatro campos, los ajustes con TODO lo que ya tenía la
+locación; un correo mal escrito lanza y no se guarda), y "Next: Zones ›"
+abre su panel de Settings. Sigue en "Computer": Connections.
 
 ## Pendientes conocidos
 

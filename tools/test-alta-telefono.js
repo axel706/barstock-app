@@ -9,6 +9,8 @@
  *   2. Cómo va cada paso sale de BarStockAlta.resumen(): las mismas
  *      reglas del escritorio. Lo de la computadora NO es un botón (no
  *      lleva a ningún sitio); Zones y People abren su panel de Settings.
+ *   8. Emails, en el teléfono: quién firma y los correos, con la función
+ *      del escritorio (el remitente entero, los ajustes con lo que ya había).
  *   7. Vendors, en el teléfono: la lista con lo que le falta a cada uno y
  *      su ficha (códigos de AQUÍ, entrega, correo); cada cambio por las
  *      funciones del escritorio (alta.cambiarVendor y las demás).
@@ -69,8 +71,10 @@ function montar(o) {
     saveDelivery: async (v, d, h) => { hecho.push(`entrega:${v}:${d}:${h}`); return { ok: true }; },
     saveEmail: async (v, e) => { hecho.push(`correo:${v}:${e}`); return { ok: true }; },
     removeVendor: async (v) => { hecho.push('quitar:' + v); return { ok: true }; } };
-  w.BarStockLocationSettings = { getSettings: async () => { if (o.correosFalla) throw new Error('401 JWT expired'); return { reply_to_email: 'a@b.co' }; } };
-  w.BarStockSenderProfile = { getProfile: async () => ({ name: 'Axel' }) };
+  w.BarStockLocationSettings = { getSettings: async () => { if (o.correosFalla) throw new Error('401 JWT expired'); return { reply_to_email: 'a@b.co', report_recipients: 'r@x.co', morning_recipients: '' }; },
+    saveSettings: async (x) => { hecho.push('ajustes:' + JSON.stringify(x)); return true; } };
+  w.BarStockSenderProfile = { getProfile: async () => ({ name: 'Axel', title: '', email: 'axel@x.co', phone: '' }),
+    saveProfile: async (x) => { hecho.push('firma:' + JSON.stringify(x)); return true; } };
   w.BarStockZones = { cargar: async () => [] };
   w.BarStockIntegrations = { cargarUnidad: async () => '' };
   w.BarStockAdminApi = { llamar: async (a) => a === 'listLocations' ? { ok: true, locations: [{ id: 'j', name: 'The Jockey Tavern' }] }
@@ -116,14 +120,14 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('una locación sin conteo cerrado abre Setup', !!D.querySelector('.m-alta'));
     prueba('decidido: se encarga (la bienvenida de antes no sale)', await w.BarStockMobileAlta.decidido === true);
     prueba('"Setup" aparece en More', D.getElementById('mMoreAlta').hidden === false);
-    prueba('la banda: "Setup Jockey" y lo de la computadora', banda.some(b => /^Setup Jockey \| On the computer: 1 of 2 ready$/.test(b)), banda.join(' / '));
+    prueba('la banda: "Setup Jockey" y lo de la computadora', banda.some(b => /^Setup Jockey \| On the computer: 0 of 1 ready$/.test(b)), banda.join(' / '));
     prueba('1 Vendors: 1 of 1 ready', /1 of 1 ready/.test(txt(fila(D, 1))));
     prueba('2 Products: lo que falta, en ámbar', /2 · 1 missing something/.test(txt(fila(D, 2))) && !!fila(D, 2).querySelector('.am'));
     prueba('3 Emails: Ready (la regla del escritorio)', /Ready/.test(txt(fila(D, 3))));
     prueba('5 Connections: 1 of 2, TripleSeat sin hoja', /1 of 2 connected · TripleSeat needs its sheet/.test(txt(fila(D, 5))), txt(fila(D, 5)));
     prueba('6 People: 1 at Jockey', /1 at Jockey/.test(txt(fila(D, 6))));
-    prueba('lo de la computadora no es botón ni lleva ›', [3, 5].every(n => fila(D, n).tagName === 'DIV' && /Computer/.test(txt(fila(D, n))) && !fila(D, n).querySelector('.ti-chevron-right')));
-    prueba('Vendors, Products, Zones, People y First count sí: botones con ›', [1, 2, 4, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
+    prueba('lo de la computadora no es botón ni lleva ›', [5].every(n => fila(D, n).tagName === 'DIV' && /Computer/.test(txt(fila(D, n))) && !fila(D, n).querySelector('.ti-chevron-right')));
+    prueba('Vendors, Products, Emails, Zones, People y First count sí: botones con ›', [1, 2, 3, 4, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
     fila(D, 4).click();
     prueba('Zones abre su panel de Settings, el de siempre', hecho.join(',') === 'panel:zones' && !D.querySelector('.m-alta'), hecho.join(','));
     w.BarStockMobileAlta.abrir(); await listo();
@@ -242,6 +246,31 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     D.getElementById('maGo').click();
     await listo();
     prueba('Next: Products › lleva al paso 2', /^Products \| Step 2 of 7/.test(banda.at(-1)), banda.at(-1));
+  }
+
+  grupo('5. Emails en el teléfono');
+  {
+    const { w, D, banda, hecho } = montar();
+    await listo();
+    fila(D, 3).click();
+    await listo();
+    const Z = () => D.querySelector('.m-alta');
+    const inp = (k) => Z().querySelector(`input[data-ck="${k}"]`);
+    prueba('la banda: Emails, el paso y si está listo', banda.at(-1) === 'Emails | Step 3 of 7 · Ready', banda.at(-1));
+    prueba('lo que ya tenía la locación, puesto', inp('name').value === 'Axel' && inp('reply_to_email').value === 'a@b.co');
+    inp('title').value = 'Bar manager'; inp('title').dispatchEvent(new w.Event('change'));
+    await listo();
+    prueba('quien firma se guarda con sus cuatro campos', hecho.at(-1) === 'firma:' + JSON.stringify({ name: 'Axel', title: 'Bar manager', email: 'axel@x.co', phone: '' }), hecho.at(-1));
+    const n = hecho.length;
+    inp('reply_to_email').value = 'no-es-correo'; inp('reply_to_email').dispatchEvent(new w.Event('change'));
+    await listo();
+    prueba('un correo mal escrito no se guarda y se dice', hecho.length === n && /"no-es-correo" is not an email/.test(txt(Z())));
+    inp('morning_recipients').value = 'gm@x.co, bar@x.co'; inp('morning_recipients').dispatchEvent(new w.Event('change'));
+    await listo();
+    prueba('los ajustes, con TODO lo que ya tenía la locación', hecho.at(-1) === 'ajustes:' + JSON.stringify({ reply_to_email: 'a@b.co', report_recipients: 'r@x.co', morning_recipients: 'gm@x.co, bar@x.co' }), hecho.at(-1));
+    D.getElementById('maGo').click();
+    await listo();
+    prueba('Next: Zones › abre su panel de Settings', hecho.at(-1) === 'panel:zones' && !D.querySelector('.m-alta'));
   }
 
   grupo('2. Sin productos, un fallo, y cuándo no se abre');

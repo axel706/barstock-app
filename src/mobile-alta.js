@@ -5,11 +5,10 @@
 // códigos y precios de 200 productos no tiene sentido, y lo que se hace
 // de pie en la barra sí: las zonas, la gente y el primer conteo. Así que
 // es UNA pantalla con los siete pasos y cómo va cada uno:
-//   · 3 Emails y 5 Connections dicen "Computer" y lo que les
-//     falta. No se tocan: no son botones (una fila que se toca y no lleva
+//   · 5 Connections dice "Computer" y lo que le falta. No se tocan: no son botones (una fila que se toca y no lleva
 //     a ningún sitio mentiría). Axel pidió después hacerlo todo desde el
 //     teléfono (lámina "every step, right there"): van pasando aquí uno
-//     a uno; 1 Vendors y 2 Products ya son suyos (abajo).
+//     a uno; 1 Vendors, 2 Products y 3 Emails ya son suyos (abajo).
 //   · 4 Zones y 6 People abren su panel de Settings, el mismo de siempre
 //     (`BarStockMobileSettings.abrirPanel`), no una copia.
 //   · 7 y el botón fijo empiezan el primer conteo, por el mismo camino del
@@ -34,6 +33,8 @@
   let _p = null;
   // El paso 1 abierto: { lista, otras, abierto, … }; null en la lista.
   let _v = null;
+  // El paso 3 abierto: { pf, aj, … }; null en la lista.
+  let _c = null;
   let _decidir;
   const decidido = new Promise(r => { _decidir = r; });
 
@@ -55,7 +56,7 @@
       { n: 2, t: 'Products', ir: 'productos', e: err(p) || (!p.total ? { t: 'None yet', tono: 'am' }
         : p.listos === p.total ? { t: `${p.total} ready`, tono: 'ok' }
         : { t: `${p.total} · ${p.total - p.listos} missing something`, tono: 'am' }) },
-      { n: 3, t: 'Emails', donde: 'pc', e: err(c) || (c.listo ? { t: 'Ready', tono: 'ok' } : { t: 'Who signs or where replies go missing', tono: 'am' }) },
+      { n: 3, t: 'Emails', ir: 'correos', e: err(c) || (c.listo ? { t: 'Ready', tono: 'ok' } : { t: 'Who signs or where replies go missing', tono: 'am' }) },
       { n: 4, t: 'Zones', opc: true, ir: 'zones', e: err(z) || (z.total ? { t: `${z.total} zone${z.total === 1 ? '' : 's'}`, tono: 'ok' } : { t: 'None yet', tono: 'gr' }) },
       { n: 5, t: 'Connections', donde: 'pc', e: err(x) || { t: `${nCon} of 2 connected${x.ts ? (x.tsHoja ? ' · TripleSeat ready' : ' · TripleSeat needs its sheet') : ''}`, tono: nCon === 2 ? 'ok' : 'am' } },
       { n: 6, t: 'People', opc: true, ir: 'bartenders', e: err(g) || { t: g.total ? `${g.total} at ${corto(loc())}` : 'Nobody yet', tono: g.total ? 'ok' : 'gr' } },
@@ -67,13 +68,14 @@
     if (!_el) return;
     if (_p) return pintarP();
     if (_v) return pintarV();
+    if (_c) return pintarC();
     banda();
     if (!_r) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
     const fs = filas(_r);
     const prod = _r.productos && !_r.productos.error ? _r.productos.total : 0;
     const contando = !!(_r.conteo && _r.conteo.contando);
     _el.innerHTML = `
-      <p class="m-alta-exp">Emails and connections are done on the computer, in Setup. The rest, right here.</p>
+      <p class="m-alta-exp">Connections are done on the computer, in Setup. The rest, right here.</p>
       <div class="m-alta-car">
         ${fs.map(f => {
           const cuerpo = `<span class="m-alta-tx"><b>${f.n} ${esc(f.t)}</b>${f.opc ? ' <span class="gr">optional</span>' : ''}<br><span class="${f.e.tono}">${f.e.tono === 'ma' ? '!' : f.e.tono === 'gr' ? '○' : '●'} ${esc(f.e.t)}</span></span>`;
@@ -116,12 +118,14 @@
   function alTocar(ev) {
     if (_p) return alTocarP(ev);
     if (_v) return alTocarV(ev);
+    if (_c) return alTocarC(ev);
     const b = ev.target.closest('[data-ir], #maGo');
     if (!b || b.disabled) return;
     const ir = b.id === 'maGo' ? 'contar' : b.dataset.ir;
     if (ir === 'contar') return contar();
     if (ir === 'productos') return abrirProductos();
     if (ir === 'vendores') return abrirVendores();
+    if (ir === 'correos') return abrirCorreos();
     // Al panel de Settings: esta pantalla se cierra (es una pantalla de
     // encima) y vuelve con "Setup" de More.
     cerrar();
@@ -240,6 +244,69 @@
       v.abierto = null; v.borrar = false;
       return enFilaV(A().quitarVendor(v.lista, x));
     }
+  }
+
+  // ── Paso 3 en el teléfono: quién firma y los correos ─────────────────
+  // Sender y Emails de Settings juntos en una pantalla (lámina "every step,
+  // right there"). Cada campo se guarda al salir de él, con la MISMA
+  // función del escritorio (alta.cambiarCorreo): el remitente con sus
+  // cuatro campos y los ajustes con todo lo que ya tenía la locación.
+  async function abrirCorreos() {
+    _c = { leyendo: true, cola: Promise.resolve(), error: '' };
+    pintar();
+    const c = _c;
+    try {
+      const [aj, pf] = await Promise.all([window.BarStockLocationSettings.getSettings(), window.BarStockSenderProfile.getProfile()]);
+      c.aj = aj || {}; c.pf = pf || {};
+    } catch (e) { c.aj = {}; c.pf = {}; c.error = 'Could not read the emails: ' + ((e && e.message) || e); }
+    c.leyendo = false;
+    if (_c === c) pintar();
+  }
+  function pintarC() {
+    const c = _c, M_ = M();
+    if (M_ && M_.enBanda) {
+      M_.enBanda('Emails', c.leyendo ? 'Step 3 of 7' : `Step 3 of 7 · ${A().correosListos(c.pf, c.aj) ? 'Ready' : 'Missing something'}`);
+      if (M_.alVolverBanda) M_.alVolverBanda(() => { _c = null; cargar(); });
+    }
+    if (c.leyendo) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
+    const pf = c.pf, aj = c.aj;
+    const campo = (g, k, et, ph, tipo, falta) => `
+      <div class="m-altp-lb${falta ? ' am' : ''}">${et}</div>
+      <input class="m-altp-in" data-cg="${g}" data-ck="${k}" type="${tipo || 'text'}" value="${esc((g === 'pf' ? pf : aj)[k] || '')}" placeholder="${esc(ph)}" autocomplete="off"${tipo === 'email' ? ' autocapitalize="none"' : ''}>`;
+    _el.innerHTML = `
+      <p class="m-alta-exp">Who signs the orders ${esc(corto(loc()))} sends, and where the vendors' replies and the morning email go. The same as Settings › Sender and Emails.</p>
+      ${c.error ? `<p class="m-alta-err">${esc(c.error)}</p>` : ''}
+      <div class="m-alta-car m-altp">
+        ${campo('pf', 'name', 'SIGNED BY', 'Who places the orders', 'text', !String(pf.name || '').trim())}
+        ${campo('pf', 'title', 'TITLE', 'Bar manager')}
+        ${campo('pf', 'email', 'THEIR EMAIL', 'name@…', 'email')}
+        ${campo('pf', 'phone', 'PHONE', '(555) 555-5555', 'tel')}
+      </div>
+      <div class="m-alta-car m-altp">
+        ${campo('aj', 'reply_to_email', 'REPLIES GO TO', 'The vendors answer here', 'email', !A().pareceCorreo(aj.reply_to_email))}
+        ${campo('aj', 'morning_recipients', 'MORNING EMAIL ALSO TO', 'gm@…, bar@… (optional)', 'email')}
+        <div class="gr m-altv-nota">Each vendor's own email is in step 1.</div>
+      </div>
+      <div class="m-tx-hueco"></div>
+      <button type="button" id="maGo" data-c="sig">Next: Zones ›</button>`;
+    _el.querySelectorAll('input[data-cg]').forEach(i => {
+      i.onchange = () => {
+        let g;
+        try { g = A().cambiarCorreo(c, i.dataset.cg, i.dataset.ck, i.value); }
+        catch (e) { c.error = String((e && e.message) || e); return pintar(); }
+        c.cola = c.cola.then(g).then(() => { c.error = ''; }).catch(e => { c.error = String((e && e.message) || e); })
+          .then(() => { if (_c === c) pintar(); });
+      };
+      i.onkeydown = (ev) => { if (ev.key === 'Enter') i.blur(); };
+    });
+  }
+  function alTocarC(ev) {
+    const b = ev.target.closest('[data-c="sig"]');
+    if (!b) return;
+    // Zones es su panel de Settings, como la fila 4.
+    cerrar();
+    const S = window.BarStockMobileSettings;
+    if (S && S.abrirPanel) S.abrirPanel('zones');
   }
 
   // ── Paso 2 en el teléfono: un producto a la vez (Axel, 2026-12-02, A) ──
@@ -390,7 +457,7 @@
 
   function cerrar() {
     _gen++;
-    _p = null; _v = null;
+    _p = null; _v = null; _c = null;
     if (_el) _el.remove();
     _el = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }

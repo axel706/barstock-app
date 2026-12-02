@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-090456",
+    "items": [
+      "Setup on the phone: who signs and the emails"
+    ]
+  },
+  {
     "build": "20261202-085607",
     "items": [
       "Setup on the phone: vendors, codes and delivery"
@@ -186,14 +192,6 @@
     "items": [
       "TripleSeat: the week of events on one screen",
       "What each event drinks, wine and liquor"
-    ]
-  },
-  {
-    "build": "20261129-113346",
-    "items": [
-      "Events this week card on the Home",
-      "Extra for events in each vendor order",
-      "Events this week in the Monday email"
     ]
   }
 ]

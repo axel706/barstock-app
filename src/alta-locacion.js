@@ -512,6 +512,37 @@
     };
   }
 
+  // ── Paso 3, quién firma y los correos: lo comparten los dos ──────────
+  // `est` es { pf: el remitente, aj: los ajustes de la locación }. Cambia el
+  // campo en memoria y devuelve lo que hay que guardar; un correo mal
+  // escrito LANZA y no cambia nada. El remitente va con sus cuatro campos
+  // (es lo que manda saveProfile); los ajustes, con TODO lo que ya tenía la
+  // locación: saveSettings pone a vacío lo que no le llega y borraría los
+  // destinatarios de los reportes y del correo de la mañana.
+  function cambiarCorreo(est, g, k, valor) {
+    const v = String(valor || '').trim();
+    if (g === 'pf') {
+      est.pf = Object.assign({}, est.pf, { [k]: v });
+      const pf = est.pf;
+      return async () => {
+        const okp = await window.BarStockSenderProfile.saveProfile({ name: pf.name || '', title: pf.title || '', email: pf.email || '', phone: pf.phone || '' });
+        if (!okp) throw new Error('Could not save who signs the orders (see the console for what Supabase answered).');
+      };
+    }
+    if (k === 'reply_to_email' && v && !pareceCorreo(v)) throw new Error(`"${v}" is not an email`);
+    if (k === 'morning_recipients') {
+      const malos = v.split(/[\s,;]+/).filter(Boolean).filter(x => !pareceCorreo(x));
+      if (malos.length) throw new Error(`"${malos[0]}" is not an email`);
+    }
+    est.aj = Object.assign({}, est.aj, { [k]: v });
+    const aj = est.aj;
+    return () => window.BarStockLocationSettings.saveSettings({
+      reply_to_email: aj.reply_to_email || null,
+      report_recipients: aj.report_recipients || '',
+      morning_recipients: aj.morning_recipients || ''
+    });
+  }
+
   // ── Paso 2, lo que comparten el escritorio y el teléfono ────────────
   // La tabla del escritorio (desk-alta) y las tarjetas del teléfono
   // (mobile-alta, lámina "Setup on the phone", A) ofrecen las mismas
@@ -680,5 +711,5 @@
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
     nucleo, toastRestaurantes, toastVincular, toastHistoria,
     BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno,
-    cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe };
+    cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe, cambiarCorreo };
 })();
