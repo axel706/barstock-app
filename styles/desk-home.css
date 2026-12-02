@@ -52,12 +52,16 @@
     min-width: 0;
   }
   #dkHome .dkh-cf.dkh-am { border-color: rgba(252, 211, 77, .5); }
+  /* Los títulos en póster, como en el teléfono (Axel, 2026-12-02): la
+   * letra condensada; lo de la derecha (≈1,204 bottles, la hora del
+   * Sync) sigue en la letra de la app. */
   #dkHome .dkh-cf-k {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a9bacd;
     min-width: 0;
   }
-  #dkHome .dkh-cf-k > span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  #dkHome .dkh-cf-k > span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    font-family: var(--m-poster); font-size: 19px; letter-spacing: .03em; line-height: 1.1; color: #f8fafc; }
   #dkHome .dkh-cf-k i { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #dkHome .dkh-cf-k i.m-cf-err { color: #fcd34d; }
   #dkHome .m-cf-logo { height: 11px; width: auto; filter: brightness(0) invert(1); opacity: .9; }
@@ -109,11 +113,28 @@
   #dkHome .dkh-teal   { background: var(--hero-teal);   border-color: var(--hero-teal-borde); }
   #dkHome .dkh-violet { background: var(--hero-violet); border-color: var(--hero-violet-borde); }
 
+  /* El título de cada tarjeta, en póster: todas del mismo tamaño (A), en
+   * UN renglón con la cuenta a la derecha (aquí sobra ancho y las
+   * tarjetas tienen el alto fijo: un renglón de más cortaba su pie). */
   #dkHome .dkh-k {
-    display: flex; justify-content: space-between; gap: 8px;
-    font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #f1f5f9;
+    display: flex; align-items: baseline; gap: 10px;
+    font-family: var(--m-poster); font-size: 24px; font-weight: 900; line-height: 1.05; letter-spacing: -.01em;
+    text-transform: uppercase; color: #fff;
   }
-  #dkHome .dkh-k i { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 700; color: rgba(241, 245, 249, .8); }
+  #dkHome .dkh-k > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 1px; }
+  #dkHome .dkh-k > i { margin-left: auto; flex: none; font-family: var(--m-poster); font-size: 16px; font-style: normal; letter-spacing: .03em; font-weight: 800; color: rgba(241, 245, 249, .82); white-space: nowrap; }
+  #dkHome .dkh-k > span .ti { font-size: .8em; }
+  /* La tinta que se acaba: SÓLO Running out, las mismas vetas del
+   * teléfono (--m-vetas, en mobile-app.css). */
+  #dkHome .dkh-k .dkh-tinta {
+    -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 92%), var(--m-vetas);
+    mask-image: linear-gradient(90deg, #000 30%, transparent 92%), var(--m-vetas);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  /* "● Live", al final, a la derecha de la cuenta. */
+  #dkHome .dkh-k .m-live { margin: 0 0 0 auto; font-family: var(--m-poster); font-size: 16px; font-weight: 800; letter-spacing: .03em; flex: none; }
+  #dkHome .dkh-k > i + .m-live { margin-left: 0; }
   #dkHome .m-live { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; color: #bbf7d0; }
   #dkHome .m-live i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
   #dkHome .dkh-top { display: flex; gap: 12px; flex: 1 1 auto; }
@@ -410,6 +431,7 @@
   body.light #dkHome .dkh-cf-k,
   body.light #dkHome .dkh-rep .dkh-k { color: #334155; }
   body.light #dkHome .dkh-rep .dkh-k i { color: #475569; }
+  body.light #dkHome .dkh-cf-k > span { color: #0f172a; }
   body.light #dkHome .dkh-cf-v { color: #0f172a; }
   body.light #dkHome .dkh-cf-d,
   body.light #dkHome .dkh-rep .bs-focus-sub { color: #334155; }

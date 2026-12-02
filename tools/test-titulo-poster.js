@@ -61,7 +61,8 @@ grupo('2. La tinta, sólo en Running out');
 {
   const tinta = reglas('.m-hero-tinta');
   prueba('una sola regla de tinta', tinta.length === 1, tinta.length);
-  prueba('con su máscara (degradado y vetas)', tinta[0] && /mask-image:\s*linear-gradient[^;]*url\("data:image\/svg/.test(tinta[0]));
+  prueba('con su máscara (degradado y vetas)', tinta[0] && /mask-image:\s*linear-gradient[^;]*var\(--m-vetas\)/.test(tinta[0]));
+  prueba('las vetas viven UNA vez en :root (teléfono y escritorio)', /--m-vetas:\s*url\("data:image\/svg/.test(css) && (css.match(/--m-vetas:/g) || []).length === 1);
   prueba('sólo una tarjeta la pide (tinta: true)', (home.match(/tinta:\s*true/g) || []).length === 1);
   const i = home.indexOf('tinta: true');
   prueba('y es Running out first', i > 0 && /k:\s*'Running out first'/.test(home.slice(i, i + 200)), home.slice(i, i + 200));
@@ -74,7 +75,7 @@ grupo('3. Una sola cabeza');
   prueba('nadie más escribe el renglón a mano', (home.match(/class="m-hero-k m-hero-kl"/g) || []).length === 1);
   prueba('Live ya no va dentro del título', !/m-live[^']*'\s*:\s*''\)\s*\+\s*'Running out first'/.test(home) && /live:\s*pronto\.some/.test(home));
   prueba('Live a la derecha (margin-left: auto)', /\.m-hero-k \.m-hero-lv\s*\{[^}]*margin-left:\s*auto/.test(css));
-  prueba('el escritorio sigue poniéndolo delante de su rótulo', (desk.match(/c\.live \? '<span class="m-live">/g) || []).length === 2);
+  prueba('el escritorio lo pone tras la cuenta, en las dos plantillas', (desk.match(/c\.kr \? `<i>\$\{esc\(c\.kr\)\}<\/i>` : ''\}\$\{c\.live \? '<span class="m-live">/g) || []).length === 2);
 }
 
 grupo('4. La tarjeta de versión no cambia');
@@ -85,6 +86,16 @@ grupo('4. La tarjeta de versión no cambia');
   const kl = reglas('.m-hero-kl');
   prueba('el póster va en .m-hero-kl, una sola regla', kl.length === 1 && /var\(--m-poster\)/.test(kl[0]), kl.length);
   prueba('con tope en el ancho de la pantalla', kl[0] && /font-size:\s*min\(calc\(var\(--m-figure\) \* 1\.3\),\s*10vw\)/.test(kl[0]), kl[0]);
+}
+
+grupo('4b. El escritorio, también en póster');
+{
+  const dcss = leer('styles/desk-home.css');
+  const k = (dcss.match(/#dkHome \.dkh-k \{([^}]*)\}/) || ['', ''])[1];
+  prueba('el título de sus tarjetas en la misma letra, 900 y mayúsculas', /var\(--m-poster\)/.test(k) && /font-weight:\s*900/.test(k) && /uppercase/.test(k), k);
+  prueba('la tinta, sólo si la tarjeta la pide', (desk.match(/c\.tinta \? ' class="dkh-tinta"'/g) || []).length === 2);
+  prueba('con las mismas vetas', /\.dkh-tinta\s*\{[^}]*var\(--m-vetas\)/.test(dcss));
+  prueba('las cuatro cifras, la misma letra', /\.dkh-cf-k > span\s*\{[^}]*var\(--m-poster\)/.test(dcss) && !/\.dkh-cf-k[^{]*\{[^}]*mask/.test(dcss));
 }
 
 grupo('5. El ⇄ de Transfer, aparte');

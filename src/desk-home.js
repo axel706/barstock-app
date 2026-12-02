@@ -397,14 +397,15 @@
     return dias + filas;
   }
 
-  // `live` y `kIco` van delante del rótulo, como iban dentro de `k`
-  // antes de que el teléfono pasara al título póster (2026-12-02: allí
-  // Live va a la derecha y el ⇄ no va).
+  // El título póster, como en el teléfono (Axel, 2026-12-02: "¿por qué
+  // no hiciste las del escritorio también?"): la cuenta y "● Live" a la
+  // derecha, Live al final; la tinta que se acaba sólo donde la tarjeta
+  // la pide (Running out). El ⇄ de Transfer delante (`kIco`): aquí cabe.
   function tarjeta(c, i, clase) {
     const amt = c.amt ? `<div class="dkh-amt">${esc(c.amt)}${c.amtPie ? `<small>${esc(c.amtPie)}</small>` : ''}</div>` : '';
     return `
       <article class="dkh-card dkh-${esc(c.tono || 'calm')} ${clase || ''}${c.ciclo || c.fase === 'puestas' ? ' dkh-fija' : ''}">
-        <div class="dkh-k"><span>${c.live ? '<span class="m-live"><i></i>Live</span>' : ''}${c.kIco ? esc(c.kIco) + ' ' : ''}${c.kHtml ? c.k : esc(c.k)}</span>${c.kr ? `<i>${esc(c.kr)}</i>` : ''}</div>
+        <div class="dkh-k"><span${c.tinta ? ' class="dkh-tinta"' : ''}>${c.kIco ? esc(c.kIco) + ' ' : ''}${c.kHtml ? c.k : esc(c.k)}</span>${c.kr ? `<i>${esc(c.kr)}</i>` : ''}${c.live ? '<span class="m-live"><i></i>Live</span>' : ''}</div>
         <div class="dkh-top">
           <div class="dkh-txt">
             <h3>${esc((c.semana && c.semana.titulo) || (c.ordenes && c.ordenes.siguiente ? 'Next: ' + c.ordenes.siguiente : '') || c.tt)}${c.ttU ? ` <small>${esc(c.ttU)}</small>` : ''}</h3>
@@ -532,7 +533,7 @@
       ? `<button type="button" class="dkh-b dkh-b1" data-ro-todo>See all ${lista.length} ›</button>` : '';
     return `
       <article class="dkh-card dkh-red dkh-agota dkh-hero">
-        <div class="dkh-k"><span>${c.live ? '<span class="m-live"><i></i>Live</span>' : ''}${c.kIco ? esc(c.kIco) + ' ' : ''}${c.kHtml ? c.k : esc(c.k)}</span>${c.kr ? `<i>${esc(c.kr)}</i>` : ''}</div>
+        <div class="dkh-k"><span${c.tinta ? ' class="dkh-tinta"' : ''}>${c.kIco ? esc(c.kIco) + ' ' : ''}${c.kHtml ? c.k : esc(c.k)}</span>${c.kr ? `<i>${esc(c.kr)}</i>` : ''}${c.live ? '<span class="m-live"><i></i>Live</span>' : ''}</div>
         <h3>${esc(c.tt)}</h3>
         <div class="dkh-ros">${cols}</div>
         ${mas || todo ? `<div class="dkh-acts">${mas}${todo}</div>` : ''}

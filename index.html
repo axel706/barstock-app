@@ -95,12 +95,12 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp320">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp321">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
   <link rel="stylesheet" href="styles/desk-shell.css?v=dk21">
-  <link rel="stylesheet" href="styles/desk-home.css?v=dkh18">
+  <link rel="stylesheet" href="styles/desk-home.css?v=dkh20">
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal11">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
@@ -402,7 +402,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-165906</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-170932</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -6455,7 +6455,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-shell.js?v=dk17"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh17"></script>
+<script src="src/desk-home.js?v=dkh18"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
 <script src="src/desk-alta.js?v=dal15"></script>

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-170932",
+    "items": [
+      "Desktop Home: same bold card titles as the phone"
+    ]
+  },
+  {
     "build": "20261202-165906",
     "items": [
       "Bigger, bolder card titles on Home",
@@ -183,13 +189,6 @@
       "Setup step 2: paste the product names",
       "Fill code, vendor, price and bottle in one table",
       "Prices and bottles suggested from your other locations"
-    ]
-  },
-  {
-    "build": "20261201-234807",
-    "items": [
-      "Set up a new location: a guide that opens by itself",
-      "Step 1: vendors, their codes and delivery day"
     ]
   }
 ]

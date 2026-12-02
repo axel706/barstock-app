@@ -347,7 +347,14 @@ aplica para esta tarjeta"). Las tres cifras (`.m-cf-k`), la misma letra,
 blancas y sin tinta. Las tarjetas crecieron de 198 a 245 px. El ⇄ de
 Transfer va aparte (`kIco`): el escritorio lo pone delante de su rótulo,
 el póster no. La tarjeta de versión de More también es `.m-hero-k` y NO
-cambia: el póster vive en `.m-hero-kl`. Prueba: `test-titulo-poster`.
+cambia: el póster vive en `.m-hero-kl`. **El Home del escritorio,
+igual** (Axel, el mismo día: "¿por qué no hiciste las del escritorio
+también?"): `.dkh-k` en póster a 24 px (a 28 "TRANSFER TO CONFIRM" no
+cabía en una columna), la cuenta y Live a la derecha en el MISMO renglón
+(las tarjetas son de alto fijo: un renglón de más cortaba su pie), la
+tinta (`.dkh-tinta`) sólo en Running out y las cuatro cifras
+(`.dkh-cf-k > span`) en la misma letra. Las vetas viven UNA vez,
+`--m-vetas` en `:root` de mobile-app.css. Prueba: `test-titulo-poster`.
 
 El radio de las tarjetas del carrusel (`.m-hero`) es **20px**, y es la
 referencia cuando pida "como las tarjetas". Las filas de Inventory (`.m-inv`) son
