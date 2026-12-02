@@ -1410,7 +1410,7 @@ cambia con un SQL que corre Axel. La herramienta que se escribió para
 estas siluetas: `silueta8.py` en el scratchpad (el eje del cuello, el lado
 más angosto, Douglas-Peucker y el 95 % del volumen).
 
-**La tanda 9** (2026-12-02, en `develop`, esperando la lámina): de ocho
+**La tanda 9** (aprobada y en main el 2026-12-02; las formas guardadas las cambia Axel a mano): de ocho
 fotos de Axel. Siluetas NUEVAS de Casamigos (`casamigos`: Blanco, Reposado y
 Añejo; el mezcal va en otra botella y no entra), E&J VS (`ej_vs`), E&J VSOP
 (`ej_vsop`, que es la del **E&J Apple**: Axel, "es la misma botella"; las
