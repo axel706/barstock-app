@@ -109,7 +109,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~173 módulos
+Frontend estático, sin build. `index.html` es un monolito y hay ~177 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 43 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 204 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 205 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1690,7 +1690,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 204 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 205 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3340,6 +3340,31 @@ añadir (productos, con código, vendor sacado del código, ya están), y
 y relee el inventario) lleva al paso 2. "Start without it", al paso 1
 (sin apagarla: vuelve a salir hasta que haya productos o códigos).
 Prueba: `test-alta-bienvenida`.
+
+### Settings › Locations (2026-12-02, lámina B)
+
+Axel: "no tengo ninguna opción para crear o eliminar locaciones" (crear
+existía, escondido en Admin del escritorio; borrar no). En el teléfono,
+Settings › People › *Locations* (`src/mobile-locations.js`), sólo para
+Axel o un Owner (`puedeVer`; decide `api/admin.js`, `locaciones()`): una
+tarjeta Tinta por locación (productos, último conteo o "setting up",
+gente, Toast · MarginEdge · TripleSeat), su ficha y "+ New location"
+(`#lcNueva`, fijo donde Done). Crear da acceso a quien la crea y a Axel,
+y "Open … and set it up" la abre: Setup sale solo. **Archive no borra
+nada** (migración 048, `archived_at`/`archived_by`): sale del selector
+(`location-access`), de la carga de Toast y del correo de la mañana, y
+Restore la devuelve; la última activa no se archiva. **Delete sólo sin
+ningún conteo cerrado y escribiendo el nombre**, por
+`delete_location` (048), en UNA transacción: 25 tablas caen en cascada
+pero ~20 guardan la locación SIN llave (por `location_id` o
+`location_name`: count_sessions, toast_sales, stock_checks…) y quedaban
+huérfanas; la función las saca de information_schema al correr (no
+toca app_logs ni el respaldo de agosto) y sólo la puede llamar
+service_role. Probada contra Postgres 16. Lo que lee la columna nueva
+pide `*` (o `select=*`): sin la 048 corrida, nombrarla hacía fallar la
+lectura. **Falta**: la misma pantalla en el escritorio (hoy sigue el
+"Create location" de Admin, que ya pasa por `locaciones()`). Prueba:
+`test-locaciones`.
 
 ## Pendientes conocidos
 

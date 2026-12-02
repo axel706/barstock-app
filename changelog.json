@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-173435",
+    "items": [
+      "Settings › Locations: create, archive or delete one"
+    ]
+  },
+  {
     "build": "20261202-171826",
     "items": [
       "TripleSeat shows this week only, Monday to Sunday"
@@ -181,12 +187,6 @@
     "build": "20261202-002804",
     "items": [
       "Setup step 4: the zones of the new location"
-    ]
-  },
-  {
-    "build": "20261202-001858",
-    "items": [
-      "Setup step 3: who signs the orders and the emails"
     ]
   }
 ]

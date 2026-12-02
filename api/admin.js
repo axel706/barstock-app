@@ -72,6 +72,134 @@ async function altaSinSesion(supabase, body, res) {
   return res.status(200).json({ ok: true });
 }
 
+// ── Settings › Locations (Axel, 2026-12-02, lámina B) ─────────────────
+//
+// Crear, archivar, restaurar y borrar. Archivar NO borra nada (048:
+// archived_at): la locación sale del selector, de los correos y de las
+// cargas de Toast, y Restore la devuelve. Borrar es delete_location (048),
+// en una transacción, sólo sin ningún conteo cerrado y con el nombre
+// escrito: borrar sólo la fila de `locations` dejaba huérfanas las ~20
+// tablas que la guardan sin llave foránea.
+//
+// Sin la 048 corrida, archived_at no existe: la lectura sigue sin ella
+// (nada está archivado) y archivar dice que falta, sólo si el error
+// nombra esa columna.
+const faltaColumna = (e, col) => !!e && /42703|PGRST204/.test(String(e.code || '')) && String(e.message || '').indexOf(col) >= 0;
+
+async function locaciones(supabase, action, body, quien, res) {
+  const ok = (j) => res.status(200).json(Object.assign({ ok: true }, j));
+  const mal = (error, codigo) => res.status(codigo || 200).json({ ok: false, error });
+
+  async function leer() {
+    let r = await supabase.from('locations').select('id, name, created_at, toast_restaurant_guid, archived_at, archived_by')
+      .eq('account_id', ACCOUNT_ID).order('name', { ascending: true });
+    let sin048 = false;
+    if (r.error && faltaColumna(r.error, 'archived_')) {
+      sin048 = true;
+      r = await supabase.from('locations').select('id, name, created_at, toast_restaurant_guid')
+        .eq('account_id', ACCOUNT_ID).order('name', { ascending: true });
+    }
+    if (r.error) throw r.error;
+    return { filas: r.data || [], sin048 };
+  }
+  const una = async (id) => (await leer()).filas.find(l => l.id === id) || null;
+
+  if (action === 'locationsSummary') {
+    const { filas, sin048 } = await leer();
+    // Contar con head (count exact), no leyendo filas: PostgREST corta en
+    // 1000 sin decirlo y Crown pasa de ahí en varias tablas.
+    const cuenta = async (tabla, col, val) => {
+      const { count, error } = await supabase.from(tabla).select('*', { count: 'exact', head: true }).eq(col, val);
+      if (error) throw error;
+      return count || 0;
+    };
+    const ME = {};
+    const me = await supabase.from('location_settings').select('location_id, marginedge_unit_id');
+    if (!me.error) (me.data || []).forEach(f => { if (f.marginedge_unit_id) ME[f.location_id] = true; });
+    const locations = await Promise.all(filas.map(async (l) => {
+      const [productos, gente, ultimo, conteos] = await Promise.all([
+        cuenta('inventory_items', 'location_id', l.id),
+        cuenta('user_location_access', 'location_id', l.id),
+        supabase.from('count_sessions').select('finished_at').eq('location_name', l.name)
+          .not('finished_at', 'is', null).order('finished_at', { ascending: false }).limit(1),
+        supabase.from('count_sessions').select('*', { count: 'exact', head: true }).eq('location_name', l.name).not('finished_at', 'is', null)
+      ]);
+      if (ultimo.error) throw ultimo.error;
+      if (conteos.error) throw conteos.error;
+      return { id: l.id, name: l.name, createdAt: l.created_at, archivedAt: l.archived_at || null, archivedBy: l.archived_by || null,
+        products: productos, people: gente, counts: conteos.count || 0,
+        lastCount: (ultimo.data && ultimo.data[0] && ultimo.data[0].finished_at) || null,
+        toast: !!l.toast_restaurant_guid, marginedge: !!ME[l.id] };
+    }));
+    return ok({ locations, sin048 });
+  }
+
+  if (action === 'createLocation') {
+    const name = String(body.name || '').trim();
+    if (!name) return mal('Type a name for the location.', 400);
+    const { filas } = await leer();
+    if (filas.some(l => l.name.toLowerCase() === name.toLowerCase())) return mal('There is already a location called ' + name + '.');
+    const { data, error } = await supabase.from('locations').insert({ name, account_id: ACCOUNT_ID }).select('id, name').single();
+    if (error) throw error;
+
+    // ── Y quien la crea entra ───────────────────────────────────
+    //
+    // El selector de locaciones lee de `user_location_access` SIN
+    // excepción para el admin: creabas una locación y no aparecía en tu
+    // propia lista. Entran Axel y, si la crea un Owner de PIN, él también.
+    // Si esto falla, la locación ya existe y se dice: callarlo dejaría una
+    // locación invisible sin pista de por qué.
+    let aviso = null;
+    try {
+      const ids = new Set([quien.yo.id]);
+      if (!quien.esAxel) {
+        const { data: us } = await supabase.auth.admin.listUsers({ page: 1, perPage: 200 });
+        const ax = ((us && us.users) || []).find(u => (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
+        if (ax) ids.add(ax.id);
+      }
+      for (const uid of ids) {
+        const { error: e2 } = await supabase.from('user_location_access').insert({
+          user_id: uid, location_id: data.id, account_id: ACCOUNT_ID, role: 'admin' });
+        if (e2) throw e2;
+      }
+    } catch (e) {
+      aviso = 'Location created, but access could not be granted: ' + (e.message || String(e));
+    }
+    return ok({ location: data, aviso });
+  }
+
+  if (action === 'archiveLocation' || action === 'restoreLocation') {
+    const l = await una(String(body.locationId || ''));
+    if (!l) return mal('That location was not found.');
+    const archivar = action === 'archiveLocation';
+    if (archivar) {
+      const { filas } = await leer();
+      // Sin ninguna activa, nadie podría entrar a nada.
+      if (!filas.some(x => x.id !== l.id && !x.archived_at)) return mal('It is the only active location: it cannot be archived.');
+    }
+    const quienNombre = (quien.yo.user_metadata || {}).first_name || quien.yo.email || '';
+    const { error } = await supabase.from('locations')
+      .update(archivar ? { archived_at: new Date().toISOString(), archived_by: quienNombre } : { archived_at: null, archived_by: null })
+      .eq('id', l.id).eq('account_id', ACCOUNT_ID);
+    if (faltaColumna(error, 'archived_')) return mal('The archived_at column is not there yet: run migration 048 in Supabase.');
+    if (error) throw error;
+    return ok({});
+  }
+
+  if (action === 'deleteLocation') {
+    const l = await una(String(body.locationId || ''));
+    if (!l) return mal('That location was not found.');
+    const { data, error } = await supabase.rpc('delete_location', { p_location: l.id, p_confirm: String(body.confirm || '') });
+    // Lo que dijo Postgres, tal cual (nombre mal escrito, conteos cerrados).
+    // Sólo si dice que la función no existe se nombra la 048.
+    if (error && /PGRST202|42883/.test(String(error.code || ''))) return mal('The delete_location function is not there yet: run migration 048 in Supabase.');
+    if (error) return mal(error.message || String(error));
+    return ok({ deleted: data });
+  }
+
+  return mal('Unknown action.', 400);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -118,6 +246,14 @@ module.exports = async function handler(req, res) {
     const DE_PERSONAS = ['listPeople', 'createPerson', 'setPerson', 'removePerson', 'saveRole', 'removeRole', 'nuevoCodigo',
       'listBartenders', 'createBartender', 'setBartender', 'removeBartender', 'listLocations'];
     const puedePersonas = esAxel || misPerms.indexOf('personas') >= 0;
+    // Settings › Locations (Axel, 2026-12-02, lámina B): crear, archivar,
+    // restaurar y borrar una locación. Lo de toda la cuenta: Axel o un
+    // Owner, como los roles.
+    const DE_LOCACIONES = ['locationsSummary', 'createLocation', 'archiveLocation', 'restoreLocation', 'deleteLocation'];
+    if (DE_LOCACIONES.indexOf(action) >= 0) {
+      if (!esOwner) return res.status(403).json({ ok: false, error: 'Only an Owner can manage locations.' });
+      return locaciones(supabase, action, req.body || {}, { yo, esAxel }, res);
+    }
     if (DE_PERSONAS.indexOf(action) >= 0 ? !puedePersonas : !esAxel) {
       return res.status(403).json({ ok: false, error: "Not authorized" });
     }
@@ -188,52 +324,6 @@ module.exports = async function handler(req, res) {
       if (error) throw error;
 
       return res.status(200).json({ ok: true });
-    }
-
-    if (action === 'createLocation') {
-      const { name } = req.body || {};
-      if (!name || !name.trim()) {
-        return res.status(400).json({ ok: false, error: "Missing location name" });
-      }
-
-      const { data, error } = await supabase
-        .from('locations')
-        .insert({ name: name.trim(), account_id: ACCOUNT_ID })
-        .select('id, name')
-        .single();
-      if (error) throw error;
-
-      // ── Y quien la crea entra ───────────────────────────────────
-      //
-      // Esto no estaba, y el selector de locaciones lee de
-      // `user_location_access` SIN excepción para el admin. O sea:
-      // creabas una locación y no aparecía en tu propia lista. El
-      // único modo de entrar era acordarse de añadirse a mano en otra
-      // pestaña del panel.
-      //
-      // No era un paso de alta, era un agujero.
-      //
-      // Si esto falla, la locación ya existe y se dice: callarlo
-      // dejaría una locación invisible sin pista de por qué.
-      let aviso = null;
-      try {
-        const { data: quien } = await supabase.auth.admin.listUsers({ page: 1, perPage: 50 });
-        const yo = ((quien && quien.users) || [])
-          .find(u => (u.email || '').toLowerCase() === String(ADMIN_EMAIL || '').toLowerCase());
-        if (yo) {
-          const { error: e2 } = await supabase.from('user_location_access').insert({
-            user_id: yo.id, location_id: data.id,
-            account_id: ACCOUNT_ID, role: 'admin'
-          });
-          if (e2) throw e2;
-        } else {
-          aviso = 'Location created, but the admin user was not found to grant access.';
-        }
-      } catch (e) {
-        aviso = 'Location created, but access could not be granted: ' + (e.message || String(e));
-      }
-
-      return res.status(200).json({ ok: true, location: data, aviso });
     }
 
     // ── Gestion de usuarios ────────────────────────────────────────────

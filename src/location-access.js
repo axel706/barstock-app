@@ -22,18 +22,18 @@
         role,
         account_id,
         location_id,
-        locations (
-          id,
-          name,
-          weekly_reset_at
-        )
+        locations ( * )
       `)
       .eq('user_id', userId)
       .order('created_at', { ascending: true });
 
     if (error) throw error;
 
-    return (data || []).map(row => ({
+    // Una locación archivada (Settings › Locations, migración 048) no sale
+    // en el selector: nada se borró, sólo se esconde. Se pide `*` y no
+    // archived_at por su nombre: sin la 048 corrida, nombrar la columna
+    // hacía fallar la lectura y nadie podía elegir locación.
+    return (data || []).filter(row => !(row.locations && row.locations.archived_at)).map(row => ({
       role: row.role,
       accountId: row.account_id,
       locationId: row.location_id,

@@ -687,7 +687,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -705,7 +705,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -860,7 +860,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Antes era azul sólido con el texto oscuro (.m-tab.on, más abajo:
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -869,13 +869,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear):active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* "It arrived before the count" de la factura (Axel, 2026-11-18,
    * lámina B): el mismo cristal, en violeta, para que no se confunda
@@ -4905,6 +4905,47 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-bt-ini { flex: none; width: calc(var(--m-base) * 2.2); height: calc(var(--m-base) * 2.2); border-radius: 9px;
     display: flex; align-items: center; justify-content: center; background: rgba(56,189,248,.16);
     color: #7dd3fc; font-size: var(--m-small); font-weight: 800; }
+  /* ── Settings › Locations (Axel, 2026-12-02, lámina B) ──
+   * Una tarjeta Tinta por locación: sus iniciales en su color, el nombre,
+   * tres cifras y sus conexiones. Son botones: el id de #mScreens vence
+   * el 999px de app.css. */
+  #mScreens .m-lc-card {
+    display: block; width: 100%; margin: 10px 0 0; padding: 14px; text-align: left; cursor: pointer; color: #f1f5f9;
+    background: var(--tinta); border: 1px solid var(--tinta-borde); border-radius: 20px !important; box-shadow: none;
+  }
+  #mScreens .m-lc-card.arch { opacity: .72; }
+  .m-lc-ct { display: flex; align-items: center; gap: 10px; }
+  .m-lc-ini { flex: none; width: calc(var(--m-base) * 2.4); height: calc(var(--m-base) * 2.4); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: var(--lc); color: #0f172a;
+    font-size: var(--m-small); font-weight: 800; }
+  .m-lc-n { flex: 1; min-width: 0; font-size: var(--m-strong); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-lc-aqui { margin-left: 8px; font-style: normal; font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4ade80; }
+  .m-lc-res { flex: none; padding: 6px 12px; border-radius: 999px; font-size: var(--m-small); font-weight: 700;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+  .m-lc-arch { display: block; margin-top: 6px; padding-left: calc(var(--m-base) * 3.1); font-size: var(--m-small); color: #94a3b8; }
+  .m-lc-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .m-lc-tres > span { padding: 8px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: var(--m-meta); color: #94a3b8; }
+  .m-lc-tres b { display: block; font-family: var(--m-poster); font-size: var(--m-title); font-weight: 800; color: #f1f5f9; line-height: 1.1; }
+  .m-lc .amb, .m-lc-tres b.amb { color: #fbbf24; }
+  .m-lc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .m-lc-chip { padding: 4px 9px; border-radius: 999px; font-size: var(--m-meta); font-weight: 600; color: #94a3b8;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+  .m-lc-chip.on { color: #86efac; border-color: rgba(134,239,172,.35); }
+  .m-lc-ficha { margin-top: 12px; padding: 2px 14px; border-radius: 20px; background: var(--tinta); border: 1px solid var(--tinta-borde); }
+  .m-lc-r { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: var(--m-body); color: #cbd5e1;
+    border-top: 1px solid rgba(255,255,255,.07); }
+  .m-lc-r:first-child { border-top: 0; }
+  .m-lc-r b { font-weight: 600; color: #f1f5f9; text-align: right; }
+  #mScreens .m-lc-b { display: block; width: 100%; margin-top: 12px; padding: 13px; cursor: pointer; box-shadow: none;
+    font-size: var(--m-body); font-weight: 700; border-radius: 999px; }
+  #mScreens .m-lc-b.ambar { background: rgba(251,191,36,.16); border: 1px solid rgba(251,191,36,.5); color: #fcd34d; }
+  #mScreens .m-lc-b.rojo { background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.45); color: #fca5a5; }
+  #mScreens .m-lc-b.gris { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #94a3b8; }
+  #mScreens .m-lc-b:disabled { opacity: .55; }
+  .m-lc-borra { margin-top: 12px; padding: 14px; border-radius: 20px; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.35); }
+  .m-lc-borra > b { display: block; font-size: var(--m-strong); color: #fecaca; }
+  .m-lc-borra .m-set-f input { width: 100%; box-sizing: border-box; }
+  .m-lc-borra > small { display: block; margin-top: 6px; font-size: var(--m-small); color: #cbd5e1; line-height: 1.45; }
   #mScreens .m-bt-nueva {
     display: block; width: 100%; margin-top: 12px; padding: 12px; cursor: pointer; box-shadow: none;
     font-size: var(--m-body); font-weight: 800; color: #7dd3fc;
@@ -6529,13 +6570,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
     font-size: var(--m-strong); font-weight: 800; cursor: pointer;
   }
-  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear, #maGo):disabled { opacity: .55 !important; }
+  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear, #maGo, #lcCrear):disabled { opacity: .55 !important; }
   /* Resend / Reopen de Sent van juntos en un bloque (#mhAcc), fijo con
    * la regla de arriba: el bloque reparte, los botones llevan el alto
    * de Done. Reopen, redondo: tan ancho como alto. Confirmando, el

@@ -56,7 +56,10 @@
     // como el Admin del escritorio. Esconderlo es comodidad; quien decide
     // es /api/admin.
     { t: 'People', admin: true, items: [
-      { id: 'bartenders', ico: 'ti-users', n: 'People', d: 'Who signs in, and what they can do' }
+      { id: 'bartenders', ico: 'ti-users', n: 'People', d: 'Who signs in, and what they can do' },
+      // Crear, archivar y borrar locaciones (mobile-locations.js; Axel,
+      // 2026-12-02, lámina B): sólo Axel o un Owner (`owner`).
+      { id: 'locations', owner: true, ico: 'ti-building-store', n: 'Locations', d: 'Create, archive or delete one' }
     ]},
     { t: 'Appearance', items: [
       { id: 'look', ico: 'ti-typography', n: 'Typeface',  d: 'The app font' },
@@ -78,7 +81,8 @@
     const puede = (k) => !G || !G.puede || G.puede(k);
     const admin = !!(A && A.soyAdmin && A.soyAdmin()) || (!!(G && G.persona && G.persona()) && puede('personas'));
     return GRUPOS.filter(g => !g.admin || admin)
-      .map(g => Object.assign({}, g, { items: g.items.filter(it => !it.perm || puede(it.perm)) }))
+      .map(g => Object.assign({}, g, { items: g.items.filter(it => (!it.perm || puede(it.perm)) &&
+        (!it.owner || (window.BarStockMobileLocations && window.BarStockMobileLocations.puedeVer()))) }))
       .filter(g => g.items.length);
   }
 
@@ -656,6 +660,10 @@
     }
     if (_panel === 'bartenders' && window.BarStockMobileBartenders) {
       window.BarStockMobileBartenders.montar(host, (t) => cabecera(host, t || 'Bartenders'), () => volver(host));
+      return;
+    }
+    if (_panel === 'locations' && window.BarStockMobileLocations) {
+      window.BarStockMobileLocations.montar(host, (t) => cabecera(host, t || 'Locations'), () => volver(host));
       return;
     }
     if (_panel === 'toastpours' && window.BarStockMobileToastPours) {
