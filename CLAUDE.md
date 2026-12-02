@@ -1435,7 +1435,7 @@ centro es etiqueta"): lo rojo de alrededor es el brandy visto por el
 vidrio, no papel. Casamigos de 1 L en Crown y
 Bombay: fotos de otro tamaño.
 
-**La tanda 10** (en `develop`, esperando la lámina; las formas guardadas
+**La tanda 10** (aprobada y en main el 2026-12-02; las formas guardadas
 las cambia Axel a mano): de ocho fotos de Axel, todas siluetas NUEVAS y
 suavizadas como la 9. High West (`high_west`, del Bourbon; el Double Rye
 es la misma botella), Jack Daniel's (`jack_daniels`, de una foto de
