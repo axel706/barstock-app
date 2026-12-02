@@ -109,3 +109,57 @@ body.alz-abierto { overflow: hidden; }
   #alWz .alz-v { grid-template-columns: 1fr; }
   #alWz .alz-nm, #alWz .alz-x { grid-column: auto; grid-row: auto; }
 }
+
+/* ── Paso 2 · la tabla de los productos (lámina "step 1 and step 2", A) ──
+   Una fila por producto: casilla · nombre · código · vendor · precio ·
+   categoría · botella · par · Use. Lo propuesto de otras locaciones en
+   azul y cursiva (en el placeholder o en la primera opción); lo que falta,
+   en ámbar. */
+#alWz .alt-sugtxt { color: #93c5fd; font-style: italic; }
+#alWz .alt-add { margin-top: 14px; padding: 14px; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, .3); background: rgba(15, 23, 42, .35); }
+#alWz .alt-add textarea.alz-in { height: auto; min-height: 110px; padding: 10px; line-height: 1.5; font-family: ui-monospace, monospace; resize: vertical; }
+#alWz .alt-add-pie { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; color: #cbd5e1; }
+#alWz .alt-add-pie > span { margin-right: auto; }
+#alWz .alt-file { display: inline-flex; align-items: center; }
+#alWz .alz-b[disabled] { opacity: .55; cursor: default; }
+#alWz .alt-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+#alWz .alt-top > b { font-size: 16px; color: #fff; }
+#alWz .alt-top em { font-style: normal; color: #fcd34d; }
+#alWz .alt-acc { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#alWz .alt-vsel { width: auto; }
+#alWz .alt-aviso { color: #86efac; font-weight: 700; }
+#alWz .alt-err { color: #fca5a5; font-weight: 700; }
+#alWz .alt-bar { height: 8px; margin-top: 8px; border-radius: 9px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#alWz .alt-bar i { display: block; height: 100%; background: #22c55e; }
+#alWz .alt-ensena { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(37, 99, 235, .18); border: 1px solid rgba(147, 197, 253, .4); }
+#alWz .alt-ensena > span:nth-child(2) { flex: 1; }
+#alWz .alt-f {
+  display: grid; grid-template-columns: 22px minmax(170px, 1.4fr) 110px 160px 96px 170px 90px 34px 54px;
+  gap: 8px; align-items: center; margin-top: 5px; padding: 7px 10px; border-radius: 12px;
+  background: var(--tinta, rgba(15, 23, 42, .62)); border: 1px solid var(--tinta-borde, rgba(255, 255, 255, .12));
+}
+#alWz .alt-f.listo { border-color: rgba(74, 222, 128, .35); }
+#alWz .alt-cab { margin-top: 12px; padding-block: 0; background: none; border: 0; color: #94a3b8; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; }
+#alWz .alt-nm { min-width: 0; }
+#alWz .alt-nm b { display: block; color: #fff; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#alWz .alt-nm small { display: block; color: #94a3b8; font-size: 11.5px; }
+#alWz .alt-f .alz-in { height: 32px; padding: 0 8px; }
+#alWz .alt-f select.alz-in { width: 100%; }
+#alWz .alz-in.sug { color: #93c5fd; font-style: italic; border-color: rgba(147, 197, 253, .45); background: rgba(37, 99, 235, .14); }
+#alWz input.alz-in.sug::placeholder { color: #93c5fd; }
+/* Una opción elegida ya no es propuesta: el texto vuelve a blanco. */
+#alWz select.alz-in.sug:has(option:checked:not([value=""])) { color: #fff; font-style: normal; }
+#alWz .alt-par { text-align: center; color: #94a3b8; }
+#alWz .alt-ok { text-align: center; color: #4ade80; font-weight: 900; }
+#alWz .alt-usar { height: 28px; padding: 0 10px; font-size: 12px; }
+#alWz .alt-listos {
+  margin-top: 12px; padding: 6px 4px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 800; color: #86efac; border-radius: 0 !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
+}
+@media (max-width: 1100px) {
+  #alWz .alt-f { grid-template-columns: 22px 1fr 1fr 1fr 54px; }
+  #alWz .alt-cab { display: none; }
+  #alWz .alt-nm { grid-column: 2 / 5; }
+  #alWz .alt-par { display: none; }
+}

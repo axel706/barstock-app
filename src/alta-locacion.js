@@ -337,6 +337,90 @@
     return [...new Set((await r.json()).map(x => String(x.vendor || '').trim().toUpperCase()).filter(v => v && v !== 'UNKNOWN'))].sort();
   }
 
+  // ── Paso 2: guardar lo de cada producto ─────────────────────────────
+  //
+  // Un PATCH de SÓLO lo que cambia (vendor, precio, categoría, botella),
+  // por locación y nombre: bsSaveItemFields reescribe también el par y el
+  // on hand y repinta Inventory entero en cada campo, y para aceptar 150
+  // propuestas eran 150 repintados. El CÓDIGO no va por aquí: es parte de
+  // la identidad del producto y lo cambia rename_inventory_item
+  // (BarStockItemEdit.renombrar), lo único que renombra.
+  const COLUMNA = { vendor: 'vendor', value: 'value', category: 'category', bottleSizeMl: 'bottle_size_ml', bottleShape: 'bottle_shape' };
+  async function guardarCampos(row, campos) {
+    const { url, key } = cfg();
+    const C = window.BarStockInventoryCloud;
+    if (!row || !url || !key || !C) throw new Error('Missing Supabase config.');
+    const cuerpo = {};
+    Object.keys(campos || {}).forEach(k => {
+      if (!COLUMNA[k]) return;
+      let v = campos[k];
+      if (k === 'vendor') v = String(v || 'UNKNOWN').trim().toUpperCase() || 'UNKNOWN';
+      else if (k === 'value') v = Math.max(0, num(v));
+      else if (k === 'bottleSizeMl') v = v ? num(v) : null;
+      else v = v || null;
+      cuerpo[COLUMNA[k]] = v;
+    });
+    if (!Object.keys(cuerpo).length) return false;
+    const locationId = await C.fetchLocationId();
+    const r = await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${locationId}&item_name=eq.${encodeURIComponent(row.item)}`, {
+      method: 'PATCH',
+      headers: H(key, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify(cuerpo)
+    });
+    if (!r.ok) throw new Error(`Could not save ${row.item}: Supabase answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    // La copia de esta pantalla, como hace bsSaveItemFields (sin repintar:
+    // Inventory se repinta al cerrar el asistente).
+    Object.keys(campos).forEach(k => {
+      if (!COLUMNA[k]) return;
+      const col = COLUMNA[k];
+      row[k] = k === 'vendor' ? cuerpo[col] : cuerpo[col] == null ? (k === 'value' ? 0 : null) : cuerpo[col];
+    });
+    return true;
+  }
+  // El código: por la función de renombrar (cambia el código en una sola
+  // transacción). Con un código que las reglas de ESTA locación reconocen,
+  // el vendor sale de él; si no, se queda el que había.
+  async function guardarCodigo(row, codigo) {
+    const nuevo = String(codigo || '').trim();
+    if (nuevo === String(row.code || '').trim()) return false;
+    const E = window.BarStockItemEdit;
+    if (!E || !E.renombrar) throw new Error('The rename module is not loaded.');
+    await E.renombrar(row, { codigo: nuevo });
+    const v = nuevo && typeof window.inferVendor === 'function' ? window.inferVendor(nuevo) : 'UNKNOWN';
+    if (v && v !== 'UNKNOWN' && v !== row.vendor) await guardarCampos(row, { vendor: v });
+    return true;
+  }
+
+  // ── "Teach Jockey?": aprender un prefijo ────────────────────────────
+  // Si tres o más productos tienen un código que empieza igual (sus letras
+  // del principio, dos o más), las reglas de la locación no lo reconocen,
+  // y TODOS tienen puesto a mano el mismo vendor, se propone la regla
+  // "los que empiezan con BTJ son BREAKTHRU". Uno distinto lo impide: no
+  // se adivina con datos que se contradicen.
+  const MIN_APRENDER = 3;
+  function aprender(master, descartados) {
+    const no = new Set(descartados || []);
+    const por = new Map();
+    (master || []).forEach(r => {
+      const code = String(r.code || '').trim().toUpperCase();
+      const m = /^[A-Z]{2,}/.exec(code);
+      if (!m) return;
+      if (typeof window.inferVendor === 'function' && window.inferVendor(code) !== 'UNKNOWN') return;
+      const p = m[0];
+      if (!por.has(p)) por.set(p, []);
+      por.get(p).push(String(r.vendor || 'UNKNOWN').trim().toUpperCase());
+    });
+    const out = [];
+    por.forEach((vs, p) => {
+      if (no.has(p) || vs.length < MIN_APRENDER) return;
+      const v = vs[0];
+      if (!v || v === 'UNKNOWN' || vs.some(x => x !== v)) return;
+      out.push({ prefijo: p, vendor: v, n: vs.length });
+    });
+    return out.sort((a, b) => b.n - a.n);
+  }
+
   window.BarStockAlta = { dePegado, deFilas, separar, indice, fila, aceptar, faltan, CAMPOS, leerOtras, anadir,
+    guardarCampos, guardarCodigo, aprender,
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras };
 })();

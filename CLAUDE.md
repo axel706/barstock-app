@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 193 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 194 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 193 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 194 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3014,9 +3014,30 @@ pone a TODO el inventario el vendor de su código (sin código, UNKNOWN,
 aunque se hubiera puesto a mano) y reescribe la tabla entera.
 **`replaceMappings` ya no deja la locación sin códigos**: comprueba el
 borrado y, si el insert falla, vuelve a poner las de antes y dice lo que
-contestó Supabase. Los pasos 2–7 dicen "being built" sin bloquear Next.
-Prueba: `test-alta-asistente`. Falta: el paso 2 (la tabla A), los demás
-pasos y el teléfono.
+contestó Supabase. Prueba: `test-alta-asistente`.
+
+**Paso 2, la tabla A** (2026-12-02): sin productos, primero los nombres
+(pegados, uno por renglón o dos columnas de Excel con el código; o el
+master con `parseFile`), "Add N products" con `alta.anadir` (sólo lo que
+no está) y relee el inventario (`inventory-realtime.recargar`). Luego una
+fila por producto: código, vendor, precio, categoría y botella; el par,
+"—" (empieza sin pares). Lo propuesto de otras locaciones (`alta.indice`
+de `leerOtras`) va en azul y cursiva, sólo en lo vacío, con "like Crown
+Tavern" o "new to the account"; "Use" por fila y "Accept N suggestions"
+(de cuatro en cuatro, con su avance). **Cada campo se guarda solo**:
+`alta.guardarCampos` hace UN PATCH de esa columna por locación y nombre
+(bsSaveItemFields reescribe el par y el on hand y repinta Inventory en
+cada campo); el código va por `alta.guardarCodigo` → `BarStockItemEdit.
+renombrar` (la función de la base), y su vendor sale de las reglas de
+aquí. Inventory se repinta UNA vez al cerrar. Enter baja como en Excel,
+pegar una columna rellena hacia abajo, casillas con "Vendor for N
+selected". **Las filas no se reordenan mientras se edita** (`_orden`,
+fijo al entrar): lo que ya estaba listo va abajo en "Ready · N".
+**"Teach Jockey?"** (`alta.aprender`): tres o más códigos con las mismas
+letras del principio, que las reglas no reconocen, TODOS con el mismo
+vendor puesto a mano → propone la regla; uno distinto lo impide; "Yes"
+la añade a las de la locación (`replaceMappings`, sin perder las demás).
+Prueba: `test-alta-tabla`. Falta: los pasos 3–7 y el teléfono.
 
 ## Pendientes conocidos
 

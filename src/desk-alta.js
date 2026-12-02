@@ -8,8 +8,16 @@
 //
 // Los siete pasos (lámina "step 1 and step 2"): 1 vendors (sus códigos y
 // su entrega), 2 productos (la tabla A), 3 correos, 4 zonas, 5
-// conexiones, 6 gente, 7 el primer conteo. Por ahora está el 1; los demás
+// conexiones, 6 gente, 7 el primer conteo. Están el 1 y el 2; los demás
 // dicen que se están construyendo (Next nunca se bloquea).
+//
+// El paso 2 es la tabla A: primero los nombres (pegados o de un archivo;
+// alta.anadir sólo añade lo que no está), luego una fila por producto con
+// lo propuesto de otras locaciones en azul. Cada campo se guarda solo
+// (alta.guardarCampos; el código, alta.guardarCodigo por la función de
+// renombrar) y las filas NO se reordenan mientras se edita: una fila que
+// se completa se queda en su sitio (moverla bajo el cursor desorientaba);
+// lo que ya estaba listo al entrar va abajo, en "Ready".
 //
 // El paso 1 escribe en los MISMOS sitios que Settings › Vendor codes y
 // Delivery (vendor_code_mappings y vendor_defaults, por locación), con
@@ -41,6 +49,13 @@
   let _el = null, _paso = 1, _vend = null, _error = '', _guardado = '', _otras = [];
   let _cola = Promise.resolve();
   let _borrar = null;   // el vendor con el ✕ ya tocado una vez
+
+  // Paso 2 (la tabla A, lámina "step 1 and step 2").
+  let _idx = null, _idxError = '';   // lo de las otras locaciones, por nombre
+  let _orden = null;      // el orden de las filas, fijo mientras se edita
+  let _listosAl = null;   // los que ya estaban listos al entrar (abajo)
+  let _verListos = false, _anadir = null, _sel = new Set(), _descartados = [];
+  let _aviso = '';        // "Accepting 40 of 152…", "Added 171 products"
 
   // ¿Quién puede? Quien no está bajo el candado y tiene "Location
   // settings" (las clases las pone guest.js en el <html>).
@@ -117,6 +132,278 @@
     });
   }
 
+
+  // ── Paso 2 · la tabla de los productos (A) ───────────────────────
+  const master = () => (window.state && window.state.master) || [];
+  const BOTELLAS = [[375, '375'], [750, '750'], [1000, '1 L'], [1750, '1.75 L']];
+  const botella = (ml) => { const b = BOTELLAS.find(x => x[0] === Number(ml)); return b ? b[1] : ml ? ml + ' ml' : ''; };
+  function categorias() {
+    const ops = [...document.querySelectorAll('#categoryModalSelect option')].map(o => o.value).filter(Boolean);
+    return ops.length ? ops : ['Vodka', 'Gin', 'Tequila & Mezcal', 'Whiskey & Bourbon', 'Rum', 'Brandy & Cognac', 'Liqueur', 'Wine', 'Beer & Cider', 'Non-Alcoholic'];
+  }
+  function listaVendors() {
+    const de = (_vend && _vend.length) ? _vend.map(v => v.vendor) : (typeof window.getActiveVendors === 'function' ? window.getActiveVendors() : []);
+    return [...new Set(de.filter(v => v && v !== 'UNKNOWN'))];
+  }
+  // Lo que se propone para una fila, sólo en lo que está vacío.
+  function sugDe(r) {
+    if (!_idx) return { sug: {}, de: [] };
+    const f = A().fila({ item: r.item, code: r.code, vendor: r.vendor === 'UNKNOWN' ? '' : r.vendor }, _idx);
+    const s = {};
+    Object.keys(f.sug).forEach(k => { const v = r[k]; if (!v || (k === 'vendor' && v === 'UNKNOWN')) s[k] = f.sug[k]; });
+    return { sug: s, de: f.de };
+  }
+  function ordenar() {
+    const m = master();
+    const listo = (r) => !A().faltan(r).length;
+    _listosAl = new Set(m.filter(listo).map(r => r.item));
+    _orden = m.filter(r => !_listosAl.has(r.item)).map(r => r.item);
+  }
+  async function cargarIndice() {
+    if (_idx || _idxError === 'leyendo') return;
+    _idxError = 'leyendo';
+    try { _idx = A().indice(await A().leerOtras()); _idxError = ''; }
+    catch (e) { _idx = new Map(); _idxError = String((e && e.message) || e); }
+    pintar();
+  }
+  const filaDe = (nombre) => master().find(r => r.item === nombre);
+
+  function filaHtml(r) {
+    const { sug, de } = sugDe(r);
+    const falta = A().faltan(r);
+    const am = (k) => falta.includes(k) && sug[k] == null ? ' alz-vac' : '';
+    const vs = listaVendors();
+    // Lo propuesto, sólo su valor en la primera opción: el azul en cursiva
+    // ya dice que es propuesto (" · suggested" no cabía y se cortaba).
+    const ph = (v, vacio) => v ? `<option value="" title="Suggested from your other locations">${esc(v)}</option>` : `<option value="">${vacio}</option>`;
+    const vOps = ph(sug.vendor, 'Vendor') +
+      [...new Set(vs.concat(r.vendor && r.vendor !== 'UNKNOWN' ? [r.vendor] : []))].map(v => `<option${v === r.vendor ? ' selected' : ''}>${esc(v)}</option>`).join('');
+    const cats = categorias();
+    const cOps = ph(sug.category, 'Category') +
+      [...new Set(cats.concat(r.category ? [r.category] : []))].map(c => `<option${c === r.category ? ' selected' : ''}>${esc(c)}</option>`).join('');
+    const bOps = ph(sug.bottleSizeMl && botella(sug.bottleSizeMl), 'Bottle') +
+      BOTELLAS.concat(r.bottleSizeMl && !BOTELLAS.some(b => b[0] === Number(r.bottleSizeMl)) ? [[Number(r.bottleSizeMl), botella(r.bottleSizeMl)]] : [])
+        .map(b => `<option value="${b[0]}"${Number(r.bottleSizeMl) === b[0] ? ' selected' : ''}>${esc(b[1])}</option>`).join('');
+    const nota = de.length ? 'like ' + de.map(x => x.replace(/^the\s+/i, '')).join(', ') : _idx && !_idxError ? 'new to the account' : '';
+    const hay = Object.keys(sug).length;
+    return `
+      <div class="alt-f${falta.length ? '' : ' listo'}" data-n="${esc(r.item)}">
+        <input type="checkbox" class="alt-sel" aria-label="Select ${esc(r.item)}"${_sel.has(r.item) ? ' checked' : ''}>
+        <span class="alt-nm"><b>${esc(r.item)}</b>${nota ? `<small>${esc(nota)}</small>` : ''}</span>
+        <input class="alz-in${am('code')}" data-c="code" value="${esc(r.code || '')}" placeholder="Code" aria-label="Code">
+        <select class="alz-in${am('vendor')}${sug.vendor ? ' sug' : ''}" data-c="vendor" aria-label="Vendor">${vOps}</select>
+        <input class="alz-in${am('value')}${sug.value ? ' sug' : ''}" data-c="value" inputmode="decimal" value="${r.value ? esc(r.value) : ''}" placeholder="${sug.value ? '$' + esc(Number(sug.value).toFixed(2)) : 'Price'}" aria-label="Price">
+        <select class="alz-in${am('category')}${sug.category ? ' sug' : ''}" data-c="category" aria-label="Category">${cOps}</select>
+        <select class="alz-in${am('bottleSizeMl')}${sug.bottleSizeMl ? ' sug' : ''}" data-c="bottleSizeMl" aria-label="Bottle">${bOps}</select>
+        <span class="alt-par" title="Par starts empty: Pour·IQ suggests it after the counts">—</span>
+        ${hay ? '<button type="button" class="alz-chip alt-usar" data-usar title="Use the suggestions of this row">Use</button>' : falta.length ? '<span></span>' : '<span class="alt-ok">✓</span>'}
+      </div>`;
+  }
+
+  function cajaAnadir() {
+    const p = _anadir || {};
+    const r = p.res;
+    return `
+      <div class="alt-add">
+        <textarea class="alz-in" id="altNombres" rows="5" placeholder="Paste the names, one per line (or two columns copied from Excel: code and name)">${esc(p.texto || '')}</textarea>
+        <div class="alt-add-pie">
+          <label class="alz-chip alt-file">Upload Excel / CSV<input type="file" id="altArchivo" accept=".xlsx,.xls,.csv" hidden></label>
+          <span>${r ? `${r.total} names · <b>${r.nuevos.length} new</b>${r.yaEstan.length ? ` · ${r.yaEstan.length} already here` : ''}` : 'Only the name is needed; Code and Vendor are read if they are there.'}</span>
+          ${master().length ? '<button type="button" class="alz-b" data-alt="cancelar">Cancel</button>' : ''}
+          <button type="button" class="alz-b alz-b1" data-alt="anadir"${r && r.nuevos.length ? '' : ' disabled'}>Add ${r ? r.nuevos.length : ''} products</button>
+        </div>
+      </div>`;
+  }
+
+  function paso2() {
+    const l = corto(loc());
+    const m = master();
+    if (_orden === null) ordenar();
+    if (!_idx) cargarIndice();
+    const abrirAnadir = !m.length || _anadir;
+    const pend = _orden.map(filaDe).filter(Boolean);
+    const listos = m.filter(r => _listosAl.has(r.item));
+    // Lo añadido después de entrar, arriba.
+    const nuevos = m.filter(r => !_listosAl.has(r.item) && !_orden.includes(r.item));
+    const filas = nuevos.concat(pend);
+    const faltanN = m.filter(r => A().faltan(r).length).length;
+    const conSug = m.filter(r => Object.keys(sugDe(r).sug).length).length;
+    const ap = A().aprender(m, _descartados)[0];
+    const head = `
+      <p class="alz-exp">${m.length ? '' : 'First the names: paste them, or upload the master (the name column is enough). Then fill the table below. '}<b>Vendor comes from the code</b> with ${esc(l)}'s rules from step 1; price, category and bottle are <span class="alt-sugtxt">suggested</span> from the same name in your other locations. Par starts empty: Pour·IQ suggests it after the counts. Each change is saved as you go.</p>`;
+    if (!m.length) return head + cajaAnadir() + `<div class="alz-pie"><span class="alz-est">No products yet</span>${pieBotones()}</div>`;
+    const sel = _sel.size;
+    return head + `
+      ${abrirAnadir ? cajaAnadir() : ''}
+      <div class="alt-top">
+        <b>${m.length} products · <em>${faltanN} to finish</em></b>
+        ${_aviso ? `<span class="alt-aviso">${esc(_aviso)}</span>` : ''}
+        ${_idxError && _idxError !== 'leyendo' ? `<span class="alt-err">Could not read your other locations: ${esc(_idxError)}</span>` : ''}
+        <span class="alt-acc">
+          ${abrirAnadir ? '' : '<button type="button" class="alz-chip" data-alt="mas">+ Add more names</button>'}
+          ${conSug ? `<button type="button" class="alz-chip" data-alt="aceptar">Accept ${conSug} suggestion${conSug === 1 ? '' : 's'}</button>` : ''}
+          ${sel ? `<select class="alz-in alt-vsel" id="altVendorSel"><option value="">Vendor for ${sel} selected…</option>${listaVendors().map(v => `<option>${esc(v)}</option>`).join('')}</select>` : ''}
+        </span>
+      </div>
+      <div class="alt-bar"><i style="width:${Math.round(100 * (m.length - faltanN) / m.length)}%"></i></div>
+      ${ap ? `<div class="alt-ensena"><span>🎓</span><span><b>Teach ${esc(l)}?</b> ${ap.n} codes start with <b>${esc(ap.prefijo)}</b> and you set them to ${esc(ap.vendor)}. Codes that start with ${esc(ap.prefijo)} would be ${esc(ap.vendor)} from now on.</span><button type="button" class="alz-b" data-ensena="no" data-p="${esc(ap.prefijo)}">No</button><button type="button" class="alz-b alz-b1" data-ensena="si" data-p="${esc(ap.prefijo)}" data-v="${esc(ap.vendor)}">Yes, teach it</button></div>` : ''}
+      <div class="alt-f alt-cab"><span></span><span>Product</span><span>Code</span><span>Vendor</span><span>Price</span><span>Category</span><span>Bottle</span><span>Par</span><span></span></div>
+      <div class="alt-lista">${filas.map(filaHtml).join('')}</div>
+      ${listos.length ? `<button type="button" class="alt-listos" data-alt="listos">${_verListos ? '▾' : '▸'} Ready · ${listos.length}</button>${_verListos ? `<div class="alt-lista">${listos.map(filaHtml).join('')}</div>` : ''}` : ''}
+      <div class="alz-pie"><span class="alz-est">${m.length - faltanN} ready${faltanN ? ` · <em>${faltanN} to finish</em> (they can be finished later: the count works without a price)` : ''}</span>${pieBotones()}</div>`;
+  }
+
+  // Guardar un campo de una fila.
+  function guardarCampo(r, c, valor) {
+    return enFila(async () => {
+      if (c === 'code') await A().guardarCodigo(r, valor);
+      else {
+        let v = valor;
+        if (c === 'value') { v = String(v).replace(/[$,\s]/g, ''); if (v !== '' && !isFinite(Number(v))) throw new Error(`"${valor}" is not a price`); }
+        await A().guardarCampos(r, { [c]: v });
+      }
+      guardado();
+    });
+  }
+  // Varias filas a la vez (Accept, vendor para las elegidas), de cuatro en
+  // cuatro, con su avance.
+  function variasFilas(trabajos, texto) {
+    return enFila(async () => {
+      let hechos = 0;
+      const total = trabajos.length;
+      const uno = async () => {
+        while (trabajos.length) {
+          const t = trabajos.shift();
+          await t();
+          hechos++;
+          _aviso = `${texto} ${hechos} of ${total}…`;
+          if (hechos % 10 === 0) pintar();
+        }
+      };
+      await Promise.all([uno(), uno(), uno(), uno()]);
+      _aviso = '';
+      guardado();
+    });
+  }
+  function aceptarTodo() {
+    const t = master().map(r => {
+      const { sug } = sugDe(r);
+      return Object.keys(sug).length ? () => A().guardarCampos(r, sug) : null;
+    }).filter(Boolean);
+    return variasFilas(t, 'Accepting');
+  }
+  async function leerNombres(lista) {
+    const sep = A().separar(lista, master());
+    _anadir = Object.assign(_anadir || {}, { res: { total: lista.length, nuevos: sep.nuevos, yaEstan: sep.yaEstan } });
+    pintar();
+  }
+  function anadirNombres() {
+    const res = _anadir && _anadir.res;
+    if (!res || !res.nuevos.length) return _cola;
+    return enFila(async () => {
+      const filas = res.nuevos.map(x => A().fila(x, null));
+      const r = await A().anadir(filas);
+      const R = window.BarStockInventoryRealtime;
+      if (R && R.recargar) await R.recargar();
+      _anadir = null;
+      _aviso = `Added ${r.anadidos} product${r.anadidos === 1 ? '' : 's'}`;
+      guardado();
+    });
+  }
+
+  function engancharPaso2() {
+    const ta = _el.querySelector('#altNombres');
+    if (ta) ta.oninput = () => {
+      _anadir = Object.assign(_anadir || {}, { texto: ta.value });
+      const sep = A().separar(A().dePegado(ta.value), master());
+      _anadir.res = { total: sep.nuevos.length + sep.yaEstan.length, nuevos: sep.nuevos, yaEstan: sep.yaEstan };
+      // Sólo el pie de la caja: repintar todo movería el cursor del texto.
+      const pie = _el.querySelector('.alt-add-pie span');
+      const b = _el.querySelector('[data-alt="anadir"]');
+      if (pie) pie.innerHTML = `${_anadir.res.total} names · <b>${sep.nuevos.length} new</b>${sep.yaEstan.length ? ` · ${sep.yaEstan.length} already here` : ''}`;
+      if (b) { b.disabled = !sep.nuevos.length; b.textContent = `Add ${sep.nuevos.length} products`; }
+    };
+    const fi = _el.querySelector('#altArchivo');
+    if (fi) fi.onchange = async () => {
+      const f = fi.files && fi.files[0];
+      if (!f || typeof window.parseFile !== 'function') return;
+      try { const { rows } = await window.parseFile(f, false); _anadir = { texto: '' }; await leerNombres(A().deFilas(rows)); }
+      catch (e) { _error = 'Could not read that file: ' + ((e && e.message) || e); pintar(); }
+    };
+    _el.querySelectorAll('[data-alt]').forEach(b => {
+      b.onclick = () => {
+        const a = b.dataset.alt;
+        if (a === 'anadir') return anadirNombres();
+        if (a === 'cancelar') { _anadir = null; return pintar(); }
+        if (a === 'mas') { _anadir = { texto: '' }; return pintar(); }
+        if (a === 'aceptar') return aceptarTodo();
+        if (a === 'listos') { _verListos = !_verListos; return pintar(); }
+      };
+    });
+    _el.querySelectorAll('[data-ensena]').forEach(b => {
+      b.onclick = () => {
+        const p = b.dataset.p;
+        if (b.dataset.ensena === 'no') { _descartados.push(p); return pintar(); }
+        const vn = b.dataset.v;
+        let v = (_vend || []).find(x => x.vendor === vn);
+        if (!v) { v = { vendor: vn, prefijos: [], numeros: false, dia: null, hora: '', email: '' }; (_vend = _vend || []).push(v); }
+        if (!v.numeros && !v.prefijos.includes(p)) v.prefijos.push(p);
+        _descartados.push(p);
+        enFila(async () => { await guardarReglas(); guardado(); });
+      };
+    });
+    const vsel = _el.querySelector('#altVendorSel');
+    if (vsel) vsel.onchange = () => {
+      const v = vsel.value;
+      if (!v) return;
+      const rows = [..._sel].map(filaDe).filter(Boolean);
+      _sel = new Set();
+      variasFilas(rows.map(r => () => A().guardarCampos(r, { vendor: v })), 'Setting the vendor');
+    };
+    // La fila en el orden en que se ve, para Enter y para pegar columnas.
+    const filasVistas = () => [..._el.querySelectorAll('.alt-f[data-n]')];
+    _el.querySelectorAll('.alt-f[data-n]').forEach(f => {
+      const r = filaDe(f.dataset.n);
+      if (!r) return;
+      const ck = f.querySelector('.alt-sel');
+      if (ck) ck.onchange = () => { if (ck.checked) _sel.add(r.item); else _sel.delete(r.item); pintar(); };
+      const u = f.querySelector('[data-usar]');
+      if (u) u.onclick = () => { const { sug } = sugDe(r); enFila(async () => { await A().guardarCampos(r, sug); guardado(); }); };
+      f.querySelectorAll('[data-c]').forEach(el => {
+        const c = el.dataset.c;
+        el.onchange = () => guardarCampo(r, c, el.value);
+        if (el.tagName !== 'INPUT') return;
+        // Enter baja a la misma columna de la fila de abajo, como Excel.
+        el.onkeydown = (ev) => {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          const fs = filasVistas();
+          const sig = fs[fs.indexOf(f) + 1];
+          const destino = sig && sig.querySelector(`[data-c="${c}"]`);
+          el.blur();
+          if (destino) destino.focus();
+        };
+        // Pegar una columna de Excel: un valor por fila, desde ésta hacia
+        // abajo.
+        el.onpaste = (ev) => {
+          const t = (ev.clipboardData || window.clipboardData || { getData: () => '' }).getData('text');
+          if (!/\n/.test(String(t || '').trim())) return;
+          ev.preventDefault();
+          const vals = String(t).replace(/\r/g, '').split('\n').map(x => x.split('\t')[0].trim());
+          while (vals.length && vals[vals.length - 1] === '') vals.pop();
+          const fs = filasVistas();
+          const desde = fs.indexOf(f);
+          vals.forEach((v, k) => {
+            const fila = fs[desde + k];
+            const rr = fila && filaDe(fila.dataset.n);
+            if (rr && v !== '') guardarCampo(rr, c, v);
+          });
+          _cola.then(() => pintar());
+        };
+      });
+    });
+  }
+
   // ── Pintar ────────────────────────────────────────────────────────
   function barra() {
     return `<div class="alz-pasos">${PASOS.map((p, i) => `<span class="${i + 1 < _paso ? 'ok' : i + 1 === _paso ? 'on' : ''}" title="${esc(p.t)}"></span>`).join('')}</div>`;
@@ -181,17 +468,21 @@
     // Lo que se está escribiendo no se pierde al repintar: se guarda el
     // foco y el cursor y se devuelven.
     const act = document.activeElement && _el.contains(document.activeElement) ? document.activeElement : null;
-    const foco = act && act.closest('.alz-v') ? { i: act.closest('.alz-v').dataset.i, c: act.dataset.c, pos: act.selectionStart } : act && act.id === 'alzNuevo' ? { id: 'alzNuevo', v: act.value } : null;
+    const foco = act && act.closest('.alz-v') ? { i: act.closest('.alz-v').dataset.i, c: act.dataset.c, pos: act.selectionStart }
+      : act && act.closest('.alt-f[data-n]') && act.dataset.c ? { n: act.closest('.alt-f').dataset.n, c: act.dataset.c, pos: act.selectionStart }
+      : act && (act.id === 'alzNuevo' || act.id === 'altNombres') ? { id: act.id, v: act.value } : null;
     _el.innerHTML = `
       <div class="alz-caja">
         ${barra()}
         <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
-        ${_paso === 1 ? paso1() : pasoLuego()}
+        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : pasoLuego()}
       </div>`;
     if (foco) {
-      const el = foco.id ? _el.querySelector('#alzNuevo') : _el.querySelector(`.alz-v[data-i="${foco.i}"] [data-c="${foco.c}"]`);
+      const el = foco.id ? _el.querySelector('#' + foco.id)
+        : foco.n != null ? [..._el.querySelectorAll('.alt-f[data-n]')].find(f => f.dataset.n === foco.n)?.querySelector(`[data-c="${foco.c}"]`)
+        : _el.querySelector(`.alz-v[data-i="${foco.i}"] [data-c="${foco.c}"]`);
       if (el) { el.focus(); if (foco.v != null) el.value = foco.v; if (foco.pos != null && el.setSelectionRange) try { el.setSelectionRange(foco.pos, foco.pos); } catch (e) { /* un select no tiene cursor */ } }
     }
     enganchar();
@@ -218,6 +509,7 @@
       const x = fila.querySelector('[data-x]');
       if (x) x.onclick = () => { if (_borrar === v) quitar(v); else { _borrar = v; pintar(); } };
     });
+    if (_paso === 2) engancharPaso2();
     _el.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => anadir(b.dataset.add); });
     const nuevo = _el.querySelector('#alzNuevo');
     const anadeNuevo = () => { if (nuevo && nuevo.value.trim()) { const n = nuevo.value; nuevo.value = ''; anadir(n); } };
@@ -228,6 +520,7 @@
 
   function ir(n) {
     _paso = Math.max(1, Math.min(7, n));
+    if (_paso === 2) { _orden = null; _sel = new Set(); _aviso = ''; }
     _guardado = '';
     A().guardarPaso(loc(), _paso);
     pintar();
@@ -237,6 +530,7 @@
   function abrir(n) {
     if (!A() || !puede()) return false;
     _paso = n || A().pasoGuardado(loc());
+    _orden = null;
     if (!_el) {
       _el = document.createElement('div');
       _el.id = 'alWz';
@@ -257,6 +551,9 @@
     _el.remove();
     _el = null;
     document.body.classList.remove('alz-abierto');
+    // El paso 2 guarda sin repintar Inventory (guardarCampos): al cerrar,
+    // una vez.
+    if (typeof window.render === 'function') try { window.render(); } catch (e) { /* sin Inventory */ }
   }
 
   // "Setup" en la barra lateral mientras la locación sea nueva.
