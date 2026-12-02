@@ -114,6 +114,8 @@ function montar(o) {
   w.eval(leer('src/vendor-delivery.js'));
   w.eval(leer('src/bar-packages.js'));
   w.eval(leer('src/alta-locacion.js'));
+  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
+  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(leer('src/mobile-alta.js'));
   const guardados = [];
   w.BarStockAlta.leerOtras = async () => o.otrasFalla ? Promise.reject(new Error('locations answered 500')) : [

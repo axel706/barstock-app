@@ -42,6 +42,9 @@
   // esté abierta).
   let _hist = null;
   let _meAv = null;   // el avance de conectar MarginEdge, fuera del paso como _hist
+  // La bienvenida abierta (lámina "the welcome (W2)", A): {} sin archivo;
+  // con el master leído, { res } (alta.leerMaster). null, cerrada.
+  let _w = null;
   let _decidir;
   const decidido = new Promise(r => { _decidir = r; });
 
@@ -73,6 +76,7 @@
 
   function pintar() {
     if (!_el) return;
+    if (_w) return pintarW();
     if (_p) return pintarP();
     if (_v) return pintarV();
     if (_c) return pintarC();
@@ -93,8 +97,96 @@
         }).join('')}
       </div>
       ${!prod ? '<p class="m-alta-exp">The count goes product by product: add the products in step 2 first.</p>' : ''}
+      <button type="button" class="m-alta-link" data-ir="bienvenida">What is Setup?</button>
       <div class="m-tx-hueco"></div>
       <button type="button" id="maGo"${prod ? '' : ' disabled'}>${contando ? 'Continue the count' : 'Start the first count'}</button>`;
+  }
+
+  // ── La bienvenida (lámina "the welcome (W2)", A) ────────────────────
+  // Lo que hace BarStock, los tres bloques de Setup y lo que conviene
+  // tener a mano; el botón es subir el master: llena el paso 2 (nombres,
+  // códigos y vendors) antes de empezar. El texto es de alta-locacion
+  // (QUE_HACE, BLOQUES, A_MANO): el escritorio dice lo mismo. Sale una vez
+  // por locación (alta.verBienvenida) al abrirse Setup solo.
+  function pintarW() {
+    const w = _w, A_ = A();
+    const m = M();
+    if (m && m.enBanda) {
+      m.enBanda('Setup ' + corto(loc()), 'Welcome');
+      if (m.alVolverBanda) m.alVolverBanda(() => { A().verBienvenida(loc()); _w = null; cargar(); });
+    }
+    const r = w.res;
+    const logo = '<span class="m-logo">Bar<b class="m-logo-st">Stock</b><i class="m-logo-dot"></i><em>PRO</em></span>';
+    const cabeza = `<div class="m-alta-bv">${logo}<h3>Let's set up ${esc(corto(loc()))}</h3><div class="gr">About 20 minutes · it saves as you go</div></div>`;
+    const archivo = '<input type="file" id="maArchivo" accept=".xlsx,.xls,.csv" hidden>';
+    const err = w.error ? `<p class="m-alta-err">${esc(w.error)}</p>` : '';
+    if (r) {
+      _el.innerHTML = `${cabeza}
+        <div class="m-alta-car m-altp">
+          <b class="m-alta-bv-f">${esc(r.archivo)}</b>
+          <div class="m-alta-bv-n">
+            <span class="gr">Products</span><b>${r.total}</b>
+            <span class="gr">With a code</span><b>${r.conCodigo}</b>
+            <span class="gr">Vendor from the code</span><b>${r.conVendor}</b>
+            <span class="gr">Already here</span><b>${r.yaEstan}</b>
+          </div>
+          <div class="gr m-altv-nota">On hand and par start at 0. Then one product at a time: price, category and bottle, with suggestions from your other locations.</div>
+        </div>
+        ${err}${archivo}
+        <button type="button" class="m-alta-link" data-w="otro">Choose another file</button>
+        <div class="m-tx-hueco"></div>
+        <button type="button" id="maGo" data-w="${r.nuevos.length ? 'anadir' : 'sin'}"${w.anadiendo ? ' disabled' : ''}>${
+          w.anadiendo ? 'Adding…' : r.nuevos.length ? `Add ${r.nuevos.length} products` : 'Nothing new · Start'}</button>`;
+      return;
+    }
+    _el.innerHTML = `${cabeza}
+      <div class="m-alta-lab">WHAT BARSTOCK DOES FOR YOU</div>
+      <div class="m-alta-car">${A_.QUE_HACE.map(x => `<div class="m-alta-bv-q"><i class="ti ${x.ico}" aria-hidden="true"></i><span><b>${esc(x.t)}</b> ${esc(x.d)}</span></div>`).join('')}</div>
+      <div class="m-alta-lab">THEN</div>
+      <div class="m-alta-bv-b">${A_.BLOQUES.map(x => `<span><b>${esc(x.t)}</b>${esc(x.d)}</span>`).join('')}</div>
+      <div class="m-alta-lab">HAVE AT HAND</div>
+      <p class="m-alta-exp">${esc(A_.A_MANO)}</p>
+      ${err}${archivo}
+      <button type="button" class="m-alta-link" data-w="sin">${w.desdeLista ? 'Back to Setup' : 'Start without it'}</button>
+      <div class="m-tx-hueco"></div>
+      <button type="button" id="maGo" data-w="subir"${w.leyendo ? ' disabled' : ''}>${w.leyendo ? 'Reading the file…' : '<i class="ti ti-upload" aria-hidden="true"></i> Upload the master file'}</button>`;
+  }
+  function alTocarW(ev) {
+    const b = ev.target.closest('[data-w]');
+    if (!b || b.disabled) return;
+    const k = b.dataset.w;
+    // El selector de archivos se abre DENTRO del toque: iOS no lo abre
+    // desde una promesa.
+    if (k === 'subir' || k === 'otro') { const i = _el.querySelector('#maArchivo'); if (i) i.click(); return; }
+    if (k === 'sin') {
+      A().verBienvenida(loc());
+      const desdeLista = _w.desdeLista;
+      _w = null;
+      // Desde la lista, de vuelta a ella; la primera vez, al paso 1.
+      return desdeLista ? cargar() : abrirVendores();
+    }
+    if (k === 'anadir') {
+      const w = _w;
+      w.anadiendo = true; w.error = '';
+      pintar();
+      A().anadirMaster(w.res).then(() => {
+        A().verBienvenida(loc());
+        if (_w === w) { _w = null; abrirProductos(); }
+      }).catch(e => {
+        w.anadiendo = false; w.error = String((e && e.message) || e);
+        if (_w === w) pintar();
+      });
+    }
+  }
+  function alArchivoW(ev) {
+    if (!_w || ev.target.id !== 'maArchivo') return;
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const w = _w;
+    w.leyendo = true; w.error = '';
+    pintar();
+    A().leerMaster(f).then(res => { w.res = res; }).catch(e => { w.error = String((e && e.message) || e); })
+      .then(() => { w.leyendo = false; if (_w === w) pintar(); });
   }
 
   function banda() {
@@ -126,6 +218,7 @@
   }
 
   function alTocar(ev) {
+    if (_w) return alTocarW(ev);
     if (_p) return alTocarP(ev);
     if (_v) return alTocarV(ev);
     if (_c) return alTocarC(ev);
@@ -138,6 +231,7 @@
     if (ir === 'vendores') return abrirVendores();
     if (ir === 'correos') return abrirCorreos();
     if (ir === 'conexiones') return abrirConexiones();
+    if (ir === 'bienvenida') { _w = { desdeLista: true }; return pintar(); }
     // Al panel de Settings: esta pantalla se cierra (es una pantalla de
     // encima) y vuelve con "Setup" de More.
     cerrar();
@@ -635,7 +729,7 @@
 
   function cerrar() {
     _gen++;
-    _p = null; _v = null; _c = null; _x = null;
+    _p = null; _v = null; _c = null; _x = null; _w = null;
     if (_el) _el.remove();
     _el = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }
@@ -644,13 +738,17 @@
     if (m && m.sinPestana) m.sinPestana(false);
   }
 
-  function abrir() {
+  // opc.auto: se abre sola al arrancar. Sólo entonces, y la primera vez
+  // en esta locación, empieza por la bienvenida.
+  function abrir(opc) {
     if (_el || !A() || !puede()) return false;
+    if (opc && opc.auto && !A().bienvenidaVista(loc())) _w = {};
     const donde = document.getElementById('mScreens') || document.body;
     _el = document.createElement('div');
     _el.className = 'm-alta';
     _el.addEventListener('click', alTocar);
     _el.addEventListener('input', alEscribirP);
+    _el.addEventListener('change', alArchivoW);
     donde.appendChild(_el);
     // Cualquier pestaña la cierra y lleva a la suya (como Counts).
     const m = M();
@@ -691,7 +789,7 @@
     _pendiente = true;
     marcarMas();
     if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', comprobarFin);
-    _decidir(abrir());
+    _decidir(abrir({ auto: true }));
   }
   function esperar(n) {
     if (!telefono()) return _decidir(false);

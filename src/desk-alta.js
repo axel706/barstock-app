@@ -47,6 +47,9 @@
   ];
 
   let _el = null, _paso = 1, _vend = null, _error = '', _guardado = '', _otras = [];
+  // La bienvenida (lámina "the welcome (W2)", A): {} sin archivo, { res }
+  // con el master leído (alta.leerMaster). null, los pasos.
+  let _bienv = null;
   let _cola = Promise.resolve();
   let _borrar = null;   // el vendor con el ✕ ya tocado una vez
 
@@ -955,8 +958,74 @@
       <button type="button" class="alz-b" data-ir="luego">Do it later</button>
       ${sig ? `<button type="button" class="alz-b alz-b1" data-ir="sig">Next: ${esc(sig.t)} ›</button>` : ''}`;
   }
+  // ── La bienvenida ───────────────────────────────────────────────────
+  // La misma del teléfono (el texto es de alta-locacion: QUE_HACE,
+  // BLOQUES, A_MANO), en la ventana del asistente: sale una vez por
+  // locación, la primera vez que Setup se abre solo, y desde "What is
+  // Setup?". El botón es subir el master, con la misma lectura del paso 2.
+  function bienvenida() {
+    const b = _bienv, A_ = A(), r = b.res;
+    const logo = document.getElementById('headerLogo');
+    const cab = `<div class="alb-cab"><div class="alb-logo brand-logo-type">${logo ? logo.innerHTML : 'BarStock'}</div>
+      <h2>Let's set up ${esc(corto(loc()))}</h2><p class="alz-exp">About 20 minutes · it saves as you go</p></div>`;
+    const err = b.error ? `<p class="alz-err">${esc(b.error)}</p>` : '';
+    const archivo = '<input type="file" id="albArchivo" accept=".xlsx,.xls,.csv" hidden>';
+    if (r) return `${cab}
+      <div class="alz-bloque alb-res"><b>${esc(r.archivo)}</b>
+        <div class="alb-n"><span>Products</span><b>${r.total}</b><span>With a code</span><b>${r.conCodigo}</b><span>Vendor from the code</span><b>${r.conVendor}</b><span>Already here</span><b>${r.yaEstan}</b></div>
+        <p class="alz-nota">On hand and par start at 0. Then step 2 fills price, category and bottle, with suggestions from your other locations.</p></div>
+      ${err}${archivo}
+      <div class="alz-pie"><span class="alz-est"></span>
+        <button type="button" class="alz-b" data-alb="otro">Choose another file</button>
+        <button type="button" class="alz-b alz-b1" data-alb="${r.nuevos.length ? 'anadir' : 'sin'}"${b.anadiendo ? ' disabled' : ''}>${b.anadiendo ? 'Adding…' : r.nuevos.length ? `Add ${r.nuevos.length} products` : 'Nothing new · Start'}</button></div>`;
+    return `${cab}
+      <div class="alb-k">WHAT BARSTOCK DOES FOR YOU</div>
+      <div class="alz-bloque alb-que">${A_.QUE_HACE.map(x => `<p><i class="ti ${x.ico}" aria-hidden="true"></i><span><b>${esc(x.t)}</b> ${esc(x.d)}</span></p>`).join('')}</div>
+      <div class="alb-k">THEN</div>
+      <div class="alb-bl">${A_.BLOQUES.map(x => `<span><b>${esc(x.t)}</b>${esc(x.d)}</span>`).join('')}</div>
+      <div class="alb-k">HAVE AT HAND</div><p class="alz-exp">${esc(A_.A_MANO)}</p>
+      ${err}${archivo}
+      <div class="alz-pie"><span class="alz-est"></span>
+        <button type="button" class="alz-b" data-alb="sin">${b.desdePasos ? 'Back to Setup' : 'Start without it'}</button>
+        <button type="button" class="alz-b alz-b1" data-alb="subir"${b.leyendo ? ' disabled' : ''}>${b.leyendo ? 'Reading the file…' : '<i class="ti ti-upload" aria-hidden="true"></i> Upload the master file'}</button></div>`;
+  }
+  function engancharBienvenida() {
+    const archivo = _el.querySelector('#albArchivo');
+    _el.querySelectorAll('[data-alb]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.alb, b = _bienv;
+        if (k === 'subir' || k === 'otro') { if (archivo) archivo.click(); return; }
+        if (k === 'sin') { A().verBienvenida(loc()); _bienv = null; return pintar(); }
+        if (k === 'anadir') {
+          b.anadiendo = true; b.error = '';
+          pintar();
+          A().anadirMaster(b.res).then(r => {
+            A().verBienvenida(loc());
+            if (_bienv !== b) return;
+            _bienv = null;
+            _aviso = `Added ${r.anadidos} product${r.anadidos === 1 ? '' : 's'}`;
+            ir(2);
+          }).catch(e => { b.anadiendo = false; b.error = String((e && e.message) || e); if (_bienv === b) pintar(); });
+        }
+      };
+    });
+    if (archivo) archivo.onchange = () => {
+      const f = archivo.files && archivo.files[0];
+      if (!f) return;
+      const b = _bienv;
+      b.leyendo = true; b.error = '';
+      pintar();
+      A().leerMaster(f).then(res => { b.res = res; }).catch(e => { b.error = String((e && e.message) || e); })
+        .then(() => { b.leyendo = false; if (_bienv === b) pintar(); });
+    };
+  }
+
   function pintar() {
     if (!_el) return;
+    if (_bienv) {
+      _el.innerHTML = `<div class="alz-caja alb">${bienvenida()}</div>`;
+      return engancharBienvenida();
+    }
     const p = PASOS[_paso - 1];
     // Lo que se está escribiendo no se pierde al repintar: se guarda el
     // foco y el cursor y se devuelven.
@@ -968,7 +1037,7 @@
     _el.innerHTML = `
       <div class="alz-caja">
         ${barra()}
-        <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
+        <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}<button type="button" class="alz-link alb-que-es" data-ir="bienvenida">What is Setup?</button></div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
         ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : _paso === 5 ? paso5() : _paso === 6 ? paso6() : paso7()}
@@ -987,6 +1056,7 @@
     _el.querySelectorAll('[data-ir]').forEach(b => {
       b.onclick = () => {
         if (b.dataset.ir === 'luego') return cerrar();
+        if (b.dataset.ir === 'bienvenida') { _bienv = { desdePasos: true }; return pintar(); }
         if (b.dataset.ir === 'uno') return ir(1);
         if (b.dataset.ir === 'dos') return ir(2);
         ir(_paso + (b.dataset.ir === 'sig' ? 1 : -1));
@@ -1033,9 +1103,12 @@
   }
 
   // ── Abrir y cerrar ────────────────────────────────────────────────
-  function abrir(n) {
+  // opc.auto: se abre sola al arrancar; sólo entonces, y la primera vez en
+  // esta locación, empieza por la bienvenida.
+  function abrir(n, opc) {
     if (!A() || !puede()) return false;
     _paso = n || A().pasoGuardado(loc());
+    if (opc && opc.auto && !A().bienvenidaVista(loc())) _bienv = {};
     _orden = null;
     if (!_el) {
       _el = document.createElement('div');
@@ -1054,6 +1127,7 @@
   function cerrar() {
     if (!_el) return;
     A().guardarPaso(loc(), _paso);
+    _bienv = null;
     _el.remove();
     _el = null;
     document.body.classList.remove('alz-abierto');
@@ -1102,7 +1176,7 @@
     // (inventoryUpdated) y, con un conteo cerrado, "Setup" se va sin
     // esperar a recargar.
     if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', comprobarFin);
-    _decidir(abrir());
+    _decidir(abrir(null, { auto: true }));
   }
   function esperar(n) {
     // En el teléfono, de una vez: la bienvenida de siempre no tiene que

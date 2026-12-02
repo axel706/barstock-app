@@ -5886,6 +5886,24 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-altx-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
   .m-altx-barra i { display: block; height: 100%; background: #38bdf8; }
   #mScreens .m-alta-link.m-altv-x { color: #fca5a5; }
+  /* La bienvenida (lámina "the welcome (W2)", A): el logo de la banda, más
+   * grande y centrado; lo que hace BarStock en Tinta; los tres bloques. */
+  .m-alta-bv { text-align: center; padding: 8px 0 4px; }
+  .m-alta-bv .m-logo { font-size: calc(var(--m-figure) * 1.4); }
+  .m-alta-bv h3 { margin: 10px 0 0; font-size: calc(var(--m-strong) * 1.3); font-weight: 800; color: #fff; }
+  .m-alta-bv .gr { margin-top: 4px; font-size: var(--m-small); }
+  .m-alta-lab { margin-top: 18px; font-size: var(--m-small); font-weight: 800; letter-spacing: .08em; color: #94a3b8; }
+  .m-alta-lab + .m-alta-car, .m-alta-lab + .m-alta-exp, .m-alta-lab + .m-alta-bv-b { margin-top: 6px; }
+  .m-alta-bv-q { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: var(--m-small); color: #cbd5e1; line-height: 1.4; }
+  .m-alta-bv-q:first-child { border-top: 0; }
+  .m-alta-bv-q .ti { flex: none; width: 22px; text-align: center; color: #7dd3fc; font-size: var(--m-strong); }
+  .m-alta-bv-q b { color: #fff; }
+  .m-alta-bv-b { display: flex; gap: 6px; }
+  .m-alta-bv-b span { flex: 1; padding: 8px 6px; border-radius: 12px; background: var(--tinta); border: 1px solid var(--tinta-borde); font-size: var(--m-small); color: #cbd5e1; text-align: center; line-height: 1.3; }
+  .m-alta-bv-b b { display: block; color: #fff; }
+  .m-alta-bv + .m-alta-car { margin-top: 18px; }
+  .m-alta-bv-f { font-size: var(--m-strong); color: #fff; }
+  .m-alta-bv-n { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-top: 8px; font-size: var(--m-small); }
   /* iOS hace zoom en un campo de menos de 16 px: el de arriba va a 16 como
    * mínimo. Esta pantalla sólo existe en el teléfono (mobile-alta). */
   #mScreens .m-alta-link {

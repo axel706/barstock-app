@@ -68,6 +68,8 @@ function montar(o) {
   w.reapplyVendorMapping = async () => { llam.reapply++; };
   if (o.paso) w.localStorage.setItem('bs-alta-paso:The Jockey Tavern', String(o.paso));
   w.eval(ALTA);
+  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
+  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(WZ);
   return { w, D: w.document, llam };
 }

@@ -78,6 +78,8 @@ function montar(o) {
   w.render = () => { ll.render++; };
   w.localStorage.setItem('bs-alta-paso:The Jockey Tavern', '2');
   w.eval(ALTA);
+  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
+  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(WZ);
   return { w, D: w.document, ll };
 }

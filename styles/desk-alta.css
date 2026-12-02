@@ -240,3 +240,28 @@ body.alz-abierto { overflow: hidden; }
 #alWz .alz-mep.run i { background: #38bdf8; color: #0b111c; }
 #alWz .alz-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 #alWz .alz-barra i { display: block; height: 100%; background: #38bdf8; }
+
+/* ── La bienvenida (lámina "the welcome (W2)", A) ─────────────────────
+ * En la misma ventana del asistente, más estrecha y centrada: el logo de
+ * la cabecera (el mismo HTML de #headerLogo), lo que hace BarStock, los
+ * tres bloques y "Upload the master file". */
+#alWz .alb { max-width: 640px; }
+#alWz .alb-cab { text-align: center; padding-top: 6px; }
+#alWz .alb-logo { font-size: 44px; line-height: 1.1; color: #f8fafc; white-space: nowrap; }
+#alWz .alb-logo .brand-logo-pro { color: #94a3b8; }
+#alWz .alb-cab h2 { margin: 10px 0 4px; }
+#alWz .alb-k { margin-top: 18px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #94a3b8; }
+#alWz .alb-k + .alz-bloque, #alWz .alb-k + .alb-bl, #alWz .alb-k + .alz-exp { margin-top: 6px; }
+#alWz .alb-que p { display: flex; gap: 12px; margin: 0; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .08); color: #cbd5e1; font-size: 14px; line-height: 1.4; }
+#alWz .alb-que p:first-child { border-top: 0; }
+#alWz .alb-que .ti { flex: none; width: 22px; text-align: center; font-size: 18px; color: #7dd3fc; }
+#alWz .alb-que b { color: #fff; }
+#alWz .alb-bl { display: flex; gap: 8px; }
+#alWz .alb-bl span { flex: 1; padding: 9px 8px; border-radius: 12px; background: rgba(15, 23, 42, .62); border: 1px solid rgba(255, 255, 255, .12); color: #cbd5e1; font-size: 13px; text-align: center; line-height: 1.35; }
+#alWz .alb-bl b { display: block; color: #fff; }
+#alWz .alb-res { margin-top: 18px; }
+#alWz .alb-res > b { font-size: 16px; color: #fff; }
+#alWz .alb-n { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin-top: 8px; font-size: 14px; color: #94a3b8; }
+#alWz .alb-n b { color: #fff; }
+/* "What is Setup?" a la derecha del renglón del paso. */
+#alWz .alb-que-es { float: right; margin: 0; padding: 0; font-size: 12px; letter-spacing: 0; text-transform: none; }

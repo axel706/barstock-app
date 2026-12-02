@@ -626,6 +626,57 @@
     if (!locationId) throw new Error('Could not find this location’s id.');
     return llamarToast('vincular', { restaurante: g, locationId });
   }
+  // ── La bienvenida de Setup (Axel, 2026-12-02, lámina "the welcome
+  // (W2)", A: "el logo de BarStock en lugar del emoji y una descripción
+  // breve de todo lo que hace por ti"; el master "en esta pantalla") ────
+  // Lo que dice vive aquí UNA vez: el teléfono y el escritorio la pintan
+  // cada uno con lo suyo. Sale una vez por locación, la primera vez que
+  // Setup se abre solo; después, desde "What is Setup?".
+  const QUE_HACE = [
+    { ico: 'ti-bottle', t: 'Knows what\'s on the shelf', d: 'between counts: last count + what came in − what Toast sold.' },
+    { ico: 'ti-hourglass-low', t: 'Warns before it runs out', d: 'with the day and why.' },
+    { ico: 'ti-shopping-cart', t: 'Writes the orders', d: 'how much to last until each vendor\'s next delivery, and sends them.' },
+    { ico: 'ti-receipt', t: 'Checks the invoices', d: 'from MarginEdge against what you ordered, and keeps prices current.' },
+    { ico: 'ti-calendar-event', t: 'Plans for events', d: 'from TripleSeat: what to order on top.' },
+    { ico: 'ti-scan', t: 'Makes counting fast', d: 'by scan or by name, and tells you what looks off.' }
+  ];
+  const BLOQUES = [
+    { t: '1 · Your stock', d: 'vendors, products, prices' },
+    { t: '2 · Connections', d: 'emails, Toast, MarginEdge' },
+    { t: '3 · First count', d: 'that finishes it' }
+  ];
+  const A_MANO = 'The master (Excel or CSV) · each vendor\'s delivery day';
+  const claveBienv = (l) => 'bs-alta-bienvenida:' + (l || '');
+  function bienvenidaVista(l) {
+    try { return localStorage.getItem(claveBienv(l)) === '1'; } catch (e) { return false; }
+  }
+  function verBienvenida(l) {
+    try { localStorage.setItem(claveBienv(l), '1'); } catch (e) { /* sin almacenamiento, sale otra vez: no pasa nada */ }
+  }
+  // El master desde la bienvenida: la MISMA lectura que el paso 2 del
+  // escritorio (parseFile de index.html, deFilas, separar) y lo que se
+  // va a añadir ya en forma de fila (fila(): el vendor sale del código con
+  // las reglas de esta locación). Sólo cuenta; añadir es otro toque.
+  async function leerMaster(archivo) {
+    if (!archivo) throw new Error('No file.');
+    if (typeof window.parseFile !== 'function') throw new Error('The file reader is not loaded.');
+    const { rows } = await window.parseFile(archivo, false);
+    const lista = deFilas(rows);
+    if (!lista.length) throw new Error('No product names found in ' + archivo.name + '.');
+    const sep = separar(lista, (window.state && window.state.master) || []);
+    const nuevos = sep.nuevos.map(x => fila(x, null));
+    return {
+      archivo: archivo.name, total: lista.length, nuevos, yaEstan: sep.yaEstan.length,
+      conCodigo: nuevos.filter(f => f.code).length,
+      conVendor: nuevos.filter(f => f.vendor && f.vendor !== 'UNKNOWN').length
+    };
+  }
+  async function anadirMaster(res) {
+    const r = await anadir(res.nuevos);
+    const R = window.BarStockInventoryRealtime;
+    if (R && R.recargar) await R.recargar();
+    return r;
+  }
   // ── MarginEdge, como Toast (Axel, 2026-12-02: "¿por qué no podemos
   // conectar MarginEdge desde el teléfono?"; lámina "Setup · the welcome,
   // MarginEdge and the master file", 2) ────────────────────────────────
@@ -753,6 +804,7 @@
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
     nucleo, toastRestaurantes, toastVincular, toastHistoria, meRestaurantes, meConectar,
+    QUE_HACE, BLOQUES, A_MANO, bienvenidaVista, verBienvenida, leerMaster, anadirMaster,
     BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno,
     cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe, cambiarCorreo };
 })();

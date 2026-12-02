@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 201 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 202 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 201 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 202 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3187,6 +3187,26 @@ MarginEdge igual que en el escritorio (la lista, Connect por el
 servidor y su avance) y TripleSeat, si tiene su hoja. "Next: People ›" abre su panel. La banda
 de Setup dice cuántos pasos de los que cuentan están listos ("2 of 4
 steps ready").
+
+**La bienvenida** (Axel, 2026-12-02, lámina "the welcome (W2)", A: "el
+logo de BarStock en lugar del emoji y una descripción breve de todo lo
+que hace por ti", y el master "en esta pantalla"): sale UNA vez por
+locación (`alta.bienvenidaVista`/`verBienvenida`, `localStorage`
+`bs-alta-bienvenida:<locación>`), la primera vez que Setup se abre SOLO
+(`abrir({ auto: true })` en el teléfono, `abrir(null, { auto: true })` en
+el escritorio); abierto desde More o la barra, no. "What is Setup?" (al
+pie de la lista del teléfono y en el renglón del paso del escritorio) la
+vuelve a enseñar, con "Back to Setup". El logo (el de la banda en el
+teléfono, el de `#headerLogo` en el escritorio), "Let's set up Jockey",
+lo que hace BarStock (seis renglones), los tres bloques de Setup y lo que
+conviene tener a mano: el texto vive UNA vez en alta-locacion (`QUE_HACE`,
+`BLOQUES`, `A_MANO`). El botón es **Upload the master file**: la misma
+lectura del paso 2 (`alta.leerMaster`: parseFile, deFilas, separar y
+`fila`, con el vendor del código de ESTA locación) que CUENTA antes de
+añadir (productos, con código, vendor sacado del código, ya están), y
+"Add N products" (`alta.anadirMaster`: sólo lo nuevo, on hand y par a 0,
+y relee el inventario) lleva al paso 2. "Start without it", al paso 1.
+Prueba: `test-alta-bienvenida`.
 
 ## Pendientes conocidos
 

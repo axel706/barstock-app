@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-104636",
+    "items": [
+      "Setup opens with a welcome: what BarStock does for you",
+      "Upload the master file right from the welcome"
+    ]
+  },
+  {
     "build": "20261202-103412",
     "items": [
       "Setup: connect MarginEdge from the phone or computer",
@@ -184,13 +191,6 @@
     "build": "20261130-002821",
     "items": [
       "Order suggestions show the full reasoning again"
-    ]
-  },
-  {
-    "build": "20261130-001710",
-    "items": [
-      "Orders: events block explains what is extra",
-      "Shorter order suggestions, details behind ⓘ"
     ]
   }
 ]
