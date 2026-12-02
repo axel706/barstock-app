@@ -54,7 +54,7 @@
           : !l.counts ? null
           : s(l.products, 'product', 'products') + ' · counted ' + m.cuando(l.lastCount) + ' · ' + s(l.people, 'person', 'people');
         return `<button type="button" class="dklc-c${!_nueva && l.id === _sel ? ' sel' : ''}${l.archivedAt ? ' arch' : ''}" data-l="${esc(l.id)}">
-          <span class="dklc-ini" style="--lc:${m.tono(l.name)}">${esc(m.iniciales(l.name))}</span>
+          ${m.insignia(l.name, 'dklc-logo', 'dklc-ini')}
           <span class="dklc-cn"><b>${esc(l.name)}${l.name === m.aqui() ? '<i class="dklc-aqui">● Here</i>' : ''}</b>
             <small${sub ? '' : ' class="amb"'}>${sub ? esc(sub) : 'Setting up · never counted · ' + esc(s(l.products, 'product', 'products'))}</small></span></button>`;
       }).join('')
@@ -90,7 +90,7 @@
            ${nuevo ? '<button type="button" class="dki-cr rojo" data-lc="borrar"><i class="ti ti-trash" aria-hidden="true"></i>Delete</button>'
              : '<button type="button" class="dki-cr" disabled>Delete · not possible</button>'}
            <span class="dklc-pie-t">${_sin048 ? 'Archiving needs migration 048 in Supabase.' : 'Archive hides it and keeps everything · Restore brings it back'}</span>`;
-    el.innerHTML = err + `<div class="dklc-cab"><span class="dklc-ini grande" style="--lc:${m.tono(l.name)}">${esc(m.iniciales(l.name))}</span>
+    el.innerHTML = err + `<div class="dklc-cab">${m.insignia(l.name, 'dklc-logo grande', 'dklc-ini grande')}
         <div><h3>${esc(l.name)}</h3><div class="dklc-s">${aqui ? '<span class="dklc-aqui">● You are here</span>'
           : l.archivedAt ? 'Archived' : `<button type="button" class="dklc-abrir" data-lc="abrir">Open it ›</button>`}</div></div></div>
       <div class="dklc-cifras">${cifra(l.products, l.products === 1 ? 'product' : 'products')}${cifra(l.counts, l.counts === 1 ? 'closed count' : 'closed counts')}${
@@ -107,7 +107,7 @@
   // ── New location, en el panel derecho ──
   function pintarNueva(el, err) {
     if (_creada) {
-      el.innerHTML = err + `<div class="dklc-cab"><span class="dklc-ini grande" style="--lc:${ML().tono(_creada.name)}">${esc(ML().iniciales(_creada.name))}</span>
+      el.innerHTML = err + `<div class="dklc-cab">${ML().insignia(_creada.name, 'dklc-logo grande', 'dklc-ini grande')}
           <div><h3>${esc(_creada.name)} is ready</h3><div class="dklc-s">You have access to it.</div></div></div>
         <p class="dklc-nota">Open it to set it up: vendors, products, emails and the first count. Setup opens by itself.${_creada.aviso ? ' ' + esc(_creada.aviso) : ''}</p>
         <div class="dklc-pie"><button type="button" class="dki-cr verde" data-lc="abrirNueva"><i class="ti ti-arrow-right" aria-hidden="true"></i>Open ${esc(_creada.name)} and set it up</button></div>`;

@@ -4918,11 +4918,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-lc-ini { flex: none; width: calc(var(--m-base) * 2.4); height: calc(var(--m-base) * 2.4); border-radius: 50%;
     display: flex; align-items: center; justify-content: center; background: var(--lc); color: #0f172a;
     font-size: var(--m-small); font-weight: 800; }
+  /* El logo, donde iban las iniciales (lámina "with their logos", A): su
+     caja, del alto de las iniciales y el doble de ancho (son apaisados). */
+  .m-lc-logo { flex: none; width: calc(var(--m-base) * 5); height: calc(var(--m-base) * 2.4);
+    background: center / contain no-repeat; }
+  /* Las iniciales, en el hueco del logo: los nombres, alineados. */
+  .m-lc-ct > .m-lc-ini { margin-inline: calc(var(--m-base) * 1.3); }
   .m-lc-n { flex: 1; min-width: 0; font-size: var(--m-strong); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .m-lc-aqui { margin-left: 8px; font-style: normal; font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4ade80; }
   .m-lc-res { flex: none; padding: 6px 12px; border-radius: 999px; font-size: var(--m-small); font-weight: 700;
     background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
-  .m-lc-arch { display: block; margin-top: 6px; padding-left: calc(var(--m-base) * 3.1); font-size: var(--m-small); color: #94a3b8; }
+  .m-lc-arch { display: block; margin-top: 6px; padding-left: calc(var(--m-base) * 5 + 10px); font-size: var(--m-small); color: #94a3b8; }
   .m-lc-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
   .m-lc-tres > span { padding: 8px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: var(--m-meta); color: #94a3b8; }
   .m-lc-tres b { display: block; font-family: var(--m-poster); font-size: var(--m-title); font-weight: 800; color: #f1f5f9; line-height: 1.1; }

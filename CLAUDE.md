@@ -3376,7 +3376,15 @@ verde, New location, en el mismo panel. Lo de dentro es UNO con el
 teléfono: `BarStockMobileLocations` da `leer`, `llamar`,
 `salirSiEsEsta`, `abrirLocacion`, `tono`, `iniciales`, `cuando`. El
 "Create location" de Admin sigue y pasa por `locaciones()`. Prueba:
-`test-locaciones` (grupo 10, el escritorio).
+`test-locaciones` (grupo 10, el escritorio). **Con sus logos** (Axel, el
+mismo día, lámina "Locations · with their logos", A): el logo de cada
+restaurante donde iban las iniciales, en los dos, y la ficha lo lleva
+grande; sin logo (Harvest, DEVELOP, una nueva), las iniciales. Viven en
+`assets/locations/`, ya preparados para la Tinta (Crown venía negro sobre
+negro: el texto pasó a blanco y la corona sigue roja; Will's & Bill's
+sobre crema: blanco y su dorado). UNA regla por el nombre,
+`mobile-locations.logo`/`insignia` (Will's & Bill's también con "+"); si
+se cambia un archivo, se sube `V_LOGO`.
 
 ## Pendientes conocidos
 

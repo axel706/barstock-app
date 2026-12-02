@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-180703",
+    "items": [
+      "Locations shows each restaurant's logo"
+    ]
+  },
+  {
     "build": "20261202-175210",
     "items": [
       "Locations on the desktop, in the sidebar"
@@ -181,12 +187,6 @@
     "build": "20261202-012017",
     "items": [
       "Setup step 6: who works at the new location"
-    ]
-  },
-  {
-    "build": "20261202-005517",
-    "items": [
-      "Setup step 5: your Toast, MarginEdge and TripleSeat"
     ]
   }
 ]

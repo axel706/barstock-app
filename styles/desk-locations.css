@@ -29,18 +29,23 @@
     background: var(--lc, #60a5fa); color: #0f172a; font-weight: 850; font-size: 13.5px;
   }
   #dkLoc .dklc-ini.grande { width: 52px; height: 52px; font-size: 17px; }
+  /* El logo, donde iban las iniciales (lámina "with their logos", A). */
+  #dkLoc .dklc-logo { flex: none; width: 62px; height: 30px; background: center / contain no-repeat; }
+  #dkLoc .dklc-logo.grande { width: 120px; height: 56px; }
   #dkLoc .dklc-ini.nueva { background: rgba(52, 211, 153, .2); color: #6ee7b7; font-size: 24px; }
   #dkLoc .dklc-aqui { font-style: normal; font-size: 10.5px; font-weight: 850; letter-spacing: .06em; color: #4ade80; margin-left: 8px; text-transform: uppercase; }
 
   /* La columna: una tarjeta Tinta por locación. */
   #dkLoc .dklc-c {
-    width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left;
+    width: 100%; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left;
     margin: 8px 0 0; padding: 12px 14px; border-radius: 16px !important; cursor: pointer; color: inherit; font: inherit;
     background: var(--tinta); border: 1px solid var(--tinta-borde); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
   }
+  /* El logo y las iniciales en el mismo hueco: los nombres, alineados. */
+  #dkLoc .dklc-c .dklc-ini { justify-self: center; }
   #dkLoc .dklc-c:hover { border-color: rgba(125, 211, 252, .35); }
   #dkLoc .dklc-c.sel { border-color: rgba(125, 211, 252, .85); box-shadow: 0 0 0 1px rgba(125, 211, 252, .5); }
-  #dkLoc .dklc-c.arch .dklc-ini { filter: grayscale(.8); }
+  #dkLoc .dklc-c.arch :is(.dklc-ini, .dklc-logo) { filter: grayscale(.8); }
   #dkLoc .dklc-cn { min-width: 0; }
   #dkLoc .dklc-cn b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #dkLoc .dklc-cn small { display: block; color: #a9bacd; font-size: 12.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -95,7 +95,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp322">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp323">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -111,7 +111,7 @@
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki13">
   <link rel="stylesheet" href="styles/desk-orders.css?v=dko24">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
-  <link rel="stylesheet" href="styles/desk-locations.css?v=dklc1">
+  <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
   <link rel="stylesheet" href="styles/desk-counts.css?v=dkn4">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc22">
@@ -403,7 +403,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-175210</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-180703</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5707,7 +5707,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/admin-api.js?v=aa1"></script>
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt11"></script>
-<script src="src/mobile-locations.js?v=mlc2"></script>
+<script src="src/mobile-locations.js?v=mlc3"></script>
 <script src="src/mobile-settings.js?v=mset23"></script>
 <script src="src/mobile-notif.js?v=mnf12"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
@@ -6423,7 +6423,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- Locations del escritorio: la sección (antes de desk-shell.js, que
      vigila las secciones al montar). Lo de dentro, de mobile-locations
      (más arriba). -->
-<script src="src/desk-locations.js?v=dklc1"></script>
+<script src="src/desk-locations.js?v=dklc2"></script>
 <!-- TripleSeat del escritorio: la sección (antes de desk-shell.js, que
      vigila las secciones al montar). Las cuentas, de eventos-pedido.js. -->
 <script src="src/desk-tripleseat.js?v=dktr5"></script>

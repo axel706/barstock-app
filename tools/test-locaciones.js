@@ -217,6 +217,15 @@ async function llamar(token, action, cuerpo) {
     prueba('…y con él, sí', !si.disabled);
     si.click(); await new Promise(r => setTimeout(r, 10));
     prueba('borra por el servidor con lo escrito', llamadas.some(([a, p]) => a === 'deleteLocation' && p.locationId === 'e' && p.confirm === 'DEVELOP'));
+    // Los logos (lámina "with their logos", A): una regla para las dos
+    // pantallas, por el nombre; sin logo, las iniciales.
+    prueba('el logo de cada locación, también escrita de otra forma',
+      /crown\.png/.test(L.logo('The Crown Tavern')) && /wills-bills\.png/.test(L.logo("Will's & Bill's")) &&
+      /wills-bills\.png/.test(L.logo('Will’s + Bill’s')) && /jockey\.png/.test(L.logo('Jockey Tavern')) &&
+      L.logo('Harvest Seasonal') === null && L.logo('DEVELOP') === null);
+    prueba('   y los archivos existen', ['crown', 'wills-bills', 'jockey'].every(f => fs.existsSync(path.join(RAIZ, 'assets/locations/' + f + '.png'))));
+    prueba('la tarjeta lleva el logo donde iban las iniciales; sin logo, las iniciales',
+      !!cards[0].querySelector('.m-lc-logo') && !cards[0].querySelector('.m-lc-ini') && !!cards[1].querySelector('.m-lc-ini'));
     const ms = fs.readFileSync(path.join(RAIZ, 'src/mobile-settings.js'), 'utf8');
     prueba('Settings la ofrece sólo a quien puede verla', /id: 'locations', owner: true/.test(ms) && /it\.owner \|\| \(window\.BarStockMobileLocations && window\.BarStockMobileLocations\.puedeVer\(\)\)/.test(ms));
     const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
@@ -262,6 +271,8 @@ async function llamar(token, action, cuerpo) {
       const espera = () => new Promise(r => setTimeout(r, 15));
       sec.classList.add('bs-active-section'); await espera(); await espera();
       const fil = () => [...sec.querySelectorAll('#dklcLista .dklc-c')];
+      prueba('el escritorio pone el mismo logo (insignia del teléfono)',
+        /m\.insignia\(l\.name, 'dklc-logo', 'dklc-ini'\)/.test(DL) && !!fil()[0].querySelector('.dklc-logo') && !!fil()[1].querySelector('.dklc-ini'));
       prueba('a la izquierda las activas, la primera elegida y la de aquí marcada',
         fil().length === 2 && fil()[0].classList.contains('sel') && /Here/.test(fil()[0].textContent) && /never counted/.test(fil()[1].textContent));
       const det = () => sec.querySelector('#dklcDet');

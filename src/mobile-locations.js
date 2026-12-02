@@ -27,6 +27,28 @@
   function tono(n) { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONOS[h % TONOS.length]; }
   const iniciales = (n) => String(n).replace(/^the\s+/i, '').replace(/'s\b/gi, '').split(/[\s&+']+/).filter(Boolean).slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('') || '?';
   const aqui = () => (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
+
+  // ── El logo de cada locación (Axel, 2026-12-02, lámina "Locations ·
+  //    with their logos", A: el logo donde iban las iniciales) ──
+  // Los dio Axel; viven en assets/locations/, ya preparados para la Tinta:
+  // Crown venía en negro sobre negro (el texto pasó a blanco, la corona
+  // sigue roja) y Will's & Bill's sobre crema (blanco y su dorado).
+  // UNA regla para el teléfono y el escritorio, por el nombre: Will's &
+  // Bill's se escribe también con "+". Sin logo, las iniciales de siempre.
+  // Si se cambia un archivo, se sube V (el teléfono guarda las imágenes).
+  const V_LOGO = '1';
+  const LOGOS = [[/\bCROWN\b/i, 'crown'], [/\bWILL'?S\s*(&|\+|AND)\s*BILL'?S\b/i, 'wills-bills'], [/\bJOCKEY\b/i, 'jockey']];
+  function logo(n) {
+    const m = LOGOS.find(([re]) => re.test(String(n || '').replace(/[’‘]/g, "'")));
+    return m ? 'assets/locations/' + m[1] + '.png?v=' + V_LOGO : null;
+  }
+  // La insignia de una locación: su logo o, sin él, sus iniciales en su
+  // color. Cada pantalla le da sus clases.
+  function insignia(n, clsLogo, clsIni) {
+    const u = logo(n);
+    return u ? '<span class="' + clsLogo + '" style="background-image:url(' + u + ')" role="img" aria-label="' + esc(n) + '"></span>'
+      : '<span class="' + clsIni + '" style="--lc:' + tono(n) + '">' + esc(iniciales(n)) + '</span>';
+  }
   const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function cuando(iso) {
     if (!iso) return '';
@@ -76,7 +98,7 @@
     const nuevo = !l.counts;
     const chip = (n, on) => '<span class="m-lc-chip' + (on ? ' on' : '') + '">' + n + '</span>';
     return '<button type="button" class="m-lc-card' + (l.archivedAt ? ' arch' : '') + '" data-l="' + esc(l.id) + '">' +
-      '<span class="m-lc-ct"><span class="m-lc-ini" style="--lc:' + tono(l.name) + '">' + esc(iniciales(l.name)) + '</span>' +
+      '<span class="m-lc-ct">' + insignia(l.name, 'm-lc-logo', 'm-lc-ini') +
         '<span class="m-lc-n">' + esc(l.name) + (l.name === aqui() ? '<i class="m-lc-aqui">● Here</i>' : '') + '</span>' +
         (l.archivedAt ? '<span class="m-lc-res" data-res="' + esc(l.id) + '" role="button">Restore</span>' : '<i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>') + '</span>' +
       (l.archivedAt ? '<span class="m-lc-arch">Archived ' + esc(cuando(l.archivedAt)) + (l.archivedBy ? ' · ' + esc(l.archivedBy) : '') + ' · data kept</span>' :
@@ -229,5 +251,5 @@
   }
 
   window.BarStockMobileLocations = { montar, puedeVer, leer, llamar, salirSiEsEsta, abrirLocacion,
-    tono, iniciales, cuando, tripleSeat, aqui, _estado: () => ({ vista: _vista, lista: _lista, error: _error }) };
+    tono, iniciales, logo, insignia, cuando, tripleSeat, aqui, _estado: () => ({ vista: _vista, lista: _lista, error: _error }) };
 })();
