@@ -1867,6 +1867,198 @@
         {tipo: 'texto', y: [0.322, 0.356], ancho: 0.45, x: -0.10, renglones: [{g: 0.009, largo: 1, palabras: [8, 4, 5]}, {g: 0.009, largo: 1, palabras: [8, 3, 7, 2, 7, 5]}, {g: 0.009, largo: 1, palabras: [5, 7, 3, 7]}]}
       ],
     },
+    casamigos: {
+      name: "Casamigos", asp: 3.568, yFull: 0.735, pourable: true,
+      // La de Casamigos (tanda 9), de la foto del Reposado de Axel (fondo blanco
+      // quitado). Blanco, Reposado y Añejo van en la misma botella; el mezcal no.
+      // OJO: la foto es de 750 y en Crown el Blanco y el Reposado son de 1 L.
+      // yFull donde llega el tequila en la foto.
+      p: [[0,0.6357], [0.003,0.6735], [0.007,0.7592], [0.012,0.8408], [0.019,0.9061], [0.0331,0.9612], [0.0561,1], [0.5591,1], [0.5792,0.9704], [0.5962,0.9133], [0.6363,0.6888], [0.6573,0.598], [0.6824,0.5388], [0.7325,0.4622], [0.8677,0.3643], [0.9018,0.3571], [0.9098,0.3857], [0.9449,0.3857], [0.9559,0.4071], [0.983,0.4071], [1,0.3607]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta de papel, de canto a canto: la envuelve.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.528], [1.15, 0.528], [1.15, 0.226], [-1.15, 0.226]]},
+        // La tira del cuello ("Tequila 100% de Agave", en vertical: el texto no
+        // va, la tira sí) y el tapón de madera.
+        {tipo: 'dibujo', puntos: [[-0.2, 0.99], [0.2, 0.99], [0.2, 0.776], [-0.2, 0.776]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.953], [-1.15, 0.953]]},
+        {tipo: 'texto', y: [0.508, 0.517], ancho: 0.87, renglones: [{g: 0.009, largo: 1, palabras: [9, 9, 2, 6]}]},
+        // Las dos columnas: a la izquierda PROYECTO / CATEGORIA, a la derecha
+        // CLASE / HECHO / NUMERO, cada renglón con su alto medido.
+        {tipo: 'texto', y: [0.489, 0.496], ancho: 0.2, x: -0.68, renglones: [{g: 0.007, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.489, 0.496], ancho: 0.12, x: 0.1, renglones: [{g: 0.007, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.47, 0.484], ancho: 0.23, x: -0.65, renglones: [{g: 0.014, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.47, 0.484], ancho: 0.28, x: 0.25, renglones: [{g: 0.014, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.452, 0.46], ancho: 0.22, x: -0.66, renglones: [{g: 0.008, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.452, 0.46], ancho: 0.12, x: 0.1, renglones: [{g: 0.008, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.431, 0.447], ancho: 0.37, x: -0.52, renglones: [{g: 0.016, largo: 1, palabras: [7, 4]}]},
+        {tipo: 'texto', y: [0.431, 0.447], ancho: 0.45, x: 0.43, renglones: [{g: 0.016, largo: 1, palabras: [8, 6]}]},
+        {tipo: 'texto', y: [0.413, 0.425], ancho: 0.24, x: -0.64, renglones: [{g: 0.012, largo: 1, palabras: [5, 4]}]},
+        {tipo: 'texto', y: [0.413, 0.425], ancho: 0.3, x: 0.3, renglones: [{g: 0.012, largo: 1, palabras: [6, 5]}]},
+        // El agave, calcado por su turquesa.
+        {tipo: 'dibujo', puntos: [[0.061, 0.3372], [-0.289, 0.3402], [-0.418, 0.3442], [-0.418, 0.3472], [-0.311, 0.3452], [-0.293, 0.3477], [-0.396, 0.3572], [-0.296, 0.3542], [-0.246, 0.3502], [-0.214, 0.3527], [-0.379, 0.3707], [-0.361, 0.3712], [-0.239, 0.3612], [-0.221, 0.3637], [-0.314, 0.3778], [-0.304, 0.3793], [-0.189, 0.3652], [-0.171, 0.3687], [-0.25, 0.3878], [-0.146, 0.3702], [-0.129, 0.3727], [-0.171, 0.3848], [-0.175, 0.3933], [-0.1, 0.3747], [-0.107, 0.3727], [-0.075, 0.3682], [-0.057, 0.3727], [-0.086, 0.3948], [-0.064, 0.3928], [-0.05, 0.3808], [-0.032, 0.3783], [-0.007, 0.3828], [-0.004, 0.3993], [0.014, 0.3948], [0.007, 0.3758], [0.025, 0.3732], [0.05, 0.3778], [0.064, 0.3928], [0.086, 0.3948], [0.057, 0.3707], [0.075, 0.3672], [0.107, 0.3717], [0.1, 0.3737], [0.161, 0.3873], [0.164, 0.3828], [0.129, 0.3737], [0.146, 0.3702], [0.254, 0.3893], [0.257, 0.3868], [0.157, 0.3657], [0.175, 0.3632], [0.304, 0.3783], [0.314, 0.3768], [0.214, 0.3627], [0.232, 0.3602], [0.361, 0.3712], [0.379, 0.3707], [0.207, 0.3527], [0.239, 0.3502], [0.361, 0.3572], [0.396, 0.3572], [0.286, 0.3477], [0.318, 0.3442], [0.361, 0.3462], [0.429, 0.3447], [0.296, 0.3402]]},
+        {tipo: 'texto', y: [0.312, 0.33], ancho: 0.44, renglones: [{g: 0.018, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.29, 0.305], ancho: 0.25, renglones: [{g: 0.015, largo: 1, palabras: [7]}]},
+        // La línea del alcohol a la izquierda y 750 ml a la derecha.
+        {tipo: 'texto', y: [0.23, 0.24], ancho: 0.36, x: -0.52, renglones: [{g: 0.01, largo: 1, palabras: [3, 4, 4, 2, 6]}]},
+        {tipo: 'texto', y: [0.23, 0.24], ancho: 0.08, x: 0.85, renglones: [{g: 0.01, largo: 1, palabras: [5]}]}
+      ],
+    },
+    chambord: {
+      name: "Chambord", asp: 1.445, yFull: 0.702, pourable: true,
+      // La de Chambord (tanda 9), de la foto de Axel (la de 700 ml de Francia;
+      // la de 750 de aquí es la misma esfera). La misma forma que `globe_footed`
+      // (1.445 contra 1.45), pero propia para poder llevar sus marcas: la
+      // genérica la pueden tener otras botellas. Vidrio oscuro: yFull, el 95 %.
+      p: [[0,0.3397], [0.003,0.3603], [0.0152,0.5023], [0.0232,0.5406], [0.0434,0.5598], [0.097,0.561], [0.1283,0.6968], [0.1626,0.803], [0.2354,0.9442], [0.2889,0.9971], [0.4444,1], [0.5212,0.915], [0.5899,0.7668], [0.6141,0.6922], [0.6434,0.5681], [0.6576,0.4952], [0.6818,0.3244], [0.6949,0.2695], [0.7283,0.2915], [0.9818,0.2915], [0.9869,0.2795], [1,0.2055]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La banda de CHAMBORD, recta (0.318 y 0.427 en las tres columnas), que
+        // da la vuelta.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.427], [1.15, 0.427], [1.15, 0.318], [-1.15, 0.318]]},
+        {tipo: 'texto', y: [0.338, 0.398], ancho: 0.8, renglones: [{g: 0.06, largo: 1, palabras: [8]}]},
+        // La tapa dorada, la banda del dibujo y PRODUCT OF FRANCE debajo.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.874], [-1.15, 0.874]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 0.874], [1.15, 0.874], [1.15, 0.745], [-1.15, 0.745]]},
+        {tipo: 'texto', y: [0.729, 0.74], ancho: 0.95, renglones: [{g: 0.011, largo: 1, palabras: [7, 2, 6]}]},
+        // El medallón de la corona.
+        {tipo: 'dibujo', puntos: [[0.268, 0.588], [0.2476, 0.6079], [0.1895, 0.6248], [0.1026, 0.636], [0, 0.64], [-0.1026, 0.636], [-0.1895, 0.6248], [-0.2476, 0.6079], [-0.268, 0.588], [-0.2476, 0.5681], [-0.1895, 0.5512], [-0.1026, 0.54], [-0, 0.536], [0.1026, 0.54], [0.1895, 0.5512], [0.2476, 0.5681]]},
+        // La etiqueta morada de abajo, con sus tres renglones; en la foto va
+        // corrida a la izquierda (-0.536 a 0.474) y se deja así.
+        {tipo: 'dibujo', puntos: [[-0.536, 0.138], [0.474, 0.135], [0.474, 0.228], [-0.536, 0.218]]},
+        {tipo: 'texto', y: [0.187, 0.212], ancho: 0.48, x: -0.03, renglones: [{g: 0.025, largo: 1, palabras: [8, 5, 9, 7]}]},
+        {tipo: 'texto', y: [0.16, 0.183], ancho: 0.46, x: -0.03, renglones: [{g: 0.023, largo: 1, palabras: [7, 2, 6, 5, 5, 7]}]},
+        {tipo: 'texto', y: [0.143, 0.153], ancho: 0.3, x: -0.1, renglones: [{g: 0.01, largo: 1, palabras: [5, 4, 8, 6]}]}
+      ],
+    },
+    crown_royal: {
+      name: "Crown Royal", asp: 1.792, yFull: 0.74, pourable: true,
+      // La de Crown Royal (tanda 9), de la foto del Chocolate que mandó Axel:
+      // la botella es la misma para todos (Whisky, Regal Apple), y la etiqueta
+      // lleva lo mismo en el mismo sitio (la corona sobre el cojín, Crown Royal
+      // y el subtítulo). La misma forma que `crown` (1.79 contra 1.77), propia
+      // para poder llevar sus marcas. Las facetas del vidrio son relieve: no van.
+      // yFull donde llega el whisky en la foto.
+      p: [[0,0.6209], [0.0141,0.6895], [0.0323,0.7251], [0.0938,0.7901], [0.5272,0.9964], [0.5615,0.9964], [0.5857,0.9773], [0.6472,0.8247], [0.6653,0.7416], [0.6804,0.6529], [0.7228,0.3394], [0.7329,0.296], [0.747,0.2641], [0.8417,0.2527], [0.8629,0.2708], [0.8851,0.2671], [0.9224,0.3063], [0.9506,0.3703], [0.9617,0.3755], [0.9839,0.313], [1,0.2347]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta de escudo: lados rectos y el arco arriba.
+        {tipo: 'dibujo', puntos: [[0, 0.152], [0.6, 0.152], [0.6, 0.46], [0.57, 0.5], [0.53, 0.52], [0.45, 0.543], [0.35, 0.558], [0.2, 0.572], [0, 0.581], [-0.2, 0.572], [-0.35, 0.558], [-0.45, 0.543], [-0.53, 0.52], [-0.57, 0.5], [-0.6, 0.46], [-0.6, 0.152]]},
+        // La corona (por su rojo) y el cojín (por su morado), calcados.
+        {tipo: 'dibujo', puntos: [[0.096, 0.4753], [-0.034, 0.4753], [-0.036, 0.4879], [-0.063, 0.4934], [-0.087, 0.4879], [-0.072, 0.4829], [-0.076, 0.4768], [-0.101, 0.4829], [-0.094, 0.4919], [-0.123, 0.5], [-0.119, 0.5101], [-0.141, 0.5141], [-0.123, 0.5222], [-0.126, 0.5302], [-0.092, 0.5318], [-0.076, 0.5373], [-0.083, 0.5413], [-0.065, 0.5514], [-0.085, 0.557], [-0.103, 0.5539], [-0.103, 0.561], [-0.058, 0.5605], [-0.038, 0.5328], [0.013, 0.5348], [0.042, 0.5307], [0.078, 0.5348], [0.079, 0.5433], [0.106, 0.5459], [0.094, 0.5343], [0.148, 0.5302], [0.137, 0.5222], [0.159, 0.5151], [0.134, 0.5081], [0.141, 0.499], [0.112, 0.4919], [0.13, 0.4869]]},
+        {tipo: 'dibujo', puntos: [[0.013, 0.435], [-0.013, 0.44], [-0.049, 0.436], [-0.125, 0.44], [-0.197, 0.4481], [-0.249, 0.4597], [-0.249, 0.4718], [-0.128, 0.4854], [-0.105, 0.4819], [-0.096, 0.4723], [-0.02, 0.4662], [0.103, 0.4703], [0.123, 0.4748], [0.132, 0.4844], [0.215, 0.4803], [0.264, 0.4718], [0.264, 0.4597], [0.215, 0.4481], [0.11, 0.438]]},
+        {tipo: 'texto', y: [0.501, 0.507], ancho: 0.06, x: -0.24, renglones: [{g: 0.006, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.501, 0.507], ancho: 0.065, x: 0.255, renglones: [{g: 0.006, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.355, 0.415], ancho: 0.41, x: -0.01, renglones: [{g: 0.06, largo: 1, palabras: [5, 5]}]},
+        // El subtítulo (CHOCOLATE aquí, REGAL APPLE en el Apple) y su renglón a
+        // mano. Lo de debajo cambia de un sabor a otro: va sólo la línea del
+        // alcohol, que llevan todas.
+        {tipo: 'texto', y: [0.307, 0.334], ancho: 0.415, x: 0.005, renglones: [{g: 0.027, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.287, 0.303], ancho: 0.365, renglones: [{g: 0.016, largo: 1, palabras: [9, 8, 6]}]},
+        {tipo: 'texto', y: [0.168, 0.174], ancho: 0.2, x: 0.025, renglones: [{g: 0.006, largo: 1, palabras: [3, 8, 2, 5]}]},
+        // La banda del cuello con su R, y la tapa con su aro.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.832], [1.15, 0.832], [1.15, 0.763], [-1.15, 0.763]]},
+        {tipo: 'dibujo', puntos: [[0.085, 0.798], [0.0785, 0.8095], [0.0601, 0.8192], [0.0325, 0.8257], [0, 0.828], [-0.0325, 0.8257], [-0.0601, 0.8192], [-0.0785, 0.8095], [-0.085, 0.798], [-0.0785, 0.7865], [-0.0601, 0.7768], [-0.0325, 0.7703], [-0, 0.768], [0.0325, 0.7703], [0.0601, 0.7768], [0.0785, 0.7865]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.853], [-1.15, 0.853]]}
+      ],
+    },
+    ej_vs: {
+      name: "E&J VS", asp: 1.934, yFull: 0.684, pourable: true,
+      // La de E&J VS (tanda 9), de la foto de Axel (JPG, fondo blanco quitado).
+      // La cápsula roja tapa el cuello: yFull donde empieza a verse el brandy.
+      p: [[0,0.5652], [0.0059,0.5992], [0.0166,0.762], [0.0225,0.8176], [0.0261,0.8346], [0.0474,0.8647], [0.2832,0.9908], [0.3803,1], [0.4052,0.9771], [0.4526,0.881], [0.519,0.6358], [0.5391,0.5351], [0.564,0.4475], [0.6019,0.3455], [0.641,0.2769], [0.6979,0.2357], [0.9135,0.222], [0.9514,0.2449], [1,0.2243]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta roja en arco y, dentro, el panel crema.
+        {tipo: 'dibujo', puntos: [[0, 0.126], [0.66, 0.126], [0.66, 0.362], [0.6, 0.39], [0.5, 0.412], [0.3, 0.44], [0, 0.452], [-0.3, 0.44], [-0.5, 0.412], [-0.6, 0.39], [-0.66, 0.362], [-0.66, 0.126]]},
+        {tipo: 'dibujo', puntos: [[0, 0.169], [0.51, 0.169], [0.51, 0.376], [0.45, 0.39], [0.4, 0.398], [0.2, 0.43], [0, 0.437], [-0.2, 0.43], [-0.4, 0.398], [-0.45, 0.39], [-0.51, 0.376], [-0.51, 0.169]]},
+        {tipo: 'texto', y: [0.294, 0.332], ancho: 0.2, renglones: [{g: 0.038, largo: 1, palabras: [3]}]},
+        {tipo: 'texto', y: [0.282, 0.291], ancho: 0.07, x: -0.3, renglones: [{g: 0.009, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.282, 0.291], ancho: 0.07, x: 0.3, renglones: [{g: 0.009, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.261, 0.273], ancho: 0.175, x: 0.005, renglones: [{g: 0.012, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.205, 0.223], ancho: 0.165, x: 0.015, renglones: [{g: 0.018, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.176, 0.193], ancho: 0.07, x: -0.32, renglones: [{g: 0.0051, largo: 1, palabras: [4]}, {g: 0.0051, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.176, 0.193], ancho: 0.08, x: 0.3, renglones: [{g: 0.0051, largo: 1, palabras: [8]}, {g: 0.0051, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.15, 0.16], ancho: 0.23, x: 0.01, renglones: [{g: 0.01, largo: 1, palabras: [3, 4, 2, 4, 2, 5]}]},
+        // La cápsula roja y el escudo dorado de los leones, calcado.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.684], [-1.15, 0.684]]},
+        {tipo: 'dibujo', puntos: [[-0.03, 0.7411], [-0.05, 0.7429], [-0.057, 0.7577], [-0.089, 0.7577], [-0.095, 0.7464], [-0.116, 0.7447], [-0.118, 0.7524], [-0.152, 0.7613], [-0.191, 0.763], [-0.195, 0.7962], [-0.223, 0.8033], [-0.223, 0.8128], [-0.191, 0.8152], [-0.175, 0.8323], [-0.08, 0.8288], [-0.068, 0.8424], [-0.039, 0.8489], [-0.011, 0.8418], [0.025, 0.8513], [0.059, 0.8389], [0.036, 0.8223], [0.045, 0.8175], [0.007, 0.8169], [-0.007, 0.811], [-0.066, 0.8276], [-0.091, 0.8235], [-0.086, 0.814], [-0.059, 0.8116], [-0.052, 0.8027], [-0.016, 0.8027], [-0.002, 0.8098], [0.034, 0.8004], [0.061, 0.8086], [0.095, 0.8104], [0.093, 0.8229], [0.17, 0.8323], [0.195, 0.8258], [0.209, 0.8092], [0.209, 0.782], [0.182, 0.7618], [0.116, 0.7541], [0.102, 0.7459], [0.084, 0.7553], [0.052, 0.7589], [0.027, 0.7524], [0.034, 0.7435], [0.016, 0.7423], [-0.007, 0.7518], [-0.027, 0.7488]]}
+      ],
+    },
+    ej_vsop: {
+      name: "E&J VSOP", asp: 2.452, yFull: 0.77, pourable: true,
+      // La de E&J VSOP (tanda 9), de la foto de Axel. La MISMA botella que el
+      // E&J Apple (Axel: "lo vamos a usar para e&j apple, es la misma
+      // botella"); las marcas son las del VSOP. yFull donde empieza a verse
+      // el brandy, bajo la cápsula azul.
+      p: [[0,0.6102], [0.0104,0.7337], [0.015,0.7716], [0.0369,0.841], [0.1384,0.9968], [0.1961,0.9887], [0.4441,0.866], [0.496,0.7635], [0.6332,0.4213], [0.6655,0.3575], [0.7105,0.2978], [0.7509,0.2655], [0.9746,0.2712], [0.9839,0.2542], [1,0.178]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La cápsula azul (el escudo de encima casi no se distingue: no va).
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.77], [-1.15, 0.77]]},
+        // El óvalo de V.S.O.P., con EXTRA SMOOTH y RARE BLEND en arco.
+        {tipo: 'dibujo', puntos: [[0.49, 0.486], [0.4527, 0.5059], [0.3465, 0.5228], [0.1875, 0.534], [0, 0.538], [-0.1875, 0.534], [-0.3465, 0.5228], [-0.4527, 0.5059], [-0.49, 0.486], [-0.4527, 0.4661], [-0.3465, 0.4492], [-0.1875, 0.438], [-0, 0.434], [0.1875, 0.438], [0.3465, 0.4492], [0.4527, 0.4661]]},
+        {tipo: 'texto', y: [0.505, 0.515], ancho: 0.24, arco: 0.12, renglones: [{g: 0.01, largo: 1, palabras: [5, 6]}]},
+        {tipo: 'texto', y: [0.475, 0.497], ancho: 0.3, renglones: [{g: 0.022, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.457, 0.467], ancho: 0.2, arco: -0.12, renglones: [{g: 0.01, largo: 1, palabras: [4, 5]}]},
+        // La etiqueta azul de abajo y sus renglones.
+        {tipo: 'dibujo', puntos: [[-0.7, 0.364], [0.71, 0.364], [0.71, 0.151], [-0.7, 0.151]]},
+        {tipo: 'texto', y: [0.262, 0.312], ancho: 0.265, renglones: [{g: 0.05, largo: 1, palabras: [3]}]},
+        {tipo: 'texto', y: [0.239, 0.251], ancho: 0.19, x: 0.01, renglones: [{g: 0.012, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.194, 0.209], ancho: 0.325, x: 0.005, renglones: [{g: 0.015, largo: 1, palabras: [5, 4]}]},
+        {tipo: 'texto', y: [0.176, 0.187], ancho: 0.27, renglones: [{g: 0.011, largo: 1, palabras: [4, 7, 3, 4]}]},
+        {tipo: 'texto', y: [0.161, 0.169], ancho: 0.255, x: 0.005, renglones: [{g: 0.008, largo: 1, palabras: [8, 6]}]}
+      ],
+    },
+    glengoyne: {
+      name: "Glengoyne", asp: 4.216, yFull: 0.785, pourable: true,
+      // La de Glengoyne (tanda 9), de la foto del 12 que mandó Axel (la caja de
+      // al lado, fuera). En el inventario está el Cask Strength: misma botella;
+      // su etiqueta puede no ser igual. yFull donde llega el whisky en la foto.
+      p: [[0,0.6983], [0.0133,0.8645], [0.0297,0.9052], [0.4278,0.9828], [0.6049,1], [0.6336,0.9372], [0.6489,0.8732], [0.6643,0.7685], [0.6899,0.5394], [0.6991,0.4901], [0.7093,0.4618], [0.7195,0.4569], [0.7533,0.5], [0.783,0.5172], [0.8178,0.4865], [0.8741,0.3793], [0.9529,0.3793], [1,0.3578]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // El círculo negro, de frente una elipse.
+        {tipo: 'dibujo', puntos: [[0.8, 0.4425], [0.7391, 0.4829], [0.5657, 0.5171], [0.3061, 0.54], [0, 0.548], [-0.3061, 0.54], [-0.5657, 0.5171], [-0.7391, 0.4829], [-0.8, 0.4425], [-0.7391, 0.4021], [-0.5657, 0.3679], [-0.3061, 0.345], [-0, 0.337], [0.3061, 0.345], [0.5657, 0.3679], [0.7391, 0.4021]]},
+        {tipo: 'texto', y: [0.422, 0.447], ancho: 0.72, renglones: [{g: 0.025, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.411, 0.418], ancho: 0.67, renglones: [{g: 0.007, largo: 1, palabras: [8, 6, 4, 6, 6]}]},
+        {tipo: 'texto', y: [0.362, 0.388], ancho: 0.42, renglones: [{g: 0.026, largo: 1, palabras: [4, 2, 5]}]},
+        {tipo: 'texto', y: [0.348, 0.358], ancho: 0.38, arco: -0.066, renglones: [{g: 0.01, largo: 1, palabras: [9, 5, 4]}]},
+        // La etiqueta blanca de abajo, de canto a canto, con sus dos columnas
+        // de letra chica.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.294], [1.15, 0.294], [1.15, 0.155], [-1.15, 0.155]]},
+        {tipo: 'texto', y: [0.218, 0.285], ancho: 0.42, x: -0.48, renglones: [{g: 0.0067, largo: 1, palabras: [2, 9, 2, 3, 5]}, {g: 0.0067, largo: 1, palabras: [5, 4, 2, 8, 3]}, {g: 0.0067, largo: 1, palabras: [5, 6, 5, 6]}, {g: 0.0067, largo: 1, palabras: [5, 5, 4, 5, 2]}, {g: 0.0067, largo: 1, palabras: [5, 4, 5, 2, 5]}, {g: 0.0067, largo: 1, palabras: [8, 8, 3, 3, 5]}]},
+        {tipo: 'texto', y: [0.218, 0.285], ancho: 0.42, x: 0.48, renglones: [{g: 0.0067, largo: 1, palabras: [3, 9, 3, 3, 4]}, {g: 0.0067, largo: 1, palabras: [3, 6, 1, 7, 7]}, {g: 0.0067, largo: 1, palabras: [2, 4, 9, 3, 6]}, {g: 0.0067, largo: 1, palabras: [11, 3, 1, 7]}, {g: 0.0067, largo: 1, palabras: [2, 6, 7, 2, 5]}, {g: 0.0067, largo: 1, palabras: [4, 3, 6, 3, 6]}]},
+        // La cápsula negra con sus rayas rojas.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.848], [-1.15, 0.848]]}
+      ],
+    },
+    grand_marnier: {
+      name: "Grand Marnier", asp: 2.079, yFull: 0.69, pourable: true,
+      // La de Grand Marnier (tanda 9), de la foto de Axel. yFull donde llega el
+      // licor en la foto, bajo la cinta.
+      p: [[0,0.4574], [0.004,0.5153], [0.014,0.7475], [0.019,0.8153], [0.035,0.9263], [0.0591,0.9917], [0.3213,0.9875], [0.3714,0.9507], [0.4054,0.8895], [0.4324,0.8188], [0.4464,0.7713], [0.4765,0.6371], [0.4865,0.5735], [0.5115,0.371], [0.5265,0.3341], [0.5395,0.3317], [0.5536,0.3555], [0.6346,0.368], [0.6757,0.3401], [0.7287,0.267], [0.7558,0.2516], [0.8999,0.2432], [0.9099,0.2557], [0.973,0.2557], [0.987,0.2409], [1,0.1684]],
+      // Las marcas (tanda 9, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta de abajo y sus renglones.
+        {tipo: 'dibujo', puntos: [[-0.84, 0.312], [0.82, 0.312], [0.82, 0.073], [-0.84, 0.073]]},
+        {tipo: 'texto', y: [0.187, 0.226], ancho: 0.73, renglones: [{g: 0.039, largo: 1, palabras: [5, 7]}]},
+        {tipo: 'texto', y: [0.149, 0.159], ancho: 0.69, x: -0.01, renglones: [{g: 0.01, largo: 1, palabras: [4, 4, 6, 1, 6, 7]}]},
+        {tipo: 'texto', y: [0.118, 0.134], ancho: 0.245, renglones: [{g: 0.016, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.077, 0.086], ancho: 0.41, x: -0.01, renglones: [{g: 0.009, largo: 1, palabras: [6, 1, 4, 4]}]},
+        // La cinta roja: baja por el frente del cuello al sello, y del sello a
+        // la etiqueta; el lazo da la vuelta al cuello.
+        {tipo: 'dibujo', puntos: [[-0.14, 0.78], [0.14, 0.78], [0.14, 0.312], [-0.14, 0.312]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 0.559], [1.15, 0.559], [1.15, 0.536], [-1.15, 0.536]]},
+        // El sello de lacre.
+        {tipo: 'dibujo', puntos: [[0.25, 0.451], [0.231, 0.4701], [0.1768, 0.4864], [0.0957, 0.4972], [0, 0.501], [-0.0957, 0.4972], [-0.1768, 0.4864], [-0.231, 0.4701], [-0.25, 0.451], [-0.231, 0.4319], [-0.1768, 0.4156], [-0.0957, 0.4048], [-0, 0.401], [0.0957, 0.4048], [0.1768, 0.4156], [0.231, 0.4319]]},
+        // La banda blanca de PARIS / PRODUITS MARNIER y la tapa roja con 1827.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.826], [1.15, 0.826], [1.15, 0.78], [-1.15, 0.78]]},
+        {tipo: 'texto', y: [0.795, 0.82], ancho: 0.9, renglones: [{g: 0.0075, largo: 1, palabras: [5]}, {g: 0.0075, largo: 1, palabras: [8, 7]}]},
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.826], [-1.15, 0.826]]},
+        {tipo: 'texto', y: [0.934, 0.947], ancho: 0.75, renglones: [{g: 0.013, largo: 1, palabras: [6, 1, 4, 1, 6]}]}
+      ],
+    },
     frangelico: {
       name: 'Frangelico', asp: 3.38, yFull: 0.83, pourable: true,
       // La de Frangelico, el monje. El cordon cuelga por la derecha y se
@@ -2128,7 +2320,29 @@
       // sigue en `don_julio_blanco` y BY_SIZE elige entre las dos por el
       // tamano, como con las magnums de vino. El nivel lo tapa la etiqueta
       // del cuello: yFull .66 por el hombro, como la de 1.75 L.
-      p: [[0,0.7917], [0.0156,0.8875], [0.0469,0.9807], [0.0781,0.9996], [0.1094,0.9993], [0.1406,0.9938], [0.1719,0.9893], [0.2031,0.9857], [0.2344,0.9804], [0.2656,0.975], [0.2969,0.9697], [0.3281,0.9632], [0.3594,0.9568], [0.3906,0.9531], [0.4219,0.9437], [0.4531,0.9259], [0.4844,0.8945], [0.5156,0.8485], [0.5469,0.7866], [0.5781,0.7072], [0.6094,0.5971], [0.6406,0.4312], [0.6719,0.3142], [0.7031,0.2993], [0.7344,0.3024], [0.7656,0.3031], [0.7969,0.3015], [0.8281,0.3498], [0.8594,0.4232], [0.8906,0.3976], [0.9219,0.4184], [0.9531,0.3925], [0.9844,0.2792], [1,0.1354]]
+      p: [[0,0.7917], [0.0156,0.8875], [0.0469,0.9807], [0.0781,0.9996], [0.1094,0.9993], [0.1406,0.9938], [0.1719,0.9893], [0.2031,0.9857], [0.2344,0.9804], [0.2656,0.975], [0.2969,0.9697], [0.3281,0.9632], [0.3594,0.9568], [0.3906,0.9531], [0.4219,0.9437], [0.4531,0.9259], [0.4844,0.8945], [0.5156,0.8485], [0.5469,0.7866], [0.5781,0.7072], [0.6094,0.5971], [0.6406,0.4312], [0.6719,0.3142], [0.7031,0.2993], [0.7344,0.3024], [0.7656,0.3031], [0.7969,0.3015], [0.8281,0.3498], [0.8594,0.4232], [0.8906,0.3976], [0.9219,0.4184], [0.9531,0.3925], [0.9844,0.2792], [1,0.1354]],
+      marcas: [
+        // Las marcas (tanda 9, 2026-12-02), de una foto del Reposado de Axel en
+        // la que la silueta calza (1.731): la etiqueta crema calcada, TEQUILA DON
+        // JULIO del vidrio (relieve, pero GRANDE: es referencia) y los renglones.
+        {tipo: 'dibujo', puntos: [[0.062, 0.1167], [-0.149, 0.1187], [-0.208, 0.1247], [-0.222, 0.1227], [-0.243, 0.1318], [-0.267, 0.1268], [-0.277, 0.1308], [-0.343, 0.1348], [-0.499, 0.1658], [-0.549, 0.1683], [-0.542, 0.1814], [-0.605, 0.1914], [-0.65, 0.2255], [-0.667, 0.3106], [-0.65, 0.4409], [-0.634, 0.4484], [-0.608, 0.4499], [-0.588, 0.4609], [-0.598, 0.4659], [-0.553, 0.485], [-0.537, 0.4895], [-0.52, 0.4875], [-0.501, 0.491], [-0.499, 0.4995], [-0.471, 0.4985], [-0.402, 0.5145], [-0.378, 0.5185], [-0.35, 0.5175], [-0.34, 0.5235], [-0.308, 0.5225], [-0.298, 0.5276], [-0.274, 0.5225], [-0.208, 0.5296], [-0.184, 0.5245], [-0.142, 0.5356], [0.173, 0.5356], [0.194, 0.5296], [0.225, 0.5306], [0.236, 0.5346], [0.246, 0.5245], [0.315, 0.5195], [0.425, 0.5], [0.432, 0.497], [0.411, 0.49], [0.418, 0.48], [0.433, 0.4775], [0.451, 0.4815], [0.516, 0.4574], [0.537, 0.4574], [0.544, 0.4614], [0.601, 0.4269], [0.6, 0.4223], [0.591, 0.4309], [0.562, 0.4354], [0.542, 0.4299], [0.546, 0.4248], [0.57, 0.4218], [0.556, 0.4168], [0.577, 0.4108], [0.584, 0.3988], [0.6, 0.3963], [0.619, 0.4008], [0.622, 0.3838], [0.622, 0.3687], [0.6, 0.3682], [0.588, 0.3627], [0.594, 0.3557], [0.622, 0.3527], [0.622, 0.3337], [0.605, 0.3246], [0.622, 0.3166], [0.608, 0.2976], [0.622, 0.2846], [0.619, 0.2475], [0.567, 0.1964], [0.458, 0.1558], [0.402, 0.1438], [0.378, 0.1438], [0.35, 0.1348], [0.225, 0.1227]]},
+        {tipo: 'texto', y: [0.474, 0.504], ancho: 0.84, arco: 0.23, renglones: [{g: 0.029, largo: 1, palabras: [7, 3, 5]}]},
+        {tipo: 'texto', y: [0.446, 0.462], ancho: 0.055, x: -0.195, renglones: [{g: 0.016, largo: 1, palabras: [2]}]},
+        {tipo: 'texto', y: [0.446, 0.462], ancho: 0.065, x: 0.205, renglones: [{g: 0.016, largo: 1, palabras: [2]}]},
+        {tipo: 'texto', y: [0.427, 0.434], ancho: 0.27, renglones: [{g: 0.007, largo: 1, palabras: [7, 7, 2]}]},
+        {tipo: 'texto', y: [0.352, 0.418], ancho: 0.535, renglones: [{g: 0.066, largo: 1, palabras: [3, 5]}]},
+        {tipo: 'texto', y: [0.321, 0.341], ancho: 0.145, x: 0.325, renglones: [{g: 0.006, largo: 1, palabras: [4]}, {g: 0.006, largo: 1, palabras: [2, 5]}]},
+        {tipo: 'texto', y: [0.283, 0.301], ancho: 0.25, x: 0.33, renglones: [{g: 0.018, largo: 1, palabras: [3, 4, 5]}]},
+        // El sello redondo de la izquierda, TEQUILA y REPOSADO (BLANCO en el
+        // Blanco), y el renglón de Atotonilco.
+        {tipo: 'dibujo', puntos: [[-0.177, 0.23], [-0.1886, 0.2468], [-0.2218, 0.2611], [-0.2714, 0.2707], [-0.33, 0.274], [-0.3886, 0.2707], [-0.4382, 0.2611], [-0.4714, 0.2468], [-0.483, 0.23], [-0.4714, 0.2132], [-0.4382, 0.1989], [-0.3886, 0.1893], [-0.33, 0.186], [-0.2714, 0.1893], [-0.2218, 0.1989], [-0.1886, 0.2132]]},
+        {tipo: 'texto', y: [0.244, 0.259], ancho: 0.185, x: 0.065, renglones: [{g: 0.015, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.209, 0.237], ancho: 0.31, x: 0.19, renglones: [{g: 0.028, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.178, 0.186], ancho: 0.38, x: 0.05, renglones: [{g: 0.008, largo: 1, palabras: [10, 2, 5, 7]}]},
+        // La banda de cobre del cuello y el tapón (madera y aro negro).
+        {tipo: 'dibujo', puntos: [[-1.15, 0.816], [1.15, 0.816], [1.15, 0.698], [-1.15, 0.698]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.837], [-1.15, 0.837]]}
+      ],
     },
     buchanans: {
       name: "Buchanan's", asp: 2.04, yFull: 0.66, pourable: true,

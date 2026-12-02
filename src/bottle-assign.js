@@ -44,7 +44,9 @@
   // categoría porque son la pista más concreta que hay: si el nombre dice
   // "Crown Royal", no hay nada que deducir.
   const BY_NAME = [
-    [/\bcrown\s*royal\b/i,                        'crown'],
+    // Crown Royal tiene su silueta desde la tanda 9 (2026-12-02), con sus
+    // marcas: la botella es la misma en todos los sabores.
+    [/\bcrown\s*royal\b/i,                        'crown_royal'],
     [/\bmaker'?s\s*mark\b/i,                      'squat'],
     [/\bhendrick'?s\b/i,                          'apothecary_squat'],
     // Absolut tiene su silueta desde la tanda 8 (2026-12-02): la botella es
@@ -63,7 +65,11 @@
     // se quedaba aqui, esta regla, que va antes, le ganaba siempre.
     // St-Germain salio de aqui igual que Cointreau: tiene su forma medida
     // mas abajo, y esta regla, que va antes, le ganaba siempre.
-    [/\b(grand\s*marnier|chambord|luxardo)\b/i, 'liqueur_slim'],
+    // Grand Marnier y Chambord tienen su forma medida desde la tanda 9
+    // (2026-12-02); van antes que la regla de licores, que les ganaba.
+    [/\bgrand\s*marnier\b/i,                     'grand_marnier'],
+    [/\bchambord\b/i,                             'chambord'],
+    [/\bluxardo\b/i,                              'liqueur_slim'],
     // Medida aparte: cintura baja y cuerpo que se abre hacia el hombro.
     // Sin esta regla caería en liqueur_slim por la categoría.
     [/\baperol\b/i,                              'aperol'],
@@ -180,6 +186,13 @@
     [/^\s*360\b(?!\s*ml)|\b360\s+vodka\b/i,          'v360'],
     // Tanda 8 (2026-12-02), de las fotos de Axel.
     [/\btito'?s\b/i,                                'titos'],
+    // Tanda 9 (2026-12-02). Casamigos: la de tequila (Blanco, Reposado,
+    // Añejo); el mezcal va en otra botella y no entra. E&J: la VS tiene la
+    // suya, y el Apple va en la del VSOP (Axel: "es la misma botella").
+    [/\bcasamigos\b(?!.*\bmezcal\b)/i,                'casamigos'],
+    [/\be\s*&\s*j\b.*\b(apple|vsop)\b/i,              'ej_vsop'],
+    [/\be\s*&\s*j\b.*\bvs\b/i,                        'ej_vs'],
+    [/\bglengoyne\b/i,                              'glengoyne'],
     [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
     [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
     [/\bcaravella\b/i,                             'caravella'],

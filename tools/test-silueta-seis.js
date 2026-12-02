@@ -102,7 +102,7 @@ console.log('\npor nombre');
                            ['St. Elder Elderflower', 'Liqueur', 'st_elder'],
                            ['St-Germain', 'Liqueur', 'st_germain'],
                            ['St Germain Elderflower', 'Liqueur', 'st_germain'],
-                           ['Grand Marnier', 'Liqueur', 'liqueur_slim'],
+                           ['Luxardo Maraschino', 'Liqueur', 'liqueur_slim'],
                            ['Mozart White Chocolate', 'Liqueur', 'mozart']]) {
     const s = A.byRules({ item: n, category: c }).shape;
     prueba(n + ' → ' + k, s === k, s);

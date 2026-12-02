@@ -408,7 +408,6 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
       tx.some(m => m.y[0] >= 0.195 && m.y[1] <= 0.22 && m.renglones.length === 2) && tx.some(m => m.y[0] >= 0.33 && m.y[1] <= 0.345));
   }
   prueba('Smirnoff: la silueta compartida sigue sin marcas', !B.PROFILES.smirnoff.marcas);
-  prueba('Don Julio de 750 (`don_julio`) sigue sin marcas', !B.PROFILES.don_julio.marcas);
   const corte = (pts, y) => {
     const xs = [];
     for (let i = 0; i < pts.length; i++) {
@@ -462,6 +461,41 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   const A = global.window.BarStockBottleAssign;
   const casos = [["Tito's Vodka", 'titos'], ["Angel's Envy Bourbon", 'angels_envy'], ['Bombay Saphire Gin', 'bombay'], ['Caravella Limoncello 56 Proof', 'caravella'], ['Absolut Citron Vodka', 'absolut']];
   for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+}
+
+// ── Tanda 9 (2026-12-02): Casamigos, Chambord, Crown Royal, Don Julio
+// Reposado, E&J VS y VSOP (que es la botella del E&J Apple), Glengoyne y
+// Grand Marnier ─────────────────────────────────────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  for (const k of ['casamigos', 'chambord', 'crown_royal', 'don_julio', 'ej_vs', 'ej_vsop', 'glengoyne', 'grand_marnier']) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+  }
+  // Una silueta propia que se mide y se suaviza no puede volver a la
+  // escalera: la de Caravella salió a saltos (Axel: "bordes muy
+  // irregulares"; la máscara de Casamigos sin suavizar tenía una muesca de
+  // 0.41 a 0.21 y vuelta en 0.006 de alto). Una muesca: en menos de 0.03 de
+  // alto, el radio baja más de 0.1 por debajo de los dos puntos que la
+  // rodean (uno o varios puntos seguidos).
+  for (const k of ['casamigos', 'chambord', 'crown_royal', 'ej_vs', 'ej_vsop', 'glengoyne', 'grand_marnier']) {
+    const p = B.PROFILES[k].p;
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas (un radio que baja y vuelve)', muescas.length === 0, JSON.stringify(muescas));
+  }
+  global.window.BarStockBottleProfiles = B;
+  if (!global.window.BarStockBottleAssign) new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/bottle-assign.js'), 'utf8'))();
+  const A = global.window.BarStockBottleAssign;
+  const casos = [['Casamigos Tequila Reposado', 'casamigos'], ['Chambord Raspberry Liqueur', 'chambord'], ['Crown Royal Regal Apple', 'crown_royal'],
+    ['E&J VS Brandy', 'ej_vs'], ['E&J Apple Brandy', 'ej_vsop'], ['Glengoyne Single Malt Scotch Cask Strength Highland', 'glengoyne'], ['Grand Marnier', 'grand_marnier']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // El mezcal de Casamigos va en otra botella: no se lleva la del tequila.
+  prueba('"Casamigos Joven Mezcal" no se lleva la botella del tequila', A.byRules({ item: 'Casamigos Joven Mezcal' }).shape !== 'casamigos');
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

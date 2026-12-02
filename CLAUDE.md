@@ -1410,6 +1410,25 @@ cambia con un SQL que corre Axel. La herramienta que se escribió para
 estas siluetas: `silueta8.py` en el scratchpad (el eje del cuello, el lado
 más angosto, Douglas-Peucker y el 95 % del volumen).
 
+**La tanda 9** (2026-12-02, en `develop`, esperando la lámina): de ocho
+fotos de Axel. Siluetas NUEVAS de Casamigos (`casamigos`: Blanco, Reposado y
+Añejo; el mezcal va en otra botella y no entra), E&J VS (`ej_vs`), E&J VSOP
+(`ej_vsop`, que es la del **E&J Apple**: Axel, "es la misma botella"; las
+marcas son las del VSOP), Glengoyne (`glengoyne`; lo que hay es el Cask
+Strength) y Grand Marnier (`grand_marnier`, antes `squat`). Chambord
+(`chambord`) y Crown Royal (`crown_royal`) dan la MISMA forma que sus
+genéricas (`globe_footed` 1.45, `crown` 1.77), pero propias para poder
+llevar marcas: en una genérica mentirían. Crown Royal, de la foto del
+Chocolate, para todos los sabores (como Absolut): sin lo que cambia de un
+sabor a otro. Don Julio (`don_julio`) conserva su silueta (calza: 1.731) y
+gana sus marcas. Las siluetas se suavizan (mediana de 15 filas y
+Douglas-Peucker a 0.01, `suave.py` en el scratchpad): la de Casamigos sin
+suavizar tenía una muesca de 0.41 a 0.21 en el cuello, y
+`test-silueta-marcas` ya falla con una muesca así. Un `arco` de texto es la
+flecha entre el LARGO del renglón (`flecha = arco × largo`), no una altura:
+0.089 de alto en Don Julio es `arco: 0.23`. Casamigos de 1 L en Crown y
+Bombay: fotos de otro tamaño.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

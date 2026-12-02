@@ -77,7 +77,7 @@ console.log('\nun producto llamado Clase Azul la recibe');
   const A = window.BarStockBottleAssign;
   const a = A.byRules({ item: 'Clase Azul Plata Tequila', category: 'Tequila & Mezcal' });
   prueba('por el nombre, aunque la categoria diga tequila', a.shape === 'clase_azul', a.shape);
-  const b = A.byRules({ item: 'Casamigos Blanco', category: 'Tequila & Mezcal' });
+  const b = A.byRules({ item: 'Espolon Blanco', category: 'Tequila & Mezcal' });
   prueba('y los demas tequilas siguen con la suya', b.shape === 'vodka', b.shape);
 }
 

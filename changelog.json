@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-142519",
+    "items": [
+      "Count view: labels for Casamigos, Chambord, Crown Royal",
+      "Count view: Don Julio, E&J, Glengoyne, Grand Marnier"
+    ]
+  },
+  {
     "build": "20261202-140425",
     "items": [
       "Count view: smoother Caravella bottle",
@@ -186,12 +193,6 @@
     "build": "20261130-201410",
     "items": [
       "TripleSeat: Will's & Bill's events now suggest extra bottles"
-    ]
-  },
-  {
-    "build": "20261130-195952",
-    "items": [
-      "TripleSeat: Will's & Bill's bar packages recognized"
     ]
   }
 ]

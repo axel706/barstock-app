@@ -74,7 +74,7 @@ console.log('\npor nombre');
                            ["Dad's Hat Pennsylvania Rye", 'Whiskey & Bourbon', 'dads_hat'],
                            ['Cointreau', 'Liqueur', 'cointreau'],
                            ['Cointreau 1L', 'Liqueur', 'cointreau'],
-                           ['Grand Marnier', 'Liqueur', 'liqueur_slim'],
+                           ['Luxardo Maraschino', 'Liqueur', 'liqueur_slim'],
                            // Antes era St-Germain; desde que tiene su forma medida, el ejemplo
                            // de los que siguen en liqueur_slim es Luxardo.
                            ['Luxardo Maraschino', 'Liqueur', 'liqueur_slim'],
