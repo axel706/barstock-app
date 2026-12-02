@@ -3414,9 +3414,18 @@ día, comida incluida, por categoría de venta y por hora de Nueva York, en
 la misma regla de hora que la bebida, sólo importes por categoría, sin
 artículos ni texto; una línea sin precio se cuenta, no es $0). Sin la 049
 la carga sigue y lo dice. `bsToastHistoria(90, { sinTotales: true })`
-rellena los días de atrás. Falta: (2) correr la 049 y rellenar, (3)
-comprobar que la suma cuadra con el "Total net sales" del informe de
-Toast (service charges, gift cards) y mirar un día con evento, (4) la
+rellena los días de atrás. **Paso 2:** 049 corrida por Axel el
+2026-12-02 y Crown rellenada (91 días). **Paso 3, medido contra el Sales
+Summary de Toast (Axel, 2026-12-02): Net sales = la suma de TODAS las
+categorías MENOS "(no sales category)"**. Sábado 28 de noviembre, Crown:
+BarStock $28,508.84, Toast $27,983.84, la diferencia justo los $525 sin
+categoría. Los **Deposits SÍ cuentan** (miércoles 21 de octubre: $11,283.11
+en los dos, con $500 de Deposits): el depósito de una fiesta es venta del
+día en que se cobra, no del día del evento. Se descarta al LEER, no al
+guardar (cada categoría está aparte). En 90 días de Crown, Liquor + Wine +
+Banquet Beverage es ~22 % del Net sales (Food 57 %, Banquet Food 10 %,
+Beer 6 %): las láminas usaban 50 %, inventado. Falta: rellenar Will's &
+Bill's (y Jockey si tiene Toast), mirar un día con evento, y (4) la
 pantalla. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
