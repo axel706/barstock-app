@@ -812,6 +812,53 @@
     if (lb) lb.onclick = () => { _s6.creado = null; pintar(); };
   }
 
+  // ── Paso 7 · el primer conteo ─────────────────────────────────────
+  // El último: lo que cierra el asistente es un conteo CERRADO (el mismo
+  // `hayConteo` que decide abrirlo), no un botón. Este paso dice cómo
+  // están los productos (lo que les falta no bloquea: se arregla después
+  // en Inventory) y empieza el conteo por el camino de siempre, el del
+  // botón del ciclo: con el ciclo sin abrir (paso 1), empezarDeNuevo(),
+  // que con todo a 0 (una locación nueva) no pregunta nada; luego el
+  // escáner, como Count. Sin ese paso 1, Count avisaba "Counting now
+  // mixes this week with last week's numbers", que en una locación sin
+  // semana anterior no es verdad.
+  function paso7() {
+    const l = corto(loc());
+    const m = master();
+    const listos = m.filter(f => !A().faltan(f).length).length;
+    const W = window.BarStockWeeklyCycle;
+    const contando = W && W.estado && W.estado() === 'counting';
+    const resumen = !m.length ? 'No products yet'
+      : `${m.length} products · ${listos} ready${m.length - listos ? ` · ${m.length - listos} missing something` : ''}`;
+    return `
+      <p class="alz-exp">The first count is what ${esc(l)} has on the shelf: every number after it starts from there. It is done like any count, zone by zone, scanning or by name, here or on the phone. Pars start empty: Pour·IQ proposes them once there are a few counts. Setup ends when this count is closed.</p>
+      <div class="alz-bloque">
+        <h3>Products</h3>
+        <p class="alz-prod"><b>${esc(resumen)}</b>${m.length - listos ? ' <button type="button" class="alz-link" data-ir="dos">Fix in step 2</button>' : ''}</p>
+        ${m.length && m.length - listos ? '<p class="alz-nota">What is missing does not stop the count: a product without a price or vendor is counted the same, and you can fill it in later in Inventory.</p>' : ''}
+        ${!m.length ? '<p class="alz-nota">Add the products in step 2 first: the count goes product by product.</p>' : ''}
+      </div>
+      <div class="alz-pie"><span class="alz-est">${contando ? 'A count is open' : 'Last step'}</span>${pieBotones()}
+        <button type="button" class="alz-b alz-b1" data-p7="contar"${m.length ? '' : ' disabled'}>${contando ? 'Continue the count' : 'Start the first count'}</button></div>`;
+  }
+  async function contar7() {
+    const W = window.BarStockWeeklyCycle;
+    cerrar();
+    try {
+      if (W && W.estado && W.estado() === 'step1' && W.empezarDeNuevo) await W.empezarDeNuevo();
+    } catch (e) {
+      // Sin ciclo no se cuenta a ciegas: vuelve el asistente con lo que pasó.
+      abrir(7);
+      _error = 'Could not start the cycle: ' + ((e && e.message) || e);
+      return pintar();
+    }
+    if (window.BarStockScanCount && window.BarStockScanCount.open) window.BarStockScanCount.open();
+  }
+  function engancharPaso7() {
+    const b = _el.querySelector('[data-p7="contar"]');
+    if (b) b.onclick = () => contar7();
+  }
+
   // ── Pintar ────────────────────────────────────────────────────────
   function barra() {
     return `<div class="alz-pasos">${PASOS.map((p, i) => `<span class="${i + 1 < _paso ? 'ok' : i + 1 === _paso ? 'on' : ''}" title="${esc(p.t)}"></span>`).join('')}</div>`;
@@ -858,12 +905,6 @@
       </div>
       <div class="alz-pie"><span class="alz-est">${resumen}</span>${pieBotones()}</div>`;
   }
-  function pasoLuego() {
-    const p = PASOS[_paso - 1];
-    return `
-      <p class="alz-exp">This step is being built. "Do it later" keeps your place; Next goes on.</p>
-      <div class="alz-pie"><span class="alz-est">${p.opcional ? 'Optional' : ''}</span>${pieBotones()}</div>`;
-  }
   function pieBotones() {
     const sig = PASOS[_paso];
     return `${_paso > 1 ? '<button type="button" class="alz-b" data-ir="atras">‹ Back</button>' : ''}
@@ -886,7 +927,7 @@
         <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
-        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : _paso === 5 ? paso5() : _paso === 6 ? paso6() : pasoLuego()}
+        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : _paso === 5 ? paso5() : _paso === 6 ? paso6() : paso7()}
       </div>`;
     if (foco) {
       const el = foco.id ? _el.querySelector('#' + foco.id)
@@ -903,6 +944,7 @@
       b.onclick = () => {
         if (b.dataset.ir === 'luego') return cerrar();
         if (b.dataset.ir === 'uno') return ir(1);
+        if (b.dataset.ir === 'dos') return ir(2);
         ir(_paso + (b.dataset.ir === 'sig' ? 1 : -1));
       };
     });
@@ -925,6 +967,7 @@
     if (_paso === 4) engancharPaso4();
     if (_paso === 5) engancharPaso5();
     if (_paso === 6) engancharPaso6();
+    if (_paso === 7) engancharPaso7();
     _el.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => anadir(b.dataset.add); });
     const nuevo = _el.querySelector('#alzNuevo');
     const anadeNuevo = () => { if (nuevo && nuevo.value.trim()) { const n = nuevo.value; nuevo.value = ''; anadir(n); } };
@@ -996,12 +1039,25 @@
   // hoja actúa por encima de 640 px, el ANCHO de mobile-shell), y en el
   // teléfono el asistente aún no está pensado.
   const escritorio = () => !window.matchMedia || window.matchMedia('(min-width: 641px)').matches;
+  async function comprobarFin() {
+    if (!document.getElementById('dkAltaNav')) return;
+    let hay = false;
+    try { hay = await A().hayConteo(); } catch (e) { return; }
+    if (!hay) return;
+    const b = document.getElementById('dkAltaNav');
+    if (b) b.remove();
+    cerrar();
+  }
   async function arrancar() {
     if (!document.body.classList.contains('dk') || !escritorio() || !A() || !puede()) return _decidir(false);
     let hay;
     try { hay = await A().hayConteo(); } catch (e) { console.warn('[alta]', e); return _decidir(false); }
     if (hay) return _decidir(false);
     ponerSetup();
+    // Cerrar el primer conteo termina el alta: se cambia el inventario
+    // (inventoryUpdated) y, con un conteo cerrado, "Setup" se va sin
+    // esperar a recargar.
+    if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', comprobarFin);
     _decidir(abrir());
   }
   function esperar(n) {
@@ -1020,5 +1076,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(() => esperar(0), 0));
   else setTimeout(() => esperar(0), 0);
 
-  window.BarStockDeskAlta = { abrir, cerrar, arrancar, decidido, _estado: () => ({ paso: _paso, vendores: _vend, error: _error }), _cola: () => _cola };
+  window.BarStockDeskAlta = { abrir, cerrar, arrancar, decidido, _estado: () => ({ paso: _paso, vendores: _vend, error: _error }), _cola: () => _cola, _comprobarFin: comprobarFin };
 })();

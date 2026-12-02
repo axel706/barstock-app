@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-012525",
+    "items": [
+      "Setup step 7: start the first count"
+    ]
+  },
+  {
     "build": "20261202-012017",
     "items": [
       "Setup step 6: who works at the new location"
@@ -185,12 +191,6 @@
     "build": "20261129-094044",
     "items": [
       "TripleSeat: Crown bar packages are recognized"
-    ]
-  },
-  {
-    "build": "20261128-232033",
-    "items": [
-      "Do we have: the match count no longer covers the search"
     ]
   }
 ]

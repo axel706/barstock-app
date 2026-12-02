@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 198 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 199 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 198 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 199 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3088,7 +3088,19 @@ person" sin PIN, sólo aquí (`createPerson`, con correo opcional): el
 código sale una vez en el paso; sin código de vuelta, dice cómo sacarlo.
 Sin Owner entre los roles; cambiar rol, permisos o pausar, en People del
 teléfono. Sin el permiso "People and roles", lo que contestó el servidor,
-y Next sigue. Prueba: `test-alta-gente`. Falta: el paso 7 y el teléfono.
+y Next sigue. Prueba: `test-alta-gente`.
+
+**Paso 7, el primer conteo** (2026-12-02): cuántos productos están
+listos y cuántos no ("Fix in step 2"; lo que falta NO bloquea, sin
+productos sí), y "Start the first count" por el camino del botón del
+ciclo: con el ciclo sin abrir, `BarStockWeeklyCycle.empezarDeNuevo()`
+(con todo a 0 no pregunta) y luego el escáner; con un conteo abierto,
+"Continue the count", sin tocar el ciclo. Con Count a secas salía el
+aviso de "mixes this week with last week's numbers", falso en una
+locación sin semana anterior. **El alta termina con un conteo CERRADO**,
+no con un botón: con `inventoryUpdated`, si `hayConteo` ya dice que sí,
+"Setup" se va sin recargar. Prueba: `test-alta-conteo`. Falta: el
+teléfono.
 
 ## Pendientes conocidos
 

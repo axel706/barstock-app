@@ -220,3 +220,4 @@ body.alz-abierto { overflow: hidden; }
 #alWz .alz-cod6 { display: block; font-size: 34px; letter-spacing: .12em; color: #fff; font-variant-numeric: tabular-nums; }
 #alWz .alz-per .alz-chip { justify-self: end; }
 #alWz .alz-codigo .alz-b { margin-top: 12px; }
+#alWz .alz-prod { margin: 0; display: flex; gap: 12px; align-items: baseline; color: #fff; font-size: 15px; }
