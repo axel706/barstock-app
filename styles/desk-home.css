@@ -166,15 +166,21 @@
   #dkHome .dkh-agota [data-ro-todo] { margin-left: auto; }
 
   /* ── Lo de ahora: ancha, con el transfer (u otra) al lado ── */
-  #dkHome .dkh-ahora { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 14px; }
-  #dkHome .dkh-ahora.solo { grid-template-columns: minmax(0, 1fr); }
+  /* La MISMA rejilla de cuatro columnas que las cifras de arriba y la
+     fila de Toast, con la ancha ocupando las suyas (Axel, 2026-12-02: "las
+     tarjetas no están bien alineadas"). Con 3fr/1fr, y con TripleSeat
+     2fr/1fr/1fr, en sus propias pistas, cada borde quedaba ~7 px corrido
+     de los de arriba y abajo: el hueco de 14 px se reparte distinto. */
+  #dkHome .dkh-ahora { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  #dkHome .dkh-ahora .dkh-hero { grid-column: span 3; }
+  #dkHome .dkh-ahora.solo .dkh-hero { grid-column: 1 / -1; }
   #dkHome .dkh-hero h3 { font-size: 24px; }
   /* ── Con TripleSeat (Axel, 2026-11-29, R1): la fila como la de Toast.
      Running out de dos columnas con cuatro botellas del tamaño de
      siempre; el ciclo y TripleSeat de una. Sólo cambia el ancho: el alto
      es el de siempre (las dos chicas son .dkh-fija y copian el de Running
      out). */
-  #dkHome .dkh-ahora.con-ts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  #dkHome .dkh-ahora.con-ts .dkh-hero { grid-column: span 2; }
   #dkHome .dkh-ahora.con-ts .dkh-ros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* La tarjeta TripleSeat: el logo en el encabezado, el total y un
      renglón por evento (día, la pastilla de su paquete, invitados). */
@@ -338,6 +344,9 @@
   #dkHome .dkh-resto,
   #dkHome .dkh-reps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dkHome .dkh-ahora { grid-template-columns: minmax(0, 1fr); }
+  /* La ancha, a lo ancho: con "span 3" en una rejilla de una columna, el
+     navegador CREA dos columnas más. */
+  #dkHome .dkh-ahora .dkh-hero { grid-column: 1 / -1; }
   #dkHome .dkh-ros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Con TripleSeat: Running out a lo ancho y, debajo, el ciclo y
      TripleSeat lado a lado. */

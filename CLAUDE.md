@@ -558,6 +558,12 @@ sección de hoy vive tal cual dentro del armazón.
     cabía en el suyo. Sin nada que se acabe, el sitio ancho es de las
     órdenes. Cada tarjeta se reconoce por su tipo (`fase`: agota,
     ordenes, puestas; `ciclo`; `transfer`).
+  - **UNA rejilla de cuatro columnas para todas las filas** (Axel,
+    2026-12-02: "no están bien alineadas"): las cifras, la fila de
+    Running out (la ancha con `span 3`, o `span 2` con TripleSeat) y la
+    de Toast. Con pistas propias (3fr/1fr, 2fr/1fr/1fr) cada borde
+    quedaba ~7 px corrido. En el iPad (una o dos columnas) la ancha va
+    `1 / -1`: un `span 3` en una rejilla de una columna CREA columnas.
   - **Tamaño fijo**: una tarjeta nunca estira su fila ni cambia de
     alto al tocar algo (Toast en Bottles / $). Las que llenan su alto con
     su contenido (el ciclo, Orders placed) llevan `.dkh-fija`

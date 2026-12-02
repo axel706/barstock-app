@@ -322,7 +322,12 @@ const H = () => D.getElementById('dkHome');
     const hijos = [...fila.children];
     prueba('con TripleSeat, la fila lleva tres: Running out, el ciclo y TripleSeat', fila.classList.contains('con-ts') && hijos.length === 3 &&
       hijos[0].classList.contains('dkh-agota') && /Cycle open/.test(hijos[1].textContent) && hijos[2].classList.contains('dkh-ts'), hijos.map(x => x.className).join(' | '));
-    prueba('Running out de dos columnas y el ciclo y TripleSeat de una (desk-home.css)', /\.dkh-ahora\.con-ts \{ grid-template-columns: minmax\(0, 2fr\) minmax\(0, 1fr\) minmax\(0, 1fr\); \}/.test(CSS_DH));
+    // Las MISMAS cuatro columnas que las cifras y la fila de Toast (Axel,
+    // 2026-12-02: "no están bien alineadas"): con 2fr/1fr/1fr en tres
+    // pistas cada borde quedaba 7 px corrido de los de arriba y abajo.
+    prueba('Running out de dos columnas y el ciclo y TripleSeat de una, en la rejilla de cuatro', /\.dkh-ahora \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/.test(CSS_DH) &&
+      /\.dkh-ahora \.dkh-hero \{ grid-column: span 3; \}/.test(CSS_DH) && /\.dkh-ahora\.con-ts \.dkh-hero \{ grid-column: span 2; \}/.test(CSS_DH) &&
+      !/minmax\(0, 2fr\)|minmax\(0, 3fr\)/.test(CSS_DH));
     prueba('Running out enseña CUATRO botellas del tamaño de siempre (R1)', fila.querySelectorAll('.dkh-ro').length === 4 && /\.dkh-ahora\.con-ts \.dkh-ros \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/.test(CSS_DH),
       String(fila.querySelectorAll('.dkh-ro').length));
     prueba('…y el pie cuenta las que no caben', /and 3 more/.test(fila.querySelector('.dkh-agota').textContent));
