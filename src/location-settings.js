@@ -47,19 +47,18 @@
     const { url, key } = getConfig();
     const locationId = await fetchLocationId();
 
-    const payload = {
-      location_id: locationId,
-      reply_to_email: settings.reply_to_email || null,
-      report_recipients: settings.report_recipients || '',
-      updated_at: new Date().toISOString()
-    };
-    // A quién va el correo de la mañana (migración 035). Sólo si quien
-    // guarda lo trae: el escritorio no tiene ese campo, y mandarlo vacío
-    // borraría la lista que se puso en el teléfono. Con merge-duplicates
-    // una columna que no va en el cuerpo no se toca.
-    if (Object.prototype.hasOwnProperty.call(settings, 'morning_recipients')) {
-      payload.morning_recipients = settings.morning_recipients || '';
-    }
+    // Cada columna va SÓLO si quien guarda la trae: con merge-duplicates,
+    // una columna que no está en el cuerpo no se toca. Ponía a vacío lo que
+    // no le llegaba: la bienvenida de antes (onboarding.js) guarda sólo el
+    // reply-to y borraba los destinatarios de los reportes, y cada sitio
+    // tenía que acordarse de mandarlo todo. Lo que se trae vacío sí se
+    // vacía (borrarlo a propósito). morning_recipients (migración 035) ya
+    // iba así: el escritorio no tiene ese campo.
+    const tiene = (k) => Object.prototype.hasOwnProperty.call(settings || {}, k);
+    const payload = { location_id: locationId, updated_at: new Date().toISOString() };
+    if (tiene('reply_to_email')) payload.reply_to_email = settings.reply_to_email || null;
+    if (tiene('report_recipients')) payload.report_recipients = settings.report_recipients || '';
+    if (tiene('morning_recipients')) payload.morning_recipients = settings.morning_recipients || '';
 
     const res = await fetch(
       `${url}/rest/v1/location_settings?on_conflict=location_id`,

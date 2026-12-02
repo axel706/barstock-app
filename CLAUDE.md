@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 202 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 203 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 202 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 203 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2007,9 +2007,8 @@ que miente.
    (`#mrCada`, con quién: "gm, bar + reply-to"), cuya hoja SÓLO guarda
    (Axel, 2026-11-29, lámina B: "agregar destinatarios sin enviarles una
    copia"; antes guardar iba atado a mandar con un interruptor). Las dos
-   hojas son una (`hojaCorreos`). Guarda con TODO lo de la locación:
-   `saveSettings` pone a vacío lo que no le llega y borraría el
-   reply-to. `para: 'otros'` es lo único que acepta direcciones de la
+   hojas son una (`hojaCorreos`). Guarda con lo de la locación releído
+   justo antes. `para: 'otros'` es lo único que acepta direcciones de la
    petición: con `ajustes_locacion`, válidas y 10 como mucho, sin
    "[Test]". `lib/morning-cron.js`
    corre en el servidor **los mismos archivos de `src/`** (vm, con un
@@ -3043,16 +3042,17 @@ Prueba: `test-alta-tabla`.
 › Sender y Recipients. "Signed by" (nombre, título, correo y teléfono de
 `sender_profile`, con `saveProfile`, que manda los cuatro) y "Emails"
 (Replies go to = `reply_to_email`, y "Morning email also to" =
-`morning_recipients`). **`saveSettings` se llama con TODO lo que tenía la
-locación** (reply-to, `report_recipients` y `morning_recipients`): pone a
-vacío lo que no le llega. Un correo mal escrito no se guarda y se dice;
+`morning_recipients`). **`saveSettings` sólo toca lo que le llega**
+(2026-12-02): cada columna, sólo si quien guarda la trae; lo que llega
+vacío sí se vacía. Ponía a vacío lo que no le llegaba, y el Save de la
+bienvenida vieja (`onboarding.js`, sólo el reply-to) borraba los
+destinatarios de los reportes de la locación. Prueba:
+`test-ajustes-locacion`. Un correo mal escrito no se guarda y se dice;
 listo = quién firma y a dónde van las respuestas. El correo de cada
 vendor está en el paso 1 ("Edit in step 1"). **La bienvenida vieja**
 (`onboarding.js`, que pide Reply To y remitente a cualquier locación sin
 ellos) espera `BarStockDeskAlta.decidido` y no sale si el asistente se
-encarga (salía encima). Su propio Save sigue llamando a `saveSettings`
-sólo con el reply-to: borraría los destinatarios de la locación; está
-anotado, sin tocar. **El asistente es sólo del escritorio**: desk-shell
+encarga (salía encima). **El asistente es sólo del escritorio**: desk-shell
 pone `.dk` también en el teléfono, así que mira `(min-width: 641px)` (el
 ANCHO de mobile-shell) y en el teléfono contesta `decidido = false` al
 momento. Prueba: `test-alta-correos`.

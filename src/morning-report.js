@@ -443,9 +443,9 @@
       if (!o.pendiente()) return;
       if (lista.length > 20) return o.error('At most 20 addresses.');
       bG.disabled = true; bG.textContent = 'Saving…';
-      // Con TODO lo de la locación: saveSettings pone a vacío lo que no le
-      // llega, y guardar sólo la lista borraría el reply-to. Se relee justo
-      // antes por si otro lo cambió mientras la hoja estaba abierta.
+      // Con lo de la locación releído justo antes, por si otro lo cambió
+      // mientras la hoja estaba abierta (saveSettings ya no toca lo que no
+      // le llega; antes ponía el reply-to a vacío).
       try {
         const ahora = await leerAjustes();
         if (!LS() || !ahora) throw new Error('the location settings could not be read');

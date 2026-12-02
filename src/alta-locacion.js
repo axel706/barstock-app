@@ -516,9 +516,9 @@
   // `est` es { pf: el remitente, aj: los ajustes de la locación }. Cambia el
   // campo en memoria y devuelve lo que hay que guardar; un correo mal
   // escrito LANZA y no cambia nada. El remitente va con sus cuatro campos
-  // (es lo que manda saveProfile); los ajustes, con TODO lo que ya tenía la
-  // locación: saveSettings pone a vacío lo que no le llega y borraría los
-  // destinatarios de los reportes y del correo de la mañana.
+  // (es lo que manda saveProfile); los ajustes, con lo que ya tenía la
+  // locación (saveSettings ya no toca lo que no le llega, pero así lo que
+  // se guarda es lo que la pantalla enseña).
   function cambiarCorreo(est, g, k, valor) {
     const v = String(valor || '').trim();
     if (g === 'pf') {
