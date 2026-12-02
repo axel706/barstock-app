@@ -229,8 +229,10 @@ grupo('lo de abajo del Home habla el mismo idioma');
     !!stat && /background:\s*var\(--tinta\)/.test(stat[1]),
     (stat && stat[1] || '').trim().slice(0, 70));
   prueba('sin degradado', !!stat && !/linear-gradient/.test(stat[1]));
-  prueba('y su rótulo conserva el gris de antes',
-    /\.m-cf-k\s*\{[^}]*color:\s*#c3d2e2/.test(css));
+  // El gris de antes (#c3d2e2) se fue el 2026-12-02: el rótulo pasó a
+  // la letra de póster de los títulos, en blanco (Axel, sobre lámina).
+  prueba('y su rótulo, blanco y en la letra de los títulos',
+    /\.m-cf-k\s*\{[^}]*color:\s*#fff[^}]*\}/.test(css) && /\.m-cf-k\s*\{[^}]*var\(--m-poster\)/.test(css));
 
   // Took off y Went quiet conservan color porque ahí el color ES el
   // dato: sube o baja. Ya no en el fondo de dos columnas sino en el

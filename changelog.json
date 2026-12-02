@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-165906",
+    "items": [
+      "Bigger, bolder card titles on Home",
+      "Running out first: Live moved to the right"
+    ]
+  },
+  {
     "build": "20261202-162052",
     "items": [
       "iPad portrait: the sidebar button no longer opens locations"
@@ -183,12 +190,6 @@
     "items": [
       "Set up a new location: a guide that opens by itself",
       "Step 1: vendors, their codes and delivery day"
-    ]
-  },
-  {
-    "build": "20261201-214624",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]

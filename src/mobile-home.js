@@ -1659,10 +1659,15 @@
         tono: 'red',
         libre: libreAgota,
         kr: n + ' before Sun',
-        // "● Live" ANTES del título (Axel): la marca, como en todas
-        // partes, sólo con algo vendido o llegado detrás.
-        kHtml: true,
-        k: (pronto.some(x => x.vivo) ? '<span class="m-live"><i></i>Live</span>' : '') + 'Running out first',
+        // La marca "● Live", como en todas partes, sólo con algo vendido
+        // o llegado detrás. Iba ANTES del título; con el título grande
+        // (Axel, 2026-12-02, G3) va a la DERECHA, en el renglón de la
+        // cuenta: Live habla de los números, no del título.
+        live: pronto.some(x => x.vivo),
+        // La tinta que se acaba es SÓLO de esta tarjeta (Axel: "esa sólo
+        // aplica para esta tarjeta").
+        tinta: true,
+        k: 'Running out first',
         // El titular es el número que exige algo hoy.
         tt: fuera
           ? fuera + (fuera === 1 ? ' is out right now' : ' are out right now')
@@ -1857,6 +1862,21 @@
         </div>`;
   }
 
+  // ── El título de cada tarjeta del carrusel ─────────────────────────
+  //
+  // Axel, 2026-12-02 (lámina "the whole carousel in the new style", A):
+  // el título es un PÓSTER, letra condensada en mayúsculas y grande, en
+  // su propio renglón; debajo, a la izquierda, su cuenta (`kr`) y, a la
+  // derecha, "● Live" donde lo hay. Una sola función para las dos
+  // formas de tarjeta (libre y plantilla): eran dos copias del mismo
+  // renglón, y la de la plantilla no llevaba `kr`.
+  function cabeza(c) {
+    const titulo = c.kHtml ? c.k : esc(c.k);
+    const live = c.live ? '<span class="m-live m-hero-lv"><i></i>Live</span>' : '';
+    const kr = c.kr ? `<span class="m-hero-kr">${esc(c.kr)}</span>` : '';
+    return `<div class="m-hero-k m-hero-kl"><span class="m-hero-kt${c.tinta ? ' m-hero-tinta' : ''}">${titulo}</span>${kr || live ? `<span class="m-hero-ks">${kr}${live}</span>` : ''}</div>`;
+  }
+
   function pintarTarjeta(c, i) {
     // ── Libre: el cuerpo lo dibuja la tarjeta (home-cartas.js) ───────
     //
@@ -1869,7 +1889,7 @@
     if (c.libre) {
       return `
       <article class="m-hero m-hero-${c.tono} m-hero-libre" data-hero="${i}"${c.ciclo ? ' data-kind="cycle"' : ''}>
-        <div class="m-hero-k m-hero-kl"><span>${c.kHtml ? c.k : esc(c.k)}</span>${c.kr ? `<span class="m-hero-kr">${esc(c.kr)}</span>` : ''}</div>
+        ${cabeza(c)}
         <div class="m-hero-libre-c">${c.libre}</div>
         ${acciones(c, i)}
       </article>`;
@@ -1882,6 +1902,9 @@
              botones se alineaban al borde de ESA columna y les
              faltaban los 82px de la de cifras para llegar al borde de
              la tarjeta. -->
+        <!-- El título póster va a lo ancho, ENCIMA de las dos columnas:
+             dentro de la del texto, la cifra de la derecha lo cortaba. -->
+        ${cabeza(c)}
         <div class="m-hero-top">
           <!-- El texto crece y empuja la fila de abajo al suelo de la
                tarjeta. Sin esto los botones se pegaban al final del
@@ -1889,7 +1912,6 @@
                líneas, quedaban a alturas distintas y se veía al
                deslizar. -->
           <div class="m-hero-txt">
-            <div class="m-hero-k">${c.kHtml ? c.k : esc(c.k)}</div>
             <div class="m-hero-t">${esc(c.tt)}${c.ttU ? ` <small class="m-hero-tu">${esc(c.ttU)}</small>` : ''}</div>
             ${c.tramos !== undefined
               ? `<div class="m-tramos" aria-hidden="true">${

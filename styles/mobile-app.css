@@ -1,5 +1,9 @@
 :root {
   --m-base: 14px;
+  /* La letra de los títulos de las tarjetas del Home (Axel, 2026-12-02,
+   * "un póster"): condensada y en mayúsculas. Arial Narrow mientras
+   * carga, para que no salte de ancho. */
+  --m-poster: "Barlow Condensed", "Arial Narrow", sans-serif;
 
   /* ── Tinta: el fondo de las tarjetas (Axel, 2026-11-18, lámina B) ──
    * El de "From Toast" en Recipes, desde ahora el estándar de las
@@ -1455,10 +1459,18 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* El encabezado de tarjeta pesaba lo mismo que el pie: 11px y el
    * mismo gris. Sube a la escala, aclara el color y abre el
    * espaciado — es lo que dice de qué va la tarjeta. */
+  /* Desde el 2026-12-02 (Axel, lámina "the whole carousel in the new
+   * style", A: "planos y pequeños"; "quiero una app HERMOSA"), un
+   * PÓSTER: condensada, mayúsculas, 900 y del tamaño de Running out en
+   * todas. El renglón de debajo (.m-hero-ks) lleva la cuenta a la
+   * izquierda y Live a la derecha. Lo de abajo es el rótulo de siempre
+   * (el de la tarjeta de versión, que se queda como estaba); el póster
+   * va en .m-hero-kl, que sólo pinta `cabeza` de mobile-home. */
   .m-hero-k {
     font-size: var(--m-eyebrow); font-weight: 800;
     letter-spacing: .12em; text-transform: uppercase; color: #bae6fd;
   }
+
 
 
   /* ── Una línea, siempre ───────────────────────────────────────────
@@ -1717,11 +1729,36 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-hero-blue.m-hero-libre  { --hc-ac: #bae6fd; --hc-liq: #7dd3fc; }
   .m-hero-teal.m-hero-libre  { --hc-ac: #99f6e4; --hc-liq: #5eead4; }
   .m-hero-amber.m-hero-libre { --hc-ac: #fde68a; --hc-liq: #fcd34d; }
-  .m-hero-kl { display: flex; align-items: center; gap: 6px; }
-  .m-hero-kl > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .m-hero-kr {
-    margin-left: auto; flex: 0 0 auto; letter-spacing: 0; text-transform: none;
-    font-weight: 700; color: rgba(255,255,255,.82);
+  .m-hero-kl {
+    display: flex; flex-direction: column; align-items: stretch;
+    font-family: var(--m-poster); font-weight: 900; line-height: 1;
+    /* Con tope en el ANCHO de la pantalla: "TRANSFER TO CONFIRM", el más
+     * largo, se pasaba 4 px en un iPhone de 375 y, con "Text size"
+     * grande, más. 10vw es lo que cabe; la tarjeta crece con la pantalla
+     * igual que él. Y un pelo más apretada, como un póster. */
+    font-size: min(calc(var(--m-figure) * 1.3), 10vw); letter-spacing: -.01em;
+  }
+  /* `max-content` y no el ancho entero: la tinta de Running out se
+   * mide contra la PALABRA; estirada al renglón, se acababa en el aire. */
+  .m-hero-kt { display: block; width: max-content; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 1px; }
+  .m-hero-ks {
+    display: flex; align-items: center; gap: 10px; margin-top: 4px;
+    font-size: var(--m-strong); font-weight: 800; letter-spacing: .03em; line-height: 1.15;
+    white-space: nowrap;
+  }
+  .m-hero-kr { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,.82); }
+  /* ── La tinta que se acaba (SÓLO Running out first) ─────────────────
+   * Axel, 2026-12-02, G3: "como si se acabara la tinta poco a poco
+   * hacia el final de la palabra". Dos máscaras que se suman: un
+   * degradado que se apaga y, detrás, vetas horizontales (ruido
+   * estirado y cortado a blanco o nada) que siguen un poco más: el
+   * plumón que se seca. Sin las vetas era sólo un fundido ("Fading",
+   * G1, la que no eligió). */
+  .m-hero-tinta {
+    -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 92%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='60' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .32' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4.3'/%3E%3C/filter%3E%3ClinearGradient id='g'%3E%3Cstop offset='.25' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='400' height='60' fill='url(%23g)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='400' height='60' filter='url(%23f)' mask='url(%23m)'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(90deg, #000 30%, transparent 92%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='60' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .32' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4.3'/%3E%3C/filter%3E%3ClinearGradient id='g'%3E%3Cstop offset='.25' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='400' height='60' fill='url(%23g)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='400' height='60' filter='url(%23f)' mask='url(%23m)'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   }
   .m-hero-libre-c {
     height: calc(var(--m-head) * 1.25 + 4px + var(--m-ren) * 3 + 9px);
@@ -2067,10 +2104,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cf-c.m-cf-am { background: linear-gradient(135deg, rgba(245,158,11,.16), var(--tinta) 55%), var(--tinta);
     border-color: rgba(252,211,77,.45); }
   .m-cf-cab { display: flex; flex-direction: column; min-width: 0; }
+  /* La misma letra de póster que los títulos del carrusel, blanca y
+   * sin tinta que se acaba (Axel, 2026-12-02: sólo Running out). */
   .m-cf-k {
-    line-height: 1.25;
-    font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em;
-    text-transform: uppercase; color: #c3d2e2;
+    line-height: 1.2; font-family: var(--m-poster);
+    font-size: calc(var(--m-base) * 1.21); font-weight: 800; letter-spacing: .03em;
+    text-transform: uppercase; color: #fff; white-space: nowrap;
+    /* "ON THE SHELF" mide 92 px y la cifra deja 89 en un iPhone de 375
+     * (101 con "Text size" grande): usa 6 px del relleno a cada lado,
+     * como ya hacía el de MarginEdge. */
+    margin: 0 -6px;
   }
   /* Con logo (Spent this cycle, Axel 2026-11-18, opción B): el logo de
    * MarginEdge en blanco en la primera fila y el título en UNA línea,
@@ -2079,7 +2122,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* Medido con Manrope y Plus Jakarta: a .85 y .02em no cabía en un
    * iPhone de 375 px (89 px de texto en 83). Así cabe, usando 6 px del
    * relleno de la tarjeta a cada lado. */
-  .m-cf-k.m-cf-k1 { margin: 0 -6px; white-space: nowrap; font-size: calc(var(--m-meta) * .82); letter-spacing: .01em; }
+  .m-cf-k.m-cf-k1 { margin: 0 -6px; white-space: nowrap; font-size: calc(var(--m-base) * .9); letter-spacing: .01em; }
   /* La línea de estado del Sync de "Sold", bajo el título (Axel,
    * 2026-11-13: no bajo la cifra). Una sola línea: lo largo se corta. */
   .m-cf-s { margin-top: 2px; font-size: var(--m-meta); font-weight: 700; color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2417,13 +2460,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    *
    * Y marca la frontera que pedía el carrusel: arriba color y acción,
    * aquí abajo referencia. */
-  /* "● Live" ANTES del título (Axel, 2026-11-11), en "Running out
-   * first". La marca no va en mayúsculas ni con el
-   * espaciado del rótulo: es la misma de Inventory y de la ficha. */
-  .m-hero-k .m-live {
-    margin-right: 8px; font-size: var(--m-meta);
-    letter-spacing: 0; text-transform: none; vertical-align: 1px;
-  }
+  /* "● Live" en "Running out first": iba ANTES del título (Axel,
+   * 2026-11-11); con el título grande, a la DERECHA del renglón de la
+   * cuenta (2026-12-02: "live alineado a la derecha"). En la letra del
+   * renglón, del verde de siempre. */
+  .m-hero-k .m-hero-lv { margin-left: auto; flex: none; }
   /* Gastar MÁS no es una buena noticia: el verde iría al revés. */
   .m-up { color: #fca5a5; }
   .m-down { color: #86efac; }
@@ -5964,6 +6005,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-trip-logo { display: block; height: calc(var(--m-base) * 1.6); width: auto; }
   /* En el encabezado de la tarjeta, del alto de su letra y un poco más. */
   .m-hero-tslogo { display: inline-block; vertical-align: middle; height: calc(var(--m-base) * 1.25); width: auto; margin: -2px 4px 0 0; }
+  /* En el título póster, del alto de sus mayúsculas. */
+  .m-hero-kt .m-hero-tslogo { height: .66em; margin: -.1em .2em 0 0; }
   .m-trip-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: calc(var(--m-base) * 8); margin-top: 12px; }
   body.m-shell #mScreens .m-trip-d {
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0;

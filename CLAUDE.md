@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 203 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 204 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -331,6 +331,23 @@ Sent), y al pie "N to fix" en ámbar (la hoja de Spent), Sync e Invoices ›;
 sin ‹ › (sólo se leen las del ciclo abierto). La tarjeta TripleSeat del
 carrusel y la cifra Spent this cycle se quedan: son los avisos cortos.
 Prueba: `test-home-secciones`.
+
+**Los títulos de las tarjetas del Home son un PÓSTER** (Axel,
+2026-12-02, tres láminas: "planos y pequeños", "quiero una app HERMOSA,
+no sólo útil"; G3 y luego A). Barlow Condensed (`--m-poster`, en
+`index.html` sólo 800 y 900), mayúsculas, 900 y del MISMO tamaño en
+todas las tarjetas del carrusel (`calc(var(--m-figure) * 1.3)` con tope
+`10vw`: "TRANSFER TO CONFIRM" no cabía en 375), en su propio renglón;
+debajo, la cuenta (`kr`) a la izquierda y "● Live" a la DERECHA (antes
+iba delante del título). Lo pinta UNA función, `cabeza` de mobile-home,
+para la tarjeta libre y la de plantilla (en ésta, a lo ancho encima de
+las dos columnas). **La tinta que se acaba (`.m-hero-tinta`: degradado
+más vetas de pincel seco) es SÓLO de Running out first** ("esa sólo
+aplica para esta tarjeta"). Las tres cifras (`.m-cf-k`), la misma letra,
+blancas y sin tinta. Las tarjetas crecieron de 198 a 245 px. El ⇄ de
+Transfer va aparte (`kIco`): el escritorio lo pone delante de su rótulo,
+el póster no. La tarjeta de versión de More también es `.m-hero-k` y NO
+cambia: el póster vive en `.m-hero-kl`. Prueba: `test-titulo-poster`.
 
 El radio de las tarjetas del carrusel (`.m-hero`) es **20px**, y es la
 referencia cuando pida "como las tarjetas". Las filas de Inventory (`.m-inv`) son
@@ -1666,7 +1683,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 203 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 204 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

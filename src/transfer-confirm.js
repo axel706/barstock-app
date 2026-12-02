@@ -197,7 +197,10 @@
       .filter(Boolean).join(' · ');
     return Object.assign({
       tono: 'blue', transfer: true,
-      k: '⇄ Transfer to confirm',
+      // El ⇄ aparte: el escritorio lo pone delante de su rótulo chico; el
+      // título póster del teléfono (2026-12-02) va sin él, que a ese
+      // tamaño se comía el ancho y cortaba "CONFIRM".
+      k: 'Transfer to confirm', kIco: '⇄',
       tt: n(t.qty) + ' ' + (mio || T().suItem(t, _loc) || 'bottles'),
       sub: (T().entra(t, _loc) ? 'from ' : 'to ') + corta(deDonde(t)) + ' · ' + cuando + (t.created_by ? ' · ' + t.created_by : '') +
         (t.before_count ? ' · before the count' : ''),
@@ -224,7 +227,7 @@
       .filter(Boolean).join(' · ');
     return Object.assign({
       tono: 'blue', transfer: true,
-      k: '⇄ Transfer to confirm',
+      k: 'Transfer to confirm', kIco: '⇄',
       tt: g.length + ' items · ' + n(botellas(g)) + ' bottles',
       sub: (T().entra(t, _loc) ? 'from ' : 'to ') + corta(deDonde(t)) + ' · ' + cuando + (t.created_by ? ' · ' + t.created_by : '') +
         (t.before_count ? ' · before the count' : ''),

@@ -118,8 +118,12 @@ grupo('Running out first, con Toast');
   const c = tarjeta(host);
   prueba('la tarjeta sale', !!c);
   const k = c.querySelector('.m-hero-k');
-  prueba('"● Live" antes del título', !!k && !!k.firstElementChild && k.firstElementChild.classList.contains('m-live') &&
-    /Running out first/.test(k.textContent), k && k.innerHTML);
+  // Iba antes del título; desde el 2026-12-02 (título póster, G3), a la
+  // DERECHA del renglón de la cuenta: después de "N before Sun".
+  const ks = k && k.querySelector('.m-hero-ks');
+  prueba('"● Live" a la derecha, tras la cuenta', !!ks && !!ks.lastElementChild && ks.lastElementChild.classList.contains('m-live') &&
+    !!ks.firstElementChild && ks.firstElementChild.classList.contains('m-hero-kr') &&
+    /Running out first/.test(k.querySelector('.m-hero-kt').textContent) && !k.querySelector('.m-hero-kt .m-live'), k && k.innerHTML);
   const ln = [...c.querySelectorAll('.m-hln')];
   const nombres = ln.map(l => l.querySelector('.n').textContent.trim());
   prueba('el que se acaba antes, primero', nombres[0] === 'St Germain' && nombres[1] === 'Bulleit Rye', nombres.join(', '));

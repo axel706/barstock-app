@@ -68,7 +68,7 @@ grupo('1 · la tarjeta del Home');
     prueba('antes de leer, nada', TC.tarjeta() === null);
     await TC.cargar();
     const c = TC.tarjeta();
-    prueba('"⇄ Transfer to confirm": cuántas, de dónde, quién', !!c && c.k === '⇄ Transfer to confirm' && c.tt === '12 Triage Vodka' &&
+    prueba('"⇄ Transfer to confirm": cuántas, de dónde, quién', !!c && c.k === 'Transfer to confirm' && c.kIco === '⇄' && c.tt === '12 Triage Vodka' &&
       /^from Will's & Bill's · Wed 2:10 PM · Mia$/.test(c.sub), JSON.stringify(c && [c.tt, c.sub]));
     prueba('su producto y el mío (la pareja recordada)', c.filas[0].v === 'Triage House Vodka' && c.filas[1].v === 'Triage Vodka');
     prueba('Confirm 12, Not right y Change', c.btn === 'Confirm 12' && c.btn2 === 'Not right' && c.btn3 === 'Change');

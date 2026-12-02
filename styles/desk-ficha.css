@@ -226,14 +226,6 @@
   #dkiPanel .m-vt-s span {
     color: #a9bacd;
   }
-  #dkBuscar .m-hero-k .m-live,
-  #dkiPanel .m-hero-k .m-live {
-    margin-right: 8px;
-    font-size: var(--m-meta);
-    letter-spacing: 0;
-    text-transform: none;
-    vertical-align: 1px;
-  }
   #dkBuscar .m-zon-when,
   #dkiPanel .m-zon-when {
     display: block;
