@@ -3146,8 +3146,18 @@ Setup". Sin productos, los nombres pegados ("Add N products"). **Es la
 misma cuenta que la tabla del escritorio**: botellas, categorías, vendors,
 lo propuesto y el guardado de un campo salieron de desk-alta a
 alta-locacion (`BOTELLAS`, `categorias`, `nombresVendors`,
-`sugerencias`, `guardarUno`), y los dos las usan. Siguen en "Computer":
-Vendors, Emails y Connections, a construir uno por uno.
+`sugerencias`, `guardarUno`), y los dos las usan. **Hecho: 1 Vendors**
+(el mismo día, como en la lámina): una fila por vendor con lo que le
+falta ("✓ Codes STN · Wed 4:00 PM" o "Codes and delivery missing", el
+correo no cuenta), "Add a vendor" con los de las otras locaciones y uno
+nuevo por su nombre, y su ficha: CODES AT JOCKEY ("Start with…" con sus
+prefijos o "Numbers"), DELIVERY ARRIVES (el día en chips y la hora; sin
+los dos no se guarda medio horario), ORDERS GO TO y "Remove this vendor"
+con dos toques. "Next: Products ›" lleva al paso 2. Guardar un vendor
+también es UNO: `cambiarVendor`, `anadirVendor`, `quitarVendor` y
+`guardarReglasDe` salieron de desk-alta a alta-locacion; devuelven lo
+que hay que guardar y cada pantalla lo pone en SU fila (replaceMappings
+borra y reinserta). Siguen en "Computer": Emails y Connections.
 
 ## Pendientes conocidos
 

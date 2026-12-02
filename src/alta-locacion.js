@@ -466,6 +466,52 @@
     s.tsMedido = !!(ts && B.CONSUMO && B.CONSUMO[ts]);
     return s;
   }
+  // ── Paso 1, guardar un vendor: lo comparten el escritorio y el teléfono ─
+  // Cada función cambia la lista o el vendor en memoria al momento (para
+  // pintar) y devuelve lo que hay que guardar, una función async que el
+  // que llama pone en SU fila (replaceMappings borra y reinserta: dos a la
+  // vez se pisarían). Devuelve null si todavía no hay nada que guardar.
+  // Aquí NO se llama a reapplyVendorMapping (lo que hace Settings › Vendor
+  // codes al guardar): le pone a TODO el inventario el vendor de su
+  // código, así que un producto sin código pasa a UNKNOWN aunque se le
+  // hubiera puesto el vendor a mano, y reescribe la tabla entera. El vendor
+  // de cada producto lo decide el paso 2.
+  async function guardarReglasDe(lista) {
+    await window.BarStockVendorMappingCloud.replaceMappings(reglas(lista));
+    if (typeof window.hydrateVendorMappings === 'function') await window.hydrateVendorMappings();
+  }
+  const dijo = (r, que) => { if (r && r.ok === false) throw new Error('Could not save ' + que + ': ' + r.error); };
+  function cambiarVendor(lista, v, campo, valor) {
+    const D = window.BarStockVendorDefaults;
+    if (campo === 'prefijos') { v.prefijos = prefijos(valor); return () => guardarReglasDe(lista); }
+    if (campo === 'numeros') { v.numeros = !!valor; return () => guardarReglasDe(lista); }
+    if (campo === 'dia' || campo === 'hora') {
+      v[campo] = campo === 'dia' ? (valor === '' || valor == null ? null : Number(valor)) : valor;
+      // Sin las dos, no hay horario (vendor-delivery.texto): no se guarda
+      // medio horario.
+      if (v.dia == null || !v.hora) return null;
+      return async () => dijo(await D.saveDelivery(v.vendor, v.dia, v.hora), 'the delivery');
+    }
+    if (campo === 'email') { v.email = String(valor || '').trim(); return async () => dijo(await D.saveEmail(v.vendor, v.email), 'the email'); }
+    return null;
+  }
+  // Un vendor nuevo: la ficha con el correo vacío lo guarda aunque aún no
+  // tenga código.
+  function anadirVendor(lista, nombre) {
+    const n = String(nombre || '').trim().toUpperCase();
+    if (!n || n === 'UNKNOWN' || lista.some(v => v.vendor === n)) return null;
+    lista.push({ vendor: n, prefijos: [], numeros: false, dia: null, hora: '', email: '' });
+    return async () => dijo(await window.BarStockVendorDefaults.saveEmail(n, ''), 'the vendor');
+  }
+  function quitarVendor(lista, v) {
+    const i = lista.indexOf(v);
+    if (i >= 0) lista.splice(i, 1);
+    return async () => {
+      await guardarReglasDe(lista);
+      dijo(await window.BarStockVendorDefaults.removeVendor(v.vendor), 'the vendor');
+    };
+  }
+
   // ── Paso 2, lo que comparten el escritorio y el teléfono ────────────
   // La tabla del escritorio (desk-alta) y las tarjetas del teléfono
   // (mobile-alta, lámina "Setup on the phone", A) ofrecen las mismas
@@ -633,5 +679,6 @@
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
     nucleo, toastRestaurantes, toastVincular, toastHistoria,
-    BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno };
+    BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno,
+    cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe };
 })();

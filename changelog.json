@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-085607",
+    "items": [
+      "Setup on the phone: vendors, codes and delivery"
+    ]
+  },
+  {
     "build": "20261202-084156",
     "items": [
       "Setup on the phone: add and fill products",
@@ -188,12 +194,6 @@
       "Events this week card on the Home",
       "Extra for events in each vendor order",
       "Events this week in the Monday email"
-    ]
-  },
-  {
-    "build": "20261129-111618",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]

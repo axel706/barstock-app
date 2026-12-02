@@ -5,11 +5,11 @@
 // códigos y precios de 200 productos no tiene sentido, y lo que se hace
 // de pie en la barra sí: las zonas, la gente y el primer conteo. Así que
 // es UNA pantalla con los siete pasos y cómo va cada uno:
-//   · 1 Vendors, 3 Emails y 5 Connections dicen "Computer" y lo que les
+//   · 3 Emails y 5 Connections dicen "Computer" y lo que les
 //     falta. No se tocan: no son botones (una fila que se toca y no lleva
 //     a ningún sitio mentiría). Axel pidió después hacerlo todo desde el
 //     teléfono (lámina "every step, right there"): van pasando aquí uno
-//     a uno; 2 Products ya es suyo (abajo).
+//     a uno; 1 Vendors y 2 Products ya son suyos (abajo).
 //   · 4 Zones y 6 People abren su panel de Settings, el mismo de siempre
 //     (`BarStockMobileSettings.abrirPanel`), no una copia.
 //   · 7 y el botón fijo empiezan el primer conteo, por el mismo camino del
@@ -32,6 +32,8 @@
   let _el = null, _r = null, _gen = 0, _quitarIrse = null, _pendiente = false;
   // El paso 2 abierto (lámina "Setup on the phone", A): null en la lista.
   let _p = null;
+  // El paso 1 abierto: { lista, otras, abierto, … }; null en la lista.
+  let _v = null;
   let _decidir;
   const decidido = new Promise(r => { _decidir = r; });
 
@@ -48,7 +50,7 @@
     const v = r.vendores, p = r.productos, c = r.correos, z = r.zonas, x = r.conexiones, g = r.gente, k = r.conteo || {};
     const nCon = x && !x.error ? ['toast', 'me'].filter(n => x[n] === 'si').length : 0;
     return [
-      { n: 1, t: 'Vendors', donde: 'pc', e: err(v) || (!v.total ? { t: 'None yet', tono: 'gr' }
+      { n: 1, t: 'Vendors', ir: 'vendores', e: err(v) || (!v.total ? { t: 'None yet', tono: 'gr' }
         : { t: `${v.listos} of ${v.total} ready`, tono: v.listos === v.total ? 'ok' : 'am' }) },
       { n: 2, t: 'Products', ir: 'productos', e: err(p) || (!p.total ? { t: 'None yet', tono: 'am' }
         : p.listos === p.total ? { t: `${p.total} ready`, tono: 'ok' }
@@ -64,13 +66,14 @@
   function pintar() {
     if (!_el) return;
     if (_p) return pintarP();
+    if (_v) return pintarV();
     banda();
     if (!_r) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
     const fs = filas(_r);
     const prod = _r.productos && !_r.productos.error ? _r.productos.total : 0;
     const contando = !!(_r.conteo && _r.conteo.contando);
     _el.innerHTML = `
-      <p class="m-alta-exp">Vendors, emails and connections are done on the computer, in Setup. The rest, right here.</p>
+      <p class="m-alta-exp">Emails and connections are done on the computer, in Setup. The rest, right here.</p>
       <div class="m-alta-car">
         ${fs.map(f => {
           const cuerpo = `<span class="m-alta-tx"><b>${f.n} ${esc(f.t)}</b>${f.opc ? ' <span class="gr">optional</span>' : ''}<br><span class="${f.e.tono}">${f.e.tono === 'ma' ? '!' : f.e.tono === 'gr' ? '○' : '●'} ${esc(f.e.t)}</span></span>`;
@@ -112,16 +115,131 @@
 
   function alTocar(ev) {
     if (_p) return alTocarP(ev);
+    if (_v) return alTocarV(ev);
     const b = ev.target.closest('[data-ir], #maGo');
     if (!b || b.disabled) return;
     const ir = b.id === 'maGo' ? 'contar' : b.dataset.ir;
     if (ir === 'contar') return contar();
     if (ir === 'productos') return abrirProductos();
+    if (ir === 'vendores') return abrirVendores();
     // Al panel de Settings: esta pantalla se cierra (es una pantalla de
     // encima) y vuelve con "Setup" de More.
     cerrar();
     const S = window.BarStockMobileSettings;
     if (S && S.abrirPanel) S.abrirPanel(ir);
+  }
+
+  // ── Paso 1 en el teléfono: los vendors (lámina "every step, right there") ─
+  // Una fila por vendor con lo que le falta; tocarla abre su ficha: cómo
+  // empiezan sus códigos AQUÍ, el día y la hora de entrega y el correo de
+  // las órdenes. Cada cambio se guarda al momento y EN FILA (replaceMappings
+  // borra y reinserta), con las MISMAS funciones del escritorio
+  // (alta.cambiarVendor, anadirVendor, quitarVendor).
+  const DIAS = () => (window.BarStockVendorDelivery && window.BarStockVendorDelivery.DIAS) || ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const HORAS = () => (window.BarStockVendorDelivery && window.BarStockVendorDelivery.HORAS) || [];
+  const hora = (h) => window.BarStockVendorDelivery && window.BarStockVendorDelivery.hora ? window.BarStockVendorDelivery.hora(h) : h;
+  async function abrirVendores() {
+    _v = { lista: null, otras: [], error: '', cola: Promise.resolve() };
+    pintar();
+    const v = _v;
+    try {
+      const [m, d] = await Promise.all([window.BarStockVendorMappingCloud.listMappings(), window.BarStockVendorDefaults.getAllDefaults()]);
+      v.lista = A().vendores(m, d);
+    } catch (e) { v.lista = []; v.error = 'Could not read the vendors: ' + ((e && e.message) || e); }
+    A().vendoresDeOtras().then(o => { v.otras = o; }).catch(() => { v.otras = []; }).then(() => { if (_v === v) pintar(); });
+    if (_v === v) pintar();
+  }
+  function enFilaV(g) {
+    const v = _v;
+    if (!g) { pintar(); return v.cola; }
+    pintar();
+    v.cola = v.cola.then(g).then(() => { v.error = ''; }).catch(e => { v.error = String((e && e.message) || e); })
+      .then(() => { if (_v === v) pintar(); });
+    return v.cola;
+  }
+  function estadoV(x) {
+    if (A().vendorListo(x)) {
+      const c = x.numeros ? 'Numbers' : 'Codes ' + x.prefijos.join(' ');
+      return { t: `${c} · ${DIAS()[x.dia]} ${hora(x.hora)}`, tono: 'ok' };
+    }
+    const f = A().faltaVendor(x).filter(k => k !== 'email').join(' and ') || 'something';
+    return { t: f.charAt(0).toUpperCase() + f.slice(1) + ' missing', tono: 'am' };
+  }
+  function pintarV() {
+    const v = _v, M_ = M();
+    const x = v.abierto ? (v.lista || []).find(y => y.vendor === v.abierto) : null;
+    if (M_ && M_.enBanda) {
+      if (x) M_.enBanda(x.vendor, 'Vendor');
+      else M_.enBanda('Vendors', v.lista ? `Step 1 of 7 · ${v.lista.filter(A().vendorListo).length} of ${v.lista.length} ready` : 'Step 1 of 7');
+      if (M_.alVolverBanda) M_.alVolverBanda(x ? () => { v.abierto = null; v.borrar = false; pintar(); } : volverDeV);
+    }
+    const err = v.error ? `<p class="m-alta-err">${esc(v.error)}</p>` : '';
+    if (!v.lista) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
+    if (x) {
+      _el.innerHTML = `
+        ${err}
+        <div class="m-alta-car m-altp">
+          <div class="m-altp-lb${!x.numeros && !x.prefijos.length ? ' am' : ''}">CODES AT ${esc(corto(loc()).toUpperCase())}</div>
+          <div class="m-altp-chs">${chip('data-vnum', '0', 'Start with…', !x.numeros)}${chip('data-vnum', '1', 'Numbers', x.numeros)}</div>
+          ${x.numeros ? '<div class="gr m-altv-nota">Codes made only of numbers are this vendor’s.</div>' : `<input class="m-altp-in" id="mavPref" value="${esc(x.prefijos.join(' '))}" placeholder="STN" autocomplete="off" autocapitalize="characters">`}
+          <div class="m-altp-lb${x.dia == null || !x.hora ? ' am' : ''}">DELIVERY ARRIVES</div>
+          <div class="m-altp-chs">${DIAS().map((d, k) => chip('data-vdia', k, d, x.dia === k)).join('')}</div>
+          <select class="m-altp-in" id="mavHora"><option value="">Time</option>${HORAS().map(h => `<option value="${esc(h)}"${x.hora === h ? ' selected' : ''}>${esc(hora(h))}</option>`).join('')}</select>
+          <div class="m-altp-lb">ORDERS GO TO</div>
+          <input class="m-altp-in" id="mavMail" type="email" value="${esc(x.email)}" placeholder="${/^LOOP$/.test(x.vendor) ? 'CSV download, no email' : 'orders@…'}" autocomplete="off" autocapitalize="none">
+        </div>
+        <button type="button" class="m-alta-link m-altv-x" data-v="quitar">${v.borrar ? `Tap again to remove ${esc(x.vendor)}` : 'Remove this vendor'}</button>
+        <div class="m-tx-hueco"></div>
+        <button type="button" id="maGo" data-v="listo">Done</button>`;
+      const pref = _el.querySelector('#mavPref'), hr = _el.querySelector('#mavHora'), mail = _el.querySelector('#mavMail');
+      const enter = (i) => { i.onkeydown = (ev) => { if (ev.key === 'Enter') i.blur(); }; };
+      if (pref) { pref.onchange = () => enFilaV(A().cambiarVendor(v.lista, x, 'prefijos', pref.value)); enter(pref); }
+      if (hr) hr.onchange = () => enFilaV(A().cambiarVendor(v.lista, x, 'hora', hr.value));
+      if (mail) { mail.onchange = () => enFilaV(A().cambiarVendor(v.lista, x, 'email', mail.value)); enter(mail); }
+      return;
+    }
+    const ch = A().choques(v.lista);
+    const otras = (v.otras || []).filter(n => !v.lista.some(y => y.vendor === n));
+    _el.innerHTML = `
+      <p class="m-alta-exp">Each vendor with how its codes start at ${esc(corto(loc()))}, the day and time its delivery arrives and where its orders go.</p>
+      ${err}
+      ${v.lista.length ? `<div class="m-alta-car">${v.lista.map(y => { const e = estadoV(y); return `
+        <button type="button" class="m-alta-f" data-vabrir="${esc(y.vendor)}"><span class="m-alta-tx"><b>${esc(y.vendor)}</b><br><span class="${e.tono}">${e.tono === 'ok' ? '✓' : '●'} ${esc(e.t)}</span></span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`; }).join('')}</div>` : '<p class="m-alta-exp">No vendors yet: add the first one below.</p>'}
+      ${ch.length ? `<p class="m-alta-exp am">${ch.map(c => `${esc(c.prefijo)} is in ${esc(c.vendors.join(' and '))}: a code goes to the first one`).join(' · ')}</p>` : ''}
+      <div class="m-alta-car m-altp">
+        <div class="m-altp-lb">ADD A VENDOR</div>
+        ${otras.length ? `<div class="m-altp-chs">${otras.map(n => chip('data-vadd', n, '+ ' + n, false)).join('')}</div>` : ''}
+        <input class="m-altp-in" id="mavNuevo" placeholder="New vendor" autocomplete="off" autocapitalize="characters">
+      </div>
+      <div class="m-tx-hueco"></div>
+      <button type="button" id="maGo" data-v="sig">Next: Products ›</button>`;
+    const n = _el.querySelector('#mavNuevo');
+    if (n) n.onkeydown = (ev) => { if (ev.key === 'Enter') { const val = n.value; n.value = ''; enFilaV(A().anadirVendor(v.lista, val)); } };
+    if (n) n.onchange = () => { const val = n.value; if (!val.trim()) return; n.value = ''; enFilaV(A().anadirVendor(v.lista, val)); };
+  }
+  function volverDeV() {
+    _v = null;
+    cargar();
+    if (_el) _el.scrollTop = 0;
+  }
+  function alTocarV(ev) {
+    const v = _v;
+    const b = ev.target.closest('[data-v], [data-vabrir], [data-vnum], [data-vdia], [data-vadd]');
+    if (!b || b.disabled || !v.lista) return;
+    const d = b.dataset;
+    const x = v.abierto ? v.lista.find(y => y.vendor === v.abierto) : null;
+    if (d.vabrir) { v.abierto = d.vabrir; v.borrar = false; pintar(); if (_el) _el.scrollTop = 0; return; }
+    if (d.vadd) return enFilaV(A().anadirVendor(v.lista, d.vadd));
+    if (d.v === 'sig') { _v = null; return abrirProductos(); }
+    if (d.v === 'listo') { v.abierto = null; v.borrar = false; return pintar(); }
+    if (!x) return;
+    if (d.vnum != null) return enFilaV(A().cambiarVendor(v.lista, x, 'numeros', d.vnum === '1'));
+    if (d.vdia != null) return enFilaV(A().cambiarVendor(v.lista, x, 'dia', d.vdia));
+    if (d.v === 'quitar') {
+      if (!v.borrar) { v.borrar = true; return pintar(); }
+      v.abierto = null; v.borrar = false;
+      return enFilaV(A().quitarVendor(v.lista, x));
+    }
   }
 
   // ── Paso 2 en el teléfono: un producto a la vez (Axel, 2026-12-02, A) ──
@@ -272,7 +390,7 @@
 
   function cerrar() {
     _gen++;
-    _p = null;
+    _p = null; _v = null;
     if (_el) _el.remove();
     _el = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }

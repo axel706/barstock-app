@@ -102,52 +102,27 @@
     _cola = _cola.then(fn).catch(e => { _error = String((e && e.message) || e); pintar(); });
     return _cola;
   }
-  async function guardarReglas() {
-    await window.BarStockVendorMappingCloud.replaceMappings(A().reglas(_vend));
-    if (typeof window.hydrateVendorMappings === 'function') await window.hydrateVendorMappings();
-    // Aquí NO se llama a reapplyVendorMapping (lo que hace Settings ›
-    // Vendor codes al guardar): le pone a TODO el inventario el vendor de
-    // su código, así que un producto sin código pasa a UNKNOWN aunque se le
-    // hubiera puesto el vendor a mano (justo lo que hace el paso 2 con lo
-    // propuesto de otras locaciones), y reescribe la tabla entera. El
-    // vendor de cada producto lo decide el paso 2, fila por fila.
-  }
-  function dijo(r, que) {
-    if (r && r.ok === false) throw new Error('Could not save ' + que + ': ' + r.error);
-  }
+  // Guardar las reglas de código (lo usa "Teach …?" del paso 2); los
+  // cambios de un vendor van por alta-locacion, como en el teléfono.
+  const guardarReglas = () => A().guardarReglasDe(_vend);
   function guardado() { _error = ''; _guardado = 'Saved'; pintar(); }
 
   function cambiar(v, campo, valor) {
-    const D = window.BarStockVendorDefaults;
-    if (campo === 'prefijos') { v.prefijos = A().prefijos(valor); return enFila(async () => { await guardarReglas(); guardado(); }); }
-    if (campo === 'numeros') { v.numeros = !!valor; return enFila(async () => { await guardarReglas(); guardado(); }); }
-    if (campo === 'dia' || campo === 'hora') {
-      v[campo] = campo === 'dia' ? (valor === '' ? null : Number(valor)) : valor;
-      // Sin las dos, no hay horario (vendor-delivery.texto): no se guarda
-      // medio horario.
-      if (v.dia == null || !v.hora) { pintar(); return _cola; }
-      return enFila(async () => { dijo(await D.saveDelivery(v.vendor, v.dia, v.hora), 'the delivery'); guardado(); });
-    }
-    if (campo === 'email') { v.email = String(valor || '').trim(); return enFila(async () => { dijo(await D.saveEmail(v.vendor, v.email), 'the email'); guardado(); }); }
-    return _cola;
+    const g = A().cambiarVendor(_vend, v, campo, valor);
+    if (!g) { pintar(); return _cola; }
+    return enFila(async () => { await g(); guardado(); });
   }
   function anadir(nombre) {
-    const n = String(nombre || '').trim().toUpperCase();
-    if (!n || n === 'UNKNOWN' || _vend.some(v => v.vendor === n)) return _cola;
-    _vend.push({ vendor: n, prefijos: [], numeros: false, dia: null, hora: '', email: '' });
+    const g = A().anadirVendor(_vend, nombre);
+    if (!g) return _cola;
     pintar();
-    // La ficha con el correo vacío lo guarda aunque aún no tenga código.
-    return enFila(async () => { dijo(await window.BarStockVendorDefaults.saveEmail(n, ''), 'the vendor'); guardado(); });
+    return enFila(async () => { await g(); guardado(); });
   }
   function quitar(v) {
-    _vend = _vend.filter(x => x !== v);
+    const g = A().quitarVendor(_vend, v);
     _borrar = null;
     pintar();
-    return enFila(async () => {
-      await guardarReglas();
-      dijo(await window.BarStockVendorDefaults.removeVendor(v.vendor), 'the vendor');
-      guardado();
-    });
+    return enFila(async () => { await g(); guardado(); });
   }
 
 

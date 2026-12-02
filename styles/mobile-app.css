@@ -5827,7 +5827,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   .m-alta .ok { color: #6ee7b7; } .m-alta .am { color: #fcd34d; } .m-alta .ma { color: #fca5a5; } .m-alta .gr { color: #94a3b8; }
   .m-alta-exp { margin: 0; font-size: var(--m-small); color: #a5b4c8; line-height: 1.45; }
-  .m-alta-exp + .m-alta-car, .m-alta-car + .m-alta-exp { margin-top: 12px; }
+  .m-alta-exp + .m-alta-car, .m-alta-car + .m-alta-exp, .m-alta-car + .m-alta-car { margin-top: 12px; }
   .m-alta-car {
     padding: 4px 15px; border-radius: 20px;
     background: var(--tinta); border: 1px solid var(--tinta-borde);
@@ -5871,6 +5871,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     display: block; width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 12px !important;
     border: 1px solid rgba(147,197,253,.5); background: rgba(37,99,235,.28); color: #fff; font-size: var(--m-base); font-weight: 800;
   }
+  .m-altv-nota { margin-top: 6px; font-size: var(--m-small); }
+  #mScreens .m-alta-link.m-altv-x { color: #fca5a5; }
   /* iOS hace zoom en un campo de menos de 16 px: el de arriba va a 16 como
    * mínimo. Esta pantalla sólo existe en el teléfono (mobile-alta). */
   #mScreens .m-alta-link {

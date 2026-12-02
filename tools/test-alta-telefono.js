@@ -9,6 +9,9 @@
  *   2. Cómo va cada paso sale de BarStockAlta.resumen(): las mismas
  *      reglas del escritorio. Lo de la computadora NO es un botón (no
  *      lleva a ningún sitio); Zones y People abren su panel de Settings.
+ *   7. Vendors, en el teléfono: la lista con lo que le falta a cada uno y
+ *      su ficha (códigos de AQUÍ, entrega, correo); cada cambio por las
+ *      funciones del escritorio (alta.cambiarVendor y las demás).
  *   6. Products, en el teléfono (Axel, "permitir set up desde el móvil",
  *      lámina "every step, right there", A): directo al primero al que le
  *      falta algo, uno a la vez; cada toque se guarda con las funciones
@@ -55,11 +58,17 @@ function montar(o) {
       return { ok: true, json: async () => (o.yaConto || cerrado) ? [{ id: 1 }] : [] };
     }
     if (/select=toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [{ toast_restaurant_guid: 'g' }] };
+    if (/locations\?account_id=eq\.[^&]+&select=id,name/.test(u)) return { ok: true, json: async () => [{ id: 'c', name: 'The Crown Tavern' }, { id: 'j', name: 'The Jockey Tavern' }] };
+    if (/vendor_code_mappings\?location_id=in/.test(u)) return { ok: true, json: async () => [{ vendor: 'SOUTHERN' }, { vendor: 'RNDC' }] };
     return { ok: true, json: async () => [] };
   };
   w.state = { master: o.master || [P("Tito's"), P('Aperol', { value: 0 })] };
-  w.BarStockVendorMappingCloud = { listMappings: async () => [{ vendor: 'SOUTHERN', search_term: 'STN' }] };
-  w.BarStockVendorDefaults = { getAllDefaults: async () => [{ vendor: 'SOUTHERN', delivery_day: 3, delivery_time: '16:00:00' }] };
+  w.BarStockVendorMappingCloud = { listMappings: async () => [{ vendor: 'SOUTHERN', search_term: 'STN' }],
+    replaceMappings: async (r) => { hecho.push('reglas:' + r.map(x => x.vendor + '=' + (x.search_term || (x.is_numeric ? '#' : ''))).join(',')); return r; } };
+  w.BarStockVendorDefaults = { getAllDefaults: async () => o.fichas || [{ vendor: 'SOUTHERN', delivery_day: 3, delivery_time: '16:00:00' }],
+    saveDelivery: async (v, d, h) => { hecho.push(`entrega:${v}:${d}:${h}`); return { ok: true }; },
+    saveEmail: async (v, e) => { hecho.push(`correo:${v}:${e}`); return { ok: true }; },
+    removeVendor: async (v) => { hecho.push('quitar:' + v); return { ok: true }; } };
   w.BarStockLocationSettings = { getSettings: async () => { if (o.correosFalla) throw new Error('401 JWT expired'); return { reply_to_email: 'a@b.co' }; } };
   w.BarStockSenderProfile = { getProfile: async () => ({ name: 'Axel' }) };
   w.BarStockZones = { cargar: async () => [] };
@@ -73,6 +82,7 @@ function montar(o) {
   w.BarStockMobileSettings = { abrirPanel: (p) => hecho.push('panel:' + p) };
   const oyentes = [];
   w.BarStockEvents = { on: (e, f) => oyentes.push([e, f]) };
+  w.eval(leer('src/vendor-delivery.js'));
   w.eval(leer('src/bar-packages.js'));
   w.eval(leer('src/alta-locacion.js'));
   w.eval(leer('src/mobile-alta.js'));
@@ -106,14 +116,14 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('una locación sin conteo cerrado abre Setup', !!D.querySelector('.m-alta'));
     prueba('decidido: se encarga (la bienvenida de antes no sale)', await w.BarStockMobileAlta.decidido === true);
     prueba('"Setup" aparece en More', D.getElementById('mMoreAlta').hidden === false);
-    prueba('la banda: "Setup Jockey" y lo de la computadora', banda.some(b => /^Setup Jockey \| On the computer: 2 of 3 ready$/.test(b)), banda.join(' / '));
+    prueba('la banda: "Setup Jockey" y lo de la computadora', banda.some(b => /^Setup Jockey \| On the computer: 1 of 2 ready$/.test(b)), banda.join(' / '));
     prueba('1 Vendors: 1 of 1 ready', /1 of 1 ready/.test(txt(fila(D, 1))));
     prueba('2 Products: lo que falta, en ámbar', /2 · 1 missing something/.test(txt(fila(D, 2))) && !!fila(D, 2).querySelector('.am'));
     prueba('3 Emails: Ready (la regla del escritorio)', /Ready/.test(txt(fila(D, 3))));
     prueba('5 Connections: 1 of 2, TripleSeat sin hoja', /1 of 2 connected · TripleSeat needs its sheet/.test(txt(fila(D, 5))), txt(fila(D, 5)));
     prueba('6 People: 1 at Jockey', /1 at Jockey/.test(txt(fila(D, 6))));
-    prueba('lo de la computadora no es botón ni lleva ›', [1, 3, 5].every(n => fila(D, n).tagName === 'DIV' && /Computer/.test(txt(fila(D, n))) && !fila(D, n).querySelector('.ti-chevron-right')));
-    prueba('Products, Zones, People y First count sí: botones con ›', [2, 4, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
+    prueba('lo de la computadora no es botón ni lleva ›', [3, 5].every(n => fila(D, n).tagName === 'DIV' && /Computer/.test(txt(fila(D, n))) && !fila(D, n).querySelector('.ti-chevron-right')));
+    prueba('Vendors, Products, Zones, People y First count sí: botones con ›', [1, 2, 4, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
     fila(D, 4).click();
     prueba('Zones abre su panel de Settings, el de siempre', hecho.join(',') === 'panel:zones' && !D.querySelector('.m-alta'), hecho.join(','));
     w.BarStockMobileAlta.abrir(); await listo();
@@ -185,6 +195,53 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     fila(D, 2).click();
     await listo();
     prueba('si no se leen las otras locaciones, lo dice y sigue sin propuestas', /Could not read your other locations: locations answered 500/.test(txt(D.querySelector('.m-alta'))) && !D.querySelector('[data-pusa]'));
+  }
+
+  grupo('4. Vendors en el teléfono');
+  {
+    const { w, D, banda, hecho } = montar({ fichas: [{ vendor: 'SOUTHERN', delivery_day: 3, delivery_time: '16:00:00' }, { vendor: 'BREAKTHRU' }] });
+    await listo();
+    fila(D, 1).click();
+    await listo();
+    const Z = () => D.querySelector('.m-alta');
+    const fv = (n) => [...Z().querySelectorAll('[data-vabrir]')].find(b => b.dataset.vabrir === n);
+    prueba('la banda: Vendors, el paso y cuántos listos', banda.some(b => /^Vendors \| Step 1 of 7 · 1 of 2 ready$/.test(b)), banda.slice(-2).join(' / '));
+    prueba('SOUTHERN listo, con sus códigos y su entrega', /✓ Codes STN · Wed/.test(txt(fv('SOUTHERN'))), txt(fv('SOUTHERN')));
+    prueba('BREAKTHRU: lo que le falta, en ámbar (el correo no cuenta)', /Codes and delivery missing/.test(txt(fv('BREAKTHRU'))) && !!fv('BREAKTHRU').querySelector('.am'), txt(fv('BREAKTHRU')));
+    prueba('añadir: los de las otras locaciones, sin los que ya están', !!Z().querySelector('[data-vadd="RNDC"]') && !Z().querySelector('[data-vadd="SOUTHERN"]'));
+    fv('BREAKTHRU').click();
+    await listo();
+    prueba('su ficha, con su nombre en la banda', banda.at(-1) === 'BREAKTHRU | Vendor' && !!D.getElementById('mavPref'));
+    const pf = D.getElementById('mavPref'); pf.value = 'btj'; pf.dispatchEvent(new w.Event('change'));
+    await listo();
+    prueba('los códigos guardan TODAS las reglas de la locación, con la nueva', hecho.at(-1) === 'reglas:SOUTHERN=STN,BREAKTHRU=BTJ', hecho.at(-1));
+    const antes = hecho.length;
+    Z().querySelector('[data-vdia="2"]').click();
+    await listo();
+    prueba('el día solo no guarda medio horario', hecho.length === antes && !!Z().querySelector('[data-vdia="2"].on'));
+    const hr = D.getElementById('mavHora'); hr.value = hr.options[hr.options.length - 3].value; hr.dispatchEvent(new w.Event('change'));
+    await listo();
+    prueba('con la hora, la entrega se guarda', /^entrega:BREAKTHRU:2:/.test(hecho.at(-1)), hecho.at(-1));
+    const ml = D.getElementById('mavMail'); ml.value = ' orders@bt.test '; ml.dispatchEvent(new w.Event('change'));
+    await listo();
+    prueba('el correo, limpio', hecho.at(-1) === 'correo:BREAKTHRU:orders@bt.test');
+    D.getElementById('maGo').click();
+    await listo();
+    prueba('Done vuelve a la lista, ya con los dos listos', banda.at(-1) === 'Vendors | Step 1 of 7 · 2 of 2 ready', banda.at(-1));
+    Z().querySelector('[data-vadd="RNDC"]').click();
+    await listo();
+    prueba('+ RNDC crea su ficha', hecho.at(-1) === 'correo:RNDC:' && !!fv('RNDC'));
+    const nv = D.getElementById('mavNuevo'); nv.value = 'triage'; nv.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' }));
+    await listo();
+    prueba('uno nuevo por su nombre, en mayúsculas', hecho.at(-1) === 'correo:TRIAGE:' && !!fv('TRIAGE'));
+    fv('TRIAGE').click(); await listo();
+    Z().querySelector('[data-v="quitar"]').click(); await listo();
+    prueba('quitar pide un segundo toque', /Tap again to remove TRIAGE/.test(txt(Z())) && !hecho.includes('quitar:TRIAGE'));
+    Z().querySelector('[data-v="quitar"]').click(); await listo();
+    prueba('…y al segundo se va, con sus reglas', hecho.includes('quitar:TRIAGE') && !fv('TRIAGE'));
+    D.getElementById('maGo').click();
+    await listo();
+    prueba('Next: Products › lleva al paso 2', /^Products \| Step 2 of 7/.test(banda.at(-1)), banda.at(-1));
   }
 
   grupo('2. Sin productos, un fallo, y cuándo no se abre');
