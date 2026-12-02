@@ -3117,7 +3117,11 @@ listo = quién firma y a dónde van las respuestas. El correo de cada
 vendor está en el paso 1 ("Edit in step 1"). **La bienvenida vieja**
 (`onboarding.js`, que pide Reply To y remitente a cualquier locación sin
 ellos) espera `BarStockDeskAlta.decidido` y no sale si el asistente se
-encarga (salía encima). **El asistente es sólo del escritorio**: desk-shell
+encarga (salía encima). **Y en una locación sin un conteo cerrado no sale nunca**
+(Axel, 2026-12-02, en el teléfono: "el splash screen anterior sigue
+apareciendo"): lo mira ella misma con `alta.hayConteo` (si no se puede
+leer, tampoco), sin fiarse sólo de que Setup avise a tiempo. Prueba:
+grupo 0 de `test-onboarding`. **El asistente es sólo del escritorio**: desk-shell
 pone `.dk` también en el teléfono, así que mira `(min-width: 641px)` (el
 ANCHO de mobile-shell) y en el teléfono contesta `decidido = false` al
 momento. Prueba: `test-alta-correos`.

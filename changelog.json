@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-152853",
+    "items": [
+      "The old welcome no longer shows up over Setup"
+    ]
+  },
+  {
     "build": "20261202-151711",
     "items": [
       "Knob Creek: its label now matches the real bottle"
@@ -184,13 +190,6 @@
     "build": "20261201-194225",
     "items": [
       "TripleSeat on the desktop scrolls like Sales"
-    ]
-  },
-  {
-    "build": "20261130-234617",
-    "items": [
-      "Toast has its own screen: Products, Money and Week",
-      "The usual of each weekday and the last 8 weeks"
     ]
   }
 ]

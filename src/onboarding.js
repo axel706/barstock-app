@@ -13,6 +13,18 @@
       // manda a la computadora: tampoco sale la bienvenida encima.
       const T = window.BarStockMobileAlta;
       if (T && T.decidido && await T.decidido) return;
+      // Y aunque ninguno de los dos lo diga a tiempo, una locación sin un
+      // conteo cerrado es de Setup: esto lo mira aquí mismo. Fiarse sólo
+      // de `decidido` no bastó (Axel, 2026-12-02, en el teléfono: "el
+      // splash screen anterior sigue apareciendo"); Setup se rinde si la
+      // locación o el armazón tardan, y entonces salía ésta. Si no se
+      // puede leer, tampoco sale: no se enseña a ciegas.
+      const B = window.BarStockAlta;
+      if (B && B.hayConteo) {
+        let hay = false;
+        try { hay = await B.hayConteo(); } catch (e) { console.warn('Onboarding:', e); return; }
+        if (!hay) return;
+      }
       const [settings, profile] = await Promise.all([
         window.BarStockLocationSettings?.getSettings?.(),
         window.BarStockSenderProfile?.getProfile?.()

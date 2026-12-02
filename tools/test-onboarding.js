@@ -17,6 +17,9 @@
  *   5. "Skip this step" guarda solo el Reply To; "Save & continue", los dos.
  *   6. Lo que ya estuviera guardado se trae puesto.
  *   7. Los campos a 16px en táctil (iOS) y no en el escritorio.
+ *   8. En una locación sin un conteo cerrado NO sale, aunque Setup no
+ *      haya dicho a tiempo que se encarga (Axel, 2026-12-02, en el
+ *      teléfono: "el splash screen anterior sigue apareciendo").
  *
  *   node tools/test-onboarding.js
  */
@@ -35,7 +38,7 @@ function prueba(n, c, d) {
 function grupo(t) { console.log('\n' + t); }
 const esperar = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function entorno({ settings = {}, profile = {} } = {}) {
+async function entorno({ settings = {}, profile = {}, alta } = {}) {
   const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {
     url: 'https://app.barstockpro.com/', runScripts: 'outside-only', pretendToBeVisual: true
   });
@@ -44,6 +47,11 @@ async function entorno({ settings = {}, profile = {} } = {}) {
   w.__guardado = [];
   w.BarStockLocationSettings = { getSettings: async () => settings, saveSettings: async (x) => { w.__guardado.push(['settings', x]); } };
   w.BarStockSenderProfile = { getProfile: async () => profile, saveProfile: async (x) => { w.__guardado.push(['perfil', x]); } };
+  if (alta) {
+    w.BarStockAlta = alta;
+    w.BarStockMobileAlta = { decidido: Promise.resolve(false) };
+    w.BarStockDeskAlta = { decidido: Promise.resolve(false) };
+  }
   w.eval(SRC);
   await w.BarStockOnboarding.checkAndShow();
   await esperar(20);
@@ -54,6 +62,16 @@ const escribe = (w, id, v) => { const el = $(w, id); el.value = v; el.dispatchEv
 const visible = (el) => !!el && !el.hidden && el.style.display !== 'none';
 
 (async () => {
+
+grupo('0 · sólo en una locación que ya contó');
+{
+  const nueva = await entorno({ alta: { hayConteo: async () => false } });
+  prueba('locación nueva, aunque Setup no se encargue a tiempo: no sale', !$(nueva, 'bsOnboardingOverlay'));
+  const ciega = await entorno({ alta: { hayConteo: async () => { throw new Error('count_sessions answered 500'); } } });
+  prueba('si no se puede saber si contó: no sale (no se enseña a ciegas)', !$(ciega, 'bsOnboardingOverlay'));
+  const vieja = await entorno({ alta: { hayConteo: async () => true } });
+  prueba('con un conteo cerrado y sin Reply To: sale, como siempre', !!$(vieja, 'bsOnboardingOverlay'));
+}
 
 grupo('1 · paso 1');
 {
