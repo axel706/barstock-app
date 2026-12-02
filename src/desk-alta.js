@@ -8,7 +8,7 @@
 //
 // Los siete pasos (lámina "step 1 and step 2"): 1 vendors (sus códigos y
 // su entrega), 2 productos (la tabla A), 3 correos, 4 zonas, 5
-// conexiones, 6 gente, 7 el primer conteo. Están el 1 y el 2; los demás
+// conexiones, 6 gente, 7 el primer conteo. Están el 1, el 2 y el 3; los demás
 // dicen que se están construyendo (Next nunca se bloquea).
 //
 // El paso 2 es la tabla A: primero los nombres (pegados o de un archivo;
@@ -56,6 +56,16 @@
   let _listosAl = null;   // los que ya estaban listos al entrar (abajo)
   let _verListos = false, _anadir = null, _sel = new Set(), _descartados = [];
   let _aviso = '';        // "Accepting 40 of 152…", "Added 171 products"
+
+  // Paso 3: quién firma (sender_profile) y los correos de la locación
+  // (location_settings). null = sin leer.
+  let _s3 = null;
+
+  // Si el asistente se encarga de esta locación. La bienvenida vieja
+  // (onboarding.js: Reply To y remitente) lo espera y no sale encima: el
+  // paso 3 pide lo mismo.
+  let _decidir;
+  const decidido = new Promise(r => { _decidir = r; });
 
   // ¿Quién puede? Quien no está bajo el candado y tiene "Location
   // settings" (las clases las pone guest.js en el <html>).
@@ -404,6 +414,95 @@
     });
   }
 
+
+  // ── Paso 3 · quién firma y a dónde van las respuestas ──────────────
+  const pareceCorreo = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+  async function cargar3() {
+    _s3 = { leyendo: true };
+    pintar();
+    try {
+      const [aj, pf] = await Promise.all([window.BarStockLocationSettings.getSettings(), window.BarStockSenderProfile.getProfile()]);
+      _s3 = { aj: aj || {}, pf: pf || {} };
+    } catch (e) {
+      _s3 = { aj: {}, pf: {} };
+      _error = 'Could not read the emails: ' + ((e && e.message) || e);
+    }
+    pintar();
+  }
+  // Listo: quién firma (su nombre) y a dónde van las respuestas.
+  const listo3 = () => !!(_s3 && _s3.pf && String(_s3.pf.name || '').trim() && pareceCorreo(_s3.aj && _s3.aj.reply_to_email));
+  function paso3() {
+    // Leyendo, también con su pie: sin él no había ni Next ni Do it later.
+    const leyendo = `<p class="alz-exp">Reading…</p><div class="alz-pie"><span class="alz-est"></span>${pieBotones()}</div>`;
+    if (!_s3) { setTimeout(cargar3, 0); return leyendo; }
+    if (_s3.leyendo) return leyendo;
+    const pf = _s3.pf, aj = _s3.aj;
+    const l = corto(loc());
+    const conCorreo = (_vend || []).filter(v => v.email).length;
+    const campo = (grupo, k, et, ph, tipo) => {
+      const v = (grupo === 'pf' ? pf : aj)[k] || '';
+      const falta = (k === 'name' && !String(v).trim()) || (k === 'reply_to_email' && !pareceCorreo(v));
+      return `<label class="alz-campo"><span>${et}</span><input class="alz-in${falta ? ' alz-vac' : ''}" data-g="${grupo}" data-k="${k}" type="${tipo || 'text'}" value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
+    };
+    return `
+      <p class="alz-exp">Who signs the orders that ${esc(l)} sends, and where the vendors' replies and the reports go. The same as Settings › Sender and Recipients: what you set here is already there.</p>
+      <div class="alz-bloque">
+        <h3>Signed by</h3>
+        <div class="alz-campos">
+          ${campo('pf', 'name', 'Name', 'Who places the orders')}
+          ${campo('pf', 'title', 'Title', 'Bar manager')}
+          ${campo('pf', 'email', 'Email', 'name@…', 'email')}
+          ${campo('pf', 'phone', 'Phone', '(555) 555-5555', 'tel')}
+        </div>
+      </div>
+      <div class="alz-bloque">
+        <h3>Emails</h3>
+        <div class="alz-campos">
+          ${campo('aj', 'reply_to_email', 'Replies go to', 'the vendors answer here', 'email')}
+          ${campo('aj', 'morning_recipients', 'Morning email also to', 'gm@…, bar@… (optional)')}
+        </div>
+        <p class="alz-nota">Each vendor's own email is in step 1: ${conCorreo} of ${(_vend || []).length} have one. <button type="button" class="alz-link" data-ir="uno">Edit in step 1</button></p>
+      </div>
+      <div class="alz-pie"><span class="alz-est">${listo3() ? 'Ready' : `<em>${[!String(pf.name || '').trim() ? 'who signs' : '', !pareceCorreo(aj.reply_to_email) ? 'where replies go' : ''].filter(Boolean).join(' and ')} missing</em>`}</span>${pieBotones()}</div>`;
+  }
+  // Guardar el remitente: los cuatro campos, que es lo que manda
+  // saveProfile. Los ajustes de la locación, con TODO lo que ya tenía:
+  // saveSettings pone a vacío lo que no le llega (borraría los destinatarios
+  // de los reportes y del correo de la mañana).
+  function guardar3(g, k, valor) {
+    const v = String(valor || '').trim();
+    if (g === 'pf') {
+      _s3.pf = Object.assign({}, _s3.pf, { [k]: v });
+      const pf = _s3.pf;
+      return enFila(async () => {
+        const okp = await window.BarStockSenderProfile.saveProfile({ name: pf.name || '', title: pf.title || '', email: pf.email || '', phone: pf.phone || '' });
+        if (!okp) throw new Error('Could not save who signs the orders (see the console for what Supabase answered).');
+        guardado();
+      });
+    }
+    if (k === 'reply_to_email' && v && !pareceCorreo(v)) { _error = `"${v}" is not an email`; pintar(); return _cola; }
+    if (k === 'morning_recipients') {
+      const malos = v.split(/[\s,;]+/).filter(Boolean).filter(x => !pareceCorreo(x));
+      if (malos.length) { _error = `"${malos[0]}" is not an email`; pintar(); return _cola; }
+    }
+    _s3.aj = Object.assign({}, _s3.aj, { [k]: v });
+    const aj = _s3.aj;
+    return enFila(async () => {
+      await window.BarStockLocationSettings.saveSettings({
+        reply_to_email: aj.reply_to_email || null,
+        report_recipients: aj.report_recipients || '',
+        morning_recipients: aj.morning_recipients || ''
+      });
+      guardado();
+    });
+  }
+  function engancharPaso3() {
+    _el.querySelectorAll('input[data-g]').forEach(inp => {
+      inp.onchange = () => guardar3(inp.dataset.g, inp.dataset.k, inp.value);
+      inp.onkeydown = (ev) => { if (ev.key === 'Enter') inp.blur(); };
+    });
+  }
+
   // ── Pintar ────────────────────────────────────────────────────────
   function barra() {
     return `<div class="alz-pasos">${PASOS.map((p, i) => `<span class="${i + 1 < _paso ? 'ok' : i + 1 === _paso ? 'on' : ''}" title="${esc(p.t)}"></span>`).join('')}</div>`;
@@ -470,6 +569,7 @@
     const act = document.activeElement && _el.contains(document.activeElement) ? document.activeElement : null;
     const foco = act && act.closest('.alz-v') ? { i: act.closest('.alz-v').dataset.i, c: act.dataset.c, pos: act.selectionStart }
       : act && act.closest('.alt-f[data-n]') && act.dataset.c ? { n: act.closest('.alt-f').dataset.n, c: act.dataset.c, pos: act.selectionStart }
+      : act && act.dataset.g ? { g: act.dataset.g, k: act.dataset.k, pos: act.selectionStart }
       : act && (act.id === 'alzNuevo' || act.id === 'altNombres') ? { id: act.id, v: act.value } : null;
     _el.innerHTML = `
       <div class="alz-caja">
@@ -477,10 +577,11 @@
         <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
-        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : pasoLuego()}
+        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : pasoLuego()}
       </div>`;
     if (foco) {
       const el = foco.id ? _el.querySelector('#' + foco.id)
+        : foco.g ? _el.querySelector(`input[data-g="${foco.g}"][data-k="${foco.k}"]`)
         : foco.n != null ? [..._el.querySelectorAll('.alt-f[data-n]')].find(f => f.dataset.n === foco.n)?.querySelector(`[data-c="${foco.c}"]`)
         : _el.querySelector(`.alz-v[data-i="${foco.i}"] [data-c="${foco.c}"]`);
       if (el) { el.focus(); if (foco.v != null) el.value = foco.v; if (foco.pos != null && el.setSelectionRange) try { el.setSelectionRange(foco.pos, foco.pos); } catch (e) { /* un select no tiene cursor */ } }
@@ -492,6 +593,7 @@
     _el.querySelectorAll('[data-ir]').forEach(b => {
       b.onclick = () => {
         if (b.dataset.ir === 'luego') return cerrar();
+        if (b.dataset.ir === 'uno') return ir(1);
         ir(_paso + (b.dataset.ir === 'sig' ? 1 : -1));
       };
     });
@@ -510,6 +612,7 @@
       if (x) x.onclick = () => { if (_borrar === v) quitar(v); else { _borrar = v; pintar(); } };
     });
     if (_paso === 2) engancharPaso2();
+    if (_paso === 3) engancharPaso3();
     _el.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => anadir(b.dataset.add); });
     const nuevo = _el.querySelector('#alzNuevo');
     const anadeNuevo = () => { if (nuevo && nuevo.value.trim()) { const n = nuevo.value; nuevo.value = ''; anadir(n); } };
@@ -521,6 +624,7 @@
   function ir(n) {
     _paso = Math.max(1, Math.min(7, n));
     if (_paso === 2) { _orden = null; _sel = new Set(); _aviso = ''; }
+    if (_paso === 3) _s3 = null;
     _guardado = '';
     A().guardarPaso(loc(), _paso);
     pintar();
@@ -573,19 +677,27 @@
   // Al arrancar, en el escritorio: si la locación no ha cerrado un conteo,
   // "Setup" en la barra y el asistente abierto en su paso. Si no se puede
   // saber (la lectura falla), no se abre: no se da por nueva a ciegas.
+  // Sólo en el escritorio: desk-shell pone .dk también en el teléfono (su
+  // hoja actúa por encima de 640 px, el ANCHO de mobile-shell), y en el
+  // teléfono el asistente aún no está pensado.
+  const escritorio = () => !window.matchMedia || window.matchMedia('(min-width: 641px)').matches;
   async function arrancar() {
-    if (!document.body.classList.contains('dk') || !A() || !puede()) return;
+    if (!document.body.classList.contains('dk') || !escritorio() || !A() || !puede()) return _decidir(false);
     let hay;
-    try { hay = await A().hayConteo(); } catch (e) { console.warn('[alta]', e); return; }
-    if (hay) return;
+    try { hay = await A().hayConteo(); } catch (e) { console.warn('[alta]', e); return _decidir(false); }
+    if (hay) return _decidir(false);
     ponerSetup();
-    abrir();
+    _decidir(abrir());
   }
   function esperar(n) {
+    // En el teléfono, de una vez: la bienvenida de siempre no tiene que
+    // esperar a nadie.
+    if (!escritorio()) return _decidir(false);
     // El armazón pone .dk y los permisos llegan con la sesión: se espera a
     // las dos cosas, como desk-home.
     if (!document.body.classList.contains('dk') || !(window.BARSTOCK_CONFIG || {}).LOCATION_NAME) {
       if (n < 60) setTimeout(() => esperar(n + 1), 100);
+      else _decidir(false);
       return;
     }
     arrancar();
@@ -593,5 +705,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(() => esperar(0), 0));
   else setTimeout(() => esperar(0), 0);
 
-  window.BarStockDeskAlta = { abrir, cerrar, arrancar, _estado: () => ({ paso: _paso, vendores: _vend, error: _error }), _cola: () => _cola };
+  window.BarStockDeskAlta = { abrir, cerrar, arrancar, decidido, _estado: () => ({ paso: _paso, vendores: _vend, error: _error }), _cola: () => _cola };
 })();

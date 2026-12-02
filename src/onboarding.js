@@ -4,6 +4,11 @@
 
   async function checkAndShow() {
     try {
+      // Una locación nueva la da de alta el asistente (desk-alta.js), cuyo
+      // paso 3 pide lo mismo: si él se encarga, esta bienvenida no sale
+      // encima. Sin él (el teléfono), sigue como siempre.
+      const A = window.BarStockDeskAlta;
+      if (A && A.decidido && await A.decidido) return;
       const [settings, profile] = await Promise.all([
         window.BarStockLocationSettings?.getSettings?.(),
         window.BarStockSenderProfile?.getProfile?.()

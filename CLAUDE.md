@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 194 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 195 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 194 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 195 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3037,7 +3037,26 @@ fijo al entrar): lo que ya estaba listo va abajo en "Ready · N".
 letras del principio, que las reglas no reconocen, TODOS con el mismo
 vendor puesto a mano → propone la regla; uno distinto lo impide; "Yes"
 la añade a las de la locación (`replaceMappings`, sin perder las demás).
-Prueba: `test-alta-tabla`. Falta: los pasos 3–7 y el teléfono.
+Prueba: `test-alta-tabla`.
+
+**Paso 3, quién firma y los correos** (2026-12-02): lo mismo que Settings
+› Sender y Recipients. "Signed by" (nombre, título, correo y teléfono de
+`sender_profile`, con `saveProfile`, que manda los cuatro) y "Emails"
+(Replies go to = `reply_to_email`, y "Morning email also to" =
+`morning_recipients`). **`saveSettings` se llama con TODO lo que tenía la
+locación** (reply-to, `report_recipients` y `morning_recipients`): pone a
+vacío lo que no le llega. Un correo mal escrito no se guarda y se dice;
+listo = quién firma y a dónde van las respuestas. El correo de cada
+vendor está en el paso 1 ("Edit in step 1"). **La bienvenida vieja**
+(`onboarding.js`, que pide Reply To y remitente a cualquier locación sin
+ellos) espera `BarStockDeskAlta.decidido` y no sale si el asistente se
+encarga (salía encima). Su propio Save sigue llamando a `saveSettings`
+sólo con el reply-to: borraría los destinatarios de la locación; está
+anotado, sin tocar. **El asistente es sólo del escritorio**: desk-shell
+pone `.dk` también en el teléfono, así que mira `(min-width: 641px)` (el
+ANCHO de mobile-shell) y en el teléfono contesta `decidido = false` al
+momento. Prueba: `test-alta-correos`. Falta: los pasos 4–7 y el
+teléfono.
 
 ## Pendientes conocidos
 

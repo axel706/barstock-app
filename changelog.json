@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-001858",
+    "items": [
+      "Setup step 3: who signs the orders and the emails"
+    ]
+  },
+  {
     "build": "20261202-001114",
     "items": [
       "Setup step 2: paste the product names",
@@ -186,12 +192,6 @@
     "build": "20261128-224543",
     "items": [
       "Morning email: yesterday's invoices and what came short"
-    ]
-  },
-  {
-    "build": "20261128-223907",
-    "items": [
-      "Morning email: yesterday's standout drink"
     ]
   }
 ]
