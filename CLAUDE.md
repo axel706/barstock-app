@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 195 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 196 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1582,7 +1582,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 195 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 196 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3055,8 +3055,16 @@ sólo con el reply-to: borraría los destinatarios de la locación; está
 anotado, sin tocar. **El asistente es sólo del escritorio**: desk-shell
 pone `.dk` también en el teléfono, así que mira `(min-width: 641px)` (el
 ANCHO de mobile-shell) y en el teléfono contesta `decidido = false` al
-momento. Prueba: `test-alta-correos`. Falta: los pasos 4–7 y el
-teléfono.
+momento. Prueba: `test-alta-correos`.
+
+**Paso 4, las zonas (opcional)** (2026-12-02): la lista de `zones.js`
+(`locations.zones`), la de Settings › Zones. Se lee con `cargar(true)` y
+se guarda ENTERA con `guardarLista` a cada cambio (limpia vacíos y
+repetidos). Las de las otras locaciones se ofrecen con un toque, sin
+repetir (Bar y bar son una); ★ elige con qué zona empieza cada conteo
+(`default_zone`), y quitar la ★ deja otra en su lugar. Sin zonas, Next
+sigue: "Optional · you can skip it". Prueba: `test-alta-zonas`. Falta:
+los pasos 5–7 y el teléfono.
 
 ## Pendientes conocidos
 

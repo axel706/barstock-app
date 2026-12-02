@@ -8,7 +8,7 @@
 //
 // Los siete pasos (lámina "step 1 and step 2"): 1 vendors (sus códigos y
 // su entrega), 2 productos (la tabla A), 3 correos, 4 zonas, 5
-// conexiones, 6 gente, 7 el primer conteo. Están el 1, el 2 y el 3; los demás
+// conexiones, 6 gente, 7 el primer conteo. Están del 1 al 4; los demás
 // dicen que se están construyendo (Next nunca se bloquea).
 //
 // El paso 2 es la tabla A: primero los nombres (pegados o de un archivo;
@@ -60,6 +60,9 @@
   // Paso 3: quién firma (sender_profile) y los correos de la locación
   // (location_settings). null = sin leer.
   let _s3 = null;
+
+  // Paso 4: las zonas (locations.zones, zones.js). null = sin leer.
+  let _s4 = null;
 
   // Si el asistente se encarga de esta locación. La bienvenida vieja
   // (onboarding.js: Reply To y remitente) lo espera y no sale encima: el
@@ -503,6 +506,95 @@
     });
   }
 
+
+  // ── Paso 4 · las zonas (opcional) ──────────────────────────────────
+  // La lista de zones.js, la misma de Settings › Zones: dónde están las
+  // botellas, para contar zona por zona y para "¿dónde hay?". Sin zonas el
+  // conteo va como siempre, por eso es opcional. Se guarda la lista entera
+  // con guardarLista (limpia vacíos y repetidos) a cada cambio.
+  async function cargar4() {
+    _s4 = { leyendo: true };
+    const Zs = window.BarStockZones;
+    try {
+      const zonas = Zs ? (await Zs.cargar(true)).slice() : [];
+      _s4 = { zonas, def: Zs ? Zs.porDefecto() : '', otras: [] };
+    } catch (e) {
+      _s4 = { zonas: [], def: '', otras: [] };
+      _error = 'Could not read the zones: ' + ((e && e.message) || e);
+    }
+    pintar();
+    // Las de las otras locaciones, para añadirlas con un toque.
+    try {
+      const c = window.BARSTOCK_CONFIG || {};
+      const r = await fetch(`${c.SUPABASE_URL}/rest/v1/locations?account_id=eq.${encodeURIComponent(c.ACCOUNT_ID || 'wjm-hospitality')}&select=name,zones`,
+        { headers: { apikey: c.SUPABASE_KEY, Authorization: `Bearer ${c.SUPABASE_KEY}` } });
+      if (r.ok) {
+        const filas = await r.json();
+        const otras = [];
+        (Array.isArray(filas) ? filas : []).filter(f => f.name !== loc()).forEach(f => (Array.isArray(f.zones) ? f.zones : []).forEach(z => {
+          const t = String(z || '').trim();
+          if (t && !otras.some(x => x.toLowerCase() === t.toLowerCase())) otras.push(t);
+        }));
+        if (_s4 && !_s4.leyendo) { _s4.otras = otras; pintar(); }
+      }
+    } catch (e) { /* sin sugerencias: se escriben a mano */ }
+  }
+  function paso4() {
+    const leyendo = `<p class="alz-exp">Reading…</p><div class="alz-pie"><span class="alz-est"></span>${pieBotones()}</div>`;
+    if (!_s4) { setTimeout(cargar4, 0); return leyendo; }
+    if (_s4.leyendo) return leyendo;
+    const l = corto(loc());
+    const z = _s4.zonas;
+    const otras = (_s4.otras || []).filter(o => !z.some(x => x.toLowerCase() === o.toLowerCase()));
+    return `
+      <p class="alz-exp">Where the bottles are at ${esc(l)}: the bar, the back bar, a closet… The count then goes zone by zone, and "Do we have" says where each bottle was counted. Optional: without zones the count works as always. The same list as Settings › Zones.</p>
+      <div class="alz-bloque">
+        <h3>Zones</h3>
+        <div class="alz-zonas">
+          ${z.length ? z.map((n, i) => `
+            <span class="alz-zona${n === _s4.def ? ' def' : ''}" data-z="${i}">
+              <button type="button" class="alz-zdef" data-zdef="${i}" title="${n === _s4.def ? 'Every count starts here' : 'Start every count here'}">${n === _s4.def ? '★' : '☆'}</button>
+              <b>${esc(n)}</b>
+              <button type="button" class="alz-zx" data-zx="${i}" title="Remove">✕</button>
+            </span>`).join('') : '<span class="alz-nota">No zones yet.</span>'}
+        </div>
+        <div class="alz-add">
+          ${otras.map(o => `<button type="button" class="alz-chip" data-zadd="${esc(o)}">+ ${esc(o)}</button>`).join('')}
+          <span class="alz-nuevo"><input class="alz-in" id="alzZona" placeholder="New zone" aria-label="New zone name"><button type="button" class="alz-chip" data-zadd-nueva>+ Add</button></span>
+          ${otras.length ? '<small>From your other locations.</small>' : ''}
+        </div>
+        ${z.length ? '<p class="alz-nota">★ is where every new count starts.</p>' : ''}
+      </div>
+      <div class="alz-pie"><span class="alz-est">${z.length ? `${z.length} zone${z.length === 1 ? '' : 's'}` : 'Optional · you can skip it'}</span>${pieBotones()}</div>`;
+  }
+  function guardar4(zonas, def) {
+    _s4.zonas = zonas;
+    _s4.def = zonas.includes(def) ? def : (zonas[0] || '');
+    pintar();
+    return enFila(async () => {
+      const limpias = await window.BarStockZones.guardarLista(zonas, _s4.def);
+      _s4.zonas = limpias.slice();
+      _s4.def = window.BarStockZones.porDefecto();
+      guardado();
+    });
+  }
+  function engancharPaso4() {
+    if (!_s4 || _s4.leyendo) return;
+    const add = (n) => {
+      const t = String(n || '').trim();
+      if (!t || _s4.zonas.some(x => x.toLowerCase() === t.toLowerCase())) return;
+      guardar4(_s4.zonas.concat([t]), _s4.def);
+    };
+    _el.querySelectorAll('[data-zadd]').forEach(b => { b.onclick = () => add(b.dataset.zadd); });
+    const inp = _el.querySelector('#alzZona');
+    const nueva = () => { if (inp && inp.value.trim()) { const v = inp.value; inp.value = ''; add(v); } };
+    const bn = _el.querySelector('[data-zadd-nueva]');
+    if (bn) bn.onclick = nueva;
+    if (inp) inp.onkeydown = (ev) => { if (ev.key === 'Enter') nueva(); };
+    _el.querySelectorAll('[data-zx]').forEach(b => { b.onclick = () => { const i = Number(b.dataset.zx); guardar4(_s4.zonas.filter((_, k) => k !== i), _s4.def); }; });
+    _el.querySelectorAll('[data-zdef]').forEach(b => { b.onclick = () => guardar4(_s4.zonas.slice(), _s4.zonas[Number(b.dataset.zdef)]); });
+  }
+
   // ── Pintar ────────────────────────────────────────────────────────
   function barra() {
     return `<div class="alz-pasos">${PASOS.map((p, i) => `<span class="${i + 1 < _paso ? 'ok' : i + 1 === _paso ? 'on' : ''}" title="${esc(p.t)}"></span>`).join('')}</div>`;
@@ -570,14 +662,14 @@
     const foco = act && act.closest('.alz-v') ? { i: act.closest('.alz-v').dataset.i, c: act.dataset.c, pos: act.selectionStart }
       : act && act.closest('.alt-f[data-n]') && act.dataset.c ? { n: act.closest('.alt-f').dataset.n, c: act.dataset.c, pos: act.selectionStart }
       : act && act.dataset.g ? { g: act.dataset.g, k: act.dataset.k, pos: act.selectionStart }
-      : act && (act.id === 'alzNuevo' || act.id === 'altNombres') ? { id: act.id, v: act.value } : null;
+      : act && (act.id === 'alzNuevo' || act.id === 'altNombres' || act.id === 'alzZona') ? { id: act.id, v: act.value } : null;
     _el.innerHTML = `
       <div class="alz-caja">
         ${barra()}
         <div class="alz-k">STEP ${_paso} OF 7 · ${esc(p.t.toUpperCase())}${p.opcional ? ' · OPTIONAL' : ''}</div>
         <h2>${esc(p.h(corto(loc())))}</h2>
         ${_error ? `<p class="alz-err">${esc(_error)}</p>` : _guardado ? `<p class="alz-ok">${esc(_guardado)}</p>` : ''}
-        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : pasoLuego()}
+        ${_paso === 1 ? paso1() : _paso === 2 ? paso2() : _paso === 3 ? paso3() : _paso === 4 ? paso4() : pasoLuego()}
       </div>`;
     if (foco) {
       const el = foco.id ? _el.querySelector('#' + foco.id)
@@ -613,6 +705,7 @@
     });
     if (_paso === 2) engancharPaso2();
     if (_paso === 3) engancharPaso3();
+    if (_paso === 4) engancharPaso4();
     _el.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => anadir(b.dataset.add); });
     const nuevo = _el.querySelector('#alzNuevo');
     const anadeNuevo = () => { if (nuevo && nuevo.value.trim()) { const n = nuevo.value; nuevo.value = ''; anadir(n); } };
@@ -625,6 +718,7 @@
     _paso = Math.max(1, Math.min(7, n));
     if (_paso === 2) { _orden = null; _sel = new Set(); _aviso = ''; }
     if (_paso === 3) _s3 = null;
+    if (_paso === 4) _s4 = null;
     _guardado = '';
     A().guardarPaso(loc(), _paso);
     pintar();

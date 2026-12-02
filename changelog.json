@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-002804",
+    "items": [
+      "Setup step 4: the zones of the new location"
+    ]
+  },
+  {
     "build": "20261202-001858",
     "items": [
       "Setup step 3: who signs the orders and the emails"
@@ -186,12 +192,6 @@
     "build": "20261128-225456",
     "items": [
       "Morning email: a clearer subject, status first"
-    ]
-  },
-  {
-    "build": "20261128-224543",
-    "items": [
-      "Morning email: yesterday's invoices and what came short"
     ]
   }
 ]
