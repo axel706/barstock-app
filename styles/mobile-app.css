@@ -5872,6 +5872,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     border: 1px solid rgba(147,197,253,.5); background: rgba(37,99,235,.28); color: #fff; font-size: var(--m-base); font-weight: 800;
   }
   .m-altv-nota { margin-top: 6px; font-size: var(--m-small); }
+  .m-altx-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--m-small); }
+  .m-altx-t b { font-size: var(--m-strong); }
+  .m-altx-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: var(--m-small); }
+  .m-altx-r.sug { padding: 8px 10px; border-radius: 12px; border-top-color: transparent; background: rgba(37,99,235,.22); }
+  .m-altx-r > span:first-child { min-width: 0; }
+  .m-altx-r b { font-size: var(--m-base); }
+  .m-altx-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .m-altx-barra i { display: block; height: 100%; background: #38bdf8; }
   #mScreens .m-alta-link.m-altv-x { color: #fca5a5; }
   /* iOS hace zoom en un campo de menos de 16 px: el de arriba va a 16 como
    * mínimo. Esta pantalla sólo existe en el teléfono (mobile-alta). */

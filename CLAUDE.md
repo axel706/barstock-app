@@ -3163,7 +3163,15 @@ MORNING EMAIL ALSO TO, en ámbar lo que falta para estar listo), cada campo
 al salir de él con `alta.cambiarCorreo` (también salió de desk-alta: el
 remitente con sus cuatro campos, los ajustes con TODO lo que ya tenía la
 locación; un correo mal escrito lanza y no se guarda), y "Next: Zones ›"
-abre su panel de Settings. Sigue en "Computer": Connections.
+abre su panel de Settings. **Hecho: 5 Connections**, y con él ya no
+queda nada en "Computer": Toast se conecta como en el escritorio (los
+restaurantes del login, el propuesto con Connect, "In use · Crown" sin
+botón, pegar el GUID) por `alta.toastVincular`, y después la historia de
+90 días con su avance (`_hist`, fuera del paso: sigue al volver);
+MarginEdge sólo dice dónde se elige (su asistente es del escritorio) y
+TripleSeat, si tiene su hoja. "Next: People ›" abre su panel. La banda
+de Setup dice cuántos pasos de los que cuentan están listos ("2 of 4
+steps ready").
 
 ## Pendientes conocidos
 

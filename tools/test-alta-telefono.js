@@ -59,7 +59,10 @@ function montar(o) {
       if (o.conteoFalla) return { ok: false, status: 500, text: async () => 'boom' };
       return { ok: true, json: async () => (o.yaConto || cerrado) ? [{ id: 1 }] : [] };
     }
-    if (/select=toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [{ toast_restaurant_guid: 'g' }] };
+    if (/select=name,toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [
+      { name: 'The Crown Tavern', toast_restaurant_guid: CR }, { name: 'The Jockey Tavern', toast_restaurant_guid: null }] };
+    if (/toast_sales_days/.test(u)) return { ok: true, json: async () => [] };
+    if (/select=toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [{ toast_restaurant_guid: o.sinToast ? null : 'g' }] };
     if (/locations\?account_id=eq\.[^&]+&select=id,name/.test(u)) return { ok: true, json: async () => [{ id: 'c', name: 'The Crown Tavern' }, { id: 'j', name: 'The Jockey Tavern' }] };
     if (/vendor_code_mappings\?location_id=in/.test(u)) return { ok: true, json: async () => [{ vendor: 'SOUTHERN' }, { vendor: 'RNDC' }] };
     return { ok: true, json: async () => [] };
@@ -83,6 +86,16 @@ function montar(o) {
   w.BarStockWeeklyCycle = { estado: () => est, empezarDeNuevo: async () => { hecho.push('ciclo'); est = 'step2'; } };
   w.BarStockScanCount = { open: () => hecho.push('escaner') };
   w.BarStockMobile = { enBanda: (t, s) => banda.push(t + ' | ' + s), alVolverBanda: () => {}, salirBanda: () => {}, sinPestana: () => {}, alIrse: () => () => {} };
+  const llamadas = [];
+  w.BarStockDevPanel = { llamar: async (prov, accion, params) => {
+    llamadas.push(accion + (params && params.restaurante ? ':' + params.restaurante : '') + (params && params.fecha ? ':' + params.fecha : ''));
+    if (accion === 'restaurants') return { ok: true, restaurantes: [
+      { guid: CR, nombre: 'The Crown Tavern', acceso: true }, { guid: JK, nombre: 'Jockey Tavern', acceso: true },
+      { guid: HV, nombre: 'Harvest Seasonal', acceso: false, status: 403 }] };
+    if (accion === 'vincular') return o.vincularFalla ? { ok: false, error: 'That Toast restaurant is already linked to The Crown Tavern.' } : { ok: true, guid: params.restaurante, nombre: 'Jockey Tavern' };
+    if (accion === 'sync') return { ok: true };
+    return { ok: false };
+  } };
   w.BarStockMobileSettings = { abrirPanel: (p) => hecho.push('panel:' + p) };
   const oyentes = [];
   w.BarStockEvents = { on: (e, f) => oyentes.push([e, f]) };
@@ -107,8 +120,9 @@ function montar(o) {
   };
   w.BarStockAlta.anadir = async (filas) => { guardados.push(['anadir', filas.map(f => f.item).join(',')]);
     filas.forEach(f => w.state.master.push({ item: f.item, code: '', vendor: 'UNKNOWN', value: 0, category: '', bottleSizeMl: null })); return { anadidos: filas.length }; };
-  return { w, D: w.document, hecho, banda, oyentes, guardados, cerrar: () => { cerrado = true; } };
+  return { w, D: w.document, hecho, banda, oyentes, guardados, llamadas, cerrar: () => { cerrado = true; } };
 }
+const CR = 'aaaaaaaa-0000-0000-0000-000000000001', JK = 'aaaaaaaa-0000-0000-0000-000000000003', HV = 'aaaaaaaa-0000-0000-0000-000000000004';
 const listo = () => espera(80);
 const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => txt(f.querySelector('b')).startsWith(n + ' '));
 
@@ -120,14 +134,13 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('una locación sin conteo cerrado abre Setup', !!D.querySelector('.m-alta'));
     prueba('decidido: se encarga (la bienvenida de antes no sale)', await w.BarStockMobileAlta.decidido === true);
     prueba('"Setup" aparece en More', D.getElementById('mMoreAlta').hidden === false);
-    prueba('la banda: "Setup Jockey" y lo de la computadora', banda.some(b => /^Setup Jockey \| On the computer: 0 of 1 ready$/.test(b)), banda.join(' / '));
+    prueba('la banda: "Setup Jockey" y cuántos pasos están listos', banda.some(b => /^Setup Jockey \| 2 of 4 steps ready$/.test(b)), banda.join(' / '));
     prueba('1 Vendors: 1 of 1 ready', /1 of 1 ready/.test(txt(fila(D, 1))));
     prueba('2 Products: lo que falta, en ámbar', /2 · 1 missing something/.test(txt(fila(D, 2))) && !!fila(D, 2).querySelector('.am'));
     prueba('3 Emails: Ready (la regla del escritorio)', /Ready/.test(txt(fila(D, 3))));
     prueba('5 Connections: 1 of 2, TripleSeat sin hoja', /1 of 2 connected · TripleSeat needs its sheet/.test(txt(fila(D, 5))), txt(fila(D, 5)));
     prueba('6 People: 1 at Jockey', /1 at Jockey/.test(txt(fila(D, 6))));
-    prueba('lo de la computadora no es botón ni lleva ›', [5].every(n => fila(D, n).tagName === 'DIV' && /Computer/.test(txt(fila(D, n))) && !fila(D, n).querySelector('.ti-chevron-right')));
-    prueba('Vendors, Products, Emails, Zones, People y First count sí: botones con ›', [1, 2, 3, 4, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
+    prueba('nada queda en "Computer": los siete pasos son botones con ›', [1, 2, 3, 4, 5, 6, 7].every(n => !/Computer/.test(txt(fila(D, n)))) && [1, 2, 3, 4, 5, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
     fila(D, 4).click();
     prueba('Zones abre su panel de Settings, el de siempre', hecho.join(',') === 'panel:zones' && !D.querySelector('.m-alta'), hecho.join(','));
     w.BarStockMobileAlta.abrir(); await listo();
@@ -271,6 +284,48 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     D.getElementById('maGo').click();
     await listo();
     prueba('Next: Zones › abre su panel de Settings', hecho.at(-1) === 'panel:zones' && !D.querySelector('.m-alta'));
+  }
+
+  grupo('6. Connections en el teléfono: Toast se conecta aquí');
+  {
+    const { w, D, banda, hecho, llamadas } = montar({ sinToast: true });
+    await listo();
+    fila(D, 5).click();
+    await listo();
+    const Z = () => D.querySelector('.m-alta');
+    const car = (n) => [...Z().querySelectorAll('.m-alta-car')].find(c => txt(c.querySelector('.m-altx-t b')) === n);
+    prueba('la banda: Connections, el paso y cuántas conectadas', banda.at(-1) === 'Connections | Step 5 of 7 · 0 of 2 connected', banda.at(-1));
+    prueba('Toast sin conectar pide su restaurante, sin Supabase', /Not connected/.test(txt(car('Toast'))) && /Pick Jockey's restaurant/.test(txt(car('Toast'))) && !/Supabase/.test(txt(Z())));
+    const r = (g) => car('Toast').querySelector(`[data-xg="${g}"]`);
+    prueba('el que se llama como la locación, propuesto con Connect', !!r(JK) && txt(r(JK)) === 'Connect' && r(JK).closest('.m-altx-r').classList.contains('sug'));
+    prueba('lo de otra locación, sin botón: "In use · Crown"', !r(CR) && /In use · Crown/.test(txt(car('Toast'))));
+    prueba('lo que el login no abre, sin botón y con su código', !r(HV) && /Can't open it \(403\)/.test(txt(car('Toast'))));
+    prueba('MarginEdge dice dónde se elige (su asistente es del escritorio)', /Settings › Connections › MarginEdge/.test(txt(car('MarginEdge'))));
+    prueba('TripleSeat: 15362, sin hoja', /Location 15362/.test(txt(car('TripleSeat'))) && /Needs its sheet/.test(txt(car('TripleSeat'))));
+    r(JK).click();
+    await espera(300);
+    prueba('Connect va al servidor con ese restaurante', llamadas.includes('vincular:' + JK), llamadas.join(','));
+    prueba('…y después carga la historia de ventas, día por día', llamadas.filter(l => l.startsWith('sync')).length === 90, String(llamadas.filter(l => l.startsWith('sync')).length));
+    prueba('Toast conectado, con su nombre y la historia cargada', /● Connected/.test(txt(car('Toast'))) && /Linked to Jockey Tavern/.test(txt(car('Toast'))) && /Sales history loaded · 90 days/.test(txt(car('Toast'))), txt(car('Toast')));
+    D.getElementById('maGo').click();
+    await listo();
+    prueba('Next: People › abre su panel de Settings', hecho.at(-1) === 'panel:bartenders' && !D.querySelector('.m-alta'));
+  }
+  {
+    const { D, llamadas } = montar({ sinToast: true, vincularFalla: true });
+    await listo();
+    fila(D, 5).click();
+    await listo();
+    D.querySelector(`[data-xg="${JK}"]`).click();
+    await listo();
+    const Z = D.querySelector('.m-alta');
+    prueba('si el servidor dice que no, lo dice y Toast sigue sin conectar', /already linked to The Crown Tavern/.test(txt(Z)) && /Not connected/.test(txt(Z)) && !llamadas.some(l => l.startsWith('sync')));
+    D.querySelector('[data-x="verpegar"]').click();
+    const g = D.getElementById('maxGuid');
+    g.value = 'no-es-un-guid';
+    D.querySelector('[data-x="pegar"]').click();
+    await listo();
+    prueba('pegar un GUID mal escrito: lo dice y no llama', llamadas.filter(l => l.startsWith('vincular')).length === 1 && /look right/.test(txt(D.querySelector('.m-alta'))), txt(D.querySelector('.m-alta')).slice(0, 200));
   }
 
   grupo('2. Sin productos, un fallo, y cuándo no se abre');

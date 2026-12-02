@@ -1,14 +1,14 @@
 // ── Setup en el teléfono (Axel, 2026-12-02, lámina B) ──────────────────
 //
-// "El teléfono revisa, la computadora escribe". El asistente del
-// escritorio (desk-alta.js) tiene siete pasos; en el teléfono teclear
-// códigos y precios de 200 productos no tiene sentido, y lo que se hace
-// de pie en la barra sí: las zonas, la gente y el primer conteo. Así que
-// es UNA pantalla con los siete pasos y cómo va cada uno:
-//   · 5 Connections dice "Computer" y lo que le falta. No se tocan: no son botones (una fila que se toca y no lleva
-//     a ningún sitio mentiría). Axel pidió después hacerlo todo desde el
-//     teléfono (lámina "every step, right there"): van pasando aquí uno
-//     a uno; 1 Vendors, 2 Products y 3 Emails ya son suyos (abajo).
+// Empezó como "el teléfono revisa, la computadora escribe": UNA pantalla
+// con los siete pasos y cómo va cada uno, y los de mucho teclear en la
+// computadora. Axel pidió después hacerlo todo desde el teléfono (lámina
+// "Setup on the phone · every step, right there"), y cada fila abre ya su
+// paso aquí:
+//   · 1 Vendors, 2 Products, 3 Emails y 5 Connections, con las MISMAS
+//     funciones del escritorio (alta-locacion). En 5, Toast se conecta
+//     aquí; MarginEdge sólo dice dónde, porque su asistente es del
+//     escritorio (Settings del teléfono no lo tiene).
 //   · 4 Zones y 6 People abren su panel de Settings, el mismo de siempre
 //     (`BarStockMobileSettings.abrirPanel`), no una copia.
 //   · 7 y el botón fijo empiezan el primer conteo, por el mismo camino del
@@ -35,6 +35,12 @@
   let _v = null;
   // El paso 3 abierto: { pf, aj, … }; null en la lista.
   let _c = null;
+  // El paso 5 abierto: lo de alta.conexiones y la lista de Toast.
+  let _x = null;
+  // La historia de ventas de Toast que se está cargando: vive fuera del
+  // paso para que salir y volver la siga enseñando (corre mientras la app
+  // esté abierta).
+  let _hist = null;
   let _decidir;
   const decidido = new Promise(r => { _decidir = r; });
 
@@ -58,7 +64,7 @@
         : { t: `${p.total} · ${p.total - p.listos} missing something`, tono: 'am' }) },
       { n: 3, t: 'Emails', ir: 'correos', e: err(c) || (c.listo ? { t: 'Ready', tono: 'ok' } : { t: 'Who signs or where replies go missing', tono: 'am' }) },
       { n: 4, t: 'Zones', opc: true, ir: 'zones', e: err(z) || (z.total ? { t: `${z.total} zone${z.total === 1 ? '' : 's'}`, tono: 'ok' } : { t: 'None yet', tono: 'gr' }) },
-      { n: 5, t: 'Connections', donde: 'pc', e: err(x) || { t: `${nCon} of 2 connected${x.ts ? (x.tsHoja ? ' · TripleSeat ready' : ' · TripleSeat needs its sheet') : ''}`, tono: nCon === 2 ? 'ok' : 'am' } },
+      { n: 5, t: 'Connections', ir: 'conexiones', e: err(x) || { t: `${nCon} of 2 connected${x.ts ? (x.tsHoja ? ' · TripleSeat ready' : ' · TripleSeat needs its sheet') : ''}`, tono: nCon === 2 ? 'ok' : 'am' } },
       { n: 6, t: 'People', opc: true, ir: 'bartenders', e: err(g) || { t: g.total ? `${g.total} at ${corto(loc())}` : 'Nobody yet', tono: g.total ? 'ok' : 'gr' } },
       { n: 7, t: 'First count', ir: 'contar', e: k.contando ? { t: 'A count is open', tono: 'am' } : { t: 'Not started', tono: 'gr' } }
     ];
@@ -69,13 +75,14 @@
     if (_p) return pintarP();
     if (_v) return pintarV();
     if (_c) return pintarC();
+    if (_x) return pintarX();
     banda();
     if (!_r) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
     const fs = filas(_r);
     const prod = _r.productos && !_r.productos.error ? _r.productos.total : 0;
     const contando = !!(_r.conteo && _r.conteo.contando);
     _el.innerHTML = `
-      <p class="m-alta-exp">Connections are done on the computer, in Setup. The rest, right here.</p>
+      <p class="m-alta-exp">Each step opens right here. What you set is also on the computer, in Setup.</p>
       <div class="m-alta-car">
         ${fs.map(f => {
           const cuerpo = `<span class="m-alta-tx"><b>${f.n} ${esc(f.t)}</b>${f.opc ? ' <span class="gr">optional</span>' : ''}<br><span class="${f.e.tono}">${f.e.tono === 'ma' ? '!' : f.e.tono === 'gr' ? '○' : '●'} ${esc(f.e.t)}</span></span>`;
@@ -92,8 +99,10 @@
   function banda() {
     const m = M();
     if (!m || !m.enBanda) return;
-    const fs = _r ? filas(_r).filter(f => f.donde === 'pc') : [];
-    m.enBanda('Setup ' + corto(loc()), _r ? `On the computer: ${fs.filter(f => f.e.tono === 'ok').length} of ${fs.length} ready` : '');
+    // Sólo los pasos que hacen falta (los opcionales no cuentan) y el
+    // conteo, que termina el alta y nunca sale "listo" aquí.
+    const fs = _r ? filas(_r).filter(f => !f.opc && f.n !== 7) : [];
+    m.enBanda('Setup ' + corto(loc()), _r ? `${fs.filter(f => f.e.tono === 'ok').length} of ${fs.length} steps ready` : '');
     if (m.alVolverBanda) m.alVolverBanda(cerrar);
   }
 
@@ -119,6 +128,7 @@
     if (_p) return alTocarP(ev);
     if (_v) return alTocarV(ev);
     if (_c) return alTocarC(ev);
+    if (_x) return alTocarX(ev);
     const b = ev.target.closest('[data-ir], #maGo');
     if (!b || b.disabled) return;
     const ir = b.id === 'maGo' ? 'contar' : b.dataset.ir;
@@ -126,6 +136,7 @@
     if (ir === 'productos') return abrirProductos();
     if (ir === 'vendores') return abrirVendores();
     if (ir === 'correos') return abrirCorreos();
+    if (ir === 'conexiones') return abrirConexiones();
     // Al panel de Settings: esta pantalla se cierra (es una pantalla de
     // encima) y vuelve con "Setup" de More.
     cerrar();
@@ -309,6 +320,118 @@
     if (S && S.abrirPanel) S.abrirPanel('zones');
   }
 
+  // ── Paso 5 en el teléfono: las conexiones ───────────────────────────
+  // Toast se conecta como en el escritorio (lámina "Connecting Toast ·
+  // without Supabase", A): los restaurantes que abre el login, el que se
+  // llama como la locación propuesto, lo de otra locación sin botón, y
+  // Connect por el SERVIDOR (alta.toastVincular); después la historia de
+  // ventas con su avance (alta.toastHistoria). MarginEdge y TripleSeat
+  // sólo dicen cómo están: el asistente de MarginEdge es del escritorio.
+  async function abrirConexiones() {
+    _x = { leyendo: true };
+    pintar();
+    const x = _x;
+    try { Object.assign(x, await A().conexiones()); } catch (e) { x.toast = 'error'; x.toastError = String((e && e.message) || e); }
+    x.leyendo = false;
+    if (_x !== x) return;
+    pintar();
+    if (x.toast === 'no') {
+      x.rest = { leyendo: true };
+      try { x.rest = { lista: await A().toastRestaurantes() }; }
+      catch (e) { x.rest = { error: String((e && e.message) || e) }; }
+      if (_x === x) pintar();
+    }
+  }
+  function historiaX() {
+    if (_hist && _hist.corriendo) return;
+    const h = _hist = { n: 0, total: 90, corriendo: true };
+    if (_x) pintar();
+    A().toastHistoria({ dias: 90, alAvance: (n, total) => { h.n = n; h.total = total; if (_x) pintar(); } })
+      .then(r => { h.corriendo = false; if (_x) _x.toastDias = r.cargados; })
+      .catch(e => { h.corriendo = false; h.error = String((e && e.message) || e); })
+      .then(() => { if (_x) pintar(); });
+  }
+  function conectarX(guid) {
+    const x = _x;
+    x.conectando = guid; x.error = '';
+    pintar();
+    A().toastVincular(guid).then(r => {
+      x.toast = 'si'; x.toastNombre = r.nombre || ''; x.toastDias = 0; x.rest = null; x.pegar = false;
+      historiaX();
+    }).catch(e => { x.error = String((e && e.message) || e); })
+      .then(() => { x.conectando = null; if (_x === x) pintar(); });
+  }
+  function pintarX() {
+    const x = _x, M_ = M();
+    if (M_ && M_.enBanda) {
+      M_.enBanda('Connections', x.leyendo ? 'Step 5 of 7' : `Step 5 of 7 · ${[x.toast === 'si', x.me === 'si'].filter(Boolean).length} of 2 connected`);
+      if (M_.alVolverBanda) M_.alVolverBanda(() => { _x = null; cargar(); });
+    }
+    if (x.leyendo) { _el.innerHTML = '<div class="m-alta-car"><span class="gr">Reading…</span></div>'; return; }
+    const l = corto(loc());
+    const est = (e) => e === 'si' ? '<span class="ok">● Connected</span>' : e === 'no' ? '<span class="am">○ Not connected</span>'
+      : e === 'medio' ? '<span class="am">◐ Needs its sheet</span>' : e === 'na' ? '<span class="gr">— Not used here</span>' : '<span class="ma">! Could not read</span>';
+    let toast = '';
+    if (x.toast === 'si') {
+      const h = _hist;
+      const pct = h && h.total ? Math.round(100 * h.n / h.total) : 0;
+      toast = `<div class="gr m-altv-nota">${x.toastNombre ? `Linked to <b>${esc(x.toastNombre)}</b>` : `${esc(l)}'s restaurant is linked`}: sales turn into bottles, Live and "runs out".</div>
+        ${h ? `<div class="m-altv-nota">${h.corriendo ? `Loading sales history · ${h.n} of ${h.total} days` : h.error ? '' : `Sales history loaded · ${h.n} days`}</div>
+          ${h.corriendo || h.error ? `<div class="m-altx-barra"><i style="width:${pct}%"></i></div>` : ''}
+          ${h.corriendo ? '<div class="gr m-altv-nota">You can keep going: it goes on while the app is open.</div>' : ''}
+          ${h.error ? `<p class="m-alta-err">${esc(h.error)}</p><button type="button" class="m-alta-link" data-x="historia">Try again</button>` : ''}`
+        : x.toastDias === 0 ? '<button type="button" class="m-altp-todo" data-x="historia">Load 90 days of sales</button>'
+        : x.toastDias > 0 ? `<div class="gr m-altv-nota">${x.toastDias} days of sales loaded.</div>` : ''}`;
+    } else if (x.toast === 'no') {
+      const r = x.rest;
+      const pegar = x.pegar
+        ? `<input class="m-altp-in" id="maxGuid" placeholder="Restaurant GUID, from Toast Web" autocomplete="off" autocapitalize="none"><button type="button" class="m-altp-todo" data-x="pegar"${x.conectando ? ' disabled' : ''}>Connect</button>`
+        : '<button type="button" class="m-alta-link" data-x="verpegar">Not listed? Paste its GUID</button>';
+      toast = `<div class="gr m-altv-nota">Pick ${esc(l)}'s restaurant: BarStock checks with Toast that this login opens it.</div>
+        ${!r || r.leyendo ? '<div class="gr m-altv-nota">Asking Toast which restaurants this login opens…</div>'
+          : r.error ? `<p class="m-alta-err">Could not ask Toast: ${esc(r.error)}</p>`
+          : r.lista.map(y => `<div class="m-altx-r${y.propuesto ? ' sug' : ''}"><span><b>${esc(y.nombre)}</b>${y.propuesto ? '<br><span class="gr">looks like this location</span>' : ''}</span>${
+              y.enUso ? `<span class="gr">In use · ${esc(corto(y.enUso))}</span>`
+              : !y.acceso ? `<span class="gr">Can't open it${y.status ? ' (' + esc(y.status) + ')' : ''}</span>`
+              : `<button type="button" class="m-altp-ch${y.propuesto ? ' on' : ''}" data-xg="${esc(y.guid)}"${x.conectando ? ' disabled' : ''}>${x.conectando === y.guid ? 'Connecting…' : y.propuesto ? 'Connect' : 'Use'}</button>`}</div>`).join('')}
+        ${pegar}`;
+    } else toast = `<p class="m-alta-err">${esc(x.toastError || '')}</p>`;
+    const me = x.me === 'si' ? `Paired with <b>${esc(x.meNombre)}</b>: invoices, prices and what came in.`
+      : x.me === 'no' ? 'Its restaurant is picked on the computer: Settings › Connections › MarginEdge.' : esc(x.meError || '');
+    const tsE = !x.ts ? 'na' : x.tsHoja ? 'si' : 'medio';
+    const ts = !x.ts ? `${esc(l)} has no TripleSeat location.` : `Location ${esc(x.ts)}. ${x.tsHoja ? 'Its bar packages are known' + (x.tsMedido ? ', and what each package uses is measured.' : '; what each package uses is not measured yet.') : '<b>No bar packages sheet yet</b>: send it so events are recognized.'}`;
+    _el.innerHTML = `
+      <p class="m-alta-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something.</p>
+      ${x.error ? `<p class="m-alta-err">${esc(x.error)}</p>` : ''}
+      <div class="m-alta-car m-altp"><div class="m-altx-t"><b>Toast</b>${est(x.toast)}</div>${toast}</div>
+      <div class="m-alta-car m-altp"><div class="m-altx-t"><b>MarginEdge</b>${est(x.me)}</div><div class="gr m-altv-nota">${me}</div></div>
+      <div class="m-alta-car m-altp"><div class="m-altx-t"><b>TripleSeat</b>${est(tsE)}</div><div class="gr m-altv-nota">${ts}</div></div>
+      <div class="m-tx-hueco"></div>
+      <button type="button" id="maGo" data-x="sig">Next: People ›</button>`;
+    const g = _el.querySelector('#maxGuid');
+    if (g) g.onkeydown = (ev) => { if (ev.key === 'Enter' && g.value.trim()) conectarX(g.value.trim()); };
+  }
+  function alTocarX(ev) {
+    const x = _x;
+    const b = ev.target.closest('[data-x], [data-xg]');
+    if (!b || b.disabled) return;
+    if (b.dataset.xg) return conectarX(b.dataset.xg);
+    const k = b.dataset.x;
+    if (k === 'verpegar') { x.pegar = true; pintar(); const i = _el.querySelector('#maxGuid'); if (i) i.focus(); return; }
+    if (k === 'pegar') {
+      const i = _el.querySelector('#maxGuid');
+      if (!i || !i.value.trim()) return;
+      // Un GUID mal escrito lo rechaza toastVincular antes de llamar.
+      return conectarX(i.value.trim());
+    }
+    if (k === 'historia') { _hist = null; return historiaX(); }
+    if (k === 'sig') {
+      cerrar();
+      const S = window.BarStockMobileSettings;
+      if (S && S.abrirPanel) S.abrirPanel('bartenders');
+    }
+  }
+
   // ── Paso 2 en el teléfono: un producto a la vez (Axel, 2026-12-02, A) ──
   // "Creo que sí debemos permitir set up desde el móvil". Directo al
   // primero al que le falta algo, tarjeta tras tarjeta, sin lista. Lo que
@@ -457,7 +580,7 @@
 
   function cerrar() {
     _gen++;
-    _p = null; _v = null; _c = null;
+    _p = null; _v = null; _c = null; _x = null;
     if (_el) _el.remove();
     _el = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }

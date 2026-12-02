@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-092511",
+    "items": [
+      "Setup on the phone: connect Toast right there"
+    ]
+  },
+  {
     "build": "20261202-090456",
     "items": [
       "Setup on the phone: who signs and the emails"
@@ -185,13 +191,6 @@
     "items": [
       "TripleSeat card on the desktop Home",
       "TripleSeat section on the desktop"
-    ]
-  },
-  {
-    "build": "20261129-115012",
-    "items": [
-      "TripleSeat: the week of events on one screen",
-      "What each event drinks, wine and liquor"
     ]
   }
 ]
