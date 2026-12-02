@@ -165,23 +165,19 @@
   /* "See all" a la derecha aunque no haya "and N more" delante. */
   #dkHome .dkh-agota [data-ro-todo] { margin-left: auto; }
 
-  /* ── Lo de ahora: ancha, con el transfer (u otra) al lado ── */
-  /* La MISMA rejilla de cuatro columnas que las cifras de arriba y la
-     fila de Toast, con la ancha ocupando las suyas (Axel, 2026-12-02: "las
-     tarjetas no están bien alineadas"). Con 3fr/1fr, y con TripleSeat
-     2fr/1fr/1fr, en sus propias pistas, cada borde quedaba ~7 px corrido
-     de los de arriba y abajo: el hueco de 14 px se reparte distinto. */
-  #dkHome .dkh-ahora { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  #dkHome .dkh-ahora .dkh-hero { grid-column: span 3; }
-  #dkHome .dkh-ahora.solo .dkh-hero { grid-column: 1 / -1; }
+  /* ── Las tarjetas: UNA lista que ordena Axel (Edit home, 2026-12-02,
+     lámina "Edit home", B con Hide) ──
+     La MISMA rejilla de cuatro columnas que las cifras de arriba (Axel,
+     2026-12-02: "no están bien alineadas"; con pistas propias, 3fr/1fr y
+     2fr/1fr/1fr, cada borde quedaba ~7 px corrido). `dense`: un hueco lo
+     llena la siguiente tarjeta que quepa, así un orden libre no deja
+     agujeros. Running out y Toast miden dos columnas (.dkh-ancha); las
+     demás, una. */
+  #dkHome .dkh-libre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 14px; }
+  #dkHome .dkh-libre > .dkh-ancha { grid-column: span 2; }
+  /* Un reporte mide lo suyo aunque su fila sea alta. */
+  #dkHome .dkh-libre > .dkh-rep { align-self: start; }
   #dkHome .dkh-hero h3 { font-size: 24px; }
-  /* ── Con TripleSeat (Axel, 2026-11-29, R1): la fila como la de Toast.
-     Running out de dos columnas con cuatro botellas del tamaño de
-     siempre; el ciclo y TripleSeat de una. Sólo cambia el ancho: el alto
-     es el de siempre (las dos chicas son .dkh-fija y copian el de Running
-     out). */
-  #dkHome .dkh-ahora.con-ts .dkh-hero { grid-column: span 2; }
-  #dkHome .dkh-ahora.con-ts .dkh-ros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* La tarjeta TripleSeat: el logo en el encabezado, el total y un
      renglón por evento (día, la pastilla de su paquete, invitados). */
   #dkHome .dkh-ts { display: flex; flex-direction: column; }
@@ -212,8 +208,11 @@
   #dkHome .dkh-card.dkh-fija { contain: size; overflow: hidden; }
   /* Su título, en un renglón: en dos le quitaba sitio a la lista. */
   #dkHome .dkh-fija h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* Sola en su fila no tiene a quién copiarle el alto: el suyo. */
-  #dkHome .dkh-resto:not(:has(.dkh-ventas:not(:empty))) .dkh-fija { min-height: 330px; }
+  /* Sin una tarjeta que marque el alto de su fila (sola, o sólo con
+     reportes) no tiene a quién copiárselo: el suyo. Lo decide
+     desk-home.marcarSolas al pintar y al mover: en un orden libre no se
+     sabe de antemano con quién cae. */
+  #dkHome .dkh-libre > .dkh-fija.dkh-sola { min-height: 330px; }
 
   /* El ciclo, día por día (lámina "Cycle and Orders cards" 1A): un
      renglón por día, con un punto en una línea que los une; lo pasado
@@ -261,7 +260,8 @@
      (lámina A, 2026-11-25). La silueta es la de home-cartas.silueta; sus
      clases (m-hc-vid, m-hc-liq) sólo tienen estilo en el teléfono, así
      que aquí llevan el suyo. */
-  #dkHome .dkh-ros { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  /* Cuatro botellas: Running out mide siempre dos columnas (R1). */
+  #dkHome .dkh-ros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   #dkHome .dkh-ro {
     border-radius: 16px; background: rgba(0, 0, 0, .2); padding: 12px 8px 10px;
     display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0;
@@ -280,9 +280,7 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
 
-  /* ── Lo demás y las ventas ── */
-  #dkHome .dkh-resto { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  #dkHome .dkh-resto:empty { display: none; }
+  /* ── Las ventas ── */
   /* Las ventas de Toast: la tarjeta del teléfono (mobile-home.ventas),
      con sus estilos generados en desk-ficha.css (#dkVentas). Aquí sólo
      su sitio, su relleno y el logo de Toast más grande (Axel,
@@ -291,7 +289,7 @@
   /* Sin marco propio: la tarjeta del teléfono (.m-ts) trae el suyo, con
      su vidrio; con los dos se veía un marco dentro de otro. */
   #dkHome .dkh-ventas {
-    grid-column: span 2; padding: 0; background: none; border: 0; box-shadow: none;
+    padding: 0; background: none; border: 0; box-shadow: none;
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   /* Con el vidrio de las demás tarjetas del Home (16 px): en el teléfono
@@ -319,11 +317,57 @@
   #dkVentas .m-ts-fila .m-ts-ley { margin: 0; justify-content: flex-end; }
 
   /* ── Los reportes de la portada de antes ── */
-  #dkHome .dkh-reps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   #dkHome .dkh-rep { cursor: pointer; }
   #dkHome .dkh-rep:hover { border-color: rgba(125, 211, 252, .45); }
   #dkHome .dkh-rep .bs-focus-sub { color: #a9bacd; font-size: 12.5px; margin: 0; }
   #dkHome .dkh-rep .bs-focus-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── Edit home (lámina "Edit home", B con Hide) ──
+     El botón, en la barra de arriba junto a Import, sólo en el Home; en
+     uso, azul. Con él delante, Import deja de empujarse a la derecha (su
+     margin-left: auto lo hace el botón). */
+  body.dk .bs-header #dkEditHome { order: 3; margin-left: auto; }
+  body.dk.dkh-con-editar:not(.dk-en-seccion) .bs-header .dk-imp { margin-left: 0; }
+  body.dk .bs-header #dkEditHome[aria-pressed="true"] { background: rgba(37, 99, 235, .55) !important; color: #fff !important; }
+  body.dk.dk-en-seccion #dkEditHome { display: none; }
+  /* La barra de edición: qué hacer, Reset y Done. */
+  #dkHome .dkh-edbar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
+    border-radius: 16px; background: rgba(37, 99, 235, .22); border: 1px solid rgba(147, 197, 253, .45);
+    font-size: 14px; color: #e0f2fe;
+  }
+  #dkHome .dkh-edbar > span { margin-right: auto; }
+  /* Editando: cada tarjeta, discontinua y con su asa y su Hide encima; se
+     coge entera. Lo de dentro no responde (desk-home para el clic). */
+  #dkHome.dkh-editando .dkh-libre > * { position: relative; outline: 2px dashed rgba(147, 197, 253, .7); outline-offset: 3px; cursor: grab; user-select: none; touch-action: none; }
+  #dkHome.dkh-editando .dkh-libre > .dkh-cogida { cursor: grabbing; opacity: .7; outline-color: #fde047; z-index: 2; }
+  /* Lo de la esquina ("6 before Sun", "Next 7 days") se asomaba detrás
+     del asa. */
+  #dkHome.dkh-editando .dkh-libre .dkh-k > i { visibility: hidden; }
+  #dkHome .dkh-ed { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; align-items: center; gap: 6px; }
+  #dkHome .dkh-asa {
+    width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff; background: rgba(15, 23, 42, .72); border: 1px solid rgba(255, 255, 255, .25);
+  }
+  #dkHome .dkh-ed .dkh-esconder {
+    height: 30px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    color: #fff; background: rgba(15, 23, 42, .72); border: 1px solid rgba(255, 255, 255, .25);
+  }
+  #dkHome .dkh-ed .dkh-esconder:hover { background: rgba(220, 38, 38, .75); }
+  /* Las escondidas esperan aquí; un toque las devuelve a su sitio. */
+  #dkHome .dkh-bandeja {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px;
+    border-radius: 16px; border: 1px dashed rgba(255, 255, 255, .35); background: rgba(15, 23, 42, .35);
+    font-size: 13.5px; color: rgba(241, 245, 249, .85);
+  }
+  #dkHome .dkh-chip {
+    height: 32px; padding: 0 14px; font: inherit; font-weight: 800; cursor: pointer;
+    color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .25);
+  }
+  #dkHome .dkh-chip:hover { background: rgba(37, 99, 235, .5); }
+  @media (prefers-reduced-motion: reduce) {
+    #dkHome .dkh-libre > * { transition: none !important; }
+  }
 }
 
 /* Poco sitio: dos columnas. Se mide el HOME, no la ventana (Axel,
@@ -336,22 +380,14 @@
    iPad va a cuatro con la barra escondida y a dos con ella a la vista
    (~900 px: cuatro cifras de ~214 no caben). */
 @container dkhome (max-width: 960px) {
-  /* En dos columnas, el ciclo y Orders placed van solos en su renglón
-     (Toast ocupa el ancho entero). */
-  #dkHome .dkh-ahora .dkh-fija,
-  #dkHome .dkh-resto .dkh-fija { min-height: 330px; }
+  /* En dos columnas, las de alto fijo van siempre con su propio alto. */
+  #dkHome .dkh-libre > .dkh-fija { min-height: 330px; }
   #dkHome .dkh-cifras,
-  #dkHome .dkh-resto,
-  #dkHome .dkh-reps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #dkHome .dkh-ahora { grid-template-columns: minmax(0, 1fr); }
-  /* La ancha, a lo ancho: con "span 3" en una rejilla de una columna, el
-     navegador CREA dos columnas más. */
-  #dkHome .dkh-ahora .dkh-hero { grid-column: 1 / -1; }
-  #dkHome .dkh-ros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Con TripleSeat: Running out a lo ancho y, debajo, el ciclo y
-     TripleSeat lado a lado. */
-  #dkHome .dkh-ahora.con-ts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #dkHome .dkh-ahora.con-ts .dkh-hero { grid-column: 1 / -1; }
+  #dkHome .dkh-libre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Las anchas, a lo ancho: con un "span" en una rejilla más estrecha,
+     el navegador CREA columnas. */
+  #dkHome .dkh-libre > .dkh-ancha { grid-column: 1 / -1; }
+}
 }
 
 /* ── El modo claro: lo que va en Tinta pasa al vidrio claro ──────────

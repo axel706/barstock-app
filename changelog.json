@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261201-202844",
+    "items": [
+      "Edit home on the desktop: move cards anywhere",
+      "Hide a card and bring it back from the tray"
+    ]
+  },
+  {
     "build": "20261201-200735",
     "items": [
       "Desktop Home: the cards line up in their columns"
@@ -183,13 +190,6 @@
     "build": "20261128-215906",
     "items": [
       "Counts: a new icon, the numbered list"
-    ]
-  },
-  {
-    "build": "20261128-204933",
-    "items": [
-      "Phone: Counts replaces Time Machine",
-      "Each count with its report, in four tabs"
     ]
   }
 ]

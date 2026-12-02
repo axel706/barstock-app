@@ -56,7 +56,9 @@ prueba('los precios, con calcularPrecios/aplicarPrecios de marginedge-purchases'
   /P\.calcularPrecios\(\)/.test(DH) && /P\.aplicarPrecios\(/.test(DH) && !/marginedge_invoice_lines|unit_price/.test(DH));
 
 // ── El escenario ────────────────────────────────────────────────────
-const dom = new JSDOM(`<!doctype html><body class="dk"><div class="wrap">
+const dom = new JSDOM(`<!doctype html><body class="dk">
+<div class="bs-header card"><div class="bs-header-line3"><div class="bs-toolbar-group"><button id="importMenuBtn">Import</button></div></div></div>
+<div class="wrap">
   <div id="bsFocusGrid">
     <div id="fgSub-pourIq">6 adjustments ready</div><div id="fgStats-pourIq">PI</div>
     <div id="fgSub-costReport">No report for last week</div><div id="fgStats-costReport"><button id="cta">Report last week</button></div>
@@ -217,14 +219,14 @@ const H = () => D.getElementById('dkHome');
   V().querySelector('[data-accion="sync"]').click();
   prueba('Sync now es el Sync del teléfono', llamadas.includes('syncME'));
   // Sincronizando: el avance llega por alSync y sólo se repinta la cifra.
-  const antesHome = H().querySelector('.dkh-ahora');
+  const antesHome = H().querySelector('.dkh-libre');
   gEstado = Object.assign({}, gEstado, { sincronizando: true, avance: { pedidos: 12, hechos: 3 } });
   oyenteSync && oyenteSync();
   prueba('sincronizando dice por dónde va', /3 of 12 invoices…/.test(gt()), gt());
   prueba('con su barra de avance', !!H().querySelector('[data-cifra="gasto"] .dkh-gbar i'));
   prueba('y el botón girando y apagado', gb().disabled && /Syncing/.test(gb().textContent));
   prueba('la ventana dice lo mismo', /3 of 12 invoices…/.test(V().textContent) && V().querySelector('[data-accion="sync"]').disabled);
-  prueba('el avance no rehace el Home entero', H().querySelector('.dkh-ahora') === antesHome);
+  prueba('el avance no rehace el Home entero', H().querySelector('.dkh-libre') === antesHome);
   w.BarStockDeskHome.cerrarVentana();
   // Falló: ámbar, lo que dijo y Retry.
   gEstado = Object.assign({}, gEstado, { sincronizando: false, avance: null, error: 'MarginEdge did not answer for 90 s · stopped waiting, try again' });
@@ -254,18 +256,18 @@ const H = () => D.getElementById('dkHome');
   // Cada tarjeta en SU sitio (Axel, 2026-11-25): el teléfono ordena por
   // urgencia, el escritorio no. Aquí el teléfono pone el transfer primero.
   grupo('3. Cada tarjeta en su sitio, sea cual sea el orden del teléfono');
-  const ahora = H().querySelector('.dkh-ahora');
-  prueba('Running out es la ancha', !!ahora.querySelector('.dkh-agota.dkh-hero'));
-  prueba('el ciclo va a su lado', /Cycle open/.test((ahora.querySelector('.dkh-lado') || {}).textContent || ''));
-  prueba('y lleva la marca de tamaño fijo', !!ahora.querySelector('.dkh-lado.dkh-fija'));
-  const resto = [...H().querySelectorAll('.dkh-resto > *')].map(e => e.textContent.replace(/\s+/g, ' '));
+  // Sin nada guardado (Edit home, grupo 3d), el orden de siempre.
+  const hijosL = [...H().querySelectorAll('.dkh-libre > *')];
+  prueba('Running out es la primera, de dos columnas', !!hijosL[0] && hijosL[0].matches('.dkh-agota.dkh-ancha'));
+  prueba('el ciclo va a su lado', /Cycle open/.test((hijosL[1] || {}).textContent || ''));
+  prueba('y lleva la marca de tamaño fijo', !!hijosL[1] && hijosL[1].classList.contains('dkh-fija'));
+  const resto = hijosL.slice(2).map(e => e.textContent.replace(/\s+/g, ' '));
   // Lámina "the gap next to Toast", B (Axel, 2026-11-27): el sitio a la
   // derecha de Toast es SIEMPRE de Transfers; antes el transfer iba antes
   // de Toast y, sin transfer, quedaba un hueco a su derecha.
-  const hijos = [...H().querySelectorAll('.dkh-resto > *')];
+  const hijos = hijosL.slice(2);
   prueba('debajo: las órdenes, Toast, y el transfer a su derecha', /Orders waiting/.test(resto[0] || '') && hijos[1] && hijos[1].id === 'dkVentas'
-    && /Transfer/.test(resto[2] || '') && hijos.length === 3, resto.map(x => x.slice(0, 20)).join(' | '));
-  prueba('sin nada que se acabe, el sitio ancho es de las órdenes', /todas\.find\(x => es\(x, 'agota'\)\) \|\| todas\.find\(x => es\(x, 'ordenes'\)\)/.test(DH));
+    && /Transfer/.test(resto[2] || '') && hijos.slice(3).every(e => e.classList.contains('dkh-rep')), resto.map(x => x.slice(0, 20)).join(' | '));
 
   grupo('3b. Sin transfer por confirmar, la tarjeta Transfers en su sitio');
   {
@@ -277,9 +279,10 @@ const H = () => D.getElementById('dkHome');
     w.BarStockMobileTransfers = { datos: () => ({ loc: 'crown', porConf: [], recientes: [[{}], [{}]], puede }) };
     cards = antes.filter(c => !c.transfer);
     w.BarStockDeskHome.pintar();
-    const hs = [...H().querySelectorAll('.dkh-resto > *')];
-    const ul = hs[hs.length - 1];
-    prueba('a la derecha de Toast, la tarjeta Transfers', hs.length === 3 && hs[1].id === 'dkVentas' && ul.classList.contains('dkh-txs'), hs.map(x => x.id || x.className).join(' | '));
+    const hs = [...H().querySelectorAll('.dkh-libre > *')];
+    const it = hs.findIndex(x => x.id === 'dkVentas');
+    const ul = hs[it + 1];
+    prueba('a la derecha de Toast, la tarjeta Transfers', it > 0 && ul && ul.classList.contains('dkh-txs'), hs.map(x => x.id || x.className).join(' | '));
     prueba('dice que no hay nada que confirmar', /Nothing to confirm/.test(ul.textContent), ul.textContent.replace(/\s+/g, ' '));
     prueba('y cuántos van esta semana', /2 this week/.test(ul.textContent));
     prueba('el texto, en el centro con su icono (Axel, en el iPad)', !!ul.querySelector('.dkh-txs-vacio .dkh-txs-i .ti-arrows-exchange')
@@ -318,17 +321,16 @@ const H = () => D.getElementById('dkHome');
 
     ts = { estado: 'listo', eventos: EVS, invitados: 223, nExtra: 8, medido: true };
     w.BarStockDeskHome.pintar();
-    const fila = H().querySelector('.dkh-ahora');
+    const fila = H().querySelector('.dkh-libre');
     const hijos = [...fila.children];
-    prueba('con TripleSeat, la fila lleva tres: Running out, el ciclo y TripleSeat', fila.classList.contains('con-ts') && hijos.length === 3 &&
+    prueba('con TripleSeat, la fila lleva tres: Running out, el ciclo y TripleSeat',
       hijos[0].classList.contains('dkh-agota') && /Cycle open/.test(hijos[1].textContent) && hijos[2].classList.contains('dkh-ts'), hijos.map(x => x.className).join(' | '));
     // Las MISMAS cuatro columnas que las cifras y la fila de Toast (Axel,
     // 2026-12-02: "no están bien alineadas"): con 2fr/1fr/1fr en tres
     // pistas cada borde quedaba 7 px corrido de los de arriba y abajo.
-    prueba('Running out de dos columnas y el ciclo y TripleSeat de una, en la rejilla de cuatro', /\.dkh-ahora \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/.test(CSS_DH) &&
-      /\.dkh-ahora \.dkh-hero \{ grid-column: span 3; \}/.test(CSS_DH) && /\.dkh-ahora\.con-ts \.dkh-hero \{ grid-column: span 2; \}/.test(CSS_DH) &&
+    prueba('Running out de dos columnas y el ciclo y TripleSeat de una, en la rejilla de cuatro', /\.dkh-libre > \.dkh-ancha \{ grid-column: span 2; \}/.test(CSS_DH) &&
       !/minmax\(0, 2fr\)|minmax\(0, 3fr\)/.test(CSS_DH));
-    prueba('Running out enseña CUATRO botellas del tamaño de siempre (R1)', fila.querySelectorAll('.dkh-ro').length === 4 && /\.dkh-ahora\.con-ts \.dkh-ros \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/.test(CSS_DH),
+    prueba('Running out enseña CUATRO botellas del tamaño de siempre (R1)', fila.querySelectorAll('.dkh-ro').length === 4 && /#dkHome \.dkh-ros \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/.test(CSS_DH),
       String(fila.querySelectorAll('.dkh-ro').length));
     prueba('…y el pie cuenta las que no caben', /and 3 more/.test(fila.querySelector('.dkh-agota').textContent));
     const t = fila.querySelector('.dkh-ts');
@@ -353,7 +355,7 @@ const H = () => D.getElementById('dkHome');
     ts = { estado: 'listo', eventos: [], invitados: 0, nExtra: 0 };
     w.BarStockDeskHome.pintar();
     prueba('sin eventos, TripleSeat se queda en su sitio y lo dice', /No events with a bar in the next 7 days/.test(txt(H().querySelector('.dkh-ts'))) &&
-      H().querySelector('.dkh-ahora').classList.contains('con-ts'));
+      !!H().querySelector('.dkh-libre > .dkh-ts'));
     ts = { estado: 'cargando' };
     w.BarStockDeskHome.pintar();
     prueba('leyendo, lo dice', /Loading/.test(txt(H().querySelector('.dkh-ts'))));
@@ -363,16 +365,101 @@ const H = () => D.getElementById('dkHome');
 
     ts = { estado: 'sinLocacion' };
     w.BarStockDeskHome.pintar();
-    const f3 = H().querySelector('.dkh-ahora');
-    prueba('una locación sin TripleSeat (Harvest): sin tarjeta, y Running out vuelve a tres columnas y seis botellas', !H().querySelector('.dkh-ts') &&
-      !f3.classList.contains('con-ts') && f3.querySelectorAll('.dkh-ro').length === 6, f3.className + ' ' + f3.querySelectorAll('.dkh-ro').length);
-    prueba('en el iPad (dos columnas), Running out a lo ancho y el ciclo y TripleSeat debajo, lado a lado',
-      /\.dkh-ahora\.con-ts \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/.test(CSS_DH) && /\.dkh-ahora\.con-ts \.dkh-hero \{ grid-column: 1 \/ -1; \}/.test(CSS_DH));
-
+    const f3 = H().querySelector('.dkh-libre');
+    prueba('una locación sin TripleSeat (Harvest): sin tarjeta; Running out sigue de dos columnas y cuatro botellas (Edit home)', !H().querySelector('.dkh-ts') &&
+      f3.firstElementChild.classList.contains('dkh-ancha') && f3.querySelectorAll('.dkh-ro').length === 4, f3.querySelectorAll('.dkh-ro').length);
     ts = null;
     w.BarStockRunningOut = { lista: listaAntes };
     w.BarStockMobile = movAntes;
     delete w.BarStockDeskShell; delete w.BarStockEventosPedido;
+    w.BarStockDeskHome.pintar();
+  }
+
+
+  grupo('3d. Edit home (Axel, 2026-12-02, lámina "Edit home", B con Hide)');
+  {
+    const L = () => H().querySelector('.dkh-libre');
+    const orden = () => [...L().children].map(e => e.dataset.dkh);
+    const guardado = () => { try { return JSON.parse(w.localStorage.getItem('bs-dk-home-orden') || 'null'); } catch (e) { return 'roto'; } };
+    w.localStorage.removeItem('bs-dk-home-orden');
+    ts = { estado: 'listo', eventos: [], invitados: 0, nExtra: 0 };
+    w.BarStockDeskHome.pintar();
+    prueba('las cifras siguen arriba, fuera de lo que se mueve', H().firstElementChild.classList.contains('dkh-cifras') && !L().querySelector('.dkh-cf'));
+    prueba('todas las demás tarjetas en UNA lista, en el orden de siempre',
+      JSON.stringify(orden()) === JSON.stringify(['ro', 'ciclo', 'tripleseat', 'ordenes', 'toast', 'transfer', 'rep-pourIq', 'rep-costReport', 'rep-consumption', 'rep-noMatch']), JSON.stringify(orden()));
+    prueba('en una rejilla de cuatro columnas que rellena los huecos (dense)',
+      /\.dkh-libre \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); grid-auto-flow: row dense; gap: 14px; \}/.test(CSS_DH));
+    prueba('Running out y Toast, de dos columnas', L().querySelector('[data-dkh="ro"]').classList.contains('dkh-ancha') &&
+      L().querySelector('[data-dkh="toast"]').classList.contains('dkh-ancha') && /\.dkh-libre > \.dkh-ancha \{ grid-column: span 2; \}/.test(CSS_DH));
+    prueba('en el iPad (dos columnas), las anchas a lo ancho', /@container dkhome \(max-width: 960px\) \{[\s\S]*\.dkh-libre > \.dkh-ancha \{ grid-column: 1 \/ -1; \}/.test(CSS_DH));
+    prueba('una chica sin una grande al lado, su propio alto (dkh-sola)', /\.dkh-libre > \.dkh-fija\.dkh-sola \{ min-height: 330px; \}/.test(CSS_DH) && /function marcarSolas\(/.test(DH));
+
+    const bEd = D.getElementById('dkEditHome');
+    prueba('"Edit home" en la barra de arriba', !!bEd && !!bEd.closest('.bs-header') && /Edit home/.test(bEd.textContent));
+    prueba('sólo en el Home', /body\.dk\.dk-en-seccion #dkEditHome \{ display: none; \}/.test(CSS_DH));
+    bEd.click();
+    prueba('lo pone en modo edición', H().classList.contains('dkh-editando') && bEd.getAttribute('aria-pressed') === 'true');
+    const bar = H().querySelector('.dkh-edbar');
+    prueba('con Reset y Done', !!bar && !!bar.querySelector('[data-dkh-ed="reset"]') && !!bar.querySelector('[data-dkh-ed="listo"]'));
+    prueba('cada tarjeta con su asa y su Hide', [...L().children].every(e => e.querySelector(':scope > .dkh-ed .dkh-asa') && e.querySelector(':scope > .dkh-ed [data-dkh-esc]')));
+    llamadas.length = 0;
+    const btnTxt = (t) => [...H().querySelectorAll('button')].find(b => b.textContent.trim() === t);
+    btnTxt('Restart').click();
+    prueba('editando, los botones de las tarjetas no hacen nada', !llamadas.length, llamadas.join(','));
+
+    // Mover: lo de quitar y poner del arrastre (_mover) y el arrastre de
+    // verdad, con las cajas puestas a mano (jsdom no mide).
+    w.BarStockDeskHome._mover('tripleseat', 'toast');
+    prueba('mover TripleSeat antes de Toast', JSON.stringify(orden().slice(0, 5)) === JSON.stringify(['ro', 'ciclo', 'ordenes', 'tripleseat', 'toast']), JSON.stringify(orden()));
+    prueba('…y se guarda en este ordenador', (guardado() || {}).orden && guardado().orden.indexOf('tripleseat') === 3, JSON.stringify(guardado()));
+    const cajas = () => [...L().children].forEach((e, k) => { e.getBoundingClientRect = () => ({ left: (k % 4) * 100, right: (k % 4) * 100 + 90, top: Math.floor(k / 4) * 100, bottom: Math.floor(k / 4) * 100 + 90, width: 90, height: 90 }); });
+    cajas();
+    const ev = (el, tipo, x, y) => { const e = new w.MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y, button: 0 }); el.dispatchEvent(e); };
+    const tr = L().querySelector('[data-dkh="transfer"] .dkh-asa');
+    const elFrom = D.elementFromPoint;
+    ev(tr, 'pointerdown', 150, 150);
+    ev(L(), 'pointermove', 20, 20);
+    ev(L(), 'pointerup', 20, 20);
+    prueba('arrastrar Transfers sobre Running out la pone delante', orden()[0] === 'transfer', JSON.stringify(orden()));
+    prueba('…y se guarda', guardado().orden[0] === 'transfer');
+
+    // Hide y la bandeja.
+    L().querySelector('[data-dkh="tripleseat"] [data-dkh-esc]').click();
+    prueba('Hide quita la tarjeta', !L().querySelector('[data-dkh="tripleseat"]'));
+    const band = () => H().querySelector('.dkh-bandeja');
+    prueba('y espera en la bandeja, para traerla de vuelta', !!band() && /\+ TripleSeat/.test(band().textContent), band() && band().textContent);
+    prueba('escondida también al guardar', (guardado().ocultas || []).includes('tripleseat'));
+    L().querySelector('[data-dkh="rep-consumption"] [data-dkh-esc]').click();
+    prueba('un reporte escondido no pierde sus cifras (las escribe focus-stats)', !!D.getElementById('fgStats-consumption') && !!D.getElementById('fgSub-consumption') &&
+      H().contains(D.getElementById('fgStats-consumption')));
+    band().querySelector('[data-dkh-ver="tripleseat"]').click();
+    prueba('de vuelta, en SU sitio (antes de Toast)', orden()[orden().indexOf('toast') - 1] === 'tripleseat', JSON.stringify(orden()));
+
+    btnTxt('Done').click();
+    prueba('Done sale del modo edición', !H().classList.contains('dkh-editando') && !H().querySelector('.dkh-ed') && !band());
+    prueba('el orden se queda', orden()[0] === 'transfer' && !L().querySelector('[data-dkh="rep-consumption"]'), JSON.stringify(orden()));
+    llamadas.length = 0;
+    btnTxt('Restart').click();
+    prueba('y los botones vuelven a funcionar', llamadas.includes('go:Cycle open'), llamadas.join(','));
+
+    // Una tarjeta que no estaba al guardar (TripleSeat en otra locación,
+    // o una nueva) entra en su sitio de siempre.
+    const g = guardado();
+    g.orden = g.orden.filter(k => k !== 'tripleseat');
+    w.localStorage.setItem('bs-dk-home-orden', JSON.stringify(g));
+    w.BarStockDeskHome._releer();
+    w.BarStockDeskHome.pintar();
+    prueba('una tarjeta que no se guardó entra tras la que la precede de siempre (el ciclo)', orden()[orden().indexOf('ciclo') + 1] === 'tripleseat', JSON.stringify(orden()));
+
+    bEd.click();
+    H().querySelector('[data-dkh-ed="reset"]').click();
+    prueba('Reset vuelve al orden de siempre, sin nada escondido',
+      JSON.stringify(orden()) === JSON.stringify(['ro', 'ciclo', 'tripleseat', 'ordenes', 'toast', 'transfer', 'rep-pourIq', 'rep-costReport', 'rep-consumption', 'rep-noMatch']), JSON.stringify(orden()));
+    prueba('…y borra lo guardado', guardado() === null);
+    D.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+    prueba('Esc sale del modo edición', !H().classList.contains('dkh-editando'));
+    prueba('el almacenamiento, con try/catch (sin él funciona y sólo se olvida)', /try \{[^}]*localStorage\.getItem/.test(DH) && /try \{[^}]*localStorage\.setItem/.test(DH));
+    ts = null;
     w.BarStockDeskHome.pintar();
   }
 
@@ -391,7 +478,7 @@ const H = () => D.getElementById('dkHome');
   prueba('poca (menos de un tercio del par) lleva su tono', !agota.querySelector('.dkh-ro-bajo') && !!agota.querySelector('.dkh-ro-medio'));
   prueba('ya no hay barra', !agota.querySelector('.dkh-ro-bar'));
   prueba('desk-home no dibuja la botella por su cuenta', !/pathFor|clipPath/.test(DH));
-  const tr = [...H().querySelectorAll('.dkh-resto > .dkh-card')].find(e => /Transfer/.test(e.textContent));
+  const tr = [...H().querySelectorAll('.dkh-libre > .dkh-card')].find(e => /Transfer/.test(e.textContent));
   prueba('el transfer sin "Choose yours"', !/>Choose yours</.test(tr.innerHTML));
   prueba('y lo dice', /Choose your product on your phone/.test(tr.textContent));
   prueba('el transfer sin "Change"', !/>Change</.test(tr.innerHTML));
@@ -452,7 +539,7 @@ const H = () => D.getElementById('dkHome');
     const MH2 = leer('src/mobile-home.js');
     const CSSG = leer('styles/desk-ficha.css');
     const caja = H().querySelector('#dkVentas');
-    prueba('el Home tiene su caja, ancha', !!caja && caja.classList.contains('dkh-ventas') && /\.dkh-ventas \{[^}]*grid-column: span 2/.test(CSS_DH));
+    prueba('el Home tiene su caja, ancha', !!caja && caja.classList.contains('dkh-ventas') && caja.classList.contains('dkh-ancha'));
     prueba('la pinta mobile-home.ventas, en esa caja', ventasPintadas.length > 0 && ventasPintadas[ventasPintadas.length - 1].caja === caja);
     prueba('con su repintado', typeof (ventasPintadas.slice(-1)[0] || {}).repintar === 'function');
     // Axel, 2026-11-25: "creció demasiado […] cortarle Most Sold y el botón
@@ -535,8 +622,8 @@ const H = () => D.getElementById('dkHome');
   grupo('7g. Tamaño fijo: el contenido se adapta a la tarjeta');
   prueba('el ciclo y Orders placed no estiran su fila (contain: size)', /\.dkh-card\.dkh-fija \{ contain: size; overflow: hidden; \}/.test(CSS_DH)
     && /c\.ciclo \|\| c\.fase === 'puestas' \? ' dkh-fija'/.test(DH));
-  prueba('solas en su fila (sin Toast, o en dos columnas), su propio alto', /\.dkh-resto:not\(:has\(\.dkh-ventas:not\(:empty\)\)\) \.dkh-fija \{ min-height: 330px; \}/.test(CSS_DH)
-    && /@container dkhome \(max-width: 960px\) \{[\s\S]{0,300}\.dkh-resto \.dkh-fija \{ min-height: 330px; \}/.test(CSS_DH));
+  prueba('solas en su fila (sin una grande al lado, o en dos columnas), su propio alto', /\.dkh-libre > \.dkh-fija\.dkh-sola \{ min-height: 330px; \}/.test(CSS_DH)
+    && /@container dkhome \(max-width: 960px\) \{[\s\S]{0,300}\.dkh-libre > \.dkh-fija \{ min-height: 330px; \}/.test(CSS_DH));
   prueba('los días se reparten el alto, un renglón cada uno', /\.dkh-semana li \{[^}]*flex: 1 1 0; min-height: 0/.test(CSS_DH) && /\.dkh-semana p \{[^}]*white-space: nowrap; overflow: hidden; text-overflow: ellipsis/.test(CSS_DH));
   prueba('de Orders placed, tres órdenes (el pie cuenta todas)', /O\.ordenes\.slice\(0, 3\)/.test(DH));
   prueba('su título, en un renglón', /\.dkh-fija h3 \{ white-space: nowrap;/.test(CSS_DH));

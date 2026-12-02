@@ -546,28 +546,40 @@ sección de hoy vive tal cual dentro del armazón.
   (Axel, 2026-11-25: "sabes que odio eso"; "lo que hay que diseñar es
   contenido que se adapte al tamaño actual de la tarjeta, no una tarjeta
   nueva con el contenido que quieres mostrar").
-  - **Sitio fijo**: las cuatro cifras; Running out ancha con el ciclo a
-    su lado; debajo las órdenes (waiting o placed), Toast y, a su
-    derecha, SIEMPRE Transfers (Axel, 2026-11-27, lámina "the gap next
-    to Toast", B): el transfer por confirmar o, sin él, la tarjeta
-    Transfers ("Nothing to confirm", cuántos esta semana de
-    `mobile-transfers.datos`, New transfer y See all a la sección); sin
-    ella quedaba un hueco a la derecha de Toast; los reportes. La urgencia de
-    `home-orden` (quién va primero) es SÓLO del teléfono: siguiéndola, en
-    Will's & Bill's las órdenes ocupaban el sitio ancho y Running out no
-    cabía en el suyo. Sin nada que se acabe, el sitio ancho es de las
-    órdenes. Cada tarjeta se reconoce por su tipo (`fase`: agota,
-    ordenes, puestas; `ciclo`; `transfer`).
-  - **UNA rejilla de cuatro columnas para todas las filas** (Axel,
-    2026-12-02: "no están bien alineadas"): las cifras, la fila de
-    Running out (la ancha con `span 3`, o `span 2` con TripleSeat) y la
-    de Toast. Con pistas propias (3fr/1fr, 2fr/1fr/1fr) cada borde
-    quedaba ~7 px corrido. En el iPad (una o dos columnas) la ancha va
-    `1 / -1`: un `span 3` en una rejilla de una columna CREA columnas.
+  - **El sitio lo decide Axel: Edit home** (2026-12-02, lámina "Edit
+    home", B con Hide; antes, sitio fijo). Las cuatro cifras se quedan
+    arriba; lo demás es UNA lista en `.dkh-libre`, una rejilla de cuatro
+    columnas con `grid-auto-flow: row dense` (un hueco lo llena la
+    siguiente que quepa): Running out (siempre dos columnas y cuatro
+    botellas) y Toast miden dos (`.dkh-ancha`), las demás una, los
+    reportes también son tarjetas. "Edit home" (`#dkEditHome`, en la barra
+    de arriba junto a Import, sólo en el Home) pone el modo edición:
+    discontinuas con asa y Hide, se arrastra la tarjeta entera (las demás
+    se apartan, FLIP), lo escondido espera en la bandeja ("+ Variance") y
+    vuelve a su sitio, Reset y Done (o Esc); editando, los botones de las
+    tarjetas no hacen nada. Cada tarjeta lleva su clave en la raíz
+    (`data-dkh`: ro, ciclo, tripleseat, ordenes, puestas, transfer, toast,
+    rep-…). Se guarda **en este ordenador** (`localStorage`,
+    `bs-dk-home-orden`, `{ orden, ocultas }`, con try/catch; Axel no
+    eligió dónde y así no hay migración). Sin nada guardado, el orden de
+    siempre (`DEFECTO`: Running out, el ciclo, TripleSeat, las órdenes,
+    Toast, Transfers —el transfer por confirmar o la tarjeta Transfers,
+    lámina "the gap next to Toast"—, los reportes); lo que no estaba al
+    guardar entra tras la que la precede en ese orden. Un reporte
+    escondido deja sus cifras en `.dkh-guarda` (son de focus-stats). La
+    urgencia de `home-orden` sigue siendo SÓLO del teléfono. Prueba: 3d de
+    `test-home-escritorio`.
+  - **La misma rejilla que las cifras** (Axel, 2026-12-02: "no están bien
+    alineadas"): con pistas propias (3fr/1fr, 2fr/1fr/1fr) cada borde
+    quedaba ~7 px corrido. En el iPad (dos columnas) las anchas van
+    `1 / -1`: un `span` en una rejilla más estrecha CREA columnas.
   - **Tamaño fijo**: una tarjeta nunca estira su fila ni cambia de
     alto al tocar algo (Toast en Bottles / $). Las que llenan su alto con
-    su contenido (el ciclo, Orders placed) llevan `.dkh-fija`
-    (`contain: size`): miden lo que la tarjeta grande de al lado, y su
+    su contenido (el ciclo, Orders placed, TripleSeat) llevan `.dkh-fija`
+    (`contain: size`): miden lo que la tarjeta grande de su fila; sin una
+    (sola o con reportes), `.dkh-sola` les da 330 px, y lo decide
+    `marcarSolas` al pintar y al mover (en un orden libre no se sabe de
+    antemano con quién caen). Su
     contenido se reparte en ese alto y se corta (un renglón por día con
     "…", tres órdenes con el pie contando todas). Antes de añadir algo a
     una tarjeta, medir que cabe en su alto de siempre.
@@ -2336,8 +2348,8 @@ cada evento con SUS invitados, nunca con el promedio):**
   Prueba: el último grupo de `test-carrusel-cartas`.
 - **En el Home del escritorio** (Axel, 2026-11-29: "running out del mismo
   tamaño que toast […] y dos tarjetas pequeñitas del mismo tamaño que la
-  del ciclo"; R1): la fila de Running out toma la forma de la de Toast,
-  `.dkh-ahora.con-ts`: Running out de DOS columnas con CUATRO botellas del
+  del ciclo"; R1): la fila de Running out toma la forma de la de Toast:
+  Running out de DOS columnas con CUATRO botellas del
   tamaño de siempre (el pie cuenta las demás), el ciclo y TripleSeat de una.
   **Sólo cambia el ancho**: el alto es el de siempre (las dos chicas son
   `.dkh-fija`). La tarjeta (`desk-home.tarjetaTripleSeat`) sale de
@@ -2345,8 +2357,9 @@ cada evento con SUS invitados, nunca con el promedio):**
   cuenta de la tarjeta del teléfono: el logo, el total, cinco renglones y
   "and N more", "See events" (a la sección) y "Order extra · N" (a
   Orders). Sin eventos, se queda en su sitio y lo dice; leyendo o con un
-  fallo, lo dice; sin TripleSeat (Harvest), no hay tarjeta y Running out
-  vuelve a tres columnas y seis botellas. En el iPad (dos columnas),
+  fallo, lo dice; sin TripleSeat (Harvest), no hay tarjeta (desde Edit
+  home, 2026-12-02, Running out mide siempre dos columnas y cuatro
+  botellas, y el hueco lo llena la siguiente). En el iPad (dos columnas),
   Running out a lo ancho y el ciclo y TripleSeat debajo. Las pastillas de
   los paquetes son las del teléfono, GENERADAS bajo `#dkHome` y `#dkTrip`
   (`rePk` en compartir-ficha.js): viven dentro del @media del teléfono.

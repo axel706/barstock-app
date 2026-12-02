@@ -556,6 +556,7 @@
     // Compacta: sin Most sold y con All products arriba, para que no
     // estire la fila del Home (Axel, 2026-11-25).
     M.ventas(caja, pintarVentas, { compacta: true });
+    marcarSolas();
   }
 
   // ── Los reportes de la portada de antes ────────────────────────────
@@ -570,12 +571,12 @@
     { sec: 'consumption', t: 'Variance' },
     { sec: 'noMatch', t: 'Unmatched' }
   ];
-  function reportes() {
-    return `<div class="dkh-reps">${REPORTES.map(x => `
+  function reporte(x) {
+    return `
       <div class="dkh-card dkh-rep" data-sec="${x.sec}" role="button" tabindex="0">
         <div class="dkh-k"><span>${esc(x.t)}</span><i>Open ›</i></div>
         <div class="dkh-rep-c" data-rep="${x.sec}"></div>
-      </div>`).join('')}</div>`;
+      </div>`;
   }
   function moverReportes() {
     REPORTES.forEach(x => {
@@ -588,8 +589,269 @@
     });
   }
 
+
+  // ── Edit home (Axel, 2026-12-02, lámina "Edit home", B con Hide) ────
+  //
+  // "¿podemos hacer una versión en la que ponga las tarjetas en la
+  // posición que yo quiera?". Las cuatro cifras se quedan arriba; todo lo
+  // demás es UNA lista en orden de lectura dentro de una rejilla de cuatro
+  // columnas con `dense`: Running out y Toast miden dos, las demás una, y
+  // un hueco lo llena la siguiente que quepa. Se arrastra cualquiera a
+  // cualquier sitio, se esconde con Hide y espera en la bandeja. El orden
+  // y lo escondido se guardan en ESTE ordenador (localStorage): Axel no
+  // eligió dónde, y así no hace falta migración. Sin almacenamiento
+  // funciona igual y sólo se olvida al recargar. El teléfono no cambia.
+  const CLAVE_ORDEN = 'bs-dk-home-orden';
+  // El orden de siempre: el de los sitios fijos de antes. 'otras' es el
+  // sitio de cualquier tarjeta que no tenga uno propio.
+  const DEFECTO = ['ro', 'ciclo', 'tripleseat', 'ordenes', 'puestas', 'otras', 'toast', 'transfer',
+    'rep-pourIq', 'rep-costReport', 'rep-consumption', 'rep-noMatch'];
+  const lista = (v) => Array.isArray(v) ? v.filter(k => typeof k === 'string') : [];
+  function leerPref() {
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLAVE_ORDEN) || 'null');
+      if (v && typeof v === 'object') return { orden: lista(v.orden), ocultas: lista(v.ocultas) };
+    } catch (e) { /* sin almacenamiento: el orden de siempre */ }
+    return { orden: [], ocultas: [] };
+  }
+  function guardarPref() {
+    try {
+      if (!_pref.orden.length && !_pref.ocultas.length) window.localStorage.removeItem(CLAVE_ORDEN);
+      else window.localStorage.setItem(CLAVE_ORDEN, JSON.stringify(_pref));
+    } catch (e) { /* se queda en memoria hasta recargar */ }
+  }
+  let _pref = leerPref();
+  let _editando = false;
+  let _arrastre = null, _pendiente = false;
+
+  function claveDe(c) {
+    if (c.ciclo) return 'ciclo';
+    if (c.fase === 'ordenes' || c.fase === 'puestas') return c.fase;
+    if (c.transfer) return 'transfer';
+    return 'otra-' + String(c.fase || c.k || 'x').toLowerCase().replace(/<[^>]*>/g, '').replace(/[^a-z0-9]+/g, '-');
+  }
+  function nombreDe(c) {
+    if (c.ciclo) return 'Cycle';
+    if (c.fase === 'ordenes') return 'Orders waiting';
+    if (c.fase === 'puestas') return 'Orders placed';
+    if (c.transfer) return 'Transfers';
+    return String(c.k || 'Card').replace(/<[^>]*>/g, '').trim();
+  }
+  // La clave va en la raíz de la tarjeta (no en una caja alrededor): las
+  // de alto fijo (contain: size) toman el alto de su fila, y dentro de
+  // otra caja ese alto no les llegaba.
+  function conClave(it) {
+    return it.html.replace(/^\s*<(article|div)\b([^>]*?)class="/, (m, tag, attrs) =>
+      `<${tag} data-dkh="${esc(it.clave)}"${attrs}class="${it.ancha ? 'dkh-ancha ' : ''}`);
+  }
+  function rangoDe(k) {
+    const base = k.replace(/-\d+$/, '');
+    const i = DEFECTO.indexOf(/^otra-/.test(base) ? 'otras' : base);
+    return i < 0 ? DEFECTO.indexOf('otras') : i;
+  }
+  // Lo guardado manda; lo que no estaba al guardar (TripleSeat en otra
+  // locación, una tarjeta nueva) entra tras la que la precede en el orden
+  // de siempre.
+  function ordenar(items) {
+    const def = items.slice().sort((a, b) => rangoDe(a.clave) - rangoDe(b.clave));
+    const hay = new Map(items.map(it => [it.clave, it]));
+    const out = _pref.orden.filter(k => hay.has(k)).map(k => hay.get(k));
+    if (!out.length) return def;
+    def.forEach((it, j) => {
+      if (out.includes(it)) return;
+      let pos = 0;
+      for (let m = j - 1; m >= 0; m--) { const p = out.indexOf(def[m]); if (p >= 0) { pos = p + 1; break; } }
+      out.splice(pos, 0, it);
+    });
+    return out;
+  }
+  // El orden de la pantalla, sin perder lo que no se ve (lo escondido,
+  // las tarjetas de otra locación): cada una, tras la que tenía delante.
+  function guardarDesdePantalla() {
+    const L = _host && _host.querySelector('.dkh-libre');
+    if (!L) return;
+    const out = [...L.children].map(e => e.dataset.dkh).filter(Boolean);
+    const viejo = _pref.orden.length ? _pref.orden : out.slice();
+    viejo.forEach((k, j) => {
+      if (out.includes(k)) return;
+      let pos = 0;
+      for (let m = j - 1; m >= 0; m--) { const p = out.indexOf(viejo[m]); if (p >= 0) { pos = p + 1; break; } }
+      out.splice(pos, 0, k);
+    });
+    // Lo escondido sin orden guardado aún: en su sitio de siempre.
+    _pref.ocultas.forEach(k => {
+      if (out.includes(k)) return;
+      const r = rangoDe(k);
+      const p = out.findIndex(x => rangoDe(x) > r);
+      out.splice(p < 0 ? out.length : p, 0, k);
+    });
+    _pref.orden = out;
+    guardarPref();
+  }
+
+  function barraEdicion() {
+    return `
+      <div class="dkh-edbar" role="toolbar" aria-label="Edit home">
+        <span><i class="ti ti-arrows-move" aria-hidden="true"></i> Drag cards to move them · Hide puts one away</span>
+        <button type="button" class="dkh-b" data-dkh-ed="reset">Reset</button>
+        <button type="button" class="dkh-b dkh-b1" data-dkh-ed="listo">Done</button>
+      </div>`;
+  }
+  function bandeja(escondidas) {
+    const chips = escondidas.map(it => `<button type="button" class="dkh-chip" data-dkh-ver="${esc(it.clave)}">+ ${esc(it.nombre)}</button>`).join('');
+    return `<div class="dkh-bandeja">${chips ? `<span>Hidden · tap to bring back:</span>${chips}` : '<span>Nothing hidden</span>'}</div>`;
+  }
+
+  function editar(si) {
+    _editando = !!si;
+    const b = document.getElementById('dkEditHome');
+    if (b) b.setAttribute('aria-pressed', _editando ? 'true' : 'false');
+    pintar();
+  }
+  function esconder(clave) {
+    guardarDesdePantalla();
+    if (!_pref.ocultas.includes(clave)) _pref.ocultas.push(clave);
+    guardarPref();
+    pintar();
+  }
+  function traer(clave) {
+    _pref.ocultas = _pref.ocultas.filter(k => k !== clave);
+    guardarPref();
+    pintar();
+  }
+  function restablecer() {
+    _pref = { orden: [], ocultas: [] };
+    guardarPref();
+    pintar();
+  }
+
+  const sinMovimiento = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Las demás se apartan con un deslizamiento (FLIP): se mide antes y
+  // después de mover y cada una sale de donde estaba.
+  function moverEl(L, el, ref) {
+    if (ref === el || el.nextSibling === ref) return false;
+    const hijos = [...L.children];
+    const antes = new Map(hijos.map(h => [h, h.getBoundingClientRect()]));
+    L.insertBefore(el, ref || null);
+    if (sinMovimiento()) return true;
+    hijos.forEach(h => {
+      if (h === el) return;
+      const a = antes.get(h), b = h.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (!dx && !dy) return;
+      h.style.transition = 'none';
+      h.style.transform = `translate(${dx}px, ${dy}px)`;
+      h.getBoundingClientRect();
+      h.style.transition = 'transform .22s ease';
+      h.style.transform = '';
+    });
+    return true;
+  }
+  // Mover una tarjeta antes de otra (sin `antes`, al final). La usa el
+  // arrastre y la prueba.
+  function mover(clave, antesDe) {
+    const L = _host && _host.querySelector('.dkh-libre');
+    if (!L) return;
+    const el = L.querySelector(`:scope > [data-dkh="${clave}"]`);
+    const ref = antesDe ? L.querySelector(`:scope > [data-dkh="${antesDe}"]`) : null;
+    if (!el) return;
+    moverEl(L, el, ref);
+    guardarDesdePantalla();
+    marcarSolas();
+  }
+
+  const dentro = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  function engancharEdicion() {
+    const L = _host.querySelector('.dkh-libre');
+    if (!L) return;
+    [...L.children].forEach(el => {
+      const ed = document.createElement('div');
+      ed.className = 'dkh-ed';
+      ed.innerHTML = `<span class="dkh-asa" aria-hidden="true">≡</span><button type="button" class="dkh-esconder" data-dkh-esc>Hide</button>`;
+      el.appendChild(ed);
+      ed.querySelector('[data-dkh-esc]').addEventListener('click', (ev) => { ev.stopPropagation(); esconder(el.dataset.dkh); });
+    });
+    // El arrastre: se coge la tarjeta entera (no sólo el asa). Al pasar
+    // sobre otra, se pone delante o detrás según de dónde venga; la misma
+    // no se vuelve a cambiar hasta pasar por otra (sin eso, al apartarse
+    // quedaba otra vez bajo el puntero y se cambiaban sin parar).
+    // addEventListener y no onpointer…: la lista es nueva en cada pintado,
+    // así que no se duplican.
+    L.addEventListener('pointerdown', (ev) => {
+      if (ev.button) return;
+      if (ev.target.closest('[data-dkh-esc]')) return;
+      const el = ev.target.closest('.dkh-libre > [data-dkh]');
+      if (!el) return;
+      ev.preventDefault();
+      _arrastre = { el, ultimo: null, movio: false };
+      el.classList.add('dkh-cogida');
+      if (L.setPointerCapture && ev.pointerId != null) { try { L.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura, igual */ } }
+    });
+    L.addEventListener('pointermove', (ev) => {
+      const a = _arrastre;
+      if (!a) return;
+      const sobre = [...L.children].find(e => e !== a.el && e.dataset.dkh && dentro(e.getBoundingClientRect(), ev.clientX, ev.clientY));
+      if (!sobre) { if (dentro(a.el.getBoundingClientRect(), ev.clientX, ev.clientY)) a.ultimo = null; return; }
+      if (sobre === a.ultimo) return;
+      a.ultimo = sobre;
+      const hijos = [...L.children];
+      const despues = hijos.indexOf(a.el) < hijos.indexOf(sobre);
+      if (moverEl(L, a.el, despues ? sobre.nextSibling : sobre)) a.movio = true;
+    });
+    const soltar = () => {
+      const a = _arrastre;
+      if (!a) return;
+      _arrastre = null;
+      a.el.classList.remove('dkh-cogida');
+      if (a.movio) { guardarDesdePantalla(); marcarSolas(); }
+      if (_pendiente) { _pendiente = false; pintar(); }
+    };
+    L.addEventListener('pointerup', soltar);
+    L.addEventListener('pointercancel', soltar);
+  }
+
+  // Una tarjeta de alto fijo (el ciclo, Orders placed, TripleSeat) toma
+  // el alto de su fila (contain: size). Sin una tarjeta que lo marque en
+  // su fila (sola, o con reportes, que miden lo suyo), su propio alto. Se
+  // mira al pintar y al mover: en un orden libre no se sabe de antemano.
+  function marcarSolas() {
+    const L = _host && _host.querySelector('.dkh-libre');
+    if (!L) return;
+    const hijos = [...L.children];
+    hijos.forEach(e => e.classList.remove('dkh-sola'));
+    const altos = hijos.filter(e => !e.classList.contains('dkh-fija') && !e.classList.contains('dkh-rep'))
+      .map(e => e.getBoundingClientRect()).filter(r => r.height > 0);
+    hijos.filter(e => e.classList.contains('dkh-fija')).forEach(e => {
+      const t = e.getBoundingClientRect().top;
+      if (!altos.some(r => Math.abs(r.top - t) < 2)) e.classList.add('dkh-sola');
+    });
+  }
+
+  // "Edit home", en la barra de arriba junto a Import (sólo en el Home).
+  function botonEditar() {
+    if (document.getElementById('dkEditHome')) return;
+    const imp = document.getElementById('importMenuBtn');
+    const grupo = imp && imp.closest('.bs-toolbar-group');
+    if (!grupo || !grupo.parentElement) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'dkEditHome';
+    b.className = 'bs-btn bs-btn-default tb-pill tb-pill--hdr';
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<i class="ti ti-pencil" aria-hidden="true"></i><span class="tb-label">Edit home</span>';
+    b.addEventListener('click', () => editar(!_editando));
+    grupo.parentElement.insertBefore(b, grupo);
+    document.body.classList.add('dkh-con-editar');
+  }
+
   function pintar() {
-    if (!visible()) return;
+    if (!visible()) {
+      // Una sección abierta en medio de la edición la termina.
+      if (_editando) { _editando = false; const b = document.getElementById('dkEditHome'); if (b) b.setAttribute('aria-pressed', 'false'); }
+      return;
+    }
+    // Arrastrando, no se rehace nada: se repinta al soltar.
+    if (_arrastre) { _pendiente = true; return; }
     const M = MH();
     if (!M || !M.datos) return;
     leerDiag();
@@ -608,46 +870,61 @@
     const cifras = (d.cifras || []).slice();
     cifras.push(cifraDiag());
 
-    // ── Cada tarjeta en SU sitio (Axel, 2026-11-25) ──────────────────
-    // El teléfono ordena el carrusel por urgencia (home-orden); el
-    // escritorio no: "deben tener la posición que ya tenemos". Siguiendo
-    // el orden del teléfono, en Will's & Bill's las órdenes ocupaban el
-    // sitio ancho y Running out se iba a su hueco, donde no cabía.
-    // Fijo: Running out ancho, el ciclo a su lado; debajo las órdenes,
-    // lo demás (el transfer por confirmar) y Toast. Sin nada que se
-    // acabe, el sitio ancho es de las órdenes.
+    // ── Las tarjetas, en UNA lista que ordena Axel ──────────────────
+    // Hasta el 2026-12-02 cada tarjeta tenía su sitio fijo (2025-11-25:
+    // "deben tener la posición que ya tenemos"; la urgencia de
+    // home-orden es SÓLO del teléfono). Con Edit home (lámina "Edit
+    // home", B con Hide) el sitio lo decide él: arrastra cualquiera a
+    // cualquier sitio y esconde las que no quiere. Sin nada guardado, el
+    // orden de siempre (DEFECTO), que es el de los sitios fijos.
     // La tarjeta de eventos del teléfono no entra: el escritorio pinta la
-    // suya, TripleSeat, en su sitio fijo junto al ciclo (tarjetaTripleSeat,
-    // de datos().tripleseat). Lo mismo cualquier otra sólo del teléfono.
+    // suya, TripleSeat (tarjetaTripleSeat, de datos().tripleseat). Lo
+    // mismo cualquier otra sólo del teléfono.
     const todas = _cards.map((c, i) => ({ c, i })).filter(x => x.c && !x.c.soloTelefono && x.c.fase !== 'eventos');
-    const es = (x, f) => x.c.fase === f;
-    const hero = todas.find(x => es(x, 'agota')) || todas.find(x => es(x, 'ordenes')) || todas.find(x => es(x, 'puestas'));
-    const lado = todas.find(x => x.c.ciclo && x !== hero) || null;
-    const rango = (x) => es(x, 'ordenes') ? 0 : es(x, 'puestas') ? 1 : x.c.transfer ? 2 : 3;
-    const demas = todas.filter(x => x !== hero && x !== lado).sort((a, b) => rango(a) - rango(b) || a.i - b.i);
-    const tsd = d.tripleseat, conTs = conTripleSeat(tsd);
-    const pintaHero = (x) => x.c.fase === 'agota' ? tarjetaAgota(x.c, x.i, conTs ? 4 : 6) : tarjeta(x.c, x.i, 'dkh-hero');
-    // El sitio a la derecha de Toast es SIEMPRE de Transfers (Axel,
-    // 2026-11-27, lámina "the gap next to Toast", B): el transfer por
-    // confirmar, o la tarjeta Transfers. Iba antes de Toast y, sin
-    // transfer, dejaba un hueco a su derecha.
-    const tx = demas.find(x => x.c.transfer);
-    const fila = demas.filter(x => x !== tx);
+    const tsd = d.tripleseat;
+    const items = [];
+    const usadas = {};
+    const poner = (clave, nombre, html, ancha) => {
+      // Dos del mismo tipo (dos transfers por confirmar) no comparten
+      // clave: la segunda lleva su número.
+      usadas[clave] = (usadas[clave] || 0) + 1;
+      const k = usadas[clave] > 1 ? clave + '-' + usadas[clave] : clave;
+      items.push({ clave: k, nombre, html, ancha: !!ancha });
+    };
+    todas.forEach(x => {
+      const c = x.c;
+      // Running out, siempre de dos columnas con cuatro botellas (las de
+      // R1): de tres no cabe junto a Toast, y en un orden libre puede ir
+      // junto a cualquiera.
+      if (c.fase === 'agota') poner('ro', 'Running out', tarjetaAgota(c, x.i, 4), true);
+      else poner(claveDe(c), nombreDe(c), tarjeta(c, x.i));
+    });
+    if (conTripleSeat(tsd)) poner('tripleseat', 'TripleSeat', tarjetaTripleSeat(tsd));
+    poner('toast', 'Toast', tarjetaVentas(), true);
+    // Sin transfer por confirmar, la tarjeta Transfers en el mismo sitio
+    // (Axel, 2026-11-27, lámina "the gap next to Toast", B).
+    if (!items.some(it => it.clave === 'transfer')) {
+      const txs = tarjetaTransfers();
+      if (txs) poner('transfer', 'Transfers', txs);
+    }
+    REPORTES.forEach(x => poner('rep-' + x.sec, x.t, reporte(x)));
 
+    const ocultas = new Set(_pref.ocultas);
+    const ordenadas = ordenar(items);
+    const vistas = ordenadas.filter(it => !ocultas.has(it.clave));
+    const escondidas = ordenadas.filter(it => ocultas.has(it.clave));
+    // Un reporte escondido guarda sus cifras en una caja que no se ve:
+    // sus elementos son de focus-stats y no se pueden perder.
+    const guarda = escondidas.filter(it => /^rep-/.test(it.clave))
+      .map(it => `<div data-rep="${esc(it.clave.slice(4))}"></div>`).join('');
 
+    _host.classList.toggle('dkh-editando', _editando);
     _host.innerHTML = `
       <div class="dkh-cifras">${cifras.map(htmlCifra).join('')}</div>
-      <div class="dkh-ahora${lado ? '' : ' solo'}${conTs ? ' con-ts' : ''}">
-        ${hero ? pintaHero(hero) : ''}
-        ${lado ? tarjeta(lado.c, lado.i, 'dkh-lado') : ''}
-        ${conTs ? tarjetaTripleSeat(tsd) : ''}
-      </div>
-      <div class="dkh-resto">
-        ${fila.map(x => x.c.fase === 'agota' ? tarjetaAgota(x.c, x.i) : tarjeta(x.c, x.i)).join('')}
-        ${tarjetaVentas()}
-        ${tx ? tarjeta(tx.c, tx.i) : tarjetaTransfers()}
-      </div>
-      ${reportes()}`;
+      ${_editando ? barraEdicion() : ''}
+      <div class="dkh-libre">${vistas.map(it => conClave(it)).join('')}</div>
+      ${_editando ? bandeja(escondidas) : ''}
+      ${guarda ? `<div class="dkh-guarda" hidden>${guarda}</div>` : ''}`;
 
     REPORTES.forEach(x => ['fgSub-' + x.sec, 'fgStats-' + x.sec].forEach(id => {
       const el = aparte.querySelector('#' + id);
@@ -657,9 +934,15 @@
     moverReportes();
     pintarVentas();
     enganchar();
+    if (_editando) engancharEdicion();
+    marcarSolas();
   }
 
   function enganchar() {
+    _host.querySelectorAll('[data-dkh-ed]').forEach(b => {
+      b.onclick = () => { if (b.dataset.dkhEd === 'reset') restablecer(); else editar(false); };
+    });
+    _host.querySelectorAll('[data-dkh-ver]').forEach(b => { b.onclick = () => traer(b.dataset.dkhVer); });
     const en = (sel, clave, fn) => _host.querySelectorAll(sel).forEach(b => {
       const c = _cards[Number(b.dataset[clave])];
       if (c && c[fn]) b.onclick = (ev) => { ev.stopPropagation(); c[fn](); };
@@ -713,6 +996,19 @@
     _host.id = 'dkHome';
     _host.setAttribute('aria-label', 'Home');
     grid.parentElement.insertBefore(_host, grid);
+    // Editando, un clic en una tarjeta no hace lo suyo: sólo valen la
+    // barra de edición, la bandeja y Hide. En la captura, antes que el
+    // onclick de cada botón.
+    _host.addEventListener('click', (ev) => {
+      if (!_editando) return;
+      if (ev.target.closest('.dkh-edbar, .dkh-bandeja, .dkh-ed, .dkh-cifras')) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+    }, true);
+    document.addEventListener('keydown', (ev) => {
+      if (_editando && ev.key === 'Escape') { ev.stopPropagation(); editar(false); }
+    }, true);
+    botonEditar();
 
     const M = MH();
     if (M && M.alCambiar) M.alCambiar(pintar);
@@ -745,5 +1041,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(() => arrancar(0), 0));
   else setTimeout(() => arrancar(0), 0);
 
-  window.BarStockDeskHome = { pintar, montar, cifraDiag, abrirVentana, cerrarVentana, _diag: (d) => { _diag = d; } };
+  window.BarStockDeskHome = { pintar, montar, cifraDiag, abrirVentana, cerrarVentana, editar, _mover: mover, _releer: () => { _pref = leerPref(); }, _diag: (d) => { _diag = d; } };
 })();
