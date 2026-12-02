@@ -33,8 +33,6 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n1 = (v) => { const x = Math.round((Number(v) || 0) * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
-  const hoyNY = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const masDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
   const f12 = (d) => new Date(d + 'T12:00:00Z');
   const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -47,7 +45,9 @@
   let _dia = null, _tab = 'ev', _abiertos = new Set();
 
   // La semana: de hoy a 7 días (lo de la tarjeta del Home).
-  function ventana() { const d = hoyNY(); return { desde: d, hasta: masDias(d, 7) }; }
+  // Esta semana, de hoy al domingo del ciclo (eventos-pedido.semana; Axel,
+  // 2026-12-02): los próximos 7 días traían el martes de la siguiente.
+  function ventana() { return EP().semana(0); }
   function eventos() {
     const w = ventana();
     return ((_res && _res.eventos) || []).filter(e => e.dia >= w.desde && e.dia < w.hasta);
@@ -70,18 +70,18 @@
     const m = M();
     if (!m || !m.enBanda) return;
     const es = eventos();
-    m.enBanda('TripleSeat', _res ? 'Next 7 days · ' + es.length + ' event' + (es.length === 1 ? '' : 's') + ' · ' + invDe(es) + ' guests' : 'Next 7 days');
+    m.enBanda('TripleSeat', _res ? 'This week · ' + es.length + ' event' + (es.length === 1 ? '' : 's') + ' · ' + invDe(es) + ' guests' : 'This week');
     if (m.alVolverBanda) m.alVolverBanda(cerrar);
   }
 
   // ── La semana en barras ──
   function htmlSemana(es) {
     const w = ventana();
-    const dias = Array.from({ length: 7 }, (_, k) => masDias(w.desde, k));
+    const dias = w.dias;
     const por = dias.map(d => invDe(es.filter(e => e.dia === d)));
     const max = Math.max(1, ...por);
     return `<div class="m-trip-car">
-      <div class="m-trip-cab">${LOGO}<span>Next 7 days</span></div>
+      <div class="m-trip-cab">${LOGO}<span>This week</span></div>
       <div class="m-trip-sem">${dias.map((d, k) => `
         <button type="button" class="m-trip-d${_dia === d ? ' on' : ''}${por[k] ? '' : ' vacio'}" data-dia="${d}" aria-pressed="${_dia === d}">
           <em>${por[k] || ''}</em><i style="height:${por[k] ? Math.max(8, Math.round(por[k] / max * 100)) : 3}%"></i><small>${DS[f12(d).getUTCDay()]}</small>
@@ -167,7 +167,7 @@
     if (_error) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}</div><div class="m-trip-nada mal"><b>Could not read TripleSeat</b>${esc(_error)}</div></div>`; return; }
     if (_cargando || !_res) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}</div><div class="m-trip-nada">Loading…</div></div>`; return; }
     const es = eventos();
-    if (!es.length) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}<span>Next 7 days</span></div><div class="m-trip-nada"><b>No events with a bar in the next 7 days</b>Only DEFINITE events count.</div></div>`; return; }
+    if (!es.length) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}<span>This week</span></div><div class="m-trip-nada"><b>No events with a bar this week</b>Only DEFINITE events count.</div></div>`; return; }
     const w = ventana();
     const x = EP().extra({ locacion: _res.locacion, desde: w.desde, hasta: w.hasta, eventos: es });
     _el.innerHTML = htmlSemana(es) +

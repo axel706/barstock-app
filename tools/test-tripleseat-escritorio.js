@@ -50,6 +50,9 @@ function escenario(resp, nombre) {
   w.BARSTOCK_CONFIG = { LOCATION_NAME: nombre || 'The Crown Tavern' };
   w.eval(leer('src/bar-packages.js'));
   w.eval(leer('src/eventos-pedido.js'));
+  // La semana de eventos acaba el domingo del ciclo (eventos-pedido.semana);
+  // estos datos están armados de hoy a seis días: el ciclo acaba ahí.
+  w.BarStockHomeOrden = { finCicloAhora: () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + 6 * 864e5)) };
   w.__pedidas = 0;
   w.BarStockEventosPedido.proximos = async () => { w.__pedidas++; return resp; };
   w.__registro = null; w.__ir = [];
@@ -146,7 +149,7 @@ async function abrir(w) {
   grupo('6. Sin eventos, un fallo, y sin TripleSeat');
   w = escenario({ estado: 'listo', locacion: 15361, eventos: [] });
   await abrir(w);
-  prueba('sin eventos lo dice', /No events with a bar in the next 7 days/.test(t(w.document.getElementById('dkTrip'))));
+  prueba('sin eventos lo dice', /No events with a bar this week/.test(t(w.document.getElementById('dkTrip'))));
   w = escenario({ estado: 'error', error: 'TripleSeat contestó 500 a la búsqueda.' });
   await abrir(w);
   prueba('un fallo, con lo que contestó', /Could not read TripleSeat/.test(t(w.document.getElementById('dkTrip'))) && /contestó 500/.test(t(w.document.getElementById('dkTrip'))));

@@ -2474,7 +2474,7 @@ cada evento con SUS invitados, nunca con el promedio):**
 - **La sección TripleSeat del escritorio** (lámina "TripleSeat · on the
   desktop", S1: "como Sent"): `src/desk-tripleseat.js` y
   `styles/desk-tripleseat.css`, en la barra lateral tras Transfers con los
-  eventos de los próximos 7 días (`cuenta`), creada antes de desk-shell
+  eventos de esta semana (`cuenta`), creada antes de desk-shell
   como Transfers. Arriba el logo, las cifras (eventos, invitados, ≈
   botellas) y la semana en barras (tocar un día filtra); vistas Events ·
   Bottles en el header. Events: los eventos por día a la izquierda y el
@@ -2519,6 +2519,17 @@ cada evento con SUS invitados, nunca con el promedio):**
   `llamadaServidor`, que sólo sabe pedir eventos a
   `tripleseat.eventosServidor`. Pruebas: grupos 5 y 6 de
   `test-eventos-pedido`.
+
+**La semana de eventos es de lunes a domingo** (Axel, 2026-12-02: "un
+miércoles me enseña los eventos del próximo martes, que ya son de la
+siguiente semana; las órdenes ya se colocaron"): la tarjeta del Home (los
+dos), la pestaña TripleSeat (‹ › de semana en semana, cada una de lunes a
+domingo) y las dos pantallas cuentan de HOY al domingo del ciclo, no los
+próximos 7 días. UNA cuenta, `eventos-pedido.semana(k)` (el domingo de
+`home-orden.finCiclo`: cerrado el conteo del domingo, ya es la semana que
+viene), con las siete barras de lunes a domingo; lo de días pasados de la
+semana no se lee. Lo de una orden (2B) sigue con la ventana de SU entrega.
+Prueba: 3b de `test-eventos-pedido`.
 
 **Lo que no se debe repetir:** el resumen de valores (`resumir`) enseñó
 entera la `description` de 50 eventos, con nombres de clientes, en un

@@ -476,7 +476,7 @@
     let cuerpo, botones = '';
     if (t.estado === 'cargando') cuerpo = '<p class="dkh-ts-nada">Loading…</p>';
     else if (t.estado === 'error') cuerpo = `<p class="dkh-ts-nada">Could not read TripleSeat: ${esc(t.error || '')}</p>`;
-    else if (!t.eventos.length) cuerpo = '<p class="dkh-ts-nada">No events with a bar in the next 7 days</p>';
+    else if (!t.eventos.length) cuerpo = '<p class="dkh-ts-nada">No events with a bar this week</p>';
     else {
       const MAX = 5;
       const filas = t.eventos.slice(0, MAX).map(e => {
@@ -493,7 +493,7 @@
     }
     return `
       <article class="dkh-card dkh-violet dkh-ts dkh-fija">
-        <div class="dkh-k"><span>${LOGO_TS}</span><i>Next 7 days</i></div>
+        <div class="dkh-k"><span>${LOGO_TS}</span><i>This week</i></div>
         ${cuerpo}
         ${botones ? `<div class="dkh-acts">${botones}</div>` : ''}
       </article>`;

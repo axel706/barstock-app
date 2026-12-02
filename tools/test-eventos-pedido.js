@@ -140,6 +140,28 @@ grupo('3 · lo que no se sabe se dice, no se inventa');
   prueba('un evento sin invitados no suma', s.todos.every(x => x.eventos === 0));
 }
 
+grupo('3b · la semana es de lunes a domingo (Axel, 2026-12-02)');
+{
+  // Miércoles 2 de diciembre, con el ciclo hasta el domingo 6.
+  const w = E.semana(0, { hoy: '2026-12-02', fin: '2026-12-06' });
+  prueba('desde hoy hasta el domingo, sin el martes de la siguiente',
+    w.desde === '2026-12-02' && w.hasta === '2026-12-07' && !('2026-12-08' >= w.desde && '2026-12-08' < w.hasta), JSON.stringify(w));
+  prueba('las barras, de lunes a domingo', w.dias.length === 7 && w.dias[0] === '2026-11-30' && w.dias[6] === '2026-12-06', w.dias.join());
+  const w1 = E.semana(1, { hoy: '2026-12-02', fin: '2026-12-06' });
+  prueba('la siguiente, entera de lunes a domingo', w1.lunes === '2026-12-07' && w1.desde === '2026-12-07' && w1.hasta === '2026-12-14', JSON.stringify(w1));
+  // El domingo con el conteo cerrado, el ciclo ya es la semana que viene.
+  const wd = E.semana(0, { hoy: '2026-12-06', fin: '2026-12-13' });
+  prueba('domingo con el conteo cerrado: la semana que viene', wd.desde === '2026-12-07' && wd.hasta === '2026-12-14', JSON.stringify(wd));
+  // Sin el módulo del ciclo, el domingo del calendario.
+  const wc = E.semana(0, { hoy: '2026-12-02' });
+  prueba('sin el ciclo, el domingo del calendario', wc.hasta === '2026-12-07', JSON.stringify(wc));
+  const lee = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+  prueba('la tarjeta, la pestaña y las dos pantallas la usan (ninguna cuenta 7 días)',
+    /EP\.semana\(0\)/.test(lee('src/mobile-home.js')) && /EP\.semana\(k\)/.test(lee('src/mobile-home.js')) &&
+    /EP\(\)\.semana\(0\)/.test(lee('src/mobile-tripleseat.js')) && /EP\(\)\.semana\(0\)/.test(lee('src/desk-tripleseat.js')) &&
+    !/Next 7 days|next 7 days/.test(lee('src/mobile-home.js') + lee('src/mobile-tripleseat.js') + lee('src/desk-tripleseat.js') + lee('src/desk-home.js')));
+}
+
 grupo('4 · los próximos eventos de TripleSeat');
 (async () => {
   const llamadas = [];

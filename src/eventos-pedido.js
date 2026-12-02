@@ -192,7 +192,28 @@
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
-  const api = { proximos, extra, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  // La semana de los eventos (Axel, 2026-12-02): de lunes a domingo, la
+  // del ciclo. Con "los próximos 7 días", un miércoles salía el martes
+  // SIGUIENTE, que ya es de la otra semana y de otra orden: no se puede
+  // hacer nada con él y confundía la cuenta de "esta semana". La semana 0
+  // va de hoy al domingo del ciclo (home-orden.finCiclo: cerrado el conteo
+  // del domingo, ya es la que viene, como Running out); las siguientes,
+  // cada una de lunes a domingo. `dias` son los siete, de lunes a domingo,
+  // para las barras; `hasta` no se incluye. Sin el módulo del ciclo, el
+  // domingo del calendario.
+  function semana(k, op) {
+    op = op || {};
+    const hoy = op.hoy || hoyNY();
+    const HO = window.BarStockHomeOrden;
+    let fin = op.fin || (HO && HO.finCicloAhora ? HO.finCicloAhora() : null);
+    if (!fin) fin = masDias(hoy, (7 - new Date(hoy + 'T12:00:00Z').getUTCDay()) % 7);
+    fin = masDias(fin, 7 * (Number(k) || 0));
+    const lunes = masDias(fin, -6);
+    return { lunes, fin, desde: lunes > hoy ? lunes : hoy, hasta: masDias(fin, 1),
+      dias: Array.from({ length: 7 }, (_, j) => masDias(lunes, j)) };
+  }
+
+  const api = { proximos, extra, semana, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

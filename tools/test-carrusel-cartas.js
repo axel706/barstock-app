@@ -356,8 +356,8 @@ grupo('Events · next 7 days (Axel, 2026-11-29, lámina "Events · where they sh
   await new Promise(r => setTimeout(r, 20));
   const deTS = (h) => Array.from(h.querySelectorAll('.m-hero')).find(c => c.querySelector('img.m-hero-tslogo'));
   let c = deTS(h);
-  prueba('se llama TripleSeat: su logo en el encabezado, y "Next 7 days"', !!c && /assets\/brands\/tripleseat\.png$/.test(c.querySelector('img.m-hero-tslogo').getAttribute('src')) &&
-    /Next 7 days/.test(c.querySelector('.m-hero-k').textContent) && !/Events ·/.test(c.querySelector('.m-hero-k').textContent), c && c.querySelector('.m-hero-k').innerHTML);
+  prueba('se llama TripleSeat: su logo en el encabezado, y "This week"', !!c && /assets\/brands\/tripleseat\.png$/.test(c.querySelector('img.m-hero-tslogo').getAttribute('src')) &&
+    /This week/.test(c.querySelector('.m-hero-k').textContent) && !/Events ·/.test(c.querySelector('.m-hero-k').textContent), c && c.querySelector('.m-hero-k').innerHTML);
   prueba('con eventos en los próximos 7 días, su tarjeta (violeta, libre)', !!c && c.classList.contains('m-hero-violet') && c.classList.contains('m-hero-libre'),
     c ? c.className : Array.from(h.querySelectorAll('.m-hero-k')).map(x => x.textContent).join(' | '));
   const t = (x) => (x ? x.textContent.replace(/\s+/g, ' ').trim() : '');

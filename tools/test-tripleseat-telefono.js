@@ -51,6 +51,9 @@ function entorno(resp) {
   };
   w.eval(leer('src/bar-packages.js').replace(/typeof module !== 'undefined' && module\.exports/, 'false'));
   w.eval(leer('src/eventos-pedido.js'));
+  // La semana de eventos acaba el domingo del ciclo (eventos-pedido.semana);
+  // estos datos están armados de hoy a seis días: el ciclo acaba ahí.
+  w.BarStockHomeOrden = { finCicloAhora: () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + 6 * 864e5)) };
   w.__pedidas = 0;
   w.BarStockEventosPedido.proximos = async () => { w.__pedidas++; return resp; };
   const f = path.join(RAIZ, 'src/mobile-tripleseat.js');
@@ -69,7 +72,7 @@ function entorno(resp) {
   const el = () => w.document.querySelector('.m-trip');
   prueba('una pantalla fija (.m-trip) en #mScreens', !!el() && el().parentNode.id === 'mScreens');
   prueba('la banda dice TripleSeat, los 7 días, los eventos y los invitados (sin el de dentro de 10 días)',
-    w.__banda.titulo === 'TripleSeat' && w.__banda.sub === 'Next 7 days · 4 events · 223 guests', w.__banda.titulo + ' / ' + w.__banda.sub);
+    w.__banda.titulo === 'TripleSeat' && w.__banda.sub === 'This week · 4 events · 223 guests', w.__banda.titulo + ' / ' + w.__banda.sub);
   const logo = el().querySelector('img.m-trip-logo');
   prueba('con el logo de TripleSeat (el de fondo oscuro)', !!logo && /assets\/brands\/tripleseat\.png$/.test(logo.getAttribute('src')), logo && logo.outerHTML);
   const barras = Array.from(el().querySelectorAll('[data-dia]'));
@@ -140,7 +143,7 @@ function entorno(resp) {
   w = entorno({ estado: 'listo', locacion: 15361, eventos: [] });
   w.BarStockMobileTripleSeat.abrir();
   await esperar(10);
-  prueba('sin eventos en 7 días lo dice', /No events with a bar in the next 7 days/.test(t(w.document.querySelector('.m-trip'))), t(w.document.querySelector('.m-trip')));
+  prueba('sin eventos esta semana lo dice', /No events with a bar this week/.test(t(w.document.querySelector('.m-trip'))), t(w.document.querySelector('.m-trip')));
   w = entorno({ estado: 'error', error: 'TripleSeat contestó 500 a la búsqueda.' });
   w.BarStockMobileTripleSeat.abrir();
   await esperar(10);

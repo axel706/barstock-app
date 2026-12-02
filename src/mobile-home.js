@@ -1786,7 +1786,9 @@
   }
   // La semana de eventos, UNA cuenta para la tarjeta del teléfono y la del
   // Home del escritorio (desk-home, por datos().tripleseat): los DEFINITE
-  // con bar de los próximos 7 días, sus invitados y cuántos productos piden
+  // con bar de ESTA semana (de hoy al domingo del ciclo,
+  // eventos-pedido.semana: los próximos 7 días traían el martes de la
+  // semana siguiente), sus invitados y cuántos productos piden
   // de más. estado: 'sinModulo', 'cargando', 'sinLocacion' (Harvest),
   // 'error' (con lo que contestó TripleSeat) o 'listo'.
   function semanaEventos() {
@@ -1796,9 +1798,7 @@
     if (!_evHome) return { estado: 'cargando' };
     if (_evHome.estado === 'sinLocacion') return { estado: 'sinLocacion' };
     if (_evHome.estado !== 'listo') return { estado: 'error', error: _evHome.error || 'TripleSeat did not answer.' };
-    const fmt = (k) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
-      .format(new Date(Date.now() + k * 864e5));
-    const desde = fmt(0), hasta = fmt(7);
+    const { desde, hasta } = EP.semana(0);
     const evs = (_evHome.eventos || []).filter(e => e.dia >= desde && e.dia < hasta);
     const inv = evs.reduce((s, e) => s + (Number(e.invitados) || 0), 0);
     const x = evs.length ? EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs }) : { estado: 'listo', productos: [] };
@@ -1828,7 +1828,7 @@
       // TripleSeat, con su logo (Axel, 2026-11-29: "llamémoslo tripleseat,
       // no events"); el de fondo oscuro, como el de Toast en su tarjeta.
       kHtml: true,
-      k: '<img class="m-hero-tslogo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"> Next 7 days',
+      k: '<img class="m-hero-tslogo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"> This week',
       kr: diaTxt(evs[0].dia).slice(0, 3) + (evs.length > 1 && evs[evs.length - 1].dia !== evs[0].dia ? '–' + diaTxt(evs[evs.length - 1].dia).slice(0, 3) : ''),
       libre: HC.eventos({ titulo: evs.length + (evs.length === 1 ? ' event' : ' events'), sub: '· ' + inv + ' guests', filas }),
       vs: mas > 0 ? 'and ' + mas + ' more' : nExtra ? '' : S.medido ? 'Covered by the usual order' : '',
@@ -2469,12 +2469,12 @@
     const EP = window.BarStockEventosPedido;
     if (!EP) return { estado: 'sinModulo' };
     if (k === 0) { cargarEventosHome(); return _evHome || { estado: 'cargando' }; }
-    const desde = masDiasF(fechaNY(Date.now()), 7 * k);
+    const desde = EP.semana(k).lunes;
     const ya = _evSem.get(desde);
     if (ya) return ya;
     if (!_evSemPidiendo.has(desde)) {
       _evSemPidiendo.add(desde);
-      EP.proximos({ hoy: desde, dias: 8 })
+      EP.proximos({ hoy: desde, dias: 7 })
         .catch(e => ({ estado: 'error', error: String((e && e.message) || e) }))
         .then(r => {
           _evSem.set(desde, r); _evSemPidiendo.delete(desde);
@@ -2497,8 +2497,8 @@
     else if (R.estado === 'cargando') html = nada('Reading events from TripleSeat…');
     else if (R.estado !== 'listo') html = nada('TripleSeat did not answer: ' + (R.error || 'no reason given') + '.');
     else {
-      const desde = masDiasF(fechaNY(Date.now()), 7 * k), hasta = masDiasF(desde, 7);
-      const dias = Array.from({ length: 7 }, (_, j) => masDiasF(desde, j));
+      // De lunes a domingo (eventos-pedido.semana): la 0 desde hoy.
+      const W = EP.semana(k), desde = W.desde, hasta = W.hasta, dias = W.dias;
       const semana = (R.eventos || []).filter(e => e.dia >= desde && e.dia < hasta);
       const dia = _tsDia && dias.includes(_tsDia) ? _tsDia : null;
       const evs = dia ? semana.filter(e => e.dia === dia) : semana;
@@ -2511,7 +2511,7 @@
       const x = EP.extra({ locacion: R.locacion, desde, hasta, eventos: semana });
       const nExtra = x.estado === 'listo' ? x.productos.reduce((t, p) => t + (Math.round(p.extra) >= 1 ? Math.round(p.extra) : 0), 0) : 0;
       const rot = (d) => MES[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
-      const etiqueta = rot(desde) + ' – ' + (desde.slice(5, 7) === masDiasF(desde, 6).slice(5, 7) ? Number(masDiasF(desde, 6).slice(8)) : rot(masDiasF(desde, 6)));
+      const etiqueta = rot(W.lunes) + ' – ' + (W.lunes.slice(5, 7) === W.fin.slice(5, 7) ? Number(W.fin.slice(8)) : rot(W.fin));
       const pill = semana.length ? `<em class="m-ts-pill m-tj-pv">≈${Math.round(bot)} bottles${!dia && nExtra ? ' · ' + nExtra + ' extra to order' : ''}</em>` : '';
       const leido = _evHomeT && k === 0 ? ' · read ' + new Date(_evHomeT).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) : '';
       // Los renglones: los eventos, o (Bottles) lo que se llevan, con lo
@@ -2551,7 +2551,7 @@
           <button type="button" class="m-ts-semt${dia ? '' : ' on'}" data-tsemt>${esc(etiqueta)} · <b>${semana.length} event${semana.length === 1 ? '' : 's'}</b></button>
           <button type="button" class="m-ts-flecha" data-tsem="1" aria-label="Next week"${k >= TS_SEMANAS - 1 ? ' disabled' : ''}><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
         </div>
-        <div class="m-ts-t m-ts-hero"><b>${inv(evs)}</b><span>guests · ${dia ? esc(diaCorto(dia)) : k === 0 ? 'next 7 days' : 'that week'}</span></div>
+        <div class="m-ts-t m-ts-hero"><b>${inv(evs)}</b><span>guests · ${dia ? esc(diaCorto(dia)) : k === 0 ? 'this week' : 'that week'}</span></div>
         ${pill}
         <div class="m-ts-g m-tj-g">
           ${dias.map((d, j) => `<div class="m-ts-b${dia === d ? ' on' : ''}${porDia[j] ? '' : ' vacio'}" data-td="${j}" role="button" tabindex="0" aria-label="${esc(diaCorto(d))}: ${porDia[j]} guests">

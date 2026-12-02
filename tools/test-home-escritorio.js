@@ -354,7 +354,7 @@ const H = () => D.getElementById('dkHome');
 
     ts = { estado: 'listo', eventos: [], invitados: 0, nExtra: 0 };
     w.BarStockDeskHome.pintar();
-    prueba('sin eventos, TripleSeat se queda en su sitio y lo dice', /No events with a bar in the next 7 days/.test(txt(H().querySelector('.dkh-ts'))) &&
+    prueba('sin eventos, TripleSeat se queda en su sitio y lo dice', /No events with a bar this week/.test(txt(H().querySelector('.dkh-ts'))) &&
       !!H().querySelector('.dkh-libre > .dkh-ts'));
     ts = { estado: 'cargando' };
     w.BarStockDeskHome.pintar();

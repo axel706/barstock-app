@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-171826",
+    "items": [
+      "TripleSeat shows this week only, Monday to Sunday"
+    ]
+  },
+  {
     "build": "20261202-170932",
     "items": [
       "Desktop Home: same bold card titles as the phone"
@@ -181,14 +187,6 @@
     "build": "20261202-001858",
     "items": [
       "Setup step 3: who signs the orders and the emails"
-    ]
-  },
-  {
-    "build": "20261202-001114",
-    "items": [
-      "Setup step 2: paste the product names",
-      "Fill code, vendor, price and bottle in one table",
-      "Prices and bottles suggested from your other locations"
     ]
   }
 ]

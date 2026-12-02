@@ -82,6 +82,9 @@ async function entorno(o) {
     w.BARSTOCK_CONFIG = { LOCATION_NAME: o.locNombre || 'The Crown Tavern' };
     new Function(leer('src/bar-packages.js'))();
     new Function(leer('src/eventos-pedido.js'))();
+    // La semana de eventos acaba el domingo del ciclo (eventos-pedido.semana);
+    // estos datos están armados de hoy a seis días: el ciclo acaba ahí.
+    w.BarStockHomeOrden = { finCicloAhora: () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + 6 * 864e5)) };
     w.__lecturasEv = [];
     w.BarStockEventosPedido.proximos = async (op) => {
       w.__lecturasEv.push(op);

@@ -32,8 +32,6 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n1 = (v) => { const x = Math.round((Number(v) || 0) * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
-  const hoyNY = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const masDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
   const f12 = (d) => new Date(d + 'T12:00:00Z');
   const DS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -49,7 +47,9 @@
   const tipoHtml = (e) => (e && e.tipo ? `<i class="m-trip-ty">${esc(e.tipo)}</i>` : '');
 
   function abierta() { return !!(_sec && _sec.classList.contains('bs-active-section')); }
-  function ventana() { const d = hoyNY(); return { desde: d, hasta: masDias(d, 7) }; }
+  // Esta semana, de hoy al domingo del ciclo (eventos-pedido.semana; Axel,
+  // 2026-12-02): los próximos 7 días traían el martes de la siguiente.
+  function ventana() { return EP().semana(0); }
   function eventos() {
     const w = ventana();
     return ((_res && _res.eventos) || []).filter(e => e.dia >= w.desde && e.dia < w.hasta);
@@ -76,7 +76,7 @@
   // ── Arriba: el logo, las cifras y la semana ──
   function htmlCab(es) {
     const E = EP(), w = ventana();
-    const dias = Array.from({ length: 7 }, (_, k) => masDias(w.desde, k));
+    const dias = w.dias;
     const por = dias.map(d => invDe(es.filter(e => e.dia === d)));
     const max = Math.max(1, ...por);
     const bot = es.reduce((t, e) => { const d = E.delEvento(_res.locacion, e); return t + (d ? d.total : 0); }, 0);
@@ -85,7 +85,7 @@
     return `<div class="dktr-cab dktr-bloque">
       <div class="dktr-res">${LOGO}
         <div class="dktr-cifras"><div><b>${es.length}</b> event${es.length === 1 ? '' : 's'}</div><div><b>${invDe(es)}</b> guests</div><div><b>≈${Math.round(bot)}</b> bottles</div></div>
-        <small>Next 7 days · only DEFINITE events</small></div>
+        <small>This week · only DEFINITE events</small></div>
       <div class="dktr-semw"><div class="dktr-semk">Guests per day<span>Tap a day to filter</span></div>
       <div class="dktr-sem">${dias.map((d, k) => `
         <button type="button" class="dktr-d${_dia === d ? ' on' : ''}${por[k] ? '' : ' vacio'}" data-dia="${d}" aria-pressed="${_dia === d}">
@@ -167,7 +167,7 @@
     if (_error) return solo(`<p class="dktr-nada mal"><b>Could not read TripleSeat</b>${esc(_error)}</p>`);
     if (_cargando || !_res) return solo('<p class="dktr-nada">Loading…</p>');
     const es = eventos();
-    if (!es.length) return solo('<p class="dktr-nada"><b>No events with a bar in the next 7 days</b>Only DEFINITE events count.</p>');
+    if (!es.length) return solo('<p class="dktr-nada"><b>No events with a bar this week</b>Only DEFINITE events count.</p>');
     const w = ventana();
     const x = EP().extra({ locacion: _res.locacion, desde: w.desde, hasta: w.hasta, eventos: es });
     const lista = _dia ? es.filter(e => e.dia === _dia) : es;
