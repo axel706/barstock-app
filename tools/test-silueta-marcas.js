@@ -498,5 +498,35 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('"Casamigos Joven Mezcal" no se lleva la botella del tequila', A.byRules({ item: 'Casamigos Joven Mezcal' }).shape !== 'casamigos');
 }
 
+// ── Tanda 10 (2026-12-02): High West, Jack Daniel's, Jacquin's,
+// Jägermeister, Jim Beam, Kahlúa, Knob Creek y Lillet ─────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['high_west', 'jack_daniels', 'jacquins', 'jager', 'jim_beam', 'kahlua', 'knob_creek', 'lillet'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    // La misma regla de las muescas que la tanda 9: se suavizaron igual.
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de las locaciones.
+  const casos = [['High West Double Rye Whiskey 10 Year', 'high_west'], ['Jack Daniels Black', 'jack_daniels'],
+    ["Jacquin's Apricot Flavored Brandy", 'jacquins'], ["Jacquin's Creme De Cacao Brown", 'jacquins'], ["Jacquin's Creme De Menthe Green", 'jacquins'],
+    ['Jagermeister', 'jager'], ['Jim Beam Bourbon', 'jim_beam'], ['Kahlua', 'kahlua'], ['Kahlua Salted Caramel Coffee Liqueur 750ML', 'kahlua'],
+    ['Knob Creek Rye', 'knob_creek'], ['Knob Creek Single Barrel Straight Bourbon', 'knob_creek'], ['Lillet Blanc', 'lillet'], ['Lillet White', 'lillet']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Lo que va en otra botella no se lleva ésta.
+  for (const [n, k] of [["Jacquin's Sloe Gin", 'jacquins'], ['Jim Beam Black', 'jim_beam'], ['Jack Daniels Single Barrel', 'jack_daniels']])
+    prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

@@ -193,6 +193,18 @@
     [/\be\s*&\s*j\b.*\b(apple|vsop)\b/i,              'ej_vsop'],
     [/\be\s*&\s*j\b.*\bvs\b/i,                        'ej_vs'],
     [/\bglengoyne\b/i,                              'glengoyne'],
+    // Tanda 10 (2026-12-02). Jack Daniel's: los sabores van en la misma
+    // botella; el Single Barrel y el Gentleman Jack, no. Jacquin's: los
+    // cordiales de 750 comparten botella; el Sloe Gin de 1 L no se midió.
+    // Jim Beam: Black, Single Barrel y Devil's Cut van en otras.
+    [/\bhigh\s*west\b/i,                            'high_west'],
+    [/\bjack\s*daniel'?s?\b(?![\s\S]*\b(single\s*barrel|gentleman)\b)/i, 'jack_daniels'],
+    [/\bjacquin'?s?\b(?![\s\S]*\bsloe\b)/i,          'jacquins'],
+    [/\bj(a|ä|ae)germeister\b/i,                      'jager'],
+    [/\bjim\s*beam\b(?![\s\S]*\b(black|single\s*barrel|devil'?s?)\b)/i, 'jim_beam'],
+    [/\bkahl[uú]a\b/i,                              'kahlua'],
+    [/\bknob\s*creek\b/i,                           'knob_creek'],
+    [/\blillet\b/i,                                 'lillet'],
     [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
     [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
     [/\bcaravella\b/i,                             'caravella'],

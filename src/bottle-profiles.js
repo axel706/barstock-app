@@ -2062,6 +2062,234 @@
         {tipo: 'texto', y: [0.934, 0.947], ancho: 0.75, renglones: [{g: 0.013, largo: 1, palabras: [6, 1, 4, 1, 6]}]}
       ],
     },
+    high_west: {
+      name: "High West", asp: 4.343, yFull: 0.757, pourable: true,
+      // La de High West (tanda 10), de la foto del Bourbon de Axel. El Double
+      // Rye va en la misma botella con otra etiqueta del mismo sitio.
+      // yFull, el 95 % del volumen.
+      p: [[0,0.8087], [0.003,0.8398], [0.007,0.9118], [0.011,0.9615], [0.023,1], [0.6383,0.9565], [0.6613,0.9193], [0.6774,0.8472], [0.6984,0.7043], [0.7244,0.4547], [0.7415,0.395], [0.8106,0.3652], [0.9018,0.3565], [0.9108,0.405], [0.9168,0.4174], [0.9339,0.4174], [0.9459,0.3913], [0.9749,0.4261], [0.985,0.4], [1,0.3]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta crema, medida por su color (0.136 a 0.488, ±0.85).
+        {tipo: 'dibujo', puntos: [[-0.85, 0.488], [0.85, 0.488], [0.85, 0.136], [-0.85, 0.136]]},
+        {tipo: 'texto', y: [0.42, 0.463], ancho: 0.64, renglones: [{g: 0.043, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.372, 0.413], ancho: 0.59, renglones: [{g: 0.041, largo: 1, palabras: [4]}]},
+        // El grabado de las montañas y el carnero: grande, es referencia.
+        {tipo: 'dibujo', puntos: [[-0.66, 0.357], [0.64, 0.357], [0.64, 0.258], [-0.66, 0.258]]},
+        {tipo: 'texto', y: [0.224, 0.24], ancho: 0.57, renglones: [{g: 0.016, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.21, 0.219], ancho: 0.54, renglones: [{g: 0.009, largo: 1, palabras: [1, 5, 2, 8]}]},
+        {tipo: 'texto', y: [0.2, 0.209], ancho: 0.51, renglones: [{g: 0.009, largo: 1, palabras: [7, 8]}]},
+        {tipo: 'texto', y: [0.17, 0.189], ancho: 0.09, x: -0.59, renglones: [{g: 0.0057, largo: 1, palabras: [3]}, {g: 0.0057, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.168, 0.19], ancho: 0.33, x: -0.05, renglones: [{g: 0.0066, largo: 1, palabras: [5]}, {g: 0.0066, largo: 1, palabras: [3, 5]}]},
+        {tipo: 'texto', y: [0.172, 0.184], ancho: 0.1, x: 0.58, renglones: [{g: 0.012, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.149, 0.155], ancho: 0.3, renglones: [{g: 0.006, largo: 1, palabras: [4, 4, 4]}]},
+        // El tapón de madera.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.944], [-1.15, 0.944]]}
+      ],
+    },
+    jack_daniels: {
+      name: "Jack Daniel's", asp: 3.117, yFull: 0.771, pourable: true,
+      // La de Jack Daniel's (tanda 10), de la foto de 1.75 L de Axel: la de
+      // 750 es la misma botella cuadrada, y su etiqueta puede caer un poco
+      // distinta. yFull, el 95 % del volumen.
+      p: [[0,0.8984], [0.0214,0.9728], [0.051,0.9937], [0.0917,0.9937], [0.1142,0.9556], [0.5025,0.9556], [0.525,0.9891], [0.5454,1], [0.5617,0.9837], [0.5719,0.9537], [0.58,0.9111], [0.5933,0.815], [0.6035,0.7932], [0.6249,0.5383], [0.6361,0.463], [0.6442,0.4358], [0.6606,0.454], [0.6738,0.4222], [0.7217,0.473], [0.7452,0.473], [0.8247,0.3751], [0.8665,0.346], [0.8858,0.346], [0.897,0.3714], [0.9806,0.3587], [1,0.2921]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // El panel negro, de canto a canto (0.125 a 0.494): la envuelve.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.494], [1.15, 0.494], [1.15, 0.125], [-1.15, 0.125]]},
+        // JACK DANIEL'S en arco, colocado por las puntas.
+        {tipo: 'texto', y: [0.4, 0.445], ancho: 0.75, arco: 0.083, renglones: [{g: 0.045, largo: 1, palabras: [4, 8]}]},
+        // El óvalo de Old No. 7 y sus renglones.
+        {tipo: 'dibujo', puntos: [[0.33, 0.374], [0.3049, 0.3901], [0.2333, 0.4037], [0.1263, 0.4128], [0, 0.416], [-0.1263, 0.4128], [-0.2333, 0.4037], [-0.3049, 0.3901], [-0.33, 0.374], [-0.3049, 0.3579], [-0.2333, 0.3443], [-0.1263, 0.3352], [-0, 0.332], [0.1263, 0.3352], [0.2333, 0.3443], [0.3049, 0.3579]]},
+        {tipo: 'texto', y: [0.389, 0.399], ancho: 0.12, renglones: [{g: 0.01, largo: 1, palabras: [3]}]},
+        {tipo: 'texto', y: [0.352, 0.381], ancho: 0.3, renglones: [{g: 0.029, largo: 1, palabras: [2, 1]}]},
+        {tipo: 'texto', y: [0.338, 0.348], ancho: 0.2, renglones: [{g: 0.01, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.315, 0.324], ancho: 0.17, renglones: [{g: 0.009, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.276, 0.304], ancho: 0.48, renglones: [{g: 0.028, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.262, 0.272], ancho: 0.4, renglones: [{g: 0.01, largo: 1, palabras: [4, 4]}]},
+        {tipo: 'texto', y: [0.225, 0.252], ancho: 0.54, renglones: [{g: 0.027, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.208, 0.215], ancho: 0.44, renglones: [{g: 0.007, largo: 1, palabras: [9, 3, 7, 2]}]},
+        {tipo: 'texto', y: [0.193, 0.202], ancho: 0.59, renglones: [{g: 0.009, largo: 1, palabras: [4, 6, 10]}]},
+        {tipo: 'texto', y: [0.179, 0.188], ancho: 0.5, renglones: [{g: 0.009, largo: 1, palabras: [10, 10, 3]}]},
+        {tipo: 'texto', y: [0.168, 0.175], ancho: 0.27, renglones: [{g: 0.007, largo: 1, palabras: [3, 1, 3, 2, 4]}]},
+        {tipo: 'texto', y: [0.148, 0.157], ancho: 0.32, renglones: [{g: 0.009, largo: 1, palabras: [3, 3, 3, 2, 5, 5]}]},
+        // La funda negra del cuello con la tapa, y OLD / No. 7 / BRAND.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.73], [-1.15, 0.73]]},
+        {tipo: 'texto', y: [0.805, 0.815], ancho: 0.11, renglones: [{g: 0.01, largo: 1, palabras: [3]}]},
+        {tipo: 'texto', y: [0.778, 0.799], ancho: 0.44, renglones: [{g: 0.021, largo: 1, palabras: [2, 1]}]},
+        {tipo: 'texto', y: [0.762, 0.773], ancho: 0.38, renglones: [{g: 0.011, largo: 1, palabras: [5]}]}
+      ],
+    },
+    jacquins: {
+      name: "Jacquin's", asp: 3.169, yFull: 0.773, pourable: true,
+      // La de Jacquin's (tanda 10), de la foto del Creme de Cacao de Axel. Los
+      // cordiales de Jacquin's (Apricot, Banana, Creme de Menthe) van en la misma
+      // botella; el Sloe Gin de 1 L, no se midió. En la foto la botella va un
+      // poco girada (la etiqueta sale 0.08 a la derecha): se centra, como es.
+      // yFull, el 95 % del volumen.
+      p: [[0,0.639], [0.0141,0.707], [0.0727,0.9023], [0.115,1], [0.4531,0.9553], [0.4743,0.937], [0.4945,0.885], [0.5197,0.759], [0.559,0.5235], [0.5742,0.4514], [0.5873,0.4213], [0.8456,0.361], [0.8668,0.3419], [0.9324,0.3482], [0.9627,0.3355], [0.9839,0.3154], [1,0.2045]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // El marco dorado y el medallón de arriba, de una pieza (±0.77).
+        {tipo: 'dibujo', puntos: [[-0.77, 0.105], [0.77, 0.105], [0.77, 0.4], [0.2758, 0.4], [0.348, 0.4147], [0.3697, 0.4317], [0.3378, 0.4484], [0.2567, 0.4624], [0.1384, 0.4717], [-0, 0.475], [-0.1384, 0.4717], [-0.2567, 0.4624], [-0.3378, 0.4484], [-0.3697, 0.4317], [-0.348, 0.4147], [-0.2758, 0.4], [-0.77, 0.4]]},
+        {tipo: 'texto', y: [0.318, 0.357], ancho: 0.51, renglones: [{g: 0.039, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.282, 0.302], ancho: 0.45, renglones: [{g: 0.02, largo: 1, palabras: [5, 2]}]},
+        {tipo: 'texto', y: [0.259, 0.28], ancho: 0.28, renglones: [{g: 0.021, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.233, 0.24], ancho: 0.28, renglones: [{g: 0.007, largo: 1, palabras: [1, 2, 7]}]},
+        // Los tres renglones de la franja de abajo.
+        {tipo: 'texto', y: [0.143, 0.152], ancho: 0.58, renglones: [{g: 0.009, largo: 1, palabras: [7, 5, 5, 5, 7, 3, 6]}]},
+        {tipo: 'texto', y: [0.13, 0.139], ancho: 0.57, renglones: [{g: 0.009, largo: 1, palabras: [4, 3, 7, 2, 7, 7, 2, 3, 2]}]},
+        {tipo: 'texto', y: [0.118, 0.127], ancho: 0.21, renglones: [{g: 0.009, largo: 1, palabras: [12, 2]}]},
+        // La lámina dorada del cuello y la tapa, con sus renglones.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.912], [1.15, 0.912], [1.15, 0.6], [-1.15, 0.6]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.915], [-1.15, 0.915]]},
+        {tipo: 'texto', y: [0.858, 0.868], ancho: 0.3, renglones: [{g: 0.01, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.842, 0.855], ancho: 0.3, renglones: [{g: 0.013, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.733, 0.765], ancho: 0.92, renglones: [{g: 0.032, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.703, 0.714], ancho: 0.87, renglones: [{g: 0.011, largo: 1, palabras: [8, 6]}]},
+        {tipo: 'texto', y: [0.684, 0.697], ancho: 0.92, renglones: [{g: 0.013, largo: 1, palabras: [7, 8]}]},
+        {tipo: 'texto', y: [0.625, 0.642], ancho: 0.8, renglones: [{g: 0.017, largo: 1, palabras: [3, 7, 6]}]}
+      ],
+    },
+    jager: {
+      name: "Jägermeister", asp: 2.612, yFull: 0.761, pourable: true,
+      // La de Jägermeister (tanda 10), de la foto de 750 de Axel. Vidrio verde
+      // con el licor oscuro: yFull, el 95 % del volumen.
+      p: [[0,0.9278], [0.0154,0.9694], [0.0379,0.9893], [0.3914,0.984], [0.6332,1], [0.7039,0.9893], [0.7223,0.9748], [0.7398,0.9412], [0.7531,0.903], [0.7633,0.851], [0.7818,0.6921], [0.8002,0.4018], [0.8064,0.3598], [0.8186,0.3178], [0.8443,0.2781], [0.8494,0.2781], [0.8566,0.3224], [0.8637,0.3316], [0.9467,0.3262], [0.958,0.3102], [0.9887,0.3209], [1,0.2968]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta blanca con su marco verde (0.117 a 0.695, ±0.735).
+        {tipo: 'dibujo', puntos: [[-0.735, 0.695], [0.735, 0.695], [0.735, 0.117], [-0.735, 0.117]]},
+        {tipo: 'texto', y: [0.664, 0.674], ancho: 0.58, renglones: [{g: 0.01, largo: 1, palabras: [4, 5, 12, 4]}]},
+        // El círculo del ciervo: grande, es referencia.
+        {tipo: 'dibujo', puntos: [[0.5, 0.555], [0.4619, 0.5914], [0.3536, 0.6222], [0.1913, 0.6428], [0, 0.65], [-0.1913, 0.6428], [-0.3536, 0.6222], [-0.4619, 0.5914], [-0.5, 0.555], [-0.4619, 0.5186], [-0.3536, 0.4878], [-0.1913, 0.4672], [-0, 0.46], [0.1913, 0.4672], [0.3536, 0.4878], [0.4619, 0.5186]]},
+        // La banda naranja y Jägermeister.
+        {tipo: 'dibujo', puntos: [[-0.74, 0.459], [0.74, 0.459], [0.74, 0.358], [-0.74, 0.358]]},
+        {tipo: 'texto', y: [0.377, 0.44], ancho: 0.68, renglones: [{g: 0.063, largo: 1, palabras: [12]}]},
+        {tipo: 'texto', y: [0.318, 0.329], ancho: 0.16, x: -0.32, renglones: [{g: 0.011, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.307, 0.346], ancho: 0.12, renglones: [{g: 0.039, largo: 1, palabras: [2]}]},
+        {tipo: 'texto', y: [0.318, 0.329], ancho: 0.18, x: 0.3, renglones: [{g: 0.011, largo: 1, palabras: [10]}]},
+        {tipo: 'texto', y: [0.282, 0.292], ancho: 0.37, renglones: [{g: 0.01, largo: 1, palabras: [4, 9, 7]}]},
+        {tipo: 'texto', y: [0.266, 0.276], ancho: 0.22, renglones: [{g: 0.01, largo: 1, palabras: [7, 2, 3]}]},
+        {tipo: 'texto', y: [0.218, 0.228], ancho: 0.22, renglones: [{g: 0.01, largo: 1, palabras: [7, 2]}]},
+        {tipo: 'texto', y: [0.2, 0.212], ancho: 0.4, renglones: [{g: 0.012, largo: 1, palabras: [18, 2]}]},
+        {tipo: 'texto', y: [0.183, 0.195], ancho: 0.19, renglones: [{g: 0.012, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.163, 0.18], ancho: 0.07, x: -0.43, renglones: [{g: 0.017, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.165, 0.176], ancho: 0.19, renglones: [{g: 0.011, largo: 1, palabras: [5, 4]}]},
+        {tipo: 'texto', y: [0.163, 0.18], ancho: 0.11, x: 0.39, renglones: [{g: 0.017, largo: 1, palabras: [3, 3, 3]}]},
+        // DER KRÄUTER-LIQUEUR en su recuadro naranja.
+        {tipo: 'dibujo', puntos: [[-0.47, 0.15], [0.47, 0.15], [0.47, 0.132], [-0.47, 0.132]]},
+        {tipo: 'texto', y: [0.136, 0.146], ancho: 0.42, renglones: [{g: 0.01, largo: 1, palabras: [3, 7, 7]}]},
+        // La tapa verde y su banda naranja de SINCE 1878. La firma no va.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.857], [-1.15, 0.857]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 0.897], [1.15, 0.897], [1.15, 0.883], [-1.15, 0.883]]},
+        {tipo: 'texto', y: [0.885, 0.895], ancho: 0.55, renglones: [{g: 0.01, largo: 1, palabras: [5, 4]}]}
+      ],
+    },
+    jim_beam: {
+      name: "Jim Beam", asp: 3.381, yFull: 0.751, pourable: true,
+      // La de Jim Beam (tanda 10), de la foto de Axel. yFull, el 95 % del
+      // volumen.
+      p: [[0,0.8591], [0.0061,0.8733], [0.0142,0.9234], [0.0224,0.9509], [0.0519,1], [0.0855,1], [0.0987,0.9725], [0.1099,0.9863], [0.5331,0.9863], [0.5666,0.9725], [0.5809,1], [0.6104,0.9931], [0.6348,0.9568], [0.646,0.8999], [0.6521,0.84], [0.6623,0.6672], [0.6734,0.5297], [0.6958,0.5042], [0.7131,0.4453], [0.765,0.4502], [0.8128,0.3579], [0.825,0.3471], [0.8342,0.3608], [0.9308,0.3608], [1,0.3436]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta blanca, de canto a canto: la envuelve.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.565], [1.15, 0.565], [1.15, 0.098], [-1.15, 0.098]]},
+        {tipo: 'texto', y: [0.535, 0.548], ancho: 0.69, renglones: [{g: 0.013, largo: 1, palabras: [3, 7, 3, 7, 7]}]},
+        // JIM BEAM en arco, colocado por las puntas.
+        {tipo: 'texto', y: [0.42, 0.475], ancho: 0.84, arco: 0.1, renglones: [{g: 0.055, largo: 1, palabras: [3, 4]}]},
+        // El sello rojo de la B.
+        {tipo: 'dibujo', puntos: [[0.24, 0.39], [0.2217, 0.4061], [0.1697, 0.4197], [0.0918, 0.4288], [0, 0.432], [-0.0918, 0.4288], [-0.1697, 0.4197], [-0.2217, 0.4061], [-0.24, 0.39], [-0.2217, 0.3739], [-0.1697, 0.3603], [-0.0918, 0.3512], [-0, 0.348], [0.0918, 0.3512], [0.1697, 0.3603], [0.2217, 0.3739]]},
+        {tipo: 'texto', y: [0.282, 0.3], ancho: 0.54, renglones: [{g: 0.018, largo: 1, palabras: [8, 8]}]},
+        {tipo: 'texto', y: [0.225, 0.275], ancho: 0.7, renglones: [{g: 0.05, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.203, 0.212], ancho: 0.125, x: -0.46, renglones: [{g: 0.009, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.198, 0.222], ancho: 0.3, renglones: [{g: 0.024, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.203, 0.212], ancho: 0.125, x: 0.46, renglones: [{g: 0.009, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.15, 0.158], ancho: 0.49, renglones: [{g: 0.008, largo: 1, palabras: [4, 7, 7, 2, 9]}]},
+        {tipo: 'texto', y: [0.125, 0.137], ancho: 0.45, renglones: [{g: 0.012, largo: 1, palabras: [3, 7, 3, 6]}]},
+        // La tapa blanca con JAMES B. BEAM / DISTILLING CO. La firma no va.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.83], [-1.15, 0.83]]},
+        {tipo: 'texto', y: [0.875, 0.895], ancho: 0.93, renglones: [{g: 0.02, largo: 1, palabras: [5, 2, 4]}]},
+        {tipo: 'texto', y: [0.862, 0.871], ancho: 0.58, renglones: [{g: 0.009, largo: 1, palabras: [10, 3]}]}
+      ],
+    },
+    kahlua: {
+      name: "Kahlúa", asp: 3.511, yFull: 0.764, pourable: true,
+      // La de Kahlúa (tanda 10), de la foto de Axel. El Salted Caramel va en
+      // la misma botella. Vidrio oscuro: yFull, el 95 % del volumen.
+      p: [[0,0.4645], [0.004,0.5005], [0.0152,0.7568], [0.0222,0.8582], [0.0344,0.9463], [0.0485,0.9787], [0.0698,0.9645], [0.092,1], [0.1041,0.9858], [0.1203,0.925], [0.1577,0.9149], [0.6097,0.9929], [0.6552,0.9463], [0.6946,0.8541], [0.7219,0.7497], [0.7614,0.5491], [0.7695,0.5319], [0.7887,0.5248], [0.7968,0.4833], [0.8079,0.4002], [0.82,0.3597], [0.8483,0.3475], [0.8615,0.3688], [0.8847,0.3688], [0.91,0.3333], [0.9454,0.3475], [0.9636,0.3262], [0.9869,0.3404], [1,0.266]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta amarilla en arco, con la pestaña del emblema arriba.
+        {tipo: 'dibujo', puntos: [[-0.8, 0.15], [0.8, 0.15], [0.8, 0.49], [0.73, 0.52], [0.65, 0.55], [0.5, 0.58], [0.39, 0.59], [0.24, 0.598], [0.24, 0.612], [-0.24, 0.612], [-0.24, 0.598], [-0.39, 0.59], [-0.5, 0.58], [-0.65, 0.55], [-0.73, 0.52], [-0.8, 0.49]]},
+        {tipo: 'texto', y: [0.412, 0.478], ancho: 0.76, renglones: [{g: 0.066, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.393, 0.407], ancho: 0.48, x: 0.12, renglones: [{g: 0.014, largo: 1, palabras: [3, 8]}]},
+        {tipo: 'texto', y: [0.328, 0.345], ancho: 0.31, renglones: [{g: 0.017, largo: 1, palabras: [3, 1]}]},
+        {tipo: 'texto', y: [0.296, 0.315], ancho: 0.34, renglones: [{g: 0.019, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.262, 0.283], ancho: 0.39, renglones: [{g: 0.021, largo: 1, palabras: [7]}]},
+        // El recuadro rojo de abajo y sus tres renglones.
+        {tipo: 'dibujo', puntos: [[-0.53, 0.205], [0.53, 0.205], [0.53, 0.15], [-0.53, 0.15]]},
+        {tipo: 'texto', y: [0.19, 0.196], ancho: 0.14, renglones: [{g: 0.006, largo: 1, palabras: [4, 4]}]},
+        {tipo: 'texto', y: [0.172, 0.182], ancho: 0.33, renglones: [{g: 0.01, largo: 1, palabras: [4, 7, 6]}]},
+        {tipo: 'texto', y: [0.157, 0.164], ancho: 0.2, renglones: [{g: 0.007, largo: 1, palabras: [4, 8]}]},
+        // La banda tejida del cuello y la tapa.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.893], [1.15, 0.893], [1.15, 0.853], [-1.15, 0.853]]},
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.905], [-1.15, 0.905]]}
+      ],
+    },
+    knob_creek: {
+      name: "Knob Creek", asp: 2.253, yFull: 0.702, pourable: true,
+      // La de Knob Creek (tanda 10), de la foto del Small Batch de Axel; el Rye
+      // y el Single Barrel van en la misma botella. La pestaña de cera de la
+      // tapa (a la izquierda) queda fuera: la silueta usa el lado sin ella.
+      // yFull, el 95 % del volumen.
+      p: [[0,0.8555], [0.0191,0.9529], [0.0401,0.9865], [0.1474,0.9594], [0.2217,0.9819], [0.6028,0.9774], [0.657,1], [0.682,0.9594], [0.6971,0.8833], [0.7061,0.7749], [0.7141,0.6079], [0.7202,0.5305], [0.7272,0.3989], [0.7332,0.3467], [0.7442,0.3073], [0.7793,0.2777], [0.8295,0.3093], [0.9829,0.3047], [1,0.2709]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // El panel oscuro de la izquierda (da la vuelta al canto) y la
+        // etiqueta de papel, que sigue por la derecha.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.605], [-0.6, 0.605], [-0.6, 0.29], [-1.15, 0.29]]},
+        {tipo: 'dibujo', puntos: [[-0.67, 0.596], [1.15, 0.596], [1.15, 0.302], [-0.67, 0.302]]},
+        {tipo: 'texto', y: [0.452, 0.565], ancho: 0.55, x: -0.06, renglones: [{g: 0.113, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.405, 0.44], ancho: 0.57, x: 0.17, renglones: [{g: 0.035, largo: 1, palabras: [5]}]},
+        {tipo: 'dibujo', puntos: [[1.06, 0.505], [1.0463, 0.5241], [1.0073, 0.5404], [0.9489, 0.5512], [0.88, 0.555], [0.8111, 0.5512], [0.7527, 0.5404], [0.7137, 0.5241], [0.7, 0.505], [0.7137, 0.4859], [0.7527, 0.4696], [0.8111, 0.4588], [0.88, 0.455], [0.9489, 0.4588], [1.0073, 0.4696], [1.0463, 0.4859]]},
+        {tipo: 'texto', y: [0.343, 0.362], ancho: 0.63, x: 0.06, renglones: [{g: 0.019, largo: 1, palabras: [8, 8, 7]}]},
+        {tipo: 'texto', y: [0.32, 0.338], ancho: 0.2, x: 0.35, renglones: [{g: 0.018, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.315, 0.385], ancho: 0.07, x: 0.78, renglones: [{g: 0.07, largo: 1, palabras: [1]}]},
+        // KNOB CREEK / SMALL BATCH del vidrio: relieve, pero GRANDE.
+        {tipo: 'texto', y: [0.232, 0.255], ancho: 0.71, renglones: [{g: 0.023, largo: 1, palabras: [4, 5]}]},
+        {tipo: 'texto', y: [0.188, 0.212], ancho: 0.7, renglones: [{g: 0.024, largo: 1, palabras: [5, 5]}]},
+        // La etiqueta negra de abajo.
+        {tipo: 'dibujo', puntos: [[-0.66, 0.158], [0.68, 0.158], [0.68, 0.098], [-0.66, 0.098]]},
+        {tipo: 'texto', y: [0.132, 0.143], ancho: 0.11, x: -0.51, renglones: [{g: 0.011, largo: 1, palabras: [3, 5]}]},
+        {tipo: 'texto', y: [0.105, 0.122], ancho: 0.13, x: -0.5, renglones: [{g: 0.017, largo: 1, palabras: [3, 7]}]},
+        {tipo: 'texto', y: [0.14, 0.147], ancho: 0.31, x: 0.03, renglones: [{g: 0.007, largo: 1, palabras: [7, 3, 7]}]},
+        {tipo: 'texto', y: [0.127, 0.134], ancho: 0.19, x: 0.03, renglones: [{g: 0.007, largo: 1, palabras: [1, 4, 6]}]},
+        {tipo: 'texto', y: [0.105, 0.122], ancho: 0.33, x: 0.03, renglones: [{g: 0.017, largo: 1, palabras: [3, 5]}]},
+        {tipo: 'texto', y: [0.115, 0.145], ancho: 0.09, x: 0.5, renglones: [{g: 0.009, largo: 1, palabras: [5]}, {g: 0.009, largo: 1, palabras: [4]}]},
+        // La tapa de cera.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.795], [-1.15, 0.795]]}
+      ],
+    },
+    lillet: {
+      name: "Lillet", asp: 4.386, yFull: 0.764, pourable: true,
+      // La de Lillet (tanda 10), de la foto del Blanc de Axel. yFull, el 95 %
+      // del volumen.
+      p: [[0,0.807], [0.009,0.901], [0.013,0.9273], [0.025,0.9674], [0.046,1], [0.6627,1], [0.6857,0.9674], [0.7057,0.906], [0.7277,0.7694], [0.7528,0.5388], [0.7668,0.4699], [0.7788,0.4361], [0.8098,0.4035], [0.9079,0.4035], [0.9209,0.386], [0.9379,0.4023], [0.955,0.3947], [0.966,0.3684], [0.984,0.3947], [1,0.3289]],
+      // Las marcas (tanda 10, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta ovalada (0.318 a 0.608, ±0.89).
+        {tipo: 'dibujo', puntos: [[0.89, 0.463], [0.8597, 0.5005], [0.7708, 0.5355], [0.6293, 0.5655], [0.445, 0.5886], [0.2303, 0.6031], [0, 0.608], [-0.2303, 0.6031], [-0.445, 0.5886], [-0.6293, 0.5655], [-0.7708, 0.5355], [-0.8597, 0.5005], [-0.89, 0.463], [-0.8597, 0.4255], [-0.7708, 0.3905], [-0.6293, 0.3605], [-0.445, 0.3374], [-0.2303, 0.3229], [-0, 0.318], [0.2303, 0.3229], [0.445, 0.3374], [0.6293, 0.3605], [0.7708, 0.3905], [0.8597, 0.4255]]},
+        {tipo: 'texto', y: [0.555, 0.565], ancho: 0.2, renglones: [{g: 0.01, largo: 1, palabras: [4]}]},
+        {tipo: 'texto', y: [0.468, 0.508], ancho: 0.85, renglones: [{g: 0.04, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.436, 0.448], ancho: 0.71, renglones: [{g: 0.012, largo: 1, palabras: [10]}]},
+        {tipo: 'texto', y: [0.322, 0.34], ancho: 0.21, renglones: [{g: 0.018, largo: 1, palabras: [5]}]},
+        // La cápsula dorada del cuello, con LILLET y sus rayas rojas.
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.818], [-1.15, 0.818]]},
+        {tipo: 'texto', y: [0.865, 0.885], ancho: 0.82, renglones: [{g: 0.02, largo: 1, palabras: [6]}]},
+        {tipo: 'dibujo', puntos: [[-1.15, 0.845], [1.15, 0.845], [1.15, 0.825], [-1.15, 0.825]]}
+      ],
+    },
     frangelico: {
       name: 'Frangelico', asp: 3.38, yFull: 0.83, pourable: true,
       // La de Frangelico, el monje. El cordon cuelga por la derecha y se

@@ -1435,6 +1435,22 @@ centro es etiqueta"): lo rojo de alrededor es el brandy visto por el
 vidrio, no papel. Casamigos de 1 L en Crown y
 Bombay: fotos de otro tamaño.
 
+**La tanda 10** (en `develop`, esperando la lámina; las formas guardadas
+las cambia Axel a mano): de ocho fotos de Axel, todas siluetas NUEVAS y
+suavizadas como la 9. High West (`high_west`, del Bourbon; el Double Rye
+es la misma botella), Jack Daniel's (`jack_daniels`, de una foto de
+1.75 L: la de 750 es la misma botella cuadrada y su etiqueta puede caer
+un poco distinta; Single Barrel y Gentleman Jack, fuera), Jacquin's
+(`jacquins`, del Creme de Cacao, para los cordiales de 750; el Sloe Gin
+de 1 L no; en la foto la botella va girada y la etiqueta sale 0.08 a la
+derecha: se dibuja centrada), Jägermeister (`jager`), Jim Beam
+(`jim_beam`; Black, Single Barrel y Devil's Cut, fuera), Kahlúa
+(`kahlua`), Knob Creek (`knob_creek`; la pestaña de cera de la tapa
+queda fuera de la silueta, que usa el lado sin ella; KNOB CREEK / SMALL
+BATCH del vidrio va: relieve GRANDE) y Lillet (`lillet`). Lo vertical
+(los costados de Jack Daniel's y de Jägermeister) no va: las barras son
+renglones horizontales.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

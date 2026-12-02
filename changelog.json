@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-150338",
+    "items": [
+      "Count view: 8 more bottles with their own shape",
+      "High West, Jack Daniel's, Jägermeister, Kahlúa…"
+    ]
+  },
+  {
     "build": "20261202-144029",
     "items": [
       "Count view: E&J VS label fixed"
@@ -185,14 +192,6 @@
     "items": [
       "Home cards a bit taller",
       "MarginEdge card: white logo, sync line no longer overlaps"
-    ]
-  },
-  {
-    "build": "20261130-205519",
-    "items": [
-      "Home tabs: Toast, TripleSeat and MarginEdge, same size",
-      "TripleSeat card: the week of events and what to order",
-      "MarginEdge card: this cycle by day and vendor, with Sync"
     ]
   }
 ]
