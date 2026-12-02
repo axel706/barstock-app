@@ -1447,7 +1447,9 @@ derecha: se dibuja centrada), Jägermeister (`jager`), Jim Beam
 (`jim_beam`; Black, Single Barrel y Devil's Cut, fuera), Kahlúa
 (`kahlua`), Knob Creek (`knob_creek`; la pestaña de cera de la tapa
 queda fuera de la silueta, que usa el lado sin ella; KNOB CREEK / SMALL
-BATCH del vidrio va: relieve GRANDE) y Lillet (`lillet`). Lo vertical
+BATCH del vidrio va: relieve GRANDE; su etiqueta de papel, CALCADA con el
+borde de abajo roto: Axel, en la primera lámina, "la etiqueta" estaba
+mal, eran dos rectángulos a ojo) y Lillet (`lillet`). Lo vertical
 (los costados de Jack Daniel's y de Jägermeister) no va: las barras son
 renglones horizontales.
 

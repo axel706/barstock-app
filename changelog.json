@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-151711",
+    "items": [
+      "Knob Creek: its label now matches the real bottle"
+    ]
+  },
+  {
     "build": "20261202-150338",
     "items": [
       "Count view: 8 more bottles with their own shape",
@@ -185,13 +191,6 @@
     "items": [
       "Toast has its own screen: Products, Money and Week",
       "The usual of each weekday and the last 8 weeks"
-    ]
-  },
-  {
-    "build": "20261130-210625",
-    "items": [
-      "Home cards a bit taller",
-      "MarginEdge card: white logo, sync line no longer overlaps"
     ]
   }
 ]
