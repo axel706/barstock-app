@@ -70,6 +70,11 @@
     { id: 'tripleseat', label: 'TripleSeat', icon: 'ti-calendar-event', sec: 'tripleseat',
       cuenta: () => { const T = window.BarStockDeskTripleSeat; return T && T.cuenta ? T.cuenta() : 0; } },
     { id: 'settings', label: 'Settings', icon: 'ti-settings', pie: true },
+    // Locations (desk-locations.js, lámina "Locations · on the desktop", A,
+    // 2026-12-02): crear, archivar y borrar una. Sólo para Axel o un Owner
+    // (`ver`, la misma regla de Settings › Locations del teléfono).
+    { id: 'locations', label: 'Locations', icon: 'ti-building-store', sec: 'locations', pie: true,
+      ver: () => { const L = window.BarStockDeskLocations; return !!(L && L.puedeVer && L.puedeVer()); } },
     { id: 'admin', label: 'Admin', icon: 'ti-shield-lock', sec: 'admin', admin: true, pie: true }
   ];
   // History (lo que llaman el teléfono, la portada y los enlaces de antes)
@@ -94,7 +99,7 @@
     // afordancia que miente. Es un renglón apagado.
     const tag = it.pronto ? 'div' : 'button';
     const tipo = it.pronto ? '' : ' type="button"';
-    const oculto = it.admin ? ' style="display:none"' : '';
+    const oculto = it.admin || it.ver ? ' style="display:none"' : '';
     return `<${tag}${tipo} class="${cls.join(' ')}" data-dk="${it.id}" title="${esc(it.label)}"${oculto}>` +
       `<i class="ti ${it.icon}" aria-hidden="true"></i><span class="dk-lbl">${esc(it.label)}</span>${soon}${it.vista || it.cuenta ? '<em class="dk-n" hidden></em>' : ''}</${tag}>`;
   }
@@ -191,6 +196,15 @@
       const c = Number(n[it.vista]) || 0;
       if (em) { em.hidden = !(c > 0) || it.vista === 'open'; em.textContent = c > 0 ? String(c) : ''; }
     });
+    // Los que sólo ven algunos (Locations): la sesión llega después de
+    // montar la barra, así que se mira cada vez.
+    ITEMS.filter(x => x.ver).forEach(it => {
+      const b = _lado.querySelector(`[data-dk="${it.id}"]`);
+      if (!b) return;
+      let v = false;
+      try { v = !!it.ver(); } catch (e) { v = false; }
+      b.style.display = v ? '' : 'none';
+    });
     // Las de su sección (Transfers: lo que espera que lo confirmes).
     ITEMS.filter(x => x.cuenta).forEach(it => {
       const em = _lado.querySelector(`[data-dk="${it.id}"] .dk-n`);
@@ -242,6 +256,9 @@
     const mio = _lado && _lado.querySelector('[data-dk="admin"]');
     if (!fuente || !mio) return;
     mio.style.display = fuente.style.display === 'none' ? 'none' : '';
+    // auth.js la enseña al saber quién entró: es cuando ya se sabe también
+    // quién ve Locations.
+    cuentas();
   }
 
   // El saludo es el del Home del teléfono (mobile-home: el nombre de la

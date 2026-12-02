@@ -223,6 +223,75 @@ async function llamar(token, action, cuerpo) {
     prueba('mobile-locations antes de mobile-settings', html.indexOf('src/mobile-locations.js') > 0 && html.indexOf('src/mobile-locations.js') < html.indexOf('src/mobile-settings.js'));
   }
 
+  grupo('10 · el escritorio (lámina A, jsdom)');
+  {
+    const { JSDOM } = require(require.resolve('jsdom', { paths: [RAIZ] }));
+    const leerF = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+    const DL = fs.existsSync(path.join(RAIZ, 'src/desk-locations.js')) ? leerF('src/desk-locations.js') : '';
+    const SHELL = leerF('src/desk-shell.js'), CAB = leerF('styles/desk-header.css'), html = leerF('index.html');
+    prueba('Locations en la barra lateral, chica, sólo para quien puede verla',
+      /id: 'locations', label: 'Locations', icon: 'ti-building-store', sec: 'locations', pie: true,\s*\n\s*ver:/.test(SHELL) &&
+      /it\.admin \|\| it\.ver \? ' style="display:none"'/.test(SHELL) && /ITEMS\.filter\(x => x\.ver\)/.test(SHELL));
+    prueba('la lectura y las acciones son las del teléfono (no tiene su copia)',
+      /ML\(\)\.leer\(\)/.test(DL) && /ML\(\)\.llamar\(nombre, params\)/.test(DL) && !/BarStockAdminApi/.test(DL) && !/TONOS/.test(DL));
+    prueba('su pie en LA barra de cristal, sus botones en el cristal de todos',
+      /#dkTrip \.dktr-pie, #dkLoc \.dklc-pie\) \{/.test(CAB) && /:is\(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc\) :is\(\.dki-cr/.test(CAB));
+    const iL = html.indexOf('src/desk-locations.js');
+    prueba('se carga tras mobile-locations y antes de desk-shell, con su hoja',
+      iL > html.indexOf('src/mobile-locations.js') && iL < html.indexOf('src/desk-shell.js') && /styles\/desk-locations\.css\?v=/.test(html));
+
+    const w = new JSDOM('<!doctype html><body class="dk"><div class="wrap"></div></body>', { runScripts: 'outside-only' }).window;
+    const llamadas = [];
+    w.BARSTOCK_CONFIG = { LOCATION_NAME: 'Crown' };
+    w.BarStockAdminApi = { soyAdmin: () => true, llamar: async (a, p) => { llamadas.push([a, p]); return a === 'locationsSummary'
+      ? { ok: true, locations: [
+        { id: 'a', name: 'Crown', products: 174, people: 9, counts: 31, lastCount: '2026-11-30T02:00:00Z', toast: true, marginedge: true },
+        { id: 'e', name: 'DEVELOP', products: 40, people: 1, counts: 0, lastCount: null },
+        { id: 'f', name: 'Old Pub', products: 8, people: 0, counts: 3, archivedAt: '2026-10-02T15:00:00Z', archivedBy: 'Axel' }] }
+      : a === 'createLocation' ? { ok: true, location: { name: p.name } } : a === 'archiveLocation' ? { ok: false, error: 'Run migration 048 first.' } : { ok: true }; } };
+    let reg = null;
+    w.BarStockDeskHeader = { registrar: (s0, spec) => { reg = { s: s0, spec }; }, refrescar() {}, vacio: () => '', boton: () => '' };
+    w.eval(leerF('src/mobile-locations.js'));
+    if (DL) w.eval(DL);
+    const sec = w.document.getElementById('locationsSection');
+    prueba('crea su sección con la forma estándar y registra su header, sin Do we have',
+      !!sec && sec.classList.contains('dk-pantalla') && !!reg && reg.s === 'locations' && reg.spec.busca === false);
+    prueba('quien no es Axel ni Owner no la ve', (() => { w.BarStockAdminApi.soyAdmin = () => false; w.BarStockGuest = { rol: () => 'manager' };
+      const v = w.BarStockDeskLocations.puedeVer(); w.BarStockAdminApi.soyAdmin = () => true; return v === false; })());
+    if (sec) {
+      const espera = () => new Promise(r => setTimeout(r, 15));
+      sec.classList.add('bs-active-section'); await espera(); await espera();
+      const fil = () => [...sec.querySelectorAll('#dklcLista .dklc-c')];
+      prueba('a la izquierda las activas, la primera elegida y la de aquí marcada',
+        fil().length === 2 && fil()[0].classList.contains('sel') && /Here/.test(fil()[0].textContent) && /never counted/.test(fil()[1].textContent));
+      const det = () => sec.querySelector('#dklcDet');
+      prueba('con conteos cerrados: Archive, y Delete apagado con el porqué',
+        !!det().querySelector('[data-lc="archivar"]') && !det().querySelector('[data-lc="borrar"]') && /Not possible: it has 31 closed counts/.test(det().textContent));
+      det().querySelector('[data-lc="archivar"]').click(); await espera();
+      prueba('un fallo al archivar dice lo que contestó el servidor', /Run migration 048 first\./.test(det().textContent));
+      fil()[1].click();
+      det().querySelector('[data-lc="borrar"]').click();
+      const conf = sec.querySelector('#dklcConf'), si = () => sec.querySelector('[data-lc="borrarSi"]');
+      conf.value = 'develop'; conf.dispatchEvent(new w.Event('input', { bubbles: true }));
+      prueba('Delete no se enciende sin el nombre exacto', si().disabled);
+      conf.value = 'DEVELOP'; conf.dispatchEvent(new w.Event('input', { bubbles: true }));
+      prueba('…y con él, sí', !si().disabled);
+      si().click(); await espera();
+      prueba('borra por el servidor con lo escrito', llamadas.some(([a, p]) => a === 'deleteLocation' && p.locationId === 'e' && p.confirm === 'DEVELOP'));
+      reg.spec.alClic({}, { dataset: { dkc: 'vista', vista: 'arch' } });
+      prueba('Archived: la archivada, con Restore', fil().length === 1 && /Old Pub/.test(fil()[0].textContent) && !!det().querySelector('[data-lc="restaurar"]'));
+      det().querySelector('[data-lc="restaurar"]').click(); await espera();
+      prueba('Restore por el servidor', llamadas.some(([a, p]) => a === 'restoreLocation' && p.locationId === 'f'));
+      reg.spec.alClic({}, { dataset: { dkc: 'nueva' } });
+      const nom = sec.querySelector('#dklcNom'), crear = () => sec.querySelector('[data-lc="crear"]');
+      prueba('New location en el panel, Create apagado sin nombre', !!nom && crear().disabled);
+      nom.value = 'Jockey Tavern'; nom.dispatchEvent(new w.Event('input', { bubbles: true }));
+      crear().click(); await espera(); await espera();
+      prueba('crea por el servidor y ofrece abrirla para el Setup',
+        llamadas.some(([a, p]) => a === 'createLocation' && p.name === 'Jockey Tavern') && !!det().querySelector('[data-lc="abrirNueva"]'));
+    }
+  }
+
   console.log('\n' + (mal ? mal + ' MAL   ·   ' : 'todo bien   ·   ') + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);
 })().catch(e => { console.log('  MAL  ' + (e.stack || e)); process.exit(1); });

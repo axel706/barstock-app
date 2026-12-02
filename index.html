@@ -111,9 +111,10 @@
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki13">
   <link rel="stylesheet" href="styles/desk-orders.css?v=dko24">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
+  <link rel="stylesheet" href="styles/desk-locations.css?v=dklc1">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
   <link rel="stylesheet" href="styles/desk-counts.css?v=dkn4">
-  <link rel="stylesheet" href="styles/desk-header.css?v=dkc21">
+  <link rel="stylesheet" href="styles/desk-header.css?v=dkc22">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -402,7 +403,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-173435</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-175210</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5706,7 +5707,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/admin-api.js?v=aa1"></script>
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt11"></script>
-<script src="src/mobile-locations.js?v=mlc1"></script>
+<script src="src/mobile-locations.js?v=mlc2"></script>
 <script src="src/mobile-settings.js?v=mset23"></script>
 <script src="src/mobile-notif.js?v=mnf12"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
@@ -6419,6 +6420,10 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      desk-shell.js, que vigila las secciones al montar). Los datos, de
      mobile-transfers y transfer-confirm (más arriba). -->
 <script src="src/desk-transfers.js?v=dktx1"></script>
+<!-- Locations del escritorio: la sección (antes de desk-shell.js, que
+     vigila las secciones al montar). Lo de dentro, de mobile-locations
+     (más arriba). -->
+<script src="src/desk-locations.js?v=dklc1"></script>
 <!-- TripleSeat del escritorio: la sección (antes de desk-shell.js, que
      vigila las secciones al montar). Las cuentas, de eventos-pedido.js. -->
 <script src="src/desk-tripleseat.js?v=dktr5"></script>
@@ -6453,7 +6458,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-tobuy.js?v=dkt1"></script>
 <script src="src/desk-orders.js?v=dko15"></script>
 <!-- Después de bsOpenSection/bsCloseSection, que son lo que llama. -->
-<script src="src/desk-shell.js?v=dk17"></script>
+<script src="src/desk-shell.js?v=dk18"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
 <script src="src/desk-home.js?v=dkh19"></script>

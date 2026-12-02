@@ -109,8 +109,8 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~177 módulos
-`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 43 hojas
+Frontend estático, sin build. `index.html` es un monolito y hay ~178 módulos
+`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 44 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
 12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
@@ -3363,9 +3363,20 @@ huérfanas; la función las saca de information_schema al correr (no
 toca app_logs ni el respaldo de agosto) y sólo la puede llamar
 service_role. Probada contra Postgres 16. Lo que lee la columna nueva
 pide `*` (o `select=*`): sin la 048 corrida, nombrarla hacía fallar la
-lectura. **Falta**: la misma pantalla en el escritorio (hoy sigue el
-"Create location" de Admin, que ya pasa por `locaciones()`). Prueba:
-`test-locaciones`.
+lectura. **En el escritorio** (2026-12-02, lámina "Locations · on the
+desktop", A: "es la que sigue el estilo de la aplicación"):
+`src/desk-locations.js` y `styles/desk-locations.css`, la sección
+Locations de la barra lateral, chica junto a Settings y Admin y sólo
+para quien la ve en el teléfono (`ver` en ITEMS de desk-shell, mirado en
+cada `cuentas()`: la sesión llega después de montar la barra). La forma
+de Transfers: las locaciones a la izquierda, la elegida a la derecha con
+sus cuatro cifras, conexiones y si se puede borrar, Archive / Delete (o
+Restore) en LA barra de cristal; Active · Archived en el header y el +
+verde, New location, en el mismo panel. Lo de dentro es UNO con el
+teléfono: `BarStockMobileLocations` da `leer`, `llamar`,
+`salirSiEsEsta`, `abrirLocacion`, `tono`, `iniciales`, `cuando`. El
+"Create location" de Admin sigue y pasa por `locaciones()`. Prueba:
+`test-locaciones` (grupo 10, el escritorio).
 
 ## Pendientes conocidos
 

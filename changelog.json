@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-175210",
+    "items": [
+      "Locations on the desktop, in the sidebar"
+    ]
+  },
+  {
     "build": "20261202-173435",
     "items": [
       "Settings › Locations: create, archive or delete one"
@@ -181,12 +187,6 @@
     "build": "20261202-005517",
     "items": [
       "Setup step 5: your Toast, MarginEdge and TripleSeat"
-    ]
-  },
-  {
-    "build": "20261202-002804",
-    "items": [
-      "Setup step 4: the zones of the new location"
     ]
   }
 ]

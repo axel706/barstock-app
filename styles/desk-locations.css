@@ -1,0 +1,103 @@
+/* ── Locations en el escritorio (desk-locations.js; lámina "Locations · on
+   the desktop", A, Axel 2026-12-02) ──
+   La forma de Transfers: la columna de locaciones y la elegida, cada una
+   con su scroll; la página no rueda (la vista mide la pantalla bajo el
+   header). El pie es LA barra de cristal de todos los pies, y los botones
+   el cristal de desk-header.css (#dkLoc está en sus listas). Todo con el
+   prefijo de id: app.css fuerza el radio de los botones. */
+@media (min-width: 641px) {
+  body.dk #locationsSection.bs-active-section { display: block; }
+  body.dk #locationsSection.dk-pantalla { padding: 18px 28px 0 !important; }
+  body.dk .wrap:has(> #locationsSection.bs-active-section) { padding-bottom: 0 !important; }
+  #dkLoc {
+    display: grid; grid-template-columns: clamp(300px, 30%, 380px) minmax(0, 1fr); gap: 22px; align-items: stretch;
+    container: dklc / inline-size;
+    height: calc(100dvh - var(--dk-alto) - 18px); color: #f8fafc;
+  }
+  #dkLoc :is(.dklc-col, .dklc-det) { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #dkLoc .dklc-col { padding: 0 6px 18px 0; }
+  #dkLoc .dklc-det { display: flex; flex-direction: column; }
+  #dkLoc .dklc-det > * { flex: none; }
+  #dkLoc .dklc-k { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; margin: 22px 2px 8px; }
+  #dkLoc .dklc-col > .dklc-k:first-child { margin-top: 2px; }
+  #dkLoc .dklc-nada { color: #a9bacd; margin: 10px 2px; }
+  #dkLoc .amb { color: #fcd34d; }
+
+  /* Las iniciales, del color de su nombre (el mismo del teléfono). */
+  #dkLoc .dklc-ini {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--lc, #60a5fa); color: #0f172a; font-weight: 850; font-size: 13.5px;
+  }
+  #dkLoc .dklc-ini.grande { width: 52px; height: 52px; font-size: 17px; }
+  #dkLoc .dklc-ini.nueva { background: rgba(52, 211, 153, .2); color: #6ee7b7; font-size: 24px; }
+  #dkLoc .dklc-aqui { font-style: normal; font-size: 10.5px; font-weight: 850; letter-spacing: .06em; color: #4ade80; margin-left: 8px; text-transform: uppercase; }
+
+  /* La columna: una tarjeta Tinta por locación. */
+  #dkLoc .dklc-c {
+    width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left;
+    margin: 8px 0 0; padding: 12px 14px; border-radius: 16px !important; cursor: pointer; color: inherit; font: inherit;
+    background: var(--tinta); border: 1px solid var(--tinta-borde); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  #dkLoc .dklc-c:hover { border-color: rgba(125, 211, 252, .35); }
+  #dkLoc .dklc-c.sel { border-color: rgba(125, 211, 252, .85); box-shadow: 0 0 0 1px rgba(125, 211, 252, .5); }
+  #dkLoc .dklc-c.arch .dklc-ini { filter: grayscale(.8); }
+  #dkLoc .dklc-cn { min-width: 0; }
+  #dkLoc .dklc-cn b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dkLoc .dklc-cn small { display: block; color: #a9bacd; font-size: 12.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dkLoc .dklc-cn small.amb { color: #fcd34d; }
+
+  /* La elegida. */
+  #dkLoc .dklc-cab { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
+  #dkLoc .dklc-cab h3 { margin: 0; font-size: 24px; font-weight: 850; }
+  #dkLoc .dklc-s { color: #a9bacd; font-size: 13px; margin-top: 3px; }
+  #dkLoc .dklc-s .dklc-aqui { margin-left: 0; }
+  #dkLoc .dklc-abrir {
+    padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    color: #7dd3fc; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  #dkLoc .dklc-abrir:hover { text-decoration: underline; }
+  #dkLoc .dklc-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  #dkLoc .dklc-cifras > div { padding: 12px 14px; border-radius: 16px; background: var(--tinta); border: 1px solid var(--tinta-borde); }
+  #dkLoc .dklc-cifras b { display: block; font-family: var(--m-poster, inherit); font-weight: 900; font-size: 30px; line-height: 1.1; }
+  #dkLoc .dklc-cifras span { display: block; color: #a9bacd; font-size: 12.5px; margin-top: 2px; }
+  #dkLoc .dklc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  #dkLoc .dklc-chip { font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; color: #94a3b8; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12); }
+  #dkLoc .dklc-chip.on { color: #86efac; border-color: rgba(134, 239, 172, .4); background: rgba(52, 211, 153, .1); }
+  #dkLoc .dklc-nota { color: #a9bacd; font-size: 13.5px; line-height: 1.5; margin: 0 2px; max-width: 640px; }
+  #dkLoc .dklc-err { color: #fca5a5; font-size: 13.5px; margin: 0 2px 10px; }
+
+  /* Borrar: escribir el nombre. */
+  #dkLoc .dklc-borra {
+    margin-top: 14px; padding: 14px 16px; border-radius: 16px; max-width: 640px;
+    background: rgba(239, 68, 68, .1); border: 1px solid rgba(248, 113, 113, .45);
+  }
+  #dkLoc .dklc-borra b { display: block; font-size: 15px; color: #fecaca; }
+  #dkLoc .dklc-borra small { display: block; color: #fca5a5; font-size: 13px; line-height: 1.45; margin: 4px 0 10px; }
+  #dkLoc :is(.dklc-borra input, .dklc-in) {
+    width: 100%; max-width: 640px; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 12px;
+    background: rgba(15, 23, 42, .6); border: 1px solid rgba(255, 255, 255, .2); color: #fff; font: inherit; font-size: 16px;
+  }
+  #dkLoc :is(.dklc-borra input, .dklc-in):focus { outline: none; border-color: #7dd3fc; }
+  #dkLoc .dklc-in + .dklc-nota { margin-top: 8px; }
+
+  /* El pie: LA barra de cristal (desk-header.css). Aquí su sitio y lo de dentro. */
+  #dkLoc .dklc-pie { margin-top: auto; }
+  #dkLoc .dklc-pie .dki-cr { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; font-size: 14.5px; font-weight: 800; gap: 8px; width: auto; white-space: nowrap; }
+  #dkLoc .dklc-pie .dki-cr:disabled { color: #7f8ea3; cursor: default; }
+  #dkLoc .dklc-pie-t { color: #a9bacd; font-size: 12.5px; margin-left: auto; text-align: right; }
+  /* Con poco ancho (el iPad con la barra), la ayuda del pie se va: lo
+     mismo lo dice el bloque de Delete, encima. Mira el sitio de la
+     sección, no la ventana. */
+  @container dklc (max-width: 1000px) { .dklc-pie-t { display: none; } }
+  /* Archive y Restore, en cristal ámbar: no borran, pero esconden. */
+  #dkLoc .dki-cr.ambar:not(:disabled) {
+    color: #fef3c7; background: rgba(251, 191, 36, .26); border-color: rgba(253, 230, 138, .55);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 0 14px rgba(251, 191, 36, .35), 0 6px 18px rgba(0, 0, 0, .28);
+  }
+
+  /* Sin nada elegido: el vacío, centrado como el de Transfers. */
+  #dkLoc .dklc-vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px 60px; }
+  #dkLoc .dklc-vacio-i { width: 88px; height: 88px; border-radius: 50%; margin-bottom: 22px; display: flex; align-items: center; justify-content: center; font-size: 42px; color: #7dd3fc; background: rgba(56, 189, 248, .12); border: 1px solid rgba(125, 211, 252, .3); }
+  #dkLoc .dklc-vacio b { font-size: 28px; font-weight: 850; }
+  #dkLoc .dklc-vacio small { font-size: 16px; color: #a9bacd; margin-top: 8px; max-width: 420px; line-height: 1.5; }
+}

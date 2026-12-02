@@ -37,13 +37,22 @@
   }
   const tripleSeat = (n) => { const B = window.BarStockBarPackages; return !!(B && B.locacionDe && B.locacionDe(n)); };
 
+  // La lectura y cada acción, UNA vez: las usan el teléfono y la sección
+  // del escritorio (desk-locations.js). Contestan siempre { ok, error }:
+  // un fallo dice lo que contestó el servidor.
+  async function llamar(nombre, params) {
+    try {
+      const r = await A().llamar(nombre, params);
+      return r && r.ok ? r : { ok: false, error: (r && r.error) || 'The server did not answer.' };
+    } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+  }
+  const leer = () => llamar('locationsSummary');
+
   async function cargar() {
     _error = '';
-    try {
-      const r = await A().llamar('locationsSummary');
-      if (!r || !r.ok) { _error = (r && r.error) || 'The server did not answer.'; _lista = _lista || []; return; }
-      _lista = r.locations || []; _sin048 = !!r.sin048;
-    } catch (e) { _error = (e && e.message) || String(e); _lista = _lista || []; }
+    const r = await leer();
+    if (!r.ok) { _error = r.error; _lista = _lista || []; return; }
+    _lista = r.locations || []; _sin048 = !!r.sin048;
   }
 
   function titulo() {
@@ -136,22 +145,26 @@
 
   // Archivar la locación abierta: la app se pasa a otra activa (sin eso
   // seguiría abierta una que ya no sale en la lista).
-  function salirSiEsEsta(l) {
+  function salirSiEsEsta(l, lista) {
     if (l.name !== aqui()) return false;
-    const otra = (_lista || []).find(x => x.id !== l.id && !x.archivedAt);
+    const otra = (lista || _lista || []).find(x => x.id !== l.id && !x.archivedAt);
     const L = window.BarStockLocationAccess;
     if (!otra || !L || !L.setActiveLocationName) return false;
     L.setActiveLocationName(otra.name);
     location.reload();
     return true;
   }
+  // Abrir una locación (la recién creada): su Setup sale solo.
+  function abrirLocacion(name) {
+    const L = window.BarStockLocationAccess;
+    if (L && L.setActiveLocationName) { L.setActiveLocationName(name); location.reload(); }
+  }
 
   async function accion(nombre, params, despues) {
     _ocupado = true; _error = ''; pintar();
-    let r;
-    try { r = await A().llamar(nombre, params); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
+    const r = await llamar(nombre, params);
     _ocupado = false;
-    if (!r || !r.ok) { _error = (r && r.error) || 'The server did not answer.'; pintar(); return null; }
+    if (!r.ok) { _error = r.error; pintar(); return null; }
     if (despues) despues(r);
     return r;
   }
@@ -169,10 +182,7 @@
     const nueva = host.querySelector('#lcNueva');
     if (nueva) nueva.onclick = () => { _vista = 'nueva'; _error = ''; _creada = null; pintar(); const i = host.querySelector('#lcNom'); if (i) i.focus(); };
     const abrir = host.querySelector('#lcAbrir');
-    if (abrir) abrir.onclick = () => {
-      const L = window.BarStockLocationAccess;
-      if (L && L.setActiveLocationName) { L.setActiveLocationName(_creada.name); location.reload(); }
-    };
+    if (abrir) abrir.onclick = () => abrirLocacion(_creada.name);
     const nom = host.querySelector('#lcNom'), crear = host.querySelector('#lcCrear');
     if (nom && crear) {
       nom.oninput = () => { crear.disabled = !nom.value.trim(); };
@@ -218,5 +228,6 @@
     return !!(a && a.soyAdmin && a.soyAdmin()) || !!(G && G.rol && G.rol() === 'owner');
   }
 
-  window.BarStockMobileLocations = { montar, puedeVer, _estado: () => ({ vista: _vista, lista: _lista, error: _error }) };
+  window.BarStockMobileLocations = { montar, puedeVer, leer, llamar, salirSiEsEsta, abrirLocacion,
+    tono, iniciales, cuando, tripleSeat, aqui, _estado: () => ({ vista: _vista, lista: _lista, error: _error }) };
 })();
