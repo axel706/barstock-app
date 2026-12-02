@@ -354,6 +354,20 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
   prueba('la hoja va después de app.css', iCss > INDEX.indexOf('styles/app.css'));
   prueba('y después de toolbar-pills.css', iCss > INDEX.indexOf('styles/toolbar-pills.css'));
 
+  grupo('La franja blanca de abajo en el iPad (Axel, 2026-12-02, Jockey y Harvest)');
+  {
+    // En la app instalada las capas fijas acaban antes del borde de abajo
+    // y asoma el fondo plano; con una página corta (una locación vacía)
+    // nada lo tapa. Lo mismo que el teléfono: las capas se pasan de largo.
+    const m = /@media\s*\(display-mode:\s*standalone\)\s*\{([\s\S]*?)\n\}/.exec(CSS);
+    const r = m ? m[1] : '';
+    const estira = (sel) => new RegExp(sel.replace(/[.#()>:]/g, '\\$&') + '[^{]*\\{[^}]*bottom:\\s*-140px').test(r) ||
+      new RegExp(sel.replace(/[.#()>:]/g, '\\$&') + '[\\s\\S]{0,200}?\\{[^}]*bottom:\\s*-140px').test(r);
+    prueba('sólo en la app instalada (el navegador no cambia)', !!m);
+    ['body.dk::before', 'body.dk::after', 'body.dk > #bgLayer', 'body.dk #dkMarco', 'body.dk #dkVidrio'].forEach(sel =>
+      prueba(sel + ' se estira 140 px por abajo', estira(sel)));
+  }
+
   console.log(`\n${ok} ok, ${mal} mal`);
   process.exit(mal ? 1 : 0);
 })();

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-154521",
+    "items": [
+      "iPad app: no white strip at the bottom of the screen"
+    ]
+  },
+  {
     "build": "20261202-152853",
     "items": [
       "The old welcome no longer shows up over Setup"
@@ -184,12 +190,6 @@
     "build": "20261201-200735",
     "items": [
       "Desktop Home: the cards line up in their columns"
-    ]
-  },
-  {
-    "build": "20261201-194225",
-    "items": [
-      "TripleSeat on the desktop scrolls like Sales"
     ]
   }
 ]

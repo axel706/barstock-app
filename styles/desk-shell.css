@@ -502,3 +502,23 @@ body.dk .bs-header #dkMenu { display: none; }
 @media (prefers-reduced-motion: reduce) {
   body.dk #dkLado, body.dk .wrap, body.dk #dkMarco, body.dk .wrap > .bs-header { transition: none; }
 }
+
+/* ── Las capas fijas se pasan de largo por abajo (Axel, 2026-12-02, en
+   el iPad: una barra blanca al final, sólo en Jockey y Harvest) ──
+   En la app instalada (black-translucent con viewport-fit=cover) el
+   viewport de lo fijo puede acabar antes del borde físico de abajo: la
+   foto, el velo, el marco y el vidrio terminan ahí y asoma el fondo
+   plano de la página. En una locación con datos la página es larga y su
+   contenido tapa esa franja; en una vacía (Setup sobre un Home casi sin
+   nada) no hay nada debajo. Es lo mismo que mordió al teléfono, y el
+   mismo arreglo (mobile-app.css, "Las capas se pasan de largo"):
+   estirarlas 140 px; si ya llegaban al borde, lo que sobra cae fuera de
+   la pantalla. Sólo instalada: en el navegador no cambia nada (estirar
+   la foto movería su encuadre). */
+@media (display-mode: standalone) {
+  body.dk::before,
+  body.dk::after,
+  body.dk > #bgLayer,
+  body.dk #dkMarco,
+  body.dk #dkVidrio { bottom: -140px; }
+}

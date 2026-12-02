@@ -755,6 +755,13 @@ sección de hoy vive tal cual dentro del armazón.
   la izquierda las suyas); sin eso, el logo, el ciclo, el saludo, la
   locación y Import/Export/More quedaban debajo, sin poder tocarse. En
   Chromium vale 0: se mira sirviendo la hoja con 24 px en su lugar.
+  **Y las capas fijas se pasan de largo por abajo** (Axel, 2026-12-02:
+  una barra blanca al final, sólo en Jockey y Harvest): en la app
+  instalada lo fijo acaba antes del borde y, con una página corta, asoma
+  el fondo plano. La foto, el velo, `#dkMarco` y `#dkVidrio` van con
+  `bottom: -140px` dentro de `@media (display-mode: standalone)` (como el
+  teléfono; en el navegador no cambia el encuadre de la foto). Prueba: el
+  último grupo de `test-armazon-escritorio`.
   **Y sin el brillo** (Axel, el mismo día, en el iPad: "que no se vea
   como un brillo ahí encima"): el desenfoque no tiene nada que mezclar
   por encima del borde de la pantalla y la franja de la hora salía
