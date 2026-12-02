@@ -90,9 +90,10 @@ function montar(o) {
   w.localStorage.setItem('bs-alta-paso:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '5');
   w.eval(leer('src/bar-packages.js'));
   w.eval(leer('src/alta-locacion.js'));
-  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
-  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(leer('src/desk-alta.js'));
+  // El alta ya empezado (hay productos o códigos): aquí se prueban los
+  // pasos; la bienvenida, en test-alta-bienvenida.
+  w.BarStockAlta.empezado = async () => true;
   return { w, D: w.document, escrituras, ajustes, llamadas };
 }
 const CR = 'aaaaaaaa-0000-0000-0000-000000000001', WB = 'aaaaaaaa-0000-0000-0000-000000000002',

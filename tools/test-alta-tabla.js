@@ -78,9 +78,10 @@ function montar(o) {
   w.render = () => { ll.render++; };
   w.localStorage.setItem('bs-alta-paso:The Jockey Tavern', '2');
   w.eval(ALTA);
-  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
-  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(WZ);
+  // El alta ya empezado (hay productos o códigos): aquí se prueban los
+  // pasos; la bienvenida, en test-alta-bienvenida.
+  w.BarStockAlta.empezado = async () => true;
   return { w, D: w.document, ll };
 }
 const listo = async (w) => { await espera(30); await w.BarStockDeskAlta._cola(); await espera(5); };

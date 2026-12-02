@@ -3190,11 +3190,16 @@ steps ready").
 
 **La bienvenida** (Axel, 2026-12-02, lámina "the welcome (W2)", A: "el
 logo de BarStock en lugar del emoji y una descripción breve de todo lo
-que hace por ti", y el master "en esta pantalla"): sale UNA vez por
-locación (`alta.bienvenidaVista`/`verBienvenida`, `localStorage`
-`bs-alta-bienvenida:<locación>`), la primera vez que Setup se abre SOLO
-(`abrir({ auto: true })` en el teléfono, `abrir(null, { auto: true })` en
-el escritorio); abierto desde More o la barra, no. "What is Setup?" (al
+que hace por ti", y el master "en esta pantalla"): sale cada vez que
+Setup se abre SOLO **mientras el alta no se ha empezado**, y eso lo dicen
+los DATOS (Axel, el mismo día: "aparece siempre mientras el wizard no ha
+sido iniciado"; iniciado = "master o vendors configurados"):
+`alta.empezado()`, la locación tiene algún producto o alguna regla de
+código de vendor. Si no se puede leer, no sale (no se enseña a ciegas).
+Primero se apuntaba en `localStorage` al verla: el teléfono no sabía de
+la computadora y "Start without it" la apagaba para siempre. Lo decide
+`arrancar` (`abrir({ bienvenida })` en el teléfono, `abrir(null, {
+bienvenida })` en el escritorio); abierto desde More o la barra, no. "What is Setup?" (al
 pie de la lista del teléfono y en el renglón del paso del escritorio) la
 vuelve a enseñar, con "Back to Setup". El logo (el de la banda en el
 teléfono, el de `#headerLogo` en el escritorio), "Let's set up Jockey",
@@ -3205,7 +3210,8 @@ lectura del paso 2 (`alta.leerMaster`: parseFile, deFilas, separar y
 `fila`, con el vendor del código de ESTA locación) que CUENTA antes de
 añadir (productos, con código, vendor sacado del código, ya están), y
 "Add N products" (`alta.anadirMaster`: sólo lo nuevo, on hand y par a 0,
-y relee el inventario) lleva al paso 2. "Start without it", al paso 1.
+y relee el inventario) lleva al paso 2. "Start without it", al paso 1
+(sin apagarla: vuelve a salir hasta que haya productos o códigos).
 Prueba: `test-alta-bienvenida`.
 
 ## Pendientes conocidos

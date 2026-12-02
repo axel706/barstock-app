@@ -52,8 +52,6 @@ function montar(o) {
   w.BarStockVendorDefaults = { getAllDefaults: async () => [] };
   w.localStorage.setItem('bs-alta-paso:The Jockey Tavern', '7');
   w.eval(leer('src/alta-locacion.js'));
-  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
-  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(leer('src/desk-alta.js'));
   return { w, D: w.document, hecho, oyentes, cerrar: () => { cerrado = true; } };
 }

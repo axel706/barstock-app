@@ -107,13 +107,14 @@
   // tener a mano; el botón es subir el master: llena el paso 2 (nombres,
   // códigos y vendors) antes de empezar. El texto es de alta-locacion
   // (QUE_HACE, BLOQUES, A_MANO): el escritorio dice lo mismo. Sale una vez
-  // por locación (alta.verBienvenida) al abrirse Setup solo.
+  // vez que Setup se abre solo mientras la locación no tiene productos ni
+  // reglas de códigos (alta.empezado).
   function pintarW() {
     const w = _w, A_ = A();
     const m = M();
     if (m && m.enBanda) {
       m.enBanda('Setup ' + corto(loc()), 'Welcome');
-      if (m.alVolverBanda) m.alVolverBanda(() => { A().verBienvenida(loc()); _w = null; cargar(); });
+      if (m.alVolverBanda) m.alVolverBanda(() => { _w = null; cargar(); });
     }
     const r = w.res;
     const logo = '<span class="m-logo">Bar<b class="m-logo-st">Stock</b><i class="m-logo-dot"></i><em>PRO</em></span>';
@@ -159,7 +160,6 @@
     // desde una promesa.
     if (k === 'subir' || k === 'otro') { const i = _el.querySelector('#maArchivo'); if (i) i.click(); return; }
     if (k === 'sin') {
-      A().verBienvenida(loc());
       const desdeLista = _w.desdeLista;
       _w = null;
       // Desde la lista, de vuelta a ella; la primera vez, al paso 1.
@@ -170,7 +170,6 @@
       w.anadiendo = true; w.error = '';
       pintar();
       A().anadirMaster(w.res).then(() => {
-        A().verBienvenida(loc());
         if (_w === w) { _w = null; abrirProductos(); }
       }).catch(e => {
         w.anadiendo = false; w.error = String((e && e.message) || e);
@@ -738,11 +737,11 @@
     if (m && m.sinPestana) m.sinPestana(false);
   }
 
-  // opc.auto: se abre sola al arrancar. Sólo entonces, y la primera vez
-  // en esta locación, empieza por la bienvenida.
+  // opc.bienvenida: empieza por ella (arrancar lo decide con
+  // alta.empezado: se abre sola y el alta no se ha empezado).
   function abrir(opc) {
     if (_el || !A() || !puede()) return false;
-    if (opc && opc.auto && !A().bienvenidaVista(loc())) _w = {};
+    if (opc && opc.bienvenida) _w = {};
     const donde = document.getElementById('mScreens') || document.body;
     _el = document.createElement('div');
     _el.className = 'm-alta';
@@ -789,7 +788,11 @@
     _pendiente = true;
     marcarMas();
     if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', comprobarFin);
-    _decidir(abrir({ auto: true }));
+    // Sin productos ni reglas de códigos, con la bienvenida. Si no se puede
+    // saber, sin ella: no se enseña a ciegas.
+    let empezado = true;
+    try { empezado = await A().empezado(); } catch (e) { console.warn('[alta]', e); }
+    _decidir(abrir({ bienvenida: !empezado }));
   }
   function esperar(n) {
     if (!telefono()) return _decidir(false);

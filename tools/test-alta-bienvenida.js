@@ -5,15 +5,19 @@
  * todo lo que hace por ti"; el master "en esta pantalla") ──────────────
  *
  * Lo que se protege, en el teléfono y en el escritorio:
- *   1. Sale la primera vez que Setup se abre SOLO en una locación; la
- *      siguiente, no. Abierto a mano (More, la barra) tampoco. "What is
- *      Setup?" la vuelve a enseñar.
+ *   1. Sale cada vez que Setup se abre SOLO mientras el alta no se ha
+ *      empezado, y eso lo dicen los DATOS (Axel, el mismo día: "aparece
+ *      siempre mientras el wizard no ha sido iniciado"; iniciado = "master
+ *      o vendors configurados"): la locación no tiene productos ni reglas
+ *      de códigos. "Start without it" no la apaga; si no se puede leer, no
+ *      sale. Abierto a mano (More, la barra), tampoco. "What is Setup?" la
+ *      vuelve a enseñar.
  *   2. Dice lo mismo en los dos: el texto vive una vez (alta-locacion).
  *   3. "Upload the master file" lee el archivo con la lectura del paso 2
  *      (deFilas, separar) y CUENTA antes de añadir: productos, con código,
  *      vendor sacado del código y lo que ya está. Añadir es otro toque y
  *      sólo añade lo nuevo; después, al paso 2.
- *   4. "Start without it" la da por vista y lleva al paso 1.
+ *   4. "Start without it" lleva al paso 1.
  *   5. Un archivo sin nombres o un fallo al añadir lo dice y no avanza.
  */
 const { JSDOM } = require('jsdom');
@@ -46,9 +50,14 @@ function comun(w, o, hecho) {
       hecho.push('anadir:' + JSON.parse(op.body).map(f => f.item_name + '/' + f.vendor + '/' + f.on_hand + '/' + f.suggested).join(','));
       return { ok: true, status: 201, text: async () => '' };
     }
-    // Con un conteo cerrado: Setup no se abre solo al cargar, y cada
-    // prueba lo abre como toca (sola, auto, o a mano).
-    if (/count_sessions/.test(u)) return { ok: true, json: async () => o.nueva ? [] : [{ id: 1 }], text: async () => '' };
+    // Sin conteo cerrado (o.conto, no): Setup se abre solo al cargar.
+    if (/count_sessions/.test(u)) return { ok: true, json: async () => o.conto ? [{ id: 1 }] : [], text: async () => '' };
+    // ¿Empezado? Un producto o una regla de código de ESTA locación.
+    if (/inventory_items\?location_id=eq\.loc-j&select=item_name&limit=1/.test(u)) {
+      if (o.leerFalla) return { ok: false, status: 500, text: async () => 'boom' };
+      return { ok: true, json: async () => o.productos ? [{ item_name: 'Aperol' }] : [], text: async () => '' };
+    }
+    if (/vendor_code_mappings\?location_id=eq\.loc-j&select=vendor&limit=1/.test(u)) return { ok: true, json: async () => o.reglas ? [{ vendor: 'SOUTHERN' }] : [], text: async () => '' };
     return { ok: true, json: async () => [], text: async () => '' };
   };
   w.BarStockVendorMappingCloud = { listMappings: async () => [], replaceMappings: async r => r };
@@ -70,7 +79,6 @@ function telefono(o) {
     { url: 'https://x.test/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   const hecho = [], banda = [];
-  if (o.vista) w.localStorage.setItem('bs-alta-bienvenida:The Jockey Tavern', '1');
   w.matchMedia = () => ({ matches: false });
   w.BarStockMobile = { enBanda: (t, s) => banda.push(t + ' | ' + s), alVolverBanda: () => {}, salirBanda: () => {}, sinPestana: () => {}, alIrse: () => () => {} };
   comun(w, o, hecho);
@@ -83,22 +91,20 @@ function escritorio(o) {
     { url: 'https://x.test/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   const hecho = [];
-  if (o.vista) w.localStorage.setItem('bs-alta-bienvenida:The Jockey Tavern', '1');
   w.matchMedia = () => ({ matches: true });
   comun(w, o, hecho);
   w.eval(leer('src/desk-alta.js'));
   return { w, D: w.document, hecho };
 }
-const listo = () => espera(60);
+const listo = () => espera(120);
 
 (async () => {
-  grupo('1. Teléfono: la primera vez que se abre sola');
+  grupo('1. Teléfono: una locación sin productos ni códigos');
   {
     const { w, D, hecho, banda } = telefono();
-    w.BarStockMobileAlta.abrir({ auto: true });
     await listo();
     const Z = () => D.querySelector('.m-alta');
-    prueba('sale la bienvenida, con el logo de la banda', /Let's set up Jockey/.test(txt(Z())) && !!Z().querySelector('.m-logo .m-logo-st'), txt(Z()).slice(0, 80));
+    prueba('se abre sola con la bienvenida, con el logo de la banda', /Let's set up Jockey/.test(txt(Z())) && !!Z().querySelector('.m-logo .m-logo-st'), txt(Z()).slice(0, 80));
     prueba('lo que hace BarStock: sus seis cosas', w.BarStockAlta.QUE_HACE.length === 6 && w.BarStockAlta.QUE_HACE.every(x => txt(Z()).includes(x.t)));
     prueba('los tres bloques y lo que conviene tener a mano', /1 · Your stock/.test(txt(Z())) && /3 · First count/.test(txt(Z())) && /HAVE AT HAND/.test(txt(Z())));
     prueba('el botón es subir el master; "Start without it" debajo', /Upload the master file/.test(txt(D.getElementById('maGo'))) && /Start without it/.test(txt(Z())));
@@ -114,21 +120,28 @@ const listo = () => espera(60);
     prueba('añade lo nuevo, el vendor del código de ESTA locación, on hand y par a 0', hecho.includes("anadir:Tito's Handmade/SOUTHERN/0/0,House Red/UNKNOWN/0/0,Mystery Gin/UNKNOWN/0/0"), hecho.join(' | '));
     prueba('relee el inventario', hecho.includes('recargar'));
     prueba('y lleva al paso 2 (Products)', /^Products \|/.test(banda.at(-1)) || /Step 2 of 7/.test(banda.at(-1)), banda.at(-1));
-    prueba('vista: queda apuntada para esta locación', w.localStorage.getItem('bs-alta-bienvenida:The Jockey Tavern') === '1');
+    prueba('no apunta nada en el navegador: lo dicen los datos', w.localStorage.length === 0);
   }
   {
-    const { w, D, banda } = telefono();
-    w.BarStockMobileAlta.abrir({ auto: true });
+    const { D, banda } = telefono();
     await listo();
     D.querySelector('[data-w="sin"]').click();
     await listo();
-    prueba('"Start without it": vista y al paso 1 (Vendors)', w.localStorage.getItem('bs-alta-bienvenida:The Jockey Tavern') === '1' && /^Vendors/.test(banda.at(-1)), banda.at(-1));
+    prueba('"Start without it": al paso 1 (Vendors)', /^Vendors/.test(banda.at(-1)), banda.at(-1));
   }
   {
-    const { w, D } = telefono({ vista: true });
-    w.BarStockMobileAlta.abrir({ auto: true });
+    const { D } = telefono();
     await listo();
-    prueba('ya vista: Setup abre en sus pasos', !/Let's set up/.test(txt(D.querySelector('.m-alta'))) && !!D.querySelector('[data-ir="vendores"]'));
+    prueba('sin empezar, vuelve a salir la próxima vez ("Start without it" no la apaga)', /Let's set up Jockey/.test(txt(D.querySelector('.m-alta'))));
+  }
+  for (const [n, o] of [['con productos', { productos: true }], ['con reglas de códigos', { reglas: true }], ['si no se puede leer (no se enseña a ciegas)', { leerFalla: true }]]) {
+    const { D } = telefono(o);
+    await listo();
+    prueba('empezado ' + n + ': Setup abre en sus pasos', !!D.querySelector('.m-alta') && !/Let's set up/.test(txt(D.querySelector('.m-alta'))) && !!D.querySelector('[data-ir="vendores"]'));
+  }
+  {
+    const { D } = telefono({ productos: true });
+    await listo();
     D.querySelector('[data-ir="bienvenida"]').click();
     await listo();
     prueba('"What is Setup?" la vuelve a enseñar, con "Back to Setup"', /Let's set up Jockey/.test(txt(D.querySelector('.m-alta'))) && /Back to Setup/.test(txt(D.querySelector('.m-alta'))));
@@ -137,14 +150,14 @@ const listo = () => espera(60);
     prueba('…que vuelve a la lista', !!D.querySelector('[data-ir="vendores"]'));
   }
   {
-    const { w, D } = telefono();
+    const { w, D } = telefono({ conto: true });
+    await listo();
     w.BarStockMobileAlta.abrir();
     await listo();
-    prueba('abierta a mano (More), no sale aunque no se haya visto', !/Let's set up/.test(txt(D.querySelector('.m-alta'))));
+    prueba('abierta a mano (More): sin la bienvenida', !!D.querySelector('.m-alta') && !/Let's set up/.test(txt(D.querySelector('.m-alta'))));
   }
   {
-    const { w, D, hecho } = telefono({ filas: [{ Nada: '' }] });
-    w.BarStockMobileAlta.abrir({ auto: true });
+    const { w, D } = telefono({ filas: [{ Nada: '' }] });
     await listo();
     elegirArchivo(w, D.getElementById('maArchivo'));
     await listo();
@@ -152,35 +165,20 @@ const listo = () => espera(60);
   }
   {
     const { w, D } = telefono({ anadirFalla: true });
-    w.BarStockMobileAlta.abrir({ auto: true });
     await listo();
     elegirArchivo(w, D.getElementById('maArchivo'));
     await listo();
     D.getElementById('maGo').click();
     await listo();
-    prueba('si añadir falla: lo que contestó, y no se da por vista', /JWT expired/.test(txt(D.querySelector('.m-alta'))) && /Add 3 products/.test(txt(D.getElementById('maGo'))) &&
-      w.localStorage.getItem('bs-alta-bienvenida:The Jockey Tavern') !== '1');
-  }
-
-  grupo('1b. Al cargar la app en una locación nueva, se abre sola con ella');
-  {
-    const { D } = telefono({ nueva: true });
-    await espera(150);
-    prueba('teléfono', /Let's set up Jockey/.test(txt(D.querySelector('.m-alta'))));
-  }
-  {
-    const { D } = escritorio({ nueva: true });
-    await espera(150);
-    prueba('escritorio', /Let's set up Jockey/.test(txt(D.getElementById('alWz'))));
+    prueba('si añadir falla: lo que contestó, y sigue ahí', /JWT expired/.test(txt(D.querySelector('.m-alta'))) && /Add 3 products/.test(txt(D.getElementById('maGo'))));
   }
 
   grupo('2. Escritorio: la misma bienvenida en la ventana del asistente');
   {
     const { w, D, hecho } = escritorio();
-    w.BarStockDeskAlta.abrir(null, { auto: true });
     await listo();
     const Z = () => D.getElementById('alWz');
-    prueba('sale, con el logo de la cabecera', /Let's set up Jockey/.test(txt(Z())) && !!Z().querySelector('.alb-logo .bs-stock'));
+    prueba('se abre sola con ella, con el logo de la cabecera', /Let's set up Jockey/.test(txt(Z())) && !!Z().querySelector('.alb-logo .bs-stock'));
     prueba('dice lo mismo que el teléfono', w.BarStockAlta.QUE_HACE.every(x => txt(Z()).includes(x.t)) && w.BarStockAlta.BLOQUES.every(x => txt(Z()).includes(x.t)));
     elegirArchivo(w, D.getElementById('albArchivo'));
     await listo();
@@ -197,24 +195,28 @@ const listo = () => espera(60);
     prueba('…que vuelve al paso donde estaba', /STEP 2 OF 7/.test(txt(Z())));
   }
   {
-    const { w, D } = escritorio({ vista: true });
-    w.BarStockDeskAlta.abrir(null, { auto: true });
+    const { D } = escritorio({ reglas: true });
     await listo();
-    prueba('ya vista (también la del teléfono en este navegador): directo a los pasos', /STEP 1 OF 7/.test(txt(D.getElementById('alWz'))));
+    prueba('empezado (reglas de códigos): directo a los pasos', /STEP 1 OF 7/.test(txt(D.getElementById('alWz'))));
   }
   {
-    const { w, D } = escritorio();
+    const { D } = escritorio({ leerFalla: true });
+    await listo();
+    prueba('si no se puede leer: directo a los pasos', /STEP 1 OF 7/.test(txt(D.getElementById('alWz'))));
+  }
+  {
+    const { w, D } = escritorio({ conto: true });
+    await listo();
     w.BarStockDeskAlta.abrir();
     await listo();
     prueba('abierta desde "Setup" de la barra: los pasos', /STEP 1 OF 7/.test(txt(D.getElementById('alWz'))), txt(D.getElementById('alWz')).slice(0, 120));
   }
   {
-    const { w, D } = escritorio();
-    w.BarStockDeskAlta.abrir(null, { auto: true });
+    const { D } = escritorio();
     await listo();
     D.querySelector('[data-alb="sin"]').click();
     await listo();
-    prueba('"Start without it": vista y al paso 1', /STEP 1 OF 7/.test(txt(D.getElementById('alWz'))) && w.localStorage.getItem('bs-alta-bienvenida:The Jockey Tavern') === '1');
+    prueba('"Start without it": al paso 1', /STEP 1 OF 7/.test(txt(D.getElementById('alWz'))));
   }
 
   console.log(`\n${ok} ok, ${mal} mal`);

@@ -114,9 +114,10 @@ function montar(o) {
   w.eval(leer('src/vendor-delivery.js'));
   w.eval(leer('src/bar-packages.js'));
   w.eval(leer('src/alta-locacion.js'));
-  // La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
-  w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
   w.eval(leer('src/mobile-alta.js'));
+  // El alta ya empezado (hay productos o códigos): aquí se prueban los
+  // pasos; la bienvenida, en test-alta-bienvenida.
+  w.BarStockAlta.empezado = async () => true;
   const guardados = [];
   w.BarStockAlta.leerOtras = async () => o.otrasFalla ? Promise.reject(new Error('locations answered 500')) : [
     { item_name: 'Aperol', vendor: 'SOUTHERN', value: 24, category: 'Liqueur', bottle_size_ml: 750, _loc: 'The Crown Tavern' }];

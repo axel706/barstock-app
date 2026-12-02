@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-105805",
+    "items": [
+      "The Setup welcome shows until products or codes exist"
+    ]
+  },
+  {
     "build": "20261202-104636",
     "items": [
       "Setup opens with a welcome: what BarStock does for you",
@@ -185,12 +191,6 @@
     "build": "20261130-003601",
     "items": [
       "Orders: the \"Auto was N · undo\" chip is rounded again"
-    ]
-  },
-  {
-    "build": "20261130-002821",
-    "items": [
-      "Order suggestions show the full reasoning again"
     ]
   }
 ]

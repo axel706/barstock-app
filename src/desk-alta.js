@@ -960,9 +960,9 @@
   }
   // ── La bienvenida ───────────────────────────────────────────────────
   // La misma del teléfono (el texto es de alta-locacion: QUE_HACE,
-  // BLOQUES, A_MANO), en la ventana del asistente: sale una vez por
-  // locación, la primera vez que Setup se abre solo, y desde "What is
-  // Setup?". El botón es subir el master, con la misma lectura del paso 2.
+  // BLOQUES, A_MANO), en la ventana del asistente: sale cada vez que
+  // Setup se abre solo mientras la locación no tiene productos ni reglas de
+  // códigos (alta.empezado), y desde "What is Setup?". El botón es subir el master, con la misma lectura del paso 2.
   function bienvenida() {
     const b = _bienv, A_ = A(), r = b.res;
     const logo = document.getElementById('headerLogo');
@@ -995,12 +995,11 @@
       btn.onclick = () => {
         const k = btn.dataset.alb, b = _bienv;
         if (k === 'subir' || k === 'otro') { if (archivo) archivo.click(); return; }
-        if (k === 'sin') { A().verBienvenida(loc()); _bienv = null; return pintar(); }
+        if (k === 'sin') { _bienv = null; return pintar(); }
         if (k === 'anadir') {
           b.anadiendo = true; b.error = '';
           pintar();
           A().anadirMaster(b.res).then(r => {
-            A().verBienvenida(loc());
             if (_bienv !== b) return;
             _bienv = null;
             _aviso = `Added ${r.anadidos} product${r.anadidos === 1 ? '' : 's'}`;
@@ -1103,12 +1102,12 @@
   }
 
   // ── Abrir y cerrar ────────────────────────────────────────────────
-  // opc.auto: se abre sola al arrancar; sólo entonces, y la primera vez en
-  // esta locación, empieza por la bienvenida.
+  // opc.bienvenida: empieza por ella (arrancar lo decide con
+  // alta.empezado: se abre sola y el alta no se ha empezado).
   function abrir(n, opc) {
     if (!A() || !puede()) return false;
     _paso = n || A().pasoGuardado(loc());
-    if (opc && opc.auto && !A().bienvenidaVista(loc())) _bienv = {};
+    if (opc && opc.bienvenida) _bienv = {};
     _orden = null;
     if (!_el) {
       _el = document.createElement('div');
@@ -1176,7 +1175,11 @@
     // (inventoryUpdated) y, con un conteo cerrado, "Setup" se va sin
     // esperar a recargar.
     if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', comprobarFin);
-    _decidir(abrir(null, { auto: true }));
+    // Sin productos ni reglas de códigos, con la bienvenida. Si no se puede
+    // saber, sin ella: no se enseña a ciegas.
+    let empezado = true;
+    try { empezado = await A().empezado(); } catch (e) { console.warn('[alta]', e); }
+    _decidir(abrir(null, { bienvenida: !empezado }));
   }
   function esperar(n) {
     // En el teléfono, de una vez: la bienvenida de siempre no tiene que

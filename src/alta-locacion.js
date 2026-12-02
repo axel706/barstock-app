@@ -630,8 +630,9 @@
   // (W2)", A: "el logo de BarStock en lugar del emoji y una descripción
   // breve de todo lo que hace por ti"; el master "en esta pantalla") ────
   // Lo que dice vive aquí UNA vez: el teléfono y el escritorio la pintan
-  // cada uno con lo suyo. Sale una vez por locación, la primera vez que
-  // Setup se abre solo; después, desde "What is Setup?".
+  // cada uno con lo suyo. Sale cada vez que Setup se abre solo mientras el
+  // alta no se ha empezado (empezado(), abajo); después, desde "What is
+  // Setup?".
   const QUE_HACE = [
     { ico: 'ti-bottle', t: 'Knows what\'s on the shelf', d: 'between counts: last count + what came in − what Toast sold.' },
     { ico: 'ti-hourglass-low', t: 'Warns before it runs out', d: 'with the day and why.' },
@@ -646,12 +647,25 @@
     { t: '3 · First count', d: 'that finishes it' }
   ];
   const A_MANO = 'The master (Excel or CSV) · each vendor\'s delivery day';
-  const claveBienv = (l) => 'bs-alta-bienvenida:' + (l || '');
-  function bienvenidaVista(l) {
-    try { return localStorage.getItem(claveBienv(l)) === '1'; } catch (e) { return false; }
-  }
-  function verBienvenida(l) {
-    try { localStorage.setItem(claveBienv(l), '1'); } catch (e) { /* sin almacenamiento, sale otra vez: no pasa nada */ }
+  // ¿Se empezó ya el alta? Lo dicen los DATOS, no el navegador (Axel,
+  // 2026-12-02: "la bienvenida aparece siempre mientras el wizard no ha
+  // sido iniciado"; iniciado = "master o vendors configurados"): la
+  // locación tiene algún producto o alguna regla de código de vendor.
+  // Antes se apuntaba en localStorage al verla: el teléfono no sabía de
+  // la computadora y "Start without it" la apagaba para siempre. Si no se
+  // puede leer, lanza: quien llama no la enseña a ciegas.
+  async function empezado() {
+    const { url, key } = cfg();
+    const C = window.BarStockInventoryCloud;
+    const id = C && C.fetchLocationId ? await C.fetchLocationId() : null;
+    if (!url || !key || !id) throw new Error('Missing Supabase config.');
+    const [ri, rv] = await Promise.all([
+      fetch(`${url}/rest/v1/inventory_items?location_id=eq.${id}&select=item_name&limit=1`, { headers: H(key) }),
+      fetch(`${url}/rest/v1/vendor_code_mappings?location_id=eq.${id}&select=vendor&limit=1`, { headers: H(key) })
+    ]);
+    if (!ri.ok) throw new Error('inventory_items answered ' + ri.status + ': ' + (await ri.text()).slice(0, 160));
+    if (!rv.ok) throw new Error('vendor_code_mappings answered ' + rv.status + ': ' + (await rv.text()).slice(0, 160));
+    return (await ri.json()).length > 0 || (await rv.json()).length > 0;
   }
   // El master desde la bienvenida: la MISMA lectura que el paso 2 del
   // escritorio (parseFile de index.html, deFilas, separar) y lo que se
@@ -804,7 +818,7 @@
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
     nucleo, toastRestaurantes, toastVincular, toastHistoria, meRestaurantes, meConectar,
-    QUE_HACE, BLOQUES, A_MANO, bienvenidaVista, verBienvenida, leerMaster, anadirMaster,
+    QUE_HACE, BLOQUES, A_MANO, empezado, leerMaster, anadirMaster,
     BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno,
     cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe, cambiarCorreo };
 })();

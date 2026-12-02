@@ -60,8 +60,6 @@ w.BarStockZones = {
 };
 w.localStorage.setItem('bs-alta-paso:The Jockey Tavern', '4');
 w.eval(leer('src/alta-locacion.js'));
-// La bienvenida, ya vista: aquí se prueban los pasos (test-alta-bienvenida la suya).
-w.localStorage.setItem('bs-alta-bienvenida:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '1');
 w.eval(leer('src/desk-alta.js'));
 const listo = async () => { await espera(40); await w.BarStockDeskAlta._cola(); await espera(5); };
 const Z = () => D.getElementById('alWz');
