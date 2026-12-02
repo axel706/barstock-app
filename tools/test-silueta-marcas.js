@@ -436,5 +436,30 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   }
 }
 
+
+// ── Tanda 8 (2026-12-02): las fotos de Axel de 360, Tito's, Angel's Envy,
+// Caravella, Bombay y Absolut ─────────────────────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  for (const k of ['titos', 'angels_envy', 'caravella', 'bombay', 'v360']) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 6 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+  }
+  // 360: la etiqueta de los rayos, que faltaba (Axel: "botellas como 360 que
+  // aún no tienen sus etiquetas dibujadas").
+  const ray = (B.PROFILES.v360.marcas || []).find(m => m.tipo === 'dibujo' && m.puntos.some(([x]) => x <= -1.1) && m.puntos.some(([, y]) => y < 0.05));
+  prueba('360: lleva la etiqueta grande de los rayos, que envuelve', !!ray);
+  // Absolut: la foto es Raspberri; sus etiquetas mentirían en Vodka, Citron y
+  // Pear, que son los que hay.
+  prueba('Absolut: silueta sí, marcas no (la foto es de otro sabor)', !!B.PROFILES.absolut && !(B.PROFILES.absolut.marcas || []).length);
+  // Las reglas de nombre dan su silueta a un producto nuevo.
+  global.window.BarStockBottleProfiles = B;
+  if (!global.window.BarStockBottleAssign) new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/bottle-assign.js'), 'utf8'))();
+  const A = global.window.BarStockBottleAssign;
+  const casos = [["Tito's Vodka", 'titos'], ["Angel's Envy Bourbon", 'angels_envy'], ['Bombay Saphire Gin', 'bombay'], ['Caravella Limoncello 56 Proof', 'caravella'], ['Absolut Citron Vodka', 'absolut']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

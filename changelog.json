@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-135114",
+    "items": [
+      "Count view: labels for Tito's, Angel's Envy, Caravella",
+      "Count view: labels for Bombay; 360 gets its big label"
+    ]
+  },
+  {
     "build": "20261202-132652",
     "items": [
       "Behind-the-scenes fixes"
@@ -184,12 +191,6 @@
     "build": "20261130-194811",
     "items": [
       "TripleSeat: dinners get their own event type"
-    ]
-  },
-  {
-    "build": "20261130-194513",
-    "items": [
-      "TripleSeat: Kitchen sheet tab removed"
     ]
   }
 ]

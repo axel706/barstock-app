@@ -34,6 +34,7 @@ const intro = process.env.INTRO ? `<p>${esc(process.env.INTRO)}</p>` : '';
 const html = `<title>Bottle labels batch ${esc(n)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<meta charset="utf-8">
 <style>
 :root{--bg:#0b1220;--fg:#fff;--note:#94a3b8;--borde:rgba(255,255,255,.12);--tinta:rgba(15,23,42,.62);
  --f:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color-scheme:dark}

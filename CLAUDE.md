@@ -1388,6 +1388,23 @@ y la silueta las recorta; sólo queda por dentro lo que en la foto es más
 angosto que la botella. Y cada calco se mira también como el dibujo SOLO,
 recortado por la silueta: es lo que ve Axel en la lámina.
 
+**La tanda 8** (2026-12-02, en `develop`, esperando la lámina): de las fotos
+que mandó Axel ("hablo de botellas como 360 que aún no tienen sus
+etiquetas dibujadas, caravella necesita silueta y etiqueta"). Siluetas
+NUEVAS de Tito's (`titos`), Angel's Envy (`angels_envy`), Caravella
+(`caravella`), Bombay Sapphire (`bombay`) y Absolut (`absolut`), cada una
+con sus reglas en `bottle-assign.js`; la de 360 (`v360`) REHECHA (la de
+antes salía de una foto de 103 px y no calzaba: esbeltez 3.94 contra
+4.21) con la etiqueta de los rayos, que le faltaba. Absolut va SIN marcas:
+la foto es Raspberri y lo que hay es Vodka, Citron y Pear. Bombay, de la
+foto de 1 L con la 750 en el inventario: sus marcas pueden no caer en su
+sitio hasta ver la 750. **El panel cuenta con la forma GUARDADA**
+(`bottle_shape`), y la asignación automática sólo llena lo vacío: los
+productos que ya tenían "vodka" o "liqueur_slim" no cambian solos; se les
+cambia con un SQL que corre Axel. La herramienta que se escribió para
+estas siluetas: `silueta8.py` en el scratchpad (el eje del cuello, el lado
+más angosto, Douglas-Peucker y el 95 % del volumen).
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

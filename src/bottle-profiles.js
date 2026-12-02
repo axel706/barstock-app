@@ -1697,20 +1697,18 @@
       ]
     },
     v360: {
-      name: '360', asp: 3.94, yFull: 0.73, pourable: true,
-      // La de 360 Vodka (foto del Double Chocolate). Vidrio transparente
-      // sobre blanco: el borde izquierdo se perdia a media altura y se midio
-      // el derecho, reflejado sobre el eje. El cierre de alambre del cuello
-      // (swing-top) sobresale por los dos lados y se recorto al ancho del
-      // cuello: no es vidrio ni guarda liquido, como el asa de Carlo Rossi.
-      //
-      // La foto daba un escalon al 40 % (la parte de abajo un 9 % mas
-      // ancha) y se tomo por real porque salia igual a los dos lados. Axel:
-      // "le pusiste un bump y no lleva". El cuerpo es recto, con el ancho de
-      // abajo, donde el borde se ve limpio; contra la foto el desajuste es
-      // 3.34 %, casi todo ese escalon. Es transparente: yFull .73 por el
-      // criterio de botanist.
-      p: [[0,0.5321], [0.0156,0.7959], [0.0469,0.963], [0.0781,0.9586], [0.1094,1], [0.1406,1], [0.1719,1], [0.2031,1], [0.2344,1], [0.2656,1], [0.2969,1], [0.3281,1], [0.3594,1], [0.3906,1], [0.4219,1], [0.4531,1], [0.4844,1], [0.5156,1], [0.5469,1], [0.5781,1], [0.6094,1], [0.6406,0.96], [0.6719,0.8536], [0.7031,0.774], [0.7344,0.5518], [0.7656,0.3787], [0.7969,0.3654], [0.8281,0.3609], [0.8594,0.3654], [0.8906,0.3654], [0.9219,0.3654], [0.9531,0.3654], [0.9844,0.3654], [1,0.3397]],
+      name: '360', asp: 4.208, yFull: 0.735, pourable: true,
+      // La de 360 Vodka. REHECHA el 2026-12-02 (tanda 8) de la foto que mandó
+      // Axel (Double Chocolate, 281 × 1024, fondo negro): la de antes salía
+      // de una de 103 px de ancho y no calzaba con ésta (el hombro corrido y
+      // una esbeltez de 3.94 contra 4.21). El cierre de alambre (swing-top)
+      // y la placa de cobre del cuello sobresalen por los dos lados y se
+      // recortan al ancho del cuello (0.373), como antes: no son vidrio ni
+      // guardan líquido. Es transparente: yFull, la altura donde cabe el
+      // 95 % del volumen (0.735; era 0.73 a ojo). El cuerpo, recto de 0.03
+      // a 0.56 (Axel: "le pusiste un bump y no lleva"): las bajadas a 0.98
+      // que daba esta foto son brillos del vidrio sobre el negro.
+      p: [[0,0.339], [0.001,0.4492], [0.002,0.4492], [0.003,0.5508], [0.005,0.6695], [0.0071,0.7458], [0.0111,0.8559], [0.0141,0.9068], [0.0212,0.9661], [0.0302,1], [0.5595,1], [0.5726,0.9831], [0.5948,0.9915], [0.623,0.9746], [0.6371,0.9492], [0.6562,0.8898], [0.6694,0.8305], [0.6875,0.7203], [0.7006,0.6102], [0.7107,0.5], [0.7188,0.4322], [0.7349,0.3814], [0.78,0.373], [0.97,0.373], [0.98,0.331], [0.99,0.263], [1,0.153]],
       // Las marcas (tanda 6, 2026-11-24, calcadas de la foto con tools/marcas/calcar.py;
       // foto de 103 px de ancho). Todo va impreso en el vidrio: el medallón del 360
       // (calcada la mitad izquierda y reflejada: el brillo de la derecha la mordía;
@@ -1723,12 +1721,123 @@
       // Double Chocolate en arco. No van: los bombones (una foto), los rayos, el
       // texto del panel (letra chica) y el medallón del cuello (relieve chico).
       marcas: [
+        // La etiqueta de los rayos (tanda 8, foto de 281 px de ancho): da la
+        // vuelta a la botella, de 0.036 a 0.42 (0.423 a la izquierda, 0.419 a
+        // la derecha). Encima van el medallón, la cinta y el panel de antes.
+        {tipo: 'dibujo', puntos: [[-1.15, 0.42], [1.15, 0.42], [1.15, 0.036], [-1.15, 0.036]]},
         {tipo: 'dibujo', puntos: [[-0.5, 0.433], [-0.56, 0.46], [-0.583, 0.486], [-0.563, 0.509], [-0.485, 0.5355], [-0.301, 0.5611], [-0.087, 0.5733], [0.087, 0.5733], [0.301, 0.5611], [0.485, 0.5355], [0.563, 0.509], [0.583, 0.486], [0.56, 0.46], [0.5, 0.433]]},
         {tipo: 'dibujo', puntos: [[-1.15, 0.42], [-0.85, 0.425], [-0.6, 0.43], [-0.3, 0.434], [0, 0.436], [0.3, 0.434], [0.6, 0.43], [0.85, 0.425], [1.15, 0.42], [1.15, 0.355], [0.85, 0.358], [0.5, 0.363], [0, 0.366], [-0.5, 0.363], [-0.85, 0.358], [-1.15, 0.355]]},
         {tipo: 'dibujo', puntos: [[-0.447, 0.211], [0.447, 0.211], [0.447, 0.1027], [0.408, 0.0978], [0.398, 0.0819], [-0.398, 0.0819], [-0.408, 0.0978], [-0.447, 0.1027]]},
         {tipo: 'dibujo', puntos: [[0, 0.787], [-0.146, 0.7787], [-0.233, 0.7815], [-0.233, 0.94], [-0.2, 0.958], [-0.12, 0.967], [0, 0.9694], [0.12, 0.967], [0.2, 0.958], [0.233, 0.94], [0.233, 0.7815], [0.146, 0.7787]]},
         {tipo: 'texto', y: [0.448, 0.537], ancho: 0.4675, x: 0.0275, renglones: [{g: 0.089, largo: 1, palabras: [3]}]},
         {tipo: 'texto', y: [0.3835, 0.4085], ancho: 0.815, x: -0.025, arco: 0.053, renglones: [{g: 0.025, largo: 1, palabras: [6, 9]}]}
+      ],
+    },
+    absolut: {
+      name: 'Absolut', asp: 3.105, yFull: 0.765, pourable: true,
+      // La de Absolut (tanda 8, 2026-12-02), de la foto de Absolut Raspberri
+      // que mandó Axel (340 × 1040, fondo blanco). La botella es la misma en
+      // todos los Absolut; las etiquetas NO (Raspberri va pintada de rosa y
+      // la de Absolut Vodka es otra): sin marcas hasta tener la foto de los
+      // que hay (Vodka, Citron, Pear). yFull: donde llega el líquido rosa.
+      p: [[0,0.2216], [0.001,0.4012], [0.0019,0.4012], [0.0029,0.497], [0.0039,0.7365], [0.0048,0.7485], [0.0058,0.7964], [0.0068,0.8144], [0.0087,0.8922], [0.0125,0.9401], [0.0222,0.976], [0.0357,0.994], [0.0878,1], [0.6699,0.994], [0.6988,0.9401], [0.7181,0.8743], [0.7297,0.8144], [0.7432,0.7246], [0.75,0.6647], [0.7577,0.5749], [0.7587,0.5449], [0.7645,0.4671], [0.7683,0.4431], [0.778,0.4251], [0.7896,0.3473], [0.8069,0.3353], [0.9218,0.3293], [0.9237,0.3413], [0.9266,0.3892], [0.9295,0.3952], [0.9952,0.3952], [0.9971,0.3832], [0.9981,0.3473], [0.999,0.3473], [1,0.2515]],
+    },
+    angels_envy: {
+      name: "Angel's Envy", asp: 2.752, yFull: 0.775, pourable: true,
+      // La de Angel's Envy (tanda 8), de la foto de Axel (1000 × 1000, fondo
+      // transparente). yFull: donde llega el ámbar en la foto.
+      p: [[0,0.6749], [0.002,0.686], [0.005,0.73], [0.01,0.7466], [0.018,0.7466], [0.0481,0.7025], [0.0882,0.7025], [0.4479,0.9945], [0.521,0.9945], [0.5721,0.9449], [0.6413,0.8072], [0.6894,0.6529], [0.7455,0.405], [0.7635,0.3444], [0.7866,0.2893], [0.8186,0.2672], [0.9098,0.2672], [0.9128,0.2893], [0.995,0.2893], [0.996,0.2837], [0.998,0.2452], [0.999,0.2452], [1,0.1846]],
+      // Las marcas (tanda 8). No van: las alas (líneas blancas finas sobre el
+      // licor, no se calcan limpias) ni la firma de Lincoln Henderson.
+      marcas: [
+        // La etiqueta morada de abajo, con las esquinas recortadas (0.160–
+        // 0.243 en tres columnas; el morado llega a ±0.57 y el borde blanco
+        // a ±0.6).
+        {tipo: 'dibujo', puntos: [[-0.6, 0.232], [-0.57, 0.243], [0.57, 0.243], [0.6, 0.232], [0.6, 0.171], [0.57, 0.16], [-0.57, 0.16], [-0.6, 0.171]]},
+        // La tira del cuello (±0.105, medida por su rojo) y su medallón.
+        {tipo: 'dibujo', puntos: [[-0.105, 0.845], [-0.105, 0.995], [0.105, 0.995], [0.105, 0.845]]},
+        {tipo: 'dibujo', puntos: [[0.116, 0.8180], [0.107, 0.8260], [0.082, 0.8328], [0.044, 0.8374], [0.000, 0.8390], [-0.044, 0.8374], [-0.082, 0.8328], [-0.107, 0.8260], [-0.116, 0.8180], [-0.107, 0.8100], [-0.082, 0.8032], [-0.044, 0.7986], [-0.000, 0.7970], [0.044, 0.7986], [0.082, 0.8032], [0.107, 0.8100]]},
+        {tipo: 'texto', y: [0.503, 0.544], ancho: 0.75, x: -0.06, renglones: [{g: 0.041, largo: 1, palabras: [6, 4]}]},
+        {tipo: 'texto', y: [0.623, 0.632], ancho: 0.30, renglones: [{g: 0.009, largo: 1, palabras: [4, 3, 7, 2]}]},
+        {tipo: 'texto', y: [0.124, 0.144], ancho: 0.23, x: -0.10, renglones: [{g: 0.020, largo: 1, palabras: [5]}]}
+      ],
+    },
+    titos: {
+      name: "Tito's", asp: 3.71, yFull: 0.771, pourable: true,
+      // La de Tito's (tanda 8), de la foto de Axel (1000 × 1000, fondo
+      // transparente). Transparente: yFull donde cabe el 95 % del volumen.
+      p: [[0,0.316], [0.001,0.3606], [0.002,0.3606], [0.004,0.4944], [0.007,0.6059], [0.008,0.6283], [0.009,0.6803], [0.015,0.7993], [0.0211,0.8662], [0.0271,0.9108], [0.0361,0.948], [0.0471,0.9703], [0.4303,0.9777], [0.5898,1], [0.6229,0.9331], [0.6399,0.8662], [0.659,0.7398], [0.678,0.5836], [0.6901,0.5242], [0.6981,0.5019], [0.8154,0.3978], [0.8857,0.3532], [0.9077,0.3532], [0.9137,0.3829], [0.9218,0.368], [0.9288,0.3978], [0.989,0.3755], [0.994,0.3309], [0.996,0.2937], [0.998,0.2342], [0.999,0.2342], [1,0.2119]],
+      // Las marcas (tanda 8, 2026-12-02), medidas en la misma foto.
+      marcas: [
+        // La etiqueta de papel, que da la vuelta: recta arriba (0.524 en las
+        // tres columnas) y abajo baja un poco al centro (0.076 → 0.069).
+        {tipo: 'dibujo', puntos: [[-1.15, 0.524], [1.15, 0.524], [1.15, 0.076], [0.7, 0.076], [0.35, 0.071], [0, 0.069], [-0.35, 0.071], [-0.7, 0.076], [-1.15, 0.076]]},
+        // La tapa de cobre (envuelve).
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.932], [-1.15, 0.932]]},
+        // El óvalo del alambique, calcado (mitad izquierda, reflejada: los
+        // rayos del sol mordían la derecha).
+        {tipo: 'dibujo', puntos: [[-0.089, 0.2934], [-0.216, 0.2964], [-0.394, 0.3054], [-0.491, 0.3144], [-0.554, 0.324], [-0.613, 0.343], [-0.613, 0.3591], [-0.591, 0.3681], [-0.539, 0.3791], [-0.468, 0.3877], [-0.29, 0.3997], [-0.164, 0.4037], [0.0, 0.4047], [0.164, 0.4037], [0.29, 0.3997], [0.468, 0.3877], [0.539, 0.3791], [0.591, 0.3681], [0.613, 0.3591], [0.613, 0.343], [0.554, 0.324], [0.491, 0.3144], [0.394, 0.3054], [0.216, 0.2964], [0.089, 0.2934]]},
+        {tipo: 'texto', y: [0.429, 0.499], ancho: 0.74, renglones: [{g: 0.070, largo: 1, palabras: [6]}]},
+        // "Handmade": su ancho se LEYÓ en la rejilla (0.62); encima están los
+        // rayos y renglones.py no tenía vidrio limpio con qué comparar.
+        {tipo: 'texto', y: [0.226, 0.279], ancho: 0.62, renglones: [{g: 0.053, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.185, 0.208], ancho: 0.40, renglones: [{g: 0.023, largo: 1, palabras: [5]}]},
+        {tipo: 'texto', y: [0.141, 0.175], ancho: 0.71, renglones: [{g: 0.013, largo: 1, palabras: [5, 7, 8, 5]}, {g: 0.013, largo: 1, palabras: [7, 2, 2, 3, 9, 3, 5]}]},
+        {tipo: 'texto', y: [0.110, 0.130], ancho: 0.76, renglones: [{g: 0.012, largo: 1, palabras: [6, 1, 5]}]}
+      ],
+    },
+    bombay: {
+      name: 'Bombay Sapphire', asp: 3.23, yFull: 0.778, pourable: true,
+      // La de Bombay Sapphire (tanda 8), de la foto de Axel. OJO: la foto es
+      // la de 1 L y lo que tienen es la de 750 (no se ha comprobado que la
+      // 750 tenga la misma proporción). Botella cuadrada vista de frente; la
+      // etiqueta "IMPORTED" del cuello sobresale por la derecha y no cuenta
+      // (se mide el lado más angosto). Vidrio azul: yFull, el 95 % del volumen.
+      p: [[0,0.4045], [0.001,0.877], [0.003,0.8835], [0.006,0.9223], [0.009,0.9288], [0.011,0.9547], [0.015,0.9547], [0.0211,0.9871], [0.0271,0.9806], [0.0471,1], [0.0602,0.9871], [0.0752,0.9417], [0.1494,0.9612], [0.326,0.9547], [0.3551,0.9417], [0.6249,0.9417], [0.679,0.9547], [0.6921,0.9741], [0.6991,0.9676], [0.7292,0.9935], [0.7332,0.9871], [0.7452,0.9159], [0.7472,0.89], [0.7503,0.877], [0.7513,0.8511], [0.7553,0.8382], [0.7573,0.8058], [0.7633,0.7735], [0.7653,0.7476], [0.7673,0.7476], [0.7693,0.7217], [0.7713,0.7217], [0.7723,0.7023], [0.7783,0.6634], [0.7803,0.6375], [0.7944,0.5405], [0.8124,0.4563], [0.8265,0.4175], [0.8506,0.3722], [0.8877,0.3657], [0.8947,0.3463], [0.9037,0.3722], [0.9759,0.3657], [0.9829,0.3916], [0.991,0.3851], [0.995,0.3398], [0.996,0.301], [0.997,0.1974], [0.998,0.1974], [1,0.0809]],
+      // Las marcas (tanda 8), de la foto de 1 L: hasta ver la de 750, pueden
+      // no caer en su sitio en la botella que tienen.
+      marcas: [
+        // El panel blanco de la etiqueta, con su arco arriba (calcado y hecho
+        // simétrico: la perspectiva lo corría 0.02 a la izquierda).
+        {tipo: 'dibujo', puntos: [[-0.57, 0.088], [0.57, 0.088], [0.57, 0.656], [0.45, 0.668], [0.3, 0.676], [0.11, 0.682], [-0.11, 0.682], [-0.3, 0.676], [-0.45, 0.668], [-0.57, 0.656]]},
+        // El marco del retrato y la joya de debajo.
+        {tipo: 'dibujo', puntos: [[0.320, 0.5320], [0.296, 0.5530], [0.226, 0.5709], [0.122, 0.5828], [0.000, 0.5870], [-0.122, 0.5828], [-0.226, 0.5709], [-0.296, 0.5530], [-0.320, 0.5320], [-0.296, 0.5110], [-0.226, 0.4931], [-0.122, 0.4812], [-0.000, 0.4770], [0.122, 0.4812], [0.226, 0.4931], [0.296, 0.5110]]},
+        {tipo: 'dibujo', puntos: [[0.160, 0.4620], [0.148, 0.4716], [0.113, 0.4797], [0.061, 0.4851], [0.000, 0.4870], [-0.061, 0.4851], [-0.113, 0.4797], [-0.148, 0.4716], [-0.160, 0.4620], [-0.148, 0.4524], [-0.113, 0.4443], [-0.061, 0.4389], [-0.000, 0.4370], [0.061, 0.4389], [0.113, 0.4443], [0.148, 0.4524]]},
+        // BOMBAY y SAPPHIRE en arco (por la altura de sus puntas; leídos en
+        // la rejilla ampliada).
+        {tipo: 'texto', y: [0.603, 0.633], ancho: 0.47, arco: 0.014, renglones: [{g: 0.030, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.420, 0.455], ancho: 0.47, arco: -0.015, renglones: [{g: 0.035, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.359, 0.386], ancho: 0.25, renglones: [{g: 0.027, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.342, 0.352], ancho: 0.27, renglones: [{g: 0.010, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.320, 0.335], ancho: 0.35, renglones: [{g: 0.015, largo: 1, palabras: [3, 3]}]},
+        {tipo: 'texto', y: [0.289, 0.305], ancho: 0.24, renglones: [{g: 0.016, largo: 1, palabras: [6]}]},
+        {tipo: 'texto', y: [0.268, 0.278], ancho: 0.33, renglones: [{g: 0.010, largo: 1, palabras: [7]}]},
+        {tipo: 'texto', y: [0.211, 0.245], ancho: 0.31, renglones: [{g: 0.017, largo: 1, palabras: [4, 8]}, {g: 0.014, largo: 1, palabras: [6, 10]}]},
+        {tipo: 'texto', y: [0.170, 0.185], ancho: 0.32, renglones: [{g: 0.015, largo: 1, palabras: [4, 1, 4, 6]}]},
+        {tipo: 'texto', y: [0.124, 0.147], ancho: 0.29, renglones: [{g: 0.007, largo: 1, palabras: [8]}, {g: 0.010, largo: 1, palabras: [7, 2, 7]}]}
+      ],
+    },
+    caravella: {
+      name: 'Caravella', asp: 4.004, yFull: 0.86, pourable: true,
+      // La de Caravella Limoncello (tanda 8), de la foto de Axel (1000 ×
+      // 1000, fondo blanco). La rosca de la tapa daba dientes: arriba se
+      // dejó el ancho del cuello. yFull: donde llega el amarillo.
+      p: [[0,0.2377], [0.001,0.2869], [0.0031,0.2951], [0.0061,0.418], [0.0092,0.4672], [0.0102,0.5164], [0.0113,0.5246], [0.0133,0.5738], [0.0164,0.5984], [0.0174,0.6393], [0.042,0.8361], [0.0461,0.8361], [0.0502,0.8607], [0.0574,0.8607], [0.0625,0.8852], [0.1363,0.918], [0.2018,0.918], [0.3002,0.9426], [0.3371,0.9344], [0.374,0.9508], [0.4334,0.9426], [0.4467,0.959], [0.5236,0.959], [0.6219,0.9836], [0.6414,0.9754], [0.6445,1], [0.6537,0.9754], [0.6988,0.9918], [0.7572,0.9918], [0.7838,0.9426], [0.793,0.8852], [0.7971,0.877], [0.7982,0.8607], [0.8033,0.8443], [0.8084,0.7951], [0.8105,0.7951], [0.8145,0.7459], [0.8166,0.7459], [0.8289,0.6475], [0.832,0.6475], [0.833,0.623], [0.8422,0.5492], [0.8443,0.5492], [0.8525,0.4754], [0.8658,0.418], [0.89,0.4], [0.975,0.41], [0.985,0.41], [0.995,0.35], [1,0.3]],
+      // Las marcas (tanda 8), medidas en la misma foto.
+      marcas: [
+        // La etiqueta de papel, que da la vuelta: arriba recta (0.659 en las
+        // tres columnas), abajo baja al centro (0.317 en los lados, 0.302).
+        {tipo: 'dibujo', puntos: [[-1.15, 0.659], [1.15, 0.659], [1.15, 0.317], [0.6, 0.315], [0.3, 0.307], [0, 0.302], [-0.3, 0.307], [-0.6, 0.317], [-1.15, 0.319]]},
+        // La tapa de rosca (envuelve).
+        {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.936], [-1.15, 0.936]]},
+        // El limón, calcado por su amarillo (la acuarela da un borde suave).
+        {tipo: 'dibujo', puntos: [[0.676, 0.5108], [0.533, 0.5184], [0.549, 0.5246], [0.5, 0.5389], [0.557, 0.5461], [0.582, 0.5615], [0.475, 0.584], [0.582, 0.5984], [0.533, 0.6096], [0.717, 0.6183], [0.828, 0.6045], [0.869, 0.5697], [0.795, 0.5318]]},
+        // Alturas medidas; anchos LEÍDOS en la rejilla (el borde de la
+        // etiqueta y su sombra confundían a renglones.py).
+        {tipo: 'texto', y: [0.444, 0.483], ancho: 0.66, x: 0.02, renglones: [{g: 0.039, largo: 1, palabras: [9]}]},
+        {tipo: 'texto', y: [0.425, 0.437], ancho: 0.62, x: 0.03, renglones: [{g: 0.012, largo: 1, palabras: [10, 9]}]},
+        {tipo: 'texto', y: [0.372, 0.392], ancho: 0.22, x: -0.33, renglones: [{g: 0.020, largo: 1, palabras: [8]}]},
+        {tipo: 'texto', y: [0.322, 0.356], ancho: 0.45, x: -0.10, renglones: [{g: 0.009, largo: 1, palabras: [8, 4, 5]}, {g: 0.009, largo: 1, palabras: [8, 3, 7, 2, 7, 5]}, {g: 0.009, largo: 1, palabras: [5, 7, 3, 7]}]}
       ],
     },
     frangelico: {

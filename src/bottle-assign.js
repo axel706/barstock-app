@@ -47,7 +47,9 @@
     [/\bcrown\s*royal\b/i,                        'crown'],
     [/\bmaker'?s\s*mark\b/i,                      'squat'],
     [/\bhendrick'?s\b/i,                          'apothecary_squat'],
-    [/\babsolut\b/i,                              'apothecary_tall'],
+    // Absolut tiene su silueta desde la tanda 8 (2026-12-02): la botella es
+    // la misma en todos los sabores.
+    [/\babsolut\b/i,                              'absolut'],
     [/\btanqueray\b/i,                            'shaker_faceted'],
     [/\b(jose\s*cuervo|cuervo)\b/i,               'tequila_tall'],
     // Baileys tiene su forma medida, y va ANTES que la regla de "cream
@@ -176,6 +178,11 @@
     // principio del nombre o seguido de "vodka".
     [/^(?=[\s\S]*\b1800\b)(?=[\s\S]*\breposado\b)/i,  't1800'],
     [/^\s*360\b(?!\s*ml)|\b360\s+vodka\b/i,          'v360'],
+    // Tanda 8 (2026-12-02), de las fotos de Axel.
+    [/\btito'?s\b/i,                                'titos'],
+    [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
+    [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
+    [/\bcaravella\b/i,                             'caravella'],
     [/\bfrangelico\b/i,                             'frangelico'],
     [/\bst\.?\s*elder\b/i,                          'st_elder'],
     [/\bst[-. ]?\s*germain\b/i,                      'st_germain'],
