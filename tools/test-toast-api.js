@@ -38,7 +38,9 @@ require.cache[rutaSb] = {
       auth: {
         getUser: async (t) => (t === 'sesion-buena'
           ? { data: { user: { id: 'u1' } }, error: null }
-          : { data: {}, error: { message: 'bad' } })
+          : t === 'sesion-bartender'
+            ? { data: { user: { id: 'u2', app_metadata: { role: 'bartender', perms: ['contar', 'sincronizar'] } } }, error: null }
+            : { data: {}, error: { message: 'bad' } })
       }
     }, {
       get(obj, k) {
@@ -285,6 +287,54 @@ grupo('qué restaurantes abre este login (para traer Will\'s & Bill\'s)');
     '/restaurants/v1/restaurants/': { status: 200, body: { guid: GUID, general: { name: 'Crown' } } } };
   const r2 = await llamar({ accion: 'restaurants' });
   prueba('sin grupo: no inventa la lista, lo dice', r2.body.ok === false && r2.body.paso === 'grupo' && !!r2.body.crudo, JSON.stringify(r2.body).slice(0, 200));
+}
+
+grupo('vincular: enlazar el restaurante de una locación nueva');
+{
+  // Lo que pidió Axel (2026-12-02): conectar Toast sin ir a Supabase. Se
+  // guarda SÓLO si el login abre el restaurante, ninguna otra locación lo
+  // tiene y ésta no tiene ya otro; y sólo esa columna.
+  entorno();
+  const JK = '99999999-8888-7777-6666-555555555555', LOC = '12345678-1234-1234-1234-123456789abc', OTRA = 'abcdefab-1234-1234-1234-123456789abc';
+  let filas = [{ id: LOC, name: 'The Jockey Tavern', toast_restaurant_guid: null }, { id: OTRA, name: 'The Crown Tavern', toast_restaurant_guid: GUID }];
+  const base = () => ({
+    '/authentication/': LOGIN_OK,
+    '/restaurants/v1/restaurants/': (url, op) => op.headers['Toast-Restaurant-External-ID'] === 'cerrado'
+      ? { status: 403, body: {} } : { status: 200, body: { general: { locationName: 'Jockey Tavern' } } },
+    'sb.test/rest/v1/locations': (url, op) => {
+      if (op && op.method === 'PATCH') return { status: 200, body: [{ id: LOC }] };
+      const g = (/toast_restaurant_guid\.eq\.([0-9a-f-]+)/.exec(url) || [])[1];
+      return { status: 200, body: filas.filter(f => f.id === LOC || (g && f.toast_restaurant_guid === g)) };
+    }
+  });
+  respuestas = base();
+  let r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  const w = peticiones.filter(p => p.metodo === 'PATCH');
+  prueba('lo enlaza y dice el nombre que da Toast', r.body.ok === true && r.body.nombre === 'Jockey Tavern' && r.body.guid === JK, JSON.stringify(r.body));
+  prueba('una sola escritura, a ESA locación', w.length === 1 && w[0].url.endsWith('locations?id=eq.' + LOC));
+  prueba('…con la columna del enlace y nada más', w[0] && JSON.stringify(JSON.parse(w[0].cuerpo)) === JSON.stringify({ toast_restaurant_guid: JK }), w[0] && w[0].cuerpo);
+  prueba('…y antes lo leyó en Toast con SU GUID', peticiones.some(p => p.url.endsWith('/restaurants/v1/restaurants/' + JK) && p.cabeceras['Toast-Restaurant-External-ID'] === JK));
+
+  respuestas = base();
+  r = await llamar({ accion: 'vincular', params: { restaurante: GUID, locationId: LOC } });
+  prueba('el de otra locación, no: dice cuál lo tiene', r.body.ok === false && /already linked to The Crown Tavern/.test(r.body.error) && !peticiones.some(p => p.metodo === 'PATCH'), JSON.stringify(r.body));
+
+  filas = [{ id: LOC, name: 'The Jockey Tavern', toast_restaurant_guid: OTRA.replace('abcdefab', 'eeeeeeee') }];
+  respuestas = base();
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  prueba('una locación que ya tiene otro, no se cambia desde aquí', r.body.ok === false && r.body.paso === 'ya' && !peticiones.some(p => p.metodo === 'PATCH'), JSON.stringify(r.body));
+
+  filas = [{ id: LOC, name: 'The Jockey Tavern', toast_restaurant_guid: null }];
+  respuestas = base();
+  respuestas['/restaurants/v1/restaurants/'] = { status: 403, body: { message: 'Access denied' } };
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  prueba('si el login no lo abre, no guarda y dice lo que contestó Toast', r.body.ok === false && r.body.status === 403 && !peticiones.some(p => p.metodo === 'PATCH'), JSON.stringify(r.body));
+
+  respuestas = base();
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC }, token: 'Bearer sesion-bartender' });
+  prueba('sin "Location settings", 403 y ni una petición', r.code === 403 && peticiones.length === 0, r.code + ' ' + peticiones.length);
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: 'x' } });
+  prueba('una locación mal escrita no llega a nada', r.body.ok === false && r.body.paso === 'location' && !peticiones.some(p => p.metodo === 'PATCH'));
 }
 
 grupo('el menu se cuenta, no se reenvia');

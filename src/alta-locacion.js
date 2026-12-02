@@ -441,6 +441,18 @@
       const f = (await r.json())[0] || {};
       s.toast = String(f.toast_restaurant_guid || '').trim() ? 'si' : 'no';
     } catch (e) { s.toast = 'error'; s.toastError = String((e && e.message) || e); }
+    // Conectado, cuántos días de ventas hay: sin historia, el paso ofrece
+    // cargarla (pudo cortarse a medias al cerrar la pestaña).
+    if (s.toast === 'si') {
+      try {
+        const C = window.BarStockInventoryCloud;
+        const id = C && C.fetchLocationId ? await C.fetchLocationId() : null;
+        if (id) {
+          const rd = await fetch(`${url}/rest/v1/toast_sales_days?location_id=eq.${id}&select=business_date&limit=1000`, { headers: H(key) });
+          if (rd.ok) s.toastDias = (await rd.json()).length;
+        }
+      } catch (e) { /* sin la cuenta, no se ofrece cargar: no se adivina */ }
+    }
     try {
       const I = window.BarStockIntegrations;
       const u = I && I.cargarUnidad ? await I.cargarUnidad() : '';
@@ -454,6 +466,90 @@
     s.tsMedido = !!(ts && B.CONSUMO && B.CONSUMO[ts]);
     return s;
   }
+  // ── Paso 5: conectar Toast sin Supabase (Axel, 2026-12-02, lámina A) ─
+  // "La conexión a Toast, ¿no debe ser más fácil?". Se pregunta a Toast
+  // qué restaurantes abre el login (la acción `restaurants`, la del botón
+  // de Developer tools), se marca cuál usa ya otra locación y se propone
+  // el que se llama como ésta. Guardarlo lo hace el servidor (`vincular`),
+  // que comprueba otra vez todo eso: aquí sólo se elige.
+  const llamarToast = async (accion, params) => {
+    const D = window.BarStockDevPanel;
+    if (!D || !D.llamar) throw new Error('The app is not fully loaded yet.');
+    const r = await D.llamar('toast', accion, params);
+    if (!r || !r.ok) {
+      const que = r ? (r.error || (r.paso ? 'step "' + r.paso + '" failed' + (r.status ? ' (' + r.status + ')' : '') : '')) : '';
+      throw new Error(que || 'no answer from the server');
+    }
+    return r;
+  };
+  // El nombre sin lo que todos llevan: "The Jockey Tavern" y "Jockey
+  // Tavern" son el mismo; "Will's + Bill's" y "Will's & Bill's" también.
+  function nucleo(n) {
+    return String(n || '').toLowerCase().replace(/\+|\band\b/g, '&').replace(/[^a-z0-9& ]/g, '')
+      .split(/\s+/).filter(w => w && !['the', 'tavern', 'restaurant', 'bar', '&'].includes(w)).join(' ');
+  }
+  async function toastRestaurantes() {
+    const { url, key, account, loc } = cfg();
+    const [r, rl] = await Promise.all([
+      llamarToast('restaurants'),
+      fetch(`${url}/rest/v1/locations?account_id=eq.${encodeURIComponent(account)}&select=name,toast_restaurant_guid`, { headers: H(key) })
+    ]);
+    if (!rl.ok) throw new Error('locations answered ' + rl.status + ': ' + (await rl.text()).slice(0, 160));
+    const enUso = new Map((await rl.json()).filter(x => String(x.toast_restaurant_guid || '').trim())
+      .map(x => [String(x.toast_restaurant_guid).trim().toLowerCase(), x.name]));
+    const yo = nucleo(loc);
+    const lista = (r.restaurantes || []).map(x => ({
+      guid: x.guid, nombre: x.nombre || x.guid, acceso: !!x.acceso, status: x.status,
+      enUso: enUso.get(String(x.guid).toLowerCase()) || null,
+      parecido: !!yo && nucleo(x.nombre) === yo
+    }));
+    // Sólo se propone si hay UNO que se llama así, el login lo abre y está
+    // libre: con dos iguales no se adivina.
+    const cand = lista.filter(x => x.parecido && x.acceso && !x.enUso);
+    lista.forEach(x => { x.propuesto = cand.length === 1 && x === cand[0]; });
+    return lista.sort((a, b) => (b.propuesto - a.propuesto) || ((!a.enUso && a.acceso) ? -1 : 1) - ((!b.enUso && b.acceso) ? -1 : 1));
+  }
+  async function toastVincular(guid) {
+    const g = String(guid || '').trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(g)) throw new Error('That GUID doesn’t look right: it is 8-4-4-4-12 letters and digits.');
+    const C = window.BarStockInventoryCloud;
+    const locationId = C && C.fetchLocationId ? await C.fetchLocationId() : null;
+    if (!locationId) throw new Error('Could not find this location’s id.');
+    return llamarToast('vincular', { restaurante: g, locationId });
+  }
+  // La historia de ventas: sin ella no hay Live ni "runs out" hasta que se
+  // juntan semanas (la mediana de cada día de la semana pide ~13). Un día
+  // por llamada (el tope de 10 s de Vercel), de ayer hacia atrás, y se
+  // salta lo ya cargado, completo y cerrado: se puede retomar. Se para en
+  // el primer fallo y lo dice; lo cargado se queda.
+  async function toastHistoria(op) {
+    op = op || {};
+    const dias = op.dias || 90;
+    const { url, key } = cfg();
+    const C = window.BarStockInventoryCloud;
+    const locationId = C && C.fetchLocationId ? await C.fetchLocationId() : null;
+    if (!locationId) throw new Error('Could not find this location’s id.');
+    const fmt = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    const lista = [];
+    for (let i = 1; i <= dias; i++) lista.push(fmt(Date.now() - i * 864e5));
+    const r = await fetch(`${url}/rest/v1/toast_sales_days?location_id=eq.${locationId}&business_date=gte.${lista[lista.length - 1]}&select=business_date,complete,closed&limit=1000`, { headers: H(key) });
+    if (!r.ok) throw new Error('toast_sales_days answered ' + r.status + ': ' + (await r.text()).slice(0, 160));
+    const hecho = new Set((await r.json()).filter(d => d.complete && d.closed).map(d => d.business_date));
+    const faltan = lista.filter(d => !hecho.has(d));
+    const total = lista.length;
+    let n = total - faltan.length;
+    if (op.alAvance) op.alAvance(n, total);
+    for (const d of faltan) {
+      if (op.parar && op.parar()) break;
+      try { await llamarToast('sync', { businessDate: d.replace(/-/g, ''), locationId }); }
+      catch (e) { throw new Error('Stopped at ' + d + ' (' + n + ' of ' + total + ' days loaded): ' + ((e && e.message) || e)); }
+      n++;
+      if (op.alAvance) op.alAvance(n, total);
+    }
+    if (window.BarStockEvents && window.BarStockEvents.emit) window.BarStockEvents.emit('toastSalesUpdated', {});
+    return { cargados: n, total };
+  }
+
   // Paso 7: empezar el primer conteo por el camino del botón del ciclo.
   // Con el ciclo sin abrir, empezarDeNuevo() (con todo a 0, una locación
   // nueva, no pregunta nada) y luego el escáner, como Count. Count a secas
@@ -503,5 +599,6 @@
   window.BarStockAlta = { dePegado, deFilas, separar, indice, fila, aceptar, faltan, CAMPOS, leerOtras, anadir,
     guardarCampos, guardarCodigo, aprender,
     vendores, reglas, prefijos, faltaVendor, vendorListo, choques, pasoGuardado, guardarPaso, hayConteo, vendoresDeOtras,
-    pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen };
+    pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
+    nucleo, toastRestaurantes, toastVincular, toastHistoria };
 })();

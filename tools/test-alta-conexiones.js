@@ -12,6 +12,11 @@
  *      y abre el asistente de MarginEdge de Settings.
  *   4. Si algo no se puede leer, lo dice con lo que contestó.
  *   5. No bloquea Next.
+ *   6. Toast se conecta desde aquí (Axel, 2026-12-02, lámina A: "¿no
+ *      debe ser más fácil?"): los restaurantes que abre el login, el que
+ *      se llama como la locación propuesto, lo que usa otra locación sin
+ *      botón; conectar lo guarda el SERVIDOR (`vincular`) y después carga
+ *      la historia de ventas día por día, con su avance; un fallo se dice.
  *
  *   node tools/test-alta-conexiones.js
  */
@@ -40,6 +45,9 @@ function montar(o) {
   w.fetch = async (u, op) => {
     if (op && op.method && op.method !== 'GET') escrituras.push(u);
     if (/count_sessions/.test(u)) return { ok: true, json: async () => [] };
+    if (/select=name,toast_restaurant_guid/.test(u)) return { ok: true, json: async () => [
+      { name: 'The Crown Tavern', toast_restaurant_guid: CR }, { name: "Will's & Bill's", toast_restaurant_guid: WB }, { name: 'The Jockey Tavern', toast_restaurant_guid: null }] };
+    if (/toast_sales_days/.test(u)) return { ok: true, json: async () => o.dias || [] };
     if (/select=toast_restaurant_guid/.test(u)) {
       if (o.toastFalla) return { ok: false, status: 401, text: async () => 'JWT expired' };
       return { ok: true, json: async () => [{ toast_restaurant_guid: o.guid || null }] };
@@ -49,14 +57,30 @@ function montar(o) {
   w.BarStockVendorMappingCloud = { listMappings: async () => [], replaceMappings: async r => r };
   w.BarStockVendorDefaults = { getAllDefaults: async () => [], saveDelivery: async () => ({ ok: true }), saveEmail: async () => ({ ok: true }), removeVendor: async () => ({ ok: true }) };
   w.BarStockIntegrations = { cargarUnidad: async () => o.unidad || '', nombreUnidad: () => o.unidadNombre || '' };
+  w.BarStockInventoryCloud = { fetchLocationId: async () => 'loc-jockey' };
+  const llamadas = [];
+  w.BarStockDevPanel = { llamar: async (prov, accion, params) => {
+    llamadas.push({ accion, params });
+    if (accion === 'restaurants') return o.restFalla ? { ok: false, paso: 'grupo', status: 401 } : { ok: true, restaurantes: [
+      { guid: CR, nombre: ' The Crown Tavern', acceso: true }, { guid: WB, nombre: "Will's + Bill's", acceso: true },
+      { guid: JK, nombre: 'Jockey Tavern', acceso: true }, { guid: HV, nombre: 'Harvest Seasonal', acceso: false, status: 403 }] };
+    if (accion === 'vincular') return o.vincularFalla ? { ok: false, error: 'That Toast restaurant is already linked to The Crown Tavern.' } : { ok: true, guid: params.restaurante, nombre: 'Jockey Tavern' };
+    if (accion === 'sync') {
+      if (o.syncFallaEn && llamadas.filter(l => l.accion === 'sync').length === o.syncFallaEn) return { ok: false, paso: 'categorias', status: 500 };
+      return { ok: true };
+    }
+    return { ok: false };
+  } };
   w.openSettingsModal = () => ajustes.push('abrir');
   w.showSettingsPanel = (p) => ajustes.push(p);
   w.localStorage.setItem('bs-alta-paso:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '5');
   w.eval(leer('src/bar-packages.js'));
   w.eval(leer('src/alta-locacion.js'));
   w.eval(leer('src/desk-alta.js'));
-  return { w, D: w.document, escrituras, ajustes };
+  return { w, D: w.document, escrituras, ajustes, llamadas };
 }
+const CR = 'aaaaaaaa-0000-0000-0000-000000000001', WB = 'aaaaaaaa-0000-0000-0000-000000000002',
+  JK = 'aaaaaaaa-0000-0000-0000-000000000003', HV = 'aaaaaaaa-0000-0000-0000-000000000004';
 const listo = async (w) => { await espera(40); await w.BarStockDeskAlta._cola(); await espera(5); };
 const con = (D, n) => [...D.querySelectorAll('#alWz .alz-con')].find(c => txt(c.querySelector('b')) === n);
 
@@ -67,7 +91,7 @@ const con = (D, n) => [...D.querySelectorAll('#alWz .alz-con')].find(c => txt(c.
     await listo(w);
     const Z = D.getElementById('alWz');
     prueba('paso 5 de 7: Connections', /STEP 5 OF 7 · CONNECTIONS/.test(txt(Z)), txt(Z).slice(0, 60));
-    prueba('Toast: sin conectar, dice dónde se pone (toast_restaurant_guid)', /Not connected/.test(txt(con(D, 'Toast'))) && /locations\.toast_restaurant_guid/.test(txt(con(D, 'Toast'))));
+    prueba('Toast: sin conectar, pide elegir su restaurante (no manda a Supabase)', /Not connected/.test(txt(con(D, 'Toast'))) && /Pick Jockey's restaurant/.test(txt(con(D, 'Toast'))) && !/Supabase/.test(txt(con(D, 'Toast'))));
     prueba('MarginEdge: sin conectar, con "Set up MarginEdge"', /Not connected/.test(txt(con(D, 'MarginEdge'))) && !!con(D, 'MarginEdge').querySelector('[data-ajustes="integrations"]'));
     prueba('TripleSeat: Jockey es la 15362, sin hoja de paquetes todavía', /Location 15362/.test(txt(con(D, 'TripleSeat'))) && /No bar packages sheet yet/.test(txt(con(D, 'TripleSeat'))), txt(con(D, 'TripleSeat')));
     prueba('…y sin hoja no dice "Connected" (no reconoce ningún paquete)', /Needs its sheet/.test(txt(con(D, 'TripleSeat'))) && !/● Connected/.test(txt(con(D, 'TripleSeat'))));
@@ -94,6 +118,65 @@ const con = (D, n) => [...D.querySelectorAll('#alWz .alz-con')].find(c => txt(c.
     await listo(w);
     prueba('Harvest no usa TripleSeat: lo dice', /Not used here/.test(txt(con(D, 'TripleSeat'))));
     prueba('si no se puede leer Toast, lo que contestó', /Could not read/.test(txt(con(D, 'Toast'))) && /401: JWT expired/.test(txt(con(D, 'Toast'))), txt(con(D, 'Toast')));
+  }
+
+
+  grupo('4. Conectar Toast (lámina A)');
+  {
+    const { w, D, llamadas, escrituras } = montar();
+    await listo(w);
+    const T = () => con(D, 'Toast');
+    const fila = (n) => [...T().querySelectorAll('.alz-tl')].find(f => txt(f).includes(n));
+    prueba('Jockey propuesto, primero y con Connect', T().querySelector('.alz-tl.sug') === fila('Jockey Tavern') && /Connect/.test(txt(fila('Jockey Tavern'))) && /looks like this location/.test(txt(fila('Jockey Tavern'))));
+    prueba('Crown y W&B: en uso por su locación, sin botón', /In use · Crown/.test(txt(fila('Crown'))) && !fila('Crown').querySelector('button') && /In use · Will's & Bill's/.test(txt(fila('Will'))));
+    prueba('Harvest: el login no lo abre, dice qué contestó Toast', /can't open it \(403\)/.test(txt(fila('Harvest'))) && !fila('Harvest').querySelector('button'));
+    fila('Jockey Tavern').querySelector('button').click();
+    await listo(w); await espera(60);
+    const v = llamadas.find(l => l.accion === 'vincular');
+    prueba('Connect lo guarda por el servidor, con su GUID y la locación', v && v.params.restaurante === JK && v.params.locationId === 'loc-jockey', JSON.stringify(v));
+    prueba('…sin escribir nada la app por su cuenta', escrituras.length === 0, escrituras.join(','));
+    prueba('Connected · Linked to Jockey Tavern', /● Connected/.test(txt(T())) && /Linked to Jockey Tavern/.test(txt(T())), txt(T()));
+    const syncs = llamadas.filter(l => l.accion === 'sync');
+    prueba('y carga 90 días de ventas, uno por llamada, de ayer hacia atrás', syncs.length === 90 && syncs.every(x => x.params.locationId === 'loc-jockey' && /^\d{8}$/.test(x.params.businessDate)) && syncs[0].params.businessDate > syncs[89].params.businessDate, String(syncs.length));
+    prueba('al terminar lo dice', /Sales history loaded · 90 days/.test(txt(T())), txt(T()));
+    prueba('el pie cuenta Toast', /1 of 2 connected/.test(txt(D.querySelector('#alWz .alz-pie'))));
+  }
+  {
+    const { w, D, llamadas } = montar({ syncFallaEn: 3 });
+    await listo(w);
+    [...con(D, 'Toast').querySelectorAll('.alz-tl')].find(f => /Jockey/.test(txt(f))).querySelector('button').click();
+    await listo(w); await espera(60);
+    prueba('si la historia falla, se para, dice dónde y ofrece reintentar', llamadas.filter(l => l.accion === 'sync').length === 3 &&
+      /Stopped at \d{4}-\d{2}-\d{2} \(2 of 90 days loaded\): step "categorias" failed \(500\)/.test(txt(con(D, 'Toast'))) && !!con(D, 'Toast').querySelector('[data-t5="historia"]'), txt(con(D, 'Toast')));
+  }
+  {
+    const { w, D } = montar({ vincularFalla: true });
+    await listo(w);
+    [...con(D, 'Toast').querySelectorAll('.alz-tl')].find(f => /Jockey/.test(txt(f))).querySelector('button').click();
+    await listo(w);
+    prueba('si el servidor no lo enlaza, lo que dijo, y sigue sin conectar', /already linked to The Crown Tavern/.test(txt(D.getElementById('alWz'))) && /Not connected/.test(txt(con(D, 'Toast'))));
+  }
+  {
+    const { w, D, llamadas } = montar();
+    await listo(w);
+    con(D, 'Toast').querySelector('[data-t5="verpegar"]').click();
+    const i = D.getElementById('altGuid');
+    i.value = 'no-es-un-guid'; con(D, 'Toast').querySelector('[data-t5="pegar"]').click();
+    await listo(w);
+    prueba('pegar un GUID mal escrito: lo dice y no llama', /doesn’t look right/.test(txt(D.getElementById('alWz'))) && !llamadas.some(l => l.accion === 'vincular'));
+    D.getElementById('altGuid').value = JK; con(D, 'Toast').querySelector('[data-t5="pegar"]').click();
+    await listo(w);
+    prueba('uno bueno va al servidor como los de la lista', llamadas.some(l => l.accion === 'vincular' && l.params.restaurante === JK));
+  }
+  {
+    const { w, D } = montar({ restFalla: true });
+    await listo(w);
+    prueba('si Toast no da la lista, lo dice y deja pegar el GUID', /Could not ask Toast: step "grupo" failed \(401\)/.test(txt(con(D, 'Toast'))) && !!con(D, 'Toast').querySelector('[data-t5="verpegar"]'));
+  }
+  {
+    const { w, D } = montar({ loc: 'The Crown Tavern', guid: 'abc', dias: [] });
+    await listo(w);
+    prueba('conectado sin ventas cargadas: ofrece cargarlas', !!con(D, 'Toast').querySelector('[data-t5="historia"]') && /Load 90 days of sales/.test(txt(con(D, 'Toast'))));
   }
 
   console.log(`\n${ok} ok, ${mal} mal`);

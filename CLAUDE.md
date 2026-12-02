@@ -2976,8 +2976,8 @@ hechos por los DATOS, nunca a mano. El orden, con sus respuestas: (1)
 vendors, **sus códigos** (Settings › Vendor codes, `vendor_code_mappings`
 es POR LOCACIÓN: Jockey puede escribir Southern STN y no ST, y sus
 números de LOOP) y la entrega de cada uno; (2) los productos; (3)
-correos; (4) zonas, opcional; (5) conexiones (Toast se enlaza a mano en
-Supabase, `locations.toast_restaurant_guid`: el paso sólo lo dice;
+correos; (4) zonas, opcional; (5) conexiones (Toast se conecta en el
+mismo paso, abajo;
 MarginEdge tiene su propio asistente en `settings-integrations.js`;
 TripleSeat, Jockey es 15362 sin hoja de paquetes); (6) gente, opcional;
 (7) el primer conteo, que lo termina.
@@ -3065,10 +3065,25 @@ repetir (Bar y bar son una); ★ elige con qué zona empieza cada conteo
 (`default_zone`), y quitar la ★ deja otra en su lugar. Sin zonas, Next
 sigue: "Optional · you can skip it". Prueba: `test-alta-zonas`.
 
-**Paso 5, las conexiones** (2026-12-02): sólo DICE cómo está cada una y
-lleva a donde se conecta; no escribe nada. Toast, por
-`locations.toast_restaurant_guid` de la locación (se pone a mano en
-Supabase: lo dice, y que sin él no hay Live ni "runs out"); MarginEdge,
+**Paso 5, las conexiones** (2026-12-02): dice cómo está cada una. Toast,
+por `locations.toast_restaurant_guid` de la locación, **se conecta aquí**
+(Axel, el mismo día: "la conexión a Toast, ¿no debe ser más fácil?";
+lámina "Connecting Toast · without Supabase", A): sin restaurante, la
+lista de los que abre el login (la acción `restaurants`, la de Developer
+tools), con "In use · Crown" sin botón en lo que tiene otra locación, "This
+login can't open it (403)" en lo que no abre, y PROPUESTO (azul, Connect)
+el único libre que se llama como la locación (`alta.nucleo`: sin "the",
+"tavern", y "+" = "&"); "Not listed? Paste its GUID" como salida. Connect
+va al SERVIDOR, `vincular` de lib/toast.js (con "Location settings",
+lib/integracion.js): lo guarda sólo si el login lo abre (se lee con SU
+GUID), ninguna otra locación lo tiene y ésta no tiene ya otro (cambiarlo
+no se hace desde aquí), y escribe esa sola columna. Es la ÚNICA escritura
+de Toast en `locations` que deja `test-toast-no-toca-conteo`: un cuerpo
+con `toast_restaurant_guid` y nada más (otra columna sigue fallando; el
+test lo comprueba). Después carga 90 días de ventas (`alta.toastHistoria`,
+un `sync` por día, de ayer hacia atrás, saltando lo cargado), con su
+avance, mientras la app siga abierta; un fallo se para, dice el día y
+"Try again". Conectado sin ventas, "Load 90 days of sales". MarginEdge,
 por el restaurante elegido (`BarStockIntegrations.cargarUnidad`, con su
 nombre), y "Set up MarginEdge" CIERRA el asistente (se queda en el paso
 5) y abre su asistente de Settings (`integrations`); TripleSeat, por

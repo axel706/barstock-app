@@ -221,3 +221,16 @@ body.alz-abierto { overflow: hidden; }
 #alWz .alz-per .alz-chip { justify-self: end; }
 #alWz .alz-codigo .alz-b { margin-top: 12px; }
 #alWz .alz-prod { margin: 0; display: flex; gap: 12px; align-items: baseline; color: #fff; font-size: 15px; }
+
+/* ── Paso 5 · conectar Toast (lámina A) ── */
+#alWz .alz-con-deb { grid-column: 1 / -1; margin-top: -2px; }
+#alWz .alz-tl { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+#alWz .alz-tl:first-child { border-top: 0; }
+#alWz .alz-tl > span:first-child { flex: 1; min-width: 0; color: #e2e8f0; }
+#alWz .alz-tl.sug { margin-inline: -10px; padding-inline: 10px; border-radius: 10px; border-top-color: transparent; background: rgba(37, 99, 235, .2); }
+#alWz .alz-tl.sug + .alz-tl { border-top-color: transparent; }
+#alWz .alz-tl-q, #alWz .alz-gr { color: #94a3b8; }
+#alWz .alz-tl-pega .alz-in { flex: 1; font-family: ui-monospace, monospace; }
+#alWz .alz-con-deb > .alz-link { margin-top: 10px; }
+#alWz .alz-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#alWz .alz-barra i { display: block; height: 100%; background: #38bdf8; }

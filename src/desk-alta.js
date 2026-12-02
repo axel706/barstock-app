@@ -602,11 +602,14 @@
 
 
   // ── Paso 5 · las conexiones ────────────────────────────────────────
-  // Sólo DICE cómo está cada una y lleva a donde se conecta; no conecta
-  // nada por su cuenta:
+  // Dice cómo está cada una. Toast se conecta AQUÍ; las demás, donde se
+  // conectan:
   //   · Toast: la locación tiene su restaurante en
-  //     locations.toast_restaurant_guid, que se pone a mano en Supabase
-  //     (no hay pantalla para eso). Linked o no, y lo que pasa sin él.
+  //     locations.toast_restaurant_guid. Se ponía a mano en Supabase hasta
+  //     que Axel preguntó si no debía ser más fácil (2026-12-02, lámina A):
+  //     sin él, la lista de restaurantes que abre el login, el que se
+  //     llama como la locación propuesto, y Connect lo guarda por el
+  //     SERVIDOR (lib/toast.js, `vincular`); después la historia de ventas.
   //   · MarginEdge: el restaurante elegido (location_settings.
   //     marginedge_unit_id, integraciones.cargarUnidad); se elige en su
   //     propio asistente de Settings (settings-integrations.js).
@@ -614,9 +617,47 @@
   //     tiene su hoja de paquetes de bar y su consumo medido.
   // No bloquea: Toast puede tardar días y la app funciona sin él.
   async function cargar5() {
+    // La historia que se está cargando sigue a la vista si se vuelve a leer.
+    const hist = _s5 && _s5.hist;
     _s5 = { leyendo: true };
     _s5 = await A().conexiones();
+    if (hist) _s5.hist = hist;
     pintar();
+    if (_s5.toast === 'no') cargarRest();
+  }
+  // Sin restaurante: qué restaurantes abre el login (lámina A).
+  async function cargarRest() {
+    const s = _s5;
+    s.rest = { leyendo: true };
+    pintar();
+    try { s.rest = { lista: await A().toastRestaurantes() }; }
+    catch (e) { s.rest = { error: String((e && e.message) || e) }; }
+    if (_s5 === s) pintar();
+  }
+  function conectar(guid) {
+    const s = _s5;
+    s.conectando = guid;
+    pintar();
+    return enFila(async () => {
+      try {
+        const r = await A().toastVincular(guid);
+        s.toast = 'si'; s.toastNombre = r.nombre || ''; s.toastDias = 0; s.rest = null; s.pegar = false;
+        _error = '';
+        historia();
+      } finally { s.conectando = null; pintar(); }
+    });
+  }
+  // La historia corre sola mientras la app está abierta: el asistente se
+  // puede cerrar o seguir al paso siguiente. Su avance vive en _s5.hist.
+  function historia() {
+    const s = _s5;
+    if (s.hist && s.hist.corriendo) return;
+    s.hist = { n: 0, total: 90, corriendo: true };
+    pintar();
+    A().toastHistoria({ dias: 90, alAvance: (n, total) => { s.hist.n = n; s.hist.total = total; if (_s5 === s) pintar(); } })
+      .then(r => { s.hist.corriendo = false; s.toastDias = r.cargados; })
+      .catch(e => { s.hist.corriendo = false; s.hist.error = String((e && e.message) || e); })
+      .then(() => { if (_s5 === s) pintar(); });
   }
   function irAjustes(panel) {
     cerrar();
@@ -629,17 +670,20 @@
     if (_s5.leyendo) return leyendo;
     const s = _s5;
     const l = corto(loc());
-    const fila = (nombre, estado, texto, boton) => `
+    const fila = (nombre, estado, texto, boton, debajo) => `
       <div class="alz-con">
         <b>${nombre}</b>
         <span class="alz-est-${estado}">${estado === 'si' ? '● Connected' : estado === 'no' ? '○ Not connected' : estado === 'medio' ? '◐ Needs its sheet' : estado === 'na' ? '— Not used here' : '! Could not read'}</span>
         <p>${texto}</p>
         ${boton || ''}
+        ${debajo ? `<div class="alz-con-deb">${debajo}</div>` : ''}
       </div>`;
     const toast = s.toast === 'si'
-      ? fila('Toast', 'si', `${esc(l)}'s restaurant is linked: sales turn into bottles, Live and "runs out".`)
+      ? fila('Toast', 'si', `${s.toastNombre ? `Linked to <b>${esc(s.toastNombre)}</b>` : `${esc(l)}'s restaurant is linked`}: sales turn into bottles, Live and "runs out".`,
+          !s.hist && s.toastDias === 0 ? '<button type="button" class="alz-b alz-b1" data-t5="historia">Load 90 days of sales</button>' : '',
+          historiaHtml(s))
       : s.toast === 'no'
-        ? fila('Toast', 'no', `No Toast restaurant yet. It is set in Supabase, in <code>locations.toast_restaurant_guid</code> for ${esc(l)}. Until then the inventory works from the counts, without Live or "runs out".`)
+        ? fila('Toast', 'no', `Pick ${esc(l)}'s restaurant: BarStock checks with Toast that this login opens it. Without it the inventory works from the counts, without Live or "runs out".`, '', restHtml(s))
         : fila('Toast', 'error', esc(s.toastError || ''));
     const me = s.me === 'si'
       ? fila('MarginEdge', 'si', `Paired with <b>${esc(s.meNombre)}</b>: invoices, prices and what came in.`, '<button type="button" class="alz-b" data-ajustes="integrations">Open</button>')
@@ -652,12 +696,45 @@
       // eventos pero no reconoce ningún paquete.
       : fila('TripleSeat', s.tsHoja ? 'si' : 'medio', `Location ${esc(s.ts)}. ${s.tsHoja ? 'Its bar packages are known' : '<b>No bar packages sheet yet</b>: send it so events are recognized'}${s.tsHoja ? (s.tsMedido ? ', and what each package uses is measured.' : '; what each package uses is not measured yet.') : '.'}`);
     return `
-      <p class="alz-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something. This step only shows how each one is and takes you to where it is set up.</p>
+      <p class="alz-exp">What ${esc(l)} reads from outside. None of them is needed to count; each one adds something. Toast connects right here; MarginEdge has its own setup.</p>
       <div class="alz-bloque alz-cons">${toast}${me}${ts}</div>
       <div class="alz-pie"><span class="alz-est">${[s.toast === 'si', s.me === 'si'].filter(Boolean).length} of 2 connected${s.ts ? ' · TripleSeat ' + (s.tsHoja ? 'ready' : 'waiting for its sheet') : ''}</span>${pieBotones()}</div>`;
   }
+  // La lista de restaurantes del login: el propuesto arriba y en azul; lo
+  // que usa otra locación o el login no abre, sin botón y diciendo por qué.
+  function restHtml(s) {
+    const r = s.rest;
+    if (!r || r.leyendo) return '<p class="alz-nota">Asking Toast which restaurants this login opens…</p>';
+    const pegar = s.pegar
+      ? `<div class="alz-tl alz-tl-pega"><input class="alz-in" id="altGuid" placeholder="Restaurant GUID, from Toast Web › Restaurant info" autocomplete="off"><button type="button" class="alz-b alz-b1" data-t5="pegar"${s.conectando ? ' disabled' : ''}>Connect</button></div>`
+      : '<button type="button" class="alz-link" data-t5="verpegar">Not listed? Paste its GUID</button>';
+    if (r.error) return `<p class="alz-aviso">Could not ask Toast: ${esc(r.error)}</p>${pegar}`;
+    return (r.lista.length ? r.lista.map(x => {
+      const lado = x.enUso ? `<span class="alz-tl-q">In use · ${esc(corto(x.enUso))}</span>`
+        : !x.acceso ? `<span class="alz-tl-q">This login can't open it${x.status ? ' (' + esc(x.status) + ')' : ''}</span>`
+        : `<button type="button" class="alz-b${x.propuesto ? ' alz-b1' : ''}" data-t5g="${esc(x.guid)}"${s.conectando ? ' disabled' : ''}>${s.conectando === x.guid ? 'Connecting…' : x.propuesto ? 'Connect' : 'Use'}</button>`;
+      return `<div class="alz-tl${x.propuesto ? ' sug' : ''}"><span><b>${esc(x.nombre)}</b>${x.propuesto ? ' <span class="alz-gr">· looks like this location</span>' : ''}</span>${lado}</div>`;
+    }).join('') : '<p class="alz-nota">Toast listed no restaurants for this login.</p>') + pegar;
+  }
+  function historiaHtml(s) {
+    const h = s.hist;
+    if (!h) return s.toastDias > 0 ? `<p class="alz-nota">${s.toastDias} days of sales loaded.</p>` : '';
+    const pct = h.total ? Math.round(100 * h.n / h.total) : 0;
+    return `<p class="alz-nota">${h.corriendo ? `Loading sales history · ${h.n} of ${h.total} days` : h.error ? '' : `Sales history loaded · ${h.n} days`}</p>
+      ${h.corriendo || h.error ? `<div class="alz-barra"><i style="width:${pct}%"></i></div>` : ''}
+      ${h.corriendo ? '<p class="alz-nota">You can keep going: it goes on while the app is open.</p>' : ''}
+      ${h.error ? `<p class="alz-aviso">${esc(h.error)} <button type="button" class="alz-link" data-t5="historia">Try again</button></p>` : ''}`;
+  }
   function engancharPaso5() {
     _el.querySelectorAll('[data-ajustes]').forEach(b => { b.onclick = () => irAjustes(b.dataset.ajustes); });
+    _el.querySelectorAll('[data-t5g]').forEach(b => { b.onclick = () => conectar(b.dataset.t5g); });
+    const t = (k) => _el.querySelector(`[data-t5="${k}"]`);
+    if (t('verpegar')) t('verpegar').onclick = () => { _s5.pegar = true; pintar(); const i = _el.querySelector('#altGuid'); if (i) i.focus(); };
+    const pegar = () => { const i = _el.querySelector('#altGuid'); if (i && i.value.trim()) conectar(i.value.trim()); };
+    if (t('pegar')) t('pegar').onclick = pegar;
+    const i = _el.querySelector('#altGuid');
+    if (i) i.onkeydown = (ev) => { if (ev.key === 'Enter') pegar(); };
+    if (t('historia')) t('historia').onclick = () => { _s5.hist = null; historia(); };
   }
 
   // ── Paso 6 · la gente (opcional) ──────────────────────────────────
@@ -895,7 +972,7 @@
     const foco = act && act.closest('.alz-v') ? { i: act.closest('.alz-v').dataset.i, c: act.dataset.c, pos: act.selectionStart }
       : act && act.closest('.alt-f[data-n]') && act.dataset.c ? { n: act.closest('.alt-f').dataset.n, c: act.dataset.c, pos: act.selectionStart }
       : act && act.dataset.g ? { g: act.dataset.g, k: act.dataset.k, pos: act.selectionStart }
-      : act && (act.id === 'alzNuevo' || act.id === 'altNombres' || act.id === 'alzZona' || act.id === 'alpNombre' || act.id === 'alpCorreo') ? { id: act.id, v: act.value } : null;
+      : act && (act.id === 'alzNuevo' || act.id === 'altNombres' || act.id === 'alzZona' || act.id === 'alpNombre' || act.id === 'alpCorreo' || act.id === 'altGuid') ? { id: act.id, v: act.value } : null;
     _el.innerHTML = `
       <div class="alz-caja">
         ${barra()}

@@ -21,6 +21,12 @@
  *   3. asigna onHand / on_hand.
  * Leer sí puede: lo contado es el punto de partida del estimado.
  *
+ * UNA excepción (Axel, 2026-12-02, al pedir que conectar Toast no fuera a
+ * mano en Supabase): escribir en locations un cuerpo que es SÓLO
+ * { toast_restaurant_guid: … }, el enlace del restaurante. Cualquier otra
+ * columna en ese cuerpo (el ciclo, el conteo activo) sigue fallando, y el
+ * grupo del final lo comprueba.
+ *
  *   node tools/test-toast-no-toca-conteo.js
  */
 const fs = require('fs');
@@ -62,8 +68,9 @@ const sinComentarios = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:
 
 prueba('revisa las piezas de Toast que hay', lista.length >= 10 || !!process.argv[2], lista.join(', '));
 
-for (const f of lista) {
-  const s = sinComentarios(fs.readFileSync(path.resolve(RAIZ, f), 'utf8'));
+// El enlace del restaurante: un cuerpo con esa sola clave.
+const SOLO_ENLACE = /body\s*:\s*JSON\.stringify\(\s*\{\s*toast_restaurant_guid\s*:\s*[\w.]+\s*\}\s*\)/;
+function problemasDe(s) {
   const problemas = [];
   for (const t of TABLAS) {
     let i = -1;
@@ -72,13 +79,30 @@ for (const f of lista) {
       // cierre de la llamada. Si en ella hay un método que escribe, es una
       // escritura a esa tabla.
       const tramo = s.slice(i, i + 400).split(/\)\s*;/)[0];
-      if (/method\s*:\s*['"`](POST|PATCH|PUT|DELETE)['"`]|\.(insert|update|upsert|delete)\s*\(/i.test(tramo)) problemas.push('escribe en ' + t);
+      if (/method\s*:\s*['"`](POST|PATCH|PUT|DELETE)['"`]|\.(insert|update|upsert|delete)\s*\(/i.test(tramo)) {
+        if (t === 'locations' && SOLO_ENLACE.test(tramo) && (tramo.match(/body\s*:/g) || []).length === 1) continue;
+        problemas.push('escribe en ' + t);
+      }
     }
     if (new RegExp("\\.from\\(\\s*['\"`]" + t + "['\"`]\\s*\\)[\\s\\S]{0,200}?\\.(insert|update|upsert|delete)\\s*\\(").test(s)) problemas.push('escribe en ' + t + ' (cliente)');
   }
   for (const fn of FUNCIONES) if (new RegExp('\\b' + fn + '\\s*\\(').test(s)) problemas.push('llama a ' + fn);
   if (/\.onHand\s*=[^=]|\bon_hand\s*:/.test(s)) problemas.push('asigna onHand / on_hand');
+  return problemas;
+}
+
+for (const f of lista) {
+  const problemas = problemasDe(sinComentarios(fs.readFileSync(path.resolve(RAIZ, f), 'utf8')));
   prueba(f + ': no toca el conteo', !problemas.length, [...new Set(problemas)].join(', '));
+}
+
+// La excepción, y sólo ella.
+if (!process.argv[2]) {
+  const W = (cuerpo) => "await sb('locations?id=eq.' + loc, { method: 'PATCH', headers: sbH(), body: JSON.stringify(" + cuerpo + ") });";
+  prueba('el enlace del restaurante sí puede escribirse', !problemasDe(W('{ toast_restaurant_guid: otro }')).length);
+  prueba('…pero con otra columna en el cuerpo, no', problemasDe(W('{ toast_restaurant_guid: otro, weekly_reset_at: x }')).length > 0);
+  prueba('…ni otra columna sola', problemasDe(W('{ counting_since: null }')).length > 0);
+  prueba('…ni un cuerpo armado aparte', problemasDe("await sb('locations?id=eq.' + loc, { method: 'PATCH', body: cuerpo });").length > 0);
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
