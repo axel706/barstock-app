@@ -3351,7 +3351,8 @@ tarjeta Tinta por locación (productos, último conteo o "setting up",
 gente, Toast · MarginEdge · TripleSeat), su ficha y "+ New location"
 (`#lcNueva`, fijo donde Done). Crear da acceso a quien la crea y a Axel,
 y "Open … and set it up" la abre: Setup sale solo. **Archive no borra
-nada** (migración 048, `archived_at`/`archived_by`): sale del selector
+nada** (migración 048, `archived_at`/`archived_by`, corrida por Axel el
+2026-12-02 y comprobada): sale del selector
 (`location-access`), de la carga de Toast y del correo de la mañana, y
 Restore la devuelve; la última activa no se archiva. **Delete sólo sin
 ningún conteo cerrado y escribiendo el nombre**, por
