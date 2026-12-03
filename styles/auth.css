@@ -598,40 +598,48 @@ html.loc-switch-out #locCurtain{
   margin-left:.26em;
   letter-spacing:.09em;
 }
-/* El texto sí usa la escala: es texto de interfaz y tiene que obedecer
-   el ajuste de tamaño como todo lo demás. */
-#locCurtain .lc-to{
-  margin-top:38px;
-  font-size:var(--m-strong, 16px);
-  font-weight:700;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-  color:#5c738c;
-}
-
-/* La píldora es la misma del header, traída al centro: el control que
-   tocaste es el que te contesta. */
-#locCurtain .lc-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  margin-top:18px;
-  padding:16px 26px;
-  border-radius:999px;
-  background:rgba(10,16,26,.9);
-  border:1px solid rgba(56,189,248,.34);
-  font-size:var(--m-head, 22px);
-  font-weight:700;
-  color:#e5e7eb;
-  /* Si el nombre es largo que parta, no que desborde la pantalla. */
-  max-width:calc(100vw - 48px);
-  text-align:center;
+/* ── 4f (Axel, 2026-12-02): el logo grande y "Opening …" ──────────────
+   Antes era "SWITCHING TO" y el nombre en una píldora bajo el wordmark
+   de BarStock. Ahora, con logo (`html.lc-con-logo`, que pone el script en
+   línea si la marca trae su ruta), el logo de la locación grande en el
+   centro y, debajo, "Opening Crown Tavern"; sin logo (Harvest, DEVELOP,
+   una nueva), el wordmark de siempre y la misma línea. Los logos ya son
+   blancos para fondo oscuro, y la cortina es oscura en los dos temas. */
+#locCurtain .lc-big{
+  display:none;
+  /* Los tres miden 440×186, 440×176 y 349×200: un ancho con tope y un
+     alto con tope los deja del mismo peso sin deformarlos. */
+  width:auto;
+  height:auto;
+  max-width:min(300px, 72vw);
+  max-height:150px;
+  object-fit:contain;
   animation:lcPill .5s cubic-bezier(.2,.8,.2,1) both;
 }
+/* Se llama lcPill desde que entraba la píldora; el nombre se queda (el
+   mínimo de la cortina en el <head> se mide contra su duración). */
 @keyframes lcPill{
   from{ transform:scale(.82) translateY(-26px); opacity:0 }
   to  { transform:scale(1)    translateY(0);    opacity:1 }
 }
+html.lc-con-logo #locCurtain .lc-big{ display:block }
+html.lc-con-logo #locCurtain .lc-logo{ display:none }
+/* El texto sí usa la escala: es texto de interfaz y tiene que obedecer
+   el ajuste de tamaño como todo lo demás. */
+#locCurtain .lc-to{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin-top:34px;
+  font-size:var(--m-strong, 16px);
+  font-weight:700;
+  letter-spacing:.04em;
+  color:#9fb0c4;
+  /* Si el nombre es largo que parta, no que desborde la pantalla. */
+  max-width:calc(100vw - 48px);
+  text-align:center;
+}
+#locCurtain .lc-to #lcName{ color:#fff }
 #locCurtain .lc-led{
   width:10px;
   height:10px;
@@ -646,9 +654,10 @@ html.loc-switch-out #locCurtain{
 }
 
 /* Quien prefiere no ver movimiento ve la cortina quieta, no el login
-   parpadeando. El punto deja de latir y la píldora no entra volando. */
+   parpadeando. El punto deja de latir y el logo no entra volando. */
 @media (prefers-reduced-motion: reduce){
-  #locCurtain .lc-pill{ animation:none }
+  #locCurtain .lc-big{ animation:none }
+  #locCurtain .lc-logo{ animation:none }
   #locCurtain .lc-led { animation:none }
 }
 

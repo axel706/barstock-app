@@ -3520,7 +3520,15 @@ lleva sus cajas, su barra y su leyenda con el brillo de "On the shelf"
 (rótulo, cifra y dos renglones) y las filas del escritorio 90 px: Events
 no se sabe hasta leer y la tarjeta crecía al llegar. Prueba:
 `test-cambiar-locacion`. Falta: Jockey si
-tiene Toast y la cortina (4f). **Paso 4g,
+tiene Toast. **Paso 4f, la cortina (hecho):** al cambiar de locación ya no
+dice "Switching to" con la píldora: el logo grande de la locación y, debajo,
+"Opening Crown Tavern"; sin logo (Harvest, DEVELOP), el wordmark de BarStock
+y la misma línea. La RUTA del logo la guarda `setActiveLocationName` en
+`sessionStorage['barstock.switchingLogo']` con `mobile-locations.logo` (la
+cortina se pinta antes de que cargue ese módulo: no se repite la regla), el
+script en línea de la cortina sólo acepta una ruta de `assets/locations/` y,
+si la imagen no carga, vuelve el wordmark. Prueba: el grupo 4f de
+`test-cortina-locacion`. **Paso 4g,
 la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
 falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄
 (`.m-pill.con-logo`, `.m-pill-logo`; el nombre va en `aria-label`); sin

@@ -48,7 +48,7 @@
 <script src="src/guest.js?v=gst5"></script>
 <script src="src/events.js"></script>
 <script src="src/supabase-client.js?v=sbc2"></script>
-<script src="src/location-access.js?v=active-location-4"></script>
+<script src="src/location-access.js?v=active-location-5"></script>
 <script src="src/location-settings.js?v=lset2"></script>
 <script src="src/settings-ui.js"></script>
 <script src="src/logger.js"></script>
@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="styles/order-history.css">
 
   <link rel="stylesheet" href="styles/fixes.css">
-  <link rel="stylesheet" href="styles/auth.css?v=login22">
+  <link rel="stylesheet" href="styles/auth.css?v=login23">
   <link rel="stylesheet" href="styles/cost-report.css?v=steps20">
   <link rel="stylesheet" href="styles/motion.css?v=motion3">
   <link rel="stylesheet" href="styles/skeleton.css?v=skel1">
@@ -177,7 +177,7 @@
     // La marca se borra YA, aunque la cortina siga en pantalla. Si no,
     // un reload a mitad de la espera la encontraria otra vez y la
     // cortina volveria a salir sin motivo.
-    try { sessionStorage.removeItem('barstock.switchingTo'); } catch (e) {}
+    try { sessionStorage.removeItem('barstock.switchingTo'); sessionStorage.removeItem('barstock.switchingLogo'); } catch (e) {}
 
     var h = document.documentElement;
     if (!h.classList.contains('loc-switch')) return;
@@ -404,7 +404,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-205239</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-211648</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -6142,20 +6142,33 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      alto. Nace oculta y solo la muestra `html.loc-switch`, que pone el
      script en linea del <head>. Sin esa clase no existe. -->
 <div id="locCurtain" aria-hidden="true">
+  <!-- 4f (2026-12-02): el logo grande de la locación y "Opening …". Sin
+       logo (Harvest, DEVELOP, una nueva), el wordmark de BarStock. -->
+  <img id="lcLogo" class="lc-big" alt="">
   <div class="lc-logo">Bar<b class="bs-stock">Stock</b><i class="lc-dot"></i><em>PRO</em></div>
-  <div class="lc-to">Switching to</div>
-  <div class="lc-pill"><i class="lc-led"></i><span id="lcName"></span></div>
+  <div class="lc-to"><i class="lc-led"></i><span>Opening <span id="lcName"></span></span></div>
 </div>
 <script>
 (function(){
   // En linea y aqui mismo: corre mientras el analizador va bajando, no
-  // despues. El nombre tiene que estar puesto en el primer fotograma en
-  // que la cortina se ve, o se veria la pildora vacia y luego llenarse.
+  // despues. El nombre y el logo tienen que estar puestos en el primer
+  // fotograma en que la cortina se ve, o se veria vacia y luego llenarse.
   var el = document.getElementById('lcName');
   if (!el) return;
-  var n = '';
+  var n = '', lg = '';
   try { n = sessionStorage.getItem('barstock.switchingTo') || ''; } catch (e) {}
+  try { lg = sessionStorage.getItem('barstock.switchingLogo') || ''; } catch (e) {}
   el.textContent = n;
+  // Sólo una ruta de assets/locations/: la marca la pone la app, pero
+  // nada de fuera entra como src de una imagen.
+  var img = document.getElementById('lcLogo');
+  if (img && /^assets\/locations\/[\w-]+\.png(\?v=\w+)?$/.test(lg)) {
+    var h = document.documentElement;
+    h.classList.add('lc-con-logo');
+    // Si no carga, vuelve el wordmark: nunca un icono de imagen rota.
+    img.onerror = function(){ h.classList.remove('lc-con-logo'); };
+    img.src = lg;
+  }
 })();
 </script>
 

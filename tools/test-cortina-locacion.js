@@ -230,6 +230,44 @@ grupo('la cortina está en el documento');
   prueba('no la lee nadie con lector de pantalla', /id="locCurtain"[^>]*aria-hidden="true"/.test(html));
 }
 
+grupo('4f: el logo grande y "Opening …"');
+{
+  // La ruta del logo se guarda al cambiar: la regla vive en
+  // mobile-locations, que carga mucho después de la cortina.
+  const m = /function setActiveLocationName\(name\)\{([\s\S]*?)\n  \}/.exec(locs);
+  const cuerpo = m ? m[1] : '';
+  prueba('guarda la ruta del logo con la regla de mobile-locations',
+    /BarStockMobileLocations\.logo\(name\)/.test(cuerpo) &&
+    /sessionStorage\.setItem\(\s*['"]barstock\.switchingLogo['"]/.test(cuerpo));
+  // Sin logo se BORRA: si no, Harvest saldría con el de Crown del
+  // cambio anterior.
+  prueba('sin logo borra el de antes',
+    /removeItem\(\s*['"]barstock\.switchingLogo['"]/.test(cuerpo));
+  prueba('al levantarla borra también el logo',
+    /__bsLiftCurtain[\s\S]{0,400}removeItem\(\s*['"]barstock\.switchingLogo/.test(cabeza));
+
+  const i = html.indexOf('<div id="locCurtain"');
+  const trozo = html.slice(i, html.indexOf('</script>', i));
+  prueba('dice "Opening" y no "Switching to"',
+    /Opening\s*<span id="lcName">/.test(trozo) && !/Switching to/.test(trozo));
+  prueba('tiene la imagen del logo', /<img id="lcLogo"/.test(trozo));
+  prueba('el logo se pone en línea, con la marca',
+    /barstock\.switchingLogo[\s\S]{0,600}img\.src\s*=/.test(trozo));
+  // La marca la escribe la app, pero el src de una imagen sólo acepta
+  // una ruta de assets/locations/.
+  prueba('sólo acepta una ruta de assets/locations/',
+    /assets\\\/locations\\\//.test(trozo));
+  prueba('si no carga, vuelve el wordmark',
+    /onerror[\s\S]{0,80}classList\.remove\(\s*['"]lc-con-logo/.test(trozo));
+
+  prueba('el logo nace escondido y lo enseña lc-con-logo',
+    /#locCurtain \.lc-big\{[^}]*display:none/.test(css) &&
+    /html\.lc-con-logo #locCurtain \.lc-big\{[^}]*display:block/.test(css));
+  prueba('con logo, el wordmark se va',
+    /html\.lc-con-logo #locCurtain \.lc-logo\{[^}]*display:none/.test(css));
+  prueba('el logo entra con la animación medida', /\.lc-big\{[^}]*animation:\s*lcPill/.test(css));
+}
+
 grupo('auth la levanta sepa lo que sepa');
 {
   prueba('hay una sola función que la levanta',

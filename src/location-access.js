@@ -75,6 +75,14 @@
     // al cerrar la pestaña en vez de dejar una cortina fantasma para
     // siempre.
     try { sessionStorage.setItem('barstock.switchingTo', name); } catch (e) {}
+    // Y el logo de esa locación, para la cortina "Opening …" (4f). Se
+    // guarda la RUTA ya resuelta y no se repite la regla: la cortina se
+    // pinta en el primer fotograma, mucho antes de que cargue
+    // mobile-locations.js, y la regla de qué logo es de quién vive allí.
+    try {
+      var lg = window.BarStockMobileLocations && BarStockMobileLocations.logo ? BarStockMobileLocations.logo(name) : null;
+      if (lg) sessionStorage.setItem('barstock.switchingLogo', lg); else sessionStorage.removeItem('barstock.switchingLogo');
+    } catch (e) {}
 
     localStorage.setItem('barstock.activeLocationName', name);
     if (window.BARSTOCK_CONFIG) {
