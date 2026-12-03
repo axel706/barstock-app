@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 205 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 206 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1690,7 +1690,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 205 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 206 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3440,8 +3440,21 @@ a `grand_total`, 2026-12-02: se lee como el Net sales). Medido en Crown:
 866.15 + 221.12 de impuesto y servicio = 1087.27 de `grand_total`; el
 depósito y `amount_due` no viajan. Ojo: en un Consumption Bar el contrato
 casi no trae bebida (se cobra luego en Toast); en un open bar, el paquete
-sí va. Prueba: el último grupo de `test-tripleseat-api`. Falta: Jockey si
-tiene Toast y la pantalla. Prueba: "sync: guarda el total de la locación" en
+sí va. Prueba: el último grupo de `test-tripleseat-api`. **Paso 4c, las
+cifras de hoy (hecho, sin pantalla):** `src/locaciones-hoy.js`
+(`BarStockLocacionesHoy`). `calcular(dias, hoy)` da de la fila de hoy Net
+sales, Liquor & wine (licor, cócteles, vino y Banquet Beverage), cerveza y
+lo demás, y "vs usual" contra la MEDIANA de los mismos días de la semana
+(hasta 8, cerrados y completos, con totales; con menos de 3, sin usual) A
+LA HORA del último Sync (la hora en curso a prorrata; la madrugada es el
+final del día); con el día cerrado, contra el día entero. Sin fila de hoy
+o sin totales, `sinHoy`: no enseña $0. `deLocacion`/`deTodas` leen ocho
+semanas de `toast_sales_days` y los eventos DEFINITE de hoy de TripleSeat
+(la suma de `contrato`, uno sin él aparte) y nunca lanzan: cada locación
+dice su error sin tumbar a las demás; sin Toast (Harvest) no se lee.
+`sincronizarTodas` pide `sync` de hoy a las que tienen Toast, a la vez,
+cada una con lo que contestó. Prueba: `test-locaciones-hoy`. Falta: Jockey
+si tiene Toast y la pantalla. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
 ## Pendientes conocidos
