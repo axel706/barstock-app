@@ -279,6 +279,17 @@ grupo('la locación nueva abre arriba');
   prueba('con el cambio, el scroll no se recupera',
     /history\.scrollRestoration\s*=\s*['"]manual['"]/.test(tras));
   prueba('y la página empieza arriba', /window\.scrollTo\(0,\s*0\)/.test(tras));
+  // Axel volvió a grabarlo con lo de arriba ya puesto: el Home seguía
+  // saliendo bajado. Se cubren las otras dos puertas.
+  const ml = /function setActiveLocationName\(name\)\{([\s\S]*?)\n  \}/.exec(locs);
+  const cm = ml ? ml[1] : '';
+  prueba('antes de recargar, la página vieja sube y no guarda su scroll',
+    /history\.scrollRestoration\s*=\s*['"]manual['"]/.test(cm) && /window\.scrollTo\(0,\s*0\)/.test(cm));
+  const lev = (/window\.__bsLiftCurtain = function\(\)\{([\s\S]*?)\n  \};/.exec(cabeza) || [])[1] || '';
+  const iSale = lev.indexOf("classList.add('loc-switch-out')");
+  const iArriba = lev.lastIndexOf('window.scrollTo(0, 0)', iSale);
+  prueba('y al levantar la cortina, arriba ANTES de enseñarse',
+    iSale > 0 && iArriba > lev.indexOf('if (pendiente !== null)'));
 }
 
 grupo('auth la levanta sepa lo que sepa');

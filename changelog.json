@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-220949",
+    "items": [
+      "Switching location now really opens at the top"
+    ]
+  },
+  {
     "build": "20261202-215641",
     "items": [
       "Switching location opens at the top of Home"
@@ -177,13 +183,6 @@
     "build": "20261202-143351",
     "items": [
       "Count view: Don Julio and E&J labels redrawn"
-    ]
-  },
-  {
-    "build": "20261202-142519",
-    "items": [
-      "Count view: labels for Casamigos, Chambord, Crown Royal",
-      "Count view: Don Julio, E&J, Glengoyne, Grand Marnier"
     ]
   }
 ]

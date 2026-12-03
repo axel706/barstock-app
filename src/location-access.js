@@ -84,6 +84,15 @@
       if (lg) sessionStorage.setItem('barstock.switchingLogo', lg); else sessionStorage.removeItem('barstock.switchingLogo');
     } catch (e) {}
 
+    // La página vieja sube y no guarda su scroll ANTES de recargar
+    // (Axel, 2026-12-03, en video: el Home de la locación nueva salía
+    // bajado aun estando arriba al tocar la píldora). En la pantalla de
+    // locaciones, cuando su lista no tiene a dónde rodar, iOS rueda el
+    // Home escondido de detrás, y la recarga se quedaba con ese scroll.
+    // Poner esto sólo en la página nueva no bastó.
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+
     localStorage.setItem('barstock.activeLocationName', name);
     if (window.BARSTOCK_CONFIG) {
       window.BARSTOCK_CONFIG.LOCATION_NAME = name;

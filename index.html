@@ -48,7 +48,7 @@
 <script src="src/guest.js?v=gst5"></script>
 <script src="src/events.js"></script>
 <script src="src/supabase-client.js?v=sbc2"></script>
-<script src="src/location-access.js?v=active-location-5"></script>
+<script src="src/location-access.js?v=active-location-6"></script>
 <script src="src/location-settings.js?v=lset2"></script>
 <script src="src/settings-ui.js"></script>
 <script src="src/logger.js"></script>
@@ -205,6 +205,10 @@
     }
 
     if (pendiente !== null) { clearTimeout(pendiente); pendiente = null; }
+    // Arriba justo antes de enseñarse: lo que haya bajado la pagina
+    // mientras cargaba tapada (Axel, 2026-12-03, en video: el Home salia
+    // ya bajado al irse la cortina) no se ve nunca.
+    try { window.scrollTo(0, 0); } catch (e) {}
     h.classList.add('loc-switch-out');
     setTimeout(function(){
       h.classList.remove('loc-switch', 'loc-switch-out');
@@ -412,7 +416,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-215641</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-220949</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
