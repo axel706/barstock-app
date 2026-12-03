@@ -3468,8 +3468,13 @@ la de aquí, avisa `toastSalesUpdated`; "Sync all · N" (`#lhSync`, el
 cristal de Done) todas las que tienen Toast; un fallo, "Sync failed · lo
 que contestó" en su tarjeta. `location-access` da ahora
 `toastRestaurantGuid`. Prueba: `test-cambiar-locacion`. Falta: Jockey si
-tiene Toast, la ventana del escritorio (4e), la cortina (4f) y la píldora
-con el logo (4g). Prueba: "sync: guarda el total de la locación" en
+tiene Toast, la ventana del escritorio (4e) y la cortina (4f). **Paso 4g,
+la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
+falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄
+(`.m-pill.con-logo`, `.m-pill-logo`; el nombre va en `aria-label`); sin
+logo, el punto y el nombre de siempre. El logo es `mobile-locations.logo`,
+así que mobile-locations carga ANTES que mobile-home. La del escritorio va
+con la ventana (4e). Prueba: 1b de `test-cambiar-locacion`. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
 ## Pendientes conocidos

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-194623",
+    "items": [
+      "The location button shows the bar's logo"
+    ]
+  },
+  {
     "build": "20261202-193429",
     "items": [
       "Location button opens a screen with today's sales",
@@ -179,12 +185,6 @@
     "build": "20261202-090456",
     "items": [
       "Setup on the phone: who signs and the emails"
-    ]
-  },
-  {
-    "build": "20261202-085607",
-    "items": [
-      "Setup on the phone: vendors, codes and delivery"
     ]
   }
 ]

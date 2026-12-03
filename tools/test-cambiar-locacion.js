@@ -78,6 +78,29 @@ grupo('1. la píldora del Home abre la pantalla');
   prueba('location-access da el restaurante de Toast de cada locación', /toastRestaurantGuid:\s*row\.locations\?\.toast_restaurant_guid/.test(leer('src/location-access.js')));
 }
 
+grupo('1b. la píldora, sólo con el logo (lámina "round 2", P2)');
+{
+  // Se ejecuta la píldora de verdad: el trozo de mobile-home, con la regla
+  // del logo de mobile-locations.
+  const mh = leer('src/mobile-home.js');
+  const cuerpo = mh.slice(mh.indexOf('function pildora()'), mh.indexOf('function abrirLocs()'));
+  const dom = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' });
+  const w = dom.window;
+  w.eval(leer('src/mobile-locations.js'));
+  const hacer = (nombre, n) => w.eval('(function(){ let _locs = ' + JSON.stringify(new Array(n).fill({ name: 'x' })) +
+    '; const esc = s => String(s).replace(/[&<>"\']/g, c => "&#" + c.charCodeAt(0) + ";"); const cfgNombre = () => ' + JSON.stringify(nombre) +
+    '; const cargarLocs = () => {}; ' + cuerpo + ' return pildora(); })()');
+  const crown = hacer('The Crown Tavern', 3);
+  prueba('con logo: el logo y el ⌄, sin el nombre escrito', /m-pill-logo/.test(crown) && /chevron-down/.test(crown) && !/m-pill-t/.test(crown) && /id="mhLoc"/.test(crown), crown);
+  prueba('   y se lee el nombre (aria-label)', /aria-label="Location: The Crown Tavern"/.test(crown));
+  const hv = hacer('Harvest Seasonal', 3);
+  prueba('sin logo: el punto y el nombre, como siempre', /m-dot/.test(hv) && /Harvest Seasonal/.test(hv) && !/m-pill-logo/.test(hv));
+  const sola = hacer('The Crown Tavern', 1);
+  prueba('con una sola locación: el logo, sin botón ni ⌄', /m-pill-solo/.test(sola) && /m-pill-logo/.test(sola) && !/mhLoc|chevron/.test(sola));
+  const html = leer('index.html');
+  prueba('mobile-locations (la regla del logo) carga antes que mobile-home', html.indexOf('src/mobile-locations.js') > 0 && html.indexOf('src/mobile-locations.js') < html.indexOf('src/mobile-home.js'));
+}
+
 grupo('2–3. las tarjetas');
 {
   const { w, s, C } = montar();

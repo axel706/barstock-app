@@ -3318,11 +3318,21 @@
     const nombre = esc(cfgNombre());
     cargarLocs();
 
-    const varias = Array.isArray(_locs) && _locs.length > 1;
-    if (!varias) return `<span class="m-pill m-pill-solo"><i class="m-dot"></i>${nombre}</span>`;
+    // Con su logo, SÓLO el logo (Axel, 2026-12-02, lámina "Switch location ·
+    // round 2", P2): más chica, y el logo ya dice dónde estás. Sin logo
+    // (Harvest, DEVELOP, una nueva), el punto y el nombre de siempre. La
+    // regla del logo es UNA, la de Settings › Locations.
+    const L = window.BarStockMobileLocations;
+    const url = L && L.logo ? L.logo(cfgNombre()) : null;
+    const dentro = url
+      ? `<span class="m-pill-logo" style="background-image:url(${url})" role="img" aria-label="${nombre}"></span>`
+      : `<i class="m-dot"></i><span class="m-pill-t">${nombre}</span>`;
 
-    return `<button type="button" class="m-pill" id="mhLoc">
-              <i class="m-dot"></i><span class="m-pill-t">${nombre}</span>
+    const varias = Array.isArray(_locs) && _locs.length > 1;
+    if (!varias) return `<span class="m-pill m-pill-solo${url ? ' con-logo' : ''}">${dentro}</span>`;
+
+    return `<button type="button" class="m-pill${url ? ' con-logo' : ''}" id="mhLoc"${url ? ` aria-label="Location: ${nombre}"` : ''}>
+              ${dentro}
               <i class="ti ti-chevron-down" aria-hidden="true"></i>
             </button>`;
   }

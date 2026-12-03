@@ -980,6 +980,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     box-shadow: 0 4px 14px rgba(0,0,0,.40);
   }
   .m-pill-solo { cursor: default; }
+  /* Con logo, sólo el logo y el ⌄ (lámina "round 2", P2): menos aire a
+   * los lados que con el nombre. La caja del logo, apaisada como en
+   * Settings › Locations. */
+  body.m-shell .m-pill.con-logo, .m-pill-solo.con-logo { padding: 6px 12px 6px 14px; gap: 6px; }
+  .m-pill-logo { flex: none; display: block; width: calc(var(--m-base) * 4.4); height: calc(var(--m-base) * 1.9);
+    background: center / contain no-repeat; }
 
   /* ── La hoja de locaciones ──────────────────────────────────────── */
   /* Sube desde abajo porque ahí está el pulgar. Oscura y sólida por lo
