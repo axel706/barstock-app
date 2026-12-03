@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-214416",
+    "items": [
+      "Sharper Will's & Bill's logo"
+    ]
+  },
+  {
     "build": "20261202-212917",
     "items": [
       "Sharper Crown Tavern and Will's & Bill's logos"
@@ -179,13 +185,6 @@
     "items": [
       "Count view: smoother Caravella bottle",
       "Count view: labels for every Absolut"
-    ]
-  },
-  {
-    "build": "20261202-135114",
-    "items": [
-      "Count view: labels for Tito's, Angel's Envy, Caravella",
-      "Count view: labels for Bombay; 360 gets its big label"
     ]
   }
 ]

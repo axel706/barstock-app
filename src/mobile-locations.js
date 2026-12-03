@@ -40,7 +40,11 @@
   // buenas que mandó Axel (Crown a 880 de ancho, W&B a los 512 de su foto:
   // estirarlo no le da detalle). Lo negro pasa a blanco y la corona y el
   // dorado llevan su color sólido, con la cobertura medida contra ese color.
-  const V_LOGO = '2';
+  // V 3 (2026-12-03): W&B REDIBUJADO en vectores (Axel no tenía una imagen
+  // de más de 512 px): ampliada 4x, el negro y el dorado calcados por
+  // separado con potrace y pintado a 1200 de ancho. Las letras salen
+  // nítidas; los trazos dorados más finos, un pelín más gruesos.
+  const V_LOGO = '3';
   const LOGOS = [[/\bCROWN\b/i, 'crown'], [/\bWILL'?S\s*(&|\+|AND)\s*BILL'?S\b/i, 'wills-bills'], [/\bJOCKEY\b/i, 'jockey']];
   function logo(n) {
     const m = LOGOS.find(([re]) => re.test(String(n || '').replace(/[’‘]/g, "'")));

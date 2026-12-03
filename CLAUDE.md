@@ -3426,7 +3426,10 @@ sobre crema: blanco y su dorado). UNA regla por el nombre,
 se cambia un archivo, se sube `V_LOGO`. **El 2026-12-03, Crown y Will's &
 Bill's rehechos** de las versiones buenas de Axel (`V_LOGO` 2): Crown a 880
 de ancho, W&B a los 512 de su foto; lo negro a blanco y la corona y el
-dorado en su color sólido (`logos-loc.py` en el scratchpad).
+dorado en su color sólido (`logos-loc.py` en el scratchpad). El mismo día
+W&B, REDIBUJADO en vectores (no hay imagen de más de 512 px; `V_LOGO`
+3): el negro y el dorado calcados por separado con potrace, a 1200 de
+ancho (`wbvec/vec.py` en el scratchpad).
 
 ### Cambiar de locación: la pantalla (2026-12-02, en curso)
 
