@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-123549",
+    "items": [
+      "Without Money: Locations shows only the locations"
+    ]
+  },
+  {
     "build": "20261203-114523",
     "items": [
       "Without Money: the Toast screen and Sales show only bottles"
@@ -177,12 +183,6 @@
     "build": "20261202-171826",
     "items": [
       "TripleSeat shows this week only, Monday to Sunday"
-    ]
-  },
-  {
-    "build": "20261202-170932",
-    "items": [
-      "Desktop Home: same bold card titles as the phone"
     ]
   }
 ]

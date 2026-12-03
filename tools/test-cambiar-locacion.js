@@ -42,8 +42,9 @@ const fila = { business_date: HOY, closed: false, complete: true, fetched_at: '2
 function montar(op) {
   op = op || {};
   const vc = new VirtualConsole(); // location.reload no existe en jsdom: lo que diga, fuera
-  const dom = new JSDOM('<!doctype html><body><div id="mScreens"></div></body>', { runScripts: 'outside-only', virtualConsole: vc });
+  const dom = new JSDOM(op.cuerpo || '<!doctype html><body><div id="mScreens"></div></body>', { runScripts: 'outside-only', virtualConsole: vc });
   const w = dom.window;
+  if (op.cuerpo) w.matchMedia = () => ({ matches: true });
   const s = { lecturas: [], llamadas: [], activa: null, eventos: [], banda: null };
   w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
   w.BarStockToastUsage = { diaDeNegocio: () => HOY };
@@ -61,6 +62,7 @@ function montar(op) {
     return pa.locationId === 'b' ? { ok: false, error: 'You don’t have access to that location.' } : { ok: true };
   } };
   w.BarStockEvents = { emit: (n, d) => s.eventos.push(n) };
+  if (op.sinDinero) w.BarStockGuest = { activo: () => true, puede: (k) => k !== 'ver_dinero' };
   w.BarStockLocationAccess = {
     getActiveLocationName: () => 'The Crown Tavern',
     setActiveLocationName: (n) => { s.activa = n; },
@@ -301,6 +303,44 @@ grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
   prueba('   con sus estilos bajo #dkCambia (no los del teléfono)', /#dkCambia \.dkl-sem \.m-ts-b\.fut i/.test(leer('styles/desk-cambiar-locacion.css')));
   clic(chip);
   prueba('sin chocar con la sección Locations (#dkLoc)', !/id = 'dkLoc'/.test(leer('src/desk-cambiar-locacion.js')) && !/#dkLoc\b/.test(leer('styles/desk-cambiar-locacion.css')));
+}
+
+grupo('9. sin "Money": sólo las locaciones, sin tarjetas (Axel, 2026-12-03)');
+{
+  // "las locations que solo muestren la locacion, no tarjetas de ningun
+  // tipo": ni ventas, ni la semana, ni Sync, ni eventos. Y no se leen.
+  const { w, s, C } = montar({ sinDinero: true });
+  C.abrir();
+  await espera(20);
+  const D = w.document;
+  const t = tarjetas(w);
+  prueba('una fila por locación, la de aquí primero y marcada', t.length === 3 && t[0].classList.contains('aqui') && /Crown/.test(t[0].textContent), t.map(x => x.textContent.slice(0, 20)).join(' | '));
+  prueba('   sin cifras, sin cajas ni barra', !/\$/.test(D.querySelector('.m-lhoy').textContent) && !D.querySelector('.m-lhoy .m-lh-cajas, .m-lhoy .m-lh-barra, .m-lhoy .m-cf-esq'), D.querySelector('.m-lhoy').textContent);
+  prueba('   sin la semana, sin Sync all ni ↻', !D.querySelector('.m-lh-sem, #lhSync, [data-sync]'));
+  prueba('   sin "No Toast here" ni eventos', !/No Toast here|Events/.test(D.querySelector('.m-lhoy').textContent));
+  prueba('no se lee Toast ni TripleSeat', !s.lecturas.some(r => /toast_sales|tripleseat/.test(r)), s.lecturas.join(' | '));
+  prueba('la banda no habla de syncs', s.banda === 'Locations' && !/sync/i.test(s.sub || ''), s.sub);
+  t[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  prueba('tocar una la abre', !!s.activa && s.activa !== 'The Crown Tavern');
+  C.cerrar();
+
+  // El escritorio: la misma regla en su ventana.
+  const m = montar({ sinDinero: true, cuerpo: '<!doctype html><body class="dk"><div class="wrap"><div class="bs-header"><div class="bs-loc-wrap">' +
+    '<div class="bs-loc-chip" id="bsLocChip"><span id="bsLocName">The Crown Tavern</span></div></div></div></div><div id="dkLado"></div></body>' });
+  const w2 = m.w;
+  w2.eval(leer('src/desk-cambiar-locacion.js'));
+  await espera(20);
+  const D2 = w2.document;
+  w2.BarStockDeskCambiar.abrir([
+    { locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' },
+    { locationId: 'b', name: "Will's & Bill's", toastRestaurantGuid: 'g2' }]);
+  await espera(20);
+  const filas = [...D2.querySelectorAll('#dkCambia .dkl-fila')];
+  const txt = (D2.getElementById('dkCambia') || { textContent: '' }).textContent;
+  prueba('escritorio: una fila por locación, sin cifras', filas.length === 2 && filas[0].classList.contains('aqui') && !/\$/.test(txt), txt);
+  prueba('   sin la semana, sin títulos de columnas, sin Sync', !D2.querySelector('#dkCambia .dkl-sem, #dkCambia .dkl-tit, #dkCambia [data-sync]') && D2.getElementById('dklSync').hidden);
+  prueba('   la cabeza no habla de syncs', !/sync/i.test(D2.querySelector('#dkCambia .dkl-cab > span').textContent));
+  prueba('   y no se lee Toast', !m.s.lecturas.some(r => /toast_sales|tripleseat/.test(r)));
 }
 
 grupo('6. orden de carga y CSS');

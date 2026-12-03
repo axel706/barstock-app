@@ -67,6 +67,12 @@
     const girando = !!_c.sync[l.id];
     const cab = '<div class="dkl-loc">' + insignia(l.name) + '<span class="dkl-n"><b>' + esc(l.name) + '</b>' +
       (esAqui ? '<i class="dkl-aqui">● You are here</i>' : '');
+    // Sin "Money" (Axel, 2026-12-03): la locación y nada más, como en el
+    // teléfono. La regla la decide el controlador (`veDin`).
+    if (!_c.veDin) {
+      return '<div class="dkl-fila solo' + (esAqui ? ' aqui' : '') + '" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
+        cab + '</span></div><i class="ti ti-chevron-right dkl-go" aria-hidden="true"></i></div>';
+    }
     if (!M.conToast(l)) {
       return '<div class="dkl-fila' + (esAqui ? ' aqui' : '') + '" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
         cab + '<small>No Toast here</small></span></div><div class="dkl-ancho dkl-abre">Open it ›</div><div></div></div>';
@@ -118,7 +124,8 @@
     const bt = _win.querySelector('#dklSync');
     if (_c.error) { caja.innerHTML = '<div class="dkl-mal">Could not load your locations · ' + esc(_c.error) + '</div>'; return; }
     if (!_c.locs) { caja.innerHTML = '<div class="dkl-gris">Loading…</div>'; bt.hidden = true; return; }
-    const n = _c.locs.filter(MC().conToast).length;
+    const n = _c.veDin ? _c.locs.filter(MC().conToast).length : 0;
+    _win.querySelector('.dkl-caja').classList.toggle('dkl-solo', !_c.veDin);
     bt.hidden = !n;
     bt.disabled = !!_c.todas;
     bt.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (_c.todas ? 'Syncing…' : 'Sync all · ' + n);
@@ -127,6 +134,7 @@
     // La semana de la pantalla del teléfono (lámina "Locations · past
     // days", C; Axel, 2026-12-03: "ponlo en el escritorio también"): el
     // mismo HTML y el mismo controlador, con sus estilos aquí.
+    if (!_c.veDin) { caja.innerHTML = _c.locs.map(fila).join(''); return; }
     caja.innerHTML = (n ? MC().tiraHtml(_c, 'dkl-sem') : '') + '<div class="dkl-tit"><span>Location</span><span>Net sales</span><span>Liquor &amp; wine</span><span>Events</span><span>Share of sales</span><span></span></div>' +
       _c.locs.map(fila).join('');
   }

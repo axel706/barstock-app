@@ -70,6 +70,16 @@
     return Array.isArray(l) && l.length ? l : null;
   }
 
+  // Sin el permiso "Money" (Axel, 2026-12-03: "las locations que solo
+  // muestren la locacion, no tarjetas de ningun tipo"): la pantalla y la
+  // ventana sólo dicen qué locaciones hay y abren una. Ni ventas, ni la
+  // semana, ni Sync, ni eventos, y no se leen: lo que no se enseña no se
+  // pide. La regla, la de mobile-home (`veDinero`).
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
+
   function controlador(alCambiar) {
     // `k`: cuántas semanas atrás (0, la de hoy); `dia`: el día que enseñan
     // las tarjetas, o null para la semana entera (Axel, 2026-12-03, lámina
@@ -77,7 +87,7 @@
     // lecturas llevan su propio contador (`genV`): cambiar de semana no
     // tiene que dejar colgado un Sync a medias (ése mira `gen`).
     const c = { locs: null, datos: {}, crudos: {}, sync: {}, errSync: {}, todas: false, error: '', gen: 0, genV: 0,
-      hoy: null, k: 0, dia: null };
+      hoy: null, k: 0, dia: null, veDin: veDinero() };
     const avisar = () => { if (alCambiar) alCambiar(c); };
     c.lunes = () => H().sumarDias(H().lunesDe(c.hoy), -7 * c.k);
     c.incluyeHoy = () => c.k === 0 && (!c.dia || c.dia === c.hoy);
@@ -103,7 +113,7 @@
     // cargadas (~90 días) y nunca después de la de hoy.
     c.moverSemana = function (d) {
       const k = c.k - d;
-      if (k < 0 || k > H().MAX_ATRAS || !c.locs) return;
+      if (k < 0 || k > H().MAX_ATRAS || !c.locs || !c.veDin) return;
       c.k = k; c.dia = null; c.crudos = {}; c.datos = {};
       const g = ++c.genV;
       avisar();
@@ -135,6 +145,7 @@
         return avisar();
       }
       avisar();
+      if (!c.veDin) return;
       await Promise.all(c.locs.map(l => leerUna(l, gv)));
     };
     // Sincronizar: el servidor mira que tengas acceso. La de aquí avisa a
@@ -148,7 +159,7 @@
     }
     c.sincronizarUna = async function (id) {
       const l = (c.locs || []).find(x => x.id === id);
-      if (!l || c.sync[id]) return;
+      if (!l || c.sync[id] || !c.veDin) return;
       const g = c.gen;
       c.sync[id] = true; avisar();
       const r = await H().sincronizar(l);
@@ -158,7 +169,7 @@
       delete c.sync[id]; avisar();
     };
     c.sincronizarTodas = async function () {
-      if (c.todas || !c.locs) return;
+      if (c.todas || !c.locs || !c.veDin) return;
       const g = c.gen;
       const lista = c.locs.filter(conToast);
       c.todas = true; lista.forEach(l => { c.sync[l.id] = true; }); avisar();
@@ -221,6 +232,13 @@
     const t = d && d.toast;
     const girando = !!_c.sync[l.id];
     const cls = 'm-lh-car' + (esAqui ? ' aqui' : '');
+    // Sin "Money": la locación y nada más.
+    if (!_c.veDin) {
+      return '<div class="' + cls + ' sin solo" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
+        '<div class="m-lh-cab">' + insignia(l.name) + '<span class="m-lh-n"><b>' + esc(l.name) + '</b>' +
+        (esAqui ? '<i class="m-lh-aqui">● You are here</i>' : '') + '</span>' +
+        '<i class="ti ti-chevron-right m-lh-go" aria-hidden="true"></i></div></div>';
+    }
     if (!conToast(l)) {
       return '<div class="' + cls + ' sin" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
         '<div class="m-lh-cab">' + insignia(l.name) + '<span class="m-lh-n"><b>' + esc(l.name) + '</b>' +
@@ -249,7 +267,7 @@
     banda();
     if (_c.error) { _el.innerHTML = '<div class="m-lh-car"><div class="m-lh-mal">Could not load your locations · ' + esc(_c.error) + '</div></div>'; return; }
     if (!_c.locs) { _el.innerHTML = '<div class="m-lh-car"><div class="m-lh-nada">Loading…</div></div>'; return; }
-    const n = _c.locs.filter(conToast).length;
+    const n = _c.veDin ? _c.locs.filter(conToast).length : 0;
     _el.innerHTML = (n ? semana() : '') + _c.locs.map(tarjeta).join('') +
       (n ? '<div class="m-tx-hueco"></div><button type="button" id="lhSync"' + (_c.todas ? ' disabled' : '') + '>' +
         '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (_c.todas ? 'Syncing…' : 'Sync all · ' + n + ' location' + (n === 1 ? '' : 's')) + '</button>' : '');
@@ -272,6 +290,7 @@
   // Lo que dice la banda (o la cabeza de la ventana del escritorio).
   function rotulo(c) {
     const dia = c && c.dia;
+    if (c && c.veDin === false) return 'Tap one to open it';
     return !c || (dia && dia === c.hoy) ? 'Today, up to each sync'
       : dia ? diaCorto(dia) : c.k === 0 ? 'This week, up to each sync' : 'Week of ' + rotSemana(c.lunes());
   }
@@ -370,6 +389,6 @@
 
   window.BarStockMobileCambiar = { abrir, cerrar, abierta: () => !!_el,
     // Lo que comparte con la ventana del escritorio.
-    controlador, abrirLocacion, aqui, conToast, hora, usd, pct, leyenda, rotulo, tiraHtml,
+    controlador, veDinero, abrirLocacion, aqui, conToast, hora, usd, pct, leyenda, rotulo, tiraHtml,
     _estado: () => (_c ? { locs: _c.locs, datos: _c.datos, sync: _c.sync, errSync: _c.errSync } : {}) };
 })();
