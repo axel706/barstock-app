@@ -3423,7 +3423,10 @@ grande; sin logo (Harvest, DEVELOP, una nueva), las iniciales. Viven en
 negro: el texto pasó a blanco y la corona sigue roja; Will's & Bill's
 sobre crema: blanco y su dorado). UNA regla por el nombre,
 `mobile-locations.logo`/`insignia` (Will's & Bill's también con "+"); si
-se cambia un archivo, se sube `V_LOGO`.
+se cambia un archivo, se sube `V_LOGO`. **El 2026-12-03, Crown y Will's &
+Bill's rehechos** de las versiones buenas de Axel (`V_LOGO` 2): Crown a 880
+de ancho, W&B a los 512 de su foto; lo negro a blanco y la corona y el
+dorado en su color sólido (`logos-loc.py` en el scratchpad).
 
 ### Cambiar de locación: la pantalla (2026-12-02, en curso)
 

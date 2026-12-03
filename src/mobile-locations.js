@@ -36,7 +36,11 @@
   // UNA regla para el teléfono y el escritorio, por el nombre: Will's &
   // Bill's se escribe también con "+". Sin logo, las iniciales de siempre.
   // Si se cambia un archivo, se sube V (el teléfono guarda las imágenes).
-  const V_LOGO = '1';
+  // V 2 (2026-12-03): Crown y Will's & Bill's rehechos de las versiones
+  // buenas que mandó Axel (Crown a 880 de ancho, W&B a los 512 de su foto:
+  // estirarlo no le da detalle). Lo negro pasa a blanco y la corona y el
+  // dorado llevan su color sólido, con la cobertura medida contra ese color.
+  const V_LOGO = '2';
   const LOGOS = [[/\bCROWN\b/i, 'crown'], [/\bWILL'?S\s*(&|\+|AND)\s*BILL'?S\b/i, 'wills-bills'], [/\bJOCKEY\b/i, 'jockey']];
   function logo(n) {
     const m = LOGOS.find(([re]) => re.test(String(n || '').replace(/[’‘]/g, "'")));
