@@ -3470,7 +3470,17 @@ que contestó" en su tarjeta. `location-access` da ahora
 `toastRestaurantGuid`. **A pantalla completa** (Axel, el mismo día: "esa
 barra debería desaparecer"): con `.m-lhoy` abierta, `#mTabs` y su suelo
 `#mFloor` van en `visibility: hidden` y Sync all baja al borde (14 px
-sobre la zona segura); al cerrar vuelven. Prueba: `test-cambiar-locacion`. Falta: Jockey si
+sobre la zona segura); al cerrar vuelven. **Las tarjetas, dibujadas desde
+que se abre** (Axel, el mismo día: "es raro entrar y que no haya nada y que
+después cargue solamente estas tarjetitas y que después se agranden"):
+la lista de locaciones no se vuelve a pedir (la del Home,
+`BarStockMobileHome.locaciones()`, la que leyó la píldora del escritorio
+o la última leída: cambiarla es recargar), y mientras lee cada tarjeta ya
+lleva sus cajas, su barra y su leyenda con el brillo de "On the shelf"
+(`.m-cf-esq`) donde irán las cifras. Las cajas miden lo de la de Events
+(rótulo, cifra y dos renglones) y las filas del escritorio 90 px: Events
+no se sabe hasta leer y la tarjeta crecía al llegar. Prueba:
+`test-cambiar-locacion`. Falta: Jockey si
 tiene Toast y la cortina (4f). **Paso 4g,
 la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
 falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄

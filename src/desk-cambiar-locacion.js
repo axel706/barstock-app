@@ -24,7 +24,7 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const esEscritorio = () => !window.matchMedia || window.matchMedia('(min-width: 641px)').matches;
 
-  let _win = null, _c = null, _varias = false;
+  let _win = null, _c = null, _varias = false, _lista = null;
 
   function insignia(n) {
     const L = window.BarStockMobileLocations;
@@ -72,7 +72,16 @@
         cab + '<small>No Toast here</small></span></div><div class="dkl-ancho dkl-abre">Open it ›</div><div></div></div>';
     }
     let sub, cuerpo;
-    if (!d) { sub = 'Reading…'; cuerpo = '<div class="dkl-ancho dkl-gris">Reading today…</div>'; }
+    // Mientras lee, la fila ya con sus celdas y el brillo del Home donde
+    // irán las cifras (Axel, 2026-12-02: las tarjetas "siempre deben estar
+    // dibujadas"; antes, "Reading today…" y la fila crecía al llegar).
+    if (!d) {
+      sub = 'Reading…';
+      const e = (c) => '<span class="m-cf-esq ' + c + '"></span>';
+      cuerpo = '<div class="dkl-cel" aria-label="Loading"><b class="dkl-num">' + e('dkl-esq-v') + '</b>' + e('dkl-esq-p') + '</div>' +
+        '<div class="dkl-cel"><b class="dkl-num">' + e('dkl-esq-v') + '</b></div><div class="dkl-cel"></div>' +
+        '<div class="dkl-cel"><div class="dkl-lin"><b>' + e('dkl-esq-n') + '</b><span>liquor &amp; wine</span></div><div class="dkl-barra"></div></div>';
+    }
     else if (t.estado === 'error') { sub = 'Could not read today'; cuerpo = '<div class="dkl-ancho dkl-mal">' + esc(t.error) + '</div>'; }
     else if (t.estado === 'sinHoy') { sub = 'Not synced today'; cuerpo = '<div class="dkl-ancho dkl-nada">Nothing from Toast yet today · tap <i class="ti ti-refresh" aria-hidden="true"></i> or Sync all</div>'; }
     else {
@@ -127,14 +136,15 @@
   }
 
   const abierta = () => !!(_win && !_win.hidden);
-  function abrir() {
+  // `lista`: la que se leyó al tocar la píldora, para no volver a pedirla.
+  function abrir(lista) {
     if (!_win || abierta()) return;
     colocar();
     _win.hidden = false;
     document.body.classList.add('dkl-abierta');
     _c = MC().controlador(pintar);
     pintar();
-    _c.cargar();
+    _c.cargar(_lista || lista);
   }
   function cerrar() {
     if (!abierta()) return;
@@ -192,7 +202,7 @@
       if (abierta()) return cerrar();
       if (_varias) return abrir();
       Promise.resolve().then(() => window.BarStockLocationAccess.getAllowedLocations())
-        .then(l => { _varias = Array.isArray(l) && l.length > 1; if (_varias) abrir(); })
+        .then(l => { _varias = Array.isArray(l) && l.length > 1; if (_varias) { _lista = l; abrir(l); } })
         .catch(() => {});
     }, true);
     document.addEventListener('click', (ev) => {

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-201742",
+    "items": [
+      "Locations cards show at full size while loading"
+    ]
+  },
+  {
     "build": "20261202-200417",
     "items": [
       "Locations screen is full screen: no tab bar underneath"
@@ -179,13 +185,6 @@
     "items": [
       "Setup opens with a welcome: what BarStock does for you",
       "Upload the master file right from the welcome"
-    ]
-  },
-  {
-    "build": "20261202-103412",
-    "items": [
-      "Setup: connect MarginEdge from the phone or computer",
-      "Setup checks no other location has that restaurant"
     ]
   }
 ]

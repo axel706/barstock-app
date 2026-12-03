@@ -4977,8 +4977,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-lh-c { min-width: 0; padding: 7px 9px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
   .m-lh-c b { display: block; font-family: var(--m-poster); font-weight: 900; font-size: calc(var(--m-figure) * .9); line-height: 1.05;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .m-lh-c small { display: block; margin-top: 2px; font-size: var(--m-meta); color: #a9bacd; }
-  .m-lh-k { display: block; font-size: var(--m-meta); color: #a9bacd; }
+  .m-lh-c small { display: block; margin-top: 2px; font-size: var(--m-meta); line-height: 1.3; color: #a9bacd; }
+  .m-lh-k { display: block; font-size: var(--m-meta); line-height: 1.3; color: #a9bacd; }
+  /* Todas las cajas, del alto de la de Events (rótulo, cifra y dos
+     renglones): Events no se sabe hasta leer, y sin esto la tarjeta crecía
+     al llegar (Axel, 2026-12-02: "en su tamaño definitivo"). Padding y
+     borde incluidos (16 px). */
+  .m-lh-cajas > .m-lh-c { box-sizing: border-box; min-height: calc(var(--m-meta) * 1.3 * 3 + var(--m-figure) * .945 + 2px + 16px); }
   .m-lh-c.liq b { color: #fcd34d; }
   .m-lh-c.ev { background: rgba(167,139,250,.1); border-color: rgba(167,139,250,.3); }
   .m-lh-c.ev b { color: #c4b5fd; }
@@ -4996,6 +5001,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-lh-ley span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; }
   .m-lh-ley .liq { color: #fcd34d; font-weight: 800; }
   .m-lh-ley .liq::before { background: #fbbf24; } .m-lh-ley .cer::before { background: #64748b; } .m-lh-ley .otr::before { background: #334155; }
+  /* Mientras lee (esqueleto() de mobile-cambiar-locacion): el brillo del
+     Home dentro del MISMO renglón que la cifra, de alto menor que su letra,
+     para que la tarjeta mida lo mismo antes y después. */
+  .m-lhoy .m-lh-esq-v { width: 72%; height: .82em; }
+  .m-lhoy .m-lh-esq-n { width: 2.2em; height: .82em; }
+  .m-lhoy .m-lh-esq-p { display: block; width: 52px; margin-top: 4px; height: calc(var(--m-meta) * 1.3 + 4px); border-radius: 999px; }
   .m-lh-nada { margin-top: 8px; font-size: var(--m-small); color: #93c5fd; }
   .m-lh-mal { margin-top: 8px; font-size: var(--m-small); color: #fcd34d; }
   .m-lc-n { flex: 1; min-width: 0; font-size: var(--m-strong); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

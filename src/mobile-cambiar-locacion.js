@@ -45,6 +45,21 @@
   const forma = (l) => ({ id: l.locationId, name: l.name, toast_restaurant_guid: l.toastRestaurantGuid || null });
   const conToast = (l) => !!String(l.toast_restaurant_guid || '').trim();
 
+  // La lista de locaciones, sin volver a pedirla (Axel, 2026-12-02, con
+  // una captura: "es raro entrar y que no haya nada y que después cargue
+  // solamente estas tarjetitas y que después se agranden"). Pedirla a la
+  // nube al abrir dejaba la pantalla en "Loading…" mientras contestaba. El
+  // Home ya la tiene (su píldora la necesita para saber si es botón), el
+  // escritorio la lee al tocar la píldora, y la última leída aquí se
+  // recuerda mientras la app siga abierta: cambiarla es recargar.
+  let _lista = null;
+  function listaYaSabida() {
+    if (Array.isArray(_lista) && _lista.length) return _lista;
+    const MH = window.BarStockMobileHome;
+    const l = MH && MH.locaciones && MH.locaciones();
+    return Array.isArray(l) && l.length ? l : null;
+  }
+
   function controlador(alCambiar) {
     const c = { locs: null, datos: {}, sync: {}, errSync: {}, todas: false, error: '', gen: 0 };
     const avisar = () => { if (alCambiar) alCambiar(c); };
@@ -54,13 +69,19 @@
       c.datos[l.id] = r;
       avisar();
     }
-    c.cargar = async function () {
+    // `dada`: la lista que ya tiene quien abre (la del escritorio).
+    c.cargar = async function (dada) {
       const g = ++c.gen;
       c.error = ''; c.locs = null; c.datos = {}; c.sync = {}; c.errSync = {}; c.todas = false;
       try {
         const L = window.BarStockLocationAccess;
         if (!L || !L.getAllowedLocations) throw new Error('The app is not fully loaded yet.');
-        const todas = (await L.getAllowedLocations()).map(forma);
+        const ya = (Array.isArray(dada) && dada.length ? dada : null) || listaYaSabida();
+        // Sin `await` si ya se sabe: así las tarjetas salen en el mismo
+        // pintado que la pantalla.
+        const crudas = ya || await L.getAllowedLocations();
+        _lista = crudas;
+        const todas = crudas.map(forma);
         if (g !== c.gen) return;
         // La de aquí primero; las demás, en el orden de siempre.
         const a = aqui();
@@ -138,6 +159,19 @@
       '<div class="m-lh-barra"><i class="liq" style="width:' + w(l) + '"></i><i class="cer" style="width:' + w(c) + '"></i><i class="otr" style="width:' + w(o) + '"></i></div>' +
       '<div class="m-lh-ley"><span class="liq">Liquor &amp; wine ' + pct(l) + '</span><span class="cer">Beer ' + pct(c) + '</span><span class="otr">Food &amp; other ' + pct(o) + '</span></div>';
   }
+  // Mientras lee: la tarjeta YA de su tamaño, con sus cajas y su barra, y
+  // el brillo de "On the shelf" del Home (.m-cf-esq) donde irán las
+  // cifras; al llegar, las cifras ocupan su sitio y nada crece. Events no
+  // se sabe hasta leer y no se dibuja: es una caja más en la misma fila.
+  function esqueleto() {
+    const e = (c) => '<span class="m-cf-esq ' + c + '"></span>';
+    return '<div class="m-lh-cajas dos" aria-label="Loading">' +
+      '<div class="m-lh-c"><span class="m-lh-k">Net sales</span><b>' + e('m-lh-esq-v') + '</b>' + e('m-lh-esq-p') + '</div>' +
+      '<div class="m-lh-c liq"><span class="m-lh-k">Liquor &amp; wine</span><b>' + e('m-lh-esq-v') + '</b></div></div>' +
+      '<div class="m-lh-lin"><b>' + e('m-lh-esq-n') + '</b><span>liquor &amp; wine</span></div>' +
+      '<div class="m-lh-barra"></div>' +
+      '<div class="m-lh-ley"><span class="liq">Liquor &amp; wine</span><span class="cer">Beer</span><span class="otr">Food &amp; other</span></div>';
+  }
   function tarjeta(l) {
     const d = _c.datos[l.id];
     const esAqui = l.name === aqui();
@@ -151,7 +185,7 @@
         '<i class="ti ti-chevron-right m-lh-go" aria-hidden="true"></i></div></div>';
     }
     let sub, cuerpo = '';
-    if (!d) { sub = 'Reading…'; }
+    if (!d) { sub = 'Reading…'; cuerpo = esqueleto(); }
     else if (t.estado === 'error') { sub = 'Could not read today'; cuerpo = '<div class="m-lh-mal">' + esc(t.error) + '</div>'; }
     else if (t.estado === 'sinHoy') { sub = 'Not synced today'; cuerpo = '<div class="m-lh-nada">Nothing from Toast yet today.</div>'; }
     else {

@@ -3591,6 +3591,9 @@
 
   window.BarStockMobileHome = {
     render, refresh, datos, vigilar, detalleEstante, saludo,
+    // La lista de locaciones que ya leyó la píldora (o null): la pantalla
+    // de cambiar de locación sale con sus tarjetas sin volver a pedirla.
+    locaciones: () => (Array.isArray(_locs) && _locs.length ? _locs : null),
     // "On the shelf" en dinero, la MISMA cuenta para el Inventory del
     // escritorio: con el mismo nombre decía lo contado y el Home el LIVE
     // (Axel, 2026-11-26: "no es el mismo money on the shelf").

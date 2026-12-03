@@ -48,7 +48,7 @@ function montar(op) {
   w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
   w.BarStockToastUsage = { diaDeNegocio: () => HOY };
   w.BarStockBarPackages = { locacionDe: (n) => /crown/i.test(n) ? 15361 : null };
-  w.BarStockRest = { leerTodo: async (r) => { s.lecturas.push(r); return /eq\.a&/.test(r) ? [fila] : []; } };
+  w.BarStockRest = { leerTodo: async (r) => { s.lecturas.push(r); if (op.lento) await new Promise(() => {}); return /eq\.a&/.test(r) ? [fila] : []; } };
   w.BarStockDevPanel = { llamar: async (p, a, pa) => {
     s.llamadas.push({ p, a, pa });
     if (p === 'tripleseat') return { ok: true, paginas: 1, eventos: op.sinEventos ? [] : [{ dia: HOY, estado: 'DEFINITE', invitados: 40, contrato: 1950 }] };
@@ -58,11 +58,14 @@ function montar(op) {
   w.BarStockLocationAccess = {
     getActiveLocationName: () => 'The Crown Tavern',
     setActiveLocationName: (n) => { s.activa = n; },
-    getAllowedLocations: async () => [
+    getAllowedLocations: async () => (s.pedidas = (s.pedidas || 0) + 1) && [
       { locationId: 'b', name: "Will's & Bill's", toastRestaurantGuid: 'g2' },
       { locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' },
       { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }] };
   w.BarStockMobile = { enBanda: (t) => { s.banda = t; }, alVolverBanda() {}, alIrse: () => () => {}, sinPestana() {}, salirBanda() { s.banda = null; } };
+  if (op.home) w.BarStockMobileHome = { locaciones: () => [
+    { locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' },
+    { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }] };
   for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/mobile-cambiar-locacion.js']) w.eval(leer(f));
   return { w, s, C: w.BarStockMobileCambiar };
 }
@@ -123,6 +126,27 @@ grupo('2–3. las tarjetas');
   prueba('sin eventos hoy, no hay caja Events', !tarjetas(m2.w)[0].querySelector('.m-lh-c.ev') && tarjetas(m2.w)[0].querySelector('.m-lh-cajas.dos'));
 }
 
+grupo('3b. las tarjetas, dibujadas desde que se abre (Axel, 2026-12-02)');
+{
+  // "es raro entrar y que no haya nada y que después cargue solamente estas
+  // tarjetitas y que después se agranden".
+  const { w, s, C } = montar({ lento: true, home: true });
+  C.abrir();
+  const t = tarjetas(w);
+  prueba('con la lista del Home: las tarjetas en el mismo pintado, sin pedirla otra vez', t.length === 2 && !s.pedidas && !/Loading…/.test(w.document.querySelector('.m-lhoy').textContent), (s.pedidas || 0) + ' lecturas · ' + t.length + ' tarjetas');
+  prueba('mientras lee, la tarjeta ya lleva sus cajas, su barra y su leyenda', !!(t[0] && t[0].querySelector('.m-lh-cajas .m-lh-c.liq') && t[0].querySelector('.m-lh-barra')) && /Food & other/.test(t[0] ? t[0].textContent : ''));
+  prueba('   con el brillo del Home donde irán las cifras', !!t[0] && t[0].querySelectorAll('.m-cf-esq').length >= 3 && /Reading…/.test(t[0].textContent));
+  prueba('   y lo que no tiene Toast, su fila de siempre', !!t[1] && /No Toast here/.test(t[1].textContent) && !t[1].querySelector('.m-cf-esq'));
+  C.cerrar();
+  const m2 = montar({ lento: true });
+  m2.C.abrir(); await espera(20);
+  prueba('sin la del Home, la lee una vez', m2.s.pedidas === 1);
+  m2.C.cerrar(); m2.C.abrir();
+  prueba('   y al volver a abrir no la pide: las tarjetas salen al momento', m2.s.pedidas === 1 && tarjetas(m2.w).length === 3, m2.s.pedidas + ' lecturas');
+  const css = leer('styles/mobile-app.css');
+  prueba('las cajas, del alto de la de Events (no crece al llegar)', /\.m-lh-cajas > \.m-lh-c \{[^}]*min-height: calc\(var\(--m-meta\) \* 1\.3 \* 3/.test(css));
+}
+
 grupo('4. tocar una tarjeta');
 {
   const { w, s, C } = montar();
@@ -167,12 +191,12 @@ grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
   w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
   w.BarStockToastUsage = { diaDeNegocio: () => HOY };
   w.BarStockBarPackages = { locacionDe: (n) => /crown/i.test(n) ? 15361 : null };
-  w.BarStockRest = { leerTodo: async (r) => /eq\.a&/.test(r) ? [fila] : [] };
+  w.BarStockRest = { leerTodo: async (r) => { if (s.lento) await new Promise(() => {}); return /eq\.a&/.test(r) ? [fila] : []; } };
   w.BarStockDevPanel = { llamar: async (p, a, pa) => { s.llamadas.push({ p, a, pa }); return p === 'tripleseat' ? { ok: true, paginas: 1, eventos: [] } : { ok: true }; } };
   const todas = [{ locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' }, { locationId: 'b', name: "Will's & Bill's", toastRestaurantGuid: 'g2' },
     { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }];
   w.BarStockLocationAccess = { getActiveLocationName: () => 'The Crown Tavern', setActiveLocationName: (n) => { s.activa = n; },
-    getAllowedLocations: async () => todas.slice(0, s.locs) };
+    getAllowedLocations: async () => { s.pedidas = (s.pedidas || 0) + 1; return todas.slice(0, s.locs); } };
   for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/mobile-cambiar-locacion.js', 'src/desk-cambiar-locacion.js']) w.eval(leer(f));
   await espera(20); // jsdom aún está "loading": se monta con DOMContentLoaded
   const D = w.document, K = w.BarStockDeskCambiar;
@@ -201,6 +225,14 @@ grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
   clic(chip); await espera(30);
   clic(D.querySelectorAll('#dkCambia .dkl-fila')[1]);
   prueba('una fila abre esa locación', s.activa === "Will's & Bill's");
+  prueba('la lista de la píldora sirve a la ventana: una sola lectura', s.pedidas === 1, s.pedidas + ' lecturas');
+  // Las filas, dibujadas mientras lee (Axel, 2026-12-02).
+  clic(chip); await espera(10);
+  s.lento = true; clic(chip); await espera(10);
+  const f0 = D.querySelector('#dkCambia .dkl-fila');
+  prueba('mientras lee, la fila ya lleva sus celdas y el brillo, sin "Reading today…"', K.abierta() && f0 && f0.querySelectorAll('.m-cf-esq').length >= 3 && !/Reading today/.test(f0.textContent) && !!f0.querySelector('.dkl-barra'));
+  prueba('   las filas, del alto de una con Events', /min-height: 90px/.test(leer('styles/desk-cambiar-locacion.css')) && /#dkCambia \.m-cf-esq \{/.test(leer('styles/desk-home.css')));
+  clic(chip); s.lento = false;
   prueba('sin chocar con la sección Locations (#dkLoc)', !/id = 'dkLoc'/.test(leer('src/desk-cambiar-locacion.js')) && !/#dkLoc\b/.test(leer('styles/desk-cambiar-locacion.css')));
 }
 
