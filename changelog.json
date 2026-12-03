@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-191426",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261202-190426",
     "items": [
       "Toast sync checks you have access to that location"
@@ -180,13 +186,6 @@
     "items": [
       "Setup: connect Toast with one tap",
       "Loads 90 days of sales right after"
-    ]
-  },
-  {
-    "build": "20261202-013603",
-    "items": [
-      "Setup on the phone: every step at a glance",
-      "Zones, people and the first count from there"
     ]
   }
 ]

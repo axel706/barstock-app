@@ -3433,8 +3433,15 @@ rellenada (22.8 %; no tiene categorías de Banquet). **Paso 4a, la puerta
 antes bastaba el permiso del rol y el navegador podía mandar cualquier
 id. Si el acceso no se puede leer, 500 con lo que pasó, sin sincronizar.
 Prueba: "sólo en una locación a la que tienes acceso" en `test-toast-api`.
-Falta: Jockey si tiene Toast, el total de los contratos de TripleSeat
-por día, y la pantalla. Prueba: "sync: guarda el total de la locación" en
+**Paso 4b, el contrato (hecho):** la acción `eventos` de lib/tripleseat.js
+da en cada evento `contrato` = `actual_amount` del detalle (las líneas del
+contrato, comida y bebida, SIN impuesto ni servicio; Axel lo eligió frente
+a `grand_total`, 2026-12-02: se lee como el Net sales). Medido en Crown:
+866.15 + 221.12 de impuesto y servicio = 1087.27 de `grand_total`; el
+depósito y `amount_due` no viajan. Ojo: en un Consumption Bar el contrato
+casi no trae bebida (se cobra luego en Toast); en un open bar, el paquete
+sí va. Prueba: el último grupo de `test-tripleseat-api`. Falta: Jockey si
+tiene Toast y la pantalla. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
 ## Pendientes conocidos

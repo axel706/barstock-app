@@ -721,6 +721,35 @@ grupo('eventos: el tipo de evento, sin la kitchen sheet (Axel, 2026-12-01)');
     !/Caesar|piccata|romaine|Allergy|hand crafted/.test(JSON.stringify(r.body)), JSON.stringify(de(201)));
 }
 
+grupo('eventos: el total del contrato, comida y bebida sin impuesto ni servicio (Axel, 2026-12-02)');
+{
+  // La caja Events de la pantalla de locaciones: sólo informa, no se suma
+  // a Net sales. Axel eligió actual_amount (las líneas del contrato, sin
+  // impuesto ni servicio), que se lee igual que el Net sales de Toast; no
+  // grand_total. Medido en Crown: 866.15 de líneas + 221.12 de impuesto y
+  // servicio = 1087.27 de grand_total.
+  entorno();
+  const det = (id, extra) => ({ status: 200, body: { event: Object.assign({ id, location_id: 15361, documents: [{ id: 1, line_items: [
+    { display_name: 'Consumption Bar', category: 'Beverage', quantity: 1, price: '0.0' }] }] }, extra) } });
+  const ev = (id) => ({ event: { id, name: 'Smith party', status: 'DEFINITE', guest_count: 22, event_start: '2026-11-27T18:00:00-05:00', location_id: 15361 } });
+  respuestas = { '/oauth2/token': LOGIN_OK,
+    '/v1/events/search.json': { status: 200, body: { total_pages: 1, results: [ev(301), ev(302), ev(303), ev(304), ev(305)] } },
+    '/v1/events/301.json': det(301, { actual_amount: '866.15', grand_total: '1087.27', amount_due: '987.27', deposit_amount: '100.0' }),
+    '/v1/events/302.json': det(302, { actual_amount: 1348.5, grand_total: 1699.11 }),
+    '/v1/events/303.json': det(303, { grand_total: '500.0' }),
+    '/v1/events/304.json': det(304, { actual_amount: 'n/a' }),
+    '/v1/events/305.json': { status: 404, body: {} }
+  };
+  const r = await llamar({ accion: 'eventos', params: { location_id: 15361, event_start_date: '2026-11-27', event_end_date: '2026-11-28' } });
+  const es = (r.body && r.body.eventos) || [];
+  const de = (id) => es.find(e => e.id === id) || {};
+  prueba('el contrato es actual_amount, como número', de(301).contrato === 866.15 && de(302).contrato === 1348.5, JSON.stringify(es.map(e => [e.id, e.contrato])));
+  prueba('   no grand_total: sin actual_amount, null y no se adivina', de(303).contrato === null, JSON.stringify(de(303)));
+  prueba('   un valor que no es número, null', de(304).contrato === null, JSON.stringify(de(304)));
+  prueba('   sin detalle, null', de(305).error === true && de(305).contrato === null, JSON.stringify(de(305)));
+  prueba('   ni el depósito ni lo que falta por pagar viajan', !/987\.27|1087\.27|amount_due|deposit/.test(JSON.stringify(r.body)), JSON.stringify(de(301)));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') +
             '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
