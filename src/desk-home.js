@@ -60,8 +60,18 @@
       .then(() => { _pidiendoDiag = false; pintar(); });
   }
 
+  // Sin "Money" (Axel, 2026-12-03, lámina A: botellas en vez de dólares),
+  // lo que se alejó en botellas. La regla, la de mobile-home.
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
+  const btl = (x) => (Math.round((Number(x) || 0) * 10) / 10).toLocaleString('en-US') + ' btl';
+
   function cifraDiag() {
     const d = _diag;
+    const din = veDinero();
+    const cant = (x, b) => din ? money(x) : btl(b);
     if (d === undefined) return { id: 'diag', k: 'Live vs count', v: '<span class="dkh-esq"></span>', d: 'Loading', s: '' };
     // Un fallo se dice con lo que pasó, no se disfraza de "nada".
     if (d.error) return { id: 'diag', k: 'Live vs count', v: '—', d: 'Could not read: ' + esc(d.error), tono: 'am' };
@@ -69,13 +79,16 @@
     if (d.invalido) return { id: 'diag', k: 'Live vs count', v: '—', d: 'Last cycle too short to compare' };
     const fin = d.fin ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
       .format(new Date(d.fin + 'T12:00:00Z')) : '';
-    if (!d.total) return { id: 'diag', k: 'Live vs count', s: 'cycle to ' + esc(fin), v: '$0', d: 'Everything close to Live' };
+    if (!d.total) return { id: 'diag', k: 'Live vs count', s: 'cycle to ' + esc(fin), v: din ? '$0' : '0 btl', d: 'Everything close to Live' };
+    // Con dinero, el signo lo decide lo que faltó en dinero; sin él, en
+    // botellas (un faltante sin precio no suma dólares, sí botellas).
+    const falta = din ? d.corto > 0 : d.cortoB > 0;
+    const sobra = din ? d.sobra > 0 : d.sobraB > 0;
     return {
       id: 'diag', k: 'Live vs count', s: 'cycle to ' + esc(fin) + (d.provisional ? ' · provisional' : ''),
-      tono: d.corto > 0 ? 'am' : '',
-      v: (d.corto > 0 ? '−' + money(d.corto) : '+' + money(d.sobra)),
-      d: d.total + (d.total === 1 ? ' far off' : ' far off') +
-        (d.corto > 0 && d.sobra > 0 ? ' · +' + money(d.sobra) + ' more' : '')
+      tono: falta ? 'am' : '',
+      v: (falta ? '−' + cant(d.corto, d.cortoB) : '+' + cant(d.sobra, d.sobraB)),
+      d: d.total + ' far off' + (falta && sobra ? ' · +' + cant(d.sobra, d.sobraB) + ' more' : '')
     };
   }
 

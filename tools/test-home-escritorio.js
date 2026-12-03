@@ -178,6 +178,14 @@ const H = () => D.getElementById('dkHome');
   w.BarStockDeskHome._diag({ hay: false });
   w.BarStockDeskHome.pintar();
   prueba('sin ciclo cerrado lo dice', /No closed cycle yet/.test(diagTxt()), diagTxt());
+  // Sin "Money": lo mismo en botellas (Axel, 2026-12-03, lámina A).
+  w.BarStockGuest = { activo: () => true, puede: (k) => k !== 'ver_dinero' };
+  w.BarStockDeskHome._diag({ hay: true, fin: '2026-11-22', total: 3, corto: 412, sobra: 96, cortoB: 6.4, sobraB: 2, provisional: false });
+  w.BarStockDeskHome.pintar();
+  prueba('sin Money: Live vs count en botellas, sin $', /−6\.4 btl/.test(diagTxt()) && /3 far off · \+2 btl more/.test(diagTxt()) && !/\$/.test(diagTxt()), diagTxt());
+  delete w.BarStockGuest;
+  w.BarStockDeskHome._diag(diag);
+  w.BarStockDeskHome.pintar();
 
   grupo('2b. Spent this cycle: Sync, Review y sus estados (lámina A)');
   prueba('con algo que arreglar, Review', !!gb() && gb().textContent.trim() === 'Review' && gb().dataset.gasto === 'review');

@@ -144,18 +144,26 @@
   // donde sale. Un signo de dolar a secas se lee como una factura.
   function loPorPedir() {
     const m = (window.state && window.state.master) || [];
-    let n = 0, dinero = 0;
+    let n = 0, dinero = 0, botellas = 0;
     const vend = new Set();
     for (const r of m) {
       const q = Number(r.toOrder) || 0;
       if (q <= 0) continue;
       n++;
+      botellas += q;
       dinero += q * (Number(r.value) || 0);
       if (r.vendor) vend.add(String(r.vendor));
     }
-    return { n, dinero, vendors: vend.size };
+    return { n, dinero, botellas, vendors: vend.size };
   }
 
+  // Sin "Money" (Axel, 2026-12-03, lámina A: botellas en vez de dólares):
+  // Live vs count y "Check the order" van en botellas, sin un $. La regla,
+  // la de mobile-home.
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
   const dinero = (x) => '$' + Math.round(Number(x) || 0).toLocaleString('en-US');
 
   function build() {
@@ -337,7 +345,7 @@
       <span class="cf-ex-n"><b>${esc(x.item)}</b>
         <small>counted ${esc(n2(x.contado))} &middot; expected &asymp;${esc(n2(x.esperado))}</small>${lineaVerif(x.verificado, boton)}</span>
       <span class="cf-ex-v"><b class="${tono}">${esc(conSigno(x.dif))}</b>${
-        x.dinero != null ? `<small class="${tono}">${esc(dineroSigno(x.dinero))}</small>` : ''}</span>`;
+        x.dinero != null && veDinero() ? `<small class="${tono}">${esc(dineroSigno(x.dinero))}</small>` : ''}</span>`;
     return boton
       ? `<button class="cf-ex" type="button" data-esp="${i}">${dentro}
            <i class="ti ti-chevron-right cf-card-go" aria-hidden="true"></i></button>`
@@ -974,7 +982,9 @@
         ? Number((master.find(r => r.item === item) || {}).onHand) || 0 : null);
       const seccionVivo = cmpFin && cmpFin.hayToast ? (cmpFin.lista.length ? `
         <div class="cf-ex-sec">
-          <div class="cf-ex-k">Live vs count${cmpFin.dinero ? ' &middot; ' + esc(dineroSigno(cmpFin.dinero)) + ' this week' : ''}</div>
+          <div class="cf-ex-k">Live vs count${veDinero()
+            ? (cmpFin.dinero ? ' &middot; ' + esc(dineroSigno(cmpFin.dinero)) + ' this week' : '')
+            : ' &middot; ' + esc(conSigno(Math.round(cmpFin.lista.reduce((t, x) => t + (x.dif || 0), 0) * 10) / 10)) + ' btl this week'}</div>
           ${cmpFin.lista.map((x, i) => filaEsperado(x, i, false)).join('')}
           <div class="cf-ex-pie">${cmpFin.cortos} short &middot; ${cmpFin.sobran} over${
             // El separador va DENTRO de lo que se esconde: fuera, al
@@ -1058,12 +1068,13 @@
           <div class="cf-next-card">
             <div class="cf-next-k">Next</div>
             <div class="cf-next-h">Check the order</div>
-            <div class="cf-next-big">${pedir.n} ${pedir.n === 1 ? 'item' : 'items'} · ~${esc(dinero(pedir.dinero))}</div>
+            <div class="cf-next-big">${pedir.n} ${pedir.n === 1 ? 'item' : 'items'} · ${veDinero()
+              ? '~' + esc(dinero(pedir.dinero)) : esc(n2(pedir.botellas)) + ' btl'}</div>
             <!-- La tilde y esta linea no son adorno: el dinero sale de
                  tu precio de catalogo, no de lo que te van a cobrar. Un
                  signo de dolar a secas se lee como una factura. -->
             <div class="cf-next-s">${pedir.vendors} ${
-              pedir.vendors === 1 ? 'vendor' : 'vendors'} · at your catalogue prices</div>
+              pedir.vendors === 1 ? 'vendor' : 'vendors'}${veDinero() ? ' · at your catalogue prices' : ''}</div>
             <button class="cf-cta" id="cfGoOrder" type="button">Open Ordering</button>
           </div>
           <button class="cf-next" id="cfGoSales" type="button">

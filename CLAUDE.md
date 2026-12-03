@@ -2213,13 +2213,17 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   ventana del escritorio sólo dicen qué locaciones hay (logo, nombre, "You
   are here") y abren una; ni ventas, ni la semana, ni Sync, ni eventos, y
   no se leen. La regla, `veDin` del controlador de mobile-cambiar-locacion.
-  **Falta:** Live vs
-  count del Home del escritorio y de Finish count, Counts, y los totales
+  **Paso 4 (hecho): Live vs count** en botellas: la cifra del Home del
+  escritorio ("−6.4 btl", `cortoB`/`sobraB` de live-diagnostico) y Finish
+  count (las filas sin su dinero, "−11.5 btl this week", y "Check the
+  order" con sus botellas en vez de "~$"). **Falta:** Counts, y los totales
   de Orders, Sent e Invoices, que van en BOTELLAS (Axel, 2026-12-03:
   "solo botellas en la orden"; los precios por botella se quedan). El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
-  `test-sales-escritorio` y el 9 de `test-cambiar-locacion`.
+  `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
+  `test-cierre-conteo` y de `test-home-escritorio` y el resumen de
+  `test-live-diagnostico`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda

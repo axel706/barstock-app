@@ -104,6 +104,7 @@ grupo('el resumen');
   const r = DG.diagnosticar({ ciclos: CICLOS, filas, proveedor: () => '' });
   prueba('lo que más dinero pesa primero', r.lista.map(x => x.item).join(',') === 'B,C,A', r.lista.map(x => x.item).join(','));
   prueba('faltante y sobrante en dinero', r.corto === 110 && r.sobra === 30, JSON.stringify([r.corto, r.sobra]));
+  prueba('y en botellas, para quien no tiene Money', r.cortoB === 5 && r.sobraB === 6, JSON.stringify([r.cortoB, r.sobraB]));
   prueba('con la parte de lo vendido', r.lista[0].parte === 50 && r.lista[0].dinero === -90);
   prueba('lo vendido sin receta, del ciclo (sin lo que no es receta)', r.sinConvertir.length === 1 && r.sinConvertir[0].nombre === 'Espresso Martini' && r.sinConvertir[0].unidades === 14, JSON.stringify(r.sinConvertir));
   const muchos = [];

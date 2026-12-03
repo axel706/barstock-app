@@ -254,7 +254,7 @@ grupo('la pantalla de cierre dice que cambio, y que toca');
     /cf-next-big">\$\{pedir\.n\}/.test(src));
   // La tilde y la linea de abajo no son adorno: el dinero sale de tu
   // catalogo, no de lo que te van a cobrar.
-  prueba('el dinero va como estimacion', /· ~\$\{esc\(dinero\(pedir\.dinero\)\)\}/.test(src));
+  prueba('el dinero va como estimacion', /'~' \+ esc\(dinero\(pedir\.dinero\)\)/.test(src));
   prueba('y dice de donde sale', /at your catalogue prices/.test(src));
 
   // Un cero grande en una tarjeta destacada se lee como un fallo de
@@ -451,6 +451,31 @@ grupo('lo que se aleja del LIVE, antes y después de cerrar');
   // Sin Toast (Jockey, Harvest): la tarjeta vieja sigue, nada nuevo.
   ({ w, b } = await preparar({ sinToast: true }));
   prueba('sin Toast: ni tarjeta nueva', !b.querySelector('[data-ir="esperado"]'));
+
+  // Sin "Money" (Axel, 2026-12-03, lámina A: botellas en vez de dólares):
+  // las mismas filas y el mismo total, en botellas, y ni un $.
+  ({ w, b } = await preparar());
+  w.BarStockGuest = { activo: () => true, puede: (k) => k !== 'ver_dinero' };
+  w.BarStockCountFinish.open(() => {}, () => {});
+  await esperar(40);
+  b = w.document.getElementById('cfBody');
+  b.querySelector('[data-ir="esperado"]').click();
+  await esperar(10);
+  b = w.document.getElementById('cfBody');
+  const filasSin = [...b.querySelectorAll('[data-esp]')];
+  prueba('sin Money: las filas con su diferencia y sin dinero', filasSin.length === 5 && /−6/.test(filasSin[0].textContent) && !/\$/.test(txt(b)), txt(b).slice(0, 300));
+  ({ w, b } = await preparar());
+  w.BarStockGuest = { activo: () => true, puede: (k) => k !== 'ver_dinero' };
+  w.BarStockInventoryCloud = { replaceInventoryMaster: async () => {} };
+  w.BarStockMobile = { montado: () => false, ir() {} };
+  w.bsOpenSection = () => {};
+  w.state.master.forEach(r => { r.toOrder = 2; });
+  b.querySelector('#cfGo').click();
+  await esperar(60);
+  b = w.document.getElementById('cfBody');
+  const secSin = b.querySelector('.cf-ex-sec');
+  prueba('   después de cerrar: el total de la semana en botellas', secSin && /−11\.5 btl this week/.test(secSin.textContent), secSin && secSin.textContent.replace(/\s+/g, ' '));
+  prueba('   y en toda la pantalla, ni un $ (tampoco en "Check the order")', !/\$/.test(txt(b)) && !!b.querySelector('.cf-next-card'), txt(b));
 
   // ── Las verificaciones de media semana (Axel, 2026-11-15, A y B) ──
   // Item 1 se verificó el jueves 12 (está lejos); Item 2 el jueves y

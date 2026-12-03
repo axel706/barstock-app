@@ -110,10 +110,14 @@
     }
     lista.sort((a, b) => Math.abs(b.dinero || 0) - Math.abs(a.dinero || 0) || Math.abs(b.dif) - Math.abs(a.dif));
     const sum = (xs) => r2(xs.reduce((t, x) => t + Math.abs(x.dinero || 0), 0));
+    // Lo mismo en botellas, para quien no tiene "Money" (Axel, 2026-12-03,
+    // lámina A): sin precio también cuentan.
+    const sumB = (xs) => r2(xs.reduce((t, x) => t + Math.abs(x.dif || 0), 0));
     return {
       hay: true, fin: ult.end_day, provisional: ult.status !== 'final',
       lista: lista.slice(0, MAX), mas: Math.max(0, lista.length - MAX), total: lista.length,
       corto: sum(lista.filter(x => x.dif < 0)), sobra: sum(lista.filter(x => x.dif > 0)),
+      cortoB: sumB(lista.filter(x => x.dif < 0)), sobraB: sumB(lista.filter(x => x.dif > 0)),
       sinConvertir: (Array.isArray(ult.unconverted) ? ult.unconverted : [])
         .filter(x => x && x.nombre && /recipe missing/i.test(String(x.motivo || '')))
         .slice(0, 4).map(x => ({ nombre: String(x.nombre), unidades: Math.round(Number(x.unidades) || 0) }))
