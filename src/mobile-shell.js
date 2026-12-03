@@ -243,9 +243,14 @@
   function conTeclado(si) {
     document.body.classList.toggle('m-kb', si);
   }
+  // Sólo si el campo SIGUE teniendo el foco. La cortina de cambiar de
+  // locación y la llegada de una versión sueltan el foco en el acto,
+  // dentro del mismo aviso: el de "lo soltó" llegaba aquí ANTES que el
+  // de "lo recibió", y la barra se quedaba escondida para siempre (Axel,
+  // 2026-12-03, en video: el Home sin barra tras cambiar de locación).
   function alEnfocar(e) {
     const t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) conTeclado(true);
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && document.activeElement === t) conTeclado(true);
   }
   function alSalir(e) {
     const t = e.target;

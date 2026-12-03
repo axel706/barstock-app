@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 208 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 209 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1497,7 +1497,7 @@ mal, eran dos rectángulos a ojo) y Lillet (`lillet`). Lo vertical
 (los costados de Jack Daniel's y de Jägermeister) no va: las barras son
 renglones horizontales.
 
-**La tanda 11** (en `develop` el 2026-12-03, ESPERANDO la lámina de Axel;
+**La tanda 11** (aprobada y en main el 2026-12-03;
 las formas guardadas las cambia él a mano): de ocho fotos suyas. Siluetas
 NUEVAS de Maker's Mark (`makers_mark`, antes `squat`; foto de 1 L, en el
 inventario la de 750), Milagro (`milagro`; el Select Barrel, fuera),
@@ -1711,7 +1711,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 208 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 209 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3561,7 +3561,13 @@ un campo que recibe el foco lo suelta (el login de debajo abría el
 teclado detrás), el bloque va a una altura fija (`--lc-cy`, de
 `__bsCentro`, la misma medida que usa la llegada de una versión), el
 fondo se pasa 140 px por abajo, y la página vuelve arriba antes de
-recargar y al levantarse. **Paso 4g,
+recargar y al levantarse. **Y la barra de pestañas vuelve** (Axel, el
+mismo día, en video: tras cambiar de locación el Home salía sin ella):
+soltar el foco dentro del aviso hacía que el armazón recibiera "lo
+soltó" ANTES que "lo recibió" y se quedaba con `m-kb` (teclado
+abierto, barra escondida). `mobile-shell.alEnfocar` sólo cree en el
+teclado si el campo SIGUE con el foco; vale también para la llegada de
+una versión. Prueba: `test-barra-tras-cortina`. **Paso 4g,
 la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
 falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄
 (`.m-pill.con-logo`, `.m-pill-logo`; el nombre va en `aria-label`); sin

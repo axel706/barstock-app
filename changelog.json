@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-234553",
+    "items": [
+      "Bottom tabs come back after switching location"
+    ]
+  },
+  {
     "build": "20261202-233746",
     "items": [
       "Counting marks for 8 more bottles, Tanqueray to Tamdhu"
@@ -176,12 +182,6 @@
     "build": "20261202-152853",
     "items": [
       "The old welcome no longer shows up over Setup"
-    ]
-  },
-  {
-    "build": "20261202-151711",
-    "items": [
-      "Knob Creek: its label now matches the real bottle"
     ]
   }
 ]
