@@ -1497,6 +1497,26 @@ mal, eran dos rectángulos a ojo) y Lillet (`lillet`). Lo vertical
 (los costados de Jack Daniel's y de Jägermeister) no va: las barras son
 renglones horizontales.
 
+**La tanda 11** (en `develop` el 2026-12-03, ESPERANDO la lámina de Axel;
+las formas guardadas las cambia él a mano): de ocho fotos suyas. Siluetas
+NUEVAS de Maker's Mark (`makers_mark`, antes `squat`; foto de 1 L, en el
+inventario la de 750), Milagro (`milagro`; el Select Barrel, fuera),
+Romana Sambuca (`romana`; foto de 1 L, en el inventario la de 750),
+Seagram's 7 (`seagrams7`; el VO, fuera), Tamdhu (`tamdhu`), Stateside
+(`stateside`; "Stateside Vodka Soda Orange" es lata y se queda sin forma;
+el alambre del cierre queda fuera de la silueta: `silueta11.py` toma
+sólo el tramo de vidrio que contiene el eje) y Tanqueray (`tanqueray`,
+antes `shaker_faceted`, que conserva el No. Ten). **Smirnoff No. 21**
+(`smirnoff_21`): la MISMA forma que `smirnoff` (copiada literal, la foto
+de 1 L se aleja 0.018) con sus propias marcas; sólo la toma un nombre
+con "21" ("Smirnoff Vodka" a secas sigue en la compartida) y hoy no hay
+ningún No. 21 en el inventario. Lo calcado: la etiqueta rasgada y la
+cera de Maker's, la cinta y el Coliseo de Romana, el 7 de Seagram's (en
+la etiqueta y en la del cuello), el escudo de Tamdhu y la cinta y el
+escudo de Smirnoff. El relieve GRANDE de Stateside (STATESIDE y FEDERAL
+DISTILLING) va. Las firmas, no. Prueba: el grupo de la tanda 11 de
+`test-silueta-marcas` y el No. 21 en `test-silueta-smirnoff`.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

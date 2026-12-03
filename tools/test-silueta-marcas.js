@@ -528,5 +528,37 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
 }
 
+// ── Tanda 11 (2026-12-03): Maker's Mark, Milagro, Romana Sambuca,
+// Seagram's 7, Tamdhu, Stateside, Smirnoff No. 21 y Tanqueray ──────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['makers_mark', 'milagro', 'romana', 'seagrams7', 'tamdhu', 'stateside', 'smirnoff_21', 'tanqueray'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+  }
+  // El No. 21 es la MISMA botella que los sabores: sólo cambian las marcas.
+  prueba('smirnoff_21 tiene la forma de smirnoff', JSON.stringify(B.PROFILES.smirnoff_21.p) === JSON.stringify(B.PROFILES.smirnoff.p)
+    && B.PROFILES.smirnoff_21.asp === B.PROFILES.smirnoff.asp && B.PROFILES.smirnoff_21.yFull === B.PROFILES.smirnoff.yFull);
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de las locaciones.
+  const casos = [["Maker's Mark Bourbon", 'makers_mark'], ['Milagro Silver Tequila', 'milagro'], ['Romana Sambuca', 'romana'],
+    ["Seagram's 7 Crown Whiskey", 'seagrams7'], ['Tamdhu  12yr Speyside Single Malt Scotch', 'tamdhu'], ['Stateside Urban Craft Vodka', 'stateside'],
+    ['Tanqueray Dry Gin', 'tanqueray'], ['SMIRNOFF NO. 21 750ML', 'smirnoff_21']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Lo que va en otra botella no se lleva ésta.
+  for (const [n, k] of [['Stateside  Vodka  Soda  Orange', 'stateside'], ["Seagram's VO Canadian Whisky", 'seagrams7'],
+    ['Tanqueray No. Ten', 'tanqueray'], ['Milagro Select Barrel Reserve Reposado', 'milagro'], ['Smirnoff Vanilla Vodka', 'smirnoff_21']])
+    prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

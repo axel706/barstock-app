@@ -47,11 +47,15 @@
     // Crown Royal tiene su silueta desde la tanda 9 (2026-12-02), con sus
     // marcas: la botella es la misma en todos los sabores.
     [/\bcrown\s*royal\b/i,                        'crown_royal'],
-    [/\bmaker'?s\s*mark\b/i,                      'squat'],
+    // Maker's Mark y Tanqueray tienen su silueta desde la tanda 11
+    // (2026-12-03). El Maker's 46 va en la misma botella; el Tanqueray No.
+    // Ten, no (es alta y estriada): sigue con la de antes.
+    [/\bmaker['’]?s\s*mark\b/i,                    'makers_mark'],
     [/\bhendrick'?s\b/i,                          'apothecary_squat'],
     // Absolut tiene su silueta desde la tanda 8 (2026-12-02): la botella es
     // la misma en todos los sabores.
     [/\babsolut\b/i,                              'absolut'],
+    [/\btanqueray\b(?![\s\S]*\b(ten|10)\b)/i,        'tanqueray'],
     [/\btanqueray\b/i,                            'shaker_faceted'],
     [/\b(jose\s*cuervo|cuervo)\b/i,               'tequila_tall'],
     // Baileys tiene su forma medida, y va ANTES que la regla de "cream
@@ -93,6 +97,10 @@
     // Los Smirnoff, sabores incluidos, comparten botella. Smirnoff Ice y
     // los seltzers NO: van en botellin o lata y se cuentan enteros; sin la
     // excepcion esta regla les ponia un nivel que nunca tienen.
+    // El No. 21 tiene la MISMA botella pero su propia clave (tanda 11,
+    // 2026-12-03): sus marcas en los sabores mentirían. Sólo cuando el
+    // nombre dice 21; "Smirnoff Vodka" a secas sigue en la compartida.
+    [/\bsmirnoff\b[\s\S]*\b(no\.?\s*|#\s*)?21\b/i,       'smirnoff_21'],
     [/\bsmirnoff\b(?![\s\S]*\b(ice|seltzer)\b)/i,       'smirnoff'],
     // Silver, Reposado y Añejo comparten botella. XO Cafe y Citronge van
     // en otras, y no se les pone una forma que no es la suya.
@@ -205,6 +213,15 @@
     [/\bkahl[uú]a\b/i,                              'kahlua'],
     [/\bknob\s*creek\b/i,                           'knob_creek'],
     [/\blillet\b/i,                                 'lillet'],
+    // Tanda 11 (2026-12-03). Milagro: Silver, Reposado y Añejo van en la
+    // misma botella; el Select Barrel Reserve, no. Seagram's: sólo el 7
+    // Crown (el VO y el gin van en otras).
+    [/\bmilagro\b(?![\s\S]*\b(select|barrel)\b)/i,  'milagro'],
+    [/\bromana\b/i,                                'romana'],
+    [/\bseagram['’]?s?\s*(7|seven)\b/i,            'seagrams7'],
+    [/\btamdhu\b/i,                                'tamdhu'],
+    // "Stateside Vodka Soda Orange" es una lata: sin forma, como siempre.
+    [/\bstateside\b(?![\s\S]*\b(soda|seltzer|can)\b)/i, 'stateside'],
     [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
     [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
     [/\bcaravella\b/i,                             'caravella'],

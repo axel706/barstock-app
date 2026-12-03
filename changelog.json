@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-233746",
+    "items": [
+      "Counting marks for 8 more bottles, Tanqueray to Tamdhu"
+    ]
+  },
+  {
     "build": "20261202-223637",
     "items": [
       "The location switch logo no longer jumps"
@@ -176,13 +182,6 @@
     "build": "20261202-151711",
     "items": [
       "Knob Creek: its label now matches the real bottle"
-    ]
-  },
-  {
-    "build": "20261202-150338",
-    "items": [
-      "Count view: 8 more bottles with their own shape",
-      "High West, Jack Daniel's, Jägermeister, Kahlúa…"
     ]
   }
 ]

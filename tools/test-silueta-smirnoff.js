@@ -61,9 +61,15 @@ console.log('\nlos Smirnoff la reciben, los Ice no');
 {
   new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-assign.js'), 'utf8'))();
   const A = window.BarStockBottleAssign;
-  for (const n of ['Smirnoff Vodka', 'Smirnoff Vanilla', 'SMIRNOFF NO. 21 750ML', 'Smirnoff Raspberry']) {
+  for (const n of ['Smirnoff Vodka', 'Smirnoff Vanilla', 'Smirnoff Raspberry']) {
     const a = A.byRules({ item: n, category: 'Vodka' });
     prueba(n, a.shape === K, a.shape);
+  }
+  // El No. 21 tiene su clave desde la tanda 11 (2026-12-03): la misma
+  // botella con sus propias marcas.
+  for (const n of ['SMIRNOFF NO. 21 750ML', 'Smirnoff No 21', 'Smirnoff #21 1L']) {
+    const a = A.byRules({ item: n, category: 'Vodka' });
+    prueba(n + ' → smirnoff_21', a.shape === 'smirnoff_21', a.shape);
   }
   for (const n of ['Smirnoff Ice', 'Smirnoff Ice Red White & Berry', 'Smirnoff Seltzer']) {
     const a = A.byRules({ item: n, category: 'Beer' });
