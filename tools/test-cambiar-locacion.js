@@ -211,6 +211,11 @@ grupo('6. orden de carga y CSS');
   prueba('después de locaciones-hoy y mobile-locations', pos('mobile-cambiar-locacion.js') > pos('locaciones-hoy.js') && pos('mobile-cambiar-locacion.js') > pos('mobile-locations.js') && pos('locaciones-hoy.js') > 0);
   const css = leer('styles/mobile-app.css');
   prueba('.m-lhoy esconde lo de debajo, como Counts', /body:has\(#mScreens > :is\([^)]*\.m-lhoy[^)]*\)\) #mScreens > \.m-screen/.test(css));
+  // Axel, 2026-12-02: "esa barra debería desaparecer y todo lo de
+  // locaciones debería ser a pantalla completa". Sin las pestañas, Sync all
+  // baja a donde estaban.
+  prueba('con Locations abierta, las pestañas y su suelo se esconden', /body:has\(#mScreens > \.m-lhoy\) :is\(#mTabs, #mFloor\) \{ visibility: hidden; \}/.test(css));
+  prueba('Sync all baja al borde sin las pestañas', /#mScreens > \.m-lhoy #lhSync \{ bottom: calc\(env\(safe-area-inset-bottom, 0px\) \+ 14px\); \}/.test(css));
   prueba('el escritorio, tras desk-search y con su hoja', pos('desk-cambiar-locacion.js') > pos('desk-search.js') && pos('desk-cambiar-locacion.js') > pos('mobile-cambiar-locacion.js') && /styles\/desk-cambiar-locacion\.css\?v=/.test(html));
   prueba('#lhSync en el cristal azul de Done y fijo en su sitio', /#mScreens :is\(#mRoDone[^)]*#lhSync\)/.test(css) && /#mScreens :is\(#mTxGo, #mqMain, #moAcc[^)]*#lhSync\) \{/.test(css));
 }

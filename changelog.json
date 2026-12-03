@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-200417",
+    "items": [
+      "Locations screen is full screen: no tab bar underneath"
+    ]
+  },
+  {
     "build": "20261202-195417",
     "items": [
       "Desktop: the location button shows the logo",
@@ -180,12 +186,6 @@
     "items": [
       "Setup: connect MarginEdge from the phone or computer",
       "Setup checks no other location has that restaurant"
-    ]
-  },
-  {
-    "build": "20261202-092511",
-    "items": [
-      "Setup on the phone: connect Toast right there"
     ]
   }
 ]

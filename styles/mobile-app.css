@@ -4939,9 +4939,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-lhoy {
     position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
     overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 110px);
+    padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 84px);
     color: #f1f5f9; font-variant-numeric: tabular-nums;
   }
+  /* A pantalla completa (Axel, 2026-12-02, en el iPhone: "el menú inferior
+   * no debe estar disponible"): sin la barra de pestañas ni su suelo, y
+   * Sync all baja a donde estaba la barra. Es para mirar y cambiar de
+   * locación: el atrás de la banda es la salida. */
+  body:has(#mScreens > .m-lhoy) :is(#mTabs, #mFloor) { visibility: hidden; }
+  #mScreens > .m-lhoy #lhSync { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .m-lhoy > .m-tx-hueco { height: calc(var(--m-base) * 1); }
   .m-lh-car { margin-top: 10px; padding: 13px; border-radius: 20px; cursor: pointer;
     background: var(--tinta); border: 1px solid var(--tinta-borde); }
   .m-lhoy > .m-lh-car:first-child { margin-top: 0; }

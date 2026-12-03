@@ -3467,7 +3467,10 @@ dentro el ↻ (un botón en otro no es HTML válido). Tocar una la abre
 la de aquí, avisa `toastSalesUpdated`; "Sync all · N" (`#lhSync`, el
 cristal de Done) todas las que tienen Toast; un fallo, "Sync failed · lo
 que contestó" en su tarjeta. `location-access` da ahora
-`toastRestaurantGuid`. Prueba: `test-cambiar-locacion`. Falta: Jockey si
+`toastRestaurantGuid`. **A pantalla completa** (Axel, el mismo día: "esa
+barra debería desaparecer"): con `.m-lhoy` abierta, `#mTabs` y su suelo
+`#mFloor` van en `visibility: hidden` y Sync all baja al borde (14 px
+sobre la zona segura); al cerrar vuelven. Prueba: `test-cambiar-locacion`. Falta: Jockey si
 tiene Toast y la cortina (4f). **Paso 4g,
 la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
 falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄
