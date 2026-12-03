@@ -687,7 +687,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -705,7 +705,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -860,7 +860,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Antes era azul sólido con el texto oscuro (.m-tab.on, más abajo:
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -869,13 +869,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync):active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* "It arrived before the count" de la factura (Axel, 2026-11-18,
    * lámina B): el mismo cristal, en violeta, para que no se confunda
@@ -4924,6 +4924,67 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     background: center / contain no-repeat; }
   /* Las iniciales, en el hueco del logo: los nombres, alineados. */
   .m-lc-ct > .m-lc-ini { margin-inline: calc(var(--m-base) * 1.3); }
+  /* ── Cambiar de locación (mobile-cambiar-locacion.js, Axel 2026-12-02,
+   * lámina "Switch location · the screen", C2) ──
+   * Una pantalla fija como Counts (la misma forma, y en la regla de :has
+   * que esconde lo de debajo). Cada locación, una tarjeta Tinta con lo de
+   * hoy; la de aquí con su borde verde. Las tarjetas NO son <button>:
+   * llevan dentro el ↻, y un botón dentro de otro no es HTML válido. */
+  .m-lhoy {
+    position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 8990;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: calc(52px + env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 110px);
+    color: #f1f5f9; font-variant-numeric: tabular-nums;
+  }
+  .m-lh-car { margin-top: 10px; padding: 13px; border-radius: 20px; cursor: pointer;
+    background: var(--tinta); border: 1px solid var(--tinta-borde); }
+  .m-lhoy > .m-lh-car:first-child { margin-top: 0; }
+  .m-lh-car.aqui { border-color: rgba(74,222,128,.55); }
+  .m-lh-cab { display: flex; align-items: center; gap: 10px; }
+  .m-lh-logo { flex: none; width: calc(var(--m-base) * 4.3); height: calc(var(--m-base) * 2); background: center / contain no-repeat; }
+  .m-lh-ini { flex: none; width: calc(var(--m-base) * 2.7); height: calc(var(--m-base) * 2.7); margin-inline: calc(var(--m-base) * .8);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--lc, #94a3b8); color: #0f172a; font-size: var(--m-small); font-weight: 800; }
+  .m-lh-n { flex: 1; min-width: 0; }
+  .m-lh-n b { display: block; font-size: var(--m-strong); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-lh-n small { display: block; font-size: var(--m-meta); color: #a9bacd; }
+  .m-lh-aqui { display: block; font-style: normal; font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4ade80; }
+  .m-lh-go { flex: none; color: #7dd3fc; font-size: var(--m-strong); }
+  /* El ↻: un círculo pequeño con id de pantalla delante (el radio de
+   * app.css), sin el desenfoque de los botones (va sobre la Tinta). */
+  #mScreens .m-lh-sync { flex: none; align-self: flex-start; width: calc(var(--m-base) * 2.2); height: calc(var(--m-base) * 2.2);
+    padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border-radius: 50% !important; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    color: #e2e8f0; font-size: var(--m-strong); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #mScreens .m-lh-sync.gira i { animation: m-lh-gira 1s linear infinite; }
+  @keyframes m-lh-gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #mScreens .m-lh-sync.gira i { animation: none; } }
+  .m-lh-cajas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .m-lh-cajas.dos { grid-template-columns: repeat(2, 1fr); }
+  .m-lh-c { min-width: 0; padding: 7px 9px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+  .m-lh-c b { display: block; font-family: var(--m-poster); font-weight: 900; font-size: calc(var(--m-figure) * .9); line-height: 1.05;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-lh-c small { display: block; margin-top: 2px; font-size: var(--m-meta); color: #a9bacd; }
+  .m-lh-k { display: block; font-size: var(--m-meta); color: #a9bacd; }
+  .m-lh-c.liq b { color: #fcd34d; }
+  .m-lh-c.ev { background: rgba(167,139,250,.1); border-color: rgba(167,139,250,.3); }
+  .m-lh-c.ev b { color: #c4b5fd; }
+  .m-lh-pil { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: var(--m-meta); font-weight: 800; }
+  .m-lh-pil.up { color: #86efac; background: rgba(52,211,153,.14); }
+  .m-lh-pil.dn { color: #fca5a5; background: rgba(248,113,113,.14); }
+  .m-lh-pil.eq { color: #cbd5e1; background: rgba(255,255,255,.08); }
+  .m-lh-lin { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; font-size: var(--m-small); }
+  .m-lh-lin b { font-family: var(--m-poster); font-weight: 900; font-size: calc(var(--m-figure) * 1.1); color: #fcd34d; }
+  .m-lh-lin em { margin-left: auto; font-style: normal; font-size: var(--m-meta); color: #a9bacd; }
+  .m-lh-barra { display: flex; gap: 2px; height: 12px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.06); }
+  .m-lh-barra i { display: block; height: 100%; }
+  .m-lh-barra .liq { background: #fbbf24; } .m-lh-barra .cer { background: #64748b; } .m-lh-barra .otr { background: #334155; }
+  .m-lh-ley { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: var(--m-meta); color: #7f8ea3; }
+  .m-lh-ley span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; }
+  .m-lh-ley .liq { color: #fcd34d; font-weight: 800; }
+  .m-lh-ley .liq::before { background: #fbbf24; } .m-lh-ley .cer::before { background: #64748b; } .m-lh-ley .otr::before { background: #334155; }
+  .m-lh-nada { margin-top: 8px; font-size: var(--m-small); color: #93c5fd; }
+  .m-lh-mal { margin-top: 8px; font-size: var(--m-small); color: #fcd34d; }
   .m-lc-n { flex: 1; min-width: 0; font-size: var(--m-strong); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .m-lc-aqui { margin-left: 8px; font-style: normal; font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4ade80; }
   .m-lc-res { flex: none; padding: 6px 12px; border-radius: 999px; font-size: var(--m-small); font-weight: 700;
@@ -6525,8 +6586,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * salir; al volver, vuelve igual). visibility y no display: lo de
    * debajo conserva su scroll. #mDock es la barra de búsqueda acoplada,
    * que cuelga del body. */
-  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc, .m-alta)) #mScreens > .m-screen,
-  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc, .m-alta)) #mDock,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc, .m-alta, .m-lhoy)) #mScreens > .m-screen,
+  body:has(#mScreens > :is(.m-ro, .m-conteos, .m-trip, .m-tsc, .m-alta, .m-lhoy)) #mDock,
   #mScreens > .m-screen.on:has(> .m-ed) > :not(.m-ed),
   body:has(#mScreens > .m-screen.on > .m-ed) #mDock { visibility: hidden; }
   .m-ro-sum { margin-top: 6px; font-size: var(--m-small); color: #9fb0c4; }
@@ -6576,13 +6637,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
     font-size: var(--m-strong); font-weight: 800; cursor: pointer;
   }
-  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear, #maGo, #lcCrear):disabled { opacity: .55 !important; }
+  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
   /* Resend / Reopen de Sent van juntos en un bloque (#mhAcc), fijo con
    * la regla de arriba: el bloque reparte, los botones llevan el alto
    * de Done. Reopen, redondo: tan ancho como alto. Confirmando, el

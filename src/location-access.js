@@ -38,7 +38,10 @@
       accountId: row.account_id,
       locationId: row.location_id,
       name: row.locations?.name || '',
-      weeklyResetAt: row.locations?.weekly_reset_at || null
+      weeklyResetAt: row.locations?.weekly_reset_at || null,
+      // La pantalla de cambiar de locación (2026-12-02) sólo lee Toast de
+      // las que lo tienen: sin esto, a Harvest le preguntaría por nada.
+      toastRestaurantGuid: row.locations?.toast_restaurant_guid || null
     })).filter(location => location.name);
   }
 

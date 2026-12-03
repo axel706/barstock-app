@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-193429",
+    "items": [
+      "Location button opens a screen with today's sales",
+      "Sync all locations at once"
+    ]
+  },
+  {
     "build": "20261202-192207",
     "items": [
       "Behind-the-scenes fixes"
@@ -178,13 +185,6 @@
     "build": "20261202-085607",
     "items": [
       "Setup on the phone: vendors, codes and delivery"
-    ]
-  },
-  {
-    "build": "20261202-084156",
-    "items": [
-      "Setup on the phone: add and fill products",
-      "One product at a time, with suggestions"
     ]
   }
 ]

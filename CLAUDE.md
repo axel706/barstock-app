@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 206 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 207 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1690,7 +1690,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 206 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 207 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3453,8 +3453,23 @@ semanas de `toast_sales_days` y los eventos DEFINITE de hoy de TripleSeat
 (la suma de `contrato`, uno sin él aparte) y nunca lanzan: cada locación
 dice su error sin tumbar a las demás; sin Toast (Harvest) no se lee.
 `sincronizarTodas` pide `sync` de hoy a las que tienen Toast, a la vez,
-cada una con lo que contestó. Prueba: `test-locaciones-hoy`. Falta: Jockey
-si tiene Toast y la pantalla. Prueba: "sync: guarda el total de la locación" en
+cada una con lo que contestó. Prueba: `test-locaciones-hoy`. **Paso 4d,
+la pantalla del teléfono (hecho):** `src/mobile-cambiar-locacion.js`
+(`BarStockMobileCambiar`), la abre la píldora del Home (`abrirLocs` de
+mobile-home; la hoja de nombres queda sólo si el módulo no cargó). Fija
+como Counts (`.m-lhoy`, en la regla de `:has` que esconde lo de debajo),
+"Locations" en la banda: la de aquí primero con su borde verde; cada una
+con Toast, la tarjeta C2 (Net sales y su píldora, Liquor & wine, Events
+sólo si hay, la parte de licor y vino con su barra y su leyenda); sin
+Toast (Harvest), una fila con ›. Las tarjetas NO son `<button>`: llevan
+dentro el ↻ (un botón en otro no es HTML válido). Tocar una la abre
+(recarga, como antes); la de aquí sólo cierra. ↻ sincroniza ésa y, si es
+la de aquí, avisa `toastSalesUpdated`; "Sync all · N" (`#lhSync`, el
+cristal de Done) todas las que tienen Toast; un fallo, "Sync failed · lo
+que contestó" en su tarjeta. `location-access` da ahora
+`toastRestaurantGuid`. Prueba: `test-cambiar-locacion`. Falta: Jockey si
+tiene Toast, la ventana del escritorio (4e), la cortina (4f) y la píldora
+con el logo (4g). Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
 ## Pendientes conocidos

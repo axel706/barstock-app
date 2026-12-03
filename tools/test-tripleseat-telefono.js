@@ -155,7 +155,7 @@ function entorno(resp) {
   prueba('después de eventos-pedido y antes de mobile-home', pos('mobile-tripleseat.js') > pos('eventos-pedido.js') && pos('mobile-tripleseat.js') < pos('mobile-home.js') && pos('eventos-pedido.js') > 0);
   const css = leer('styles/mobile-app.css');
   prueba('las pestañas en la MISMA regla de cristal que #mhTabs', /:is\(#mhTabs, #mcTabs, #mtTabs/.test(css));
-  prueba('lo de debajo se esconde con la regla de :has de Counts y Running out', /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos, \.m-trip(, \.m-tsc)?(, \.m-alta)?\)\) #mScreens > \.m-screen/.test(css));
+  prueba('lo de debajo se esconde con la regla de :has de Counts y Running out', /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos, \.m-trip(, \.m-tsc)?(, \.m-alta)?(, \.m-lhoy)?\)\) #mScreens > \.m-screen/.test(css));
 
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);

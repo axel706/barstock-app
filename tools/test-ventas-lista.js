@@ -174,7 +174,7 @@ grupo('la pantalla');
 grupo('lo de debajo se esconde, y las pestañas son de cristal');
 {
   const css = leer('styles/mobile-app.css');
-  prueba('la regla de :has de Counts, TripleSeat y Running out', /body:has\(#mScreens > :is\([^)]*\.m-tsc(, \.m-alta)?\)\) #mScreens > \.m-screen/.test(css));
+  prueba('la regla de :has de Counts, TripleSeat y Running out', /body:has\(#mScreens > :is\([^)]*\.m-tsc(, \.m-alta)?(, \.m-lhoy)?\)\) #mScreens > \.m-screen/.test(css));
   prueba('la misma pantalla fija de TripleSeat, no una copia', /:is\(\.m-trip, \.m-tsc\) \{\s*position: fixed/.test(css));
   prueba('#mvTabs en la regla de cristal de #mhTabs', /:is\(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, \.m-ts-seg\)/.test(css));
 }

@@ -3329,6 +3329,10 @@
 
   function abrirLocs() {
     if (!Array.isArray(_locs) || _locs.length < 2) return;
+    // Desde el 2026-12-02 la píldora abre la pantalla de locaciones con lo
+    // de hoy de cada una (mobile-cambiar-locacion.js, lámina C2). La hoja
+    // de nombres de abajo queda sólo si esa pantalla no cargó.
+    if (window.BarStockMobileCambiar) return window.BarStockMobileCambiar.abrir();
     const activa = cfgNombre();
 
     const hoja = document.createElement('div');

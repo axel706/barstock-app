@@ -107,7 +107,7 @@ const MC = fs.existsSync(path.join(RAIZ, 'src/mobile-counts.js')) ? leer('src/mo
   banda.atras();
   prueba('el de la lista cierra', !D.querySelector('.m-conteos') && banda.salio > 0 && banda.sinPestana === false);
   prueba('las pestañas, en la MISMA regla del cristal de #mhTabs', /:is\(#mhTabs, #mcTabs, (#mtTabs, )?(#mvTabs, )?#moBase, \.m-ts-seg\),[^{]{0,200}\{\s*-webkit-backdrop-filter: blur\(10px\)/.test(CSS) && /:is\(#mhTabs, #mcTabs, (#mtTabs, )?(#mvTabs, )?#moBase\) button\.on/.test(CSS));
-  prueba('lo de debajo se esconde (la regla de :has, junto a Running out)', /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?(, \.m-alta)?\)\) #mScreens > \.m-screen/.test(CSS));
+  prueba('lo de debajo se esconde (la regla de :has, junto a Running out)', /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?(, \.m-alta)?(, \.m-lhoy)?\)\) #mScreens > \.m-screen/.test(CSS));
   prueba('el filtro, a 16 px en el dedo (iOS no hace zoom)', /\.m-cnt-q #mcQ \{ font-size: max\(16px/.test(CSS));
   // Axel, 2026-11-29, en el iPhone: el "1 match" de Do we have salía
   // encima del texto de la barra. `.m-cnt` era la clase de ese contador

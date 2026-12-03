@@ -313,7 +313,8 @@ grupo('8 · el fondo de la app, no uno opaco (Axel, 2026-11-15)');
     // Desde el 2026-11-29 la regla es la misma para Counts (.m-conteos).
     // Y TripleSeat (.m-trip), el mismo día.
     // Y Setup del teléfono (.m-alta), el 2026-12-02.
-    /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?(, \.m-alta)?\)\) #mScreens > \.m-screen/.test(css) && /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?(, \.m-alta)?\)\) #mDock/.test(css));
+    // Y cambiar de locación (.m-lhoy), el 2026-12-02.
+    /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?(, \.m-alta)?(, \.m-lhoy)?\)\) #mScreens > \.m-screen/.test(css) && /body:has\(#mScreens > :is\(\.m-ro, \.m-conteos(, \.m-trip)?(, \.m-tsc)?(, \.m-alta)?(, \.m-lhoy)?\)\) #mDock/.test(css));
   prueba('con Edit item abierta, el resto de Inventory y la barra acoplada no se ven',
     /\.m-screen\.on:has\(> \.m-ed\) > :not\(\.m-ed\)/.test(css) && /body:has\(#mScreens > \.m-screen\.on > \.m-ed\) #mDock/.test(css));
   prueba('sin la marca de antes en el body', !/m-ro-abierta/.test(css + leer('src/mobile-running-out.js')));
