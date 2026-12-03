@@ -2143,6 +2143,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cf-b .m-gira { animation: mSyncGira 1s linear infinite; }
   body.m-shell .m-cf-b:disabled { opacity: .7; cursor: default; }
   .m-cf-v { margin-top: 6px; font-size: var(--m-title); font-weight: 800; color: #fff; letter-spacing: -.4px; white-space: nowrap; }
+  /* "btl" pegado a Sold sin el permiso Money (lámina A): la unidad,
+     más chica, para que la cifra no crezca. */
+  .m-cf-u { font-size: .55em; font-weight: 700; letter-spacing: 0; color: rgba(255,255,255,.7); }
   /* La línea bajo la cifra; su fila y la del botón las alinea el
    * subgrid de .m-cf. */
   .m-cf-d { margin-top: 2px; font-size: var(--m-meta); color: #a9bacd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

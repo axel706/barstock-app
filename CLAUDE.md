@@ -2193,7 +2193,21 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   `sync`, `send`). El candado de escrituras de `guest.js` es sólo para
   quien no puede hacer nada más que recetas. Un candado por permiso
   necesita RLS por usuario: Fase 0.
-- **Sin hacer, por dibujar:** "Money" sale como "Soon" y no se puede tocar.
+- **"Money"** (`ver_dinero`; Axel, 2026-12-03, lámina "Money · when it's
+  off", A: botellas en vez de dólares, "el dinero que sí pueden ver sería
+  cuánto cuesta una botella y el on the shelf"). Sigue "Soon" en People
+  hasta que esté entero; se construye por pasos. **Paso 1 (hecho): el
+  Home y la tarjeta de Toast**, teléfono y escritorio (es la misma
+  cuenta): Sold en botellas ("186 btl", su % contra lo normal en
+  botellas), Spent tapado con el candado (no tiene versión en botellas),
+  On the shelf igual, y la tarjeta de Toast sin Bottles | $ ni Full
+  report. La regla es `veDinero()` de mobile-home. **Falta:** la pantalla
+  Toast (Money) y Sales del escritorio, Locations (Net sales), Live vs
+  count del Home del escritorio y de Finish count, Counts, y los totales
+  de Orders, Sent e Invoices (los precios por botella se quedan; si un
+  total de orden se ve o no, se le pregunta). El correo de la mañana va
+  a direcciones, no a personas: no lo cubre. Prueba: el último grupo de
+  `test-home-secciones`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda

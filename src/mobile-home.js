@@ -2864,10 +2864,19 @@
       partes.push(cifraTapada('gasto', 'Spent this cycle', LOGO_ME));
       return { partes, arreglar: 0, E };
     }
+    // Sin "Money" (Axel, 2026-12-03, lámina A, "el dinero que sí pueden
+    // ver sería cuánto cuesta una botella y el on the shelf"): Sold dice
+    // botellas en vez de dólares, con su % contra lo normal en botellas, y
+    // Spent se tapa: no tiene versión en botellas. On the shelf, igual.
+    const din = veDinero();
     if (!sabeVentas && conToastAqui() !== false) partes.push(cifraCargando({ id: 'ayer', k: 'Sold' }));
     if (ayer || H) {
-      const n = ayer && ayer.normalDinero;
-      const pct = ayer && n ? Math.round((ayer.dinero - n) / n * 100) : null;
+      const n = ayer && (din ? ayer.normalDinero : ayer.normalBotellas);
+      const pct = ayer && n ? Math.round(((din ? ayer.dinero : ayer.botellas) - n) / n * 100) : null;
+      // En botellas, la unidad va pegada al número: "186" a secas no dice
+      // de qué es, y en la línea de abajo ya van el día y el %.
+      const cifraVenta = (x) => din ? money(x.dinero)
+        : Math.round(Number(x.botellas) || 0).toLocaleString('en-US') + '<small class="m-cf-u"> btl</small>';
       const lineaAyer = ayer ? esc(ayer.dia) + (pct === null ? '' : ' · <span class="' + (pct >= 0 ? 'm-cf-sube' : 'm-cf-baja') + '">' +
           (pct >= 0 ? '↗ ' : '↘ ') + Math.abs(pct) + '%</span>') : '&nbsp;';
       const hora = H && H.sincronizado ? horaNY(H.sincronizado) : '';
@@ -2882,7 +2891,7 @@
           // parte; "none today yet · 6:12 PM" se cortaba.
           : H ? 'no sales yet' : '',
         sTono: st && st.error ? 'm-cf-err' : '',
-        v: conHoy ? money(H.dinero) : ayer ? money(ayer.dinero) : '—',
+        v: conHoy ? cifraVenta(H) : ayer ? cifraVenta(ayer) : '—',
         // Vender más es bueno: verde arriba. (.m-up/.m-down son del gasto,
         // donde va al revés.)
         d: conHoy ? 'so far today' : lineaAyer,
@@ -2896,7 +2905,8 @@
     // cifras provisionales que cambiaban al llegar.
     const Pm = window.BarStockMarginEdgePurchases;
     const gastoCargando = E === null || (Pm && typeof Pm.calcularPrecios === 'function' && !_preciosLeidos);
-    if (gastoCargando) partes.push(cifraCargando({ id: 'gasto', k: 'Spent this cycle', logo: LOGO_ME }));
+    if (!din) partes.push(cifraTapada('gasto', 'Spent this cycle', LOGO_ME));
+    else if (gastoCargando) partes.push(cifraCargando({ id: 'gasto', k: 'Spent this cycle', logo: LOGO_ME }));
     else partes.push(cifra({
       id: 'gasto', k: 'Spent this cycle', v: g ? money(g.total) : '…',
       // El archivo que dio Axel, tal cual (assets/brands/, como el de
@@ -2911,7 +2921,7 @@
       btn: arreglar ? 'Review' : E && E.conectado === false ? 'MarginEdge'
         : '<i class="ti ti-refresh" aria-hidden="true"></i> Sync'
     }));
-    return { partes, arreglar, E };
+    return { partes, arreglar: din ? arreglar : 0, E };
   }
 
   // `s`: una línea de estado bajo el título (Axel, 2026-11-13: "va
@@ -2931,6 +2941,11 @@
   function veOrdenes() {
     const g = window.BarStockGuest;
     return !g || !g.puede || g.puede('ver_ordenes');
+  }
+  // ¿Ve esta persona dinero (permiso "Money")? Sin el armazón, sí.
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
   }
   // El rótulo de lo tapado. "Not in bartender mode" es de Axel; a quien
   // no está en ese modo (un Manager al que se le apagó) no se le puede
@@ -3182,7 +3197,10 @@
     while (i > 0 && sem[i].futuro) i--;
     const d = esSem ? W.total : sem[i];
     const nomDia = (x) => x.semana ? x.dia : x.esHoy ? 'Today' : x.dia;
-    const din = _vista === 'dinero';
+    // Sin "Money" (lámina A), sólo botellas: sin el $ ni Full report, que
+    // es el reporte en dinero. Lo elegido antes no lo reabre.
+    const puedeDin = veDinero();
+    const din = puedeDin && _vista === 'dinero';
     const valor = (x) => din ? x.dinero : x.botellas;
     const normal = (x) => din ? x.normalDinero : x.normalBotellas;
     const tope = Math.max(1e-9, ...sem.map(x => Math.max(valor(x), normal(x) || 0)));
@@ -3244,10 +3262,10 @@
           </span>
           <span class="m-ts-acc">
             ${compacta && top.length ? `<button type="button" class="m-ts-mas" data-mas>${din ? 'Full report' : 'All products'} <i class="ti ti-chevron-right" aria-hidden="true"></i></button>` : ''}
-            <span class="m-ts-seg" role="group" aria-label="Show bottles or money">
+            ${puedeDin ? `<span class="m-ts-seg" role="group" aria-label="Show bottles or money">
               <button type="button" class="${din ? '' : 'on'}" data-v="botellas">Bottles</button>
               <button type="button" class="${din ? 'on' : ''}" data-v="dinero">$</button>
-            </span>
+            </span>` : ''}
           </span>
         </div>
         <div class="m-ts-sem" role="group" aria-label="Week">
@@ -3279,7 +3297,7 @@
                 ? esc(String(Math.round(x.unidades))) + ' sold' : 'bottles'}</small></span></div>`).join('')}
           </div>` : ''}
         ${!compacta ? `<div class="m-ts-pie">
-            <button type="button" class="m-ts-mas" data-mas="dinero">Full report</button>
+            ${puedeDin ? '<button type="button" class="m-ts-mas" data-mas="dinero">Full report</button>' : ''}
             <button type="button" class="m-ts-mas" data-mas="botellas">All products <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
           </div>` : ''}
       </div>`;
@@ -3294,7 +3312,7 @@
     caja.querySelectorAll('[data-mas]').forEach(mas => {
       mas.onclick = () => {
         const S = window.BarStockMobileSales;
-        if (S) S.abrir({ vista: mas.dataset.mas || _vista, atras, dia: esSem ? 'sem' : i });
+        if (S) S.abrir({ vista: mas.dataset.mas || (din ? 'dinero' : 'botellas'), atras, dia: esSem ? 'sem' : i });
       };
     });
     // ‹ una semana atrás, › una adelante. Al cambiar, se elige su último

@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261203-113428",
+    "items": [
+      "Without Money: Sold shows bottles, Spent is covered",
+      "Toast card without the $ view when Money is off"
+    ]
+  },
+  {
     "build": "20261203-090037",
     "items": [
       "People: Orders and invoices can be turned on or off",
@@ -177,12 +184,6 @@
     "items": [
       "Bigger, bolder card titles on Home",
       "Running out first: Live moved to the right"
-    ]
-  },
-  {
-    "build": "20261202-162052",
-    "items": [
-      "iPad portrait: the sidebar button no longer opens locations"
     ]
   }
 ]

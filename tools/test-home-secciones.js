@@ -353,6 +353,29 @@ grupo('sin "Orders and invoices" (2026-12-03, lámina B)');
     !/bartender/i.test(txt(m.host.querySelector('#mhCifras'))), txt(m.host.querySelector('#mhCifras')));
 }
 
+grupo('sin "Money" (2026-12-03, lámina A: botellas en vez de dólares)');
+{
+  const me = { conectado: true, total: 4310, facturas: [], porDia: {} };
+  const cf = (h, id) => h.querySelector('#mhCifras [data-cf="' + id + '"]');
+  const { host } = await entorno({ sin: ['ver_dinero'], modoBartender: true, me, meDesde: '2026-11-09' });
+  const cifras = txt(host.querySelector('#mhCifras'));
+  prueba('On the shelf sigue, sin tapar (su dinero sí: Axel)', !!cf(host, 'estante'), cifras);
+  const sold = cf(host, 'ayer') && cf(host, 'ayer').closest('.m-cf-c');
+  prueba('Sold sigue, con su Sync', !!sold);
+  prueba('Sold en botellas, sin dólares', sold && !/\$/.test(txt(sold)) && /\d btl/.test(txt(sold)), sold && txt(sold));
+  const tapas = [...host.querySelectorAll('#mhCifras [data-cf-tapa]')].map(t => t.dataset.cfTapa);
+  prueba('Spent, tapada en su sitio', JSON.stringify(tapas) === '["gasto"]', JSON.stringify(tapas));
+  prueba('ni el gasto llega a la página', !/4,310/.test(cifras), cifras);
+  const ts = host.querySelector('#mhVentas');
+  prueba('Toast: sin el botón $', !ts.querySelector('[data-v="dinero"]'));
+  prueba('Toast: sin Full report (es el de dinero)', !ts.querySelector('[data-mas="dinero"]') && !!ts.querySelector('[data-mas="botellas"]'));
+  prueba('Toast: ningún dólar en la tarjeta', !/\$/.test(txt(ts)), txt(ts));
+  prueba('MarginEdge sigue en las pestañas (es de Orders and invoices)', tabs(host).some(t => /MarginEdge/.test(t.textContent)));
+  const ambos = await entorno({ sin: ['ver_dinero', 'ver_ordenes'], modoBartender: true, me, meDesde: '2026-11-09' });
+  const t2 = [...ambos.host.querySelectorAll('#mhCifras [data-cf-tapa]')].map(t => t.dataset.cfTapa);
+  prueba('sin los dos, Sold y Spent tapadas como sin Orders', JSON.stringify(t2) === '["ayer","gasto"]', JSON.stringify(t2));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
 })();
