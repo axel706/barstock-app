@@ -52,6 +52,13 @@
     min-width: 0;
   }
   #dkHome .dkh-cf.dkh-am { border-color: rgba(252, 211, 77, .5); }
+  /* Sin "Orders and invoices" (Axel, 2026-12-03, B): el título y, donde
+   * iban la cifra y su línea, el candado con su rótulo. */
+  #dkHome .dkh-tapa { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 62px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, .18);
+    font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a9bacd; }
+  #dkHome .dkh-tapa .ti { font-size: 16px; }
+  body.light #dkHome .dkh-tapa { color: #475569; border-color: rgba(15, 23, 42, .2); }
   /* Los títulos en póster, como en el teléfono (Axel, 2026-12-02): la
    * letra condensada; lo de la derecha (≈1,204 bottles, la hora del
    * Sync) sigue en la letra de la app. */

@@ -1564,7 +1564,13 @@
   // Sale con algo por comprar o con algo pedido que aún no llega
   // (fase 4): si no, al pedirlo todo se iría con lo pedido dentro.
   const hayToBuy = () => { const t = TB(); return !!(t && (t.visible ? t.visible() : t.cuantos && t.cuantos() > 0)); };
-  const secciones = () => hayToBuy() ? [{ id: 'buy', n: 'To buy' }].concat(SECCIONES) : SECCIONES;
+  // Sin "Orders and invoices" (Axel, 2026-12-03, lámina B): Orders se
+  // queda con lo que viene, To buy y Open; Sent e Invoices (lo pedido y
+  // lo pagado) se van.
+  const veOrdenes = () => { const g = window.BarStockGuest; return !g || !g.puede || g.puede('ver_ordenes'); };
+  const permitida = (id) => veOrdenes() || (id !== 'sent' && id !== 'inv');
+  const secciones = () => (hayToBuy() ? [{ id: 'buy', n: 'To buy' }].concat(SECCIONES) : SECCIONES)
+    .filter(x => permitida(x.id));
 
   // ¿La sección activa está dentro de un detalle? Entonces el
   // segmentado estorba: un detalle es otro nivel, y dejar ahí tres
@@ -1762,6 +1768,8 @@
     _host = host;
     // To buy sin nada que comprar ya no tiene pestaña: a Open.
     if (_sec === 'buy' && !hayToBuy() && TB() && TB().cuantos() !== null) _sec = 'open';
+    // Sent o Invoices sin permiso (un enlace, la campana): a Open.
+    if (!permitida(_sec)) _sec = 'open';
     const cuerpo = _esc ? host : marco(host);
     try { pintarSeccion(cuerpo); }
     finally { if (_esc && _esc.alCambiar) _esc.alCambiar({ sec: _sec, vendor: _vendor, revisar: _revisar }); }
@@ -1838,7 +1846,7 @@
   // sin saber que viven dentro de Orders. Antes se hacía con
   // `BarStockMobile.ir('invoices')`, que ya no existe como pantalla.
   function abrirSeccion(id) {
-    _secPedida = (id === 'sent' || id === 'inv' || id === 'buy') ? id : 'open';
+    _secPedida = (id === 'sent' || id === 'inv' || id === 'buy') && permitida(id) ? id : 'open';
     if (window.BarStockMobile) window.BarStockMobile.ir('orders');
   }
 

@@ -225,6 +225,20 @@ grupo('"Order N items" en el cristal azul de los botones de abajo');
     /<div class="m-tx-hueco"><\/div>\$\{ir\}/.test(js));
 }
 
+grupo('sin "Orders and invoices": sólo lo que viene (2026-12-03, lámina B)');
+{
+  const t = montar({ sin: ['ver_ordenes'] });
+  await esperar(20);
+  prueba('To buy y Open, sin Sent ni Invoices', JSON.stringify(pestanas(t.host)) === '["buy","open"]', JSON.stringify(pestanas(t.host)));
+  const v = montar({ sin: ['ver_ordenes'], lista: [] });
+  await esperar(20);
+  prueba('sin lista, sólo Open', JSON.stringify(pestanas(v.host)) === '["open"]', JSON.stringify(pestanas(v.host)));
+  v.w.BarStockMobileOrders.abrirSeccion('inv');
+  v.def.show(v.host);
+  await esperar(20);
+  prueba('pedir Invoices (la campana) lleva a Open', !v.host.querySelector('.inv') && v.host.querySelector('[data-sec="open"]').classList.contains('on'));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
 })();

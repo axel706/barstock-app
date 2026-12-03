@@ -318,6 +318,17 @@
   }
 
   function htmlCifra(o) {
+    // Tapada (sin "Orders and invoices"): las cifras son las del teléfono
+    // (mobile-home.cifras) y llegan sin número ni botón. _oGasto se
+    // suelta: el avance de un Sync no debe volver a pintarla destapada.
+    if (o.tapa) {
+      if (o.id === 'gasto') _oGasto = null;
+      return `
+      <div class="dkh-cf dkh-tapada" data-cf-tapa="${esc(o.id)}">
+        <div class="dkh-cf-k"><span>${o.logo || ''}${o.k}</span></div>
+        <div class="dkh-tapa"><i class="ti ti-lock" aria-hidden="true"></i><span>${esc(o.tapa)}</span></div>
+      </div>`;
+    }
     if (o.id === 'gasto') { _oGasto = o; return htmlGasto(o); }
     const btn = o.id === 'estante' ? 'Details' : o.id === 'ayer' ? o.btn : '';
     return `

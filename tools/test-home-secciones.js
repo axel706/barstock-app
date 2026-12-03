@@ -106,6 +106,7 @@ async function entorno(o) {
     w.BarStockMorningReport = { facturas: async () => ({ lista: o.meEstados || [] }) };
     w.BarStockMobileOrders = { abrirSeccion: (x) => { w.__me.inv++; w.__me.sec = x; } };
   }
+  if (o.sin) w.BarStockGuest = { puede: (k) => o.sin.indexOf(k) < 0, activo: () => !!o.modoBartender, nombre: () => 'Leo' };
   new Function(leer('src/mobile-home.js'))();
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   const host = w.document.createElement('div');
@@ -329,6 +330,27 @@ grupo('nada se sale de la tarjeta');
   const em = (/\.m-ts-t em\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
   prueba('el nombre se corta con "…"', /min-width:\s*0/.test(span) && /text-overflow:\s*ellipsis/.test(span) && /overflow:\s*hidden/.test(span), span.trim());
   prueba('y la comparación no cede', /flex:\s*0 0 auto/.test(em) && /white-space:\s*nowrap/.test(em), em.trim());
+}
+
+grupo('sin "Orders and invoices" (2026-12-03, lámina B)');
+{
+  const base = await entorno({ me: { conectado: true, total: 4310, facturas: [], porDia: {} }, meDesde: '2026-11-09' });
+  const cf = (h, id) => h.querySelector('#mhCifras [data-cf="' + id + '"]');
+  prueba('con el permiso: Sold y Spent con su botón', !!cf(base.host, 'ayer') && !!cf(base.host, 'gasto'));
+  const { host } = await entorno({ sin: ['ver_ordenes'], modoBartender: true, me: { conectado: true, total: 4310, facturas: [], porDia: {} }, meDesde: '2026-11-09' });
+  prueba('sin MarginEdge en las pestañas', JSON.stringify(tabs(host).map(t => t.textContent.trim())) === JSON.stringify(['Toast', 'TripleSeat']),
+    tabs(host).map(t => t.textContent.trim()).join(','));
+  prueba('y su tarjeta escondida', !visible(host, '#mhMe'));
+  const tapas = [...host.querySelectorAll('#mhCifras [data-cf-tapa]')].map(t => t.dataset.cfTapa);
+  prueba('Sold y Spent, tapadas en su sitio', JSON.stringify(tapas) === '["ayer","gasto"]', JSON.stringify(tapas));
+  prueba('sin sus botones', !cf(host, 'ayer') && !cf(host, 'gasto'));
+  const c = txt(host.querySelector('#mHCifras, #mhCifras'));
+  prueba('ni su número llega a la página', !/\$4,310|\$100/.test(c) && /Not in bartender mode/i.test(c), c);
+  prueba('con su candado', host.querySelectorAll('#mhCifras .m-cf-tapa .ti-lock').length === 2);
+  prueba('On the shelf, igual', !!cf(host, 'estante'));
+  const m = await entorno({ sin: ['ver_ordenes'], modoBartender: false });
+  prueba('fuera del modo bartender no dice "bartender"', /Not in your access/.test(txt(m.host.querySelector('#mhCifras'))) &&
+    !/bartender/i.test(txt(m.host.querySelector('#mhCifras'))), txt(m.host.querySelector('#mhCifras')));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

@@ -2279,7 +2279,9 @@
       movement: viejas && movers('botellas').length > 0,
       changes: viejas && (ch.arriba.length > 0 || ch.abajo.length > 0)
     };
-    const lista = Object.keys(PESTANAS).concat(Object.keys(VIEJAS).filter(k => hay[k]));
+    // MarginEdge son las facturas: sin "Orders and invoices", fuera.
+    const lista = Object.keys(PESTANAS).filter(k => k !== 'marginedge' || veOrdenes())
+      .concat(Object.keys(VIEJAS).filter(k => hay[k]));
     if (!lista.includes(_pestana)) _pestana = 'toast';
     tabs.innerHTML = lista.map(k => `
       <button type="button" role="tab" class="${k === _pestana ? 'on' : ''}" data-tab="${k}"
@@ -2852,6 +2854,16 @@
     const TS = window.BarStockToastSales;
     if (V) recordarToast(!!(ayer || H));
     const sabeVentas = !!V || !TS;
+    // Sin "Orders and invoices" (Axel, 2026-12-03, lámina "Orders and
+    // invoices · when it's off", B): Sold y Spent se quedan en su sitio,
+    // tapados, para que la fila no cambie; ni su número ni su botón
+    // llegan a la página.
+    const ve = veOrdenes();
+    if (!ve) {
+      if (ayer || H || (!sabeVentas && conToastAqui() !== false)) partes.push(cifraTapada('ayer', 'Sold'));
+      partes.push(cifraTapada('gasto', 'Spent this cycle', LOGO_ME));
+      return { partes, arreglar: 0, E };
+    }
     if (!sabeVentas && conToastAqui() !== false) partes.push(cifraCargando({ id: 'ayer', k: 'Sold' }));
     if (ayer || H) {
       const n = ayer && ayer.normalDinero;
@@ -2914,7 +2926,31 @@
   // lo de la más alta, así que las cifras, su línea y los botones caen
   // a la misma altura tenga cada cabecera lo que tenga (Axel,
   // 2026-11-18: "los contenidos no están bien alineados").
-  const htmlCifra = (o) => `
+  // ¿Ve esta persona órdenes y facturas? Sin el armazón de permisos
+  // (guest.js no cargó), sí: como siempre.
+  function veOrdenes() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_ordenes');
+  }
+  // El rótulo de lo tapado. "Not in bartender mode" es de Axel; a quien
+  // no está en ese modo (un Manager al que se le apagó) no se le puede
+  // decir eso: sería un rótulo que miente.
+  function rotuloTapa() {
+    const g = window.BarStockGuest;
+    return g && g.activo && g.activo() ? 'Not in bartender mode' : 'Not in your access';
+  }
+  function cifraTapada(id, k, logo) {
+    return { id, k, logo: logo || '', tapa: rotuloTapa() };
+  }
+
+  const htmlCifra = (o) => o.tapa ? `
+      <div class="m-cf-c m-cf-tapada" data-cf-tapa="${o.id}">
+        <div class="m-cf-cab">
+          ${o.logo || ''}
+          <span class="m-cf-k${o.logo ? ' m-cf-k1' : ''}">${o.k}</span>
+        </div>
+        <div class="m-cf-tapa"><i class="ti ti-lock" aria-hidden="true"></i><span>${esc(o.tapa)}</span></div>
+      </div>` : `
       <div class="m-cf-c${o.tono ? ' m-cf-' + o.tono : ''}">
         <div class="m-cf-cab">
           ${o.logo || ''}

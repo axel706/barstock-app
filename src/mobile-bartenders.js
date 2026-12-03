@@ -29,8 +29,8 @@
   //            edita; Manager y Bartender sí, y los nuevos se pueden
   //            borrar si nadie los tiene
   //
-  // "Money" y "Orders and invoices" salen como "Soon", sin poder tocarse:
-  // esconder el dinero o la pestaña de Orders cambia cómo se ve la app y
+  // "Money" sale como "Soon", sin poder tocarse:
+  // esconder el dinero cambia cómo se ve la app y
   // está por dibujar. Un interruptor que no hace nada sería una afordancia
   // que miente.
   //
@@ -45,7 +45,10 @@
   const P = () => window.BarStockPermisos;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const PRONTO = ['ver_dinero', 'ver_ordenes'];
+  // "Orders and invoices" ya hace algo (2026-12-03, lámina B): sin él,
+  // Orders se queda con To buy y Open, y Sold y Spent del Home van
+  // tapados. Money sigue por dibujar.
+  const PRONTO = ['ver_dinero'];
 
   let _host = null, _cab = null, _volver = null;
   let _vista = 'lista', _tab = 'people';

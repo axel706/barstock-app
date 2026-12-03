@@ -2173,6 +2173,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* El amarillo de .m-cf-am vive con el cristal, en "Los botones de las
    * mini tarjetas": aquí perdía contra él. */
   .m-cf-b .ti { font-size: var(--m-meta); }
+  /* Tapada, sin "Orders and invoices" (Axel, 2026-12-03, lámina B:
+   * "cubiertas con texto NOT IN BARTENDER MODE y un icono"): el título
+   * en su fila y el candado en las tres de la cifra, su línea y el botón,
+   * para que la fila de tres no cambie de alto. */
+  .m-cf-tapa {
+    grid-row: span 3; margin-top: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border-radius: 12px; border: 1px dashed rgba(255,255,255,.18); padding: 8px 4px;
+    font-size: var(--m-meta); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; color: #a9bacd;
+  }
+  .m-cf-tapa .ti { font-size: var(--m-strong); color: #cbd5e1; }
 
   /* La hoja de "Spent this cycle": lo que decía la tarjeta de MarginEdge. */
   .m-cfh-t { font-size: var(--m-title); font-weight: 800; color: #fff; }

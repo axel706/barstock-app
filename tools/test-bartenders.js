@@ -330,7 +330,11 @@ async function llamar(token, action, cuerpo) {
     prueba('3A: todos los permisos, con su interruptor', host.querySelectorAll('[data-fp]').length === 15);
     prueba('lo que da el rol, encendido; lo que no, apagado pero se puede tocar', sw('recetas').classList.contains('on') && !sw('recetas').disabled &&
       !sw('contar').classList.contains('on') && !sw('contar').disabled && /Not in Bartender/.test(sw('contar').parentNode.textContent));
-    prueba('Money y Orders: "Soon", sin poder tocarse', sw('ver_dinero').disabled && /Soon/.test(sw('ver_dinero').parentNode.textContent));
+    prueba('Money: "Soon", sin poder tocarse', sw('ver_dinero').disabled && /Soon/.test(sw('ver_dinero').parentNode.textContent));
+    // 2026-12-03 (Beth: "no hay forma de encenderlas"): Orders and invoices
+    // ya hace algo y se toca; lo da el rol, así que sale encendido.
+    prueba('Orders and invoices: se toca y dice lo que da el rol', !sw('ver_ordenes').disabled && sw('ver_ordenes').classList.contains('on') &&
+      !/Soon/.test(sw('ver_ordenes').parentNode.textContent));
     sw('recetas').click(); await esperar(30);
     const billie = () => db.users.find(u => u.id === id);
     prueba('apagar uno se guarda sólo para Billie', billie().app_metadata.off.join() === 'recetas' && billie().app_metadata.perms.indexOf('recetas') < 0 &&

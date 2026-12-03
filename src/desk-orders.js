@@ -315,6 +315,7 @@
     if (det && det.getBoundingClientRect && det.getBoundingClientRect().top < 0 && window.scrollTo) window.scrollTo(0, 0);
   }
   function verVista(v) {
+    if (!permitida(v)) v = 'open';
     if (v === _vista) return;
     _vista = v;
     montarModulo();
@@ -332,6 +333,7 @@
   // abrir la sección. To buy sin nada en la lista no existe: Open.
   function ver(v) {
     if (v === 'buy' && !hayBuy()) v = 'open';
+    if (!permitida(v)) v = 'open';
     if (_otra) salirOtra();
     _vista = v;
     if (_caja && abierta()) montarModulo();
@@ -350,7 +352,10 @@
   // To buy, primera y sólo con algo en la lista (la regla del teléfono;
   // lámina "To buy · desktop", B).
   const VISTAS_TODAS = [['buy', 'To buy'], ['open', 'Open'], ['sent', 'Sent'], ['inv', 'Invoices']];
-  const vistasHoy = () => VISTAS_TODAS.filter(([k]) => k !== 'buy' || hayBuy() || _vista === 'buy');
+  // Sin "Orders and invoices" (lámina B, 2026-12-03): sin Sent ni Invoices.
+  const veOrdenes = () => { const g = window.BarStockGuest; return !g || !g.puede || g.puede('ver_ordenes'); };
+  const permitida = (v) => veOrdenes() || (v !== 'sent' && v !== 'inv');
+  const vistasHoy = () => VISTAS_TODAS.filter(([k]) => (k !== 'buy' || hayBuy() || _vista === 'buy') && permitida(k));
   const CABECERA = {
     // Con un proveedor abierto, su nombre en el título (Axel, en la Mac:
     // "< Orders - SOUTHERN"); la cabecera de dentro se va (desk-orders.css).

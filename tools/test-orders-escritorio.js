@@ -117,6 +117,20 @@ function entorno() {
   const cab = D.getElementById('dkCab');
   prueba('título Orders', /Orders/.test(txt(cab.querySelector('.dkc-titulo'))));
   prueba('vistas Open · Sent · Invoices (To buy, con su lámina)', [...cab.querySelectorAll('.dkc-seg [data-vista]')].map(b => b.dataset.vista).join(',') === 'open,sent,inv');
+  {
+    // Sin "Orders and invoices" (2026-12-03, lámina B): sin Sent ni
+    // Invoices, en el header y en la barra lateral; pedirlas lleva a Open.
+    w.BarStockGuest = { puede: (k) => k !== 'ver_ordenes' };
+    w.BarStockDeskHeader.refrescar('vendor');
+    prueba('sin "Orders and invoices": sólo Open', [...cab.querySelectorAll('.dkc-seg [data-vista]')].map(b => b.dataset.vista).join(',') === 'open',
+      [...cab.querySelectorAll('.dkc-seg [data-vista]')].map(b => b.dataset.vista).join(','));
+    w.BarStockDeskOrders.ver('inv'); await esperar(10);
+    prueba('   y pedir Invoices se queda en Open', w.BarStockDeskOrders._estado().vista === 'open', w.BarStockDeskOrders._estado().vista);
+    const SH = leer('src/desk-shell.js');
+    prueba('   la barra lateral esconde Sent e Invoices con la misma regla', /vista: 'sent', sub: true,\s*ver: veOrdenes/.test(SH) && /vista: 'inv', sub: true,\s*ver: veOrdenes/.test(SH));
+    delete w.BarStockGuest;
+    w.BarStockDeskHeader.refrescar('vendor');
+  }
   prueba('   con su nombre corto también (con poco ancho el header enseña ése)', [...cab.querySelectorAll('.dkc-seg [data-vista]')].every(b => b.querySelector('.c') && b.querySelector('.c').textContent.trim()));
   // Sent es ya una vista de Orders (desk-sent.js): lo prueba
   // test-sent-escritorio. Aquí, que no manda a la sección de antes.

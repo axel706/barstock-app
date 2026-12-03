@@ -2193,8 +2193,22 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   `sync`, `send`). El candado de escrituras de `guest.js` es sólo para
   quien no puede hacer nada más que recetas. Un candado por permiso
   necesita RLS por usuario: Fase 0.
-- **Sin hacer, por dibujar:** "Money" y "Orders and invoices" salen como
-  "Soon" y no se pueden tocar.
+- **Sin hacer, por dibujar:** "Money" sale como "Soon" y no se puede tocar.
+- **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
+  "Orders and invoices · when it's off", B, al ver a Beth con el
+  interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda
+  con lo que viene, To buy y Open: Sent e Invoices se van (las pestañas
+  del teléfono, las vistas y la barra lateral del escritorio; pedirlas,
+  la campana incluida, cae en Open). Del Home se va la pestaña MarginEdge,
+  y Sold y Spent this cycle se quedan en su sitio TAPADOS, con un candado
+  y "Not in bartender mode" ("Not in your access" fuera de ese modo: a un
+  Manager no se le dice bartender), sin su número ni su botón en la
+  página (`cifraTapada` de mobile-home; el escritorio pinta la misma).
+  La regla es UNA por archivo, `veOrdenes()` (BarStockGuest.puede). El
+  rol Bartender guardado en `roles` LO TIENE encendido: hasta que Axel lo
+  apague en People › Bartender, nada cambia. Pruebas: el último grupo de
+  `test-home-secciones` y de `test-to-buy`, el 4 de
+  `test-orders-escritorio` y "Orders and invoices" de `test-bartenders`.
 - **El login** (2026-11-13, opción A): arriba de la tarjeta, antes del
   título, las pestañas "Email | PIN" (`src/pin-login.js`). Sin
   "Bartender" en ningún sitio: con PIN entra cualquiera. En Sign up y

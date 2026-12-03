@@ -49,8 +49,10 @@
     { id: 'vendor', label: 'Orders', icon: 'ti-shopping-cart', sec: 'vendor' },
     { id: 'ordBuy', label: 'To buy', icon: 'ti-basket', sec: 'vendor', vista: 'buy', sub: true },
     { id: 'ordOpen', label: 'Open', icon: 'ti-file-pencil', sec: 'vendor', vista: 'open', sub: true },
-    { id: 'ordSent', label: 'Sent', icon: 'ti-send', sec: 'vendor', vista: 'sent', sub: true },
-    { id: 'ordInv', label: 'Invoices', icon: 'ti-receipt', sec: 'vendor', vista: 'inv', sub: true },
+    { id: 'ordSent', label: 'Sent', icon: 'ti-send', sec: 'vendor', vista: 'sent', sub: true,
+      ver: veOrdenes },
+    { id: 'ordInv', label: 'Invoices', icon: 'ti-receipt', sec: 'vendor', vista: 'inv', sub: true,
+      ver: veOrdenes },
     { grupo: 'Reports' },
     { id: 'sales', label: 'Sales', icon: 'ti-chart-line', sec: 'sales' },
     { id: 'pourIq', label: 'Pour·IQ', icon: 'ti-brain', sec: 'pourIq' },
@@ -80,6 +82,9 @@
   // History (lo que llaman el teléfono, la portada y los enlaces de antes)
   // es Orders › Sent.
   const ALIAS = { history: 'ordSent' };
+  // Sent e Invoices, sólo con "Orders and invoices" (2026-12-03, lámina B,
+  // la misma regla que Orders del teléfono).
+  function veOrdenes() { const g = window.BarStockGuest; return !g || !g.puede || g.puede('ver_ordenes'); }
 
   let _lado = null;
 
