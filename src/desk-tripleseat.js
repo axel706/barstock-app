@@ -167,8 +167,11 @@
     if (_error) return solo(`<p class="dktr-nada mal"><b>Could not read TripleSeat</b>${esc(_error)}</p>`);
     if (_cargando || !_res) return solo('<p class="dktr-nada">Loading…</p>');
     const es = eventos();
-    if (!es.length) return solo('<p class="dktr-nada"><b>No events with a bar this week</b>Only DEFINITE events count.</p>');
     const w = ventana();
+    // Lo que TripleSeat no dejó leer (429) no es "no hay eventos".
+    const fl = EP().sinLeer(_res, w.desde, w.hasta);
+    if (!es.length) return solo(fl ? `<p class="dktr-nada mal"><b>Could not read this week's events</b>${esc(fl.frase)}</p>`
+      : '<p class="dktr-nada"><b>No events with a bar this week</b>Only DEFINITE events count.</p>');
     const x = EP().extra({ locacion: _res.locacion, desde: w.desde, hasta: w.hasta, eventos: es });
     const lista = _dia ? es.filter(e => e.dia === _dia) : es;
     if (!_sel || !lista.some((e) => claveDe(e, es.indexOf(e)) === _sel)) _sel = lista.length ? claveDe(lista[0], es.indexOf(lista[0])) : null;

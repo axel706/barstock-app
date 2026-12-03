@@ -192,6 +192,14 @@ grupo('4 · los próximos eventos de TripleSeat');
     r.eventos.find(e => e.id === 4).sinReconocer === true, JSON.stringify(r.eventos.find(e => e.id === 4)));
   prueba('sin bebida no es un evento de bar: se cuenta aparte', !r.eventos.some(e => e.id === 3) && r.sinBar === 1, r.sinBar);
   prueba('lo que TripleSeat no dio se cuenta aparte, con su código', !r.eventos.some(e => e.id === 5) && r.sinDetalle === 1, r.sinDetalle);
+  // Axel, 2026-12-02: siete eventos con 429 y la tarjeta decía "No events
+  // with a bar this week". Lo no leído se dice, con su día y su código.
+  const fl = E.sinLeer && E.sinLeer(r, '2026-12-01', '2026-12-08');
+  prueba('lo no leído se dice: cuántos y que TripleSeat está limitando (429)', !!fl && fl.n === 1 && fl.codigo === 429 &&
+    /1 event couldn't be read: TripleSeat is limiting requests \(429\)/.test(fl.frase), JSON.stringify(fl));
+  prueba('   sólo en su semana o su día', E.sinLeer(r, '2026-12-08', '2026-12-15') === null && E.sinLeer(r, null, null, '2026-12-06') && E.sinLeer(r, null, null, '2026-12-05') === null);
+  const tarjetas = ['src/mobile-home.js', 'src/desk-home.js', 'src/mobile-tripleseat.js', 'src/desk-tripleseat.js'].filter(f => !/sinLeer/.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')));
+  prueba('   y lo dicen la tarjeta y la pantalla de TripleSeat, en el teléfono y en el escritorio', !tarjetas.length, tarjetas.join(', '));
   prueba('sin nombres ni textos: id, día, invitados, paquete y el tipo que da el servidor', r.eventos.every(e => Object.keys(e).every(k => ['id', 'dia', 'invitados', 'paquete', 'sinReconocer', 'tipo'].includes(k))) &&
     !/Smith/.test(JSON.stringify(r.eventos)), JSON.stringify(Object.keys(r.eventos[0] || {})));
   const e1 = r.eventos.find(e => e.id === 1) || {};

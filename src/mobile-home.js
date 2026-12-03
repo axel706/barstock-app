@@ -1803,7 +1803,7 @@
     const inv = evs.reduce((s, e) => s + (Number(e.invitados) || 0), 0);
     const x = evs.length ? EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs }) : { estado: 'listo', productos: [] };
     const nExtra = x.estado === 'listo' ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
-    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo', desde, hasta };
+    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo', desde, hasta, sinLeer: EP.sinLeer(_evHome, desde, hasta) };
   }
 
   function tarjetaEventos() {
@@ -2535,7 +2535,11 @@
             <span class="v"><b>${Number(e.invitados) || 0}</b><small>${b ? '≈' + Math.round(b) + ' btl' : '—'}</small></span></div>`;
         });
       }
-      const vacio = !evs.length ? `<p class="m-tj-vacio">${dia ? 'No events with a bar that day.' : 'No events with a bar this week.'}</p>` : '';
+      // Lo que TripleSeat no dejó leer se dice: sin eventos, en lugar de
+      // "No events…"; con alguno, en un renglón más (eventos-pedido.sinLeer).
+      const fl = EP.sinLeer(R, desde, hasta, dia);
+      const vacio = !evs.length ? `<p class="m-tj-vacio">${esc(fl ? fl.frase : dia ? 'No events with a bar that day.' : 'No events with a bar this week.')}</p>`
+        : fl ? `<p class="m-tj-vacio">${esc(fl.frase)}</p>` : '';
       html = `
       <div class="m-ts m-tj">
         <div class="m-ts-h m-ts-marca">

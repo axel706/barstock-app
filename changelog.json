@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-203617",
+    "items": [
+      "TripleSeat says when it limits requests",
+      "Locations reads events less often"
+    ]
+  },
+  {
     "build": "20261202-201742",
     "items": [
       "Locations cards show at full size while loading"
@@ -178,13 +185,6 @@
     "build": "20261202-105805",
     "items": [
       "The Setup welcome shows until products or codes exist"
-    ]
-  },
-  {
-    "build": "20261202-104636",
-    "items": [
-      "Setup opens with a welcome: what BarStock does for you",
-      "Upload the master file right from the welcome"
     ]
   }
 ]

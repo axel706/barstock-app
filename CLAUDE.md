@@ -2520,6 +2520,21 @@ cada evento con SUS invitados, nunca con el promedio):**
   `tripleseat.eventosServidor`. Pruebas: grupos 5 y 6 de
   `test-eventos-pedido`.
 
+**TripleSeat limita las peticiones (429)** (Axel, 2026-12-02: "Tripleseat
+no está cargando datos ahora"): la búsqueda contestaba, pero TripleSeat
+devolvía 429 al detalle de los siete eventos de la semana, aun con los
+reintentos del servidor, y sin detalle no se sabe su bar: la tarjeta decía
+"No events with a bar this week". Coincidió con la pantalla de locaciones,
+que pedía los eventos de hoy de cada locación (cada uno con su detalle)
+cada vez que se abría. Ahora (1) `locaciones-hoy` recuerda lo leído 15 min
+por locación y día (lo que falla, no), y (2) lo no leído se DICE:
+`eventos-pedido.sinLeer(R, desde, hasta, dia)` ("7 events couldn't be read:
+TripleSeat is limiting requests (429). Try again in a few minutes."), en la
+tarjeta del Home y la pantalla TripleSeat, en el teléfono y el escritorio.
+La tarjeta del carrusel sigue sin salir sin eventos leídos. El límite exacto
+de TripleSeat no se conoce. Pruebas: `test-eventos-pedido` (grupo 4) y
+`test-locaciones-hoy`.
+
 **La semana de eventos es de lunes a domingo** (Axel, 2026-12-02: "un
 miércoles me enseña los eventos del próximo martes, que ya son de la
 siguiente semana; las órdenes ya se colocaron"): la tarjeta del Home (los

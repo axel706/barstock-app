@@ -68,11 +68,13 @@
       return { estado: 'error', locacion: loc, error: String((e && e.message) || e) };
     }
 
-    const eventos = [];
+    const eventos = [], fallidos = [];
     let sinDetalle = 0, sinBar = 0;
     for (const e of crudos) {
       if (!/^definite$/i.test(String(e.estado || ''))) continue;
-      if (e.error) { sinDetalle++; continue; }
+      // Sin su detalle no se sabe su bar: se guarda su día y lo que contestó
+      // TripleSeat, para decirlo (sinLeer) en vez de "no hay eventos".
+      if (e.error) { sinDetalle++; fallidos.push({ dia: e.dia || null, codigo: e.estadoDetalle == null ? null : Number(e.estadoDetalle) }); continue; }
       const p = paqueteDe(e);
       const sinReconocer = !p && (e.sinReconocer > 0 || !!e.sinLista);
       // Sin ninguna línea de bebida no es un evento de bar.
@@ -83,7 +85,7 @@
       eventos.push({ id: e.id, dia: e.dia, invitados: Number(e.invitados) || 0, paquete: p, sinReconocer, tipo: e.tipo || null });
     }
     eventos.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
-    const r = { estado: 'listo', locacion: loc, desde, hasta, eventos, sinDetalle, sinBar };
+    const r = { estado: 'listo', locacion: loc, desde, hasta, eventos, sinDetalle, sinBar, fallidos };
     memo.set(clave, { t: Date.now(), r });
     return r;
   }
@@ -213,7 +215,23 @@
       dias: Array.from({ length: 7 }, (_, j) => masDias(lunes, j)) };
   }
 
-  const api = { proximos, extra, semana, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  // Los eventos de [desde, hasta) (o de un día) cuyo detalle TripleSeat no
+  // dio, con la frase que lo dice; null si no hay. Axel, 2026-12-02: la
+  // tarjeta decía "No events with a bar this week" con siete eventos en la
+  // semana, todos con 429 (TripleSeat limitando las peticiones): sin su
+  // detalle no se sabe su bar y se contaban como "sin bar". Un evento sin
+  // día cuenta en cualquier rango.
+  function sinLeer(R, desde, hasta, dia) {
+    const f = ((R && R.fallidos) || []).filter(x => !x.dia || (dia ? x.dia === dia : (!desde || x.dia >= desde) && (!hasta || x.dia < hasta)));
+    if (!f.length) return null;
+    const cod = (f.find(x => x.codigo != null) || {}).codigo;
+    const n = f.length + ' event' + (f.length === 1 ? '' : 's');
+    return { n: f.length, codigo: cod == null ? null : cod,
+      frase: cod === 429 ? n + " couldn't be read: TripleSeat is limiting requests (429). Try again in a few minutes."
+        : n + " couldn't be read" + (cod ? ': TripleSeat answered ' + cod + '.' : '.') };
+  }
+
+  const api = { proximos, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

@@ -167,8 +167,12 @@
     if (_error) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}</div><div class="m-trip-nada mal"><b>Could not read TripleSeat</b>${esc(_error)}</div></div>`; return; }
     if (_cargando || !_res) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}</div><div class="m-trip-nada">Loading…</div></div>`; return; }
     const es = eventos();
-    if (!es.length) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}<span>This week</span></div><div class="m-trip-nada"><b>No events with a bar this week</b>Only DEFINITE events count.</div></div>`; return; }
     const w = ventana();
+    // Lo que TripleSeat no dejó leer (429) no es "no hay eventos".
+    const fl = EP().sinLeer(_res, w.desde, w.hasta);
+    if (!es.length) { _el.innerHTML = `<div class="m-trip-car"><div class="m-trip-cab">${LOGO}<span>This week</span></div>` +
+      (fl ? `<div class="m-trip-nada mal"><b>Could not read this week's events</b>${esc(fl.frase)}</div>`
+        : `<div class="m-trip-nada"><b>No events with a bar this week</b>Only DEFINITE events count.</div>`) + `</div>`; return; }
     const x = EP().extra({ locacion: _res.locacion, desde: w.desde, hasta: w.hasta, eventos: es });
     _el.innerHTML = htmlSemana(es) +
       `<div class="m-sx-tabs" id="mtTabs" role="tablist">${[['ev', 'Events'], ['bot', 'Bottles']].map(([k, l]) =>

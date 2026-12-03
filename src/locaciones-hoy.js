@@ -183,10 +183,25 @@
       '&select=business_date,closed,complete,fetched_at,totals&order=business_date.asc');
   }
 
+  // Lo leído de TripleSeat se recuerda 15 minutos por locación y día, como
+  // el Home (eventos-pedido). Axel, 2026-12-02: con la pantalla nueva,
+  // cada vez que se abría pedía los eventos de hoy de cada locación, cada
+  // uno con su detalle, y TripleSeat empezó a contestar 429 a todos los
+  // detalles: la tarjeta del Home se quedó sin eventos. Lo que falla no se
+  // recuerda.
+  const VIDA_EV = 15 * 60 * 1000;
+  const _evMemo = new Map();
   async function leerEventos(nombre, hoy) {
     const B = window.BarStockBarPackages;
     const ts = B && B.locacionDe ? B.locacionDe(nombre) : null;
     if (!ts) return { estado: 'sinTripleseat' };
+    const clave = ts + '|' + hoy, ya = _evMemo.get(clave);
+    if (ya && Date.now() - ya.t < VIDA_EV) return ya.r;
+    const r = await leerEventosDe(ts, hoy);
+    if (r.estado === 'listo') _evMemo.set(clave, { t: Date.now(), r });
+    return r;
+  }
+  async function leerEventosDe(ts, hoy) {
     const llamar = window.BarStockDevPanel && window.BarStockDevPanel.llamar;
     if (!llamar) return { estado: 'error', error: 'The app is not fully loaded yet.' };
     const todos = [];
@@ -248,6 +263,6 @@
     return Promise.all(conToast.map(l => sincronizar(l, op)));
   }
 
-  window.BarStockLocacionesHoy = { calcular, partir, hastaHora, eventosDe, deLocacion, deTodas,
+  window.BarStockLocacionesHoy = { _olvidar: () => _evMemo.clear(), calcular, partir, hastaHora, eventosDe, deLocacion, deTodas,
     sincronizar, sincronizarTodas, tipoDe, SIN_CATEGORIA, SEMANAS, MIN_DIAS };
 })();

@@ -148,9 +148,19 @@ grupo('6. cada locación por su cuenta: una que falla no tumba a las demás');
   prueba('   y sin TripleSeat: no se le pregunta', de('h1').eventos.estado === 'sinTripleseat' && llamadas.filter(x => x.prov === 'tripleseat').length === 2);
   prueba('la lectura pide las ocho semanas de su locación, con su orden', lecturas.some(x => /location_id=eq\.c1&business_date=gte\.2026-10-06&.*order=business_date\.asc/.test(x)), lecturas.join(' | '));
 
+  // Lo leído se recuerda 15 minutos (Axel, 2026-12-02: abrir la pantalla
+  // pedía los eventos de cada locación cada vez, y TripleSeat contestó 429
+  // a todos los detalles; el Home se quedó sin eventos).
+  const antes = llamadas.filter(x => x.prov === 'tripleseat').length;
+  const otra = await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
+  prueba('volver a abrir no le pregunta otra vez a TripleSeat', llamadas.filter(x => x.prov === 'tripleseat').length === antes && otra.eventos.n === 1, (llamadas.filter(x => x.prov === 'tripleseat').length - antes) + ' llamadas más');
+  L._olvidar();
   respuestaLlamar = () => ({ ok: false, error: 'TripleSeat said 500' });
   const r2 = await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
   prueba('si TripleSeat falla, lo que contestó; Toast sigue', r2.eventos.estado === 'error' && /500/.test(r2.eventos.error) && r2.toast.estado === 'listo');
+  const n500 = llamadas.filter(x => x.prov === 'tripleseat').length;
+  await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
+  prueba('   y lo que falla no se recuerda: la próxima vez se vuelve a leer', llamadas.filter(x => x.prov === 'tripleseat').length > n500);
 }
 
 grupo('7. Sync all: sólo las locaciones con Toast, cada una con su respuesta');
