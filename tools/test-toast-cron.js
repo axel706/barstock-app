@@ -111,8 +111,10 @@ grupo('quién puede llamarla');
   prueba('sin cabecera, 401', r.code === 401 && !peticiones.length);
   r = await llamar({ query: { provider: 'toast' } });
   prueba('otro GET sigue en 405', r.code === 405 && !peticiones.length);
-  r = await llamar({ query: { provider: 'tripleseat', cron: 'sync' } });
-  prueba('la puerta es sólo de Toast', r.code === 405 && !peticiones.length);
+  // TripleSeat tiene su propia carga por GET desde el 2026-12-02
+  // (tripleseat-cron.js, su prueba es test-tripleseat-cron); otro no.
+  r = await llamar({ query: { provider: 'report', cron: 'sync' } });
+  prueba('la puerta es sólo de las cargas que existen', r.code === 405 && !peticiones.length);
   r = await llamar({ metodo: 'POST', query: { provider: 'toast', cron: 'sync' }, auth: 'Bearer ' + SECRETO, body: { action: 'ping' } });
   prueba('un POST con el secreto no pasa: pide sesión', r.code === 401 && !peticiones.some(p => p.url.includes('toasttab')));
 }

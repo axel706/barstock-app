@@ -189,7 +189,11 @@
     return { reconocido: false };
   }
 
-  const api = { reconocer, norm, NIVELES, NIVELES_POR, POR_LOCACION, locacionDe, CONSUMO };
+  // Las locaciones de TripleSeat que se usan: las lee la carga diaria de
+  // eventos (lib/tripleseat-cron.js), una búsqueda por cada una.
+  const tsLocaciones = () => [...new Set(LOCACIONES.map(l => l[1]))];
+
+  const api = { reconocer, norm, NIVELES, NIVELES_POR, POR_LOCACION, locacionDe, tsLocaciones, CONSUMO };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.BarStockBarPackages = api;
 })(typeof window !== 'undefined' ? window : this);

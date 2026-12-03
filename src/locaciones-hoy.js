@@ -183,38 +183,26 @@
       '&select=business_date,closed,complete,fetched_at,totals&order=business_date.asc');
   }
 
-  // Lo leído de TripleSeat se recuerda 15 minutos por locación y día, como
-  // el Home (eventos-pedido). Axel, 2026-12-02: con la pantalla nueva,
-  // cada vez que se abría pedía los eventos de hoy de cada locación, cada
-  // uno con su detalle, y TripleSeat empezó a contestar 429 a todos los
-  // detalles: la tarjeta del Home se quedó sin eventos. Lo que falla no se
-  // recuerda.
-  const VIDA_EV = 15 * 60 * 1000;
-  const _evMemo = new Map();
+  // Los eventos de hoy salen de `tripleseat_events` (migración 050), que
+  // llena el servidor una vez al día (lib/tripleseat-cron.js), no de
+  // TripleSeat. Axel, 2026-12-02: con esta pantalla, cada vez que se abría
+  // se pedían los eventos de hoy de cada locación, cada uno con su detalle,
+  // y TripleSeat empezó a contestar 429 a todos: el Home se quedó sin
+  // eventos. Leer la tabla no le cuesta nada a nadie: ya no se recuerda.
   async function leerEventos(nombre, hoy) {
     const B = window.BarStockBarPackages;
     const ts = B && B.locacionDe ? B.locacionDe(nombre) : null;
     if (!ts) return { estado: 'sinTripleseat' };
-    const clave = ts + '|' + hoy, ya = _evMemo.get(clave);
-    if (ya && Date.now() - ya.t < VIDA_EV) return ya.r;
-    const r = await leerEventosDe(ts, hoy);
-    if (r.estado === 'listo') _evMemo.set(clave, { t: Date.now(), r });
-    return r;
-  }
-  async function leerEventosDe(ts, hoy) {
-    const llamar = window.BarStockDevPanel && window.BarStockDevPanel.llamar;
-    if (!llamar) return { estado: 'error', error: 'The app is not fully loaded yet.' };
-    const todos = [];
-    for (let pag = 1, total = 1; pag <= total && pag <= 5; pag++) {
-      const j = await llamar('tripleseat', 'eventos', { location_id: ts, event_start_date: hoy, event_end_date: hoy, page: pag });
-      // Lo que contestó, tal cual: "sin eventos" sería mentir.
-      if (!j || !j.ok) return { estado: 'error', error: (j && j.error) || 'TripleSeat did not answer.' };
-      // La búsqueda va por fechas y un evento de la víspera que acaba tarde
-      // puede venir: sólo los de HOY.
-      todos.push(...(j.eventos || []).filter(e => e && e.dia === hoy));
-      total = j.paginas || 1;
-    }
-    return Object.assign({ estado: 'listo' }, eventosDe(todos));
+    const R = window.BarStockRest;
+    if (!R || !R.leerTodo) return { estado: 'error', error: 'The app is not fully loaded yet.' };
+    const [filas, est] = await Promise.all([
+      R.leerTodo('tripleseat_events?ts_location=eq.' + ts + '&dia=eq.' + hoy + '&select=dia,invitados,estado,contrato'),
+      R.leerTodo('tripleseat_sync?id=eq.1&select=fetched_at')]);
+    // Sin ninguna carga, "sin eventos" sería mentir.
+    if (!est || !est[0] || !est[0].fetched_at) return { estado: 'error', error: 'Events have not been loaded from TripleSeat yet.' };
+    const lista = (filas || []).map(f => ({ dia: f.dia, invitados: f.invitados, estado: f.estado,
+      contrato: f.contrato == null ? null : Number(f.contrato) }));
+    return Object.assign({ estado: 'listo' }, eventosDe(lista));
   }
 
   // Una locación: { id, name, toast_restaurant_guid } (lo de
@@ -263,6 +251,6 @@
     return Promise.all(conToast.map(l => sincronizar(l, op)));
   }
 
-  window.BarStockLocacionesHoy = { _olvidar: () => _evMemo.clear(), calcular, partir, hastaHora, eventosDe, deLocacion, deTodas,
+  window.BarStockLocacionesHoy = { calcular, partir, hastaHora, eventosDe, deLocacion, deTodas,
     sincronizar, sincronizarTodas, tipoDe, SIN_CATEGORIA, SEMANAS, MIN_DIAS };
 })();

@@ -48,10 +48,16 @@ function montar(op) {
   w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
   w.BarStockToastUsage = { diaDeNegocio: () => HOY };
   w.BarStockBarPackages = { locacionDe: (n) => /crown/i.test(n) ? 15361 : null };
-  w.BarStockRest = { leerTodo: async (r) => { s.lecturas.push(r); if (op.lento) await new Promise(() => {}); return /eq\.a&/.test(r) ? [fila] : []; } };
+  // Los eventos salen de la tabla que llena el servidor (migración 050),
+  // no de TripleSeat (2026-12-02).
+  w.BarStockRest = { leerTodo: async (r) => {
+    s.lecturas.push(r); if (op.lento) await new Promise(() => {});
+    if (/^tripleseat_sync/.test(r)) return [{ fetched_at: '2026-12-01T11:00:00Z' }];
+    if (/^tripleseat_events/.test(r)) return op.sinEventos || !/ts_location=eq\.15361/.test(r) ? [] : [{ dia: HOY, estado: 'DEFINITE', invitados: 40, contrato: 1950 }];
+    return /eq\.a&/.test(r) ? [fila] : [];
+  } };
   w.BarStockDevPanel = { llamar: async (p, a, pa) => {
     s.llamadas.push({ p, a, pa });
-    if (p === 'tripleseat') return { ok: true, paginas: 1, eventos: op.sinEventos ? [] : [{ dia: HOY, estado: 'DEFINITE', invitados: 40, contrato: 1950 }] };
     return pa.locationId === 'b' ? { ok: false, error: 'You don’t have access to that location.' } : { ok: true };
   } };
   w.BarStockEvents = { emit: (n, d) => s.eventos.push(n) };
@@ -191,7 +197,9 @@ grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
   w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
   w.BarStockToastUsage = { diaDeNegocio: () => HOY };
   w.BarStockBarPackages = { locacionDe: (n) => /crown/i.test(n) ? 15361 : null };
-  w.BarStockRest = { leerTodo: async (r) => { if (s.lento) await new Promise(() => {}); return /eq\.a&/.test(r) ? [fila] : []; } };
+  w.BarStockRest = { leerTodo: async (r) => { if (s.lento) await new Promise(() => {});
+    if (/^tripleseat_sync/.test(r)) return [{ fetched_at: '2026-12-01T11:00:00Z' }];
+    return /eq\.a&/.test(r) ? [fila] : []; } };
   w.BarStockDevPanel = { llamar: async (p, a, pa) => { s.llamadas.push({ p, a, pa }); return p === 'tripleseat' ? { ok: true, paginas: 1, eventos: [] } : { ok: true }; } };
   const todas = [{ locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' }, { locationId: 'b', name: "Will's & Bill's", toastRestaurantGuid: 'g2' },
     { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }];

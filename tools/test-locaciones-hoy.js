@@ -36,8 +36,16 @@ const grupo = t => console.log('\n' + t);
 const dom = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' });
 const w = dom.window;
 let lecturas = [], llamadas = [], filasDe = {}, respuestaLlamar = null, falla = {};
+let eventosTabla = [], sync = { fetched_at: '2026-12-01T11:00:00Z' }, fallaTabla = null;
 w.BarStockRest = { leerTodo: async (ruta) => {
   lecturas.push(ruta);
+  // La tabla que llena el servidor (migración 050).
+  if (/^tripleseat_sync/.test(ruta)) return sync ? [sync] : [];
+  if (/^tripleseat_events/.test(ruta)) {
+    if (fallaTabla) throw new Error(fallaTabla);
+    const loc = Number((/ts_location=eq\.(\d+)/.exec(ruta) || [])[1]), dia = (/dia=eq\.([\d-]+)/.exec(ruta) || [])[1];
+    return eventosTabla.filter(e => e.ts_location === loc && e.dia === dia);
+  }
   const id = (/location_id=eq\.([^&]+)/.exec(ruta) || [])[1];
   if (falla[id]) throw new Error(falla[id]);
   return filasDe[id] || [];
@@ -129,12 +137,10 @@ grupo('6. cada locación por su cuenta: una que falla no tumba a las demás');
 {
   filasDe = { c1: [Object.assign({ business_date: HOY }, hoyFila)] };
   falla = { w1: 'boom' };
-  respuestaLlamar = (prov, accion, params) => prov === 'tripleseat'
-    ? { ok: true, paginas: 1, eventos: params.location_id === 15361
-      ? [{ id: 1, dia: HOY, estado: 'DEFINITE', invitados: 22, contrato: 866.15 },
-         { id: 2, dia: '2026-11-30', estado: 'DEFINITE', invitados: 40, contrato: 3000 }]
-      : [] }
-    : { ok: true };
+  eventosTabla = [{ ts_location: 15361, dia: HOY, estado: 'DEFINITE', invitados: 22, contrato: '866.15' },
+    { ts_location: 15361, dia: '2026-11-30', estado: 'DEFINITE', invitados: 40, contrato: 3000 },
+    { ts_location: 22225, dia: HOY, estado: 'TENTATIVE', invitados: 10, contrato: 50 }];
+  respuestaLlamar = () => ({ ok: true });
   lecturas = []; llamadas = [];
   const r = await L.deTodas([
     { id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' },
@@ -145,22 +151,21 @@ grupo('6. cada locación por su cuenta: una que falla no tumba a las demás');
   prueba('   y sólo los eventos de HOY', de('c1').eventos.estado === 'listo' && de('c1').eventos.n === 1 && de('c1').eventos.contrato === 866.15, JSON.stringify(de('c1').eventos));
   prueba("Will's & Bill's falla al leer y lo dice, sin tumbar a Crown", de('w1').toast.estado === 'error' && /boom/.test(de('w1').toast.error), JSON.stringify(de('w1').toast));
   prueba('Harvest sin Toast: no se lee nada de Toast', de('h1').toast.estado === 'sinToast' && !lecturas.some(x => /eq\.h1/.test(x)));
-  prueba('   y sin TripleSeat: no se le pregunta', de('h1').eventos.estado === 'sinTripleseat' && llamadas.filter(x => x.prov === 'tripleseat').length === 2);
+  prueba('   y sin TripleSeat: no se lee su tabla', de('h1').eventos.estado === 'sinTripleseat' && lecturas.filter(x => /^tripleseat_events/.test(x)).length === 2);
+  prueba('   el contrato llega como texto (numeric) y se suma como número; lo TENTATIVE no cuenta', de('c1').eventos.contrato === 866.15 && de('w1').eventos.n === 0, JSON.stringify(de('w1').eventos));
   prueba('la lectura pide las ocho semanas de su locación, con su orden', lecturas.some(x => /location_id=eq\.c1&business_date=gte\.2026-10-06&.*order=business_date\.asc/.test(x)), lecturas.join(' | '));
 
-  // Lo leído se recuerda 15 minutos (Axel, 2026-12-02: abrir la pantalla
-  // pedía los eventos de cada locación cada vez, y TripleSeat contestó 429
-  // a todos los detalles; el Home se quedó sin eventos).
-  const antes = llamadas.filter(x => x.prov === 'tripleseat').length;
-  const otra = await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
-  prueba('volver a abrir no le pregunta otra vez a TripleSeat', llamadas.filter(x => x.prov === 'tripleseat').length === antes && otra.eventos.n === 1, (llamadas.filter(x => x.prov === 'tripleseat').length - antes) + ' llamadas más');
-  L._olvidar();
-  respuestaLlamar = () => ({ ok: false, error: 'TripleSeat said 500' });
+  // Axel, 2026-12-02: abrir esta pantalla pedía los eventos de cada
+  // locación a TripleSeat cada vez, y TripleSeat contestó 429 a todos los
+  // detalles; el Home se quedó sin eventos. Ahora se lee la tabla.
+  prueba('NUNCA le pregunta a TripleSeat', !llamadas.some(x => x.prov === 'tripleseat'), JSON.stringify(llamadas));
+  fallaTabla = 'permission denied';
   const r2 = await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
-  prueba('si TripleSeat falla, lo que contestó; Toast sigue', r2.eventos.estado === 'error' && /500/.test(r2.eventos.error) && r2.toast.estado === 'listo');
-  const n500 = llamadas.filter(x => x.prov === 'tripleseat').length;
-  await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
-  prueba('   y lo que falla no se recuerda: la próxima vez se vuelve a leer', llamadas.filter(x => x.prov === 'tripleseat').length > n500);
+  prueba('si la tabla no se puede leer, lo que contestó; Toast sigue', r2.eventos.estado === 'error' && /permission/.test(r2.eventos.error) && r2.toast.estado === 'listo', JSON.stringify(r2.eventos));
+  fallaTabla = null; sync = null;
+  const r3 = await L.deLocacion({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, { hoy: HOY });
+  prueba('sin ninguna carga del servidor, lo dice: no "0 events"', r3.eventos.estado === 'error' && /not been loaded/.test(r3.eventos.error), JSON.stringify(r3.eventos));
+  sync = { fetched_at: '2026-12-01T11:00:00Z' };
 }
 
 grupo('7. Sync all: sólo las locaciones con Toast, cada una con su respuesta');

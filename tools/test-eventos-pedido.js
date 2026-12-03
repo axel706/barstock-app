@@ -162,29 +162,41 @@ grupo('3b · la semana es de lunes a domingo (Axel, 2026-12-02)');
     !/Next 7 days|next 7 days/.test(lee('src/mobile-home.js') + lee('src/mobile-tripleseat.js') + lee('src/desk-tripleseat.js') + lee('src/desk-home.js')));
 }
 
-grupo('4 · los próximos eventos de TripleSeat');
+grupo('4 · los próximos eventos: de la tabla que llena el servidor, nunca de TripleSeat');
 (async () => {
-  const llamadas = [];
-  const paginas = {
-    1: { ok: true, paginas: 2, eventos: [
-      { id: 1, dia: '2026-12-03', invitados: 80, estado: 'DEFINITE', paquetes: [{ clave: 'silver', nombre: 'Silver Open Bar', tipo: 'open', horas: 3 }], sinReconocer: 0,
-        tipo: 'Rehearsal dinner', nombre: 'Smith Rehearsal' },
-      { id: 2, dia: '2026-12-04', invitados: 50, estado: 'TENTATIVE', paquetes: [{ clave: 'gold', nombre: 'Gold Open Bar', tipo: 'open' }], sinReconocer: 0 },
-      { id: 3, dia: '2026-12-05', invitados: 30, estado: 'DEFINITE', paquetes: [], sinReconocer: 0 }] },
-    2: { ok: true, paginas: 2, eventos: [
-      { id: 4, dia: '2026-12-06', invitados: 90, estado: 'DEFINITE', paquetes: [], sinReconocer: 1 },
-      { id: 5, dia: '2026-12-06', invitados: 40, estado: 'DEFINITE', error: true, estadoDetalle: 429, paquetes: [], sinReconocer: 0 },
-      { id: 6, dia: '2026-12-07', invitados: 60, estado: 'DEFINITE', paquetes: [
-        { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo' }, { clave: 'gold', nombre: 'Gold Open Bar', tipo: 'open', horas: 2 }], sinReconocer: 0 }] }
-  };
-  window.BarStockDevPanel = { llamar: async (prov, accion, params) => { llamadas.push({ prov, accion, params }); return paginas[params.page || 1]; } };
+  // Las filas de tripleseat_events (migración 050), como las guarda
+  // lib/tripleseat-cron.js: snake_case, sin nombres.
+  const fila = (o) => Object.assign({ ts_location: 15361, tipo: null, paquetes: [], sin_reconocer: 0, sin_lista: false, error: false, estado_detalle: null }, o);
+  let tabla = [
+    fila({ event_id: 1, dia: '2026-12-03', invitados: 80, estado: 'DEFINITE', paquetes: [{ clave: 'silver', nombre: 'Silver Open Bar', tipo: 'open', horas: 3 }], tipo: 'Rehearsal dinner' }),
+    fila({ event_id: 2, dia: '2026-12-04', invitados: 50, estado: 'TENTATIVE', paquetes: [{ clave: 'gold', nombre: 'Gold Open Bar', tipo: 'open' }] }),
+    fila({ event_id: 3, dia: '2026-12-05', invitados: 30, estado: 'DEFINITE' }),
+    fila({ event_id: 4, dia: '2026-12-06', invitados: 90, estado: 'DEFINITE', sin_reconocer: 1 }),
+    fila({ event_id: 5, dia: '2026-12-06', invitados: 40, estado: 'DEFINITE', error: true, estado_detalle: 429 }),
+    fila({ event_id: 6, dia: '2026-12-07', invitados: 60, estado: 'DEFINITE', paquetes: [
+      { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo' }, { clave: 'gold', nombre: 'Gold Open Bar', tipo: 'open', horas: 2 }] }),
+    fila({ event_id: 7, ts_location: 22225, dia: '2026-12-03', invitados: 70, estado: 'DEFINITE', paquetes: [{ clave: 'silver', nombre: 'Silver Open Bar', tipo: 'open' }] })];
+  let sync = { id: 1, fetched_at: '2026-12-01T11:00:05Z', ok: true }, fallaLectura = null;
+  const lecturas = [], llamadas = [];
+  window.BarStockRest = { leerTodo: async (ruta) => {
+    lecturas.push(ruta);
+    if (fallaLectura) throw new Error(fallaLectura);
+    if (/^tripleseat_sync/.test(ruta)) return sync ? [sync] : [];
+    const q = new URLSearchParams(ruta.split('?')[1]);
+    const loc = Number(q.get('ts_location').replace('eq.', ''));
+    const [de, a] = q.getAll('dia').map(x => x.replace(/^(gte|lt)\./, ''));
+    return tabla.filter(f => f.ts_location === loc && f.dia >= de && f.dia < a);
+  } };
+  window.BarStockDevPanel = { llamar: async (prov, accion, params) => { llamadas.push({ prov, accion, params }); return { ok: true }; } };
   window.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
   E._espera = 0;
   const r = await E.proximos({ dias: 14, hoy: '2026-12-01' });
-  prueba('lee de la locación de TripleSeat del restaurante, de hoy a 14 días', llamadas.length && llamadas[0].prov === 'tripleseat' &&
-    llamadas[0].accion === 'eventos' && llamadas[0].params.location_id === 15361 && llamadas[0].params.event_start_date === '2026-12-01' &&
-    llamadas[0].params.event_end_date === '2026-12-15', JSON.stringify(llamadas[0]));
-  prueba('   y todas las páginas', llamadas.length === 2 && llamadas[1].params.page === 2, String(llamadas.length));
+  prueba('lee la tabla de la locación de TripleSeat del restaurante, de hoy a 14 días', lecturas.some(x => /^tripleseat_events\?ts_location=eq\.15361&dia=gte\.2026-12-01&dia=lt\.2026-12-15/.test(x)), lecturas.join(' | '));
+  // Axel, 2026-12-02: cada aparato le preguntaba a TripleSeat, con una
+  // petición por evento, y TripleSeat contestó 429 a todos.
+  prueba('NUNCA le pregunta a TripleSeat', llamadas.length === 0, JSON.stringify(llamadas));
+  prueba('sólo los de su locación', !r.eventos.some(e => e.id === 7));
+  prueba('dice cuándo leyó el SERVIDOR (no este aparato)', r.leido === '2026-12-01T11:00:05Z' && r.cargaFallo === null, JSON.stringify({ leido: r.leido, f: r.cargaFallo }));
   prueba('sólo DEFINITE', r.estado === 'listo' && !r.eventos.some(e => e.id === 2), JSON.stringify(r.eventos.map(e => e.id)));
   prueba('cada uno con su paquete; el open bar manda sobre el consumo', (r.eventos.find(e => e.id === 6) || {}).paquete &&
     r.eventos.find(e => e.id === 6).paquete.clave === 'gold' && r.eventos.find(e => e.id === 1).paquete.horas === 3, JSON.stringify(r.eventos));
@@ -192,8 +204,6 @@ grupo('4 · los próximos eventos de TripleSeat');
     r.eventos.find(e => e.id === 4).sinReconocer === true, JSON.stringify(r.eventos.find(e => e.id === 4)));
   prueba('sin bebida no es un evento de bar: se cuenta aparte', !r.eventos.some(e => e.id === 3) && r.sinBar === 1, r.sinBar);
   prueba('lo que TripleSeat no dio se cuenta aparte, con su código', !r.eventos.some(e => e.id === 5) && r.sinDetalle === 1, r.sinDetalle);
-  // Axel, 2026-12-02: siete eventos con 429 y la tarjeta decía "No events
-  // with a bar this week". Lo no leído se dice, con su día y su código.
   const fl = E.sinLeer && E.sinLeer(r, '2026-12-01', '2026-12-08');
   prueba('lo no leído se dice: cuántos y que TripleSeat está limitando (429)', !!fl && fl.n === 1 && fl.codigo === 429 &&
     /1 event couldn't be read: TripleSeat is limiting requests \(429\)/.test(fl.frase), JSON.stringify(fl));
@@ -206,18 +216,35 @@ grupo('4 · los próximos eventos de TripleSeat');
   prueba('el tipo pasa tal cual (2026-12-01)', e1.tipo === 'Rehearsal dinner', JSON.stringify(e1));
   prueba('   sin él (un servidor de antes), null', (r.eventos.find(e => e.id === 6) || {}).tipo === null);
 
-  llamadas.length = 0;
+  lecturas.length = 0;
   const r2 = await E.proximos({ dias: 14, hoy: '2026-12-01' });
-  prueba('la segunda vez sale de lo ya leído (sin volver a pedir)', llamadas.length === 0 && r2.eventos.length === r.eventos.length, String(llamadas.length));
+  prueba('la segunda vez sale de lo ya leído (sin volver a leer)', lecturas.length === 0 && r2.eventos.length === r.eventos.length, String(lecturas.length));
+
+  // Refresh: la carga del servidor (lib/tripleseat-cron.js) y se olvida lo leído.
+  const rf = await E.refrescar();
+  prueba('Refresh pide la carga al servidor (la acción refrescar) y vuelve a leer la tabla', llamadas.length === 1 && llamadas[0].prov === 'tripleseat' &&
+    llamadas[0].accion === 'refrescar' && !!rf, JSON.stringify(llamadas));
+  await E.proximos({ dias: 14, hoy: '2026-12-01' });
+  prueba('   tras Refresh se lee otra vez', lecturas.length > 0, String(lecturas.length));
 
   window.BARSTOCK_CONFIG = { LOCATION_NAME: 'Harvest Seasonal' };
+  lecturas.length = 0;
   const h = await E.proximos({ dias: 14, hoy: '2026-12-01' });
-  prueba('una locación sin TripleSeat lo dice y no llama', h.estado === 'sinLocacion' && llamadas.length === 0, JSON.stringify(h));
+  prueba('una locación sin TripleSeat lo dice y no lee nada', h.estado === 'sinLocacion' && lecturas.length === 0, JSON.stringify(h));
 
   window.BARSTOCK_CONFIG = { LOCATION_NAME: 'Jockey Tavern' };
-  window.BarStockDevPanel = { llamar: async () => ({ ok: false, error: 'TripleSeat contestó 500 a la búsqueda.' }) };
+  fallaLectura = 'permission denied for table tripleseat_events';
   const x = await E.proximos({ dias: 14, hoy: '2026-12-01' });
-  prueba('si falla, dice lo que contestó, no "no hay eventos"', x.estado === 'error' && /500/.test(x.error) && !x.eventos, JSON.stringify(x));
+  prueba('si la tabla no se lee, dice lo que contestó, no "no hay eventos"', x.estado === 'error' && /permission denied/.test(x.error) && !x.eventos, JSON.stringify(x));
+  fallaLectura = null;
+  E._olvidar(); sync = null;
+  const nunca = await E.proximos({ dias: 14, hoy: '2026-12-01' });
+  prueba('sin ninguna carga del servidor, lo dice (no "no hay eventos")', nunca.estado === 'error' && /not been loaded/.test(nunca.error), JSON.stringify(nunca));
+  E._olvidar(); sync = { id: 1, fetched_at: '2026-12-01T11:00:05Z', intento_at: '2026-12-01T15:00:00Z', ok: false, error: 'TripleSeat did not accept the login (401).' };
+  window.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
+  const vieja = await E.proximos({ dias: 14, hoy: '2026-12-01' });
+  prueba('la última carga falló: enseña lo de la buena, con su hora, y lo que contestó', vieja.estado === 'listo' && vieja.eventos.length === r.eventos.length &&
+    vieja.leido === '2026-12-01T11:00:05Z' && /401/.test(vieja.cargaFallo || ''), JSON.stringify({ l: vieja.leido, f: vieja.cargaFallo }));
 
   grupo('5 · el correo del lunes: Events this week (lámina 1C)');
   {
@@ -249,23 +276,25 @@ grupo('4 · los próximos eventos de TripleSeat');
       JSON.stringify(sucio.semanal.eventos.extra) === '[{"producto":"B","n":3}]' && !('cliente' in sucio.semanal.eventos), JSON.stringify(sucio.semanal.eventos));
   }
 
-  grupo('6 · en el servidor, los eventos van directo a TripleSeat');
+  grupo('6 · en el servidor, el correo lee la misma tabla');
   {
     const C = require(path.join(RAIZ, 'lib/morning-cron.js'));
     const i = (m) => C.MODULOS.indexOf(m);
-    prueba('el correo carga bar-packages y eventos-pedido antes de morning-report', i('bar-packages') >= 0 && i('eventos-pedido') > i('bar-packages') &&
-      i('eventos-pedido') < i('morning-report'), C.MODULOS.join(','));
-    const TS = require(path.join(RAIZ, 'lib/tripleseat.js'));
-    prueba('lib/tripleseat da los eventos sin la sesión de la app (eventosServidor)', typeof TS.eventosServidor === 'function');
-    prueba('morning-cron le da a eventos-pedido una llamada que no pasa por el navegador', typeof C.llamadaServidor === 'function');
-    const r = C.llamadaServidor ? await C.llamadaServidor('toast', 'sync', {}) : null;
-    prueba('…que sólo sabe pedir eventos de TripleSeat (nada que escriba)', !!r && r.ok === false, JSON.stringify(r));
+    prueba('el correo carga rest-paginado, bar-packages y eventos-pedido antes de morning-report', i('rest-paginado') >= 0 && i('bar-packages') >= 0 &&
+      i('eventos-pedido') > i('bar-packages') && i('eventos-pedido') < i('morning-report'), C.MODULOS.join(','));
+    const fuente = fs.readFileSync(path.join(RAIZ, 'lib/morning-cron.js'), 'utf8');
+    prueba('…y ya no le pregunta a TripleSeat (sin BarStockDevPanel ni eventosServidor)', !/BarStockDevPanel|eventosServidor/.test(fuente.replace(/\/\/.*$/gm, '')));
+    const vj = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
+    const hora = (re) => { const c = vj.crons.filter(x => re.test(x.path)).map(x => x.schedule.split(' ')); return c.map(([m, h]) => Number(h) * 60 + Number(m)); };
+    prueba('la carga de TripleSeat corre ANTES que el correo de la mañana', Math.max(...hora(/provider=tripleseat&cron=sync/)) < Math.min(...hora(/provider=report/)),
+      JSON.stringify(vj.crons.map(c => c.path + ' ' + c.schedule)));
   }
 
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
   const i = (f) => html.indexOf('src/' + f + '?v=');
   prueba('index.html carga bar-packages y eventos-pedido después de dev-panel', i('dev-panel.js') > 0 && i('bar-packages.js') > i('dev-panel.js') &&
     i('eventos-pedido.js') > i('bar-packages.js'), [i('dev-panel.js'), i('bar-packages.js'), i('eventos-pedido.js')].join());
+  prueba('…y después de rest-paginado, con el que lee la tabla', i('rest-paginado.js') > 0 && i('rest-paginado.js') < i('eventos-pedido.js'));
 
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);

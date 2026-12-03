@@ -30,6 +30,7 @@ const tripleseat = require('../lib/tripleseat');
 const report = require('../lib/morning-report');
 const { cronToast } = require('../lib/toast-cron');
 const { cronManana } = require('../lib/morning-cron');
+const { cronTripleseat } = require('../lib/tripleseat-cron');
 
 const PROVEEDORES = { toast, tripleseat, report };
 
@@ -46,8 +47,9 @@ module.exports = async function handler(req, res) {
   }
   // La carga diaria de Toast (lib/toast-cron.js). La llama Vercel con un
   // GET, sin sesión de la app: en su lugar exige el CRON_SECRET, que
-  // comprueba toast-cron.js. Es la ÚNICA puerta sin sesión, y sólo hace
-  // la acción `sync` del día que falte; cualquier otro GET sigue en 405.
+  // comprueba toast-cron.js, y sólo hace la acción `sync` del día que
+  // falte. Las puertas sin sesión son ésta, el correo y la de TripleSeat
+  // (abajo), todas con CRON_SECRET; cualquier otro GET sigue en 405.
   if (req.method === 'GET' && p === 'toast' && req.query && req.query.cron === 'sync') {
     try { return await cronToast(req, res, h); }
     catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
@@ -56,6 +58,13 @@ module.exports = async function handler(req, res) {
   // sesión: cronManana exige CRON_SECRET, como la carga de Toast.
   if (req.method === 'GET' && p === 'report' && req.query && req.query.cron === 'morning') {
     try { return await cronManana(req, res); }
+    catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
+  }
+  // Los eventos de TripleSeat, una vez al día (lib/tripleseat-cron.js,
+  // Axel 2026-12-02: "una petición al día debería ser más que
+  // suficiente"). Lo llama Vercel, sin sesión: exige CRON_SECRET.
+  if (req.method === 'GET' && p === 'tripleseat' && req.query && req.query.cron === 'sync') {
+    try { return await cronTripleseat(req, res); }
     catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
   }
   if (req.method !== 'POST') {

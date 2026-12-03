@@ -475,7 +475,7 @@
     const corto = (n) => (EP && EP.corto ? EP.corto(n) : String(n || ''));
     let cuerpo, botones = '';
     if (t.estado === 'cargando') cuerpo = '<p class="dkh-ts-nada">Loading…</p>';
-    else if (t.estado === 'error') cuerpo = `<p class="dkh-ts-nada">Could not read TripleSeat: ${esc(t.error || '')}</p>`;
+    else if (t.estado === 'error') cuerpo = `<p class="dkh-ts-nada">${esc(t.error || 'Could not read the events.')}</p>`;
     // Lo que TripleSeat no dejó leer (429) no es "no hay eventos".
     else if (!t.eventos.length) cuerpo = `<p class="dkh-ts-nada">${esc(t.sinLeer ? t.sinLeer.frase : 'No events with a bar this week')}</p>`;
     else {

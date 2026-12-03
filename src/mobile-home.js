@@ -2494,8 +2494,11 @@
     const nada = (t) => `<div class="m-ts m-tj"><div class="m-ts-h m-ts-marca"><span class="m-ts-ti">${LOGO_TS}</span></div><p class="m-tj-nada">${esc(t)}</p></div>`;
     let html;
     if (R.estado === 'sinModulo' || R.estado === 'sinLocacion') html = nada('TripleSeat is not connected at this location.');
-    else if (R.estado === 'cargando') html = nada('Reading events from TripleSeat…');
-    else if (R.estado !== 'listo') html = nada('TripleSeat did not answer: ' + (R.error || 'no reason given') + '.');
+    else if (R.estado === 'cargando') html = nada('Reading events…');
+    // Lo que pasó, tal cual ("Events have not been loaded from TripleSeat
+    // yet", lo que contestó Supabase): desde el 2026-12-02 se lee la tabla
+    // que llena el servidor, y no siempre es TripleSeat el que falla.
+    else if (R.estado !== 'listo') html = nada(R.error || 'Could not read the events.');
     else {
       // De lunes a domingo (eventos-pedido.semana): la 0 desde hoy.
       const W = EP.semana(k), desde = W.desde, hasta = W.hasta, dias = W.dias;
@@ -2513,7 +2516,11 @@
       const rot = (d) => MES[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
       const etiqueta = rot(W.lunes) + ' – ' + (W.lunes.slice(5, 7) === W.fin.slice(5, 7) ? Number(W.fin.slice(8)) : rot(W.fin));
       const pill = semana.length ? `<em class="m-ts-pill m-tj-pv">≈${Math.round(bot)} bottles${!dia && nExtra ? ' · ' + nExtra + ' extra to order' : ''}</em>` : '';
-      const leido = _evHomeT && k === 0 ? ' · read ' + new Date(_evHomeT).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) : '';
+      // Cuándo los leyó el SERVIDOR (tripleseat_sync), no este teléfono: la
+      // tabla se llena una vez al día. Si la última carga falló, se dice:
+      // lo que se ve es lo de la carga buena de antes.
+      const leido = R.leido ? ' · read ' + new Date(R.leido).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })
+        + (R.cargaFallo ? ' · last load failed' : '') : '';
       // Los renglones: los eventos, o (Bottles) lo que se llevan, con lo
       // de más de la semana a la derecha.
       let filas, mas = 0;

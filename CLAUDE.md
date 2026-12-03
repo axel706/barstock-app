@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 207 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 208 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1690,7 +1690,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 207 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 208 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2514,10 +2514,10 @@ cada evento con SUS invitados, nunca con el promedio):**
   la semana (`eventosSemana` de src/morning-report.js; `eventosHtml` de
   lib): la frase, un renglón por evento y "Order on top of the usual", o
   que la orden de siempre los cubre; sin cifras para la locación, lo dice;
-  si TripleSeat falla, lo que contestó; sin eventos, no sale. En el
-  servidor no hay sesión: `morning-cron` le da a eventos-pedido
-  `llamadaServidor`, que sólo sabe pedir eventos a
-  `tripleseat.eventosServidor`. Pruebas: grupos 5 y 6 de
+  si no se pudo leer, lo que pasó; sin eventos, no sale. Desde el
+  2026-12-03 lee la MISMA tabla que la app (`tripleseat_events`, abajo):
+  la carga de TripleSeat corre antes que el correo (`eventosServidor` y
+  `llamadaServidor` se quitaron). Pruebas: grupos 5 y 6 de
   `test-eventos-pedido`.
 
 **TripleSeat limita las peticiones (429)** (Axel, 2026-12-02: "Tripleseat
@@ -2526,14 +2526,38 @@ devolvía 429 al detalle de los siete eventos de la semana, aun con los
 reintentos del servidor, y sin detalle no se sabe su bar: la tarjeta decía
 "No events with a bar this week". Coincidió con la pantalla de locaciones,
 que pedía los eventos de hoy de cada locación (cada uno con su detalle)
-cada vez que se abría. Ahora (1) `locaciones-hoy` recuerda lo leído 15 min
-por locación y día (lo que falla, no), y (2) lo no leído se DICE:
+cada vez que se abría. Arreglado de raíz con la carga diaria (abajo); y lo
+no leído se DICE:
 `eventos-pedido.sinLeer(R, desde, hasta, dia)` ("7 events couldn't be read:
 TripleSeat is limiting requests (429). Try again in a few minutes."), en la
 tarjeta del Home y la pantalla TripleSeat, en el teléfono y el escritorio.
 La tarjeta del carrusel sigue sin salir sin eventos leídos. El límite exacto
 de TripleSeat no se conoce. Pruebas: `test-eventos-pedido` (grupo 4) y
 `test-locaciones-hoy`.
+
+**Los eventos se leen UNA vez al día, en el servidor** (Axel, 2026-12-02:
+"los eventos no cambian, una petición al día debería ser más que
+suficiente", opción B). `lib/tripleseat-cron.js` lee de hoy − 7 a hoy + 35
+días de las tres locaciones y lo guarda en `tripleseat_events` (migración
+050: día, invitados, estado, tipo, paquetes, contrato; nunca nombres ni
+textos) y cómo fue en `tripleseat_sync` (una fila: `fetched_at`, la última
+carga que GUARDÓ algo, lo que la app enseña como "read Wed 6:02 AM";
+`intento_at`, el último intento; `ok` y `error`). Lo escribe sólo el
+servidor (service_role); la llave pública sólo lee. Vercel la llama a las
+11:00 y 12:30 UTC (`provider=tripleseat&cron=sync`, con `CRON_SECRET`),
+antes del correo. **La app NUNCA le pregunta a TripleSeat**:
+`eventos-pedido.proximos` y `locaciones-hoy` leen la tabla con
+`BarStockRest` (y `rest-paginado.js` carga antes que eventos-pedido); sin
+ninguna carga, "Events have not been loaded from TripleSeat yet.", no "no
+events". Un detalle no se vuelve a pedir si la búsqueda dice lo mismo
+(`firma`: fecha, estado, invitados, locación, última edición), las hojas
+de paquetes no cambiaron (`paquetes_v`) y tiene menos de 7 días; con un
+429, se queda el detalle bueno de antes CON SU FIRMA VIEJA (con la nueva no
+se volvería a pedir nunca); sin tiempo (40 s), estado 0. Lo que ya no sale
+en la búsqueda se borra, sólo de las locaciones cuya búsqueda salió entera.
+Refresh: la acción `refrescar` (`eventos-pedido.refrescar`), que no carga
+si la última buena es de hace < 10 min ni si falló hace < 2; todavía sin
+botón (es diseño). Prueba: `test-tripleseat-cron`.
 
 **La semana de eventos es de lunes a domingo** (Axel, 2026-12-02: "un
 miércoles me enseña los eventos del próximo martes, que ya son de la

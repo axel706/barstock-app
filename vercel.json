@@ -16,6 +16,14 @@
       "schedule": "0 12 * * *"
     },
     {
+      "path": "/api/integrations?provider=tripleseat&cron=sync&run=1",
+      "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/integrations?provider=tripleseat&cron=sync&run=2",
+      "schedule": "30 12 * * *"
+    },
+    {
       "path": "/api/integrations?provider=report&cron=morning",
       "schedule": "0 13 * * *"
     }

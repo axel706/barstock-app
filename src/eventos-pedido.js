@@ -8,9 +8,13 @@
 //
 // Dos piezas, sin pantalla todavía (eso va por lámina):
 //   · proximos(): los eventos DEFINITE de los próximos días del
-//     restaurante abierto, con su paquete (la acción `eventos` de
-//     api/integrations.js, que ya los reconoce con bar-packages). Sólo
-//     DEFINITE: Axel, 2026-11-29; un TENTATIVE puede no hacerse.
+//     restaurante abierto, con su paquete. Sólo DEFINITE: Axel,
+//     2026-11-29; un TENTATIVE puede no hacerse. Desde el 2026-12-02 se
+//     leen de `tripleseat_events` (migración 050), que llena el servidor
+//     una vez al día (lib/tripleseat-cron.js): antes cada aparato le
+//     preguntaba a TripleSeat al abrir, con un detalle por evento, y
+//     TripleSeat contestó 429 a todos. Aquí ya no se le pregunta nunca;
+//     sólo refrescar() le pide al servidor que vuelva a leer.
 //   · extra(): por producto, lo que piden esos eventos menos lo que trae
 //     una semana TÍPICA de eventos, con las cifras medidas de
 //     bar-packages.CONSUMO. La orden normal (Pour·IQ, la mediana de Toast)
@@ -28,8 +32,8 @@
     year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const B = () => window.BarStockBarPackages || {};
 
-  // Lo leído se guarda un rato: TripleSeat pide el detalle de cada evento
-  // y, pedido de golpe, deja de darlo (2026-11-29, seis meses: ninguno).
+  // Lo leído de la tabla se guarda un rato (cada pantalla pide lo suyo al
+  // pintarse); refrescar() lo olvida.
   const VIDA = 15 * 60 * 1000;
   const memo = new Map();
 
@@ -52,21 +56,22 @@
     const ya = memo.get(clave);
     if (ya && Date.now() - ya.t < VIDA) return ya.r;
 
-    const llamar = window.BarStockDevPanel && window.BarStockDevPanel.llamar;
-    if (!llamar) return { estado: 'error', error: 'Falta dev-panel.js (la llamada a TripleSeat).' };
-    const crudos = [];
+    // De la tabla que llena el servidor. Una fila por evento, ya con su
+    // paquete reconocido; la misma forma que daba la acción `eventos`.
+    const R = window.BarStockRest;
+    if (!R || !R.leerTodo) return { estado: 'error', error: 'The app is not fully loaded yet.' };
+    let crudos, est;
     try {
-      for (let pag = 1, total = 1; pag <= total && pag <= 10; pag++) {
-        if (pag > 1 && api._espera) await new Promise(r => setTimeout(r, api._espera));
-        const j = await llamar('tripleseat', 'eventos', { location_id: loc, event_start_date: desde, event_end_date: hasta, page: pag });
-        // Lo que dijo, tal cual: "no hay eventos" sería mentir.
-        if (!j || !j.ok) return { estado: 'error', locacion: loc, error: (j && j.error) || 'TripleSeat no contestó.' };
-        crudos.push(...(j.eventos || []));
-        total = j.paginas || 1;
-      }
+      const filas = await R.leerTodo('tripleseat_events?ts_location=eq.' + loc + '&dia=gte.' + desde + '&dia=lt.' + hasta + '&select=*&order=dia.asc');
+      est = ((await R.leerTodo('tripleseat_sync?id=eq.1&select=*')) || [])[0] || null;
+      crudos = (filas || []).map(f => ({ id: f.event_id, dia: f.dia, invitados: f.invitados, estado: f.estado, tipo: f.tipo,
+        paquetes: f.paquetes || [], sinReconocer: f.sin_reconocer, sinLista: f.sin_lista, error: !!f.error, estadoDetalle: f.estado_detalle }));
     } catch (e) {
+      // Lo que dijo Supabase, tal cual ("sin eventos" sería mentir).
       return { estado: 'error', locacion: loc, error: String((e && e.message) || e) };
     }
+    // Nunca se ha cargado: no es que no haya eventos.
+    if (!est || !est.fetched_at) return { estado: 'error', locacion: loc, error: 'Events have not been loaded from TripleSeat yet.' };
 
     const eventos = [], fallidos = [];
     let sinDetalle = 0, sinBar = 0;
@@ -85,7 +90,11 @@
       eventos.push({ id: e.id, dia: e.dia, invitados: Number(e.invitados) || 0, paquete: p, sinReconocer, tipo: e.tipo || null });
     }
     eventos.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
-    const r = { estado: 'listo', locacion: loc, desde, hasta, eventos, sinDetalle, sinBar, fallidos };
+    // leido: cuándo leyó el servidor (no cuándo leyó este aparato).
+    // cargaFallo: lo que contestó la última carga si falló; lo de la tabla
+    // es lo de la carga buena de antes.
+    const r = { estado: 'listo', locacion: loc, desde, hasta, eventos, sinDetalle, sinBar, fallidos,
+      leido: est.fetched_at, cargaFallo: est.ok === false ? (est.error || 'The last load failed.') : null };
     memo.set(clave, { t: Date.now(), r });
     return r;
   }
@@ -231,7 +240,20 @@
         : n + " couldn't be read" + (cod ? ': TripleSeat answered ' + cod + '.' : '.') };
   }
 
-  const api = { proximos, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  // Refresh: le pide al servidor que vuelva a leer TripleSeat (él decide
+  // si la última carga es tan reciente que no hace falta) y olvida lo
+  // leído aquí. Devuelve lo que contestó.
+  async function refrescar() {
+    const llamar = window.BarStockDevPanel && window.BarStockDevPanel.llamar;
+    if (!llamar) return { ok: false, error: 'The app is not fully loaded yet.' };
+    let r;
+    try { r = await llamar('tripleseat', 'refrescar', {}); }
+    catch (e) { r = { ok: false, error: String((e && e.message) || e) }; }
+    memo.clear();
+    return r || { ok: false, error: 'TripleSeat did not answer.' };
+  }
+
+  const api = { proximos, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

@@ -404,7 +404,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-203617</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-205239</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5603,10 +5603,14 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/dev-panel.js?v=dev1"></script>
 <script src="src/tripleseat-panel.js?v=tsp8"></script>
 <!-- Los paquetes de bar y lo medido de cada uno, y lo que piden los
-     eventos que vienen (sin pantalla todavía): después de dev-panel, que
-     hace la llamada a TripleSeat. -->
-<script src="src/bar-packages.js?v=bp3"></script>
-<script src="src/eventos-pedido.js?v=ep9"></script>
+     eventos que vienen: después de dev-panel, que hace la llamada de
+     Refresh a TripleSeat. -->
+<!-- Lectura paginada de PostgREST, compartida. Va antes que
+     eventos-pedido (lee tripleseat_events con ella desde el 2026-12-02) y
+     que las pantallas del telefono. -->
+<script src="src/rest-paginado.js?v=rp1"></script>
+<script src="src/bar-packages.js?v=bp4"></script>
+<script src="src/eventos-pedido.js?v=ep10"></script>
 <script src="src/toast-panel.js?v=tp3"></script>
 <script src="src/toast-pours.js?v=tp1"></script>
 <script src="src/toast-links.js?v=tl3"></script>
@@ -5625,9 +5629,6 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      Las pantallas se REGISTRAN en el armazon; no hay ninguna lista
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
-<!-- Lectura paginada de PostgREST, compartida. Va antes que las
-     pantallas del telefono porque son ellas las que la usan. -->
-<script src="src/rest-paginado.js?v=rp1"></script>
 <script src="src/toast-usage.js?v=tu8skip"></script>
 <script src="src/mobile-shell.js?v=msh38"></script>
 <!-- El gesto de las hojas: arrastrar para cerrar, y que el fondo no se
@@ -5664,7 +5665,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8e"></script>
-<script src="src/locaciones-hoy.js?v=lh2"></script>
+<script src="src/locaciones-hoy.js?v=lh3"></script>
 <script src="src/morning-report.js?v=mr8i"></script>
 <script src="src/mobile-sales.js?v=msl6"></script>
 <!-- La cabecera de producto que comparten la ficha de busqueda y la
@@ -5688,7 +5689,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      tarjeta del Home): antes de mobile-home, que la usa. -->
 <script src="src/mobile-tripleseat.js?v=mt5"></script>
 <script src="src/mobile-locations.js?v=mlc3"></script>
-<script src="src/mobile-home.js?v=mh101"></script>
+<script src="src/mobile-home.js?v=mh102"></script>
 <script src="src/mobile-search.js?v=m34"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
 <script src="src/mobile-inventory.js?v=m29h"></script>
@@ -6464,7 +6465,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-shell.js?v=dk18"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh20j"></script>
+<script src="src/desk-home.js?v=dkh20k"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
 <script src="src/desk-alta.js?v=dal15"></script>
