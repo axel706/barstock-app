@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-190426",
+    "items": [
+      "Toast sync checks you have access to that location"
+    ]
+  },
+  {
     "build": "20261202-184020",
     "items": [
       "Toast sync now keeps each day's total sales"
@@ -181,12 +187,6 @@
     "items": [
       "Setup on the phone: every step at a glance",
       "Zones, people and the first count from there"
-    ]
-  },
-  {
-    "build": "20261202-012525",
-    "items": [
-      "Setup step 7: start the first count"
     ]
   }
 ]

@@ -3403,10 +3403,12 @@ ser el logo grande y "Opening …". Decidido con Axel: **Liquor & wine =
 licor + cócteles + vino + Banquet Beverage** (el open bar: sus tragos se
 timbran a $0 y el dinero entra como el paquete por invitado); la cerveza,
 fuera. **Events NO se suma** a Net sales: las fiestas se cobran casi
-todas por Toast y ya están dentro ("≈ included in Net sales"). Sync all
-sincroniza a la vez cada locación con Toast a la que tiene acceso: al
-construirlo, el servidor tiene que comprobar ESE acceso (hoy `sync` mira
-el permiso del rol, no la locación).
+todas por Toast y ya están dentro ("≈ included in Net sales"). La caja
+Events es el TOTAL DE LOS CONTRATOS de TripleSeat de ese día, sólo
+informativo (Axel, 2026-12-02: "ni sumarlo a los net sales, ni
+descontarlos […] para dar una idea general de cuánto se está generando
+por fiestas"). Sync all sincroniza a la vez cada locación con Toast a la
+que tiene acceso.
 
 **Paso 1, los datos (hecho):** `sync` guarda además el dinero de TODO el
 día, comida incluida, por categoría de venta y por hora de Nueva York, en
@@ -3424,9 +3426,15 @@ en los dos, con $500 de Deposits): el depósito de una fiesta es venta del
 día en que se cobra, no del día del evento. Se descarta al LEER, no al
 guardar (cada categoría está aparte). En 90 días de Crown, Liquor + Wine +
 Banquet Beverage es ~22 % del Net sales (Food 57 %, Banquet Food 10 %,
-Beer 6 %): las láminas usaban 50 %, inventado. Falta: rellenar Will's &
-Bill's (y Jockey si tiene Toast), mirar un día con evento, y (4) la
-pantalla. Prueba: "sync: guarda el total de la locación" en
+Beer 6 %): las láminas usaban 50 %, inventado. Will's & Bill's también
+rellenada (22.8 %; no tiene categorías de Banquet). **Paso 4a, la puerta
+(hecho):** `sync` y `vincular` sólo para una locación con fila en
+`user_location_access` de quien llama (`sesion()` de lib/integracion.js);
+antes bastaba el permiso del rol y el navegador podía mandar cualquier
+id. Si el acceso no se puede leer, 500 con lo que pasó, sin sincronizar.
+Prueba: "sólo en una locación a la que tienes acceso" en `test-toast-api`.
+Falta: Jockey si tiene Toast, el total de los contratos de TripleSeat
+por día, y la pantalla. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
 ## Pendientes conocidos

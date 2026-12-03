@@ -31,10 +31,32 @@ const grupo = t => console.log('\n' + t);
 // intentara escribir algo, no tendría con qué.
 const rutaSb = require.resolve('@supabase/supabase-js', { paths: [RAIZ] });
 let sbLlamadas = [];
+let accesos = { u1: '*', u2: '*' };
+let consultasAcceso = [];
+let errorAcceso = null;
 require.cache[rutaSb] = {
   id: rutaSb, filename: rutaSb, loaded: true,
   exports: {
     createClient: () => new Proxy({
+      // El acceso de cada persona a cada locación (user_location_access):
+      // Sync all no puede cargar una locación ajena. `accesos[id]` es la
+      // lista de locaciones de esa persona, o '*' para todas.
+      from: (tabla) => {
+        const f = { tabla, eq: {} };
+        const q = {
+          select: () => q,
+          eq: (k, v) => { f.eq[k] = v; return q; },
+          limit: () => q,
+          then: (ok, ko) => {
+            consultasAcceso.push(f);
+            if (errorAcceso) return Promise.resolve({ data: null, error: { message: errorAcceso } }).then(ok, ko);
+            const a = accesos[f.eq.user_id];
+            const si = tabla === 'user_location_access' && (a === '*' || (Array.isArray(a) && a.includes(f.eq.location_id)));
+            return Promise.resolve({ data: si ? [{ location_id: f.eq.location_id }] : [], error: null }).then(ok, ko);
+          }
+        };
+        return q;
+      },
       auth: {
         getUser: async (t) => (t === 'sesion-buena'
           ? { data: { user: { id: 'u1' } }, error: null }
@@ -335,6 +357,36 @@ grupo('vincular: enlazar el restaurante de una locación nueva');
   prueba('sin "Location settings", 403 y ni una petición', r.code === 403 && peticiones.length === 0, r.code + ' ' + peticiones.length);
   r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: 'x' } });
   prueba('una locación mal escrita no llega a nada', r.body.ok === false && r.body.paso === 'location' && !peticiones.some(p => p.metodo === 'PATCH'));
+}
+
+grupo('sync y vincular: sólo en una locación a la que tienes acceso');
+{
+  // Sync all (la pantalla de cambiar de locación, 2026-12-02) sincroniza
+  // todas tus locaciones a la vez. El servidor no puede fiarse de la
+  // lista que manda el navegador: cada sync mira user_location_access
+  // de quien llama para ESA locación. Antes bastaba el permiso del rol.
+  entorno();
+  const MIA = '11111111-2222-4333-8444-555555555555';
+  const AJENA = '99999999-8888-4777-8666-555555555555';
+  accesos = { u1: [MIA] };
+  respuestas = { '/authentication/': LOGIN_OK };
+  let r = await llamar({ accion: 'sync', params: { businessDate: '20261105', locationId: AJENA } });
+  prueba('sync de una locación ajena: 403', r.code === 403 && /access/i.test(r.body && r.body.error), r.code + ' ' + JSON.stringify(r.body));
+  prueba('…sin pedir nada a Toast ni a la base', peticiones.length === 0, peticiones.map(p => p.url).join(' | '));
+  prueba('…y se preguntó por quien llama y esa locación', consultasAcceso.some(c => c.tabla === 'user_location_access' && c.eq.user_id === 'u1' && c.eq.location_id === AJENA), JSON.stringify(consultasAcceso));
+  r = await llamar({ accion: 'vincular', params: { restaurante: GUID, locationId: AJENA } });
+  prueba('vincular una locación ajena: 403, sin peticiones', r.code === 403 && peticiones.length === 0, r.code + ' ' + peticiones.length);
+  consultasAcceso = [];
+  r = await llamar({ accion: 'sync', params: { businessDate: '20261105', locationId: MIA } });
+  prueba('la suya sí pasa de la puerta', r.code !== 403 && consultasAcceso.length === 1, r.code + ' ' + JSON.stringify(r.body).slice(0, 120));
+  errorAcceso = 'boom';
+  r = await llamar({ accion: 'sync', params: { businessDate: '20261105', locationId: MIA } });
+  prueba('si no se puede leer el acceso, no se sincroniza y dice lo que pasó', r.code === 500 && /boom/.test(r.body && r.body.error) && peticiones.length === 0, r.code + ' ' + JSON.stringify(r.body));
+  errorAcceso = null;
+  consultasAcceso = [];
+  r = await llamar({ accion: 'ping' });
+  prueba('lo que sólo lee no pregunta por el acceso', consultasAcceso.length === 0);
+  accesos = { u1: '*', u2: '*' };
 }
 
 grupo('el menu se cuenta, no se reenvia');
