@@ -108,7 +108,7 @@
   <link rel="stylesheet" href="styles/desk-search.css?v=dks3">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl3">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
-  <link rel="stylesheet" href="styles/desk-sales.css?v=dksa3">
+  <link rel="stylesheet" href="styles/desk-sales.css?v=dksa4">
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki13">
   <link rel="stylesheet" href="styles/desk-orders.css?v=dko24">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261203-113428</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261203-114523</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5701,7 +5701,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/toast-sales.js?v=ts8e"></script>
 <script src="src/locaciones-hoy.js?v=lh4"></script>
 <script src="src/morning-report.js?v=mr8i"></script>
-<script src="src/mobile-sales.js?v=msl6"></script>
+<script src="src/mobile-sales.js?v=msl7"></script>
 <!-- La cabecera de producto que comparten la ficha de busqueda y la
      hoja de Inventory. Va ANTES que las dos: ambas la piden al
      dibujar, y sin ella una se cae al respaldo de texto. -->
@@ -6487,7 +6487,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->
-<script src="src/desk-sales.js?v=dksl3"></script>
+<script src="src/desk-sales.js?v=dksl4"></script>
 <!-- Inventory del escritorio: la sección de siempre (#inventorySection) con
      la pantalla nueva dentro; usa mobile-inventory, live-cache y la ficha
      de mobile-search (más arriba). También antes de desk-shell.js. -->

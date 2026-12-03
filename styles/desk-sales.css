@@ -40,6 +40,8 @@
   /* Las cifras, sueltas en la cabeza (sin caja cada una), separadas por
      una raya fina. */
   #dkSales .dks-cifras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 18px; }
+  /* Sin el permiso Money, tres cifras en botellas (lámina A, 2026-12-03). */
+  #dkSales .dks-cifras.dks-c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #dkSales .dks-k { padding: 2px 18px; min-width: 0; border-left: 1px solid rgba(255, 255, 255, .1); }
   #dkSales .dks-k:first-child { padding-left: 0; border-left: 0; }
   #dkSales .dks-k u { text-decoration: none; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #94a3b8; display: flex; align-items: center; gap: 6px; }

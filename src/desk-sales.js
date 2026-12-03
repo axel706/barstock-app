@@ -82,6 +82,10 @@
     const d = esSem ? W.total : sem[_dia];
     const fechas = esSem ? W.fechas : d.fecha;
     const nom = (x) => M.nomDia(x);
+    // Sin el permiso "Money" (lámina A, 2026-12-03), sólo botellas: la
+    // tabla de botellas, sin el cambio a Money, y tres cifras en botellas.
+    const veDin = !M.veDinero || M.veDinero();
+    if (!veDin) _vista = 'botellas';
 
     const carga = T.ultimaCarga ? T.ultimaCarga(_V.base && _V.base.dias) : null;
     const sync = carga ? `Synced ${esc(T.textoCarga(carga))}<i class="${T.cargaVieja(carga) ? 'vieja' : ''}"></i>` : 'Never synced<i class="vieja"></i>';
@@ -93,7 +97,13 @@
     const mejor = pasados.reduce((a, x) => (!a || x.dinero > a.dinero ? x : a), null);
     const cifra = (k, v, sub, tono, punto) => `
       <div class="dks-k"><u>${punto ? `<i class="dks-pt ${punto}"></i>` : ''}${esc(k)}</u><b>${v}</b><small class="${tono || ''}">${esc(sub || '')}</small></div>`;
-    const cifras = cifra('Net · ' + nom(d), dinero0(d.dinero), cD.txt, cD.tono)
+    const mejorB = pasados.reduce((a, x) => (!a || x.botellas > a.botellas ? x : a), null);
+    const nProd = T.masVendido(_V.base, fechas, 'botellas').length;
+    const cifras = !veDin
+      ? cifra('Bottles · ' + nom(d), b1(d.botellas), cB.txt, cB.tono)
+        + cifra('Products', String(nProd), nProd === 1 ? 'product sold' : 'products sold', '')
+        + cifra('Best day · week', mejorB && mejorB.botellas > 0 ? esc(nom(mejorB)) : '—', mejorB && mejorB.botellas > 0 ? b1(mejorB.botellas) + ' btl' : '', '')
+      : cifra('Net · ' + nom(d), dinero0(d.dinero), cD.txt, cD.tono)
       + cifra('Bottles', b1(d.botellas), cB.txt, cB.tono)
       + cifra('Liquor & cocktails', dinero0(d.licor), pct(d.licor), '', 'licor')
       + cifra('Wine', dinero0(d.vino), pct(d.vino), '', 'vino')
@@ -177,13 +187,13 @@
           <h2 class="dks-t">Sales</h2>
           <span class="dks-marca"><img class="dks-logo" src="assets/brands/toast.png" width="307" height="78" alt="Toast"><span class="dks-sync">${sync}</span></span>
         </div>
-        <div class="dks-cifras">${cifras}</div>
+        <div class="dks-cifras${veDin ? '' : ' dks-c3'}">${cifras}</div>
         <div class="dks-dias">${dias}</div>
       </header>
       <div class="dks-pega ${tcls}">
         <div class="dks-fil">
           <span class="dks-tabs" role="group" aria-label="Table">
-            <button type="button" class="${din ? 'on' : ''}" data-vista="dinero">Money <small>what Toast sold</small></button>
+            ${veDin ? `<button type="button" class="${din ? 'on' : ''}" data-vista="dinero">Money <small>what Toast sold</small></button>` : ''}
             <button type="button" class="${din ? '' : 'on'}" data-vista="botellas">Bottles <small>what left the shelf</small></button>
           </span>
           <label class="dks-q"><i class="ti ti-search" aria-hidden="true"></i><input id="dksQ" type="search" autocomplete="off" placeholder="${din ? 'Filter items' : 'Filter products'}" value="${esc(_q)}"></label>

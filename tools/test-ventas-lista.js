@@ -74,6 +74,7 @@ async function entorno(o) {
       { business_date: AYER, toast_item_name: 'Rosé', sales_category: 'Wine', net: null, quantity: 1 },
       { business_date: AYER, toast_item_name: 'IPA', sales_category: 'Beer', net: 438, quantity: 70 },
       { business_date: AYER, toast_item_name: 'Silver Bar', sales_category: 'Banquet Beverage', net: 0, quantity: 31 } ] }) };
+  if (o.sin) w.BarStockGuest = { puede: (k) => o.sin.indexOf(k) < 0, activo: () => true, nombre: () => 'Leo' };
   new Function(leer('src/toast-sales.js'))();
   new Function(leer('src/mobile-sales.js'))();
   w.state = { master: [
@@ -236,6 +237,22 @@ grupo('hoy, a medias');
   hoja(w).querySelector('#mvTabs [data-vt="botellas"]').click();
   const tb = hoja(w).querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('en botellas, igual', /0\.8\s*bottles · 1 product · Today/.test(tb) && /So far today/.test(tb), tb);
+}
+
+grupo('sin "Money" (2026-12-03, lámina A: sólo botellas)');
+{
+  const { w, host } = await entorno({ sin: ['ver_dinero'] });
+  w.BarStockMobileSales.abrir({ vista: 'dinero', atras: 0, dia: 1 });
+  await esperar(20);
+  const h = hoja(w);
+  prueba('pedida en dinero, abre en Products', !!h && h.querySelector('#mvTabs [data-vt="botellas"]').classList.contains('on'));
+  prueba('sin la pestaña Money', JSON.stringify([...h.querySelectorAll('#mvTabs [data-vt]')].map(b => b.textContent.trim())) === JSON.stringify(['Products', 'Week']));
+  const cifs = h.querySelector('.m-tsc-cifs').textContent.replace(/\s+/g, ' ');
+  prueba('tres cifras, ninguna en dólares', h.querySelectorAll('.m-tsc-cifs > div').length === 3 && !/\$/.test(cifs) && /6\.3\s*bottles/.test(cifs), cifs);
+  prueba('ningún dólar en la pantalla', !/\$/.test(h.textContent), h.textContent.replace(/\s+/g, ' ').slice(0, 200));
+  h.querySelector('#mvTabs [data-vt="semana"]').click();
+  const wk = hoja(w).textContent.replace(/\s+/g, ' ');
+  prueba('Week, sin el neto', !/\$|net/.test(wk), wk.slice(0, 300));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

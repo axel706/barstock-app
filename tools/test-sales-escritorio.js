@@ -40,7 +40,7 @@ const DSL = leer('src/desk-sales.js');
 const SH = leer('src/desk-shell.js');
 const CSS = leer('styles/desk-sales.css');
 
-function entorno(clase) {
+function entorno(clase, sin) {
   const w = new JSDOM(`<!doctype html><body class="${clase || 'dk'}"><div class="wrap"></div></body>`,
     { url: 'https://app.barstockpro.com/', runScripts: 'outside-only' }).window;
   w.console = { log() {}, warn() {}, error() {} };
@@ -68,6 +68,7 @@ function entorno(clase) {
   w.BarStockDeskShell = { ir: (id) => { w.__ir.push(id); const s = w.document.getElementById(id + 'Section'); if (s) s.classList.add('bs-active-section'); } };
   w.__ficha = [];
   w.BarStockDeskSearch = { buscar: (q) => w.__ficha.push(['buscar', q]), elegir: (i) => w.__ficha.push(['elegir', i]) };
+  if (sin) w.BarStockGuest = { puede: (k) => sin.indexOf(k) < 0, activo: () => true, nombre: () => 'Leo' };
   w.eval(MSL);
   w.eval(DSL);
   return w;
@@ -162,6 +163,18 @@ function entorno(clase) {
   prueba('cada artículo, su fila (no una tabla enmarcada)', !!S().querySelector('.dks-filas > .dks-tr') && !/dks-tabla/.test(DSL) && /\.dks-tr \{[^}]*background: var\(--tinta\)/.test(CSS));
   prueba('los colores sólo en barras y puntos (no pintan la tabla)', !/#dkSales \.(licor|vino|bot) \{/.test(CSS));
   prueba('con poco sitio se apila (por el ancho de la sección)', /@container dksales \(max-width: 900px\)/.test(CSS));
+
+  grupo('6. Sin "Money" (2026-12-03, lámina A): sólo botellas');
+  {
+    const w = entorno('dk', ['ver_dinero']);
+    w.BarStockDeskSales.abrir({ vista: 'dinero', atras: 0, dia: 'sem' });
+    await esperar(30);
+    const s = w.document.getElementById('dkSales');
+    prueba('pedida en dinero, abre la tabla de botellas', /Kahlua|Tito/.test(txt(s.querySelector('.dks-filas'))) && !/Espresso Martini/.test(txt(s)));
+    prueba('sin el cambio a Money', !s.querySelector('[data-vista="dinero"]'));
+    prueba('ningún dólar en la pantalla', !/\$/.test(txt(s)), txt(s).slice(0, 300));
+    prueba('sin neto, licor ni vino en las cifras', !/Net|Liquor|Wine/.test(txt(s.querySelector('.dks-cifras'))) && /Bottles/.test(txt(s.querySelector('.dks-cifras'))), txt(s.querySelector('.dks-cifras')));
+  }
 
   console.log('\n' + ok + ' ok · ' + mal + ' mal');
   process.exit(mal ? 1 : 0);

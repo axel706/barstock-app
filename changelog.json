@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-114523",
+    "items": [
+      "Without Money: the Toast screen and Sales show only bottles"
+    ]
+  },
+  {
     "build": "20261203-113428",
     "items": [
       "Without Money: Sold shows bottles, Spent is covered",
@@ -177,13 +183,6 @@
     "build": "20261202-170932",
     "items": [
       "Desktop Home: same bold card titles as the phone"
-    ]
-  },
-  {
-    "build": "20261202-165906",
-    "items": [
-      "Bigger, bolder card titles on Home",
-      "Running out first: Live moved to the right"
     ]
   }
 ]

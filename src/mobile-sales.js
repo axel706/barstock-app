@@ -117,6 +117,13 @@
   // repetían). "All products" de la tarjeta abre en Products y "Full
   // report" en Money, en la misma semana y día. Nada escribe.
   let _el = null, _V = null, _quitarIrse = null;
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: botellas en vez de
+  // dólares), sólo botellas: sin la pestaña Money, sin el neto en las
+  // cifras ni en Week. La usa también Sales del escritorio.
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
   const MB = () => window.BarStockMobile;
   const LOGO = '<img class="m-trip-logo m-tsc-logo" src="assets/brands/toast.png" width="307" height="78" alt="Toast">';
 
@@ -150,7 +157,7 @@
       if (!W) return;
       _dia = o.dia === 'sem' ? 'sem' : o.dia == null || o.dia > 6 || W.dias[o.dia].futuro ? 'sem' : o.dia;
       _q = '';
-      _vista = o.vista === 'dinero' ? 'dinero' : o.vista === 'semana' ? 'semana' : 'botellas';
+      _vista = o.vista === 'dinero' && veDinero() ? 'dinero' : o.vista === 'semana' ? 'semana' : 'botellas';
       if (!_el) {
         const donde = document.getElementById('mScreens') || document.body;
         _el = document.createElement('div');
@@ -194,6 +201,14 @@
     const tercera = esSem
       ? (mejor && mejor.botellas ? `<b>${esc(mejor.dia)}</b>best day · ${b1(mejor.botellas)}` : '<b>—</b>best day')
       : `<b>${n}</b>product${n === 1 ? '' : 's'}`;
+    // Sin dinero, las otras dos cifras son de botellas: el mejor día de la
+    // semana y cuántos productos (en un día, la parte de la semana que
+    // fue ese día), para que sigan siendo tres y nada se mueva.
+    const nSem = TS.masVendido(_V.base, W.fechas, 'botellas').length;
+    const parte = W.total.botellas ? Math.round(d.botellas / W.total.botellas * 100) : 0;
+    const sinDinero = esSem
+      ? `<div>${tercera}</div><div><b>${nSem}</b>product${nSem === 1 ? '' : 's'}</div>`
+      : `<div><b>${n}</b>product${n === 1 ? '' : 's'}</div><div><b>${parte}%</b>of the week</div>`;
     return `<div class="m-trip-car m-tsc-car">
       <div class="m-trip-cab">${LOGO}<span>${din ? 'Net sales' : 'Bottles sold'}</span></div>
       <div class="m-ts-sem" role="group" aria-label="Week">
@@ -203,8 +218,8 @@
       </div>
       <div class="m-tsc-cifs">
         <div><b>${b1(d.botellas)}</b>bottles${cB.txt ? ` <em class="${cB.tono}">${esc(corta(cB))}</em>` : ''}</div>
-        <div><b>${dinero0(d.dinero)}</b>net${cD.txt ? ` <em class="${cD.tono}">${esc(corta(cD))}</em>` : ''}</div>
-        <div>${tercera}</div>
+        ${veDinero() ? `<div><b>${dinero0(d.dinero)}</b>net${cD.txt ? ` <em class="${cD.tono}">${esc(corta(cD))}</em>` : ''}</div>
+        <div>${tercera}</div>` : sinDinero}
       </div>
       <div class="m-ts-g m-tsc-g">
         ${sem.map((x, k) => x.futuro ? `<div class="m-ts-b fut" aria-hidden="true"></div>` : `
@@ -221,6 +236,7 @@
 
   function pintar() {
     if (!_el || !_V) return;
+    if (_vista === 'dinero' && !veDinero()) _vista = 'botellas';
     const TS = window.BarStockToastSales;
     const W = TS.semanaCal(_V, _atras);
     if (!W) return;
@@ -232,7 +248,7 @@
     const q = _el.querySelector('#mvQ');
     const conFoco = q && document.activeElement === q;
     _el.innerHTML = htmlArriba(W, d) +
-      `<div class="m-sx-tabs" id="mvTabs" role="tablist">${[['botellas', 'Products'], ['dinero', 'Money'], ['semana', 'Week']].map(([k, l]) =>
+      `<div class="m-sx-tabs" id="mvTabs" role="tablist">${[['botellas', 'Products'], ['dinero', 'Money'], ['semana', 'Week']].filter(([k]) => k !== 'dinero' || veDinero()).map(([k, l]) =>
         `<button type="button" role="tab" data-vt="${k}" class="${_vista === k ? 'on' : ''}" aria-selected="${_vista === k}">${l}</button>`).join('')}</div>` +
       (_vista === 'semana' ? htmlSemana(W) : `<div class="m-vl m-trip-car m-tsc-lista">
         <div class="m-vl-tot" id="mvTot"></div>
@@ -265,15 +281,16 @@
       if (s) semanas.push({ k, etiqueta: s.etiqueta, b: s.total.botellas, din: s.total.dinero, parcial: s.total.parcial });
     }
     const topS = Math.max(1e-9, ...semanas.map(x => x.b || 0));
+    const din = veDinero();
     const barra = (v, tope) => `<span class="b"><i style="width:${Math.max(0, Math.min(100, (Number(v) || 0) / tope * 100)).toFixed(1)}%"></i></span>`;
     return `<div class="m-trip-car">
-        <div class="m-tsc-k"><span>The usual of each day</span><small>bottles · net</small></div>
-        ${usual.map(x => `<div class="m-tsc-w"><span>${esc(x.dia)}</span>${barra(x.b, topU)}<b>${x.b == null ? '—' : !x.b && !x.din ? 'closed' : b1(x.b)}</b><small>${x.din ? dinero0(x.din) : ''}</small></div>`).join('')}
+        <div class="m-tsc-k"><span>The usual of each day</span><small>${din ? 'bottles · net' : 'bottles'}</small></div>
+        ${usual.map(x => `<div class="m-tsc-w"><span>${esc(x.dia)}</span>${barra(x.b, topU)}<b>${x.b == null ? '—' : !x.b && !x.din ? 'closed' : b1(x.b)}</b><small>${din && x.din ? dinero0(x.din) : ''}</small></div>`).join('')}
         <p class="m-tsc-p">The median of the full weeks before this one: the dashed line of each bar.</p>
       </div>
       <div class="m-trip-car">
-        <div class="m-tsc-k"><span>Week by week</span><small>bottles · net</small></div>
-        ${semanas.map(x => `<div class="m-tsc-w${x.k === _atras ? ' on' : ''}" data-vsk="${x.k}" role="button" tabindex="0"><span>${esc(x.etiqueta)}</span>${barra(x.b, topS)}<b>${b1(x.b)}</b><small>${dinero0(x.din)}${x.parcial ? ' · so far' : ''}</small></div>`).join('')}
+        <div class="m-tsc-k"><span>Week by week</span><small>${din ? 'bottles · net' : 'bottles'}</small></div>
+        ${semanas.map(x => `<div class="m-tsc-w${x.k === _atras ? ' on' : ''}" data-vsk="${x.k}" role="button" tabindex="0"><span>${esc(x.etiqueta)}</span>${barra(x.b, topS)}<b>${b1(x.b)}</b><small>${din ? dinero0(x.din) : ''}${x.parcial ? (din ? ' · so far' : 'so far') : ''}</small></div>`).join('')}
       </div>`;
   }
 
@@ -383,5 +400,5 @@
     lista.innerHTML = seccion('licor', 'Liquor & cocktails', d.licor) + seccion('vino', 'Wine', d.vino) + pieFuera + pieSin;
   }
 
-  window.BarStockMobileSales = { abrir, cerrar, abierta: () => !!_el, comparar, vsUsual, pies, nomDia, fechaCorta };
+  window.BarStockMobileSales = { abrir, cerrar, abierta: () => !!_el, veDinero, comparar, vsUsual, pies, nomDia, fechaCorta };
 })();

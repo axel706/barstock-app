@@ -2201,13 +2201,20 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   cuenta): Sold en botellas ("186 btl", su % contra lo normal en
   botellas), Spent tapado con el candado (no tiene versión en botellas),
   On the shelf igual, y la tarjeta de Toast sin Bottles | $ ni Full
-  report. La regla es `veDinero()` de mobile-home. **Falta:** la pantalla
-  Toast (Money) y Sales del escritorio, Locations (Net sales), Live vs
+  report. La regla es `veDinero()` de mobile-home. **Paso 2 (hecho): la
+  pantalla Toast del teléfono y Sales del escritorio**, sólo botellas:
+  sin la pestaña Money ni el cambio a Money (pedida en dinero, abre en
+  botellas), y las cifras en botellas (teléfono: botellas, el mejor día
+  y cuántos productos, o en un día cuántos productos y su parte de la
+  semana; escritorio: botellas, productos y el mejor día, `.dks-c3`).
+  Week sin el neto. La regla, `veDinero` de mobile-sales (la usa
+  desk-sales). **Falta:** Locations (Net sales), Live vs
   count del Home del escritorio y de Finish count, Counts, y los totales
   de Orders, Sent e Invoices (los precios por botella se quedan; si un
   total de orden se ve o no, se le pregunta). El correo de la mañana va
-  a direcciones, no a personas: no lo cubre. Prueba: el último grupo de
-  `test-home-secciones`.
+  a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
+  `test-home-secciones` y de `test-ventas-lista`, y el 6 de
+  `test-sales-escritorio`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda
