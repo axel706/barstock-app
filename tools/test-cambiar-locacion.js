@@ -155,6 +155,55 @@ grupo('5. ↻ y Sync all');
   prueba('   y el botón vuelve', /Sync all · 2/.test(w.document.getElementById('lhSync').textContent) && !w.document.getElementById('lhSync').disabled);
 }
 
+grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
+{
+  const vc = new VirtualConsole();
+  const dom = new JSDOM('<!doctype html><body class="dk"><div class="wrap"><div class="bs-header"><div class="bs-loc-wrap"><div class="bs-loc-chip" id="bsLocChip">' +
+    '<span class="bs-loc-gdot"></span><span id="bsLocName">The Crown Tavern</span><i class="ti ti-chevron-down"></i></div>' +
+    '<select id="headerLocationSelect" class="bs-loc-select"></select></div></div></div><div id="dkLado"></div></body>', { runScripts: 'outside-only', virtualConsole: vc });
+  const w = dom.window;
+  const s = { activa: null, llamadas: [], locs: 3 };
+  w.matchMedia = () => ({ matches: true });
+  w.BARSTOCK_CONFIG = { LOCATION_NAME: 'The Crown Tavern' };
+  w.BarStockToastUsage = { diaDeNegocio: () => HOY };
+  w.BarStockBarPackages = { locacionDe: (n) => /crown/i.test(n) ? 15361 : null };
+  w.BarStockRest = { leerTodo: async (r) => /eq\.a&/.test(r) ? [fila] : [] };
+  w.BarStockDevPanel = { llamar: async (p, a, pa) => { s.llamadas.push({ p, a, pa }); return p === 'tripleseat' ? { ok: true, paginas: 1, eventos: [] } : { ok: true }; } };
+  const todas = [{ locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' }, { locationId: 'b', name: "Will's & Bill's", toastRestaurantGuid: 'g2' },
+    { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }];
+  w.BarStockLocationAccess = { getActiveLocationName: () => 'The Crown Tavern', setActiveLocationName: (n) => { s.activa = n; },
+    getAllowedLocations: async () => todas.slice(0, s.locs) };
+  for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/mobile-cambiar-locacion.js', 'src/desk-cambiar-locacion.js']) w.eval(leer(f));
+  await espera(20); // jsdom aún está "loading": se monta con DOMContentLoaded
+  const D = w.document, K = w.BarStockDeskCambiar;
+  const chip = D.getElementById('bsLocChip');
+  prueba('la píldora lleva el logo (y el nombre, escondido, sigue)', chip.classList.contains('con-logo') && /crown\.png/.test((chip.querySelector('.bs-loc-logo') || { style: {} }).style.backgroundImage) && D.getElementById('bsLocName'));
+  prueba('el <select> de antes se quita (body.dkl-on)', D.body.classList.contains('dkl-on') && /body\.dk\.dkl-on \.bs-header \.bs-loc-select \{ display: none !important; \}/.test(leer('styles/desk-cambiar-locacion.css')));
+  const clic = (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  let chipAbrio = false; chip.onclick = () => { chipAbrio = true; };
+  clic(chip); await espera(30);
+  prueba('tocar la píldora abre la ventana, y el clic no llega al chip (el select de antes)', K.abierta() && !chipAbrio && D.getElementById('dkCambia') && !D.getElementById('dkCambia').hidden);
+  const filas = [...D.querySelectorAll('#dkCambia .dkl-fila')];
+  prueba('una fila por locación, la de aquí primero y marcada', filas.length === 3 && filas[0].classList.contains('aqui') && /\$4,100/.test(filas[0].textContent), filas.map(f => f.textContent.slice(0, 30)).join(' | '));
+  prueba('Harvest: "Open it", sin ↻', /Open it/.test(filas[2].textContent) && !filas[2].querySelector('[data-sync]'));
+  prueba('sin nada hoy: lo dice', /Nothing from Toast yet today/.test(filas[1].textContent));
+  s.llamadas = [];
+  clic(D.getElementById('dklSync')); await espera(30);
+  prueba('Sync all: las dos con Toast', s.llamadas.filter(x => x.a === 'sync').map(x => x.pa.locationId).sort().join() === 'a,b');
+  D.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  prueba('Esc la cierra', !K.abierta());
+  clic(chip); await espera(30);
+  clic(D.body);
+  prueba('un clic fuera la cierra', !K.abierta());
+  clic(chip); await espera(30);
+  clic(chip);
+  prueba('la píldora otra vez la cierra', !K.abierta());
+  clic(chip); await espera(30);
+  clic(D.querySelectorAll('#dkCambia .dkl-fila')[1]);
+  prueba('una fila abre esa locación', s.activa === "Will's & Bill's");
+  prueba('sin chocar con la sección Locations (#dkLoc)', !/id = 'dkLoc'/.test(leer('src/desk-cambiar-locacion.js')) && !/#dkLoc\b/.test(leer('styles/desk-cambiar-locacion.css')));
+}
+
 grupo('6. orden de carga y CSS');
 {
   const html = leer('index.html');
@@ -162,6 +211,7 @@ grupo('6. orden de carga y CSS');
   prueba('después de locaciones-hoy y mobile-locations', pos('mobile-cambiar-locacion.js') > pos('locaciones-hoy.js') && pos('mobile-cambiar-locacion.js') > pos('mobile-locations.js') && pos('locaciones-hoy.js') > 0);
   const css = leer('styles/mobile-app.css');
   prueba('.m-lhoy esconde lo de debajo, como Counts', /body:has\(#mScreens > :is\([^)]*\.m-lhoy[^)]*\)\) #mScreens > \.m-screen/.test(css));
+  prueba('el escritorio, tras desk-search y con su hoja', pos('desk-cambiar-locacion.js') > pos('desk-search.js') && pos('desk-cambiar-locacion.js') > pos('mobile-cambiar-locacion.js') && /styles\/desk-cambiar-locacion\.css\?v=/.test(html));
   prueba('#lhSync en el cristal azul de Done y fijo en su sitio', /#mScreens :is\(#mRoDone[^)]*#lhSync\)/.test(css) && /#mScreens :is\(#mTxGo, #mqMain, #moAcc[^)]*#lhSync\) \{/.test(css));
 }
 

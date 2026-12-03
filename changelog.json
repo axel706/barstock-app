@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261202-195417",
+    "items": [
+      "Desktop: the location button shows the logo",
+      "Desktop: today's sales of every bar, under the logo"
+    ]
+  },
+  {
     "build": "20261202-194623",
     "items": [
       "The location button shows the bar's logo"
@@ -179,12 +186,6 @@
     "build": "20261202-092511",
     "items": [
       "Setup on the phone: connect Toast right there"
-    ]
-  },
-  {
-    "build": "20261202-090456",
-    "items": [
-      "Setup on the phone: who signs and the emails"
     ]
   }
 ]

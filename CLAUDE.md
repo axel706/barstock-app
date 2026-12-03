@@ -110,7 +110,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 ## La arquitectura
 
 Frontend estático, sin build. `index.html` es un monolito y hay ~178 módulos
-`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 44 hojas
+`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
 12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
@@ -3468,13 +3468,29 @@ la de aquí, avisa `toastSalesUpdated`; "Sync all · N" (`#lhSync`, el
 cristal de Done) todas las que tienen Toast; un fallo, "Sync failed · lo
 que contestó" en su tarjeta. `location-access` da ahora
 `toastRestaurantGuid`. Prueba: `test-cambiar-locacion`. Falta: Jockey si
-tiene Toast, la ventana del escritorio (4e) y la cortina (4f). **Paso 4g,
+tiene Toast y la cortina (4f). **Paso 4g,
 la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
 falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄
 (`.m-pill.con-logo`, `.m-pill-logo`; el nombre va en `aria-label`); sin
 logo, el punto y el nombre de siempre. El logo es `mobile-locations.logo`,
-así que mobile-locations carga ANTES que mobile-home. La del escritorio va
-con la ventana (4e). Prueba: 1b de `test-cambiar-locacion`. Prueba: "sync: guarda el total de la locación" en
+así que mobile-locations carga ANTES que mobile-home. Prueba: 1b de
+`test-cambiar-locacion`. **Paso 4e, el escritorio (hecho, DA en lista):**
+`src/desk-cambiar-locacion.js` y `styles/desk-cambiar-locacion.css`. La
+píldora de la barra de arriba lleva sólo el logo (`.bs-loc-chip.con-logo`,
+oscura también en el claro: los logos son blancos; el nombre sigue en
+`#bsLocName`, escondido). Tocarla abre `#dkCambia` (NO `#dkLoc`: es la
+sección Locations), una ventana que baja de ella con una fila por
+locación: logo y nombre, Net sales y su píldora, Liquor & wine, Events, la
+parte de licor y vino con su barra y ↻; "Sync all · N" arriba; Esc, un clic
+fuera o la píldora la cierran; una fila abre esa locación. Con menos de
+1180 px se va la parte de licor y vino. **El estado, la lectura y el Sync
+son UNO**: `BarStockMobileCambiar.controlador(alCambiar)`, el del teléfono
+(los dos sólo pintan). El `<select>` invisible de location-access se
+quita en el escritorio (`body.dkl-on`): abre su lista al APRETAR, antes
+que cualquier clic. Cuántas locaciones hay se pregunta al tocar, no al
+cargar (al cargar puede no haber sesión). El clic se escucha en captura en
+`.bs-loc-wrap` y no llega al onclick del chip. Prueba: 7 de
+`test-cambiar-locacion`. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
 
 ## Pendientes conocidos

@@ -38,69 +38,77 @@
     return '<span class="m-lh-ini">' + esc(String(n).charAt(0)) + '</span>';
   }
 
-  let _el = null, _locs = null, _datos = {}, _sync = {}, _errSync = {}, _todas = false, _error = '', _gen = 0, _quitarIrse = null;
-
+  // ── El estado y las acciones, UNA vez: los usan el teléfono (abajo) y la
+  //    ventana del escritorio (desk-cambiar-locacion.js). Cada uno pide su
+  //    controlador con lo que hace al cambiar algo (pintar). ──
   // { id, name, toast_restaurant_guid }: lo que espera locaciones-hoy.
   const forma = (l) => ({ id: l.locationId, name: l.name, toast_restaurant_guid: l.toastRestaurantGuid || null });
   const conToast = (l) => !!String(l.toast_restaurant_guid || '').trim();
 
-  async function cargar() {
-    const g = ++_gen;
-    _error = '';
-    try {
-      const L = window.BarStockLocationAccess;
-      if (!L || !L.getAllowedLocations) throw new Error('The app is not fully loaded yet.');
-      const todas = (await L.getAllowedLocations()).map(forma);
-      if (g !== _gen) return;
-      // La de aquí primero; las demás, en el orden de siempre.
-      const a = aqui();
-      _locs = todas.filter(l => l.name === a).concat(todas.filter(l => l.name !== a));
-    } catch (e) {
-      if (g !== _gen) return;
-      _error = (e && e.message) || String(e);
-      return pintar();
+  function controlador(alCambiar) {
+    const c = { locs: null, datos: {}, sync: {}, errSync: {}, todas: false, error: '', gen: 0 };
+    const avisar = () => { if (alCambiar) alCambiar(c); };
+    async function leerUna(l, g) {
+      const r = await H().deLocacion(l);
+      if (g !== c.gen) return;
+      c.datos[l.id] = r;
+      avisar();
     }
-    pintar();
-    await Promise.all(_locs.map(l => leerUna(l, g)));
-  }
-  async function leerUna(l, g) {
-    const r = await H().deLocacion(l);
-    if (g !== _gen) return;
-    _datos[l.id] = r;
-    pintar();
+    c.cargar = async function () {
+      const g = ++c.gen;
+      c.error = ''; c.locs = null; c.datos = {}; c.sync = {}; c.errSync = {}; c.todas = false;
+      try {
+        const L = window.BarStockLocationAccess;
+        if (!L || !L.getAllowedLocations) throw new Error('The app is not fully loaded yet.');
+        const todas = (await L.getAllowedLocations()).map(forma);
+        if (g !== c.gen) return;
+        // La de aquí primero; las demás, en el orden de siempre.
+        const a = aqui();
+        c.locs = todas.filter(l => l.name === a).concat(todas.filter(l => l.name !== a));
+      } catch (e) {
+        if (g !== c.gen) return;
+        c.error = (e && e.message) || String(e);
+        return avisar();
+      }
+      avisar();
+      await Promise.all(c.locs.map(l => leerUna(l, g)));
+    };
+    // Sincronizar: el servidor mira que tengas acceso. La de aquí avisa a
+    // la app (toastSalesUpdated), como el Sync de la tarjeta Sold: el Home
+    // y el LIVE leen lo nuevo.
+    function trasSync(l, r) {
+      if (r.ok) delete c.errSync[l.id]; else c.errSync[l.id] = r.error;
+      if (r.ok && l.name === aqui() && window.BarStockEvents && window.BarStockEvents.emit) {
+        window.BarStockEvents.emit('toastSalesUpdated', { fecha: (c.datos[l.id] || {}).hoy });
+      }
+    }
+    c.sincronizarUna = async function (id) {
+      const l = (c.locs || []).find(x => x.id === id);
+      if (!l || c.sync[id]) return;
+      const g = c.gen;
+      c.sync[id] = true; avisar();
+      const r = await H().sincronizar(l);
+      if (g !== c.gen) return;
+      trasSync(l, r);
+      await leerUna(l, g);
+      delete c.sync[id]; avisar();
+    };
+    c.sincronizarTodas = async function () {
+      if (c.todas || !c.locs) return;
+      const g = c.gen;
+      const lista = c.locs.filter(conToast);
+      c.todas = true; lista.forEach(l => { c.sync[l.id] = true; }); avisar();
+      const rs = await H().sincronizarTodas(lista);
+      if (g !== c.gen) return;
+      rs.forEach(r => { const l = lista.find(x => x.id === r.id); if (l) trasSync(l, r); });
+      await Promise.all(lista.map(l => leerUna(l, g)));
+      c.todas = false; lista.forEach(l => { delete c.sync[l.id]; }); avisar();
+    };
+    c.soltar = function () { c.gen++; };
+    return c;
   }
 
-  // Sincronizar una: el servidor mira que tengas acceso. La de aquí avisa
-  // a la app (toastSalesUpdated), como el Sync de la tarjeta Sold: el Home
-  // y el LIVE leen lo nuevo.
-  function trasSync(l, r) {
-    if (r.ok) delete _errSync[l.id]; else _errSync[l.id] = r.error;
-    if (r.ok && l.name === aqui() && window.BarStockEvents && window.BarStockEvents.emit) {
-      window.BarStockEvents.emit('toastSalesUpdated', { fecha: (_datos[l.id] || {}).hoy });
-    }
-  }
-  async function sincronizarUna(id) {
-    const l = (_locs || []).find(x => x.id === id);
-    if (!l || _sync[id]) return;
-    const g = _gen;
-    _sync[id] = true; pintar();
-    const r = await H().sincronizar(l);
-    if (g !== _gen) return;
-    trasSync(l, r);
-    await leerUna(l, g);
-    delete _sync[id]; pintar();
-  }
-  async function sincronizarTodas() {
-    if (_todas || !_locs) return;
-    const g = _gen;
-    const lista = _locs.filter(conToast);
-    _todas = true; lista.forEach(l => { _sync[l.id] = true; }); pintar();
-    const rs = await H().sincronizarTodas(lista);
-    if (g !== _gen) return;
-    rs.forEach(r => { const l = lista.find(x => x.id === r.id); if (l) trasSync(l, r); });
-    await Promise.all(lista.map(l => leerUna(l, g)));
-    _todas = false; lista.forEach(l => { delete _sync[l.id]; }); pintar();
-  }
+  let _el = null, _c = null, _quitarIrse = null;
 
   // ── Pintar ──
   function pildora(v) {
@@ -131,10 +139,10 @@
       '<div class="m-lh-ley"><span class="liq">Liquor &amp; wine ' + pct(l) + '</span><span class="cer">Beer ' + pct(c) + '</span><span class="otr">Food &amp; other ' + pct(o) + '</span></div>';
   }
   function tarjeta(l) {
-    const d = _datos[l.id];
+    const d = _c.datos[l.id];
     const esAqui = l.name === aqui();
     const t = d && d.toast;
-    const girando = !!_sync[l.id];
+    const girando = !!_c.sync[l.id];
     const cls = 'm-lh-car' + (esAqui ? ' aqui' : '');
     if (!conToast(l)) {
       return '<div class="' + cls + ' sin" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
@@ -151,7 +159,7 @@
       cuerpo = cajas(t, d.eventos) + parte(t);
     }
     if (girando) sub = 'Syncing…';
-    if (_errSync[l.id]) cuerpo = '<div class="m-lh-mal">Sync failed · ' + esc(_errSync[l.id]) + '</div>' + cuerpo;
+    if (_c.errSync[l.id]) cuerpo = '<div class="m-lh-mal">Sync failed · ' + esc(_c.errSync[l.id]) + '</div>' + cuerpo;
     return '<div class="' + cls + '" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
       '<div class="m-lh-cab">' + insignia(l.name) + '<span class="m-lh-n"><b>' + esc(l.name) + '</b>' +
       (esAqui ? '<i class="m-lh-aqui">● You are here</i>' : '') + '<small>' + esc(sub) + '</small></span>' +
@@ -161,12 +169,12 @@
   function pintar() {
     if (!_el) return;
     banda();
-    if (_error) { _el.innerHTML = '<div class="m-lh-car"><div class="m-lh-mal">Could not load your locations · ' + esc(_error) + '</div></div>'; return; }
-    if (!_locs) { _el.innerHTML = '<div class="m-lh-car"><div class="m-lh-nada">Loading…</div></div>'; return; }
-    const n = _locs.filter(conToast).length;
-    _el.innerHTML = _locs.map(tarjeta).join('') +
-      (n ? '<div class="m-tx-hueco"></div><button type="button" id="lhSync"' + (_todas ? ' disabled' : '') + '>' +
-        '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (_todas ? 'Syncing…' : 'Sync all · ' + n + ' location' + (n === 1 ? '' : 's')) + '</button>' : '');
+    if (_c.error) { _el.innerHTML = '<div class="m-lh-car"><div class="m-lh-mal">Could not load your locations · ' + esc(_c.error) + '</div></div>'; return; }
+    if (!_c.locs) { _el.innerHTML = '<div class="m-lh-car"><div class="m-lh-nada">Loading…</div></div>'; return; }
+    const n = _c.locs.filter(conToast).length;
+    _el.innerHTML = _c.locs.map(tarjeta).join('') +
+      (n ? '<div class="m-tx-hueco"></div><button type="button" id="lhSync"' + (_c.todas ? ' disabled' : '') + '>' +
+        '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (_c.todas ? 'Syncing…' : 'Sync all · ' + n + ' location' + (n === 1 ? '' : 's')) + '</button>' : '');
   }
   function banda() {
     const m = M();
@@ -177,8 +185,8 @@
 
   // Abrir otra locación: lo mismo que hacía la hoja (recargar, porque media
   // app lleva la locación en sus consultas y su caché).
-  function abrirLocacion(nombre) {
-    if (nombre === aqui()) return cerrar();
+  function abrirLocacion(nombre, alQuedarse) {
+    if (nombre === aqui()) return (alQuedarse || cerrar)();
     const L = window.BarStockLocationAccess;
     if (!L || !L.setActiveLocationName) return;
     L.setActiveLocationName(nombre);
@@ -186,9 +194,9 @@
   }
 
   function alTocar(ev) {
-    if (ev.target.closest('#lhSync')) return sincronizarTodas();
+    if (ev.target.closest('#lhSync')) return _c.sincronizarTodas();
     const s = ev.target.closest('[data-sync]');
-    if (s) return sincronizarUna(s.dataset.sync);
+    if (s) return _c.sincronizarUna(s.dataset.sync);
     const c = ev.target.closest('[data-abrir]');
     if (c) abrirLocacion(c.dataset.abrir);
   }
@@ -199,9 +207,9 @@
   }
 
   function cerrar() {
-    _gen++;
+    if (_c) _c.soltar();
     if (_el) _el.remove();
-    _el = null; _locs = null; _datos = {}; _sync = {}; _errSync = {}; _todas = false;
+    _el = null; _c = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }
     const m = M();
     if (m && m.salirBanda) m.salirBanda();
@@ -219,10 +227,13 @@
     const m = M();
     if (m && m.alIrse) _quitarIrse = m.alIrse(cerrar);
     if (m && m.sinPestana) m.sinPestana(true);
+    _c = controlador(pintar);
     pintar();
-    cargar();
+    _c.cargar();
   }
 
   window.BarStockMobileCambiar = { abrir, cerrar, abierta: () => !!_el,
-    _estado: () => ({ locs: _locs, datos: _datos, sync: _sync, errSync: _errSync }) };
+    // Lo que comparte con la ventana del escritorio.
+    controlador, abrirLocacion, aqui, conToast, hora, usd, pct,
+    _estado: () => (_c ? { locs: _c.locs, datos: _c.datos, sync: _c.sync, errSync: _c.errSync } : {}) };
 })();
