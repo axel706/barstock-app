@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-000456",
+    "items": [
+      "Locations: tap a day or week to see past sales"
+    ]
+  },
+  {
     "build": "20261202-234553",
     "items": [
       "Bottom tabs come back after switching location"
@@ -176,12 +182,6 @@
     "build": "20261202-154521",
     "items": [
       "iPad app: no white strip at the bottom of the screen"
-    ]
-  },
-  {
-    "build": "20261202-152853",
-    "items": [
-      "The old welcome no longer shows up over Setup"
     ]
   }
 ]

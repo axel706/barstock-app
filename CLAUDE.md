@@ -3591,6 +3591,28 @@ cargar (al cargar puede no haber sesión). El clic se escucha en captura en
 `.bs-loc-wrap` y no llega al onclick del chip. Prueba: 7 de
 `test-cambiar-locacion`. Prueba: "sync: guarda el total de la locación" en
 `test-toast-api` y `sinTotales` en `test-toast-historia`.
+**Días y semanas de antes** (Axel, 2026-12-03, lámina "Locations · past
+days", C: "una opción para ver ventas de días o semanas anteriores"; y
+"cada tarjeta, su semana", no sólo el total): arriba de la pantalla del
+teléfono, la tira de la tarjeta de Toast (sus clases `.m-ts-sem`,
+`.m-ts-g`, `.m-ts-d`, en una tarjeta `.m-lh-sem`): ‹ › de semana en semana
+(lunes a domingo, hasta `MAX_ATRAS` = 12, las ventas cargadas), en medio
+la semana y el total de TODAS las locaciones, y una barra por día. Tocar
+un día pone ese día en cada tarjeta; otra vez, o tocar la semana, la
+semana entera de CADA locación; lo que aún no llega va apagado a la
+altura de lo normal. De entrada, hoy (lo de siempre). La semana de una
+locación (`calcularSemana`) va contra la mediana de sus ocho semanas de
+antes sobre los MISMOS días (hoy a medias, a la hora de su Sync), y una
+semana de antes cuenta sólo con TODOS sus días cargados y cerrados: un
+día sin fila es un día sin cargar (el lunes cerrado sí tiene fila). Se
+lee una vez por semana y locación (`leerSemana`: sus días desde ocho
+semanas antes y sus eventos de lunes a domingo); cambiar de día es
+`vistaDe` sobre lo leído. ↻ sólo donde entra hoy; Sync all sigue (hoy).
+Los eventos sólo existen desde la carga diaria (2026-12-02). El estado
+vive en el controlador (`k`, `dia`, con su contador `genV` aparte del del
+Sync); el escritorio usa el mismo y se queda en hoy (su ventana aún no
+tiene tira). Pruebas: grupo 8 de `test-locaciones-hoy` y de
+`test-cambiar-locacion`.
 
 ## Pendientes conocidos
 

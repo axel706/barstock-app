@@ -176,10 +176,12 @@
 
   // ── La lectura ───────────────────────────────────────────────────────
 
-  async function leerDias(locId, hoy) {
+  // `hasta`: sólo para una semana pasada (la de hoy no tiene nada después).
+  async function leerDias(locId, hoy, hasta) {
     const R = window.BarStockRest;
     if (!R || !R.leerTodo) throw new Error('The app is not fully loaded yet.');
     return R.leerTodo('toast_sales_days?location_id=eq.' + locId + '&business_date=gte.' + sumarDias(hoy, -7 * SEMANAS) +
+      (hasta ? '&business_date=lte.' + hasta : '') +
       '&select=business_date,closed,complete,fetched_at,totals&order=business_date.asc');
   }
 
@@ -189,20 +191,26 @@
   // se pedían los eventos de hoy de cada locación, cada uno con su detalle,
   // y TripleSeat empezó a contestar 429 a todos: el Home se quedó sin
   // eventos. Leer la tabla no le cuesta nada a nadie: ya no se recuerda.
-  async function leerEventos(nombre, hoy) {
+  // Los de un día o, con `hasta`, los de lunes a domingo: { estado, lista }.
+  async function leerListaEventos(nombre, desde, hasta) {
     const B = window.BarStockBarPackages;
     const ts = B && B.locacionDe ? B.locacionDe(nombre) : null;
     if (!ts) return { estado: 'sinTripleseat' };
     const R = window.BarStockRest;
     if (!R || !R.leerTodo) return { estado: 'error', error: 'The app is not fully loaded yet.' };
+    const cual = hasta && hasta !== desde ? 'dia=gte.' + desde + '&dia=lte.' + hasta : 'dia=eq.' + desde;
     const [filas, est] = await Promise.all([
-      R.leerTodo('tripleseat_events?ts_location=eq.' + ts + '&dia=eq.' + hoy + '&select=dia,invitados,estado,contrato'),
+      R.leerTodo('tripleseat_events?ts_location=eq.' + ts + '&' + cual + '&select=dia,invitados,estado,contrato'),
       R.leerTodo('tripleseat_sync?id=eq.1&select=fetched_at')]);
     // Sin ninguna carga, "sin eventos" sería mentir.
     if (!est || !est[0] || !est[0].fetched_at) return { estado: 'error', error: 'Events have not been loaded from TripleSeat yet.' };
     const lista = (filas || []).map(f => ({ dia: f.dia, invitados: f.invitados, estado: f.estado,
       contrato: f.contrato == null ? null : Number(f.contrato) }));
-    return Object.assign({ estado: 'listo' }, eventosDe(lista));
+    return { estado: 'listo', lista };
+  }
+  async function leerEventos(nombre, hoy) {
+    const r = await leerListaEventos(nombre, hoy);
+    return r.estado === 'listo' ? Object.assign({ estado: 'listo' }, eventosDe(r.lista)) : r;
   }
 
   // Una locación: { id, name, toast_restaurant_guid } (lo de
@@ -251,6 +259,144 @@
     return Promise.all(conToast.map(l => sincronizar(l, op)));
   }
 
-  window.BarStockLocacionesHoy = { calcular, partir, hastaHora, eventosDe, deLocacion, deTodas,
+  // ── Días y semanas de antes (Axel, 2026-12-03, lámina "Locations ·
+  //    past days", C: "una opción para ver ventas de días o semanas
+  //    anteriores") ──
+  //
+  // La pantalla lleva arriba la semana de lunes a domingo con ‹ › y siete
+  // barras (todas las locaciones sumadas), como la tarjeta de Toast: tocar
+  // un día pone ESE día en cada tarjeta, tocar la semana pone la semana
+  // entera de CADA locación. Se lee una vez por semana y locación (sus
+  // filas desde ocho semanas antes del lunes, para lo normal, y sus
+  // eventos de lunes a domingo); cambiar de día dentro de la semana ya no
+  // lee nada: es `vistaDe` sobre lo leído.
+  const MAX_ATRAS = 12;   // ~90 días de ventas cargadas (bsToastHistoria)
+
+  function lunesDe(iso) {
+    const d = new Date(iso + 'T12:00:00Z');
+    return sumarDias(iso, -((d.getUTCDay() + 6) % 7));
+  }
+  const semanaDe = (lunes) => [0, 1, 2, 3, 4, 5, 6].map(i => sumarDias(lunes, i));
+
+  // La semana de una locación, de lunes a domingo, hasta hoy si es la de
+  // hoy. Su "vs usual" es contra la mediana de sus OCHO semanas
+  // anteriores sumadas sobre los MISMOS días (y, si hoy va a medias, con
+  // hoy a la hora de su último Sync, como `calcular`). Una semana de
+  // antes sólo cuenta si tiene TODOS sus días cargados y cerrados: un día
+  // sin fila es un día sin cargar, no uno sin ventas (el lunes cerrado sí
+  // tiene su fila, en 0).
+  function calcularSemana(dias, lunes, hoy) {
+    const filaDe = (f) => (dias || []).find(d => d && d.business_date === f);
+    const domingo = sumarDias(lunes, 6);
+    const fin = domingo < hoy ? domingo : hoy;
+    if (fin < lunes) return { estado: 'sinHoy' };
+    const rango = semanaDe(lunes).filter(f => f <= fin);
+    const o = { net: 0, licor: 0, cerveza: 0, otro: 0 };
+    let con = 0, abiertos = 0;
+    for (const f of rango) {
+      const p = filaDe(f) ? partir(filaDe(f).totals) : null;
+      if (!p) continue;
+      con++;
+      if (p.net > 0) abiertos++;
+      for (const k of Object.keys(o)) o[k] += p[k];
+    }
+    if (!con) return { estado: 'sinHoy' };
+    for (const k of Object.keys(o)) o[k] = c2(o[k]);
+
+    const ult = filaDe(fin);
+    const aMedias = fin === hoy && ult && !ult.closed;
+    const hm = aMedias ? horaMinNY(ult.fetched_at) : null;
+    const previos = [];
+    if (!aMedias || hm) {
+      for (let k = 1; k <= SEMANAS; k++) {
+        const s = { net: 0, licor: 0, cerveza: 0, otro: 0 };
+        let entera = true;
+        for (const f of rango) {
+          const d = filaDe(sumarDias(f, -7 * k));
+          if (!d || !d.closed || d.complete === false || !d.totals) { entera = false; break; }
+          const p = aMedias && f === fin ? hastaHora(d.totals, hm) : partir(d.totals);
+          if (!p) { entera = false; break; }
+          for (const x of Object.keys(s)) s[x] += p[x];
+        }
+        if (entera) previos.push(s);
+      }
+    }
+    let usual = null;
+    if (previos.length >= MIN_DIAS) {
+      usual = { net: c2(mediana(previos.map(p => p.net))),
+        parteLicor: mediana(previos.filter(p => p.net > 0).map(p => p.licor / p.net)), dias: previos.length };
+    }
+    const completa = fin === domingo && rango.every(f => filaDe(f) && filaDe(f).closed);
+    return Object.assign({ estado: 'listo', semana: true, desde: lunes, hasta: fin, completa, abiertos,
+      sincronizado: fin === hoy && ult ? ult.fetched_at || null : null, cerrado: completa }, o,
+      { parteLicor: o.net > 0 ? o.licor / o.net : null, usual, vsUsual: usual && usual.net > 0 ? o.net / usual.net - 1 : null });
+  }
+
+  // Lo leído de una semana de una locación: { id, nombre, lunes, hoy,
+  // dias | toastError | sinToast, ev }. Nunca lanza.
+  async function leerSemana(loc, lunes, op) {
+    op = op || {};
+    const hoy = op.hoy || diaDeNegocio(op.ahora || Date.now());
+    const domingo = sumarDias(lunes, 6);
+    const conToast = !!String(loc.toast_restaurant_guid || '').trim();
+    const out = { id: loc.id, nombre: loc.name, lunes, hoy, dias: null, toastError: null, sinToast: !conToast, ev: null };
+    const pToast = !conToast ? Promise.resolve(null)
+      : leerDias(loc.id, lunes, domingo < hoy ? domingo : null).then(d => { out.dias = d || []; },
+        e => { out.toastError = String((e && e.message) || e); });
+    const pEv = leerListaEventos(loc.name, lunes, domingo).then(r => { out.ev = r; },
+      e => { out.ev = { estado: 'error', error: String((e && e.message) || e) }; });
+    await Promise.all([pToast, pEv]);
+    return out;
+  }
+
+  // Lo que enseña una tarjeta de lo leído: `dia` (un día de esa semana) o
+  // null (la semana entera). La misma forma que `deLocacion`.
+  function vistaDe(cr, dia) {
+    const out = { id: cr.id, nombre: cr.nombre, hoy: cr.hoy, dia: dia || null, toast: null, eventos: null };
+    if (cr.sinToast) out.toast = { estado: 'sinToast' };
+    else if (cr.toastError) out.toast = { estado: 'error', error: cr.toastError };
+    else out.toast = dia ? calcular(cr.dias, dia) : calcularSemana(cr.dias, cr.lunes, cr.hoy);
+    const ev = cr.ev || { estado: 'error', error: 'not read' };
+    if (ev.estado !== 'listo') out.eventos = ev;
+    else {
+      const domingo = sumarDias(cr.lunes, 6);
+      out.eventos = Object.assign({ estado: 'listo' },
+        eventosDe(ev.lista.filter(e => dia ? e.dia === dia : e.dia >= cr.lunes && e.dia <= domingo)));
+    }
+    return out;
+  }
+
+  // Las siete barras de arriba: Net sales de cada día, todas las
+  // locaciones sumadas. Un día que aún no llega lleva lo normal de ese
+  // día de la semana (la suma de la mediana de cada una), para dibujarlo
+  // apagado. `net` null: ninguna locación tiene ese día cargado.
+  function tira(crudos, lunes, hoy) {
+    const leidos = (crudos || []).filter(c => c && Array.isArray(c.dias));
+    return semanaDe(lunes).map(f => {
+      if (f > hoy) {
+        let u = 0;
+        for (const c of leidos) {
+          const xs = [];
+          for (let k = 1; k <= SEMANAS; k++) {
+            const d = c.dias.find(x => x && x.business_date === sumarDias(f, -7 * k));
+            const p = d && d.closed ? partir(d.totals) : null;
+            if (p) xs.push(p.net);
+          }
+          u += xs.length >= MIN_DIAS ? mediana(xs) : 0;
+        }
+        return { fecha: f, futuro: true, net: null, usual: c2(u) };
+      }
+      let n = null;
+      for (const c of leidos) {
+        const d = c.dias.find(x => x && x.business_date === f);
+        const p = d ? partir(d.totals) : null;
+        if (p) n = (n || 0) + p.net;
+      }
+      return { fecha: f, futuro: false, net: n == null ? null : c2(n) };
+    });
+  }
+
+  window.BarStockLocacionesHoy = { calcular, calcularSemana, partir, hastaHora, eventosDe, deLocacion, deTodas,
+    leerSemana, vistaDe, tira, lunesDe, sumarDias, diaDeNegocio, MAX_ATRAS,
     sincronizar, sincronizarTodas, tipoDe, SIN_CATEGORIA, SEMANAS, MIN_DIAS };
 })();

@@ -44,7 +44,9 @@ w.BarStockRest = { leerTodo: async (ruta) => {
   if (/^tripleseat_events/.test(ruta)) {
     if (fallaTabla) throw new Error(fallaTabla);
     const loc = Number((/ts_location=eq\.(\d+)/.exec(ruta) || [])[1]), dia = (/dia=eq\.([\d-]+)/.exec(ruta) || [])[1];
-    return eventosTabla.filter(e => e.ts_location === loc && e.dia === dia);
+    // De lunes a domingo (la semana de la pantalla, 2026-12-03).
+    const de = (/dia=gte\.([\d-]+)/.exec(ruta) || [])[1], a = (/dia=lte\.([\d-]+)/.exec(ruta) || [])[1];
+    return eventosTabla.filter(e => e.ts_location === loc && (dia ? e.dia === dia : e.dia >= de && e.dia <= a));
   }
   const id = (/location_id=eq\.([^&]+)/.exec(ruta) || [])[1];
   if (falla[id]) throw new Error(falla[id]);
@@ -176,6 +178,64 @@ grupo('7. Sync all: sólo las locaciones con Toast, cada una con su respuesta');
     { id: 'c1', toast_restaurant_guid: 'g1' }, { id: 'w1', toast_restaurant_guid: 'g2' }, { id: 'h1', toast_restaurant_guid: '' }], { hoy: HOY });
   prueba('dos llamadas a sync, con el día de hoy', llamadas.length === 2 && llamadas.every(x => x.accion === 'sync' && x.params.businessDate === '20261201'), JSON.stringify(llamadas));
   prueba('cada una dice cómo le fue, con lo que dijo el servidor', r.length === 2 && r[0].ok === true && r[1].ok === false && /access/.test(r[1].error), JSON.stringify(r));
+}
+
+grupo('8. días y semanas de antes (lámina "Locations · past days", C)');
+{
+  // Martes 1 de diciembre: la semana va del lunes 30 de noviembre al
+  // domingo 6. Comida a las 12 y licor a las 8 PM: a las 4 PM sólo hay
+  // comida.
+  const d = (f, net, op) => Object.assign({ business_date: f, closed: true, complete: true, fetched_at: 'x',
+    totals: { cats: { Food: cat({ 12: net * .8 }), Liquor: cat({ 20: net * .2 }) } } }, op || {});
+  const mas = (f, n) => { const x = new Date(f + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  prueba('el lunes de cada día (el domingo es del lunes de antes)', L.lunesDe('2026-12-01') === '2026-11-30' &&
+    L.lunesDe('2026-11-30') === '2026-11-30' && L.lunesDe('2026-12-06') === '2026-11-30');
+
+  const sem = (lunes, net, k) => [0, 1, 2, 3, 4, 5, 6].map(i => d(mas(lunes, i - 7 * (k || 0)), net));
+  let dias = sem('2026-11-23', 1000);
+  for (let k = 1; k <= 8; k++) dias = dias.concat(sem('2026-11-23', 900, k));
+  const r = L.calcularSemana(dias, '2026-11-23', HOY);
+  prueba('una semana pasada: la suma de sus siete días', r.estado === 'listo' && r.semana && r.net === 7000 && r.licor === 1400 && r.completa && r.abiertos === 7, JSON.stringify(r));
+  prueba('   contra la mediana de sus ocho semanas de antes', r.usual && r.usual.net === 6300 && r.usual.dias === 8 && Math.abs(r.vsUsual - (7000 / 6300 - 1)) < 1e-9, JSON.stringify(r.usual));
+  // Tres semanas de antes con un día sin cargar: no cuentan (un día sin
+  // fila no es un día sin ventas).
+  const huecos = dias.filter(x => !['2026-11-17', '2026-11-03', '2026-10-27'].includes(x.business_date));
+  prueba('una semana de antes sin todos sus días no cuenta', L.calcularSemana(huecos, '2026-11-23', HOY).usual.dias === 5);
+
+  // La de hoy, a medias: el lunes entero y el martes hasta el Sync de las 4 PM.
+  let hoyDias = [d('2026-11-30', 1000), d(HOY, 1000, { closed: false, fetched_at: '2026-12-01T21:00:00Z',
+    totals: { cats: { Food: cat({ 12: 800 }) } } })];
+  for (let k = 1; k <= 8; k++) hoyDias = hoyDias.concat([d(mas('2026-11-30', -7 * k), 900), d(mas(HOY, -7 * k), 900)]);
+  const h = L.calcularSemana(hoyDias, '2026-11-30', HOY);
+  prueba('la semana de hoy: hasta hoy, con su hora de Sync', h.net === 1800 && h.hasta === HOY && !h.completa && h.sincronizado === '2026-12-01T21:00:00Z', JSON.stringify(h));
+  prueba('   y lo normal, el martes de antes también hasta las 4 PM', h.usual.net === 1620 && Math.abs(h.vsUsual - (1800 / 1620 - 1)) < 1e-9, JSON.stringify(h.usual));
+  prueba('una semana sin nada cargado no es $0', L.calcularSemana([], '2026-11-23', HOY).estado === 'sinHoy');
+
+  // Lo leído y lo que enseña cada tarjeta.
+  lecturas = []; falla = {};
+  filasDe = { c1: dias, w1: dias.map(x => Object.assign({}, x)) };
+  eventosTabla = [{ ts_location: 15361, dia: '2026-11-24', estado: 'DEFINITE', invitados: 30, contrato: 900 },
+    { ts_location: 15361, dia: '2026-11-28', estado: 'DEFINITE', invitados: 50, contrato: 2100 }];
+  const cr = await L.leerSemana({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, '2026-11-23', { hoy: HOY });
+  prueba('una semana pasada se lee de ocho semanas antes a su domingo', lecturas.some(x => /location_id=eq\.c1&business_date=gte\.2026-09-28&business_date=lte\.2026-11-29&/.test(x)), lecturas.join(' | '));
+  prueba('   y sus eventos de lunes a domingo, de la tabla', lecturas.some(x => /tripleseat_events\?ts_location=eq\.15361&dia=gte\.2026-11-23&dia=lte\.2026-11-29/.test(x)), lecturas.join(' | '));
+  const vs = L.vistaDe(cr, null), vd = L.vistaDe(cr, '2026-11-28');
+  prueba('la semana: sus ventas y TODOS sus eventos', vs.toast.net === 7000 && vs.eventos.n === 2 && vs.eventos.contrato === 3000, JSON.stringify(vs.eventos));
+  prueba('un día: el suyo, cerrado, contra el día entero', vd.toast.net === 1000 && vd.toast.cerrado && vd.eventos.n === 1 && vd.eventos.invitados === 50, JSON.stringify(vd));
+  lecturas = [];
+  await L.leerSemana({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, '2026-11-30', { hoy: HOY });
+  prueba('la de hoy, sin tope: nada después de hoy', lecturas.some(x => /location_id=eq\.c1&business_date=gte\.2026-10-05&select=/.test(x)), lecturas.join(' | '));
+
+  // La tira: todas las locaciones sumadas; lo que no llega, a lo normal.
+  const cr2 = await L.leerSemana({ id: 'w1', name: "Will's & Bill's", toast_restaurant_guid: 'g2' }, '2026-11-23', { hoy: HOY });
+  const t = L.tira([cr, cr2], '2026-11-23', HOY);
+  prueba('siete días, cada uno la suma de las dos', t.length === 7 && t.every(x => !x.futuro && x.net === 2000), JSON.stringify(t));
+  const t2 = L.tira([{ dias: hoyDias }], '2026-11-30', HOY);
+  prueba('en la de hoy, mañana va apagado a su altura normal', t2[1].net === 800 && t2[2].futuro && t2[2].usual === 0 && t2[0].net === 1000, JSON.stringify(t2));
+  const conMiercoles = hoyDias.concat([1, 2, 3, 4].map(k => d(mas('2026-12-02', -7 * k), 1200)));
+  const t3 = L.tira([{ dias: conMiercoles }], '2026-11-30', HOY);
+  prueba('   con lo normal de ese día de la semana', t3[2].futuro && t3[2].usual === 1200 && t3[2].net === null, JSON.stringify(t3[2]));
+  eventosTabla = [];
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

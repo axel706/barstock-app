@@ -68,14 +68,14 @@ function montar(op) {
       { locationId: 'b', name: "Will's & Bill's", toastRestaurantGuid: 'g2' },
       { locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' },
       { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }] };
-  w.BarStockMobile = { enBanda: (t) => { s.banda = t; }, alVolverBanda() {}, alIrse: () => () => {}, sinPestana() {}, salirBanda() { s.banda = null; } };
+  w.BarStockMobile = { enBanda: (t, sub) => { s.banda = t; s.sub = sub; }, alVolverBanda() {}, alIrse: () => () => {}, sinPestana() {}, salirBanda() { s.banda = null; } };
   if (op.home) w.BarStockMobileHome = { locaciones: () => [
     { locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' },
     { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }] };
   for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/mobile-cambiar-locacion.js']) w.eval(leer(f));
   return { w, s, C: w.BarStockMobileCambiar };
 }
-const tarjetas = (w) => [...w.document.querySelectorAll('.m-lh-car')];
+const tarjetas = (w) => [...w.document.querySelectorAll('.m-lh-car:not(.m-lh-sem)')];
 
 (async () => {
 
@@ -183,6 +183,47 @@ grupo('5. ↻ y Sync all');
   prueba('Sync all: las dos con Toast, Harvest no', ids.join() === 'a,b', ids.join());
   prueba('   un fallo dice lo que contestó el servidor', /Sync failed · You don’t have access/.test(tarjetas(w)[1].textContent), tarjetas(w)[1].textContent);
   prueba('   y el botón vuelve', /Sync all · 2/.test(w.document.getElementById('lhSync').textContent) && !w.document.getElementById('lhSync').disabled);
+}
+
+grupo('8. días y semanas de antes (lámina "Locations · past days", C)');
+{
+  // Miércoles 2 de diciembre: la semana va del lunes 30 al domingo 6.
+  const { w, s, C } = montar();
+  C.abrir();
+  await espera(20);
+  const sem = () => w.document.querySelector('.m-lh-sem');
+  const barras = () => [...w.document.querySelectorAll('.m-lh-sem .m-ts-b')];
+  const crown = () => tarjetas(w)[0];
+  prueba('arriba, la semana con sus siete barras', sem() && barras().length === 7 && sem() === w.document.querySelector('.m-lhoy').firstElementChild);
+  prueba('   hoy elegido (lo de siempre), lo que no llega apagado', barras()[2].classList.contains('on') && barras().slice(3).every(b => b.classList.contains('fut')) &&
+    /Today/.test(sem().querySelector('.m-ts-d').textContent));
+  prueba('   en medio, la semana y el total de todas', /This week · \$4,100/.test(sem().querySelector('[data-lsemt]').textContent), sem().querySelector('[data-lsemt]').textContent);
+  prueba('   la semana siguiente no existe todavía: › apagada', sem().querySelector('[data-lsem="1"]').disabled && !sem().querySelector('[data-lsem="-1"]').disabled);
+  prueba('de entrada, hoy como siempre', s.sub === 'Today, up to each sync' && /Today · synced/.test(crown().textContent));
+
+  sem().querySelector('[data-lsemt]').click();
+  prueba('tocar la semana: cada tarjeta, SU semana', /This week · synced/.test(crown().textContent) && /\$4,100/.test(crown().textContent) &&
+    sem().querySelector('[data-lsemt]').classList.contains('on') && !barras().some(b => b.classList.contains('on')), crown().textContent);
+  prueba('   y la banda lo dice', /This week/.test(s.sub), s.sub);
+
+  barras()[1].click();
+  prueba('tocar un día pasado: ese día en cada tarjeta', barras()[1].classList.contains('on') && /No Toast sales loaded for that day/.test(crown().textContent), crown().textContent);
+  prueba('   sin ↻ (ya está cargado) y la banda con el día', !crown().querySelector('[data-sync]') && /Dec 1/.test(s.sub), s.sub);
+  prueba('   y no abre la locación', s.activa === null);
+  barras()[1].click();
+  prueba('el mismo día otra vez: la semana', !barras().some(b => b.classList.contains('on')) && sem().querySelector('[data-lsemt]').classList.contains('on'));
+
+  s.lecturas = [];
+  sem().querySelector('[data-lsem="-1"]').click();
+  await espera(20);
+  prueba('‹: la semana de antes, leída hasta su domingo', s.lecturas.some(x => /location_id=eq\.a&business_date=gte\.2026-09-28&business_date=lte\.2026-11-29/.test(x)), s.lecturas.join(' | '));
+  prueba('   con sus fechas y la semana entera en las tarjetas', /Nov 23 – 29/.test(sem().querySelector('[data-lsemt]').textContent) &&
+    /No Toast sales loaded for that week/.test(crown().textContent) && !sem().querySelector('[data-lsem="1"]').disabled, crown().textContent);
+  prueba('   sin ↻ en las tarjetas; Sync all sigue (hoy)', !crown().querySelector('[data-sync]') && !!w.document.getElementById('lhSync'));
+  sem().querySelector('[data-lsem="1"]').click();
+  await espera(20);
+  prueba('›: de vuelta a la de hoy, con su ↻', /This week · \$4,100/.test(sem().querySelector('[data-lsemt]').textContent) && !!crown().querySelector('[data-sync]'));
+  C.cerrar();
 }
 
 grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
