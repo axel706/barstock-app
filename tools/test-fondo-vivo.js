@@ -120,7 +120,11 @@ grupo('en el escritorio');
 {
   prueba('el dibujo es UNO, fuera del @media del teléfono (styles/fondo-vivo.css, sin media)', /#bgLayer \.fv-a1 \{/.test(cssDibujo) && !/@media \(max-width/.test(cssDibujo) && !/#bgLayer \.fv-a1 \{/.test(leer('styles/mobile-app.css')));
   const dk = leer('styles/desk-shell.css');
-  prueba('con uno puesto, los vidrios grandes del escritorio no desenfocan', /body\.dk\.fondo-vivo :is\(#dkMarco, #dkVidrio, #dkHome \.dkh-cf, #dkHome \.dkh-card[^)]*\) \{\s*backdrop-filter: none !important;/.test(dk));
+  prueba('con uno puesto, los vidrios grandes del escritorio no desenfocan', /body\.dk\.fondo-vivo :is\(#dkVidrio, #dkHome \.dkh-cf, #dkHome \.dkh-card[^)]*\) \{\s*backdrop-filter: none !important;/.test(dk));
+  // Salvo el header y la barra lateral (Axel, 2026-12-03, con el fondo
+  // animado: "el header no tiene blur y debería conservarlo"). Son UN
+  // vidrio, #dkMarco: lo que se lee encima de un fondo que se mueve.
+  prueba('el header y la barra lateral conservan su desenfoque', !/body\.dk\.fondo-vivo[^{]*#dkMarco/.test(dk));
   const html = leer('index.html');
   prueba('el selector del escritorio usa su lista y la miniatura de los animados', /BarStockBackgrounds\.listaEscritorio/.test(html) && /\$\{bg\.anim \? `background:\$\{bg\.mini\};`/.test(html));
   prueba('la hoja carga', /styles\/fondo-vivo\.css\?v=/.test(html));

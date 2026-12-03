@@ -451,8 +451,12 @@ body.dk .bs-header #dkMenu { display: none; }
      la pantalla entera en CADA fotograma (lo mismo que en el teléfono le
      quitó el desenfoque al velo). Los fondos animados ya son borrosos de
      por sí, así que se ve casi igual: el tinte de cada vidrio sigue. Una
-     regla para todos, la barra, la sección y las tarjetas del Home. */
-  body.dk.fondo-vivo :is(#dkMarco, #dkVidrio, #dkHome .dkh-cf, #dkHome .dkh-card, #dkHome #dkVentas > .m-ts) {
+     regla para la sección y las tarjetas del Home.
+     El header y la barra lateral (#dkMarco, UN vidrio) SÍ desenfocan
+     (Axel, 2026-12-03, en el iPad: "el header de escritorio al poner un
+     fondo animado no tiene blur y debería conservarlo"): es lo que se lee
+     siempre encima del fondo que se mueve. */
+  body.dk.fondo-vivo :is(#dkVidrio, #dkHome .dkh-cf, #dkHome .dkh-card, #dkHome #dkVentas > .m-ts) {
     backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   }
 

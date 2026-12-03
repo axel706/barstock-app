@@ -223,9 +223,10 @@ selector de Settings › Appearance los ofrece (`listaEscritorio`, con su
 miniatura; `lista()`, la de la pantalla de entrada, sigue sin ellos) y se
 guardan en `background_src`. El dibujo es UNO, `styles/fondo-vivo.css`,
 sin media (vivía dentro del @media del teléfono); y con uno puesto, los
-vidrios grandes del escritorio (la barra y el header, `#dkVidrio`, las
-tarjetas del Home) van sin desenfoque, la misma razón que el velo del
-teléfono. Prueba: `test-fondo-vivo`.
+vidrios grandes del escritorio (`#dkVidrio`, las tarjetas del Home) van
+sin desenfoque, la misma razón que el velo del teléfono; el header y la
+barra lateral (`#dkMarco`, un solo vidrio) SÍ lo conservan (Axel,
+2026-12-03: "debería conservarlo"). Prueba: `test-fondo-vivo`.
 
 **Tinta es el fondo de las tarjetas, desde ahora el estándar** (Axel,
 2026-11-18, lámina B: "vamos a ir ajustando las distintas pantallas a
