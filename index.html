@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="styles/order-history.css">
 
   <link rel="stylesheet" href="styles/fixes.css">
-  <link rel="stylesheet" href="styles/auth.css?v=login23">
+  <link rel="stylesheet" href="styles/auth.css?v=login24">
   <link rel="stylesheet" href="styles/cost-report.css?v=steps20">
   <link rel="stylesheet" href="styles/motion.css?v=motion3">
   <link rel="stylesheet" href="styles/skeleton.css?v=skel1">
@@ -159,6 +159,19 @@
      rato cumplido, asi que el tope siempre gana.                   -->
 <script>
 (function(){
+  // La altura del centro de la pantalla, en px y medida UNA vez. Vive
+  // aqui porque esta cortina corre antes que la llegada de una version
+  // nueva, que la usa tambien (__bsUpdCentro): una sola regla. Por que
+  // en px y con screen.height, en el comentario de alli.
+  window.__bsCentro = function(){
+    var h = window.innerHeight || 0;
+    var st = !!(navigator.standalone ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+    var sh = (window.screen && screen.height) || 0;
+    if (st && sh && Math.abs(sh - h) < 120) h = sh;
+    return Math.round(h / 2) + 'px';
+  };
+
   var n = null;
   try { n = sessionStorage.getItem('barstock.switchingTo'); } catch (e) {}
   if (!n) return;
@@ -178,6 +191,21 @@
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   try { window.scrollTo(0, 0); } catch (e) {}
 
+  // Que no salte (Axel, 2026-12-03: el logo bajaba de golpe y volvia a
+  // subir con cualquier cambio). Lo mismo que ya le paso a la llegada de
+  // una version: un campo del login, debajo, recibe el foco al arrancar,
+  // iOS abre el teclado detras, lo visible encoge y lo centrado salta; y
+  // la app instalada cambia de alto al arrancar. El remedio, el de alli:
+  // mientras esta, un campo que recibe el foco lo suelta, y el bloque va
+  // a una altura fija medida ahora (--lc-cy, en px).
+  document.documentElement.style.setProperty('--lc-cy', window.__bsCentro());
+  function sinFoco(e){
+    var t = e.target;
+    if (!t || !(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    try { t.blur(); } catch (er) {}
+  }
+  document.addEventListener('focusin', sinFoco, true);
+
   // Quien sepa la respuesta (auth.js, en cuanto Supabase contesta)
   // llama a esto. Es idempotente: da igual que lo llamen dos veces, y
   // da igual que lo llamen antes de tiempo.
@@ -187,6 +215,7 @@
     // cortina volveria a salir sin motivo.
     try { sessionStorage.removeItem('barstock.switchingTo'); sessionStorage.removeItem('barstock.switchingLogo'); } catch (e) {}
 
+    document.removeEventListener('focusin', sinFoco, true);
     var h = document.documentElement;
     if (!h.classList.contains('loc-switch')) return;
 
@@ -254,14 +283,7 @@
   // app instalada el alto final es el de la pantalla (screen.height), y
   // se usa ése desde el primer fotograma; sólo si se parece al de la
   // ventana, para que un iPad en horizontal no quede descentrado.
-  window.__bsUpdCentro = function(){
-    var h = window.innerHeight || 0;
-    var st = !!(navigator.standalone ||
-      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
-    var sh = (window.screen && screen.height) || 0;
-    if (st && sh && Math.abs(sh - h) < 120) h = sh;
-    return Math.round(h / 2) + 'px';
-  };
+  window.__bsUpdCentro = window.__bsCentro;
 
   window.__bsUpdMarcado = function(build){
     return '<div class="bu-iris"></div>' +
@@ -416,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-222554</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-223637</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -6155,10 +6177,13 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      script en linea del <head>. Sin esa clase no existe. -->
 <div id="locCurtain" aria-hidden="true">
   <!-- 4f (2026-12-02): el logo grande de la locación y "Opening …". Sin
-       logo (Harvest, DEVELOP, una nueva), el wordmark de BarStock. -->
+       logo (Harvest, DEVELOP, una nueva), el wordmark de BarStock. En un
+       grupo a altura fija (--lc-cy): centrado con flex, saltaba. -->
+  <div class="lc-grupo">
   <img id="lcLogo" class="lc-big" alt="">
   <div class="lc-logo">Bar<b class="bs-stock">Stock</b><i class="lc-dot"></i><em>PRO</em></div>
   <div class="lc-to"><i class="lc-led"></i><span>Opening <span id="lcName"></span></span></div>
+  </div>
 </div>
 <script>
 (function(){

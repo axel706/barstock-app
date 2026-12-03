@@ -3535,7 +3535,13 @@ y la misma línea. La RUTA del logo la guarda `setActiveLocationName` en
 cortina se pinta antes de que cargue ese módulo: no se repite la regla), el
 script en línea de la cortina sólo acepta una ruta de `assets/locations/` y,
 si la imagen no carga, vuelve el wordmark. Prueba: el grupo 4f de
-`test-cortina-locacion`. **Paso 4g,
+`test-cortina-locacion`. **Sin saltos** (Axel, 2026-12-03: el logo
+bajaba de golpe y volvía a subir con cualquier cambio): mientras está,
+un campo que recibe el foco lo suelta (el login de debajo abría el
+teclado detrás), el bloque va a una altura fija (`--lc-cy`, de
+`__bsCentro`, la misma medida que usa la llegada de una versión), el
+fondo se pasa 140 px por abajo, y la página vuelve arriba antes de
+recargar y al levantarse. **Paso 4g,
 la píldora del teléfono (hecho, antes que el escritorio: Axel la echó en
 falta al ver la pantalla):** con logo, SÓLO el logo y el ⌄
 (`.m-pill.con-logo`, `.m-pill-logo`; el nombre va en `aria-label`); sin

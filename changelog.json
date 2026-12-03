@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-223637",
+    "items": [
+      "The location switch logo no longer jumps"
+    ]
+  },
+  {
     "build": "20261202-222554",
     "items": [
       "Desktop header keeps its blur with an animated background"
@@ -177,12 +183,6 @@
     "items": [
       "Count view: 8 more bottles with their own shape",
       "High West, Jack Daniel's, Jägermeister, Kahlúa…"
-    ]
-  },
-  {
-    "build": "20261202-144029",
-    "items": [
-      "Count view: E&J VS label fixed"
     ]
   }
 ]

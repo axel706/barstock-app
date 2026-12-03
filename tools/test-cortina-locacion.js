@@ -292,6 +292,28 @@ grupo('la locación nueva abre arriba');
     iSale > 0 && iArriba > lev.indexOf('if (pendiente !== null)'));
 }
 
+grupo('la cortina no salta');
+{
+  // Axel, 2026-12-03: con cualquier cambio de locación, el logo grande
+  // bajaba de golpe y volvía a subir. Es lo mismo que ya le pasó a la
+  // animación de actualización: un campo del login (debajo) recibe el
+  // foco al arrancar, iOS abre el teclado detrás, lo visible encoge y lo
+  // centrado salta. El remedio, el mismo: soltar el foco mientras está y
+  // poner el bloque a una altura FIJA medida al empezar.
+  const tras = (/if \(!n\) return;([\s\S]*?)<\/script>/.exec(cabeza) || [])[1] || '';
+  prueba('mientras está, un campo que recibe el foco lo suelta',
+    /addEventListener\(\s*['"]focusin['"]/.test(tras) && /\.blur\(\)/.test(tras));
+  const lev = (/window\.__bsLiftCurtain = function\(\)\{([\s\S]*?)\n  \};/.exec(cabeza) || [])[1] || '';
+  prueba('y lo deja de hacer al levantarse', /removeEventListener\(\s*['"]focusin['"]/.test(lev));
+  prueba('mide la altura del centro una vez, al empezar', /setProperty\(\s*['"]--lc-cy['"]/.test(tras));
+  const i = html.indexOf('<div id="locCurtain"');
+  const trozo = html.slice(i, html.indexOf('<script>', i));
+  prueba('el logo y la línea van en un grupo', /<div class="lc-grupo">[\s\S]*id="lcLogo"[\s\S]*id="lcName"/.test(trozo));
+  prueba('el grupo va a esa altura, no centrado con flex',
+    /#locCurtain \.lc-grupo\{[^}]*position:absolute[^}]*top:var\(--lc-cy/.test(css));
+  prueba('el fondo se pasa de largo por abajo', /#locCurtain\{[^}]*bottom:-140px/.test(css));
+}
+
 grupo('auth la levanta sepa lo que sepa');
 {
   prueba('hay una sola función que la levanta',

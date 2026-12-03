@@ -537,7 +537,10 @@ body.light .auth-brand-type{
 #locCurtain{
   display:none;
   position:fixed;
-  inset:0;
+  top:0; left:0; right:0;
+  /* Se pasa de largo por abajo, como la llegada de una versión: en la app
+     instalada lo fijo acaba antes del borde mientras cambia de alto. */
+  bottom:-140px;
   /* Uno por encima del login (999999). Es lo único que va más arriba. */
   z-index:1000000;
   flex-direction:column;
@@ -551,6 +554,20 @@ body.light .auth-brand-type{
 }
 html.loc-switch #locCurtain{
   display:flex;
+}
+/* El bloque a una altura FIJA (--lc-cy, en px, medida al empezar por el
+   script de <head>), no centrado con flex: la pantalla cambia de alto al
+   arrancar (y con un teclado que se abre detrás) y lo centrado saltaba
+   (Axel, 2026-12-03). Sin la medida, el centro de lo que se ve (el fondo
+   mide 140 px de más por abajo). */
+#locCurtain .lc-grupo{
+  position:absolute;
+  left:0; right:0;
+  top:var(--lc-cy, calc(50% - 70px));
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
 }
 /* La salida: se desvanece, no desaparece de golpe. 240ms, igual que el
    resto de transiciones largas de la app. El script quita la clase a

@@ -48,6 +48,9 @@ const esperar = (ms) => new Promise(r => setTimeout(r, ms));
 const html = leer('index.html');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const HEAD = scripts.find(s => s.includes('barstock.updatingTo'));
+// La cortina de locación va ANTES en la página y define la altura del
+// centro (__bsCentro) que usa la llegada: se cargan en ese orden.
+const CORTINA = scripts.find(s => s.includes('__bsLiftCurtain'));
 const ANIM = leer('src/update-anim.js');
 const CHECK = leer('src/version-check.js');
 const CENTRO = leer('src/version-center.js');
@@ -63,6 +66,7 @@ function entorno({ marca, notas, sinModulo } = {}) {
   w.__recargas = 0;
   w.fetch = async (u) => ({ ok: true, json: async () => (notas || []) , text: async () => '' });
   if (marca !== undefined) w.sessionStorage.setItem('barstock.updatingTo', marca);
+  w.eval(CORTINA);
   w.eval(HEAD);
   if (!sinModulo) {
     w.eval(CENTRO);
@@ -104,6 +108,7 @@ grupo('2 · el tope');
   const colas = [];
   w.setTimeout = (f, ms) => { colas.push([ms, f]); return colas.length; };
   w.sessionStorage.setItem('barstock.updatingTo', BUILD);
+  w.eval(CORTINA);
   w.eval(HEAD);
   const tope = colas.find(([ms]) => ms === 10000);
   prueba('hay un tope de 10 s', !!tope);
@@ -178,6 +183,7 @@ grupo('6 · salida y llegada');
   w.matchMedia = (q) => ({ matches: /reduce/.test(q) });
   w.fetch = async () => ({ ok: true, json: async () => [] });
   w.sessionStorage.setItem('barstock.updatingTo', BUILD);
+  w.eval(CORTINA);
   w.eval(HEAD);
   w.__bsUpdListo();
   w.eval(CENTRO); w.eval(ANIM);
@@ -233,6 +239,7 @@ grupo('10 · la pantalla del logo no brinca');
   const scrolls = [];
   w.scrollTo = (x, y) => { scrolls.push([x, y]); };
   w.sessionStorage.setItem('barstock.updatingTo', BUILD);
+  w.eval(CORTINA);
   w.eval(HEAD);
   prueba('no recupera el scroll de la página vieja', w.history.scrollRestoration === 'manual', w.history.scrollRestoration);
   prueba('y arranca arriba', scrolls.some(([x, y]) => x === 0 && y === 0), JSON.stringify(scrolls));
@@ -245,6 +252,7 @@ grupo('10 · la pantalla del logo no brinca');
   const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: 'https://app.barstockpro.com/', runScripts: 'outside-only' });
   const w = dom.window;
   w.scrollTo = () => {};
+  w.eval(CORTINA);
   w.eval(HEAD);
   prueba('sin actualización no toca el scroll', w.history.scrollRestoration !== 'manual', w.history.scrollRestoration);
 }
