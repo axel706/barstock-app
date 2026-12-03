@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-001214",
+    "items": [
+      "Past days and weeks in Locations on the computer too"
+    ]
+  },
+  {
     "build": "20261203-000456",
     "items": [
       "Locations: tap a day or week to see past sales"
@@ -176,12 +182,6 @@
     "build": "20261202-160537",
     "items": [
       "iPad portrait: the top bar no longer overlaps"
-    ]
-  },
-  {
-    "build": "20261202-154521",
-    "items": [
-      "iPad app: no white strip at the bottom of the screen"
     ]
   }
 ]

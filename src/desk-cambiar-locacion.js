@@ -71,21 +71,21 @@
       return '<div class="dkl-fila' + (esAqui ? ' aqui' : '') + '" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
         cab + '<small>No Toast here</small></span></div><div class="dkl-ancho dkl-abre">Open it ›</div><div></div></div>';
     }
-    let sub, cuerpo;
+    const Lg = M.leyenda(_c, d);
+    let sub = Lg.sub, cuerpo;
     // Mientras lee, la fila ya con sus celdas y el brillo del Home donde
     // irán las cifras (Axel, 2026-12-02: las tarjetas "siempre deben estar
     // dibujadas"; antes, "Reading today…" y la fila crecía al llegar).
     if (!d) {
-      sub = 'Reading…';
       const e = (c) => '<span class="m-cf-esq ' + c + '"></span>';
       cuerpo = '<div class="dkl-cel" aria-label="Loading"><b class="dkl-num">' + e('dkl-esq-v') + '</b>' + e('dkl-esq-p') + '</div>' +
         '<div class="dkl-cel"><b class="dkl-num">' + e('dkl-esq-v') + '</b></div><div class="dkl-cel"></div>' +
         '<div class="dkl-cel"><div class="dkl-lin"><b>' + e('dkl-esq-n') + '</b><span>liquor &amp; wine</span></div><div class="dkl-barra"></div></div>';
     }
-    else if (t.estado === 'error') { sub = 'Could not read today'; cuerpo = '<div class="dkl-ancho dkl-mal">' + esc(t.error) + '</div>'; }
-    else if (t.estado === 'sinHoy') { sub = 'Not synced today'; cuerpo = '<div class="dkl-ancho dkl-nada">Nothing from Toast yet today · tap <i class="ti ti-refresh" aria-hidden="true"></i> or Sync all</div>'; }
+    else if (Lg.mal) cuerpo = '<div class="dkl-ancho dkl-mal">' + esc(Lg.mal) + '</div>';
+    else if (Lg.nada) cuerpo = '<div class="dkl-ancho dkl-nada">' + esc(Lg.nada) +
+      (_c.incluyeHoy() ? ' · tap <i class="ti ti-refresh" aria-hidden="true"></i> or Sync all' : '') + '</div>';
     else {
-      sub = t.cerrado ? 'day closed' : 'synced ' + M.hora(t.sincronizado);
       const ev = d.eventos;
       const conEv = ev && ev.estado === 'listo' && ev.n > 0;
       const l2 = t.net > 0 ? t.licor / t.net : 0, c2 = t.net > 0 ? t.cerveza / t.net : 0;
@@ -105,10 +105,12 @@
     }
     if (girando) sub = 'Syncing…';
     if (_c.errSync[l.id]) cuerpo = '<div class="dkl-ancho dkl-mal">Sync failed · ' + esc(_c.errSync[l.id]) + '</div>';
+    // ↻ sólo donde entra hoy (como en el teléfono); su columna se queda.
+    const sync = _c.incluyeHoy() || girando
+      ? '<button type="button" class="dkl-sync' + (girando ? ' gira' : '') + '" data-sync="' + esc(l.id) + '" aria-label="Sync ' + esc(l.name) + '"' +
+        (girando ? ' disabled' : '') + '><i class="ti ti-refresh" aria-hidden="true"></i></button>' : '<span></span>';
     return '<div class="dkl-fila' + (esAqui ? ' aqui' : '') + '" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
-      cab + '<small>' + esc(sub) + '</small></span></div>' + cuerpo +
-      '<button type="button" class="dkl-sync' + (girando ? ' gira' : '') + '" data-sync="' + esc(l.id) + '" aria-label="Sync ' + esc(l.name) + '"' +
-      (girando ? ' disabled' : '') + '><i class="ti ti-refresh" aria-hidden="true"></i></button></div>';
+      cab + '<small>' + esc(sub) + '</small></span></div>' + cuerpo + sync + '</div>';
   }
   function pintar() {
     if (!_win || !_c) return;
@@ -120,7 +122,12 @@
     bt.hidden = !n;
     bt.disabled = !!_c.todas;
     bt.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (_c.todas ? 'Syncing…' : 'Sync all · ' + n);
-    caja.innerHTML = '<div class="dkl-tit"><span>Location</span><span>Net sales</span><span>Liquor &amp; wine</span><span>Events</span><span>Share of sales</span><span></span></div>' +
+    const rot = _win.querySelector('.dkl-cab > span');
+    if (rot) rot.textContent = MC().rotulo(_c);
+    // La semana de la pantalla del teléfono (lámina "Locations · past
+    // days", C; Axel, 2026-12-03: "ponlo en el escritorio también"): el
+    // mismo HTML y el mismo controlador, con sus estilos aquí.
+    caja.innerHTML = (n ? MC().tiraHtml(_c, 'dkl-sem') : '') + '<div class="dkl-tit"><span>Location</span><span>Net sales</span><span>Liquor &amp; wine</span><span>Events</span><span>Share of sales</span><span></span></div>' +
       _c.locs.map(fila).join('');
   }
 
@@ -156,6 +163,13 @@
 
   function alTocar(ev) {
     if (ev.target.closest('#dklX')) return cerrar();
+    // Lo que repinta la ventana: lo tocado deja de estar dentro de ella y
+    // el clic de fuera (en el documento) la cerraba.
+    const fl = ev.target.closest('[data-lsem]'), st = ev.target.closest('[data-lsemt]'), b = ev.target.closest('[data-ld]');
+    if (fl || st || b || ev.target.closest('[data-sync], #dklSync')) ev.stopPropagation();
+    if (fl) return _c && !fl.disabled && _c.moverSemana(Number(fl.dataset.lsem));
+    if (st) return _c && _c.verSemana();
+    if (b) return _c && _c.verDia(b.dataset.ld);
     if (ev.target.closest('#dklSync')) return _c && _c.sincronizarTodas();
     const s = ev.target.closest('[data-sync]');
     if (s) return _c && _c.sincronizarUna(s.dataset.sync);
@@ -183,6 +197,8 @@
     _win.addEventListener('click', alTocar);
     _win.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const b = ev.target.closest && ev.target.closest('[data-ld]');
+      if (b && ev.target === b) { ev.preventDefault(); return _c && _c.verDia(b.dataset.ld); }
       const f = ev.target.closest && ev.target.closest('[data-abrir]');
       if (f && ev.target === f) { ev.preventDefault(); MC().abrirLocacion(f.dataset.abrir, cerrar); }
     });

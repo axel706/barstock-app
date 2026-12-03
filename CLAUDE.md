@@ -3610,9 +3610,15 @@ semanas antes y sus eventos de lunes a domingo); cambiar de día es
 `vistaDe` sobre lo leído. ↻ sólo donde entra hoy; Sync all sigue (hoy).
 Los eventos sólo existen desde la carga diaria (2026-12-02). El estado
 vive en el controlador (`k`, `dia`, con su contador `genV` aparte del del
-Sync); el escritorio usa el mismo y se queda en hoy (su ventana aún no
-tiene tira). Pruebas: grupo 8 de `test-locaciones-hoy` y de
-`test-cambiar-locacion`.
+Sync). **También en el escritorio** (Axel, el mismo día: "ponlo en el
+escritorio también"): la ventana `#dkCambia` lleva la MISMA tira
+(`tiraHtml`, con la clase `dkl-sem`: ‹ semana › a la izquierda, las barras
+a la derecha), y la línea de cada fila y la cabeza salen de `leyenda` y
+`rotulo`, las del teléfono; sus estilos, bajo `#dkCambia` en
+desk-cambiar-locacion.css. Un clic que repinta la ventana para su
+propagación: lo tocado dejaba de estar dentro y el clic de fuera la
+cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
+`test-cambiar-locacion`, y el final del grupo 7 (el escritorio).
 
 ## Pendientes conocidos
 

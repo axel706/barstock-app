@@ -227,22 +227,12 @@
         (esAqui ? '<i class="m-lh-aqui">● You are here</i>' : '') + '<small>No Toast here</small></span>' +
         '<i class="ti ti-chevron-right m-lh-go" aria-hidden="true"></i></div></div>';
     }
-    // Lo que enseña: hoy (lo de siempre), otro día o la semana entera.
-    const dia = _c.dia, esHoy = dia && dia === _c.hoy;
-    const cuando = !dia ? (_c.k === 0 ? 'This week' : 'Week of ' + mesDia(_c.lunes())) : esHoy ? 'Today' : diaCorto(dia);
-    let sub, cuerpo = '';
-    if (!d) { sub = 'Reading…'; cuerpo = esqueleto(); }
-    else if (t.estado === 'error') { sub = 'Could not read ' + (esHoy ? 'today' : 'it'); cuerpo = '<div class="m-lh-mal">' + esc(t.error) + '</div>'; }
-    else if (t.estado === 'sinHoy') {
-      sub = esHoy ? 'Not synced today' : cuando;
-      cuerpo = '<div class="m-lh-nada">' + (esHoy ? 'Nothing from Toast yet today.'
-        : 'No Toast sales loaded for ' + (dia ? 'that day' : 'that week') + '.') + '</div>';
-    } else {
-      if (!dia) sub = cuando + ' · ' + (t.sincronizado && !t.completa ? 'synced ' + hora(t.sincronizado)
-        : t.abiertos + ' day' + (t.abiertos === 1 ? '' : 's') + ' open');
-      else sub = cuando + ' · ' + (t.cerrado ? (esHoy ? 'day closed' : 'closed') : 'synced ' + hora(t.sincronizado));
-      cuerpo = cajas(t, d.eventos) + parte(t);
-    }
+    const L = leyenda(_c, d);
+    let sub = L.sub, cuerpo = '';
+    if (!d) cuerpo = esqueleto();
+    else if (L.mal) cuerpo = '<div class="m-lh-mal">' + esc(L.mal) + '</div>';
+    else if (L.nada) cuerpo = '<div class="m-lh-nada">' + esc(L.nada) + '</div>';
+    else cuerpo = cajas(t, d.eventos) + parte(t);
     if (girando) sub = 'Syncing…';
     if (_c.errSync[l.id]) cuerpo = '<div class="m-lh-mal">Sync failed · ' + esc(_c.errSync[l.id]) + '</div>' + cuerpo;
     // ↻ sólo donde hay algo de hoy que traer: un día pasado ya está cargado.
@@ -264,19 +254,43 @@
       (n ? '<div class="m-tx-hueco"></div><button type="button" id="lhSync"' + (_c.todas ? ' disabled' : '') + '>' +
         '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (_c.todas ? 'Syncing…' : 'Sync all · ' + n + ' location' + (n === 1 ? '' : 's')) + '</button>' : '');
   }
+  // La línea de debajo del nombre y, sin cifras, por qué: hoy (lo de
+  // siempre), otro día o la semana entera. La dicen el teléfono y la
+  // ventana del escritorio. { sub, nada?, mal? }
+  function leyenda(c, d) {
+    const dia = c.dia, esHoy = dia && dia === c.hoy;
+    const cuando = !dia ? (c.k === 0 ? 'This week' : 'Week of ' + mesDia(c.lunes())) : esHoy ? 'Today' : diaCorto(dia);
+    const t = d && d.toast;
+    if (!d) return { sub: 'Reading…' };
+    if (t.estado === 'error') return { sub: 'Could not read ' + (esHoy ? 'today' : 'it'), mal: t.error };
+    if (t.estado === 'sinHoy') return { sub: esHoy ? 'Not synced today' : cuando,
+      nada: esHoy ? 'Nothing from Toast yet today.' : 'No Toast sales loaded for ' + (dia ? 'that day' : 'that week') + '.' };
+    if (!dia) return { sub: cuando + ' · ' + (t.sincronizado && !t.completa ? 'synced ' + hora(t.sincronizado)
+      : t.abiertos + ' day' + (t.abiertos === 1 ? '' : 's') + ' open') };
+    return { sub: cuando + ' · ' + (t.cerrado ? (esHoy ? 'day closed' : 'closed') : 'synced ' + hora(t.sincronizado)) };
+  }
+  // Lo que dice la banda (o la cabeza de la ventana del escritorio).
+  function rotulo(c) {
+    const dia = c && c.dia;
+    return !c || (dia && dia === c.hoy) ? 'Today, up to each sync'
+      : dia ? diaCorto(dia) : c.k === 0 ? 'This week, up to each sync' : 'Week of ' + rotSemana(c.lunes());
+  }
+
   // La semana arriba, la tira de la tarjeta de Toast (sus mismas clases,
   // .m-ts-sem / .m-ts-g / .m-ts-d): ‹ › de semana en semana, en medio la
   // semana y el total de todas las locaciones (tocarla, la semana entera
   // en cada tarjeta) y una barra por día (tocar uno, ese día; otra vez, la
   // semana). Lo que aún no llega, apagado, a la altura de lo normal.
-  function semana() {
+  function semana() { return tiraHtml(_c, 'm-lh-car m-lh-sem'); }
+  // El escritorio la pone en su ventana con sus estilos (bajo #dkCambia).
+  function tiraHtml(_c, clase) {
     const T = _c.tira();
     const leyendo = Object.keys(_c.crudos).length < _c.locs.filter(conToast).length;
     const tope = Math.max(1, ...T.map(x => x.futuro ? x.usual || 0 : x.net || 0));
     const total = T.reduce((a, x) => a + (x.net || 0), 0);
     const etq = (_c.k === 0 ? 'This week' : rotSemana(_c.lunes())) + (leyendo ? '' : ' · <b>' + usd(total) + '</b>');
     const alto = (v) => (v ? Math.max(6, v / tope * 100).toFixed(1) : 3) + '%';
-    return '<div class="m-lh-car m-lh-sem">' +
+    return '<div class="' + clase + '">' +
       '<div class="m-ts-sem" role="group" aria-label="Week">' +
         '<button type="button" class="m-ts-flecha" data-lsem="-1" aria-label="Previous week"' + (_c.k >= H().MAX_ATRAS ? ' disabled' : '') + '><i class="ti ti-chevron-left" aria-hidden="true"></i></button>' +
         '<button type="button" class="m-ts-semt' + (_c.dia ? '' : ' on') + '" data-lsemt>' + etq + '</button>' +
@@ -294,9 +308,7 @@
   function banda() {
     const m = M();
     if (!m || !m.enBanda) return;
-    const dia = _c && _c.dia;
-    m.enBanda('Locations', !_c || (dia && dia === _c.hoy) ? 'Today, up to each sync'
-      : dia ? diaCorto(dia) : _c.k === 0 ? 'This week, up to each sync' : 'Week of ' + rotSemana(_c.lunes()));
+    m.enBanda('Locations', rotulo(_c));
     if (m.alVolverBanda) m.alVolverBanda(cerrar);
   }
 
@@ -358,6 +370,6 @@
 
   window.BarStockMobileCambiar = { abrir, cerrar, abierta: () => !!_el,
     // Lo que comparte con la ventana del escritorio.
-    controlador, abrirLocacion, aqui, conToast, hora, usd, pct,
+    controlador, abrirLocacion, aqui, conToast, hora, usd, pct, leyenda, rotulo, tiraHtml,
     _estado: () => (_c ? { locs: _c.locs, datos: _c.datos, sync: _c.sync, errSync: _c.errSync } : {}) };
 })();

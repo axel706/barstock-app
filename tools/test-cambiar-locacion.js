@@ -282,6 +282,24 @@ grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
   prueba('mientras lee, la fila ya lleva sus celdas y el brillo, sin "Reading today…"', K.abierta() && f0 && f0.querySelectorAll('.m-cf-esq').length >= 3 && !/Reading today/.test(f0.textContent) && !!f0.querySelector('.dkl-barra'));
   prueba('   las filas, del alto de una con Events', /min-height: 90px/.test(leer('styles/desk-cambiar-locacion.css')) && /#dkCambia \.m-cf-esq \{/.test(leer('styles/desk-home.css')));
   clic(chip); s.lento = false;
+  // La semana, también aquí (Axel, 2026-12-03: "ponlo en el escritorio
+  // también"): el mismo controlador y el mismo HTML que el teléfono.
+  clic(chip); await espera(30);
+  const sem = () => D.querySelector('#dkCambia .dkl-sem');
+  const barras = () => [...D.querySelectorAll('#dkCambia .dkl-sem .m-ts-b')];
+  const f1 = () => D.querySelector('#dkCambia .dkl-fila');
+  prueba('la semana arriba de las filas, con siete barras y hoy elegido', K.abierta() && sem() && barras().length === 7 && barras()[2].classList.contains('on') &&
+    sem().nextElementSibling && sem().nextElementSibling.classList.contains('dkl-tit'));
+  clic(sem().querySelector('[data-lsemt]'));
+  prueba('tocar la semana: cada fila, su semana, y la ventana sigue abierta', K.abierta() && /This week · synced/.test(f1().textContent) &&
+    /This week/.test(D.querySelector('#dkCambia .dkl-cab > span').textContent), f1().textContent);
+  clic(barras()[1]);
+  prueba('un día pasado: el suyo, sin ↻ y sin abrir la locación', K.abierta() && /No Toast sales loaded for that day/.test(f1().textContent) &&
+    !f1().querySelector('[data-sync]') && !/tap/.test(f1().textContent) && s.activa === "Will's & Bill's", f1().textContent);
+  clic(sem().querySelector('[data-lsem="-1"]')); await espera(30);
+  prueba('‹: la semana de antes', K.abierta() && /Nov 23 – 29/.test(sem().querySelector('[data-lsemt]').textContent));
+  prueba('   con sus estilos bajo #dkCambia (no los del teléfono)', /#dkCambia \.dkl-sem \.m-ts-b\.fut i/.test(leer('styles/desk-cambiar-locacion.css')));
+  clic(chip);
   prueba('sin chocar con la sección Locations (#dkLoc)', !/id = 'dkLoc'/.test(leer('src/desk-cambiar-locacion.js')) && !/#dkLoc\b/.test(leer('styles/desk-cambiar-locacion.css')));
 }
 

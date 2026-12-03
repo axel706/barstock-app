@@ -122,6 +122,47 @@
   @keyframes dklGira { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { #dkCambia .dkl-sync.gira i { animation: none; } }
 
+  /* ── La semana (2026-12-03, lámina "Locations · past days", C; el
+   *    mismo HTML que el teléfono: .m-ts-sem / .m-ts-g / .m-ts-d) ──
+   * A la izquierda ‹ semana y total ›, a la derecha las siete barras con
+   * sus días. Los botones con el id delante: app.css pone su radio y su
+   * desenfoque a todo <button>. */
+  #dkCambia .dkl-sem {
+    display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); grid-template-rows: auto auto;
+    column-gap: 28px; align-items: end; margin-top: 14px; padding: 12px 16px;
+    border-radius: 18px; background: rgba(15, 23, 42, .62); border: 1px solid rgba(255, 255, 255, .1);
+  }
+  #dkCambia .dkl-sem .m-ts-sem {
+    grid-row: 1 / 3; align-self: center; display: flex; align-items: center; gap: 6px; padding: 4px;
+    border-radius: 999px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(255, 255, 255, .12);
+  }
+  #dkCambia .dkl-sem .m-ts-sem button { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; cursor: pointer; }
+  #dkCambia .dkl-sem .m-ts-flecha {
+    flex: none; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;
+    color: #e0f2fe; background: rgba(255, 255, 255, .1); border-radius: 50% !important; font-size: 16px;
+  }
+  #dkCambia .dkl-sem .m-ts-flecha:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+  #dkCambia .dkl-sem .m-ts-flecha:disabled { opacity: .35 !important; cursor: default; }
+  #dkCambia .dkl-sem .m-ts-semt {
+    flex: 1; min-width: 0; padding: 7px 8px; background: none; border-radius: 999px !important;
+    font-size: 14px; font-weight: 700; color: #e5edf6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #dkCambia .dkl-sem .m-ts-semt b { font-weight: 800; color: #fff; }
+  #dkCambia .dkl-sem .m-ts-semt.on { background: #7dd3fc; color: #04283d; }
+  #dkCambia .dkl-sem .m-ts-semt.on b { color: #04283d; }
+  #dkCambia .dkl-sem .m-ts-g { display: flex; align-items: flex-end; gap: 8px; height: 74px; }
+  #dkCambia .dkl-sem .m-ts-b { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; }
+  #dkCambia .dkl-sem .m-ts-b em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #cbd5e1; text-align: center; margin-bottom: 3px; }
+  #dkCambia .dkl-sem .m-ts-b i { display: block; width: 100%; border-radius: 4px; background: #93b0cc; opacity: .45; }
+  #dkCambia .dkl-sem .m-ts-b:hover i { opacity: .7; }
+  #dkCambia .dkl-sem .m-ts-b.on i { background: #38bdf8; opacity: 1; }
+  #dkCambia .dkl-sem .m-ts-b.fut { pointer-events: none; }
+  #dkCambia .dkl-sem .m-ts-b.fut i { opacity: .16; }
+  #dkCambia .dkl-sem .m-ts-d { display: flex; gap: 8px; margin-top: 5px; }
+  #dkCambia .dkl-sem .m-ts-d span { flex: 1; text-align: center; font-size: 12px; color: #8fa3b8; }
+  #dkCambia .dkl-sem .m-ts-d span.on { color: #fff; font-weight: 800; }
+  #dkCambia .dkl-sem .m-ts-d span.fut { opacity: .4; }
+
   /* Con menos ancho (el iPad con la barra lateral), la parte de las ventas
      se va: el resto cabe. */
   @media (max-width: 1180px) {
