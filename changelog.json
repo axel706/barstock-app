@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261202-215641",
+    "items": [
+      "Switching location opens at the top of Home"
+    ]
+  },
+  {
     "build": "20261202-214416",
     "items": [
       "Sharper Will's & Bill's logo"
@@ -178,13 +184,6 @@
     "items": [
       "Count view: labels for Casamigos, Chambord, Crown Royal",
       "Count view: Don Julio, E&J, Glengoyne, Grand Marnier"
-    ]
-  },
-  {
-    "build": "20261202-140425",
-    "items": [
-      "Count view: smoother Caravella bottle",
-      "Count view: labels for every Absolut"
     ]
   }
 ]

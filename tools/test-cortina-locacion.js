@@ -268,6 +268,19 @@ grupo('4f: el logo grande y "Opening …"');
   prueba('el logo entra con la animación medida', /\.lc-big\{[^}]*animation:\s*lcPill/.test(css));
 }
 
+grupo('la locación nueva abre arriba');
+{
+  // Axel, 2026-12-03: tras cambiar de locación el Home abría bajado, con
+  // la búsqueda ya acoplada y el saludo y la píldora fuera. Safari
+  // devuelve al recargar el scroll de la página vieja (lo bajado en la
+  // pantalla de locaciones); una locación nueva es otra app y empieza
+  // arriba. Sólo cuando hay cambio: una recarga normal no se toca.
+  const tras = (/if \(!n\) return;([\s\S]*?)<\/script>/.exec(cabeza) || [])[1] || '';
+  prueba('con el cambio, el scroll no se recupera',
+    /history\.scrollRestoration\s*=\s*['"]manual['"]/.test(tras));
+  prueba('y la página empieza arriba', /window\.scrollTo\(0,\s*0\)/.test(tras));
+}
+
 grupo('auth la levanta sepa lo que sepa');
 {
   prueba('hay una sola función que la levanta',

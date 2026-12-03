@@ -170,6 +170,14 @@
 
   document.documentElement.classList.add('loc-switch');
 
+  // La locacion nueva abre ARRIBA. Al recargar, Safari devolvia el
+  // scroll de la pagina vieja (lo bajado en la pantalla de locaciones) y
+  // el Home salia con la busqueda ya acoplada, sin saludo ni pildora
+  // (Axel, 2026-12-03). Solo con cambio de locacion: una recarga a mano
+  // sigue como siempre.
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  try { window.scrollTo(0, 0); } catch (e) {}
+
   // Quien sepa la respuesta (auth.js, en cuanto Supabase contesta)
   // llama a esto. Es idempotente: da igual que lo llamen dos veces, y
   // da igual que lo llamen antes de tiempo.
@@ -404,7 +412,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261202-214416</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261202-215641</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
