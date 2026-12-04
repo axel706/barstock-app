@@ -265,6 +265,19 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   ahora mira que `sections.js` la define y carga antes que desk-shell
   (comprobado que falla si se carga después). En la app, una sección se
   abre y se cierra.
+- **Bloque 6, el tiempo real de órdenes (2026-12-04):**
+  `src/orders-realtime.js`, hermano de `inventory-realtime.js` (el
+  patrón que ya había: el tiempo real de cada cosa en su módulo, aparte
+  del de la nube). En el MISMO sitio, así que sus esperas desde el
+  'load' (800 y 1700 ms) y su `visibilitychange` quedan en el mismo orden;
+  al final de `orders-cloud.js` habrían cambiado de puesto frente a otras
+  escuchas. `cargar-index.bloqueCon` sigue al código: busca el bloque en
+  el index o en el módulo al que se movió (en un solo sitio), y
+  `test-index-tiempo-real` lo carga de allí (comprobado rompiéndolo a
+  propósito). En la app, el canal `barstock-orders-realtime-clean` se
+  crea. **Apuntado:** lleva dentro, tal como estaba, el pedido del mapeo
+  de códigos de proveedor (`hydrateVendorMappings`, a los 800 ms), que no
+  es tiempo real; va a su sitio en otro cambio.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

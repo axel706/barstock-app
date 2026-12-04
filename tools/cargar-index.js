@@ -43,11 +43,19 @@ function bloqueGrande() {
 
 // Cualquier otro bloque escrito dentro del index, por un texto suyo que
 // no se repita (el de tiempo real, por su bandera de arranque).
+// El bloque que lleva `marca`, esté donde esté: dentro del index o, desde
+// la fase 2 de docs/plan-index.md, en el módulo de src/ al que se movió.
+// Sigue al código: la misma prueba carga lo mismo antes y después de
+// moverlo. Tiene que estar en UN solo sitio (en dos sería que el traslado
+// se quedó a medias y corre dos veces).
 function bloqueCon(marca) {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
   const bs = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(x => x.includes(marca));
-  if (bs.length !== 1) throw new Error('cargar-index: ' + bs.length + ' bloques con ' + marca);
-  return bs[0];
+  const mods = [...html.matchAll(/<script[^>]*\bsrc="(src\/[^"?]+\.js)/g)].map(m => m[1])
+    .map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8')).filter(x => x.includes(marca));
+  const todos = bs.concat(mods);
+  if (todos.length !== 1) throw new Error('cargar-index: ' + todos.length + ' sitios con ' + marca);
+  return todos[0];
 }
 
 function cargar(op) {

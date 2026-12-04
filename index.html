@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-011820</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-012936</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5842,76 +5842,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/cost-report-steps.js?v=snap2"></script>
 
 <!-- BARSTOCK ORDERS REALTIME CLEAN START -->
-<script>
-(() => {
-  if (window.__barstockOrdersRealtimeCleanBooted) return;
-  window.__barstockOrdersRealtimeCleanBooted = true;
-
-
-  let ordersRealtimeTimer = null;
-
-  function debounceOrdersCloudReload() {
-    clearTimeout(ordersRealtimeTimer);
-    ordersRealtimeTimer = setTimeout(() => {
-      if (typeof window.loadOrdersFromCloud === 'function') {
-        window.loadOrdersFromCloud().catch(err => {
-          console.error('Orders realtime reload failed', err);
-        });
-      }
-    }, 700);
-  }
-
-
-  async function enableOrdersRealtimeClean() {
-
-    const client = window.BarStockSupabase.getClient();
-
-    if (window.__barstockOrdersRealtimeChannelClean) {
-      try { await window.__barstockOrdersRealtimeChannelClean.unsubscribe(); } catch (e) {}
-    }
-
-    window.__barstockOrdersRealtimeChannelClean = client
-      .channel('barstock-orders-realtime-clean')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vendor_orders' },
-        () => debounceOrdersCloudReload()
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vendor_order_items' },
-        () => debounceOrdersCloudReload()
-      )
-      .subscribe((status) => {
-      });
-  }
-
-  window.enableOrdersRealtimeClean = enableOrdersRealtimeClean;
-
-  // Cargar mapeo de vendors desde Supabase al iniciar (antes de cargar masters)
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      if (typeof hydrateVendorMappings === 'function') {
-        hydrateVendorMappings().catch(err => console.error('hydrateVendorMappings failed', err));
-      }
-    }, 800);
-  });
-
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      enableOrdersRealtimeClean().catch(err => {
-        console.error('enableOrdersRealtimeClean failed', err);
-      });
-    }, 1700);
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && typeof window.loadOrdersFromCloud === 'function') {
-      window.loadOrdersFromCloud().catch(console.error);
-    }
-  });
-})();
-</script>
+<script src="src/orders-realtime.js?v=1"></script>
 <!-- BARSTOCK ORDERS REALTIME CLEAN END -->
 
 <!-- BARSTOCK NO MATCH REALTIME CLEAN START -->
