@@ -184,10 +184,10 @@ globales con el mismo nombre: se mueven, no se renombran.
 - **Las categorías escritas dos veces**: `CATEGORIES` (lo que salió del
   bloque) y `CATS` (dentro del IIFE de `src/auto-category.js`) son la
   misma lista, ahora en el mismo archivo. A juntar.
-- **Copy prices lee `inventory_items` sin paginar** (`initCopyPricesPanel`
-  y `executeCopyPrices`, aún en el bloque 2): con más de 1000 productos en
-  la locación de origen, PostgREST corta en silencio y los que quedan
-  fuera no copian su precio. Tampoco mira si la locación está archivada.
+- ~~**Copy prices lee `inventory_items` sin paginar**~~: arreglado en la
+  fase 3 (2026-12-04), con `BarStockRest.leerTodo` (rest-paginado.js pasó
+  a cargar antes, primero de todos); si la lectura falla no copia nada y
+  lo dice. **Queda**: no mira si la locación de origen está archivada.
 - **La categoría no se guarda en el navegador**: `loadState` no la lee, la
   trae la nube. Sin nube, la lista de Settings sale sin ninguna elegida.
 - ~~`_focusSectionBody`, `_focusSectionNext` y `_focusSectionParent`,

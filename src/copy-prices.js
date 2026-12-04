@@ -8,7 +8,20 @@
 //
 // Carga antes del bloque, como los demás pedazos, aunque nadie lo llame
 // mientras carga. Lo congela el grupo 6o de tools/test-index-cuentas.js.
-// Ojo: lee inventory_items sin paginar (docs/plan-index.md, sección 3).
+//
+// Los precios de la locación de origen se leen PAGINADOS (BarStockRest,
+// rest-paginado.js, que carga antes): PostgREST corta en 1000 filas sin
+// avisar, y con más de 1000 productos en la de origen los que quedaban
+// fuera no copiaban su precio, con "N items will be updated" diciendo
+// menos de los que eran (2026-12-04).
+//
+// Los precios de una locación por nombre (minúsculas, sin espacios a los
+// lados), sólo los de más de 0. La usan la vista previa y el copiar.
+async function preciosDeLocacion(id) {
+  const filas = await window.BarStockRest.leerTodo(
+    'inventory_items?location_id=eq.' + encodeURIComponent(id) + '&select=item_name,value&order=item_name.asc');
+  return new Map(filas.filter(r => Number(r.value) > 0).map(r => [String(r.item_name).toLowerCase().trim(), Number(r.value)]));
+}
 
 // ── Copy Prices ──────────────────────────────────────────────────────────────
 async function initCopyPricesPanel() {
@@ -38,11 +51,9 @@ async function initCopyPricesPanel() {
     if (!this.value) return;
 
     preview.textContent = 'Loading preview...';
-    const srcRes = await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${this.value}&select=item_name,value`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` }
-    });
-    const srcItems = await srcRes.json();
-    const srcMap = new Map(srcItems.filter(r => Number(r.value) > 0).map(r => [r.item_name.toLowerCase().trim(), Number(r.value)]));
+    let srcMap;
+    try { srcMap = await preciosDeLocacion(this.value); }
+    catch (e) { preview.textContent = 'Could not read that location: ' + (e && e.message || e); return; }
 
     const currentItems = state.master || [];
     const matches = currentItems.filter(r => srcMap.has(r.item.toLowerCase().trim()));
@@ -62,11 +73,15 @@ async function executeCopyPrices() {
   btn.disabled = true;
   btn.textContent = 'Copying...';
 
-  const srcRes = await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${srcLocationId}&select=item_name,value`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` }
-  });
-  const srcItems = await srcRes.json();
-  const srcMap = new Map(srcItems.filter(r => Number(r.value) > 0).map(r => [r.item_name.toLowerCase().trim(), Number(r.value)]));
+  // Si la lectura falla no se copia nada: copiar con una lista a medias
+  // dejaría unos precios sí y otros no, sin decirlo.
+  let srcMap;
+  try { srcMap = await preciosDeLocacion(srcLocationId); }
+  catch (e) {
+    btn.textContent = 'Copy prices'; btn.disabled = false;
+    document.getElementById('copyPricesPreview').textContent = 'Could not read that location: ' + (e && e.message || e);
+    return;
+  }
 
   const locationId = await (async () => {
     const res = await fetch(`${url}/rest/v1/locations?name=eq.${encodeURIComponent(window.BARSTOCK_CONFIG.LOCATION_NAME)}&select=id`, {

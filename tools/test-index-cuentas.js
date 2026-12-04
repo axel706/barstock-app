@@ -583,7 +583,15 @@ grupo('6b. No Match: crear, enlazar, ignorar');
         u = String(u).replace('https://x.supabase.co', ''); w.__pide.push([(o && o.method) || 'GET', u, o && o.body]);
         let d = [];
         if (u.startsWith('/rest/v1/locations?select=id,name')) d = [{ id: 'L1', name: 'DEVELOP' }, { id: 'L2', name: 'Crown Tavern' }];
-        else if (u.startsWith('/rest/v1/inventory_items?location_id=eq.L2')) d = [{ item_name: "TITO'S VODKA", value: 24 }, { item_name: 'Bulleit Bourbon ', value: '31.5' }, { item_name: 'Otra', value: 9 }, { item_name: 'Nuevo', value: 0 }];
+        else if (u.startsWith('/rest/v1/inventory_items?location_id=eq.L2')) {
+          // Más de 1000 productos en la de origen: PostgREST da 1000 por
+          // página y Tito's y Bulleit están en la segunda. Sin paginar no
+          // se copiaban (docs/plan-index.md, sección 3).
+          const todo = Array.from({ length: 1000 }, (_, i) => ({ item_name: 'Relleno ' + i, value: 1 }))
+            .concat([{ item_name: "TITO'S VODKA", value: 24 }, { item_name: 'Bulleit Bourbon ', value: '31.5' }, { item_name: 'Otra', value: 9 }, { item_name: 'Nuevo', value: 0 }]);
+          const lim = /limit=(\d+)/.exec(u), off = /offset=(\d+)/.exec(u);
+          d = lim ? todo.slice(+(off ? off[1] : 0), +(off ? off[1] : 0) + Math.min(1000, +lim[1])) : todo.slice(0, 1000);
+        }
         else if (u.startsWith('/rest/v1/locations?name=eq.DEVELOP')) d = [{ id: 'L1' }];
         return { ok: true, json: async () => d };
       };
@@ -599,6 +607,13 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('y un PATCH por producto, sólo del precio', r.__pide.filter(x => x[0] === 'PATCH'),
      [['PATCH', "/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Tito's%20Vodka", '{"value":24}'], ['PATCH', '/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Bulleit%20Bourbon', '{"value":31.5}']]);
   eq('lo dice', [$('copyPricesBtn').textContent, $('copyPricesPreview').textContent], ['✓ 2 prices copied', 'Done — 2 item prices updated successfully.']);
+  // Si la lectura de la de origen falla, no se copia nada y se dice.
+  r.__pide.length = 0;
+  const f0 = r.fetch;
+  r.fetch = async (u, o) => String(u).includes('inventory_items?location_id=eq.L2') ? { ok: false, text: async () => 'boom', json: async () => ({}) } : f0(u, o);
+  $('copyPricesBtn').dataset.srcLocationId = 'L2';
+  await r.executeCopyPrices();
+  eq('si no se puede leer la de origen: ningún PATCH y lo dice', [r.__pide.filter(x => x[0] === 'PATCH').length, $('copyPricesPreview').textContent, $('copyPricesBtn').textContent], [0, 'Could not read that location: boom', 'Copy prices']);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────

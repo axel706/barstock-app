@@ -441,7 +441,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-142340</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-144252</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1353,6 +1353,10 @@
   </div>
 </div>
 
+<!-- Lectura paginada de PostgREST, compartida. Va antes que
+     copy-prices, eventos-pedido (lee tripleseat_events con ella desde el
+     2026-12-02) y las pantallas del telefono. -->
+<script src="src/rest-paginado.js?v=rp1"></script>
 <script src="src/utiles.js?v=2"></script>
 <script src="src/name-match.js?v=3"></script>
 <script src="src/order-math.js?v=2"></script>
@@ -1368,7 +1372,7 @@
 <script src="src/inventory-panel.js?v=1"></script>
 <script src="src/pour-iq-chip.js?v=1"></script>
 <script src="src/render.js?v=2"></script>
-<script src="src/copy-prices.js?v=1"></script>
+<script src="src/copy-prices.js?v=2"></script>
 <script src="src/apariencia.js?v=2"></script>
 <script src="src/menus.js?v=1"></script>
 <script src="src/arranque.js?v=3"></script>
@@ -1431,10 +1435,6 @@
 <!-- Los paquetes de bar y lo medido de cada uno, y lo que piden los
      eventos que vienen: después de dev-panel, que hace la llamada de
      Refresh a TripleSeat. -->
-<!-- Lectura paginada de PostgREST, compartida. Va antes que
-     eventos-pedido (lee tripleseat_events con ella desde el 2026-12-02) y
-     que las pantallas del telefono. -->
-<script src="src/rest-paginado.js?v=rp1"></script>
 <script src="src/bar-packages.js?v=bp4"></script>
 <script src="src/eventos-pedido.js?v=ep10"></script>
 <script src="src/toast-panel.js?v=tp3"></script>

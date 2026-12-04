@@ -38,7 +38,7 @@ const CTX = new WeakMap();
 const MARCA = 'reconcileLoadedMaster();\nsaveState();';
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js', 'src/menus.js'];
+const SALIDOS = ['src/rest-paginado.js', 'src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js', 'src/menus.js'];
 
 // El bloque grande, esté donde esté: escrito en el index o, desde el paso
 // 33 de docs/plan-index.md, en src/arranque.js (lo que quedó de él: el
