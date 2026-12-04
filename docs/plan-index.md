@@ -253,6 +253,10 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   nuevo: nadie era dueño (desk-orders sólo le hace clic a su botón). En
   el mismo sitio, tras el HTML de su ventana. Capturas iguales, datos de
   verdad iguales, y en la app la ventana se abre y contesta.
+- **Bloque 13, la ficha de un artículo del escritorio de antes
+  (2026-12-04):** `src/item-info.js`, nuevo por lo mismo (desk-inventory
+  sólo la abre), en su sitio tras `#itemInfoModalBg`. Capturas iguales,
+  datos de verdad iguales, y en la app la ficha se abre con sus cifras.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
