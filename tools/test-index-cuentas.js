@@ -450,7 +450,30 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   r.toggleFocusMode('inventorySection', 'Inventory');
   eq('otro toque antes de 300 ms no hace nada', leer(r, '_focusSectionId'), 'inventorySection');
   r.exitFocusMode();
-  eq('salir lo deja todo como estaba', [sec.style.position, d.body.style.overflow, d.querySelectorAll('[data-fh]').length, leer(r, '_focusSectionId'), sec.querySelector('.focus-max-btn').title], ['', '', 0, null, 'Focus mode']);
+  eq('salir lo deja todo como estaba', [sec.style.position, d.body.style.overflow, d.querySelectorAll('[data-fh]').length, leer(r, '_focusSectionId'), sec.querySelector('.focus-max-btn').title], ['', '', 0, null, 'Focus mode']);  }).then(async () => {
+  // ── 6k ────────────────────────────────────────────────────────────
+  // Cómo se ve un proveedor (su pastilla, su punto, sus selects) y
+  // volver a deducirlo de su código. Congelado al sacarlo a
+  // src/vendor-rules.js.
+  grupo('6k. Proveedores: los selects, la pastilla, el color y reasignarlos');
+  const r = cargar({ estado: { master: [
+    { item: 'A', code: 'ST1', vendor: 'LOOP', onHand: 1, suggested: 2 },
+    { item: 'B', code: '1002', vendor: 'LOOP', onHand: 1, suggested: 2 } ] },
+    antes(w) { w.__nube = []; w.BarStockInventoryCloud = { replaceInventoryMaster: (m) => { w.__nube.push(m.length); return Promise.resolve(); } }; } });
+  const d = r.document;
+  r.fillVendorSelect('editVendor', { valor: 'ACME' });
+  eq('un proveedor que no está en la lista se añade y se elige', [[...d.getElementById('editVendor').options].map(o => [o.value, o.textContent]), d.getElementById('editVendor').value],
+     [[['LOOP', 'LOOP'], ['SOUTHERN', 'SOUTHERN'], ['BREAKTHRU', 'BREAKTHRU'], ['WINE MERCHANT', 'WINE MERCHANT'], ['UNKNOWN', 'UNKNOWN'], ['ACME', 'ACME (not in vendor list)']], 'ACME']);
+  r.fillVendorSelect('vendorFilter', { conAll: true });
+  eq('el filtro lleva ALL primero', [...d.getElementById('vendorFilter').options].map(o => o.value), ['ALL', 'LOOP', 'SOUTHERN', 'BREAKTHRU', 'WINE MERCHANT', 'UNKNOWN']);
+  eq('la pastilla: los conocidos por clase, los demás con su color', [r.badge('LOOP'), r.badge('Acme Wines')],
+     ['<span class="pill loop">LOOP</span>', '<span class="pill" style="background:hsla(300, 70%, 50%, 0.18);color:hsl(300, 75%, 75%);border-color:hsla(300, 70%, 50%, 0.35)">Acme Wines</span>']);
+  eq('el punto de color', [r.vendorDotColor('wine'), r.vendorDotColor('Acme')], ['#e879f9', 'hsl(218, 75%, 75%)']);
+  await r.reapplyVendorMapping();
+  eq('reasignar por el código, y a la nube', [leer(r, 'state.master.map(x => x.vendor)'), r.__nube], [['SOUTHERN', 'LOOP'], [2]]);
+  r.fillAllVendorSelects();
+  // editVendor conserva ACME, que tenía elegido: se rellena con lo de antes.
+  eq('todos los selects de proveedor', ['vendorFilter', 'newItemVendor', 'editVendor', 'nmVendor', 'invoiceVendorSelect'].map(id => d.getElementById(id).options.length), [6, 5, 6, 5, 5]);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -514,6 +537,8 @@ return (async () => {
     f.enterFocusMode('inventorySection', 'Inventory'); f.exitFocusMode();
     ok('salir sin devolver lo escondido se nota', f.document.querySelectorAll('[data-fh]').length !== 0);
   }
+  const vd = roto("'WINE MERCHANT':'#e879f9','WINE':'#e879f9'", "'WINE MERCHANT':'#e879f9'");
+  ok('olvidar el color de WINE se nota', vd.vendorDotColor('wine') === '#e879f9' ? false : true);
 })();
 
 }).then(() => {

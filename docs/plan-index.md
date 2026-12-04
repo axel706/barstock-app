@@ -461,6 +461,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   cual. Carga después del bloque; nada lo llama mientras carga la página.
   El grupo 6j de `test-index-cuentas` corre sections.js tras el bloque y
   pasa también sobre HEAD; roto a propósito sin devolver lo escondido.
+- **Bloque 2, paso 12, cómo se ve un proveedor (2026-12-04):** al final
+  de `src/vendor-rules.js` (su dueño, que ya carga antes del bloque): del
+  comentario "Los <select> de proveedor se llenan solos" a
+  `vendorDotColor` (los selects, la pastilla, el color, reasignar por el
+  código), tal cual y con sus comentarios. `test-vendors` sacaba
+  `fillVendorSelect` del texto del index: ahora de `delIndex()` (roto a
+  propósito: 3 MAL). El grupo 6k de `test-index-cuentas` pasa también
+  sobre HEAD; roto a propósito sin el color de WINE.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
