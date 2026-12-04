@@ -278,6 +278,13 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   crea. **Apuntado:** lleva dentro, tal como estaba, el pedido del mapeo
   de códigos de proveedor (`hydrateVendorMappings`, a los 800 ms), que no
   es tiempo real; va a su sitio en otro cambio.
+- **Bloque 7, el tiempo real de No Match (2026-12-04):**
+  `src/no-match-realtime.js`, el tercer hermano, en el mismo sitio (al
+  final de `no-match-cloud.js`, 300 líneas antes, su `visibilitychange` se
+  habría adelantado a los de weekly-cycle, version-check y count-resume).
+  `test-index-tiempo-real` lo carga de allí (comprobado quitándole la
+  espera de 500 ms: falla). En la app, el canal
+  `barstock-no-match-realtime-clean` se crea.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

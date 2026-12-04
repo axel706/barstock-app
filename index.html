@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-012936</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-013951</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5846,67 +5846,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- BARSTOCK ORDERS REALTIME CLEAN END -->
 
 <!-- BARSTOCK NO MATCH REALTIME CLEAN START -->
-<script>
-(() => {
-  if (window.__barstockNoMatchRealtimeCleanBooted) return;
-  window.__barstockNoMatchRealtimeCleanBooted = true;
-
-
-  let noMatchRealtimeTimer = null;
-
-  function debounceNoMatchReload() {
-    clearTimeout(noMatchRealtimeTimer);
-    noMatchRealtimeTimer = setTimeout(() => {
-      if (typeof window.loadNoMatchesFromSupabase === 'function') {
-        window.loadNoMatchesFromSupabase().catch(err => {
-          console.error('No Match realtime reload failed', err);
-        });
-      }
-    }, 500);
-  }
-
-
-  async function enableNoMatchRealtimeClean() {
-
-    const client = window.BarStockSupabase.getClient();
-
-    if (window.__barstockNoMatchRealtimeChannelClean) {
-      try { await window.__barstockNoMatchRealtimeChannelClean.unsubscribe(); } catch (e) {}
-    }
-
-    window.__barstockNoMatchRealtimeChannelClean = client
-      .channel('barstock-no-match-realtime-clean')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'inventory_no_matches' },
-        () => debounceNoMatchReload()
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'inventory_aliases' },
-        () => debounceNoMatchReload()
-      )
-      .subscribe((status) => {
-      });
-  }
-
-  window.enableNoMatchRealtimeClean = enableNoMatchRealtimeClean;
-
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      enableNoMatchRealtimeClean().catch(err => {
-        console.error('enableNoMatchRealtimeClean failed', err);
-      });
-    }, 1800);
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && typeof window.loadNoMatchesFromSupabase === 'function') {
-      window.loadNoMatchesFromSupabase().catch(console.error);
-    }
-  });
-})();
-</script>
+<script src="src/no-match-realtime.js?v=1"></script>
 <!-- BARSTOCK NO MATCH REALTIME CLEAN END -->
 
 
