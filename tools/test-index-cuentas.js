@@ -317,7 +317,13 @@ grupo('6b. No Match: crear, enlazar, ignorar');
     w.BarStockInventoryCloud = { replaceInventoryMaster: (m) => { w.__nube.push('inventario:' + m.length); return Promise.resolve(); } };
     w.BarStockNoMatchCloud = { replaceNoMatches: (l) => { w.__nube.push('nomatch:' + l.length); return Promise.resolve(); } };
   } });
-  eq('el parecido de nombres', [r.scoreMatch('TITOS VODKA', "Tito's Vodka"), r.scoreMatch('Bulleit', 'Bulleit Bourbon'), Math.round(r.scoreMatch('Irish Jameson Whiskey', 'Jameson Irish') * 1000), r.scoreMatch('', 'x')], [0.25, 0.92, 667, 0]);
+  eq('el parecido de nombres', [r.scoreMatch('TITOS VODKA', "Tito's Vodka"), r.scoreMatch('Bulleit', 'Bulleit Bourbon'), Math.round(r.scoreMatch('Irish Jameson Whiskey', 'Jameson Irish') * 1000), r.scoreMatch('', 'x')], [1, 0.92, 667, 0]);
+  // El apóstrofo no parte una palabra: "TITO'S" es TITOS, no TITO y S. Con
+  // él partido, "TITOS VODKA" contra "Tito's Vodka" daba 0.25 y un nombre
+  // con apóstrofo y otra palabra no casaba (2026-12-04). También el
+  // apóstrofo curvo del teléfono.
+  eq('el apóstrofo, recto o curvo', [r.scoreMatch('TITOS HANDMADE', "Tito's Vodka"), r.scoreMatch("Maker’s Mark 46", "Maker's Mark"), r.bestMatch('TITOS HANDMADE VODKA 1L') && r.bestMatch('TITOS HANDMADE VODKA 1L').index],
+     [1 / 3, 0.92, 0]);
   eq('el mejor parecido, y sin ninguno de 0.34', [r.bestMatch('Irish Jameson Whiskey').index, r.bestMatch('jameson whiskey')], [2, null]);
   eq('las columnas de un archivo', r.detectColumns({ 'Item Code': 1, 'Product': 2, 'Prev Count': 3, 'Current Count': 4, 'PAR': 5, 'Supplier': 6 }),
      { code: 'Item Code', item: 'Product', prevcount: 'Prev Count', onhand: 'Current Count', suggested: 'PAR', vendor: 'Supplier' });
@@ -563,7 +569,9 @@ grupo('6b. No Match: crear, enlazar, ignorar');
      ["100200Tito's VodkaLOOP2.601815$26.99", 'ST0042Bulleit BourbonSOUTHERN2.5964$22.40', 'NVO77Prosecco NinoWINE MERCHANT530$14.00']);
   eq('la orden: lo que hay que pedir, con su resumen', [filas($('vendorBody')), T($('vendorSummary'))],
      [["LOOP✓Tito's Vodka2.601815Auto", 'SOUTHERN✓Bulleit Bourbon2.5964Auto'], 'Current list: 2 codes | 24 bottles | 1 edited']);
-  eq('Unmatched', filas($('noMatchBody')), ['TITOS VODKA 1L2No suggestionCreate ItemLink ExistingIgnore', 'zzz1No suggestionCreate ItemLink ExistingIgnore']);
+  // "TITOS VODKA 1L" ya sugiere Tito's Vodka: con el apóstrofo partiendo
+  // la palabra salía sin sugerencia (2026-12-04).
+  eq('Unmatched', filas($('noMatchBody')), ["TITOS VODKA 1L2Tito's Vodka (92% match)Create ItemLink ExistingLink SuggestedIgnore", 'zzz1No suggestionCreate ItemLink ExistingIgnore']);
   eq('el color de "to order"', [r.toOrderClass(1, 10, 1), r.toOrderClass(5, 10, 5), r.toOrderClass(0, 10, 9), r.toOrderClass(1, 0, 0)], ['toorder-high', 'toorder-mid', 'toorder-low', 'toorder-low']);
   r.setInventoryVendorFilter('SOUTHERN');
   eq('el filtro de proveedor', [filas($('inventoryBody')), $('vendorFilter').value, leer(r, 'invVendorFilter')], [['ST0042Bulleit Bourbon2.5964$22.40'], 'SOUTHERN', 'SOUTHERN']);

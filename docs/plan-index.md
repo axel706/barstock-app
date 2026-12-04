@@ -176,10 +176,9 @@ globales con el mismo nombre: se mueven, no se renombran.
 - ~~**`detectColumns` toma "Item Code" como la columna del NOMBRE**~~:
   arreglado en la fase 3 (2026-12-04): una columna con CODE en el título
   ya no puede ser la del nombre ("Item Code", "Product Code").
-- **"TITOS VODKA" contra "Tito's Vodka" se parece sólo 0.25**
-  (`scoreMatch`, `src/name-match.js`): el apóstrofo parte "TITO S" en dos
-  palabras. Se salva porque el conteo prueba antes el nombre exacto y el
-  "contiene"; un nombre con apóstrofo y otra palabra no casaría.
+- ~~**"TITOS VODKA" contra "Tito's Vodka" se parece sólo 0.25**~~:
+  arreglado en la fase 3 (2026-12-04): `scoreMatch` quita el apóstrofo
+  (recto o curvo) antes de comparar, y ya da 1.
 - **Las categorías escritas dos veces**: `CATEGORIES` (lo que salió del
   bloque) y `CATS` (dentro del IIFE de `src/auto-category.js`) son la
   misma lista, ahora en el mismo archivo. A juntar.
