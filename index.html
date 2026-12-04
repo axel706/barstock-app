@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-015120</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-020245</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1418,6 +1418,7 @@
 </div>
 
 <script src="src/utiles.js?v=1"></script>
+<script src="src/order-math.js?v=1"></script>
 <script>
 const BASE_STORAGE_KEY = 'crown_inventory_v14';
 function getActiveStorageSuffix(){
@@ -1637,33 +1638,6 @@ function bindIfExists(id, eventName, handler){
 function setStatus(msg){
   const bar = document.getElementById('statusBar');
   if(bar) bar.textContent = msg;
-}
-function roundOnHand(v){
-  const n = parseNum(v);
-  const whole = Math.floor(n);
-  const frac = n - whole;
-  return frac >= 0.60 ? Math.ceil(n) : Math.floor(n);
-}
-function computeToOrder(onHand,suggested){ return Math.max(0, parseNum(suggested) - roundOnHand(onHand)); }
-// Cualquier proveedor real admite cantidad a mano; UNKNOWN (lo que aún no
-// tiene proveedor) y ALL (el filtro) no son proveedores. Estaba escrito
-// con los cuatro de Crown, de cuando sólo existían ésos: en Will's & Bill's
-// BOTANERY no dejaba ni poner 0 (Axel, 2026-11-20). Los proveedores de
-// cada locación salen de vendor_mappings (getActiveVendors).
-function supportsManualFinalOrder(vendor){ const v = String(vendor||'').trim().toUpperCase(); return !!v && v !== 'UNKNOWN' && v !== 'ALL'; }
-function getEffectiveOrder(row){
-  if(supportsManualFinalOrder(row.vendor) && row.orderOverride !== '' && row.orderOverride !== null && row.orderOverride !== undefined){
-    return Math.max(0, parseNum(row.orderOverride));
-  }
-  return Math.max(0, parseNum(autoOrder(row)));
-}
-// Lo que el automático pide. En una semana saltada ("Skip this week")
-// no es toOrder (par − el conteo de la semana pasada): es par − el LIVE,
-// o el par entero, según el interruptor de Open (src/count-skip.js).
-function autoOrder(row){
-  const S = window.BarStockCountSkip;
-  const v = S && S.aPedir ? S.aPedir(row) : null;
-  return v === null || v === undefined ? row.toOrder : v;
 }
 function toOrderClass(v, suggested, onHand){
   const sug = parseNum(suggested);
@@ -2532,8 +2506,6 @@ function getCurrentVendorRows(){
 }
 function vendorLabel(){ return activeVendorTab==='ALL' ? 'All Vendors' : activeVendorTab; }
 window.getActiveVendorTab = function(){ return activeVendorTab; };
-function placedKeyForRow(row){ return `${String(row.vendor||'').toUpperCase()}||${normalizeName(row.code)}||${normalizeName(row.item)}`; }
-function isRowPlaced(row){ return Array.isArray(state.placedOrders) && state.placedOrders.includes(placedKeyForRow(row)); }
 
 // ── "Orden colocada" en el panel lateral: comprobarlo, no creerlo ──────
 //
@@ -2571,13 +2543,6 @@ function placedOrderThisCycle(vendor){
   if (!o || fuera) { sessionStorage.removeItem(k); return null; }
   return o;
 }
-function getOrderRowsForVendor(vendor){
-  return state.master.filter(r => {
-    const effective = getEffectiveOrder(r);
-    const shouldShow = parseNum(effective) > 0;
-    return shouldShow && r.vendor === vendor && !isRowPlaced(r);
-  });
-}
 function canPlaceOrder(){ return getActiveVendors().includes(activeVendorTab) && activeVendorTab !== 'UNKNOWN'; }
 
 function formatHistoryGroupDate(ts){
@@ -2602,19 +2567,6 @@ function orderingBadgeCell(row){
     : '<span class="verified-placeholder" aria-hidden="true"></span>';
 }
 
-function effectiveFinalOrder(row){
-  return getEffectiveOrder(row);
-}
-
-
-function computeOrderSubtotal(rows){
-  return (rows || []).reduce((sum, row) => {
-    const qty = effectiveFinalOrder(row);
-    const value = parseNum(row && row.value);
-    if(qty <= 0 || value <= 0) return sum;
-    return sum + (qty * value);
-  }, 0);
-}
 
 function cloneOrderRow(row){
   return {

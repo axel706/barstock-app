@@ -296,6 +296,18 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `test-index-cuentas` falla (8). **Apuntado:** `cost-report.js` lleva su
   propia `fmtMoney` y su `escapeHtml` (y `add-to-order.js`, `zones.js`,
   su `fmt`): lo mismo en dos sitios, se junta aparte.
+- **Bloque 2, paso 5, la cuenta de órdenes (2026-12-04):**
+  `src/order-math.js`, tras `utiles.js` y justo antes del bloque grande:
+  `roundOnHand`, `computeToOrder`, `supportsManualFinalOrder`,
+  `getEffectiveOrder`, `autoOrder`, `placedKeyForRow`, `isRowPlaced`,
+  `getOrderRowsForVendor`, `effectiveFinalOrder` y `computeOrderSubtotal`,
+  tal cual (las mismas líneas, comprobado). Sólo leen `state` y
+  `BarStockCountSkip` al llamarlas. `test-order-add` y
+  `test-saltar-conteo` leían su texto del index: ahora del módulo.
+  Comprobado rompiendo a propósito, en el archivo nuevo, el redondeo
+  (`test-index-cuentas` 5 MAL), UNKNOWN (5 y 2) y `autoOrder`
+  (`test-saltar-conteo` 4). Datos de verdad de las tres locaciones:
+  iguales, botella a botella y centavo a centavo.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

@@ -284,7 +284,8 @@ console.log('\nlo que no puede pasar en silencio');
 // & Bill's"). La lista de verdad es la de cada locación (vendor_mappings);
 // la regla estaba escrita con los cuatro de Crown.
 {
-  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  // Vivía en index.html; desde la fase 2 de docs/plan-index.md, en src/order-math.js.
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'order-math.js'), 'utf8');
   const m = /function supportsManualFinalOrder\(vendor\)\{[^\n]*\}/.exec(html);
   const f = m ? new Function(m[0] + '; return supportsManualFinalOrder;')() : () => false;
   ok('un proveedor de otra locación (BOTANERY) admite cantidad a mano', f('BOTANERY') === true && f('botanery') === true);
