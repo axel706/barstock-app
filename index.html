@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261203-220642</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261203-235130</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -6847,49 +6847,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
   <div class="cla-phrase" id="cla-phrase"></div>
 </div>
 
-<script>
-(function(){
-  var phrases = [
-    'FILLING UP YOUR BOTTLES...',
-    'COUNTING EVERY LAST DROP...',
-    'MAKING SURE NOTHING\'S ON THE ROCKS...'
-  ];
-  var _clTimer = null;
-  var _clPhrase = null;
-  var _clInterval = null;
-
-  window.showCountLoadingOverlay = function(){
-    var el = document.getElementById('countLoadingOverlay');
-    if(!el) return;
-    var phraseEl = document.getElementById('cla-phrase');
-    var i = 0;
-    phraseEl.textContent = phrases[0];
-
-    clearInterval(_clInterval);
-    clearTimeout(_clTimer);
-
-    _clInterval = setInterval(function(){
-      i = (i + 1) % phrases.length;
-      phraseEl.style.opacity = '0';
-      setTimeout(function(){ phraseEl.textContent = phrases[i]; phraseEl.style.opacity = '1'; }, 300);
-    }, 1800);
-
-    el.style.visibility = 'visible';
-    el.style.opacity = '1';
-    el.style.pointerEvents = 'all';
-    el.style.transition = 'opacity 0.35s ease, visibility 0s linear 0s';
-
-    _clTimer = setTimeout(function(){
-      clearInterval(_clInterval);
-      el.style.opacity = '0';
-      el.style.pointerEvents = 'none';
-      el.style.visibility = 'hidden';
-      el.style.transition = 'opacity 0.35s ease, visibility 0s linear 0.35s';
-      if(typeof bsOpenSection === 'function') bsOpenSection('vendor');
-    }, 12000);
-  };
-})();
-</script>
+<script src="src/count-loading.js?v=1"></script>
 
 <!-- Order History — View Items Modal -->
 <div id="ohItemsModal" class="modalbg hidden">

@@ -217,4 +217,18 @@ globales con el mismo nombre: se mueven, no se renombran.
   armazón, no las filas; si un paso mueve lo que pinta esas filas, antes
   se les añaden datos. Las fuentes (Barlow, los iconos) no cargan sin
   red: igual antes y después.
-- **La red está completa.** Lo siguiente es la fase 2, paso 1.
+- **La red está completa.**
+
+## 5. La fase 2, por dónde va
+
+Cada movimiento: el código sale del index TAL CUAL (se comprueba byte a
+byte), va a un `<script src>` en el MISMO sitio del HTML (corre en el
+mismo momento), lleva su `?v=`, el sello y "Behind-the-scenes fixes", y
+pasa `npm test`, la comparación con datos de verdad y las capturas
+contra el commit de antes. Un bloque por commit.
+
+- **Bloque 12, la pantalla de carga con frases (2026-12-04):**
+  `src/count-loading.js` (`showCountLoadingOverlay`). Capturas 19 de 19
+  iguales, datos de verdad iguales, y llamada en la app: se enciende con
+  su primera frase.
+- **Siguen:** 3, 4, 5, 8, 9, 11.
