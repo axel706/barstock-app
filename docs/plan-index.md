@@ -206,6 +206,11 @@ globales con el mismo nombre: se mueven, no se renombran.
   llaman al cargar, `data-tools.js` y `sections.js`, y el comentario de
   `cost-report.js` dice que "el colapso lo maneja initSectionToggles()":
   una afordancia que ya no existe. A quitar o rehacer en la fase 3.
+- **Las ventanas de la factura llevan sus escuchas de "tocar el fondo"
+  dos veces** (`invoiceScanModalBg` e `invoiceLinkModalBg`, hoy al final
+  de `src/invoice-scan.js`): cada clic en el fondo cierra dos veces
+  (`restoreFocus` corre dos veces). Inofensivo hasta ahora; a quitar la
+  copia en la fase 3.
 
 ## 4. La red, por dónde va
 
@@ -572,6 +577,17 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   al cargar, cambiarlo, y plegar con un botón que pone la prueba, porque
   hoy no hay ninguno: §3) pasa también sobre HEAD, roto a propósito sin
   aplicar el tema claro.
+- **Bloque 2, paso 23, los botones de escanear una factura
+  (2026-12-04):** las 14 líneas que enganchan sus ventanas, al final de
+  `src/invoice-scan.js`, que declara todo lo que enganchan (un
+  `addEventListener(…, fn)` busca `fn` al enganchar: sólo puede ir donde
+  ya existe). Ningún módulo entre él y el bloque toca esos elementos, así
+  que el orden de las escuchas no cambia. Es el primero de los enganches
+  del bloque que va a su dueño; los demás (No Match, importar, crear y
+  editar un producto, los menús) igual, uno por paso. El grupo nuevo de
+  `test-index-cuentas` (abrir, Cancel, el fondo, la imagen, Cancel de
+  enlazar) pasa también sobre HEAD, roto a propósito sin enganchar el
+  botón.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

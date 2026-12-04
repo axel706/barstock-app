@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-080824</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-081728</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1423,7 +1423,7 @@
 <script src="src/vendor-rules.js?v=3"></script>
 <script src="src/state.js?v=2"></script>
 <script src="src/no-match.js?v=2"></script>
-<script src="src/invoice-scan.js?v=2"></script>
+<script src="src/invoice-scan.js?v=3"></script>
 <script src="src/order-compare.js?v=2"></script>
 <script src="src/order-export.js?v=1"></script>
 <script src="src/data-tools.js?v=1"></script>
@@ -1567,20 +1567,6 @@ document.getElementById('backupFile').addEventListener('change', async e=>{ cons
 
 
 
-document.getElementById('invoiceScanModalBg').addEventListener('click', e => { if(e.target.id === 'invoiceScanModalBg') closeInvoiceScanModal(); });
-document.getElementById('invoiceLinkModalBg').addEventListener('click', e => { if(e.target.id === 'invoiceLinkModalBg') closeInvoiceLinkModal(); });
-document.getElementById('scanInvoiceBtn').addEventListener('click', openInvoiceScanModal);
-document.getElementById('invoiceImageFile').addEventListener('change', e=>{ const f = e.target.files[0]; currentInvoiceImageFile = f || null; document.getElementById('invoiceScanFileLabel').textContent = f ? f.name : 'No image selected'; });
-document.getElementById('runInvoiceScanBtn').addEventListener('click', ()=>runInvoiceScan().catch(err=>{console.error(err);}));
-document.getElementById('invoiceScanCancel').addEventListener('click', closeInvoiceScanModal);
-document.getElementById('applyInvoicePricesBtn').addEventListener('click', applyInvoicePriceUpdates);
-document.getElementById('parseInvoiceTextBtn').addEventListener('click', parseCurrentInvoiceText);
-document.getElementById('invoiceScanModalBg').addEventListener('click', e=>{ if(e.target.id==='invoiceScanModalBg') closeInvoiceScanModal(); });
-document.getElementById('invoiceLinkSearch').addEventListener('input', renderInvoiceLinkOptions);
-document.getElementById('invoiceLinkCancel').addEventListener('click', closeInvoiceLinkModal);
-document.getElementById('invoiceLinkSave').addEventListener('click', saveInvoiceLink);
-document.getElementById('invoiceLinkModalBg').addEventListener('click', e=>{ if(e.target.id==='invoiceLinkModalBg') closeInvoiceLinkModal(); });
-document.getElementById('invoiceLinkSelect').addEventListener('dblclick', saveInvoiceLink);
 document.getElementById('modalCancel').addEventListener('click', closeModal);
 document.getElementById('modalSave').addEventListener('click', saveNoMatchAsItem);
 document.getElementById('linkSearch').addEventListener('input', ()=>{ currentLinkMasterIndex = null; renderLinkOptions(); });

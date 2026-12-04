@@ -799,6 +799,30 @@ return (async () => {
       cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "  document.body.classList.toggle('light', false);"); } });
     ok('un tema que no se aplica se nota', !tr.document.body.classList.contains('light'));
   }
+  {
+    // Los botones de escanear una factura, enganchados al cargar: abrir,
+    // Cancel, tocar el fondo, elegir la imagen y el buscador de enlazar.
+    const v = cargar({ estado: { master: [] } });
+    const $ = (id) => v.document.getElementById(id);
+    const oculto = (id) => $(id).classList.contains('hidden');
+    $('scanInvoiceBtn').click();
+    ok('el botón abre la ventana de la factura', !oculto('invoiceScanModalBg') && $('invoiceScanStatus').textContent === 'Ready.');
+    $('invoiceScanCancel').click();
+    ok('Cancel la cierra', oculto('invoiceScanModalBg'));
+    $('scanInvoiceBtn').click();
+    $('invoiceScanModalBg').click();
+    ok('tocar el fondo la cierra', oculto('invoiceScanModalBg'));
+    $('invoiceScanFileLabel').textContent = 'x';
+    $('invoiceImageFile').dispatchEvent(new v.Event('change'));
+    ok('elegir sin imagen lo dice', $('invoiceScanFileLabel').textContent === 'No image selected');
+    $('invoiceLinkModalBg').classList.remove('hidden');
+    $('invoiceLinkCancel').click();
+    ok('Cancel de enlazar la cierra', oculto('invoiceLinkModalBg'));
+    const de = "document.getElementById('scanInvoiceBtn').addEventListener('click', openInvoiceScanModal);";
+    const vr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    vr.document.getElementById('scanInvoiceBtn').click();
+    ok('sin enganchar el botón se nota', vr.document.getElementById('invoiceScanModalBg').classList.contains('hidden'));
+  }
 })();
 
 }).then(() => {

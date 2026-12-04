@@ -513,3 +513,23 @@ function saveInvoiceLink(){
   document.getElementById('invoiceScanStatus').textContent = 'Product linked. You can apply the price update now.';
   closeInvoiceLinkModal();
 }
+
+// Los botones de sus ventanas, enganchados al cargar (paso 23 del plan):
+// vivían en el bloque grande del index, que carga justo después. Lo que
+// enganchan está todo arriba (y currentInvoiceImageFile, en state.js).
+// invoiceScanModalBg e invoiceLinkModalBg llevan DOS escuchas de clic que
+// hacen lo mismo: venían así, apuntado en el plan.
+document.getElementById('invoiceScanModalBg').addEventListener('click', e => { if(e.target.id === 'invoiceScanModalBg') closeInvoiceScanModal(); });
+document.getElementById('invoiceLinkModalBg').addEventListener('click', e => { if(e.target.id === 'invoiceLinkModalBg') closeInvoiceLinkModal(); });
+document.getElementById('scanInvoiceBtn').addEventListener('click', openInvoiceScanModal);
+document.getElementById('invoiceImageFile').addEventListener('change', e=>{ const f = e.target.files[0]; currentInvoiceImageFile = f || null; document.getElementById('invoiceScanFileLabel').textContent = f ? f.name : 'No image selected'; });
+document.getElementById('runInvoiceScanBtn').addEventListener('click', ()=>runInvoiceScan().catch(err=>{console.error(err);}));
+document.getElementById('invoiceScanCancel').addEventListener('click', closeInvoiceScanModal);
+document.getElementById('applyInvoicePricesBtn').addEventListener('click', applyInvoicePriceUpdates);
+document.getElementById('parseInvoiceTextBtn').addEventListener('click', parseCurrentInvoiceText);
+document.getElementById('invoiceScanModalBg').addEventListener('click', e=>{ if(e.target.id==='invoiceScanModalBg') closeInvoiceScanModal(); });
+document.getElementById('invoiceLinkSearch').addEventListener('input', renderInvoiceLinkOptions);
+document.getElementById('invoiceLinkCancel').addEventListener('click', closeInvoiceLinkModal);
+document.getElementById('invoiceLinkSave').addEventListener('click', saveInvoiceLink);
+document.getElementById('invoiceLinkModalBg').addEventListener('click', e=>{ if(e.target.id==='invoiceLinkModalBg') closeInvoiceLinkModal(); });
+document.getElementById('invoiceLinkSelect').addEventListener('dblclick', saveInvoiceLink);
