@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-092634</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-093522</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1418,13 +1418,13 @@
 </div>
 
 <script src="src/utiles.js?v=2"></script>
-<script src="src/name-match.js?v=1"></script>
+<script src="src/name-match.js?v=2"></script>
 <script src="src/order-math.js?v=2"></script>
 <script src="src/vendor-rules.js?v=3"></script>
 <script src="src/state.js?v=2"></script>
 <script src="src/no-match.js?v=3"></script>
 <script src="src/invoice-scan.js?v=3"></script>
-<script src="src/order-compare.js?v=3"></script>
+<script src="src/order-compare.js?v=4"></script>
 <script src="src/order-export.js?v=1"></script>
 <script src="src/data-tools.js?v=2"></script>
 <script src="src/file-import.js?v=2"></script>
@@ -1437,26 +1437,6 @@
 <script src="src/apariencia.js?v=2"></script>
 <script src="src/menus.js?v=1"></script>
 <script>
-function rowOrderHistoryMatchesItem(orderItem, row){
-  const codeA = String(orderItem?.code || '').trim();
-  const codeB = String(row?.code || '').trim();
-  if(codeA && codeB && codeA === codeB) return true;
-  return normalizeName(orderItem?.item || '') === normalizeName(row?.item || '');
-}
-function getRecentVendorOrders(vendor, limit = 6){
-  return (state.orderHistory || [])
-    .filter(order => String(order.vendor || '').toUpperCase() === String(vendor || '').toUpperCase())
-    .sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-    .slice(0, limit);
-}
-
-
-
-
-
-
-
-// Order history UI functions moved to src/order-history-ui.js
 
 
 
@@ -1470,20 +1450,6 @@ function getRecentVendorOrders(vendor, limit = 6){
 
 
 
-function normalizeLooseName(s){
-  return String(s || '')
-    .toUpperCase()
-    .replace(/['’.,/#!$%\^&\*;:{}=\-_`~()]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-function tokenKey(s){
-  return normalizeLooseName(s)
-    .split(' ')
-    .filter(Boolean)
-    .sort()
-    .join(' ');
-}
 
 
 

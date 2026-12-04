@@ -193,10 +193,10 @@ globales con el mismo nombre: se mueven, no se renombran.
   los usa nadie** (`src/sections.js`, el modo focus): se declaran y nunca
   se leen ni se escriben.
 - **`rowOrderHistoryMatchesItem` y `getRecentVendorOrders` no los usa
-  nadie** (bloque 2, junto a las ayudas del panel de órdenes): código
+  nadie** (hoy al final de `src/order-compare.js`): código
   muerto, a quitar en la fase 3.
-- **`normalizeLooseName` y `tokenKey` no los usa nadie** (siguen en el
-  bloque 2, tras las ediciones del inventario): código muerto, a quitar en
+- **`normalizeLooseName` y `tokenKey` no los usa nadie** (hoy al final
+  de `src/name-match.js`): código muerto, a quitar en
   la fase 3.
 - **Plegar las secciones del escritorio de antes no hace nada**
   (`initSectionToggles` / `setSectionCollapsed`, hoy en
@@ -660,6 +660,13 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `test-index-cuentas` (abrir uno cierra los demás, tocar dentro no
   cierra, tocar fuera sí, More y el Export de la orden) pasa también
   sobre HEAD, roto a propósito sin cerrar al tocar fuera.
+- **Bloque 2, paso 32, el código muerto a sus dueños (2026-12-04):**
+  `rowOrderHistoryMatchesItem` y `getRecentVendorOrders` (con el
+  comentario viejo que iba tras ellas) al final de `src/order-compare.js`,
+  y `normalizeLooseName` y `tokenKey` al final de `src/name-match.js`.
+  Nadie las llama (§3, a quitar en la fase 3), pero hasta entonces se
+  mueven sin cambiar, cada una con lo suyo. Congeladas en
+  `test-index-cuentas` y rotas a propósito sin ordenar en `tokenKey`.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

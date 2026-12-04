@@ -1022,6 +1022,21 @@ return (async () => {
     mr.document.body.click();
     ok('sin cerrar al tocar fuera se nota', !mr.document.getElementById('importMenu').classList.contains('hidden'));
   }
+  {
+    // Cuatro funciones que nadie llama (apuntadas en el plan, a quitar en
+    // la fase 3): se congelan igual, para moverlas sin cambiarlas.
+    const z = cargar({ estado: { master: [], orderHistory: [
+      { id: 'a', vendor: 'LOOP', createdAt: '2026-11-01T10:00:00Z' },
+      { id: 'b', vendor: 'loop', createdAt: '2026-11-20T10:00:00Z' },
+      { id: 'c', vendor: 'SOUTHERN', createdAt: '2026-11-25T10:00:00Z' }] } });
+    ok('tokenKey ordena las palabras sin signos', z.tokenKey("Tito's  vodka-Handmade") === 'HANDMADE S TITO VODKA');
+    ok('rowOrderHistoryMatchesItem por código o por nombre', z.rowOrderHistoryMatchesItem({ code: '1', item: 'x' }, { code: '1', item: 'y' })
+      && z.rowOrderHistoryMatchesItem({ item: ' gin ' }, { item: 'GIN' }) && !z.rowOrderHistoryMatchesItem({ code: '1', item: 'x' }, { code: '2', item: 'y' }));
+    ok('getRecentVendorOrders: las del proveedor, la más nueva primero', z.getRecentVendorOrders('Loop').map(o => o.id).join() === 'b,a');
+    const de = '    .sort()\n    .join';
+    const zr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, '    .join'); } });
+    ok('tokenKey sin ordenar se nota', zr.tokenKey('b a') !== 'A B');
+  }
 })();
 
 }).then(() => {

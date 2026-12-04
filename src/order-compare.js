@@ -309,3 +309,20 @@ if(compareModalBgEl){
     }
   });
 }
+
+// Dos funciones del historial de órdenes que hoy NADIE llama (paso 32 del
+// plan; apuntadas en §3, a quitar en la fase 3). Salieron del bloque grande
+// del index sin cambiar, con el comentario viejo que iba tras ellas.
+function rowOrderHistoryMatchesItem(orderItem, row){
+  const codeA = String(orderItem?.code || '').trim();
+  const codeB = String(row?.code || '').trim();
+  if(codeA && codeB && codeA === codeB) return true;
+  return normalizeName(orderItem?.item || '') === normalizeName(row?.item || '');
+}
+function getRecentVendorOrders(vendor, limit = 6){
+  return (state.orderHistory || [])
+    .filter(order => String(order.vendor || '').toUpperCase() === String(vendor || '').toUpperCase())
+    .sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, limit);
+}
+// Order history UI functions moved to src/order-history-ui.js
