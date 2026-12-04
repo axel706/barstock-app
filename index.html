@@ -40,7 +40,6 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <script src="src/config.js?v=account-wjm-1"></script>
 <script src="src/bartender-id.js?v=bid1"></script>
@@ -438,7 +437,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-131333</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-132537</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -571,7 +570,6 @@
         <div class="tabs" id="inventoryVendorTabs"></div>
         <div class="inventory-tools">
           <button id="addInventoryItemBtn">Add New Item</button>
-          <button id="scanInvoiceBtn" class="primary">Scan Price Invoice</button>
           <!-- Atajo al mismo sitio al que lleva el paso 2 del ciclo. Ya
                no esta oculto tras el candado de admin: mientras lo
                estuvo, nadie del staff podia contar, que es precisamente
@@ -1241,72 +1239,6 @@
   </div>
 </div>
 
-<div id="invoiceScanModalBg" class="modalbg hidden">
-  <div class="modal" style="width:min(1080px,100%)">
-    <h3 style="margin-top:0">Scan Price Invoice</h3>
-    <div class="small muted" id="invoiceScanHelp" style="margin-bottom:12px">Upload a vendor invoice image, review the matches, then apply the price updates to Inventory.</div>
-    <div class="scan-toolbar">
-      <select id="invoiceVendorSelect">
-        <option value="WINE MERCHANT">WINE MERCHANT</option>
-        <option value="SOUTHERN">SOUTHERN</option>
-        <option value="BREAKTHRU">BREAKTHRU</option>
-        <option value="LOOP">LOOP</option>
-        <option value="UNKNOWN">UNKNOWN</option>
-      </select>
-      <label class="filelbl primary">Choose Invoice Image <input type="file" id="invoiceImageFile" accept="image/*" /></label>
-      <button id="runInvoiceScanBtn" class="primary">Scan Image</button>
-      <div class="scan-summary" id="invoiceScanFileLabel">No image selected</div>
-    </div>
-    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:0;margin-bottom:14px">
-      <div class="card"><div class="muted">Rows read</div><div class="metric" id="invoiceRowsMetric">0</div></div>
-      <div class="card"><div class="muted">Ready to update</div><div class="metric" id="invoiceMatchedMetric">0</div></div>
-      <div class="card"><div class="muted">Need review</div><div class="metric" id="invoiceReviewMetric">0</div></div>
-      <div class="card"><div class="muted">Will change prices</div><div class="metric" id="invoiceUpdateMetric">0</div></div>
-    </div>
-    <div class="status" id="invoiceScanStatus" style="margin-bottom:12px">Ready.</div>
-    <details class="scan-debug">
-      <summary>Review detected text (optional)</summary>
-      <div class="small muted" style="margin-top:8px">If the scan misses rows, you can clean up the detected text here and parse it again without rescanning the image.</div>
-      <textarea id="invoiceRawText" placeholder="Detected invoice text will appear here after a scan."></textarea>
-      <div class="scan-debug-actions">
-        <button id="parseInvoiceTextBtn">Parse Current Text</button>
-      </div>
-    </details>
-    <div class="tablewrap" style="max-height:420px">
-      <table class="scan-table">
-        <thead><tr><th>CODE</th><th>INVOICE ITEM</th><th>NEW PRICE</th><th>MATCHED PRODUCT</th><th>CURRENT VALUE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
-        <tbody id="invoicePreviewBody"><tr><td colspan="7" class="muted">No invoice scanned yet.</td></tr></tbody>
-      </table>
-    </div>
-    <div class="toolbar" style="margin-top:16px;justify-content:space-between">
-      <div class="small muted">If a row does not match automatically, use <strong>Link Product</strong> before applying updates.</div>
-      <div class="toolbar">
-        <button id="invoiceScanCancel">Close</button>
-        <button id="applyInvoicePricesBtn" class="primary">Apply Price Updates</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="invoiceLinkModalBg" class="modalbg hidden">
-  <div class="modal">
-    <h3 style="margin-top:0">Link Invoice Row to Existing Product</h3>
-    <div class="small muted" id="invoiceLinkLabel" style="margin-bottom:12px"></div>
-    <div class="formgrid">
-      <div class="full"><label>Search existing item<br><input id="invoiceLinkSearch" style="width:100%" placeholder="Type part of the item name"></label></div>
-      <div class="full">
-        <label>Choose item<br>
-          <select id="invoiceLinkSelect" size="10" style="width:100%;height:260px"></select>
-        </label>
-      </div>
-    </div>
-    <div class="toolbar" style="margin-top:16px;justify-content:flex-end">
-      <button id="invoiceLinkCancel">Cancel</button>
-      <button id="invoiceLinkSave" class="primary">Save Link</button>
-    </div>
-  </div>
-</div>
-
 <div id="compareModalBg" class="modalbg hidden">
   <div class="modal" style="width:min(1080px,100%)">
     <h3 style="margin-top:0">Compare Orders</h3>
@@ -1420,10 +1352,9 @@
 <script src="src/utiles.js?v=2"></script>
 <script src="src/name-match.js?v=3"></script>
 <script src="src/order-math.js?v=2"></script>
-<script src="src/vendor-rules.js?v=3"></script>
-<script src="src/state.js?v=3"></script>
+<script src="src/vendor-rules.js?v=4"></script>
+<script src="src/state.js?v=4"></script>
 <script src="src/no-match.js?v=3"></script>
-<script src="src/invoice-scan.js?v=4"></script>
 <script src="src/order-compare.js?v=6"></script>
 <script src="src/order-export.js?v=1"></script>
 <script src="src/data-tools.js?v=2"></script>

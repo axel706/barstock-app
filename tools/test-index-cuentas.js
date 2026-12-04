@@ -219,19 +219,15 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   const guardado = JSON.parse(w.localStorage.getItem(leer(w, 'STORAGE_KEY')));
   eq('y se guarda', guardado.noMatches.map(r => r.rawItem), ['Raro']);
   // ── 6c ────────────────────────────────────────────────────────────
-  // Escanear una factura: lo que se saca del texto. Congelado al sacarlo
-  // a src/invoice-scan.js. OJO: con "750ML" en la descripción el precio
-  // sale 7.50 y no el de la línea: es lo que hace HOY (apuntado en el
-  // plan, sección 3); la prueba lo fija para que el traslado no lo mueva.
-  grupo('6c. Escanear una factura: los renglones del texto');
+  // Escanear una factura (Scan Price Invoice) se quitó en la fase 3 de
+  // docs/plan-index.md: los precios llegan de MarginEdge y el escritorio
+  // nuevo ya no lo ofrecía. Con él se fueron sus dos ventanas y la
+  // librería de OCR que se descargaba en cada carga de la app.
+  grupo('6c. Escanear una factura ya no está');
   {
-    const f = cargar({ estado: { master: [{ item: "Tito's Handmade Vodka", code: '100200', suggested: 6 }, { item: 'Jameson Irish Whiskey', code: '100300', suggested: 4 }] } });
-    const txt = 'PLCB Item Code Description Qty Price\n000100200 TITOS HANDMADE VODKA 750ML 6 $22.99\n000100300 JAMESON IRISH WHISKEY 750ML 2 $29.99\nTotal Units: 8';
-    const r = f.extractInvoiceRowsFromText(txt, 'LOOP');
-    eq('dos renglones con su código, cantidad y proveedor', r.map(x => [x.code, x.description, x.qty, x.vendor]),
-       [['000100200', 'TITOS HANDMADE VODKA', 6, 'LOOP'], ['000100300', 'JAMESON IRISH WHISKEY', 2, 'LOOP']]);
-    eq('el precio, tal como sale hoy (750ML se lee 7.50)', r.map(x => x.price), [7.5, 7.5]);
-    eq('emparejado por la descripción sólo el que se parece', r.map(x => [x.matchIndex, x.status]), [[-1, 'unmatched'], [1, 'matched']]);
+    const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    ok('ni el botón ni sus ventanas', !/id="(scanInvoiceBtn|invoiceScanModalBg|invoiceLinkModalBg)"/.test(html));
+    ok('ni el módulo ni la librería de OCR', !/invoice-scan\.js|tesseract/i.test(html));
   }
   // ── 6d ────────────────────────────────────────────────────────────
   // Comparar dos órdenes. Congelado al sacarlo a src/order-compare.js.
@@ -473,7 +469,7 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('reasignar por el código, y a la nube', [leer(r, 'state.master.map(x => x.vendor)'), r.__nube], [['SOUTHERN', 'LOOP'], [2]]);
   r.fillAllVendorSelects();
   // editVendor conserva ACME, que tenía elegido: se rellena con lo de antes.
-  eq('todos los selects de proveedor', ['vendorFilter', 'newItemVendor', 'editVendor', 'nmVendor', 'invoiceVendorSelect'].map(id => d.getElementById(id).options.length), [6, 5, 6, 5, 5]);  }).then(async () => {
+  eq('todos los selects de proveedor', ['vendorFilter', 'newItemVendor', 'editVendor', 'nmVendor'].map(id => d.getElementById(id).options.length), [6, 5, 6, 5]);  }).then(async () => {
   // ── 6l ────────────────────────────────────────────────────────────
   // El panel de órdenes del escritorio de antes (vspPanel): el resumen,
   // un proveedor, "colocada" comprobada contra el historial, lo excluido
@@ -621,8 +617,6 @@ return (async () => {
   const e = conNoMatch({ cambiar: (s) => { const de = 'state.noMatches.splice(index,1);'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
   await e.ignoreNoMatch(0);
   ok('ignorar sin quitar la línea se nota', e.state.noMatches.length !== 1);
-  const g = cargar({ estado: { master: [] }, cambiar: (s) => { const de = "if(/Total Units:|Total Base Price:|Notes:/i.test(line)) break;"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
-  ok('leer más allá de "Total Units" se nota', g.extractInvoiceRowsFromText('Item Code\n000100200 TITOS 6 $22.99\nTotal Units: 8\n000100999 OTRA COSA 1 $5.00', 'LOOP').length !== 1);
   const h = roto('if(compareSelection.length >= 2){', 'if(compareSelection.length >= 3){');
   h.toggleCompareSelection('a'); h.toggleCompareSelection('b'); h.toggleCompareSelection('c');
   ok('dejar elegir tres órdenes se nota', leer(h, 'compareSelection').length !== 2);
@@ -798,41 +792,6 @@ return (async () => {
     const tr = cargar({ estado: { master: [] }, antes(w) { w.localStorage.setItem('crown_inventory_theme', 'light'); },
       cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "  document.body.classList.toggle('light', false);"); } });
     ok('un tema que no se aplica se nota', !tr.document.body.classList.contains('light'));
-  }
-  {
-    // Los botones de escanear una factura, enganchados al cargar: abrir,
-    // Cancel, tocar el fondo, elegir la imagen y el buscador de enlazar.
-    const v = cargar({ estado: { master: [] } });
-    const $ = (id) => v.document.getElementById(id);
-    const oculto = (id) => $(id).classList.contains('hidden');
-    $('scanInvoiceBtn').click();
-    ok('el botón abre la ventana de la factura', !oculto('invoiceScanModalBg') && $('invoiceScanStatus').textContent === 'Ready.');
-    $('invoiceScanCancel').click();
-    ok('Cancel la cierra', oculto('invoiceScanModalBg'));
-    $('scanInvoiceBtn').click();
-    $('invoiceScanModalBg').click();
-    ok('tocar el fondo la cierra', oculto('invoiceScanModalBg'));
-    $('invoiceScanFileLabel').textContent = 'x';
-    $('invoiceImageFile').dispatchEvent(new v.Event('change'));
-    ok('elegir sin imagen lo dice', $('invoiceScanFileLabel').textContent === 'No image selected');
-    $('invoiceLinkModalBg').classList.remove('hidden');
-    $('invoiceLinkCancel').click();
-    ok('Cancel de enlazar la cierra', oculto('invoiceLinkModalBg'));
-    const de = "document.getElementById('scanInvoiceBtn').addEventListener('click', openInvoiceScanModal);";
-    const vr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
-    vr.document.getElementById('scanInvoiceBtn').click();
-    ok('sin enganchar el botón se nota', vr.document.getElementById('invoiceScanModalBg').classList.contains('hidden'));
-    // Tocar el fondo cierra UNA vez: llevaban dos escuchas iguales y cada
-    // clic devolvía el foco dos veces.
-    let vueltas = 0;
-    v.restoreFocus = () => { vueltas++; };
-    $('invoiceScanModalBg').classList.remove('hidden');
-    $('invoiceScanModalBg').click();
-    ok('el fondo de la factura cierra una sola vez', vueltas === 1);
-    vueltas = 0;
-    $('invoiceLinkModalBg').classList.remove('hidden');
-    $('invoiceLinkModalBg').click();
-    ok('el fondo de enlazar cierra una sola vez', vueltas === 1 && oculto('invoiceLinkModalBg'));
   }
   {
     // Los botones de las ventanas de No Match: Cancel, el fondo, buscar y

@@ -160,12 +160,13 @@ globales con el mismo nombre: se mueven, no se renombran.
 - `getOrderRowsForVendor` compara el proveedor tal cual (`'loop'` no casa
   con `LOOP`), y la llave de "colocado" lo pasa a mayúsculas. Hoy no
   muerde porque el estado guarda los proveedores en mayúsculas.
-- **Escanear una factura lee "750ML" como el precio** (`src/invoice-scan.js`,
-  2026-12-04): con "TITOS HANDMADE VODKA 750ML 6 $22.99" el renglón sale
-  a $7.50, no a $22.99. Lo fija el grupo 6c de `test-index-cuentas` tal
-  como está. El escritorio nuevo ya no ofrece el escaneo (los precios
-  vienen de MarginEdge): candidato a quitarse entero en la fase 3, más
-  que a arreglarse.
+- ~~Escanear una factura lee "750ML" como el precio~~: el escaneo entero
+  (Scan Price Invoice, sus dos ventanas, `src/invoice-scan.js` y la
+  librería de OCR, tesseract.js, que se descargaba en cada carga) se quitó
+  en la fase 3 (2026-12-04); los precios llegan de MarginEdge. **Queda**
+  `priceAliases` en `state.js`: lo escribía sólo el escaneo, pero va en
+  los respaldos (`data-tools.js`, sacar y meter); quitarlo cambia el
+  formato del respaldo y es su propio paso.
 - **Copias de las utilidades** (`cost-report.js` con su `fmtMoney` y su
   `escapeHtml`; `add-to-order.js` y `zones.js` con su `fmt`): lo mismo en
   dos sitios, a juntar con `src/utiles.js`.

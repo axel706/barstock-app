@@ -154,7 +154,6 @@ function fillAllVendorSelects() {
   fillVendorSelect('newItemVendor');
   fillVendorSelect('editVendor');
   fillVendorSelect('nmVendor');
-  fillVendorSelect('invoiceVendorSelect');
 }
 window.fillAllVendorSelects = fillAllVendorSelects;
 
