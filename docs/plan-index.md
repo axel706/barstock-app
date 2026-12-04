@@ -196,9 +196,12 @@ globales con el mismo nombre: se mueven, no se renombran.
   19 pantallas: teléfono (Home, Inventory, Orders Open · Sent · Invoices,
   More, Running out, Counts), iPad (Home, Inventory, Open, Running out) y
   escritorio (Home, Inventory, Open, Sent, Invoices, Running out,
-  Counts). Cada una se repite hasta salir igual dos veces seguidas (el
-  carril de vistas del iPad se volvía a medir tarde), y el sello y la
-  nota de la versión se tapan: cambian en cada commit. **Con `--base
+  Counts). Cada pantalla arranca en una pestaña NUEVA (pasando de una a
+  otra en la misma, el carril de vistas del iPad salía con las letras
+  distintas una de cada tres veces: el header reutilizaba piezas de la
+  anterior), se repite hasta salir igual dos veces seguidas, y el sello
+  y la nota de la versión se tapan: cambian en cada commit. Cuatro
+  corridas seguidas, idénticas. **Con `--base
   REF` no guarda nada**: saca las del commit de antes en un worktree, las
   de ahora, y compara píxel a píxel (deja `dif-*.png` con lo cambiado en
   rojo). Comparado consigo mismo, 19 de 19 iguales. Rompiendo el

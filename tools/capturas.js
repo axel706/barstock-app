@@ -31,7 +31,7 @@ const D = require('./capturas/datos');
 const RAIZ = path.join(__dirname, '..');
 const REF = 'lqmoftpedmbhtuzlbbuh';
 
-// Lo que se ve en cada aparato. `ir` y `fin` corren DENTRO de la página.
+// Lo que se ve en cada aparato. `ir` corre DENTRO de la página.
 // Texto y no funciones: Playwright manda al navegador el CÓDIGO de la
 // función, sin lo que tenía alrededor (un `id` de fuera no existe allí).
 const M = (id) => "window.BarStockMobile.ir('" + id + "')";
@@ -45,11 +45,9 @@ const PANTALLAS = {
     { n: 'orders-sent', ir: MO('sent') },
     { n: 'orders-invoices', ir: MO('inv') },
     { n: 'more', ir: M('more') },
-    // Las dos de abajo son pantallas encima de las pestañas: se abren
-    // desde el Home y se cierran antes de la siguiente.
-    { n: 'running-out', ir: "window.BarStockMobile.ir('home'), window.BarStockRunningOutReview.abrir()",
-      fin: 'window.BarStockRunningOutReview.cerrar()' },
-    { n: 'counts', ir: 'window.BarStockMobileCounts.abrir()', fin: 'window.BarStockMobileCounts.cerrar()' }
+    // Las dos de abajo son pantallas encima de las pestañas, sobre el Home.
+    { n: 'running-out', ir: 'window.BarStockRunningOutReview.abrir()' },
+    { n: 'counts', ir: 'window.BarStockMobileCounts.abrir()' }
   ],
   ipad: [
     { n: 'home', ir: null },
@@ -78,7 +76,18 @@ const APARATOS = {
 // que ser idénticas al píxel.
 // El Chromium de esta máquina, no el que pide la versión de Playwright
 // del repo (que no está descargado). Fuera de aquí, el de Playwright.
-const LANZAR = fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {};
+//
+// El texto, siempre en gris y sin ajuste a la rejilla: con el suavizado de
+// color, Chromium dibuja distinto una letra según vaya en su propia capa o
+// no, y eso depende de cuándo se compuso la página. El carril de vistas del
+// iPad (Open) salía con las letras distintas de una corrida a otra, en el
+// MISMO sitio al píxel (medido).
+const LANZAR = { args: ['--disable-lcd-text', '--font-render-hinting=none',
+  // Y el dibujo sin trozos ni hilos aparte: lo mismo, siempre en el mismo orden.
+  '--disable-gpu', '--disable-partial-raster', '--disable-skia-runtime-opts',
+  '--run-all-compositor-stages-before-draw', '--disable-threaded-animation',
+  '--disable-threaded-scrolling', '--disable-checker-imaging'] };
+if (fs.existsSync('/opt/pw-browsers/chromium')) LANZAR.executablePath = '/opt/pw-browsers/chromium';
 
 const QUIETO = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
 
@@ -102,25 +111,29 @@ async function sacar(raiz, dir, filtro) {
           }
         } catch (e) {}
       }, [s.clave, s.valor]);
-      const p = await ctx.newPage();
-      await p.clock.setFixedTime(new Date(D.AHORA));
       const errores = [];
-      p.on('pageerror', e => errores.push(e.message));
-      await p.goto('https://app.test/');
-      await p.waitForTimeout(6000);
-      await p.addStyleTag({ content: QUIETO });
+      // Cada pantalla en una pestaña NUEVA, recién arrancada: pasando de una
+      // a otra en la misma, el header del escritorio reutilizaba piezas de
+      // la anterior según lo que tardó cada cosa, y el carril de vistas del
+      // iPad (Open) salía con las letras distintas una de cada tres veces
+      // (en el mismo sitio, con el mismo DOM; directo a Open, siempre igual).
+      // Una pestaña nueva tiene también su sessionStorage vacío: el
+      // addInitScript de arriba vuelve a poner la sesión de cero.
       for (const pan of lista) {
+        const p = await ctx.newPage();
+        await p.clock.setFixedTime(new Date(D.AHORA));
+        p.on('pageerror', e => errores.push(pan.n + ': ' + e.message));
+        await p.goto('https://app.test/');
+        await p.waitForTimeout(6000);
+        await p.addStyleTag({ content: QUIETO });
         if (pan.ir) { await p.evaluate(pan.ir); await p.waitForTimeout(2500); }
         await p.evaluate(() => window.scrollTo(0, 0));
         await p.waitForTimeout(300);
         // El sello y la nota de la versión cambian en CADA commit (CLAUDE.md:
         // se sube a mano); se tapan para que mover código no se lea como
-        // un cambio de pantalla.
-        // Hasta que salga igual dos veces seguidas: el header del escritorio
-        // se vuelve a medir tras su animación y la primera captura del
-        // carril de vistas del iPad salía corrida un píxel unas veces sí y
-        // otras no. Una pantalla que no se queda quieta en 8 intentos se
-        // apunta (es un cambio de verdad que hay que mirar).
+        // un cambio de pantalla. Y se repite hasta salir igual dos veces
+        // seguidas: lo que aún se mueve no se compara. Una pantalla que no
+        // se queda quieta en 8 intentos se apunta.
         const foto = () => p.screenshot({ mask: [p.locator('#buildBadge, .m-hero-ver')], maskColor: '#ff00ff' });
         let ant = await foto(), img = null;
         for (let k = 0; k < 8 && !img; k++) {
@@ -130,7 +143,7 @@ async function sacar(raiz, dir, filtro) {
         }
         if (!img) { img = ant; (informe.inquietas = informe.inquietas || []).push(aparato + '-' + pan.n); }
         fs.writeFileSync(path.join(dir, aparato + '-' + pan.n + '.png'), img);
-        if (pan.fin) { await p.evaluate(pan.fin); await p.waitForTimeout(500); }
+        await p.close();
       }
       informe[aparato] = { errores, ...log };
       await ctx.close();
