@@ -216,6 +216,21 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('y queda la otra', w.state.noMatches.map(r => r.rawItem), ['Raro']);
   const guardado = JSON.parse(w.localStorage.getItem(leer(w, 'STORAGE_KEY')));
   eq('y se guarda', guardado.noMatches.map(r => r.rawItem), ['Raro']);
+  // ── 6c ────────────────────────────────────────────────────────────
+  // Escanear una factura: lo que se saca del texto. Congelado al sacarlo
+  // a src/invoice-scan.js. OJO: con "750ML" en la descripción el precio
+  // sale 7.50 y no el de la línea: es lo que hace HOY (apuntado en el
+  // plan, sección 3); la prueba lo fija para que el traslado no lo mueva.
+  grupo('6c. Escanear una factura: los renglones del texto');
+  {
+    const f = cargar({ estado: { master: [{ item: "Tito's Handmade Vodka", code: '100200', suggested: 6 }, { item: 'Jameson Irish Whiskey', code: '100300', suggested: 4 }] } });
+    const txt = 'PLCB Item Code Description Qty Price\n000100200 TITOS HANDMADE VODKA 750ML 6 $22.99\n000100300 JAMESON IRISH WHISKEY 750ML 2 $29.99\nTotal Units: 8';
+    const r = f.extractInvoiceRowsFromText(txt, 'LOOP');
+    eq('dos renglones con su código, cantidad y proveedor', r.map(x => [x.code, x.description, x.qty, x.vendor]),
+       [['000100200', 'TITOS HANDMADE VODKA', 6, 'LOOP'], ['000100300', 'JAMESON IRISH WHISKEY', 2, 'LOOP']]);
+    eq('el precio, tal como sale hoy (750ML se lee 7.50)', r.map(x => x.price), [7.5, 7.5]);
+    eq('emparejado por la descripción sólo el que se parece', r.map(x => [x.matchIndex, x.status]), [[-1, 'unmatched'], [1, 'matched']]);
+  }
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
 grupo('7. La red atrapa un cambio (código roto a propósito)');
@@ -233,6 +248,8 @@ return (async () => {
   const e = conNoMatch({ cambiar: (s) => { const de = 'state.noMatches.splice(index,1);'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
   await e.ignoreNoMatch(0);
   ok('ignorar sin quitar la línea se nota', e.state.noMatches.length !== 1);
+  const g = cargar({ estado: { master: [] }, cambiar: (s) => { const de = "if(/Total Units:|Total Base Price:|Notes:/i.test(line)) break;"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+  ok('leer más allá de "Total Units" se nota', g.extractInvoiceRowsFromText('Item Code\n000100200 TITOS 6 $22.99\nTotal Units: 8\n000100999 OTRA COSA 1 $5.00', 'LOOP').length !== 1);
 })();
 
 }).then(() => {

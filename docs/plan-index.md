@@ -160,6 +160,18 @@ globales con el mismo nombre: se mueven, no se renombran.
 - `getOrderRowsForVendor` compara el proveedor tal cual (`'loop'` no casa
   con `LOOP`), y la llave de "colocado" lo pasa a mayúsculas. Hoy no
   muerde porque el estado guarda los proveedores en mayúsculas.
+- **Escanear una factura lee "750ML" como el precio** (`src/invoice-scan.js`,
+  2026-12-04): con "TITOS HANDMADE VODKA 750ML 6 $22.99" el renglón sale
+  a $7.50, no a $22.99. Lo fija el grupo 6c de `test-index-cuentas` tal
+  como está. El escritorio nuevo ya no ofrece el escaneo (los precios
+  vienen de MarginEdge): candidato a quitarse entero en la fase 3, más
+  que a arreglarse.
+- **Copias de las utilidades** (`cost-report.js` con su `fmtMoney` y su
+  `escapeHtml`; `add-to-order.js` y `zones.js` con su `fmt`): lo mismo en
+  dos sitios, a juntar con `src/utiles.js`.
+- **`orders-realtime.js` pide el mapeo de proveedores** a los 800 ms del
+  'load' (`hydrateVendorMappings`), que no es tiempo real: su sitio es
+  `vendor-rules.js`, con cuidado de no cambiar cuándo corre.
 
 ## 4. La red, por dónde va
 
@@ -346,6 +358,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   de `test-index-cuentas` (abrir, cerrar, enlazar con y sin sugerencia,
   ignorar: la nube, `state` y lo guardado) y una rotura a propósito en el
   7; las 63 pasan también con el código de antes (corridas sobre HEAD).
+- **Bloque 2, paso 7, escanear una factura (2026-12-04):**
+  `src/invoice-scan.js`, tras `no-match.js`: de `cleanInvoiceCode` a
+  `saveInvoiceLink`, un tramo seguido de ~500 líneas, tal cual.
+  `scoreMatch` y `bestMatch` se quedan en el bloque (los usan también el
+  import y No Match). Antes de moverlo, el grupo 6c de
+  `test-index-cuentas` (lo que sale de un texto de factura inventado) y
+  una rotura a propósito; pasan también sobre HEAD. Encontrado al
+  congelarlo: lee "750ML" como el precio (sección 3).
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
