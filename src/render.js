@@ -198,3 +198,10 @@ function setInventoryVendorFilter(v){
   render();
 }
 window.setInventoryVendorFilter = setInventoryVendorFilter;
+
+// La búsqueda y el filtro de Inventory y la búsqueda de la orden, que
+// repintan lo de aquí. Enganchados al cargar (paso 28 del plan): vivían en
+// el bloque grande del index, que carga después. invVendorFilter, en state.js.
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('vendorFilter').addEventListener('change', (e) => { invVendorFilter = e.target.value || 'ALL'; render(); });
+document.getElementById('vendorSearchInput').addEventListener('input', render);

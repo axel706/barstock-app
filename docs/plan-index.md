@@ -620,6 +620,12 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   de exportar. Restore llama a `bsCloseAllMenus` al tocarlo, con todo ya
   cargado. El grupo nuevo de `test-index-cuentas` pasa también sobre HEAD,
   roto a propósito sin enganchar Reset master.
+- **Bloque 2, paso 28, la búsqueda y el filtro (2026-12-04):** las 3
+  líneas que enganchan la búsqueda y el filtro de proveedor de Inventory y
+  la búsqueda de la orden, al final de `src/render.js`, que pinta lo que
+  filtran. Nadie más escucha esos campos. El grupo nuevo de
+  `test-index-cuentas` pasa también sobre HEAD, roto a propósito sin
+  enganchar la búsqueda.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

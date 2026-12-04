@@ -938,6 +938,29 @@ return (async () => {
     dr.document.getElementById('resetBtn').click();
     ok('sin enganchar borrar el maestro se nota', p2 === '');
   }
+  {
+    // La búsqueda y el filtro de Inventory, y la búsqueda de la orden:
+    // escribir o elegir repinta la tabla.
+    const M = [{ item: "Tito's Vodka", code: '1', onHand: 1, suggested: 2, vendor: 'LOOP' }, { item: 'Bombay Gin', code: '2', onHand: 1, suggested: 2, vendor: 'SOUTHERN' }];
+    const b = cargar({ estado: { master: M } });
+    const $ = (id) => b.document.getElementById(id);
+    const filas = () => $('inventoryBody').querySelectorAll('tr[data-idx]').length;
+    const todas = filas();
+    $('searchInput').value = 'Gin';
+    $('searchInput').dispatchEvent(new b.Event('input'));
+    ok('escribir en la búsqueda repinta Inventory', todas === 2 && filas() === 1);
+    $('searchInput').value = '';
+    $('searchInput').dispatchEvent(new b.Event('input'));
+    const op = b.document.createElement('option'); op.value = 'LOOP'; $('vendorFilter').appendChild(op);
+    $('vendorFilter').value = 'LOOP';
+    $('vendorFilter').dispatchEvent(new b.Event('change'));
+    ok('elegir proveedor lo guarda y repinta', leer(b, 'invVendorFilter') === 'LOOP' && filas() === 1);
+    const de = "document.getElementById('searchInput').addEventListener('input', render);";
+    const br = cargar({ estado: { master: M }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    br.document.getElementById('searchInput').value = 'Gin';
+    br.document.getElementById('searchInput').dispatchEvent(new br.Event('input'));
+    ok('sin enganchar la búsqueda se nota', br.document.getElementById('inventoryBody').querySelectorAll('tr[data-idx]').length === 2);
+  }
 })();
 
 }).then(() => {
