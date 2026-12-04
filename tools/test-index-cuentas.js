@@ -823,6 +823,35 @@ return (async () => {
     vr.document.getElementById('scanInvoiceBtn').click();
     ok('sin enganchar el botón se nota', vr.document.getElementById('invoiceScanModalBg').classList.contains('hidden'));
   }
+  {
+    // Los botones de las ventanas de No Match: Cancel, el fondo, buscar y
+    // elegir en la de enlazar, y su Cancel.
+    const n = cargar({ estado: { master: [{ item: "Tito's Vodka", code: '1', onHand: 1, suggested: 2 }, { item: 'Bombay Gin', code: '2', onHand: 1, suggested: 2 }] } });
+    const $ = (id) => n.document.getElementById(id);
+    const oculto = (id) => $(id).classList.contains('hidden');
+    $('modalBg').classList.remove('hidden');
+    $('modalCancel').click();
+    ok('Cancel cierra la ventana de No Match', oculto('modalBg'));
+    $('modalBg').classList.remove('hidden');
+    $('modalBg').click();
+    ok('tocar su fondo la cierra', oculto('modalBg'));
+    correr(n, 'currentLinkMasterIndex = 0;');
+    $('linkSearch').value = 'Gin';
+    $('linkSearch').dispatchEvent(new n.Event('input'));
+    ok('escribir en buscar suelta lo elegido y elige lo que casa', leer(n, 'currentLinkMasterIndex') === 1 && $('linkSelect').options.length === 1);
+    $('linkSelect').innerHTML = '<option value="0">x</option>';
+    $('linkSelect').value = '0';
+    $('linkSelect').dispatchEvent(new n.Event('change'));
+    ok('elegir en la lista lo guarda', leer(n, 'currentLinkMasterIndex') === 0);
+    $('linkModalBg').classList.remove('hidden');
+    $('linkCancel').click();
+    ok('Cancel de enlazar la cierra', oculto('linkModalBg'));
+    const de = "document.getElementById('modalCancel').addEventListener('click', closeModal);";
+    const nr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    nr.document.getElementById('modalBg').classList.remove('hidden');
+    nr.document.getElementById('modalCancel').click();
+    ok('sin enganchar Cancel se nota', !nr.document.getElementById('modalBg').classList.contains('hidden'));
+  }
 })();
 
 }).then(() => {

@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-081728</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-082604</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1422,7 +1422,7 @@
 <script src="src/order-math.js?v=2"></script>
 <script src="src/vendor-rules.js?v=3"></script>
 <script src="src/state.js?v=2"></script>
-<script src="src/no-match.js?v=2"></script>
+<script src="src/no-match.js?v=3"></script>
 <script src="src/invoice-scan.js?v=3"></script>
 <script src="src/order-compare.js?v=2"></script>
 <script src="src/order-export.js?v=1"></script>
@@ -1567,12 +1567,6 @@ document.getElementById('backupFile').addEventListener('change', async e=>{ cons
 
 
 
-document.getElementById('modalCancel').addEventListener('click', closeModal);
-document.getElementById('modalSave').addEventListener('click', saveNoMatchAsItem);
-document.getElementById('linkSearch').addEventListener('input', ()=>{ currentLinkMasterIndex = null; renderLinkOptions(); });
-document.getElementById('linkSelect').addEventListener('change', e => { currentLinkMasterIndex = Number(e.target.value); });
-document.getElementById('linkCancel').addEventListener('click', closeLinkModal);
-document.getElementById('linkSave').addEventListener('click', saveNoMatchLink);
 document.getElementById('previewCancel').addEventListener('click', closePreviewModal);
 document.getElementById('previewApply').addEventListener('click', applyPendingImport);
 document.getElementById('newItemCancel').addEventListener('click', closeNewItemModal);
@@ -1582,7 +1576,6 @@ bindIfExists('addInventoryItemBtn', 'click', openNewItemModal);
 document.getElementById('editCancel').addEventListener('click', closeEditModal);
 document.getElementById('editSave').addEventListener('click', saveEditedItem);
 document.getElementById('editDelete').addEventListener('click', deleteEditedItem);
-document.getElementById('modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') closeModal(); });
 document.getElementById('editModalBg').addEventListener('click', e=>{ if(e.target.id==='editModalBg') closeEditModal(); });
 
 reconcileLoadedMaster();

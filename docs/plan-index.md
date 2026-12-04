@@ -588,6 +588,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `test-index-cuentas` (abrir, Cancel, el fondo, la imagen, Cancel de
   enlazar) pasa también sobre HEAD, roto a propósito sin enganchar el
   botón.
+- **Bloque 2, paso 24, los botones de No Match (2026-12-04):** sus 7
+  líneas (Cancel, Save, buscar, elegir, Cancel y Save de enlazar, y el
+  fondo, que estaba más abajo entre las de editar un producto) al final
+  de `src/no-match.js`, en el mismo orden. Hay cinco `closeModal`, pero
+  sólo la de no-match es global (las otras viven dentro de su IIFE): el
+  listener recibe la misma. Nada entre no-match y el bloque toca esos
+  elementos. El grupo nuevo de `test-index-cuentas` pasa también sobre
+  HEAD, roto a propósito sin enganchar Cancel.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

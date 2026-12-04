@@ -196,3 +196,15 @@ async function saveNoMatchAsItem(){
     setStatus('Error creating item from No Match.');
   }
 }
+
+// Los botones de sus ventanas, enganchados al cargar (paso 24 del plan):
+// vivían en el bloque grande del index, que carga justo después. Lo que
+// enganchan está arriba (currentLinkMasterIndex, en state.js). closeModal
+// es la de aquí: las otras cuatro con ese nombre viven dentro de su IIFE.
+document.getElementById('modalCancel').addEventListener('click', closeModal);
+document.getElementById('modalSave').addEventListener('click', saveNoMatchAsItem);
+document.getElementById('linkSearch').addEventListener('input', ()=>{ currentLinkMasterIndex = null; renderLinkOptions(); });
+document.getElementById('linkSelect').addEventListener('change', e => { currentLinkMasterIndex = Number(e.target.value); });
+document.getElementById('linkCancel').addEventListener('click', closeLinkModal);
+document.getElementById('linkSave').addEventListener('click', saveNoMatchLink);
+document.getElementById('modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') closeModal(); });
