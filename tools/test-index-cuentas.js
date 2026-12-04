@@ -513,7 +513,36 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('el panel de un producto', [T($('vspPanelHeader')), T($('vspPanelBody'))],
      ["Tito's Vodka", '14% IN STOCK ON HAND2.60 SUGGESTED18 AVG/WK— Optimal par— StatusObserving Trend— UNIT PRICE$26.99 ORDER COST$404.85 Final order qty Auto']);
   await r.openVendorItemPanel(0);
-  eq('otro toque vuelve al resumen', T($('vspPanelBody')).slice(0, 16), 'Items1 Bottles15');
+  eq('otro toque vuelve al resumen', T($('vspPanelBody')).slice(0, 16), 'Items1 Bottles15');  }).then(async () => {
+  // ── 6m ────────────────────────────────────────────────────────────
+  // El panel de un producto en el Inventory de antes, "Received", aplicar
+  // el par de Pour·IQ y esconder AVG/WK. Congelado al sacarlo a
+  // src/inventory-panel.js (render() lee sus dos variables).
+  grupo('6m. El panel de Inventory de antes: abrir, cerrar, Received, el par y AVG/WK');
+  const T = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+  const r = cargar({ estado: { master: [
+    { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 } ] },
+    antes(w) {
+      w.__iv = 0; w.BarStockInventoryValue = { render() { w.__iv++; } };
+      w.__si = []; w.BarStockStockIn = { open(r, cb) { w.__si.push(r.item); cb(true); } };
+      w.BarStockProductWeeks = { semanas: async () => [], aplicarPar: async (r, t) => { r.suggested = t; } };
+    } });
+  const $ = (id) => r.document.getElementById(id);
+  await r.openInvPanel(1);
+  eq('abrir: la fila marcada y el panel con su producto',
+     [leer(r, '_invSelectedIdx'), r.document.querySelectorAll('#inventoryBody tr.inv-row-selected').length, T($('invPanelBody')).slice(0, 120)],
+     [1, 1, 'Bulleit Bourbon ST0042 No category ON HAND2.59 SUGGESTED6 AVG/WK— Optimal par— StatusObserving Trend— Data— LAST WEEKS N']);
+  const iv = r.__iv; await r.openInvPanel(1);
+  eq('otro toque vuelve al resumen del anaquel', [leer(r, '_invSelectedIdx'), r.__iv - iv], [null, 1]);
+  r.openStockIn(0);
+  eq('Received abre lo suyo con el producto', r.__si, ["Tito's Vodka"]);
+  r.toggleAvgWkColumn();
+  eq('esconder AVG/WK', [leer(r, '_avgWkHidden'), $('avgWkHeader').style.color, r.document.querySelectorAll('#inventoryBody .ti-eye-off').length], [true, 'rgb(245, 158, 11)', 2]);
+  r.toggleAvgWkColumn();
+  eq('y volverlo a enseñar', leer(r, '_avgWkHidden'), false);
+  await r.applyInvPourIq(0, 12); await new Promise((x) => setTimeout(x, 80));
+  eq('aplicar el par de Pour·IQ y volver a abrir el panel', [leer(r, 'state.master[0].suggested'), leer(r, '_invSelectedIdx')], [12, 0]);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -585,6 +614,9 @@ return (async () => {
   const cp = roto('if (!o || fuera) { sessionStorage.removeItem(k); return null; }', 'if (!o || fuera) { return null; }');
   cp.sessionStorage.setItem('vsp_placed_LOOP', 'nada'); cp.placedOrderThisCycle('LOOP');
   ok('dejar la marca de una orden que no existe se nota', cp.sessionStorage.getItem('vsp_placed_LOOP') !== null);
+  const av = roto('  _avgWkHidden = !_avgWkHidden;', '');
+  av.toggleAvgWkColumn();
+  ok('un AVG/WK que no se esconde se nota', av.document.querySelectorAll('#inventoryBody .ti-eye-off').length === 0);
 })();
 
 }).then(() => {

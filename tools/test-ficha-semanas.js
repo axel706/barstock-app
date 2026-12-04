@@ -191,7 +191,11 @@ grupo('un par que no se guardo no dice que si');
 
 grupo('y esto vive en UN sitio, no en dos');
 {
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  // El index y lo que salió de su bloque grande a src/ (el panel del
+  // escritorio vive en src/inventory-panel.js desde la fase 2 de
+  // docs/plan-index.md): las comprobaciones de "ya no" tienen que seguir
+  // mirando ese código donde esté, o pasarían sin mirar nada.
+  const html = require('./cargar-index').delIndex();
   const movil = fs.readFileSync(path.join(RAIZ, 'src/mobile-search.js'), 'utf8');
 
   prueba('el escritorio pide las semanas al modulo',

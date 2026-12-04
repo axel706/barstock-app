@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-052533",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-051318",
     "items": [
       "Behind-the-scenes fixes"
@@ -171,12 +177,6 @@
     "build": "20261203-214437",
     "items": [
       "Without Money: Sent shows bottles, no dollars"
-    ]
-  },
-  {
-    "build": "20261203-213556",
-    "items": [
-      "Without Money: Quick order totals in bottles"
     ]
   }
 ]

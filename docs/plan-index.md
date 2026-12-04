@@ -490,6 +490,16 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   hacen clic). Carga antes del bloque: `render()` la pinta mientras el
   bloque carga. El grupo 6l de `test-index-cuentas` pasa también sobre
   HEAD; roto a propósito dejando la marca de una orden que no existe.
+- **Bloque 2, paso 15, el panel de Inventory de antes (2026-12-04):**
+  `src/inventory-panel.js`, tras `vendor-panel.js`: del comentario
+  "Inventory Item Panel" a `toggleAvgWkColumn` (abrir el panel, Received,
+  aplicar el par de Pour·IQ, esconder AVG/WK), tal cual. Antes del bloque
+  y de `render()`, que lee `_invSelectedIdx` y `_avgWkHidden`.
+  `test-ficha-semanas` leía el panel del index, también para sus
+  comprobaciones de "ya no" (que habrían pasado sin mirar nada): ahora de
+  `delIndex()`; roto a propósito, las dos clases fallan. El grupo 6m de
+  `test-index-cuentas` pasa también sobre HEAD; roto a propósito con un
+  AVG/WK que no se esconde.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
