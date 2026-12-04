@@ -332,7 +332,10 @@ function entorno(o) {
   grupo('5 · el escritorio y el orden de carga');
   {
     const idx = leer('index.html');
-    prueba('la función de alias, una sola, en index.html', /function bsRenombrarAliases\(/.test(idx));
+    // Vivía en index.html; desde la fase 2 de docs/plan-index.md, en src/state.js
+    // (junto a `aliases`, que es un let de allí). Una sola: ni en los dos.
+    const est = leer('src/state.js');
+    prueba('la función de alias, una sola, en state.js', (est.match(/function bsRenombrarAliases\(/g) || []).length === 1 && !/function bsRenombrarAliases\(/.test(idx));
     const p = f => idx.indexOf('src="src/' + f);
     prueba('item-edit.js después del respaldo y antes de la pantalla', p('inventory-backup.js') < p('item-edit.js') && p('item-edit.js') < p('mobile-inventory.js') && p('item-edit.js') > 0);
   }

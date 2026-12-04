@@ -323,6 +323,21 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   cuatro iguales. **El parpadeo de ese carril sigue apareciendo de vez en
   cuando** (la pestaña nueva por pantalla lo redujo, no lo quitó): si
   sale SOLO eso con 769 px, se repite el iPad antes de creerlo.
+- **Bloque 2, paso 6, el estado (2026-12-04):** `src/state.js`, tras
+  `vendor-rules.js` y justo antes de lo que queda del bloque: desde
+  `const BASE_STORAGE_KEY` hasta `reconcileImportedState`, tal cual (las
+  mismas líneas): las llaves de localStorage, `let state = loadState()`,
+  `saveState`, los alias y los de precio, y los `let` de la pantalla que
+  se declaraban con él (`activeVendorTab`, `currentEditIndex`,
+  `parAdjustments`…), que más adelante pueden irse con su pantalla. Era la
+  primera línea del bloque: corre en el mismo momento. `cargar-index`
+  reconoce ahora el bloque por su nueva primera línea (`loadTheme`).
+  `test-editar-articulo` buscaba `bsRenombrarAliases` en el index: ahora
+  exige que esté UNA vez, en `state.js` y no en el index (comprobado con
+  una copia en el index: falla). Roto a propósito en el archivo nuevo:
+  `saveState` a otra llave (2 MAL) y `loadState` sumando 1 al on hand
+  (10 MAL). En la app: 30 productos, `window.state === state`, guarda y
+  los `let` se ven desde fuera.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

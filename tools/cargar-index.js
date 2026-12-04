@@ -31,10 +31,11 @@ const RAIZ = path.join(__dirname, '..');
 // El contexto de cada ventana, fuera de ella: guardado como propiedad de
 // la ventana, jsdom lo devuelve envuelto y vm ya no lo reconoce.
 const CTX = new WeakMap();
-const MARCA = "const BASE_STORAGE_KEY = 'crown_inventory_v14';";
+// Era `const BASE_STORAGE_KEY…`; esa línea se fue con el estado a src/state.js.
+const MARCA = "function loadTheme(){ try{return localStorage.getItem(THEME_KEY) || 'dark';}catch{return 'dark';} }";
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js'];
+const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
