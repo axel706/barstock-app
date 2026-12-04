@@ -339,3 +339,12 @@ async function applyPendingImport(){
     alert('Count imported locally, but cloud sync failed.');
   }
 }
+
+// Los enganches de importar, al cargar (paso 25 del plan): el <input> del
+// maestro y el del conteo, y la vista previa. Vivían en el bloque grande del
+// index, que carga justo después. bsCloseAllMenus (los menús del header)
+// sigue en el bloque: sólo se llama al elegir un archivo, ya cargado todo.
+document.getElementById('masterFile').addEventListener('change', async e=>{ const f=e.target.files[0]; if(!f) return; bsCloseAllMenus(); try{ await loadMasterFile(f);} catch(err){ alert(err.message||String(err)); setStatus('Error loading master.'); } e.target.value='';});
+document.getElementById('countFile').addEventListener('change', async e=>{ const f=e.target.files[0]; if(!f) return; try{ await importCountFile(f);} catch(err){ alert(err.message||String(err)); setStatus('Error importing count.'); } e.target.value=''; const m=document.getElementById('importMenu'); if(m) m.classList.add('hidden');});
+document.getElementById('previewCancel').addEventListener('click', closePreviewModal);
+document.getElementById('previewApply').addEventListener('click', applyPendingImport);

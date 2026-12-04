@@ -852,6 +852,34 @@ return (async () => {
     nr.document.getElementById('modalCancel').click();
     ok('sin enganchar Cancel se nota', !nr.document.getElementById('modalBg').classList.contains('hidden'));
   }
+  {
+    // Importar: el maestro y el conteo (su <input> de archivo) y la
+    // vista previa. Los lectores se cambian por unos de mentira para ver
+    // que el enganche les pasa el archivo, cierra el menú y deja el campo
+    // listo para elegir otra vez.
+    const f = cargar({ estado: { master: [] } });
+    const $ = (id) => f.document.getElementById(id);
+    correr(f, 'loadMasterFile = async (x) => { window.__maestro = x.name; }; importCountFile = async (x) => { window.__conteo = x.name; };');
+    const elegir = async (id, nombre) => {
+      Object.defineProperty($(id), 'files', { value: [{ name: nombre }], configurable: true });
+      $(id).dispatchEvent(new f.Event('change'));
+      await new Promise(r => setTimeout(r, 0));
+    };
+    $('importMenu').classList.remove('hidden');
+    await elegir('masterFile', 'm.xlsx');
+    ok('elegir el maestro lo lee y cierra el menú', f.__maestro === 'm.xlsx' && $('importMenu').classList.contains('hidden'));
+    $('importMenu').classList.remove('hidden');
+    await elegir('countFile', 'c.xlsx');
+    ok('elegir el conteo lo lee y cierra el menú', f.__conteo === 'c.xlsx' && $('importMenu').classList.contains('hidden'));
+    $('previewModalBg').classList.remove('hidden');
+    $('previewCancel').click();
+    ok('Cancel cierra la vista previa', $('previewModalBg').classList.contains('hidden'));
+    const de = "document.getElementById('previewCancel').addEventListener('click', closePreviewModal);";
+    const fr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    fr.document.getElementById('previewModalBg').classList.remove('hidden');
+    fr.document.getElementById('previewCancel').click();
+    ok('sin enganchar Cancel de la vista previa se nota', !fr.document.getElementById('previewModalBg').classList.contains('hidden'));
+  }
 })();
 
 }).then(() => {

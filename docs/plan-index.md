@@ -596,6 +596,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   listener recibe la misma. Nada entre no-match y el bloque toca esos
   elementos. El grupo nuevo de `test-index-cuentas` pasa también sobre
   HEAD, roto a propósito sin enganchar Cancel.
+- **Bloque 2, paso 25, los enganches de importar (2026-12-04):** el
+  `<input>` del maestro y el del conteo y los dos botones de la vista
+  previa, al final de `src/file-import.js`, en su orden. El del maestro
+  llama a `bsCloseAllMenus`, que sigue en el bloque (los menús del header,
+  su propio paso): sólo al elegir un archivo, con todo ya cargado. El
+  grupo nuevo de `test-index-cuentas` cambia los lectores por unos de
+  mentira para ver que el enganche les pasa el archivo y cierra el menú;
+  pasa también sobre HEAD, roto a propósito sin enganchar Cancel.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
