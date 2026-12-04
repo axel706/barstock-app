@@ -34,7 +34,7 @@ const CTX = new WeakMap();
 const MARCA = "const BASE_STORAGE_KEY = 'crown_inventory_v14';";
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/order-math.js'];
+const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');

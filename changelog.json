@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-021404",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-020245",
     "items": [
       "Behind-the-scenes fixes"
@@ -173,12 +179,6 @@
     "build": "20261202-222554",
     "items": [
       "Desktop header keeps its blur with an animated background"
-    ]
-  },
-  {
-    "build": "20261202-220949",
-    "items": [
-      "Switching location now really opens at the top"
     ]
   }
 ]

@@ -308,6 +308,21 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   (`test-index-cuentas` 5 MAL), UNKNOWN (5 y 2) y `autoOrder`
   (`test-saltar-conteo` 4). Datos de verdad de las tres locaciones:
   iguales, botella a botella y centavo a centavo.
+- **Bloque 2, las reglas de proveedor (2026-12-04):** `src/vendor-rules.js`,
+  tras `order-math.js`: `inferVendor`, `hydrateVendorMappings`,
+  `getActiveVendors`, `getVendorsWithUnknown`, `getVendorsForFilter` y el
+  `window.__vendorMappings = … || []` que las precede, tal cual. **Va
+  ANTES que el estado por obligación**: `let state = loadState()` corre en
+  la primera línea del bloque y llama a `inferVendor`; si el estado
+  saliera a un archivo propio antes que esto, la app no arrancaría. Por
+  eso el paso 6 (el estado) tiene que esperar a lo que `loadState` usa.
+  Comprobado rompiendo a propósito el respaldo de Crown (4 MAL) y la
+  regla numérica (2 MAL) en el archivo nuevo.
+  Capturas: 18 iguales y `ipad-orders-open` con 769 px distintos, sólo
+  en el texto del carril Open · Sent · Invoices; repetido el iPad, las
+  cuatro iguales. **El parpadeo de ese carril sigue apareciendo de vez en
+  cuando** (la pestaña nueva por pantalla lo redujo, no lo quitó): si
+  sale SOLO eso con 769 px, se repite el iPad antes de creerlo.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
