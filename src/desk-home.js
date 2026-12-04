@@ -360,9 +360,10 @@
     if (c.btn2 && c.fase !== 'agota') bs.push(`<button type="button" class="dkh-b" data-go2="${i}">${esc(c.btn2)}</button>`);
     if (c.btn3 && !c.transfer) bs.push(`<button type="button" class="dkh-b" data-gob3="${i}">${esc(c.btn3)}</button>`);
     const nota = elegir ? '<span class="dkh-nota">Choose your product on your phone</span>' : '';
-    // Con sus órdenes, el pie las cuenta: "3 orders · $1,562".
+    // Con sus órdenes, el pie las cuenta: "3 orders · $1,562"; sin "Money"
+    // (lámina A, 2026-12-03), "3 orders · 42 btl".
     const O = c.ordenes && c.ordenes.ordenes && c.ordenes.ordenes.length ? c.ordenes : null;
-    const vs = O ? O.ordenes.length + (O.ordenes.length === 1 ? ' order' : ' orders') + (O.total ? ' · ' + money(O.total) : '') : c.vs;
+    const vs = O ? O.ordenes.length + (O.ordenes.length === 1 ? ' order' : ' orders') + (veDinero() ? (O.total ? ' · ' + money(O.total) : '') : ' · ' + btl(O.ordenes.reduce((t, o) => t + (o.unidades || 0), 0))) : c.vs;
     return (bs.length || nota || vs) ? `<div class="dkh-acts">${vs ? `<span class="dkh-vs">${esc(vs)}</span>` : ''}${nota}${bs.join('')}</div>` : '';
   }
 
@@ -416,7 +417,7 @@
     const filas = `<div class="dkh-olist">${O.ordenes.slice(0, 3).map(o => `
       <div class="dkh-ofila"${o.enviada ? ` title="Placed ${esc(o.enviada)}"` : ''}><span class="dkh-ologo">${logo(o.vendor)}</span>
         <span class="dkh-otx"><b>${esc(nombre(o.vendor))}</b>
-          <small>${[o.unidades ? Math.round(o.unidades) + (o.unidades === 1 ? ' bottle' : ' bottles') : '', o.dinero ? money(o.dinero) : ''].filter(Boolean).map(esc).join(' · ')}</small></span>
+          <small>${[o.unidades ? Math.round(o.unidades) + (o.unidades === 1 ? ' bottle' : ' bottles') : '', o.dinero && veDinero() ? money(o.dinero) : ''].filter(Boolean).map(esc).join(' · ')}</small></span>
         ${o.cuando ? `<span class="dkh-oest ${o.estado}">${esc(o.cuando)}</span>` : ''}</div>`).join('')}</div>`;
     return dias + filas;
   }

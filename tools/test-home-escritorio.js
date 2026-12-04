@@ -623,7 +623,10 @@ const H = () => D.getElementById('dkHome');
     prueba('sin ciclo, nada (no se inventa)', (() => { w3.BarStockWeeklyCycle.resetAt = () => ''; return w3.BarStockMobileHome._ordenesDelCiclo() === null; })());
     prueba('"No invoice" no se decide aquí (la carga de Sent escribe enlaces)', !/BarStockMobileHistory|invoice_order_links/.test(leer('src/mobile-home.js').slice(leer('src/mobile-home.js').indexOf('function ordenesDelCiclo'), leer('src/mobile-home.js').indexOf('function colocados'))));
     prueba('el escritorio la pinta: la semana con logos y una fila por orden', /function ordenesHtml\(c\)/.test(DH) && /\$\{ordenesHtml\(c\)\}/.test(DH) && /BarStockVendorLogo/.test(DH));
-    prueba('con "Next: …" de título y el total al pie', /'Next: ' \+ c\.ordenes\.siguiente/.test(DH) && /' orders'\) \+ \(O\.total \? ' · ' \+ money\(O\.total\)/.test(DH));
+    prueba('con "Next: …" de título y el total al pie', /'Next: ' \+ c\.ordenes\.siguiente/.test(DH) && /' orders'\) \+ \(veDinero\(\) \? \(O\.total \? ' · ' \+ money\(O\.total\)/.test(DH));
+    // Sin "Money" (Axel, 2026-12-03, lámina A: "solo botellas en la orden").
+    prueba('sin Money: cada orden sin su dinero y el pie en botellas', /o\.dinero && veDinero\(\) \? money\(o\.dinero\)/.test(DH)
+      && /veDinero\(\) \? \(O\.total \? ' · ' \+ money\(O\.total\) : ''\) : ' · ' \+ btl\(O\.ordenes\.reduce/.test(DH));
     prueba('el teléfono no cambia (ordenes sólo la pinta el escritorio)', !/dkh-olist|ordenesHtml/.test(leer('src/mobile-home.js')));
   }
 

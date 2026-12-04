@@ -2246,8 +2246,12 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   cada factura, de cada ciclo ni de "This cycle", sin el subtotal de las
   órdenes al enlazar, las cifras de arriba sin "total" (quedan líneas y
   unidades) y cada línea sólo con su precio por botella ("$22.99 ea"). La
-  regla, `veDinero` de mobile-invoices. **Falta:** la tarjeta "Orders
-  placed" del Home del escritorio (sus totales en dinero). El correo de la mañana va
+  regla, `veDinero` de mobile-invoices. **Paso 10 (hecho): las tarjetas
+  de órdenes del Home**: "Orders waiting" (teléfono y escritorio, con su
+  dibujo o en plantilla) sin un dólar, sus botellas y sus líneas; "Orders
+  placed" del escritorio, cada orden sin su dinero y el pie en botellas
+  ("3 orders · 42 btl"). **Sin decidir:** la pestaña MarginEdge del Home,
+  que es toda dinero (lo gastado en facturas); pendiente de Axel. El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
   `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
@@ -2256,7 +2260,8 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   `test-counts-telefono`, las botellas de `test-count-report`, "sin
   Money" de `test-orders-screen`, el 10 de `test-orders-escritorio`, "sin
   Money" de `test-quick-movil`, el grupo 2 de `test-quick-escritorio` y el
-  8 de `test-sent-escritorio` y "sin Money" de `test-facturas`.
+  8 de `test-sent-escritorio`, "sin Money" de `test-facturas` y de
+  `test-tarjeta-ordenes` y el 7f de `test-home-escritorio`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda

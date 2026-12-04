@@ -1193,7 +1193,12 @@
       else if (window.BarStockMobile) window.BarStockMobile.ir('orders');
     };
 
-    const pie = tot.total > 0
+    // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+    // la orden"), la tarjeta va como si nada tuviera precio: botellas y
+    // líneas, ningún dólar.
+    const din = veDinero();
+    const pie = !din ? tot.lineas + (tot.lineas === 1 ? ' line' : ' lines')
+      : tot.total > 0
       ? tot.lineas + (tot.lineas === 1 ? ' line · ' : ' lines · ') + money(tot.total)
       : tot.lineas + (tot.lineas === 1 ? ' line · ' : ' lines · ') +
         tot.conPrecio + ' priced';
@@ -1215,9 +1220,9 @@
     if (HC) {
       const btl = (n) => n + (n === 1 ? ' bottle' : ' bottles');
       base.libre = HC.proveedores({
-        total: tot.total > 0 ? money(tot.total) : btl(tot.botellas),
-        botellas: tot.total > 0 ? btl(tot.botellas) : tot.lineas + (tot.lineas === 1 ? ' line' : ' lines'),
-        provs: v.slice(0, 4).map(x => x.sub > 0
+        total: din && tot.total > 0 ? money(tot.total) : btl(tot.botellas),
+        botellas: din && tot.total > 0 ? btl(tot.botellas) : tot.lineas + (tot.lineas === 1 ? ' line' : ' lines'),
+        provs: v.slice(0, 4).map(x => din && x.sub > 0
           ? { nombre: x.nombre, dinero: money(x.sub), detalle: x.btl + ' btl' }
           : { nombre: x.nombre, dinero: x.btl + ' btl', detalle: x.filas.length + (x.filas.length === 1 ? ' line' : ' lines') })
       });
@@ -1236,7 +1241,7 @@
         filas: u.filas.slice(0, 3).map(r => ({
           q: cuantas(r) + '×',
           n: r.item || '',
-          v: Number(r.value) > 0 ? money(Number(r.value) * cuantas(r)) : 'no price'
+          v: !din ? '' : Number(r.value) > 0 ? money(Number(r.value) * cuantas(r)) : 'no price'
         })),
         mas: '',
         vs: u.filas.length > 3

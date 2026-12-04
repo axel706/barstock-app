@@ -234,6 +234,23 @@ const linea = (item, qty, precio) => ({ item, toOrder: qty, value: precio, code:
       ord(h).querySelector('.m-hero-amt').textContent);
   }
 
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+  // la orden"): la tarjeta sin un dólar, con sus botellas.
+  grupo('sin Money: la tarjeta en botellas');
+  for (const [nom, ped] of [['varios proveedores', { SOUTHERN: [linea('Tito’s Vodka', 2, 22.99)], BREAKTHRU: [linea('White Haven', 9, 14.20)] }],
+    ['uno', { SOUTHERN: [linea('Tito’s Vodka', 2, 22.99), linea('Kamora', 3, 14.25)] }]]) {
+    for (const cartas of [false, true]) {
+      const w = entorno(ped);
+      w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+      if (cartas) {
+        new Function(fs.readFileSync(path.join(__dirname, '..', 'src', 'home-cartas.js'), 'utf8'))();
+        new Function(SRC.replace("if (window.BarStockMobileHome) return;", ''))();
+      }
+      const h = pintar(w);
+      prueba(`${nom}${cartas ? ', con su dibujo' : ''}: ningún $`, !!ord(h) && !/\$/.test(txt(h)) && /btl|bottle/.test(txt(h)), ord(h) && txt(h).slice(0, 200));
+    }
+  }
+
   console.log('\n' + (mal ? mal + ' fallos' : 'todo bien') +
     '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);
