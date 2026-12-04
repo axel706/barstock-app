@@ -49,6 +49,10 @@
     if (!el) return;
     let d = null;
     try { d = S && S.compute ? S.compute() : null; } catch (e) { d = null; }
+    // Sin "Money", no sale: lo gastado no tiene versión en botellas (Axel,
+    // 2026-12-03, lámina A). La regla, la de mobile-history.
+    const MH = window.BarStockMobileHistory;
+    if (MH && MH.veDinero && !MH.veDinero()) { el.innerHTML = ''; el.hidden = true; return; }
     if (!d || (!d.now.lines && !d.prev.lines)) { el.innerHTML = ''; el.hidden = true; return; }
     el.hidden = false;
     const cats = d.cats.filter(c => c.now > 0);

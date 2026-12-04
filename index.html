@@ -110,7 +110,7 @@
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
   <link rel="stylesheet" href="styles/desk-sales.css?v=dksa4">
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki13">
-  <link rel="stylesheet" href="styles/desk-orders.css?v=dko24">
+  <link rel="stylesheet" href="styles/desk-orders.css?v=dko25">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261203-213556</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261203-214437</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5736,7 +5736,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa4"></script>
-<script src="src/mobile-history.js?v=mhis34"></script>
+<script src="src/mobile-history.js?v=mhis35"></script>
 <script src="src/mobile-invoices.js?v=miv33"></script>
 <script src="src/mobile-toast-wine.js?v=mtw2"></script>
 <script src="src/mobile-toast-liquor.js?v=mtq6"></script>
@@ -6498,7 +6498,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- Orders › Sent (desk-sent.js, lámina "Sent · desktop"): Sent del
      teléfono (mobile-history) en la vista Sent de Orders. Antes que
      desk-orders.js, que lo monta. -->
-<script src="src/desk-sent.js?v=dks3"></script>
+<script src="src/desk-sent.js?v=dks4"></script>
 <!-- Orders › Invoices (desk-invoices.js, lámina "Invoices · desktop"):
      Invoices del teléfono (mobile-invoices) en la vista Invoices de Orders.
      Antes que desk-orders.js, que lo monta. -->

@@ -47,6 +47,18 @@
     const v = Math.round((Number(n) || 0) * 100) / 100;
     return '$' + v.toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+  // la orden"), Sent va en botellas: sin el importe de cada orden ni el de
+  // cada línea, y los totales en botellas. El precio de cada botella (lo
+  // que cambió en la factura) se queda. Sin el candado cargado, sí ve
+  // dinero. La usa también Sent del escritorio (desk-sent.js).
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
+  const btl = (n) => (Math.round((Number(n) || 0) * 10) / 10).toLocaleString('en-US') + ' btl';
+  // Lo que llegó de una orden, en botellas (lo pedido es botellasDe).
+  const recibidasDe = (o) => o.items.reduce((t, i) => t + (Number(i.recibido) || 0), 0);
 
   function cfg() {
     const c = window.BARSTOCK_CONFIG || {};
@@ -301,7 +313,7 @@
           : '') +
       '</span>' +
       '<span class="m-hcard-r">' +
-        '<span class="m-hcard-a">' + money(importe) + '</span>' +
+        (veDinero() ? '<span class="m-hcard-a">' + money(importe) + '</span>' : '') +
         etiqueta(o) +
       '</span></button>';
   }
@@ -421,7 +433,7 @@
       // En el escritorio, cuántas: el dinero ya lo dice Spent this cycle
       // encima, y es otra cuenta (lo pedido, no lo recibido): dos cifras
       // distintas con el mismo nombre una sobre otra confunden.
-      html += '<div class="m-lab">This cycle · ' + (_esc
+      html += '<div class="m-lab">This cycle · ' + (_esc || !veDinero()
         ? abiertas.length + (abiertas.length === 1 ? ' order' : ' orders')
         : money(gasto)) + '</div>' +
               abiertas.map(o => fila(o, todas.indexOf(o))).join('');
@@ -438,7 +450,7 @@
           '" data-m="' + esc(id) + '">' +
           '<i class="ti ti-chevron-right m-hmes-v" aria-hidden="true"></i>' +
           '<span class="m-hmes-t">' + esc(m.txt) + '</span>' +
-          '<span class="m-hmes-m">' + m.ordenes.length + ' · ' + money(gasto) +
+          '<span class="m-hmes-m">' + m.ordenes.length + (veDinero() ? ' · ' + money(gasto) : '') +
             (cortos ? ' · ' + cortos + ' short' : '') +
           '</span>' +
         '</button>' +
@@ -560,8 +572,9 @@
     // En el escritorio cada línea lleva también su dinero recibido, y la
     // lista sus títulos (lámina "Sent · desktop": Ordered, Received,
     // Received $).
+    const din = veDinero();
     const lineas = (_esc
-      ? '<div class="m-hln-cols"><span>Product</span><span>Ordered → received</span><span>Received $</span></div>'
+      ? '<div class="m-hln-cols"><span>Product</span><span>Ordered → received</span>' + (din ? '<span>Received $</span>' : '') + '</div>'
       : '') + o.items.map(i => {
       const mal = i.recibido !== i.pedido;
       return '<div class="m-hln' + (mal ? ' mal' : '') + '">' +
@@ -570,7 +583,7 @@
           '<em>→</em>' +
           (o.estado === 'waiting' ? '—' : i.recibido) +
         '</span>' +
-        (_esc ? '<span class="m-hln-d">' + (o.estado === 'waiting' ? '—' : money(i.dinero)) + '</span>' : '') +
+        (_esc && din ? '<span class="m-hln-d">' + (o.estado === 'waiting' ? '—' : money(i.dinero)) + '</span>' : '') +
         '</div>';
     }).join('');
 
@@ -610,7 +623,14 @@
     // tuyos: decirlo en su etiqueta. Un número que parece dato y es
     // cálculo es peor que no darlo.
     const botellas = botellasDe(o);
-    const tira =
+    // Sin Money, la tira en botellas: lo que llegó, lo pedido y las líneas.
+    const tira = !din
+      ? '<div class="m-itot m-det-fijo">' +
+          '<div><b>' + (espera ? '—' : btl(recibidasDe(o))) + '</b><span>received</span></div>' +
+          '<div><b>' + btl(botellas) + '</b><span>ordered</span></div>' +
+          '<div><b>' + o.items.length + '</b><span>' + (o.items.length === 1 ? 'line' : 'lines') + '</span></div>' +
+        '</div>'
+      :
       '<div class="m-itot m-det-fijo">' +
         '<div><b>' + (espera ? '—' : money(o.recibidoDinero)) + '</b><span>' +
           (espera || o.precioReal ? 'received' : 'received, est.') + '</span></div>' +
@@ -634,7 +654,7 @@
           ? tira + (conBotones ? '' : acciones(o))
           : cab({ volverA: 'Order history', titulo: o.vendor, sub }) + acciones(o)) +
 
-      '<div class="m-hlist">' + lineas + '</div>' +
+      '<div class="m-hlist' + (din ? '' : ' sin-din') + '">' + lineas + '</div>' +
 
       (o.estado === 'waiting'
         ? '<div class="m-hnote espera">No invoice has come through for this order ' +
@@ -642,7 +662,7 @@
         : faltan.length
           ? '<div class="m-hnote">' + faltan.length +
             (faltan.length === 1 ? ' product came' : ' products came') + ' up short. ' +
-            money(diferencia) + ' of this order never arrived — the received ' +
+            (din ? money(diferencia) : btl(botellas - recibidasDe(o))) + ' of this order never arrived — the received ' +
             'figure below already reflects that.</div>'
           : '') +
 
@@ -676,14 +696,14 @@
       // Sin banda, los totales siguen al final; con ella (o en el
       // escritorio), van en la tira.
       (enBanda || _esc ? '' :
-        '<div class="m-htot"><span>Ordered</span><b>' + money(o.pedidoDinero) + '</b></div>' +
+        '<div class="m-htot"><span>Ordered</span><b>' + (din ? money(o.pedidoDinero) : btl(botellas)) + '</b></div>' +
         (o.estado !== 'waiting'
           ? '<div class="m-htot"><span>Received' +
             // Sin precio de factura, lo que se enseña es una estimación
             // con los tuyos. Decirlo: un número que parece dato y es
             // cálculo es peor que no darlo.
-            (o.precioReal ? '' : ' <small>at your prices</small>') +
-            '</span><b>' + money(o.recibidoDinero) + '</b></div>'
+            (o.precioReal || !din ? '' : ' <small>at your prices</small>') +
+            '</span><b>' + (din ? money(o.recibidoDinero) : btl(recibidasDe(o))) + '</b></div>'
           : '')) +
 
       // Abajo, fijos: el hueco para que lo último no quede tapado.
@@ -1001,6 +1021,7 @@
   }
 
   window.BarStockMobileHistory = {
+    veDinero,
     abrirEscritorio, cerrarEscritorio, verEscritorio,
     // Lo que el header del escritorio necesita: las cuentas de los
     // filtros, los proveedores y la orden abierta (con su `appId`).

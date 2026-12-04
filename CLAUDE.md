@@ -2234,8 +2234,15 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   dinero): el total del pie en botellas, cada línea con su precio por
   botella y sin su importe (en Q-O el campo del precio se queda), y lo
   guardado sin el dinero. La regla, `veDinero` de mobile-quick (la usa
-  desk-quick). **Falta:** Sent e Invoices, también en BOTELLAS (los
-  precios por botella se quedan). El correo de la mañana va
+  desk-quick). **Paso 8 (hecho): Sent**, teléfono y escritorio: sin el
+  importe de cada orden ni de cada mes, "This cycle · N orders", la tira
+  en botellas (received, ordered, lines), las líneas sin "Received $"
+  (`.m-hlist.sin-din`), lo corto en botellas y, en el escritorio, sin
+  Spent this cycle (no tiene versión en botellas). Los precios que
+  cambiaron en la factura (por botella) se quedan. La regla, `veDinero` de
+  mobile-history (la usa desk-sent). Sin tocar: Compare to previous y el
+  JPG / CSV de la orden (lo de antes, place-order). **Falta:** Invoices,
+  también en BOTELLAS (los precios por botella se quedan). El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
   `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
@@ -2243,7 +2250,8 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   `test-live-diagnostico`, el 5 de `test-counts-escritorio` y de
   `test-counts-telefono`, las botellas de `test-count-report`, "sin
   Money" de `test-orders-screen`, el 10 de `test-orders-escritorio`, "sin
-  Money" de `test-quick-movil` y el grupo 2 de `test-quick-escritorio`.
+  Money" de `test-quick-movil`, el grupo 2 de `test-quick-escritorio` y el
+  8 de `test-sent-escritorio`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda

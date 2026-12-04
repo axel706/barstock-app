@@ -275,6 +275,40 @@ function entorno() {
     prueba('   y al día (node tools/compartir-ficha.js)', generar() === GEN);
   }
 
+  // Axel, 2026-12-03, lámina A: "solo botellas en la orden"; el precio de
+  // cada botella se queda. Spent this cycle no tiene versión en botellas.
+  grupo('8. Sin el permiso "Money": Sent en botellas');
+  {
+    w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+    w.BarStockDeskOrders.verSent();
+    w.BarStockDeskSent.abrir(D.getElementById('dkOrd'));
+    await esperar(60);
+    const L = D.getElementById('dksLista'), De = D.getElementById('dksDet');
+    const sinPrec = (el) => txt(el).replace(/\$[\d,.]+ → \$[\d,.]+/g, '');
+    prueba('la columna: sin Spent this cycle ni el dinero de cada orden', D.getElementById('dksGasto').hidden && !/\$/.test(txt(L)) && L.querySelectorAll('.m-hcard').length >= 2, txt(L).slice(0, 160));
+    prueba('la orden: las tres cifras en botellas', !/\$/.test(txt(De.querySelector('.m-itot'))) && /ordered/.test(txt(De.querySelector('.m-itot'))), txt(De.querySelector('.m-itot')));
+    prueba('   y sus líneas sin la columna del dinero', !De.querySelector('.m-hln-d') && !/Received \$/.test(txt(De)) && !!De.querySelector('.m-hlist.sin-din'));
+    prueba('   con su rejilla sin ese hueco', /\.m-hlist\.sin-din :is\(\.m-hln-cols, \.m-hln\) \{ grid-template-columns: minmax\(0, 1fr\) 170px; \}/.test(CSS));
+    prueba('ningún $ en la orden salvo un precio por botella', !/\$/.test(sinPrec(De)), sinPrec(De).slice(0, 200));
+    delete w.BarStockGuest;
+  }
+  {
+    const w3 = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/', runScripts: 'outside-only' }).window;
+    Object.assign(w3, { BARSTOCK_CONFIG: w.BARSTOCK_CONFIG, state: { master: [], orderHistory: [] }, normalizeName: w.normalizeName, scrollTo() {},
+      BarStockParIntelligence: w.BarStockParIntelligence, BarStockCycle: w.BarStockCycle, BarStockOrdersFaltaColumna: () => false, fetch: w.fetch });
+    w3.console = { log() {}, warn() {}, error() {} };
+    w3.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+    w3.eval(leer('src/vendor-delivery.js'));
+    w3.eval(leer('src/order-receipts.js'));
+    w3.eval(leer('src/mobile-history.js'));
+    const host = w3.document.createElement('div');
+    w3.document.body.appendChild(host);
+    await w3.BarStockMobileHistory.montar(host);
+    prueba('el teléfono sin Money: la lista sin un $, "This cycle" cuenta órdenes', !/\$/.test(txt(host)) && /This cycle · \d+ orders?/.test(txt(host)), txt(host).slice(0, 160));
+    host.querySelector('.m-hcard').click(); await esperar(10);
+    prueba('   y la orden, sin un $ salvo un precio por botella', !/\$/.test(txt(host).replace(/\$[\d,.]+ → \$[\d,.]+/g, '')) && /btl/.test(txt(host)), txt(host).slice(0, 200));
+  }
+
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
