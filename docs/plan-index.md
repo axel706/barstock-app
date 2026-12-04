@@ -532,6 +532,18 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   así que el dueño es order-compare (sin módulo nuevo). Congeladas en
   `test-index-cuentas` (el día con el mes entero, la hora con el mes
   corto) y rotas a propósito poniendo el mes corto en el día.
+- **Bloque 2, paso 20, Pour·IQ en las tablas de antes (2026-12-04):**
+  `refreshParAdjustments` y `getParChipHtml`, a un módulo nuevo,
+  `src/pour-iq-chip.js`, justo antes de `render.js`. Ningún módulo de
+  antes del bloque era su dueño: `par-intelligence.js` carga DESPUÉS y
+  `render()` pinta el chip ya al terminar el bloque (con el dueño de
+  después, la primera pintada reventaría). `parAdjustments` sigue siendo
+  el `let` de state.js. No las congelaba nada: el grupo nuevo de
+  `test-index-cuentas` (llenar y avisar; los chips +1, −1, Review, ✓,
+  observando y lo que no está; el apóstrofo escapado) pasa también sobre
+  HEAD, roto a propósito sin escapar el apóstrofo. `test-run-out` buscaba
+  el aviso en el texto de index.html: ahora en `delIndex()`, y se
+  comprobó que falla sin el aviso.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-074941",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-062142",
     "items": [
       "Behind-the-scenes fixes"
@@ -171,12 +177,6 @@
     "build": "20261203-235130",
     "items": [
       "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261203-220642",
-    "items": [
-      "Money can now be turned off in People"
     ]
   }
 ]

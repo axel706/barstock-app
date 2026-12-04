@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-062142</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-074941</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1431,6 +1431,7 @@
 <script src="src/item-save.js?v=1"></script>
 <script src="src/vendor-panel.js?v=2"></script>
 <script src="src/inventory-panel.js?v=1"></script>
+<script src="src/pour-iq-chip.js?v=1"></script>
 <script src="src/render.js?v=1"></script>
 <script src="src/copy-prices.js?v=1"></script>
 <script>
@@ -1522,40 +1523,6 @@ function getRecentVendorOrders(vendor, limit = 6){
 
 
 // Order history UI functions moved to src/order-history-ui.js
-async function refreshParAdjustments(){
-  if(!window.BarStockParIntelligence || !state.master.length) return;
-  parAdjustments = await window.BarStockParIntelligence.getPendingAdjustments(state.master);
-  window.parAdjustments = parAdjustments;
-  // Cuándo se acaba usa Pour·IQ (run-out.js → pedido.demanda), y estos
-  // ajustes llegan 2.5 s después del primer cálculo: sin el aviso, el LIVE
-  // se quedaba 30 minutos con la demanda sólo de Toast.
-  if (window.BarStockEvents && window.BarStockEvents.emit) window.BarStockEvents.emit('parAdjustmentsUpdated', {});
-}
-
-function getParChipHtml(row){
-  if(!parAdjustments || !parAdjustments.size) return '';
-  const k = `${row.item}||${row.code || ''}`;
-  const par = parAdjustments.get(k);
-  if(!par) return '';
-  if(par.status === 'observing') return '';
-  // encodeURIComponent NO escapa el apostrofo, y este valor va dentro de
-  // comillas simples en el onclick. Sin el %27, un nombre como "Angel's
-  // Envy" corta el atributo a la mitad y el chip deja de responder.
-  const itemKey = encodeURIComponent(row.item + '||' + (row.code || '')).replace(/'/g, '%27');
-  if(par.status === 'never_ordered'){
-    const tip = `Suggested: ${par.currentSuggested} · Never ordered in ${par.normalWeeks} normal weeks · Review this item`;
-    return `<span class="par-chip par-chip-review" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ Review</span>`;
-  }
-  if(par.adjustment === -1){
-    const tip = `Avg used: ${par.avgUsed}/wk · Optimal par: ${par.suggestedOptimal} · Current: ${par.currentSuggested}`;
-    return `<span class="par-chip par-chip-down" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ −1</span>`;
-  }
-  if(par.adjustment === 1){
-    const tip = `Avg used: ${par.avgUsed}/wk · Optimal par: ${par.suggestedOptimal} · Current: ${par.currentSuggested}`;
-    return `<span class="par-chip par-chip-up" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ +1</span>`;
-  }
-  return `<span class="par-chip par-chip-ok" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ ✓</span>`;
-}
 
 
 

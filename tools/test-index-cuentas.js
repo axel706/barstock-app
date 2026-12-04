@@ -717,6 +717,39 @@ return (async () => {
     const hr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "{year:'numeric',month:'short',day:'numeric'}"); } });
     ok('el día con el mes corto se nota', !/November/.test(hr.formatHistoryGroupDate('2026-11-30T15:00:00Z')));
   }
+  {
+    // Pour·IQ en las tablas de antes: refreshParAdjustments llena los
+    // ajustes (y avisa, para que el LIVE los use) y getParChipHtml pinta su
+    // chip. El apóstrofo va escapado: el valor vive dentro de comillas
+    // simples en el onclick.
+    const PAR = new Map([
+      ["Angel's Envy||A1", { status: 'normal', adjustment: 1, avgUsed: 3, suggestedOptimal: 4, currentSuggested: 3 }],
+      ['Gin||G1', { status: 'normal', adjustment: -1, avgUsed: 1, suggestedOptimal: 2, currentSuggested: 3 }],
+      ['Ron||R1', { status: 'never_ordered', currentSuggested: 2, normalWeeks: 6 }],
+      ['Vodka||V1', { status: 'observing' }],
+      ['Mezcal||M1', { status: 'normal', adjustment: 0 }]
+    ]);
+    const avisos = [];
+    const q = cargar({ estado: { master: [{ item: 'Gin', code: 'G1', onHand: 1, suggested: 3 }] },
+      antes(w) { w.BarStockParIntelligence = { getPendingAdjustments: async () => PAR }; } });
+    ok('sin ajustes, sin chip', q.getParChipHtml({ item: 'Gin', code: 'G1' }) === '');
+    q.BarStockEvents = { emit: (n) => avisos.push(n) };
+    await q.refreshParAdjustments();
+    ok('refreshParAdjustments deja los ajustes a la vista', q.parAdjustments === PAR && leer(q, 'parAdjustments') === PAR);
+    ok('y avisa parAdjustmentsUpdated', avisos.join() === 'parAdjustmentsUpdated');
+    const chip = (item, code) => q.getParChipHtml({ item, code });
+    ok('el chip +1', /par-chip-up/.test(chip("Angel's Envy", 'A1')) && /Pour·IQ™ \+1/.test(chip("Angel's Envy", 'A1')));
+    ok('el apóstrofo va escapado en el onclick', chip("Angel's Envy", 'A1').includes("'Angel%27s%20Envy%7C%7CA1'"));
+    ok('el chip −1', /par-chip-down/.test(chip('Gin', 'G1')));
+    ok('nunca pedido: Review', /par-chip-review/.test(chip('Ron', 'R1')) && /6 normal weeks/.test(chip('Ron', 'R1')));
+    ok('observando: sin chip', chip('Vodka', 'V1') === '');
+    ok('sin cambio: ✓', /par-chip-ok/.test(chip('Mezcal', 'M1')));
+    ok('lo que no está: sin chip', chip('Otro', 'X') === '');
+    const de = ".replace(/'/g, '%27');";
+    const qr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ';'); } });
+    correr(qr, 'parAdjustments = new Map([["Angel\'s Envy||A1", { status: "normal", adjustment: 1 }]]);');
+    ok('sin escapar el apóstrofo se nota', !qr.getParChipHtml({ item: "Angel's Envy", code: 'A1' }).includes('%27'));
+  }
 })();
 
 }).then(() => {
