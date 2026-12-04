@@ -742,3 +742,5 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   antes. 1,644 → 1382.
 - **Paso 6, las ventanas de correo y sus avisos** (`src/html/correos.js`,
   174 líneas): 1,382 → 1209.
+- **Paso 7, la portada del escritorio** (`src/html/portada.js`, 78
+  líneas): 1,209 → 1132.
