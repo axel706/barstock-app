@@ -227,8 +227,21 @@ mismo momento), lleva su `?v=`, el sello y "Behind-the-scenes fixes", y
 pasa `npm test`, la comparación con datos de verdad y las capturas
 contra el commit de antes. Un bloque por commit.
 
+**Dónde va cada pedazo** (Axel, 2026-12-04: "metelo donde deba de ir
+[…] el objetivo es construir una app escalable"): primero se busca el
+módulo que ya es DUEÑO de ese tema; si existe y carga en el sitio donde
+estaba el bloque (o justo antes), el pedazo va al final de él. Un módulo
+nuevo sólo cuando nadie lo es, o cuando el dueño carga en otro momento y
+moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
+
 - **Bloque 12, la pantalla de carga con frases (2026-12-04):**
   `src/count-loading.js` (`showCountLoadingOverlay`). Capturas 19 de 19
   iguales, datos de verdad iguales, y llamada en la app: se enciende con
   su primera frase.
-- **Siguen:** 3, 4, 5, 8, 9, 11.
+  Va aparte porque nadie más lo es: tiene su HTML y su CSS propios en el
+  index, que más adelante pueden irse con él.
+- **Bloque 3, el botón de contar (2026-12-04):** al final de
+  `src/scan-count.js`, el módulo que abre, que cargaba justo antes del
+  bloque. Capturas iguales, datos de verdad iguales, y en la app el botón
+  lleva su clic.
+- **Siguen:** 4, 5, 8, 9, 11.

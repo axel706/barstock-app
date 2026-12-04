@@ -1406,3 +1406,46 @@
     // Solo para tools/test-contar-por-nombre.js: una lectura sin cámara.
     __leer: (t) => onHit(String(t), 'test') };
 })();
+
+// ── El botón de contar (#takeInventoryBtn) ───────────────────────────
+//
+// Vivía en un <script> escrito dentro de index.html (bloque 3 del mapa de
+// docs/plan-index.md), justo después de cargar este archivo: se mueve TAL
+// CUAL al final de él, que es el módulo que abre (BarStockScanCount), y
+// corre en el mismo momento que antes, con el botón ya en el HTML.
+  // Aqui habia una puerta: el boton de escaneo solo lo veia el admin,
+  // "porque esto todavia no es una funcion terminada sino una medicion".
+  // Ya lo es, y mientras la puerta estuviera puesta nadie del staff podia
+  // contar — que es precisamente para quien se hizo.
+  //
+  // El boton es un atajo al mismo sitio al que lleva el paso 2 del ciclo.
+  // Y comprueba lo mismo que comprueba aquel: contar sin haber reseteado
+  // el on hand mezcla lo de esta semana con lo de la anterior, y el
+  // resultado parece correcto porque los numeros existen.
+  (() => {
+    const btn = document.getElementById('takeInventoryBtn');
+    if (!btn) return;
+    btn.style.display = '';
+    btn.onclick = () => {
+      if (!window.BarStockScanCount) return;
+
+      const C = window.BarStockCycle;
+      const d = C && typeof C.startedAt === 'function' ? C.startedAt() : null;
+      const lunes = window.BarStockWeek.weekOf();
+
+      const yaEmpezado = window.BarStockCountSession?.exists?.();
+      const cicloAbierto = d && d >= lunes;
+
+      // Retomar un conteo ya empezado no necesita aviso: el reset, si
+      // hacia falta, ya se hizo cuando se empezo.
+      if (!cicloAbierto && !yaEmpezado) {
+        const ok = confirm(
+          'The cycle for this week has not been started.\n\n' +
+          'Counting now mixes this week with last week\'s numbers. ' +
+          'Use the cycle button to start a new cycle first.\n\n' +
+          'Press OK to count anyway.');
+        if (!ok) return;
+      }
+      window.BarStockScanCount.open();
+    };
+  })();
