@@ -374,6 +374,21 @@ grupo('sin "Money" (2026-12-03, lámina A: botellas en vez de dólares)');
   const ambos = await entorno({ sin: ['ver_dinero', 'ver_ordenes'], modoBartender: true, me, meDesde: '2026-11-09' });
   const t2 = [...ambos.host.querySelectorAll('#mhCifras [data-cf-tapa]')].map(t => t.dataset.cfTapa);
   prueba('sin los dos, Sold y Spent tapadas como sin Orders', JSON.stringify(t2) === '["ayer","gasto"]', JSON.stringify(t2));
+  // La pestaña MarginEdge es toda dinero (Axel, 2026-12-04: "tapada con el
+  // candado"): la tarjeta se queda con su logo y su alto, el resto tapado.
+  const F = (id, vendor, fecha, total) => ({ id, vendor, fecha, total, sueltas: 0 });
+  const meD = { n: 2, unidades: 30, dinero: 6400, sueltas: 1, ultima: D2, conectado: true, porDia: {},
+    facturas: [F('a', 'SOUTHERN GLAZER', D2, 4100), F('b', 'BREAKTHRU', D1, 2300)] };
+  const conMe = await entorno({ sin: ['ver_dinero'], modoBartender: true, me: meD, meDesde: D1 });
+  tabs(conMe.host)[2].click(); await esperar(40);
+  const caja = conMe.host.querySelector('#mhMe');
+  const tj = caja && caja.querySelector('.m-ts.m-tj');
+  prueba('MarginEdge: la misma tarjeta, con su logo', !!tj && !!tj.querySelector('img[src^="assets/brands/marginedge.png"]'));
+  prueba('MarginEdge: tapada con el candado y "Not in bartender mode"', !!caja.querySelector('.m-tj-tapa .ti-lock') && /Not in bartender mode/i.test(txt(caja)), txt(caja));
+  prueba('MarginEdge: ni un dólar ni una factura llegan a la página', !/\$|6,400|4,100|SOUTHERN/.test(caja.innerHTML), txt(caja));
+  const fuera = await entorno({ sin: ['ver_dinero'], me: meD, meDesde: D1 });
+  tabs(fuera.host)[2].click(); await esperar(40);
+  prueba('MarginEdge: fuera del modo bartender, "Not in your access"', /Not in your access/i.test(txt(fuera.host.querySelector('#mhMe'))), txt(fuera.host.querySelector('#mhMe')));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

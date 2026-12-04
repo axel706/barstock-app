@@ -2358,6 +2358,12 @@
     else if (!E) html = nada('MarginEdge is not connected at this location.');
     else if (E.error) html = nada('Could not read invoices: ' + E.error);
     else if (E.conectado === false) html = nada('MarginEdge is not connected at this location yet. Connect it from Settings › Connections on a computer.');
+    // Sin "Money" la pestaña entera es dinero (lo facturado, por día, por
+    // proveedor): no tiene versión en botellas. Tapada con el candado como
+    // Spent this cycle (Axel, 2026-12-04), la misma tarjeta con su logo y su
+    // alto; ni una cifra llega a la página.
+    else if (!veDinero()) html = `<div class="m-ts m-tj"><div class="m-ts-h m-ts-marca"><span class="m-ts-ti">${LOGO_ME_TJ}</span></div>
+      <div class="m-tj-tapa"><i class="ti ti-lock" aria-hidden="true"></i><span>${esc(rotuloTapa())}</span></div></div>`;
     else {
       if (!caja.hidden) cargarEstadosMe();
       const W = window.BarStockWeeklyCycle;

@@ -2250,8 +2250,11 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   de órdenes del Home**: "Orders waiting" (teléfono y escritorio, con su
   dibujo o en plantilla) sin un dólar, sus botellas y sus líneas; "Orders
   placed" del escritorio, cada orden sin su dinero y el pie en botellas
-  ("3 orders · 42 btl"). **Sin decidir:** la pestaña MarginEdge del Home,
-  que es toda dinero (lo gastado en facturas); pendiente de Axel. El correo de la mañana va
+  ("3 orders · 42 btl"). **Paso 11 (hecho): la pestaña MarginEdge del
+  Home** (Axel, 2026-12-04: "tapada con el candado"), toda dinero (lo
+  facturado por día y por proveedor): la misma tarjeta con su logo y su
+  alto, y debajo el candado con `rotuloTapa()` (`.m-tj-tapa`); ni una cifra
+  llega a la página. Sólo el teléfono la pinta. El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
   `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
