@@ -169,3 +169,23 @@ globales con el mismo nombre: se mueven, no se renombran.
   `tools/test-index-cuentas.js` congela la cuenta de órdenes (50
   comprobaciones). Rompiendo el index a propósito en cinco sitios, las
   cinco roturas se notan; una no se notaba (semana saltada) y se añadió.
+- **Paso 2 hecho (2026-12-04): los datos de verdad, fuera del repo.** Un
+  SELECT del inventario y los códigos de proveedor de Crown, Will's &
+  Bill's y DEVELOP (Jockey, vacía; Harvest no tiene fila) en el
+  scratchpad (`real/datos.json`), y `real/comparar.js`, que pasa cada
+  producto por la cuenta del index (y por `inventory-row.deNube`, la
+  conversión de la nube) y compara fila a fila: proveedor, lo que sale
+  del código, toOrder, lo que se pide, y por proveedor líneas, botellas
+  y subtotal. Congelado el 2026-12-04; romper el redondeo da 22
+  diferencias. Sin lo colocado (`placedOrders` vacío) ni semana saltada:
+  eso lo cubre la prueba del repo. El scratchpad se puede borrar: si
+  falta, se vuelve a leer y a congelar ANTES de mover nada.
+- **Paso 3 hecho (2026-12-04): el tiempo real.**
+  `tools/test-index-tiempo-real.js` corre los bloques 6 y 7 tal cual con
+  un Supabase y un reloj de mentira: las tablas de cada canal, los 800 /
+  1700 / 1800 ms de arranque, una recarga por ráfaga (700 y 500 ms),
+  volver a la app, soltar el canal viejo y arrancar una sola vez (22
+  comprobaciones; tres roturas del index a mano, las tres se notan). Ojo
+  para la próxima prueba así: jsdom dispara su propio `load`; hay que
+  esperarlo antes de cargar el bloque o todo se suscribe dos veces.
+- **Falta:** las capturas (Playwright, teléfono, iPad y escritorio).

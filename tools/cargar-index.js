@@ -41,6 +41,15 @@ function bloqueGrande() {
   return { html, codigo: b };
 }
 
+// Cualquier otro bloque escrito dentro del index, por un texto suyo que
+// no se repita (el de tiempo real, por su bandera de arranque).
+function bloqueCon(marca) {
+  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const bs = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(x => x.includes(marca));
+  if (bs.length !== 1) throw new Error('cargar-index: ' + bs.length + ' bloques con ' + marca);
+  return bs[0];
+}
+
 function cargar(op) {
   op = op || {};
   const { html, codigo } = bloqueGrande();
@@ -86,4 +95,4 @@ function leer(w, expr) {
   const v = w[k]; delete w[k]; return v;
 }
 
-module.exports = { cargar, bloqueGrande, leer, correr, MARCA };
+module.exports = { cargar, bloqueGrande, bloqueCon, leer, correr, MARCA };

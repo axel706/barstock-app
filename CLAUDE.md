@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 210 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 211 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1711,7 +1711,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 210 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 211 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3716,9 +3716,10 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   La regla: MOVER SIN CAMBIAR, un pedazo por commit. Primero la red: la
   cuenta de órdenes del index no la ejecutaba ninguna prueba (se
   imitaba). `tools/cargar-index.js` corre el bloque grande como un
-  `<script>` de verdad y `test-index-cuentas` lo congela; siguen la
-  comparación con datos reales (fuera del repo), el tiempo real y las
-  capturas.
+  `<script>` de verdad y `test-index-cuentas` lo congela;
+  `test-index-tiempo-real` congela el tiempo real de órdenes y No Match;
+  la comparación con los datos reales vive fuera del repo (scratchpad).
+  Falta: las capturas.
 
 - **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
   (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo
