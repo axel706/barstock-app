@@ -188,4 +188,30 @@ globales con el mismo nombre: se mueven, no se renombran.
   comprobaciones; tres roturas del index a mano, las tres se notan). Ojo
   para la próxima prueba así: jsdom dispara su propio `load`; hay que
   esperarlo antes de cargar el bloque o todo se suscribe dos veces.
-- **Falta:** las capturas (Playwright, teléfono, iPad y escritorio).
+- **Paso 4 hecho (2026-12-04): las capturas.** `tools/capturas.js` arranca
+  la app de verdad en Chromium con un Supabase de mentira
+  (`tools/capturas/falso.js`: nada sale a la red, toda escritura se
+  contesta sin guardarse y se apunta) y datos inventados de DEVELOP
+  (`tools/capturas/datos.js`), con el reloj quieto en un miércoles. Saca
+  19 pantallas: teléfono (Home, Inventory, Orders Open · Sent · Invoices,
+  More, Running out, Counts), iPad (Home, Inventory, Open, Running out) y
+  escritorio (Home, Inventory, Open, Sent, Invoices, Running out,
+  Counts). Cada una se repite hasta salir igual dos veces seguidas (el
+  carril de vistas del iPad se volvía a medir tarde), y el sello y la
+  nota de la versión se tapan: cambian en cada commit. **Con `--base
+  REF` no guarda nada**: saca las del commit de antes en un worktree, las
+  de ahora, y compara píxel a píxel (deja `dif-*.png` con lo cambiado en
+  rojo). Comparado consigo mismo, 19 de 19 iguales. Rompiendo el
+  redondeo de `roundOnHand` cambian 5; el radio de la tarjeta del
+  carrusel, 1. No está en `npm test` (Chromium, ~5 min). Se corre en cada
+  paso de la fase 2:
+
+      node tools/capturas.js <carpeta del scratchpad> --base HEAD
+
+  Lo que les falta (datos inventados que no hay todavía): Running out y
+  Counts salen vacías (sin ventas de Toast ni conteos guardados),
+  Invoices sin facturas y el detalle de Sent con $0. Enseñan el
+  armazón, no las filas; si un paso mueve lo que pinta esas filas, antes
+  se les añaden datos. Las fuentes (Barlow, los iconos) no cargan sin
+  red: igual antes y después.
+- **La red está completa.** Lo siguiente es la fase 2, paso 1.

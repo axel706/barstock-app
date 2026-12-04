@@ -3719,7 +3719,11 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   `<script>` de verdad y `test-index-cuentas` lo congela;
   `test-index-tiempo-real` congela el tiempo real de órdenes y No Match;
   la comparación con los datos reales vive fuera del repo (scratchpad).
-  Falta: las capturas.
+  Y las capturas: `node tools/capturas.js <carpeta> --base HEAD` arranca
+  la app en Chromium con un Supabase de mentira (nada sale a la red) y
+  datos inventados, y compara 19 pantallas de teléfono, iPad y
+  escritorio contra el commit de antes, píxel a píxel. Fuera de `npm
+  test` (tarda ~5 min); se corre en cada paso. La red está completa.
 
 - **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
   (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo
