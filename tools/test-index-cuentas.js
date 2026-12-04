@@ -705,6 +705,18 @@ return (async () => {
     const b = cargar({ estado: { master: [{ item: 'A', code: '1', onHand: 1, suggested: 3, toOrder: 99 }] } });
     ok('al cargar, toOrder se rehace', leer(b, 'state.master[0].toOrder') === 2);
   }
+  {
+    // Las fechas del historial de órdenes: el grupo de un día y la hora de
+    // una orden, como las enseña Sent de antes y la comparación.
+    const h = cargar({ estado: { master: [] } });
+    const g = h.formatHistoryGroupDate('2026-11-30T15:00:00Z');
+    const d = h.formatHistoryDate('2026-11-30T15:00:00Z');
+    ok('el día del historial va con el mes entero', /November/.test(g) && /2026/.test(g));
+    ok('la hora del historial va con el mes corto y la hora', /Nov/.test(d) && !/November/.test(d) && /\d:\d\d/.test(d));
+    const de = "{year:'numeric',month:'long',day:'numeric'}";
+    const hr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "{year:'numeric',month:'short',day:'numeric'}"); } });
+    ok('el día con el mes corto se nota', !/November/.test(hr.formatHistoryGroupDate('2026-11-30T15:00:00Z')));
+  }
 })();
 
 }).then(() => {

@@ -276,3 +276,13 @@ function renderHistoryVendorTabs(){
   const vendors = getVendorsForFilter();
   wrap.innerHTML = vendors.map(v => `<button class="${historyVendorTab===v?'active':''}" onclick="setHistoryVendorFilter('${escapeJsAttr(v)}')">${v==='ALL' ? 'All Vendors' : v}</button>`).join('');
 }
+
+// Las fechas del historial de órdenes (el día de un grupo y la hora de una
+// orden). Las usan la comparación de aquí y order-history-ui.js, que carga
+// después del bloque del index: viven aquí, que carga antes.
+function formatHistoryGroupDate(ts){
+  try{return new Date(ts).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});}catch{return 'Unknown Date';}
+}
+function formatHistoryDate(ts){
+  try{return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch{return ts;}
+}

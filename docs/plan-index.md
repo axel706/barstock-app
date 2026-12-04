@@ -525,6 +525,13 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   2; se añadió que toOrder se rehace al cargar, y roto a propósito sin
   rehacerlo (quitar el `.trim()` del nombre no se notaba: la carga ya
   limpia los nombres antes).
+- **Bloque 2, paso 19, las fechas del historial (2026-12-04):**
+  `formatHistoryGroupDate` y `formatHistoryDate`, al final de
+  `src/order-compare.js`. Las usan la comparación de ahí y
+  `order-history-ui.js`; éste carga DESPUÉS del bloque y el otro antes,
+  así que el dueño es order-compare (sin módulo nuevo). Congeladas en
+  `test-index-cuentas` (el día con el mes entero, la hora con el mes
+  corto) y rotas a propósito poniendo el mes corto en el día.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
