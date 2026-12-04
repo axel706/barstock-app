@@ -287,12 +287,10 @@ function formatHistoryDate(ts){
   try{return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch{return ts;}
 }
 
-// Los botones de comparar y su ventana, enganchados al cargar (paso 29 del
-// plan): vivían en el bloque grande del index, que carga después. Hoy
-// compareOrdersBtn y clearCompareBtn no existen en el HTML (apuntado en el
-// plan): bindIfExists no engancha nada; Close y el fondo, sí.
-bindIfExists('compareOrdersBtn', 'click', openCompareModal);
-bindIfExists('clearCompareBtn', 'click', clearCompareSelection);
+// La ventana de comparar, enganchada al cargar (paso 29 del plan): vivía
+// en el bloque grande del index, que carga después. Los botones que la
+// abrían (compareOrdersBtn, clearCompareBtn) ya no existen: hoy la abre el
+// ⋯ de Sent del escritorio (desk-sent.js, Compare / Clear).
 
 const compareModalCloseBtn = document.getElementById('compareModalClose');
 const compareModalBgEl = document.getElementById('compareModalBg');

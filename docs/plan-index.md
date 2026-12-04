@@ -207,11 +207,13 @@ globales con el mismo nombre: se mueven, no se renombran.
   de `src/invoice-scan.js`): cada clic en el fondo cierra dos veces
   (`restoreFocus` corre dos veces). Inofensivo hasta ahora; a quitar la
   copia en la fase 3.
-- **`compareOrdersBtn` y `clearCompareBtn` ya no existen en el HTML**
-  (sus enganches, hoy al final de `src/order-compare.js`, y
-  `renderCompareToolbar`, que también los busca): no enganchan nada.
-  Comparar órdenes vive hoy en el ⋯ de Sent del escritorio. A quitar en
-  la fase 3.
+- ~~Los enganches de `compareOrdersBtn` y `clearCompareBtn`, botones que
+  ya no existen~~: quitados en la fase 3 (2026-12-04). **Queda
+  `renderCompareToolbar`**: busca `compareToolbar`, `compareStatus` y
+  `compareOrdersBtn`, ninguno en el HTML, así que sale en su primera
+  línea siempre. Lo llaman seis sitios (order-history-ui, orders-cloud,
+  arranque, repintar, la propia order-compare): quitarlo es su propio
+  paso.
 - **Los cuatro enganches de Quick order del bloque 2 nunca corren**
   (`if (typeof openQuickOrderModal === 'function') bindIfExists(…)` y sus
   tres hermanos, y `renderQuickOrderVendorTabs` al final): `quick-order.js`
