@@ -39,12 +39,12 @@ const MARCA = 'reconcileLoadedMaster();\nresetLegacyValuesIfNeeded();';
 // index los carga antes de él (fase 2 de docs/plan-index.md).
 const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js', 'src/menus.js'];
 
+// El bloque grande, esté donde esté: escrito en el index o, desde el paso
+// 33 de docs/plan-index.md, en src/arranque.js (lo que quedó de él: el
+// arranque). bloqueCon exige que esté en UN solo sitio.
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-  const bloques = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  const b = bloques.find(x => x.includes(MARCA));
-  if (!b) throw new Error('cargar-index: no encuentro el bloque grande de index.html (' + MARCA + ')');
-  return { html, codigo: b };
+  return { html, codigo: bloqueCon(MARCA) };
 }
 
 // Cualquier otro bloque escrito dentro del index, por un texto suyo que
@@ -124,8 +124,10 @@ function leer(w, expr) {
 // Para las pruebas que buscan algo "en todo lo del index" y tienen que
 // seguir encontrándolo aunque se mueva.
 function delIndex() {
+  const arranque = path.join(RAIZ, 'src/arranque.js');
   return [fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8')]
-    .concat(SALIDOS.map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8'))).join('\n');
+    .concat(SALIDOS.map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8')))
+    .concat(fs.existsSync(arranque) ? [fs.readFileSync(arranque, 'utf8')] : []).join('\n');
 }
 
 module.exports = { cargar, bloqueGrande, bloqueCon, leer, correr, delIndex, MARCA, SALIDOS };

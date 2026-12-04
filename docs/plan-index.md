@@ -667,6 +667,19 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   Nadie las llama (§3, a quitar en la fase 3), pero hasta entonces se
   mueven sin cambiar, cada una con lo suyo. Congeladas en
   `test-index-cuentas` y rotas a propósito sin ordenar en `tokenKey`.
+- **Bloque 2, paso 33, el arranque: el bloque 2 deja el index
+  (2026-12-04):** lo que quedaba de él, tal cual, a `src/arranque.js`, cuyo
+  `<script src>` ocupa SU sitio en el index: corre en el mismo momento y
+  en el mismo orden (limpiar el maestro guardado, el tema, Pour·IQ a los
+  2.5 s, los filtros del historial de antes, el fondo de Quick order, la
+  primera pintada y el mensaje de la barra). `cargar-index` encuentra el
+  bloque donde esté (`bloqueCon`, que exige UN solo sitio) y `delIndex`
+  lo incluye. Comprobado también en la app contra el commit de antes, en
+  una copia aparte: las mismas 30 filas, los 30 ajustes de Pour·IQ, el
+  tema y el mensaje. Lo que podría seguir: el botón de colocar la orden y
+  los filtros del historial con sus dueños (`place-order.js`,
+  `order-history-ui.js`), que cargan DESPUÉS: los engancharía más tarde, y
+  es otro paso con su prueba.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
