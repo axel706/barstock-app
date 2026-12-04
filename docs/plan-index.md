@@ -736,3 +736,7 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
 - **Paso 4, Inventory, Orders, History y Unmatched** (`src/html/secciones.js`,
   193 líneas): 1,836 → 1,644. Las secciones viejas que el escritorio nuevo
   esconde (Inventory, Orders) salen tal cual: quitarlas es lo último.
+- **Paso 5, las ventanas del inventario** (`src/html/ventanas.js`, 263
+  líneas): crear desde Unmatched, producto nuevo, editar, enlazar, la vista
+  previa del import, la fecha de una orden, la categoría y el Quick order de
+  antes. 1,644 → 1382.
