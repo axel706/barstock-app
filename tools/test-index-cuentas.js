@@ -344,6 +344,63 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   await r.loadMasterFile({ name: 'm.xlsx' });
   eq('un maestro nuevo conserva el precio de lo que ya estaba', leer(r, 'state.master.map(x => [x.item, x.value, x.onHand, x.vendor])'), [["Tito's Vodka", 26.99, 7, 'LOOP'], ['Nuevo', 0, 1, 'SOUTHERN']]);
   eq('su nombre y la nube', [leer(r, 'state.lastMasterName'), r.__nube], ['m.xlsx [IN]', ['inventario:2', 'nomatch:0']]);
+  }).then(async () => {
+  // ── 6h ────────────────────────────────────────────────────────────
+  // Crear, editar, guardar y borrar un producto (los modales del
+  // escritorio y bsSaveItemFields, que usan también el teléfono y el
+  // alta). Congelado al sacarlo a src/item-save.js. Renombrar y borrar
+  // van por BarStockItemEdit: aquí se apunta lo que se le pide.
+  grupo('6h. Un producto: crearlo, editarlo, guardarlo y borrarlo');
+  const P = { master: [
+    { item: "Tito's Vodka", code: '100200', vendor: 'LOOP', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', vendor: 'SOUTHERN', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 }
+  ] };
+  const r = cargar({ estado: P, antes(w) {
+    w.__nube = []; w.__alertas = []; w.alert = (m) => w.__alertas.push(m); w.confirm = () => true;
+    w.BarStockInventoryCloud = {
+      createInventoryItem: (x) => { w.__nube.push(['crear', x]); return Promise.resolve(); },
+      patchInventoryItem: (x) => { w.__nube.push(['patch', x]); return Promise.resolve(); },
+      replaceInventoryMaster: (m) => { w.__nube.push(['todo', m.length]); return Promise.resolve(); }
+    };
+    w.BarStockItemEdit = {
+      renombrar: async (row, o) => { w.__nube.push(['renombrar', row.item, o]); row.item = o.nombre; row.code = o.codigo; row.itemNorm = w.normalizeName(o.nombre); return { renamed: false }; },
+      borrar: async (row) => { w.__nube.push(['borrar', row.item]); }
+    };
+  } });
+  const $ = (id) => r.document.getElementById(id);
+  r.openNewItemModal();
+  eq('el modal nuevo se abre vacío, en UNKNOWN', [$('newItemModalBg').classList.contains('hidden'), $('newItemVendor').value, $('newItemName').value], [false, 'UNKNOWN', '']);
+  $('newItemCode').value = 'ST77'; $('newItemName').value = 'Aperol'; $('newItemOnHand').value = '2'; $('newItemSuggested').value = '5'; $('newItemValue').value = '-3';
+  await r.saveNewInventoryItem();
+  eq('crear: el proveedor del código, ordenado por nombre, sin precio negativo', leer(r, 'state.master.map(x => [x.item, x.vendor, x.toOrder, x.value])'),
+     [['Aperol', 'SOUTHERN', 3, 0], ['Bulleit Bourbon', 'SOUTHERN', 4, 22.4], ["Tito's Vodka", 'LOOP', 15, 26.99]]);
+  eq('y a la nube, con lo que se escribió', r.__nube, [['crear', { code: 'ST77', item: 'Aperol', vendor: 'SOUTHERN', onHand: 2, suggested: 5, value: 0 }]]);
+  $('newItemCode').value = ''; $('newItemName').value = 'aperol';
+  await r.saveNewInventoryItem();
+  eq('un nombre repetido no se crea', [r.__alertas, leer(r, 'state.master.length')], [['An item with the same code or item name already exists in Inventory.'], 3]);
+  r.__nube.length = 0;
+  r.openEditModal(2);
+  eq('editar: el modal con lo de la fila', [$('editCode').value, $('editName').value, $('editVendor').value, $('editFinalOrder').value, leer(r, 'currentEditIndex')], ['100200', "Tito's Vodka", 'LOOP', '', 2]);
+  $('editSuggested').value = '7'; $('editValue').value = '30'; $('editFinalOrder').value = '4';
+  await r.saveEditedItem();
+  eq('guardar sin renombrar: par, precio y la cantidad a mano', leer(r, 'state.master[2]'),
+     { code: '100200', item: "Tito's Vodka", itemNorm: "TITO'S VODKA", onHand: 2.6, suggested: 7, vendor: 'LOOP', value: 30, toOrder: 4, orderOverride: 4 });
+  eq('sólo un patch, y el modal se cierra', [r.__nube, leer(r, 'currentEditIndex')],
+     [[['patch', { oldCode: '100200', oldItem: "Tito's Vodka", code: '100200', item: "Tito's Vodka", vendor: 'LOOP', onHand: 2.6, suggested: 7, value: 30 }]], null]);
+  r.__nube.length = 0;
+  r.openEditModal(0); $('editName').value = 'Aperol Aperitivo';
+  await r.saveEditedItem();
+  eq('renombrar va por BarStockItemEdit, y el patch con el nombre nuevo', r.__nube,
+     [['renombrar', 'Aperol', { nombre: 'Aperol Aperitivo', codigo: 'ST77' }], ['patch', { oldCode: 'ST77', oldItem: 'Aperol Aperitivo', code: 'ST77', item: 'Aperol Aperitivo', vendor: 'SOUTHERN', onHand: 2, suggested: 5, value: 0 }]]);
+  r.__nube.length = 0;
+  eq('bsSaveItemFields: sólo par y precio, nunca el on hand', [await r.bsSaveItemFields(1, { suggested: '10', value: '-1' }), leer(r, 'state.master[1]')],
+     [true, { code: 'ST0042', item: 'Bulleit Bourbon', itemNorm: 'BULLEIT BOURBON', onHand: 2.59, suggested: 10, vendor: 'SOUTHERN', value: 0, toOrder: 8, orderOverride: 9 }]);
+  r.__nube.length = 0;
+  await r.quickZeroSuggested(1);
+  eq('par a 0: quita la cantidad a mano y reescribe la tabla', [leer(r, 'state.master[1].suggested'), leer(r, 'state.master[1].orderOverride'), r.__nube], [0, '', [['todo', 3]]]);
+  r.__nube.length = 0;
+  r.openEditModal(1); await r.deleteEditedItem();
+  eq('borrar va por BarStockItemEdit y cierra el modal', [r.__nube, leer(r, 'currentEditIndex')], [[['borrar', 'Bulleit Bourbon']], null]);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -378,6 +435,14 @@ return (async () => {
   ok('dos igual de parecidos, hoy dudosos', cargar({ estado: empate }).resolveCountMatch('Old Forester 86').status === 'ambiguous');
   const n = cargar({ estado: empate, cambiar: (s) => { const de = "if(top.length === 1) return {status:'unique', index: top[0].idx, score: topScore};"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "return {status:'unique', index: top[0].idx, score: topScore};"); } });
   ok('elegir uno entre dos igual de parecidos se nota', n.resolveCountMatch('Old Forester 86').status !== 'ambiguous');
+  const q = cargar({ estado: ESTADO, antes(w) { w.alert = () => {}; w.BarStockInventoryCloud = { patchInventoryItem: (x) => { w.__patch = x; return Promise.resolve(); } }; },
+    cambiar: (s) => { const de = 'const onHand    = parseNum(row.onHand);'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, 'const onHand    = campos.onHand !== undefined ? parseNum(campos.onHand) : parseNum(row.onHand);'); } });
+  await q.bsSaveItemFields(0, { onHand: 9 });
+  ok('dejar que bsSaveItemFields escriba el on hand se nota', q.__patch.onHand !== 2.6);
+  const u = cargar({ estado: ESTADO, antes(w) { w.alert = () => {}; }, cambiar: (s) => { const de = '  if(duplicate){'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, '  if(false){'); } });
+  u.document.getElementById('newItemName').value = "Tito's Vodka";
+  await u.saveNewInventoryItem();
+  ok('crear un repetido se nota', u.state.master.filter(x => x.item === "Tito's Vodka").length !== 1);
 })();
 
 }).then(() => {

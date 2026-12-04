@@ -252,7 +252,10 @@ function entorno(o) {
 
   grupo('4b · el modal del escritorio renombra igual');
   {
-    const idx = leer('index.html');
+    // Vivía en index.html; desde la fase 2 de docs/plan-index.md, en
+    // src/item-save.js (como deleteEditedItem, abajo).
+    const idx = leer('src/item-save.js');
+    if (idx.indexOf('async function saveEditedItem(){') < 0) throw new Error('saveEditedItem no está en src/item-save.js');
     const ini = idx.indexOf('async function saveEditedItem(){');
     const fin = idx.indexOf('\n}\n', ini);
     const fn = idx.slice(ini, fin + 2);
@@ -296,7 +299,8 @@ function entorno(o) {
 
   grupo('4c · el Delete del escritorio, con respaldo');
   {
-    const idx = leer('index.html');
+    const idx = leer('src/item-save.js');
+    if (idx.indexOf('async function deleteEditedItem(){') < 0) throw new Error('deleteEditedItem no está en src/item-save.js');
     const ini = idx.indexOf('async function deleteEditedItem(){');
     const fn = idx.slice(ini, idx.indexOf('\n}\n', ini) + 2);
     async function borrarEsc(o) {

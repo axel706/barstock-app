@@ -92,3 +92,7 @@ function getVendorsWithUnknown(){
 function getVendorsForFilter(){
   return ['ALL', ...getVendorsWithUnknown()];
 }
+
+// Estaba suelta en el bloque grande, entre el guardado de un producto y
+// el borrado; es de aquí.
+window.getVendorsWithUnknown = window.getVendorsWithUnknown || getVendorsWithUnknown;

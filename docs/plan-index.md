@@ -419,6 +419,20 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   maestro que conserva precios) pasa también sobre HEAD; roto a propósito
   con otro umbral y eligiendo uno de dos empatados. `test-ciclos-facturas`
   (camino 2) lee ahora file-import.js (roto: MAL).
+- **Bloque 2, paso 9, crear, editar, guardar y borrar un producto
+  (2026-12-04):** `src/item-save.js`, tras `file-import.js`: de
+  `openNewItemModal` a `saveNewInventoryItem` y de `quickZeroSuggested` a
+  `deleteEditedItem` (con el botón de la silueta, que se engancha al
+  cargar), dos tramos juntos porque son lo mismo. `item-edit.js` sería el
+  dueño natural, pero carga DESPUÉS del bloque y los botones del modal se
+  enganchan mientras carga el bloque. La línea suelta
+  `window.getVendorsWithUnknown = …` que vivía entre los dos fue a
+  `vendor-rules.js`, su sitio. `test-editar-articulo` (4b y 4c) leía las
+  dos funciones del index: ahora del módulo (roto a propósito: 7 MAL). El
+  grupo 6h de `test-index-cuentas` (crear, el repetido, editar con y sin
+  renombrar, bsSaveItemFields sin tocar el on hand, par a 0 y borrar) pasa
+  también sobre HEAD; roto a propósito dejando pasar un repetido y
+  mandando el on hand desde bsSaveItemFields.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
