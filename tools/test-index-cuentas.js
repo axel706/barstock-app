@@ -822,6 +822,17 @@ return (async () => {
     const vr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
     vr.document.getElementById('scanInvoiceBtn').click();
     ok('sin enganchar el botón se nota', vr.document.getElementById('invoiceScanModalBg').classList.contains('hidden'));
+    // Tocar el fondo cierra UNA vez: llevaban dos escuchas iguales y cada
+    // clic devolvía el foco dos veces.
+    let vueltas = 0;
+    v.restoreFocus = () => { vueltas++; };
+    $('invoiceScanModalBg').classList.remove('hidden');
+    $('invoiceScanModalBg').click();
+    ok('el fondo de la factura cierra una sola vez', vueltas === 1);
+    vueltas = 0;
+    $('invoiceLinkModalBg').classList.remove('hidden');
+    $('invoiceLinkModalBg').click();
+    ok('el fondo de enlazar cierra una sola vez', vueltas === 1 && oculto('invoiceLinkModalBg'));
   }
   {
     // Los botones de las ventanas de No Match: Cancel, el fondo, buscar y

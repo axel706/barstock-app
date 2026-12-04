@@ -202,11 +202,9 @@ globales con el mismo nombre: se mueven, no se renombran.
   llaman al cargar, `data-tools.js` y `sections.js`, y el comentario de
   `cost-report.js` dice que "el colapso lo maneja initSectionToggles()":
   una afordancia que ya no existe. A quitar o rehacer en la fase 3.
-- **Las ventanas de la factura llevan sus escuchas de "tocar el fondo"
-  dos veces** (`invoiceScanModalBg` e `invoiceLinkModalBg`, hoy al final
-  de `src/invoice-scan.js`): cada clic en el fondo cierra dos veces
-  (`restoreFocus` corre dos veces). Inofensivo hasta ahora; a quitar la
-  copia en la fase 3.
+- ~~Las ventanas de la factura llevaban sus escuchas de "tocar el fondo"
+  dos veces~~: quitada la copia en la fase 3 (2026-12-04); la prueba
+  (cierra una sola vez) está en `test-index-cuentas`.
 - ~~Los enganches de `compareOrdersBtn` y `clearCompareBtn`, botones que
   ya no existen~~: quitados en la fase 3 (2026-12-04). **Queda
   `renderCompareToolbar`**: busca `compareToolbar`, `compareStatus` y

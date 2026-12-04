@@ -517,8 +517,8 @@ function saveInvoiceLink(){
 // Los botones de sus ventanas, enganchados al cargar (paso 23 del plan):
 // vivían en el bloque grande del index, que carga justo después. Lo que
 // enganchan está todo arriba (y currentInvoiceImageFile, en state.js).
-// invoiceScanModalBg e invoiceLinkModalBg llevan DOS escuchas de clic que
-// hacen lo mismo: venían así, apuntado en el plan.
+// El fondo de cada ventana, UNA escucha: llevaba dos iguales (venían así
+// del index) y cada clic cerraba dos veces y devolvía el foco dos veces.
 document.getElementById('invoiceScanModalBg').addEventListener('click', e => { if(e.target.id === 'invoiceScanModalBg') closeInvoiceScanModal(); });
 document.getElementById('invoiceLinkModalBg').addEventListener('click', e => { if(e.target.id === 'invoiceLinkModalBg') closeInvoiceLinkModal(); });
 document.getElementById('scanInvoiceBtn').addEventListener('click', openInvoiceScanModal);
@@ -527,9 +527,7 @@ document.getElementById('runInvoiceScanBtn').addEventListener('click', ()=>runIn
 document.getElementById('invoiceScanCancel').addEventListener('click', closeInvoiceScanModal);
 document.getElementById('applyInvoicePricesBtn').addEventListener('click', applyInvoicePriceUpdates);
 document.getElementById('parseInvoiceTextBtn').addEventListener('click', parseCurrentInvoiceText);
-document.getElementById('invoiceScanModalBg').addEventListener('click', e=>{ if(e.target.id==='invoiceScanModalBg') closeInvoiceScanModal(); });
 document.getElementById('invoiceLinkSearch').addEventListener('input', renderInvoiceLinkOptions);
 document.getElementById('invoiceLinkCancel').addEventListener('click', closeInvoiceLinkModal);
 document.getElementById('invoiceLinkSave').addEventListener('click', saveInvoiceLink);
-document.getElementById('invoiceLinkModalBg').addEventListener('click', e=>{ if(e.target.id==='invoiceLinkModalBg') closeInvoiceLinkModal(); });
 document.getElementById('invoiceLinkSelect').addEventListener('dblclick', saveInvoiceLink);
