@@ -1127,6 +1127,29 @@ console.log('\nun borrador de Quick order usa ESTA revision, no otra');
      JSON.stringify(b.w.__snapshot || []));
 }
 
+// Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en la
+// orden"; el precio de cada botella se queda).
+console.log('\nsin Money: la orden en botellas');
+{
+  const { w, host, def } = pantalla();
+  w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+  def.show(host);
+  await esperar(5);
+  const sur = Array.from(host.querySelectorAll('.m-ordv')).find(x => /SOUTHERN/.test(x.textContent));
+  ok('el total del proveedor, en botellas', /2 btl/.test(sur.textContent) && !/\$/.test(sur.textContent), sur.textContent.replace(/\s+/g, ' '));
+  abrir(host, 'SOUTHERN');
+  await esperar(5);
+  const linea = host.querySelector('.m-ord-l');
+  ok('cada línea conserva su precio por botella', /\$\d+ each/.test(linea.textContent), linea.textContent.replace(/\s+/g, ' '));
+  ok('   pero no el total de la línea', Array.from(host.querySelectorAll('.m-ord-l-t')).every(e => !/\$/.test(e.textContent)));
+  host.querySelector('.m-ord-enviar').click();
+  await esperar(10);
+  const d = host.querySelector('.m-cab-d');
+  ok('la revisión: el total en botellas', !!d && /btl/.test(d.textContent) && !/\$/.test(d.textContent), d && d.textContent.replace(/\s+/g, ' '));
+  ok('   y cada línea con su precio por botella, no su total', Array.from(host.querySelectorAll('.m-rev-l .v')).every(e => /each|no price/.test(e.textContent)), Array.from(host.querySelectorAll('.m-rev-l .v')).map(e => e.textContent).join('|'));
+  delete w.BarStockGuest;
+}
+
 console.log('\n' + (falla ? falla + ' fallos' : 'todo bien') +
   '   ·   ' + (pasa + falla) + ' comprobaciones');
 process.exit(falla ? 1 : 0);

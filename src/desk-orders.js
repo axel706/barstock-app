@@ -41,6 +41,10 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = (x) => Number(x) || 0;
   const money = (n) => '$' + Math.round(num(n)).toLocaleString('en-US');
+  // Sin "Money", los totales en botellas: la regla y la cifra son las del
+  // teléfono (mobile-orders.totalDe), las mismas en las dos pantallas.
+  const btl = (n) => (Math.round(num(n) * 10) / 10).toLocaleString('en-US') + ' btl';
+  const tot = (v) => (MO().totalDe ? MO().totalDe(v) : money(v.total));
   const norm = (s) => String(s || '').toLowerCase();
 
   let _sec = null, _caja = null;
@@ -67,6 +71,7 @@
     const VL = window.BarStockVendorLogo;
     const lineas = vs.reduce((s, v) => s + v.filas.length, 0);
     const total = vs.reduce((s, v) => s + v.total, 0);
+    const botellas = vs.reduce((s, v) => s + (v.botellas || 0), 0);
     // Sin nada que pedir, el vacío del teléfono (mobile-orders.vacio: "Nothing
     // to order" o "No count yet"), centrado en TODA la sección y a la medida
     // del escritorio (Axel, 2026-11-26: "un mensaje centrado con icono como
@@ -76,7 +81,7 @@
     col.innerHTML = !vs.length
       ? `<div class="dko-nada"><span class="dko-nada-i${n && n.bien ? ' bien' : ''}"><i class="ti ${n ? n.icono : 'ti-circle-check'}" aria-hidden="true"></i></span>
           <b>${esc(n ? n.titulo : 'Nothing to order')}</b><small>${esc(n ? n.texto : '')}</small></div>`
-      : `<div class="dko-k">${vs.length} vendor${vs.length === 1 ? '' : 's'} · ${lineas} line${lineas === 1 ? '' : 's'} · ${money(total)}</div>` +
+      : `<div class="dko-k">${vs.length} vendor${vs.length === 1 ? '' : 's'} · ${lineas} line${lineas === 1 ? '' : 's'} · ${MO().veDinero && !MO().veDinero() ? btl(botellas) : money(total)}</div>` +
         vs.map(v => {
           const sub = [llegadaDe(v.nombre), v.filas.length ? v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ');
           return `<button type="button" class="dko-v${v.nombre === _vendor ? ' sel' : ''}" data-v="${esc(v.nombre)}">
@@ -84,7 +89,7 @@
             <span class="dko-n"><b>${esc(v.nombre)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${
               v.puentes ? `<em>${v.puentes} won't last${MO() && /^loop$/i.test(v.nombre) ? ' until delivery' : ''}</em>` : ''}${
               v.sinPrecio ? `<em class="g">${v.sinPrecio} without price</em>` : ''}</span>
-            <span class="dko-t">${v.filas.length ? money(v.total) : ''}</span>
+            <span class="dko-t">${v.filas.length ? tot(v) : ''}</span>
           </button>`;
         }).join('');
   }
@@ -100,7 +105,7 @@
     // revisión o fuera de Open, sin pie: no hay nada que mandar desde aquí.
     if (_vista !== 'open' || !v || !v.filas.length || !enviar) { p.hidden = true; return; }
     p.hidden = false;
-    p.innerHTML = `<div class="dko-pt"><b>${money(v.total)}</b><small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'}${
+    p.innerHTML = `<div class="dko-pt"><b>${tot(v)}</b><small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'}${
       v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ''}</small></div>
       <button type="button" class="dki-cr azul dko-send" data-acc="enviar"><i class="ti ti-send" aria-hidden="true"></i>Review and send</button>`;
   }

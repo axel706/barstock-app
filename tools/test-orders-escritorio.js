@@ -321,6 +321,29 @@ function entorno() {
     prueba('   a la medida del escritorio: icono 96, título 32, texto 17, centrado', /#dkOrd \.dko-nada \{[^}]*align-items: center; justify-content: center; text-align: center;/.test(CSS) && /\.dko-nada-i \{[^}]*width: 96px; height: 96px;/.test(CSS) && /\.dko-nada b \{ font-size: 32px;/.test(CSS) && /\.dko-nada small \{[^}]*font-size: 17px;/.test(CSS) && /\.dko-vacio \.dko-der \{ display: none; \}/.test(CSS));
   }
 
+  // Axel, 2026-12-03, lámina A: "solo botellas en la orden"; el precio de
+  // cada botella se queda.
+  grupo('10. Sin el permiso "Money": la orden en botellas');
+  {
+    const w3 = entorno();
+    const D3 = w3.document;
+    w3.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+    w3.BarStockDeskHeader.marcar('vendor');
+    D3.getElementById('vendorSection').classList.remove('bs-active-section');
+    await esperar(5);
+    D3.getElementById('vendorSection').classList.add('bs-active-section');
+    await esperar(30);
+    const v0 = D3.querySelector('#dkoLista .dko-v');
+    prueba('la columna: cada proveedor en botellas', /15 btl/.test(txt(v0.querySelector('.dko-t'))) && !/\$/.test(txt(D3.getElementById('dkoLista'))), txt(D3.getElementById('dkoLista')));
+    const pie3 = D3.getElementById('dkoPie');
+    prueba('el pie: el total en botellas', /15 btl/.test(txt(pie3)) && !/\$/.test(txt(pie3)), txt(pie3));
+    const det3 = D3.getElementById('dkoDet');
+    prueba('cada línea con su precio por botella, sin su total', /\$26 each/.test(txt(det3)) && [...det3.querySelectorAll('.m-ord-l-t')].every(e => !/\$/.test(e.textContent)));
+    pie3.querySelector('[data-acc="enviar"]').click(); await esperar(20);
+    const cd = det3.querySelector('.m-cab-d');
+    prueba('Review and send: el total en botellas', !!cd && /btl/.test(txt(cd)) && !/\$/.test(txt(cd)), txt(cd));
+  }
+
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);
 })();

@@ -35,6 +35,18 @@
   const num = (x) => Number(x) || 0;
   const n2 = (x) => String(Math.round(num(x) * 100) / 100);
   const money = (n) => '$' + Math.round(num(n)).toLocaleString('en-US');
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+  // la orden"), los totales de una orden van en botellas; el precio de cada
+  // botella se queda. Sin el candado cargado, sí ve dinero. La usa también
+  // Orders del escritorio (desk-orders.js).
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
+  const btl = (n) => (Math.round(num(n) * 10) / 10).toLocaleString('en-US') + ' btl';
+  // El total de una orden (un proveedor, la revisión): su dinero, o sus
+  // botellas sin Money.
+  const totalDe = (v) => (veDinero() ? money(v.total) : btl(v.botellas));
 
   let _vendor = null;        // null = resumen
   let _revisar = false;      // true = la pantalla de revisión del _vendor
@@ -108,6 +120,7 @@
       out.push({
         nombre, filas,
         total: window.computeOrderSubtotal(filas),
+        botellas: filas.reduce((t, r) => t + cantidad(r), 0),
         sinPrecio
       });
     }
@@ -163,7 +176,7 @@
     const vs = proveedores();
     prepararTodos();
     const nLoop = puentes('LOOP').length;
-    if (nLoop && !vs.some(v => esLoop(v.nombre))) vs.push({ nombre: 'LOOP', filas: [], total: 0, sinPrecio: 0 });
+    if (nLoop && !vs.some(v => esLoop(v.nombre))) vs.push({ nombre: 'LOOP', filas: [], total: 0, botellas: 0, sinPrecio: 0 });
     // Lo de cada uno que no llega a su entrega (en LOOP, lo de todos).
     vs.forEach(v => { v.puentes = esLoop(v.nombre) ? nLoop : puentes(v.nombre).length; });
     return vs;
@@ -214,7 +227,7 @@
               v.filas.length || !esLoop(v.nombre) ? v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') +
               (v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ' · all priced') : ''}</small>
           </span>
-          <b>${money(v.total)}</b>
+          <b>${totalDe(v)}</b>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>`).join('')}
       <div class="m-tx-hueco"></div>
@@ -567,7 +580,7 @@
     // va a la banda bajo el proveedor, con lo que no tiene precio en
     // ámbar, y no encima de la lista.
     const M = window.BarStockMobile;
-    const tot = v.filas.length ? money(v.total) + ' · ' + v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : '';
+    const tot = v.filas.length ? totalDe(v) + ' · ' + v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : '';
     const sinP = v.filas.length && v.sinPrecio ? v.sinPrecio + ' without price' : '';
     const enB = !!(M && M.enBanda && M.enBanda(v.nombre, tot, sinP));
     const conAdd = hay('supportsManualFinalOrder') && window.supportsManualFinalOrder(v.nombre);
@@ -577,7 +590,7 @@
         titulo: v.nombre,
         // LOOP sin líneas propias (sólo lo que no llega a su entrega): sin
         // "$0 · 0 lines", que no dice nada.
-        der: !v.filas.length ? '' : `<div class="m-ord-tot">${money(v.total)}
+        der: !v.filas.length ? '' : `<div class="m-ord-tot">${totalDe(v)}
           <small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'}${
             v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ''}</small></div>`
       })}
@@ -872,7 +885,7 @@
       <div class="m-rev-ok">
         <div class="m-rev-ok-i"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
         <div class="m-rev-ok-t">${e.csv ? 'Placed for ' : 'Sent to '}${esc(e.vendor)}</div>
-        <div class="m-rev-ok-s">${n2(e.botellas)} bottles · ${money(e.total)}</div>
+        <div class="m-rev-ok-s">${n2(e.botellas)} bottles${veDinero() ? ' · ' + money(e.total) : ''}</div>
         ${e.csv ? `<div class="m-rev-ok-n">${e.bajado
           ? 'The order is placed and its CSV (<b>loop_upload.csv</b>) is in your downloads, ready to upload to LOOP.'
           : 'The order is placed, but the CSV did not download. Get it from Export › LOOP (upload ready).'}</div>` : `
@@ -910,8 +923,8 @@
       ${cab({
         volverA: v.nombre,
         titulo: 'Review the order',
-        der: `<div class="m-ord-tot">${money(v.total)}
-          <small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'} · ${n2(botellas)} bottles${
+        der: `<div class="m-ord-tot">${totalDe(v)}
+          <small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'}${veDinero() ? ' · ' + n2(botellas) + ' bottles' : ''}${
             v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ''}</small></div>`
       })}
 
@@ -1019,7 +1032,7 @@
             <span class="q">${n2(cantidad(r))}×</span>
             <span class="n">${esc(r.item || '')}</span>
             <span class="v${num(r.value) > 0 ? '' : ' sin'}">${num(r.value) > 0
-              ? money(num(r.value) * cantidad(r)) : 'no price'}</span>
+              ? (veDinero() ? money(num(r.value) * cantidad(r)) : money(r.value) + ' each') : 'no price'}</span>
           </div>`).join('')}
       </div>`;
 
@@ -1456,7 +1469,7 @@
             <input type="number" inputmode="numeric" min="0" step="1"
                    value="${q}" aria-label="Quantity to order">
             <button type="button" data-q="1" aria-label="One more">+</button>
-            <span class="m-ord-l-t">${conPrecio ? money(q * precio) : '—'}</span>
+            <span class="m-ord-l-t">${!veDinero() ? '' : conPrecio ? money(q * precio) : '—'}</span>
           </div>
           ${editada ? `<button type="button" class="m-ord-undo">
              Auto was ${n2(auto(r))} · <b>undo</b></button>` : ''}
@@ -1465,7 +1478,7 @@
           <div class="m-ord-auto">
             <b>${n2(q)}</b>
             <span>automatic · this vendor has no manual override</span>
-            <span class="m-ord-l-t">${conPrecio ? money(q * precio) : '—'}</span>
+            <span class="m-ord-l-t">${!veDinero() ? '' : conPrecio ? money(q * precio) : '—'}</span>
           </div>
           ${sugHtml(r, q, false)}`}
       </div>`;
@@ -1908,7 +1921,7 @@
 
   window.BarStockMobileOrders = {
     refresh, falloAlGuardar, abrirVendor, enviarCorreo, abrirSeccion,
-    revisarBorrador, abrirEscritorio, cerrarEscritorio, listaResumen, reenviarEscritorio, revisarBorradorEscritorio, vacio,
+    revisarBorrador, abrirEscritorio, cerrarEscritorio, listaResumen, veDinero, totalDe, reenviarEscritorio, revisarBorradorEscritorio, vacio,
     // Cuántos hay pendientes en cada pestaña (las cuentas del header).
     cuentas: () => ({
       open: proveedores().length,

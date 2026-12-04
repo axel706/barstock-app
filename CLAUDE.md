@@ -2223,15 +2223,21 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   sigue en dólares (Axel: ése sí lo pueden ver). Cada cifra de dinero de
   count-report lleva su gemela en botellas (`cortoB`, `cascadaB`,
   `botCorto`…) y la regla (`veDinero`, `val`, `cant`) vive ahí para las dos
-  pantallas. **Falta:** los totales
-  de Orders, Sent e Invoices, que van en BOTELLAS (Axel, 2026-12-03:
-  "solo botellas en la orden"; los precios por botella se quedan). El correo de la mañana va
+  pantallas. **Paso 6 (hecho): Orders › Open**, teléfono y escritorio
+  (Axel, 2026-12-03: "solo botellas en la orden"): el total de cada
+  proveedor, el de la columna y el pie del escritorio, la banda y la
+  revisión en botellas ("15 btl"), y la confirmación sin el dinero; cada
+  línea conserva su precio por botella ("$26 each") y pierde su total. La
+  regla y la cifra, `veDinero` y `totalDe` de mobile-orders (las usa
+  desk-orders). **Falta:** los totales de Quick order, To buy, Sent e
+  Invoices, también en BOTELLAS (los precios por botella se quedan). El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
   `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
   `test-cierre-conteo` y de `test-home-escritorio`, el resumen de
   `test-live-diagnostico`, el 5 de `test-counts-escritorio` y de
-  `test-counts-telefono` y las botellas de `test-count-report`.
+  `test-counts-telefono`, las botellas de `test-count-report`, "sin
+  Money" de `test-orders-screen` y el 10 de `test-orders-escritorio`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda
