@@ -171,6 +171,42 @@ function visible(w) {
     ok('sin la espera, dos recargas por una ráfaga: se nota', v.recargas.ordenes !== 1);
   }
 
+  grupo('7. Repintar al cambiar el inventario o las órdenes (bloques 4 y 5)');
+  {
+    // Lo que hace la app de antes al oír inventoryUpdated y ordersUpdated:
+    // ESPERAR a rehacer lo colocado y después repintar (si repinta antes,
+    // lo ya ordenado reaparece). Los dos bloques pueden vivir juntos en un
+    // archivo: se corre cada texto una sola vez.
+    const INV = '__barstockEventListenersBooted', ORD = '__barstockOrdersEventListenersBooted';
+    const pegamento = async (cambiar) => {
+      const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://app.test/', runScripts: 'outside-only' });
+      const w = dom.window, ctx = dom.getInternalVMContext();
+      const oye = {}, orden = [];
+      w.BarStockEvents = { on: (n, f) => { (oye[n] = oye[n] || []).push(f); } };
+      w.rebuildPlacedOrdersFromHistory = async () => { await new Promise(r => setTimeout(r, 5)); orden.push('rehacer'); };
+      w.render = () => orden.push('pintar');
+      w.renderOrderHistory = () => orden.push('historial');
+      w.renderCompareToolbar = () => orden.push('comparar');
+      w.BarStockSpend = { render: () => orden.push('gasto') };
+      w.BarStockQuickOrder = { refreshProducts: () => orden.push('quick') };
+      const a = bloqueCon(INV), b = bloqueCon(ORD);
+      const textos = a === b ? [a] : [a, b];
+      for (let i = 0; i < 2; i++) for (const t of textos) new vm.Script(cambiar ? cambiar(t) : t, { filename: 'index.html' }).runInContext(ctx);
+      return { oye, orden };
+    };
+    const p = await pegamento();
+    eq('una escucha de cada, aunque el código corra dos veces', [(p.oye.inventoryUpdated || []).length, (p.oye.ordersUpdated || []).length], [1, 1]);
+    await p.oye.inventoryUpdated[0]();
+    eq('inventario: rehace, Quick order y pinta, en ese orden', p.orden, ['rehacer', 'quick', 'pintar']);
+    p.orden.length = 0;
+    await p.oye.ordersUpdated[0]();
+    eq('órdenes: rehace y pinta todo, en ese orden', p.orden, ['rehacer', 'pintar', 'historial', 'gasto', 'comparar']);
+    const r = await pegamento(s => s.replace('        await rebuildPlacedOrdersFromHistory();\n      }\n\n      if (window.BarStockQuickOrder', '        rebuildPlacedOrdersFromHistory();\n      }\n\n      if (window.BarStockQuickOrder'));
+    await r.oye.inventoryUpdated[0]();
+    await new Promise(res => setTimeout(res, 20));
+    ok('pintar sin esperar a rehacer se nota', r.orden[0] !== 'rehacer');
+  }
+
   console.log('\n' + (falla ? falla + ' MAL' : 'todo bien') + '   ·   ' + pasa + ' comprobaciones\n');
   process.exit(falla ? 1 : 0);
 })();

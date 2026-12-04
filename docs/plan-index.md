@@ -680,13 +680,16 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   los filtros del historial con sus dueños (`place-order.js`,
   `order-history-ui.js`), que cargan DESPUÉS: los engancharía más tarde, y
   es otro paso con su prueba.
+- **Bloques 4 y 5, repintar al cambiar (2026-12-04, paso 34):** las
+  escuchas de `inventoryUpdated` y `ordersUpdated` de la app de antes, que
+  iban una detrás de la otra, a un módulo nuevo, `src/repintar.js`, cuyo
+  `<script src>` ocupa su sitio exacto. No van a `inventory-realtime.js`
+  ni a `orders-cloud.js`: allí escucharían antes que weekly-cycle y
+  mobile-shell, y el orden cambiaría. Congeladas en el grupo 7 de
+  `test-index-tiempo-real` (una escucha de cada aunque el código corra dos
+  veces; esperan a rehacer lo colocado y después pintan, en su orden) y
+  rotas a propósito pintando sin esperar.
 - **Lo que NO se mueve todavía, y por qué:**
-  - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
-    pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
-    `renderOrderHistory`). Llevarlas a `inventory-realtime.js` u
-    `orders-cloud.js` cambiaría el ORDEN de las escuchas (weekly-cycle y
-    mobile-shell escuchan `inventoryUpdated` y hoy corren antes que ésta).
-    Van con el código de órdenes del bloque 2, cuando salga a su módulo.
   - **9, el nombre y el logo de la cortina:** se queda en línea a
     propósito. Tiene que correr mientras el HTML se va leyendo, en el
     primer fotograma de la cortina; un archivo aparte es una petición más

@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-094357</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-095243</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1618,66 +1618,7 @@
 <script src="src/scan-count.js?v=scan22"></script>
 
 
-<!-- BARSTOCK EVENT LISTENERS START -->
-<script>
-(() => {
-  if (window.__barstockEventListenersBooted) return;
-  window.__barstockEventListenersBooted = true;
-
-  if (!window.BarStockEvents) return;
-
-  BarStockEvents.on('inventoryUpdated', async () => {
-    try {
-      // Hay que ESPERAR la reconstruccion antes de redibujar. Si se redibuja
-      // primero, la tabla se pinta con la lista de ordenados vieja y los
-      // articulos ya ordenados reaparecen como si nunca se hubiera colocado
-      // la orden (y no hay un segundo redibujado que lo corrija).
-      if (typeof rebuildPlacedOrdersFromHistory === 'function') {
-        await rebuildPlacedOrdersFromHistory();
-      }
-
-      if (window.BarStockQuickOrder && typeof window.BarStockQuickOrder.refreshProducts === 'function') {
-        window.BarStockQuickOrder.refreshProducts();
-      }
-
-      if (typeof render === 'function') {
-        render();
-      }
-    } catch (e) {
-      console.warn('inventoryUpdated listener failed', e);
-    }
-  });
-})();
-</script>
-<!-- BARSTOCK EVENT LISTENERS END -->
-
-
-<!-- BARSTOCK ORDERS EVENT LISTENERS START -->
-<script>
-(() => {
-  if (window.__barstockOrdersEventListenersBooted) return;
-  window.__barstockOrdersEventListenersBooted = true;
-
-  if (!window.BarStockEvents) return;
-
-  BarStockEvents.on('ordersUpdated', async () => {
-    try {
-      // Mismo motivo que en inventoryUpdated: esperar antes de redibujar.
-      if (typeof rebuildPlacedOrdersFromHistory === 'function') {
-        await rebuildPlacedOrdersFromHistory();
-      }
-
-      if (typeof render === 'function') render();
-      if (typeof renderOrderHistory === 'function') window.renderOrderHistory && window.renderOrderHistory();
-  window.BarStockSpend && window.BarStockSpend.render();
-      if (typeof renderCompareToolbar === 'function') renderCompareToolbar();
-    } catch (e) {
-      console.warn('ordersUpdated listener failed', e);
-    }
-  });
-})();
-</script>
-<!-- BARSTOCK ORDERS EVENT LISTENERS END -->
+<script src="src/repintar.js?v=1"></script>
 
 
 
