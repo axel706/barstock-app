@@ -542,7 +542,35 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   r.toggleAvgWkColumn();
   eq('y volverlo a enseñar', leer(r, '_avgWkHidden'), false);
   await r.applyInvPourIq(0, 12); await new Promise((x) => setTimeout(x, 80));
-  eq('aplicar el par de Pour·IQ y volver a abrir el panel', [leer(r, 'state.master[0].suggested'), leer(r, '_invSelectedIdx')], [12, 0]);
+  eq('aplicar el par de Pour·IQ y volver a abrir el panel', [leer(r, 'state.master[0].suggested'), leer(r, '_invSelectedIdx')], [12, 0]);  }).then(async () => {
+  // ── 6n ────────────────────────────────────────────────────────────
+  // render(): lo que pinta en el escritorio de antes (Inventory, la tabla
+  // de la orden, Unmatched), el color de "to order" y el filtro de
+  // proveedor de Inventory. Congelado al sacarlo a src/render.js. Se
+  // compara el texto de cada fila.
+  grupo('6n. render(): Inventory, la orden, Unmatched y el filtro');
+  const T = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+  const filas = (el) => [...el.children].map(T);
+  const r = cargar({ estado: { master: [
+    { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 },
+    { item: 'Prosecco Nino', code: 'NVO77', onHand: 5, suggested: 3, value: 14, orderOverride: '' } ],
+    noMatches: [{ rawItem: 'TITOS VODKA 1L', count: 2 }, { rawItem: 'zzz', count: 1 }], lastMasterName: 'm.xlsx' } });
+  const $ = (id) => r.document.getElementById(id);
+  r.render();
+  eq('las pestañas de proveedor', [T($('inventoryVendorTabs')), T($('vendorTabs'))], ['ALLLOOPSOUTHERNBREAKTHRUWINE MERCHANTUNKNOWN', 'ALLLOOPSOUTHERNBREAKTHRUWINE MERCHANTUNKNOWN']);
+  eq('Inventory: una fila por producto', filas($('inventoryBody')),
+     ["100200Tito's VodkaLOOP2.601815$26.99", 'ST0042Bulleit BourbonSOUTHERN2.5964$22.40', 'NVO77Prosecco NinoWINE MERCHANT530$14.00']);
+  eq('la orden: lo que hay que pedir, con su resumen', [filas($('vendorBody')), T($('vendorSummary'))],
+     [["LOOP✓Tito's Vodka2.601815Auto", 'SOUTHERN✓Bulleit Bourbon2.5964Auto'], 'Current list: 2 codes | 24 bottles | 1 edited']);
+  eq('Unmatched', filas($('noMatchBody')), ['TITOS VODKA 1L2No suggestionCreate ItemLink ExistingIgnore', 'zzz1No suggestionCreate ItemLink ExistingIgnore']);
+  eq('el color de "to order"', [r.toOrderClass(1, 10, 1), r.toOrderClass(5, 10, 5), r.toOrderClass(0, 10, 9), r.toOrderClass(1, 0, 0)], ['toorder-high', 'toorder-mid', 'toorder-low', 'toorder-low']);
+  r.setInventoryVendorFilter('SOUTHERN');
+  eq('el filtro de proveedor', [filas($('inventoryBody')), $('vendorFilter').value, leer(r, 'invVendorFilter')], [['ST0042Bulleit Bourbon2.5964$22.40'], 'SOUTHERN', 'SOUTHERN']);
+  $('searchInput').value = 'tito'; r.setInventoryVendorFilter('ALL');
+  eq('y la búsqueda', $('inventoryBody').children.length, 1);
+  $('searchInput').value = 'nada'; r.render();
+  eq('sin nada que enseñar', T($('inventoryBody')), 'No inventory loaded.');
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -617,6 +645,14 @@ return (async () => {
   const av = roto('  _avgWkHidden = !_avgWkHidden;', '');
   av.toggleAvgWkColumn();
   ok('un AVG/WK que no se esconde se nota', av.document.querySelectorAll('#inventoryBody .ti-eye-off').length === 0);
+  {
+    // Lo urgente (0 de 2) va antes que lo que pide más (5 de 10).
+    const U = { master: [{ item: 'Grande', code: '100200', onHand: 5, suggested: 10, value: 1, orderOverride: '' }, { item: 'Urgente', code: '100300', onHand: 0, suggested: 2, value: 1, orderOverride: '' }] };
+    const orden = (w) => { w.render(); return [...w.document.getElementById('vendorBody').children].map(t => t.dataset.idx).join(); };
+    const de = 'if (urgA !== urgB) return urgA - urgB;';
+    ok('lo urgente primero, hoy', orden(cargar({ estado: U })) === '1,0');
+    ok('ordenar la orden sin la urgencia se nota', orden(cargar({ estado: U, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } })) !== '1,0');
+  }
 })();
 
 }).then(() => {

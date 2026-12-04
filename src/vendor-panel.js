@@ -431,3 +431,8 @@ function restoreExcludedItem(index) {
   if (vendor) openExcludedModal(vendor);
 }
 window.restoreExcludedItem = restoreExcludedItem;
+
+// Lo escrito en el buscador de la tabla de la orden (getCurrentVendorRows).
+function vendorQuery(){
+  return normalizeName(document.getElementById('vendorSearchInput')?.value || '');
+}

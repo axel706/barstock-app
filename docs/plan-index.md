@@ -500,6 +500,17 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `delIndex()`; roto a propósito, las dos clases fallan. El grupo 6m de
   `test-index-cuentas` pasa también sobre HEAD; roto a propósito con un
   AVG/WK que no se esconde.
+- **Bloque 2, paso 16, render() (2026-12-04):** `src/render.js`, tras
+  `inventory-panel.js`: `toOrderClass`, `render()` y, con su comentario,
+  `setInventoryVendorFilter`, tal cual. `vendorQuery` (el buscador de la
+  tabla de la orden) fue al final de `vendor-panel.js`, que es quien lo
+  usa. Antes de moverlo, `test-sin-dormidos` dejó de mirar sólo el texto
+  del index (sus "ya no" son sobre render()). El grupo 6n de
+  `test-index-cuentas` (las pestañas, Inventory, la orden y su resumen,
+  Unmatched, el color de "to order", el filtro, la búsqueda y el vacío)
+  pasa también sobre HEAD; roto a propósito ordenando la orden sin la
+  urgencia (una primera versión de esa rotura no podía fallar: se
+  rehízo con datos donde el orden bueno y el roto difieren).
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
