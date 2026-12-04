@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-060019</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-061320</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1421,7 +1421,7 @@
 <script src="src/name-match.js?v=1"></script>
 <script src="src/order-math.js?v=2"></script>
 <script src="src/vendor-rules.js?v=3"></script>
-<script src="src/state.js?v=1"></script>
+<script src="src/state.js?v=2"></script>
 <script src="src/no-match.js?v=2"></script>
 <script src="src/invoice-scan.js?v=2"></script>
 <script src="src/order-compare.js?v=1"></script>
@@ -1502,41 +1502,6 @@ function setStatus(msg){
   if(bar) bar.textContent = msg;
 }
 
-function reconcileLoadedMaster(){
-  if(!Array.isArray(state.master)) return;
-  state.master = state.master.map(r => {
-    const code = String(r.code||'').trim();
-    const item = String(r.item||'').trim();
-    const onHand = parseNum(r.onHand);
-    const suggested = parseNum(r.suggested);
-    const value = Math.max(0, parseNum(r.value));
-    const vendor = String(r.vendor||inferVendor(code)||'UNKNOWN').trim().toUpperCase();
-    return {
-      ...r,
-      code,
-      item,
-      itemNorm: normalizeName(item),
-      onHand,
-      suggested,
-      value,
-      vendor,
-      toOrder: computeToOrder(onHand, suggested),
-      orderOverride: (r.orderOverride!==undefined && r.orderOverride!==null && r.orderOverride!=='') ? parseNum(r.orderOverride) : ''
-    };
-  });
-}
-function resetLegacyValuesIfNeeded(){
-  try{
-    if(localStorage.getItem(VALUE_RESET_MIGRATION_KEY)) return;
-    if(!Array.isArray(state.master) || !state.master.length){
-      localStorage.setItem(VALUE_RESET_MIGRATION_KEY, 'done');
-      return;
-    }
-    state.master = state.master.map(r => ({...r, value: 0}));
-    saveState();
-    localStorage.setItem(VALUE_RESET_MIGRATION_KEY, 'done');
-  }catch(e){}
-}
 function rowOrderHistoryMatchesItem(orderItem, row){
   const codeA = String(orderItem?.code || '').trim();
   const codeB = String(row?.code || '').trim();

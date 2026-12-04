@@ -170,3 +170,43 @@ function reconcileImportedState(raw){
     placedOrders: Array.from(new Set(placedOrders.map(v => String(v || '')).filter(Boolean)))
   };
 }
+
+// Lo que la carga hace con el maestro guardado: limpiarlo (rehacer toOrder,
+// el vendor y el nombre normalizado) y la migración vieja de valores. Viven
+// aquí, con el estado que tocan; el bloque del index las sigue llamando al
+// cargar.
+function reconcileLoadedMaster(){
+  if(!Array.isArray(state.master)) return;
+  state.master = state.master.map(r => {
+    const code = String(r.code||'').trim();
+    const item = String(r.item||'').trim();
+    const onHand = parseNum(r.onHand);
+    const suggested = parseNum(r.suggested);
+    const value = Math.max(0, parseNum(r.value));
+    const vendor = String(r.vendor||inferVendor(code)||'UNKNOWN').trim().toUpperCase();
+    return {
+      ...r,
+      code,
+      item,
+      itemNorm: normalizeName(item),
+      onHand,
+      suggested,
+      value,
+      vendor,
+      toOrder: computeToOrder(onHand, suggested),
+      orderOverride: (r.orderOverride!==undefined && r.orderOverride!==null && r.orderOverride!=='') ? parseNum(r.orderOverride) : ''
+    };
+  });
+}
+function resetLegacyValuesIfNeeded(){
+  try{
+    if(localStorage.getItem(VALUE_RESET_MIGRATION_KEY)) return;
+    if(!Array.isArray(state.master) || !state.master.length){
+      localStorage.setItem(VALUE_RESET_MIGRATION_KEY, 'done');
+      return;
+    }
+    state.master = state.master.map(r => ({...r, value: 0}));
+    saveState();
+    localStorage.setItem(VALUE_RESET_MIGRATION_KEY, 'done');
+  }catch(e){}
+}

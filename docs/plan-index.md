@@ -517,6 +517,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `test-index-cuentas` (las demás locaciones, la vista previa y copiar,
   con un PATCH por producto) pasa también sobre HEAD; roto a propósito
   sin igualar mayúsculas.
+- **Bloque 2, paso 18, limpiar el maestro al cargar (2026-12-04):**
+  `reconcileLoadedMaster` y `resetLegacyValuesIfNeeded`, al final de
+  `src/state.js`, su dueño (el estado que tocan y la llave de la
+  migración ya vivían ahí; carga antes que el bloque, que las sigue
+  llamando al arrancar). Ningún módulo nuevo. Las congelaba ya el grupo
+  2; se añadió que toOrder se rehace al cargar, y roto a propósito sin
+  rehacerlo (quitar el `.trim()` del nombre no se notaba: la carga ya
+  limpia los nombres antes).
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

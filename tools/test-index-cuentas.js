@@ -695,6 +695,16 @@ return (async () => {
     await cp2.executeCopyPrices();
     ok('copiar sin igualar mayúsculas se nota', cp2.state.master[0].value !== 24);
   }
+  {
+    // Al cargar, reconcileLoadedMaster rehace toOrder con computeToOrder: un
+    // toOrder viejo guardado en el navegador no puede sobrevivir a la carga.
+    const de = '      vendor,\n      toOrder: computeToOrder(onHand, suggested),';
+    const r = cargar({ estado: { master: [{ item: 'A', code: '1', onHand: 1, suggested: 3, toOrder: 99 }] },
+      cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, '      vendor,'); } });
+    ok('cargar sin rehacer toOrder se nota', leer(r, 'state.master[0].toOrder') === 99);
+    const b = cargar({ estado: { master: [{ item: 'A', code: '1', onHand: 1, suggested: 3, toOrder: 99 }] } });
+    ok('al cargar, toOrder se rehace', leer(b, 'state.master[0].toOrder') === 2);
+  }
 })();
 
 }).then(() => {

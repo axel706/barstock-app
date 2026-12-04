@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-061320",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-060019",
     "items": [
       "Behind-the-scenes fixes"
@@ -171,12 +177,6 @@
     "build": "20261203-220035",
     "items": [
       "MarginEdge tab locked without Money access"
-    ]
-  },
-  {
-    "build": "20261203-215356",
-    "items": [
-      "Without Money: Home order cards in bottles"
     ]
   }
 ]
