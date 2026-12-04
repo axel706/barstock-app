@@ -180,6 +180,15 @@ globales con el mismo nombre: se mueven, no se renombran.
   (`scoreMatch`, `src/name-match.js`): el apóstrofo parte "TITO S" en dos
   palabras. Se salva porque el conteo prueba antes el nombre exacto y el
   "contiene"; un nombre con apóstrofo y otra palabra no casaría.
+- **Las categorías escritas dos veces**: `CATEGORIES` (lo que salió del
+  bloque) y `CATS` (dentro del IIFE de `src/auto-category.js`) son la
+  misma lista, ahora en el mismo archivo. A juntar.
+- **Copy prices lee `inventory_items` sin paginar** (`initCopyPricesPanel`
+  y `executeCopyPrices`, aún en el bloque 2): con más de 1000 productos en
+  la locación de origen, PostgREST corta en silencio y los que quedan
+  fuera no copian su precio. Tampoco mira si la locación está archivada.
+- **La categoría no se guarda en el navegador**: `loadState` no la lee, la
+  trae la nube. Sin nube, la lista de Settings sale sin ninguna elegida.
 - **`normalizeLooseName` y `tokenKey` no los usa nadie** (siguen en el
   bloque 2, tras las ediciones del inventario): código muerto, a quitar en
   la fase 3.
@@ -433,6 +442,16 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   renombrar, bsSaveItemFields sin tocar el on hand, par a 0 y borrar) pasa
   también sobre HEAD; roto a propósito dejando pasar un repetido y
   mandando el on hand desde bsSaveItemFields.
+- **Bloque 2, paso 10, las categorías (2026-12-04):** al FINAL de
+  `src/auto-category.js` (su dueño), fuera del IIFE: `openCategoryModal`,
+  `saveCategoryFromModal`, `CATEGORIES`, `renderCategorySettings` y
+  `saveCategoryInline`, tal cual. Es el primer pedazo que va a un módulo
+  que carga DESPUÉS del bloque: se puede porque nada las llama mientras
+  carga la página (sólo un clic, abrir Settings › Categories o la revisión
+  de auto-category). Copy prices, que vivía entre ellas, se queda. El
+  grupo 6i de `test-index-cuentas` corre auto-category.js tras el bloque,
+  como el index, y pasa también sobre HEAD; roto a propósito sin poner la
+  categoría en memoria.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

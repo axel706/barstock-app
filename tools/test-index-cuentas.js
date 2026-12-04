@@ -21,7 +21,9 @@ catch (e) {
   console.error('\nFalta jsdom. Una vez:\n\n  npm install\n\nY despues:  npm test\n');
   process.exit(2);
 }
-const { cargar, leer } = require('./cargar-index');
+const { cargar, leer, correr } = require('./cargar-index');
+const fs = require('fs');
+const path = require('path');
 
 let pasa = 0, falla = 0;
 function ok(n, c, d) {
@@ -401,6 +403,38 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   r.__nube.length = 0;
   r.openEditModal(1); await r.deleteEditedItem();
   eq('borrar va por BarStockItemEdit y cierra el modal', [r.__nube, leer(r, 'currentEditIndex')], [[['borrar', 'Bulleit Bourbon']], null]);
+  }).then(async () => {
+  // ── 6i ────────────────────────────────────────────────────────────
+  // Las categorías: el modal de una fila y la lista de Settings. Salieron
+  // al final de src/auto-category.js, que carga DESPUÉS del bloque: aquí
+  // se corre tras él, como en el index, y también sobre el código de
+  // antes (donde auto-category no las define y no estorba).
+  grupo('6i. Categorías: el modal, la lista de Settings y guardarlas');
+  const C = { master: [
+    { item: "Tito's Vodka", code: '100200', vendor: 'LOOP', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '', category: 'Vodka' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', vendor: 'SOUTHERN', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 }
+  ] };
+  const r = cargar({ estado: C, antes(w) {
+    w.BARSTOCK_CONFIG = { LOCATION_NAME: 'DEVELOP', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_KEY: 'k' };
+    w.__pide = [];
+    w.fetch = async (u, o) => { w.__pide.push([(o && o.method) || 'GET', String(u).replace('https://x.supabase.co', ''), o && o.body]); return { ok: true, json: async () => [{ id: 'L1' }] }; };
+  } });
+  correr(r, fs.readFileSync(path.join(__dirname, '..', 'src/auto-category.js'), 'utf8'), 'auto-category.js');
+  const $ = (id) => r.document.getElementById(id);
+  r.openCategoryModal(1);
+  eq('el modal: el producto, su proveedor y su categoría', [$('categoryModalItem').textContent, $('categoryModalSelect').value, $('categoryModalBg').classList.contains('hidden')], ['Bulleit Bourbon · SOUTHERN', '', false]);
+  $('categoryModalSelect').value = 'Whiskey & Bourbon';
+  await r.saveCategoryFromModal();
+  eq('guardar: la locación y un PATCH sólo de la categoría', r.__pide,
+     [['GET', '/rest/v1/locations?name=eq.DEVELOP&select=id', undefined], ['PATCH', '/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Bulleit%20Bourbon', '{"category":"Whiskey & Bourbon"}']]);
+  eq('y la fila de memoria, con el modal cerrado', [leer(r, 'state.master[1].category'), $('categoryModalBg').classList.contains('hidden')], ['Whiskey & Bourbon', true]);
+  r.__pide.length = 0;
+  r.renderCategorySettings();
+  // Elegida, sólo la de Bulleit: la categoría no se guarda en el
+  // navegador (loadState no la lee), la trae la nube.
+  eq('la lista de Settings: una fila por producto, once categorías cada una', [$('catSettingsList').children.length, $('catSettingsList').querySelectorAll('option').length, $('catSettingsList').querySelectorAll('option[selected]').length], [2, 22, 1]);
+  await r.saveCategoryInline("Tito's Vodka", '');
+  eq('quitarla desde la lista la deja en null', [leer(r, 'state.master[0].category'), r.__pide[1]], [null, ['PATCH', "/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Tito's%20Vodka", '{"category":null}']]);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -443,6 +477,18 @@ return (async () => {
   u.document.getElementById('newItemName').value = "Tito's Vodka";
   await u.saveNewInventoryItem();
   ok('crear un repetido se nota', u.state.master.filter(x => x.item === "Tito's Vodka").length !== 1);
+  {
+    const de = 'state.master[idx].category = category;';
+    const ac = fs.readFileSync(path.join(__dirname, '..', 'src/auto-category.js'), 'utf8');
+    const c = cargar({ estado: ESTADO, antes(w) { w.BARSTOCK_CONFIG = { LOCATION_NAME: 'DEVELOP', SUPABASE_URL: 'u', SUPABASE_KEY: 'k' }; w.fetch = async () => ({ json: async () => [{ id: 'L1' }] }); },
+      cambiar: (s) => s.includes(de) ? s.replace(de, '') : s });
+    // Donde esté (el bloque antes de moverlo, auto-category después).
+    correr(c, ac.includes(de) ? ac.replace(de, '') : ac, 'auto-category.js');
+    if (!(ac.includes(de) || require('./cargar-index').delIndex().includes(de))) throw new Error('no está: ' + de);
+    c.openCategoryModal(0); c.document.getElementById('categoryModalSelect').value = 'Gin';
+    await c.saveCategoryFromModal();
+    ok('guardar la categoría sin ponerla en memoria se nota', c.state.master[0].category !== 'Gin');
+  }
 })();
 
 }).then(() => {

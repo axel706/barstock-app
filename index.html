@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-040903</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-042139</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -2674,63 +2674,6 @@ function restoreExcludedItem(index) {
 }
 window.restoreExcludedItem = restoreExcludedItem;
 
-function openCategoryModal(idx) {
-  const r = state.master[idx];
-  if (!r) return;
-  document.getElementById('categoryModalItem').textContent = r.item + (r.vendor ? ' · ' + r.vendor : '');
-  document.getElementById('categoryModalSelect').value = r.category || '';
-  document.getElementById('categoryModalSelect').dataset.idx = idx;
-  document.getElementById('categoryModalBg').classList.remove('hidden');
-}
-window.openCategoryModal = openCategoryModal;
-
-async function saveCategoryFromModal() {
-  const sel = document.getElementById('categoryModalSelect');
-  const idx = parseInt(sel.dataset.idx);
-  const category = sel.value || null;
-  const r = state.master[idx];
-  if (!r) return;
-  const { url, key } = { url: window.BARSTOCK_CONFIG.SUPABASE_URL, key: window.BARSTOCK_CONFIG.SUPABASE_KEY };
-  const locationId = await (async () => {
-    const res = await fetch(`${url}/rest/v1/locations?name=eq.${encodeURIComponent(window.BARSTOCK_CONFIG.LOCATION_NAME)}&select=id`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-    const d = await res.json(); return d[0].id;
-  })();
-  await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${locationId}&item_name=eq.${encodeURIComponent(r.item)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: 'return=minimal' },
-    body: JSON.stringify({ category })
-  });
-  state.master[idx].category = category;
-  document.getElementById('categoryModalBg').classList.add('hidden');
-  render();
-}
-window.saveCategoryFromModal = saveCategoryFromModal;
-
-const CATEGORIES = ['', 'Vodka', 'Gin', 'Tequila & Mezcal', 'Whiskey & Bourbon', 'Rum', 'Brandy & Cognac', 'Liqueur', 'Wine', 'Beer & Cider', 'Non-Alcoholic'];
-
-function renderCategorySettings() {
-  const list = document.getElementById('catSettingsList');
-  if (!list || !state.master) return;
-  const q = (document.getElementById('catSettingsSearch')?.value || '').toLowerCase();
-  const filter = document.getElementById('catSettingsFilter')?.value || '';
-  const items = state.master.filter(r => {
-    if (q && !r.item.toLowerCase().includes(q)) return false;
-    if (filter === 'unassigned') return !r.category;
-    if (filter && filter !== 'unassigned') return r.category === filter;
-    return true;
-  });
-  list.innerHTML = items.map((r) => {
-    const opts = CATEGORIES.map(c => `<option value="${c}" ${r.category === c ? 'selected' : ''}>${c || '— none —'}</option>`).join('');
-    const safeItemName = escapeHtml(r.item).replace(/'/g, "&#39;");
-    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:var(--muted)">
-      <span style="flex:1;font-size:12px;color:var(--text)">${escapeHtml(r.item)}</span>
-      <span style="font-size:11px;color:var(--sub);min-width:60px">${r.vendor || ''}</span>
-      <select style="background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:3px 6px;font-size:12px" onchange="saveCategoryInline('${safeItemName}', this.value)">${opts}</select>
-    </div>`;
-  }).join('') || '<div class="small muted" style="padding:10px">No items found.</div>';
-}
-window.renderCategorySettings = renderCategorySettings;
-
 // ── Copy Prices ──────────────────────────────────────────────────────────────
 async function initCopyPricesPanel() {
   const { url, key } = window.BARSTOCK_CONFIG ? { url: window.BARSTOCK_CONFIG.SUPABASE_URL, key: window.BARSTOCK_CONFIG.SUPABASE_KEY } : {};
@@ -2819,22 +2762,6 @@ async function executeCopyPrices() {
 }
 window.executeCopyPrices = executeCopyPrices;
 
-async function saveCategoryInline(itemName, category) {
-  const r = state.master.find(m => m.item === itemName);
-  if (!r) { console.warn('saveCategoryInline: item not found', itemName); return; }
-  const url = window.BARSTOCK_CONFIG.SUPABASE_URL;
-  const key = window.BARSTOCK_CONFIG.SUPABASE_KEY;
-  const locRes = await fetch(`${url}/rest/v1/locations?name=eq.${encodeURIComponent(window.BARSTOCK_CONFIG.LOCATION_NAME)}&select=id`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-  const locData = await locRes.json();
-  const locationId = locData[0].id;
-  await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${locationId}&item_name=eq.${encodeURIComponent(r.item)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: 'return=minimal' },
-    body: JSON.stringify({ category: category || null })
-  });
-  r.category = category || null;
-}
-window.saveCategoryInline = saveCategoryInline;
 
 
 
@@ -3077,7 +3004,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/chip-glow.js"></script>
 <script src="src/no-match-cloud.js"></script>
 <script src="src/typeface.js?v=tf1"></script>
-<script src="src/auto-category.js?v=cat1"></script>
+<script src="src/auto-category.js?v=cat2"></script>
 <script src="src/item-shapes.js?v=shp2"></script>
 <script src="src/bottle-profiles.js?v=btl65"></script>
 <script src="src/bottle-assign.js?v=btl34"></script>
