@@ -147,7 +147,9 @@ grupo('ya no hay interruptor de dormidos');
 grupo('ni la lista del móvil ni la del escritorio lo consultan ya');
 {
   const inv = fs.readFileSync(path.join(RAIZ, 'src/mobile-inventory.js'), 'utf8');
-  const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  // El index y lo que salió de su bloque grande a src/ (docs/plan-index.md,
+  // fase 2): render() puede vivir fuera y esto tiene que seguir mirándolo.
+  const idx = require('./cargar-index').delIndex();
   prueba('mobile-inventory no lo menciona', !/BarStockDormant/.test(inv));
   prueba('ni guarda el interruptor', !/_verDormidos/.test(inv));
   prueba('index.html tampoco', !/BarStockDormant/.test(idx));
