@@ -347,8 +347,11 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
 
   grupo('9. El orden de carga');
   const iMod = INDEX.indexOf('src/desk-shell.js');
-  const iOpen = INDEX.indexOf('window.bsOpenSection = function');
+  // bsOpenSection vivía en un <script> del index; desde la fase 2 de
+  // docs/plan-index.md la define src/sections.js, que tiene que cargar antes.
+  const iOpen = INDEX.indexOf('src/sections.js');
   prueba('desk-shell.js carga', iMod > 0);
+  prueba('sections.js define bsOpenSection', /window\.bsOpenSection = function/.test(leer('src/sections.js')));
   prueba('después de quien define bsOpenSection', iOpen > 0 && iMod > iOpen);
   const iCss = INDEX.indexOf('styles/desk-shell.css');
   prueba('la hoja va después de app.css', iCss > INDEX.indexOf('styles/app.css'));

@@ -257,6 +257,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   (2026-12-04):** `src/item-info.js`, nuevo por lo mismo (desk-inventory
   sólo la abre), en su sitio tras `#itemInfoModalBg`. Capturas iguales,
   datos de verdad iguales, y en la app la ficha se abre con sus cifras.
+- **Bloque 10, abrir y cerrar secciones (2026-12-04):** `src/sections.js`,
+  nuevo: lo usan el teléfono y el escritorio, así que no es de
+  desk-shell (que además carga después y lo necesita antes). En el mismo
+  sitio, con sus escuchas en el mismo orden. `test-armazon-escritorio`
+  congelaba el orden buscando el texto de la definición en el index:
+  ahora mira que `sections.js` la define y carga antes que desk-shell
+  (comprobado que falla si se carga después). En la app, una sección se
+  abre y se cierra.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
