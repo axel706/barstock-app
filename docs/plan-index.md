@@ -1,0 +1,153 @@
+# Partir `index.html` sin romper nada
+
+Axel, 2026-12-04: "que nos deshagamos de ese índex monolítico […] pero sí
+tengo también bastante miedo de que dañes todo ese tema": el tiempo real y
+la matemática de inventario y órdenes. Este documento es el mapa (hecho
+sólo leyendo, sin tocar nada) y el camino.
+
+**La regla de todo el proyecto: mover sin cambiar.** Mientras se parte el
+index, ninguna cuenta se mejora ni se arregla; sólo cambia de archivo. Lo
+que se encuentre roto se apunta aquí y se arregla DESPUÉS, en su propio
+cambio.
+
+---
+
+## 1. El mapa
+
+`index.html`: 7,612 líneas, 382 KB. 187 `<script src>` y 15 bloques de
+JavaScript escritos dentro (5,365 líneas). Casi todo está en UNO.
+
+| Bloque | Línea | Líneas | Qué es |
+|---|---|---|---|
+| 0 | 160 | 89 | la cortina (centro de la pantalla) |
+| 1 | 274 | 92 | el fotograma del logo |
+| **2** | **1420** | **4,162** | **el monolito: estado, órdenes, inventario, modales, importar** |
+| 3 | 5762 | 37 | botón de escaneo |
+| 4, 5 | 5803 | 52 | escuchas de eventos (inventario y órdenes) |
+| 6 | 5883 | 69 | **tiempo real de órdenes** (`postgres_changes`) |
+| 7 | 5956 | 60 | **tiempo real de No Match** |
+| 8 | 6020 | 63 | pulido de UX |
+| 9 | 6188 | 22 | lo que corre mientras arranca |
+| 10 | 6217 | 244 | navegación entre secciones (`bsScrollTo`…) |
+| 11 | 6528 | 108 | selector de fondos |
+| 12 | 6850 | 42 | frases de carga |
+| 13 | 7262 | 242 | ficha de un artículo (lee snapshots y órdenes) |
+| 14 | 7514 | 83 | Order analysis |
+
+El tiempo real del INVENTARIO ya no vive aquí: es `src/inventory-realtime.js`.
+En el index quedan el de órdenes y el de No Match (bloques 6 y 7).
+
+### El bloque 2, por tema (260 definiciones)
+
+| Tema | Funciones | Líneas |
+|---|---|---|
+| Órdenes (proveedores, colocar, excluir, LOOP, JPG, PDF, CSV) | 72 | ~1,140 |
+| Inventario y su edición (fichas, categorías, par, copiar precios) | 57 | ~1,365 |
+| Estado y guardado (`state`, `localStorage`, respaldos) | 13 | ~270 |
+| Pintar y avisos (`render`, `setStatus`, modales) | 26 | ~400 |
+| Importar y escanear facturas | 8 | ~220 |
+| No Match | 9 | ~140 |
+| Lo demás (utilidades sueltas) | 74 | ~630 |
+
+### Quién depende del index (lo que no se ve)
+
+- **97 nombres del index los usan módulos de `src/`** (y `lib/`) por su
+  nombre suelto. Los que más: `state` (73 módulos), `render` (41),
+  `setStatus` (31), `badge` (15), `parAdjustments` (14), `saveState` (13),
+  `escapeHtml` (11), `bsOpenSection` y `showSettingsPanel` (9),
+  `getActiveVendors`, `normalizeName` y `parseNum` (8), y la cuenta de
+  órdenes: `getEffectiveOrder`, `getOrderRowsForVendor`,
+  `computeOrderSubtotal` (6), `computeToOrder`, `updateFinalOrder` (5),
+  `isRowPlaced` (4). Es lo que Axel intuía: "módulos que ya están
+  separados siguen teniendo conexiones en el index".
+- **131 `onclick=""` en el HTML** llaman a 38 funciones del index.
+  Tienen que seguir siendo globales con el mismo nombre.
+- **`let state = loadState()`** es una variable global LÉXICA, no
+  `window.state`: los demás scripts la ven por su nombre. Seguirá así si
+  se mueve a un archivo clásico (sin `type="module"`) que cargue antes que
+  todos los que la usan.
+- Seis módulos reemplazan partes de `state` (`count-skip`, `cycle-open`,
+  `inventory-realtime`, `order-history-ui`, `orders-cloud`,
+  `quick-order`).
+- `replaceInventoryMaster` (la que borra la tabla entera y reinserta) se
+  llama desde CINCO sitios del index y uno de `count-finish`.
+- El index escribe directo en Supabase en `locations` e
+  `inventory_items` (categorías, copiar precios) y lee
+  `inventory_snapshots` y `vendor_order_items` (la ficha del bloque 13).
+
+### El hallazgo que cambia el orden
+
+**La matemática de órdenes del index no la prueba nadie con el código de
+verdad.** 87 pruebas leen `index.html`, pero como TEXTO (que exista un id,
+el orden de carga). Las que necesitan `getEffectiveOrder`,
+`computeToOrder` o `autoOrder` (`test-orders-screen`, `test-quick-movil`,
+`test-order-add`, `test-saltar-conteo`…) se escriben su propia imitación
+de una línea. Hoy, si al mover se rompe la cuenta de verdad, las 209
+suites siguen en verde. Por eso la red va ANTES que el primer movimiento.
+
+---
+
+## 2. El camino
+
+### Fase 1 · La red (antes de mover nada)
+
+1. **Ejecutar el monolito en las pruebas.** Un cargador que saca el
+   bloque 2 tal cual del `index.html` y lo corre en jsdom con un
+   inventario y unas órdenes de mentira (inventados: el repo es público).
+   Sobre él, pruebas que CONGELAN lo que da hoy: `computeToOrder`,
+   `getEffectiveOrder` (con y sin cantidad a mano, UNKNOWN, semana
+   saltada), `autoOrder`, `getOrderRowsForVendor`,
+   `computeOrderSubtotal`, `isRowPlaced`, `updateFinalOrder`,
+   `resetOnHand` (con la nube simulada), `saveState`/`loadState` y lo que
+   escribe `render()`. Cada prueba se rompe a propósito una vez para ver
+   que falla. El cargador sigue al código: el día que esa parte salga a
+   `src/`, la misma prueba la carga de allí y tiene que dar lo mismo.
+2. **Comparación con datos de verdad, fuera del repo.** Leer (sólo leer)
+   el inventario y las órdenes de cada locación, pasarlos por la cuenta
+   de hoy y guardar el resultado en el scratchpad. Después de cada paso,
+   otra vez: botella a botella y centavo a centavo. Nunca entra al repo.
+3. **El tiempo real, probado.** Un evento de `postgres_changes` simulado
+   para órdenes y No Match (bloques 6 y 7) y para el inventario: tiene
+   que llegar a `state` y repintar igual que hoy.
+4. **Capturas.** Playwright con los datos de mentira: Home, Inventory,
+   Orders (Open, Sent, Invoices), Running out, Counts, en iPhone, iPad y
+   escritorio. Se guardan las de hoy y se comparan después de cada paso.
+   Atrapa lo encimado o lo corrido, que una prueba de texto no ve.
+
+### Fase 2 · Mover, un pedazo por commit
+
+De menos a más riesgo. Cada paso: mover, subir el `?v=`, sello y
+changelog ("Behind-the-scenes fixes"), `npm test` entero, la
+comparación con datos de verdad y las capturas. Si algo cambia, se
+deshace ESE paso.
+
+1. Los bloques chicos y aislados: 3, 4, 5, 8, 9, 11, 12.
+2. El tiempo real de órdenes y de No Match (6, 7) a `src/`, con su prueba.
+3. La navegación (10), la ficha del artículo (13) y Order analysis (14).
+4. Del bloque 2, primero lo que no depende de nada: las utilidades
+   (`parseNum`, `escapeHtml`, `fmtMoney`, `setStatus`, `setButtonBusy`…).
+5. La cuenta de órdenes, a UN módulo (`computeToOrder`,
+   `getEffectiveOrder`, `autoOrder`, `isRowPlaced`,
+   `getOrderRowsForVendor`, `computeOrderSubtotal`). Las pruebas que
+   hoy la imitan pasan a usar la de verdad.
+6. El estado y su guardado (`state`, `loadState`, `saveState`,
+   respaldos), cargado antes que todo lo que lo lee.
+7. Proveedores y códigos, edición de artículos, No Match, importar y
+   escanear, exportar (JPG, PDF, CSV), y al final `render` y la tabla
+   vieja.
+
+Los 38 nombres de los `onclick` y los 97 que usa `src/` se quedan
+globales con el mismo nombre: se mueven, no se renombran.
+
+### Fase 3 · Después, ya con todo en su sitio
+
+- Borrar lo que ya no usa nadie (la estructura vieja de Inventory del
+  escritorio, ya en "Pendientes conocidos"; el modo focus, que Axel quitó
+  pero cuyo código sigue aquí). Una cosa por commit.
+- Arreglar lo apuntado en la fase 2, cada arreglo con su prueba.
+
+---
+
+## 3. Lo que se apunta al mover (sin arreglarlo todavía)
+
+- *(vacío)*
