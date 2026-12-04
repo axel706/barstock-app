@@ -128,7 +128,8 @@ grupo('dos pasos en la misma caja');
 }
 
 grupo('resetOnHand no usa el confirm() del navegador en el telefono');
-const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+// Vivía en index.html; desde la fase 2 de docs/plan-index.md, en src/data-tools.js.
+const html = fs.readFileSync(path.join(RAIZ, 'src', 'data-tools.js'), 'utf8');
 const fuente = sacar(html, 'async function resetOnHand(');
 async function correr(o) {
   const w = dom();

@@ -267,6 +267,40 @@ grupo('6b. No Match: crear, enlazar, ignorar');
     eq('sólo LOOP con código de números, y su cantidad', x.__hoja, [{ catRefId: '100200', Quantity: 15 }, { catRefId: '100300', Quantity: 3 }]);
     ok('sin nada de LOOP, avisa y no sale', x.exportLoopCsvFromRows([]) === false && x.__alertas.length === 1);
   }
+  // ── 6f ────────────────────────────────────────────────────────────
+  // Respaldos: sacar y meter. Congelado al sacarlo a src/data-tools.js.
+  // importBackup y resetMaster REASIGNAN `state` (un let de state.js)
+  // desde otro archivo: aquí se comprueba que el estado nuevo es el que
+  // ven los demás.
+  grupo('6f. Respaldos: sacar, meter y borrar el maestro');
+  return (async () => {
+    const r = cargar({ estado: ESTADO, antes(w) {
+      w.__blobs = []; w.__nube = [];
+      w.Blob = class { constructor(p) { w.__blobs.push(p.join('')); } };
+      w.URL.createObjectURL = () => 'blob:x'; w.URL.revokeObjectURL = () => {};
+      w.confirm = () => true; w.alert = () => {};
+      w.BarStockInventoryCloud = {
+        replaceInventoryMaster: (m, o) => { w.__nube.push('inventario:' + m.length + ':' + !!(o && o.force)); return Promise.resolve(); },
+        deleteAllInventoryItems: () => { w.__nube.push('borrar-inventario'); return Promise.resolve(); },
+        touchWeeklyReset: () => Promise.resolve()
+      };
+      w.BarStockNoMatchCloud = { replaceNoMatches: (l) => { w.__nube.push('nomatch:' + l.length); return Promise.resolve(); } };
+      w.BarStockOrdersCloud = { replaceOrders: (l) => { w.__nube.push('ordenes:' + l.length); return Promise.resolve(); }, deleteAllOrders: () => { w.__nube.push('borrar-ordenes'); return Promise.resolve(); } };
+    } });
+    r.HTMLAnchorElement.prototype.click = () => {};
+    r.exportBackup();
+    const resp = JSON.parse(r.__blobs[0]);
+    eq('el respaldo lleva el estado, los alias y su versión', [resp.version, resp.state.master.length, typeof resp.aliases, Object.keys(resp.priceAliases)], ['2.6.3', 7, 'object', ['byCode', 'byDesc']]);
+    const nuevoEstado = { master: [{ item: 'Solo Uno', code: '9', onHand: 1, suggested: 2 }], noMatches: [], orderHistory: [] };
+    await r.importBackup({ text: async () => JSON.stringify({ state: nuevoEstado, aliases: { X: 'SOLO UNO' } }) });
+    eq('meter un respaldo cambia el estado que ven todos', leer(r, 'state.master.map(x => x.item)'), ['Solo Uno']);
+    eq('y lo manda a la nube, con force', r.__nube, ['inventario:1:true', 'nomatch:0', 'ordenes:0']);
+    eq('los alias, también', leer(r, 'aliases'), { X: 'SOLO UNO' });
+    r.__nube.length = 0;
+    await r.resetMaster();
+    eq('borrar el maestro: la nube primero', r.__nube, ['borrar-inventario', 'nomatch:0', 'borrar-ordenes']);
+    eq('y el estado queda vacío', leer(r, 'state.master.length'), 0);
+  })();
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
 grupo('7. La red atrapa un cambio (código roto a propósito)');

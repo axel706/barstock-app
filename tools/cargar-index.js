@@ -35,7 +35,7 @@ const CTX = new WeakMap();
 const MARCA = "function loadTheme(){ try{return localStorage.getItem(THEME_KEY) || 'dark';}catch{return 'dark';} }";
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js'];
+const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
@@ -118,4 +118,12 @@ function leer(w, expr) {
   const v = w[k]; delete w[k]; return v;
 }
 
-module.exports = { cargar, bloqueGrande, bloqueCon, leer, correr, MARCA };
+// El código que era el index: él más lo que ya salió de su bloque grande.
+// Para las pruebas que buscan algo "en todo lo del index" y tienen que
+// seguir encontrándolo aunque se mueva.
+function delIndex() {
+  return [fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8')]
+    .concat(SALIDOS.map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8'))).join('\n');
+}
+
+module.exports = { cargar, bloqueGrande, bloqueCon, leer, correr, delIndex, MARCA, SALIDOS };

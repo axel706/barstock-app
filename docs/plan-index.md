@@ -384,6 +384,15 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   lo que va al CSV de LOOP) y una rotura a propósito; pasan también sobre
   HEAD. Fijado tal como está: la orden de la semana incluye lo ya
   colocado.
+- **Bloque 2, paso 7, reiniciar y respaldar (2026-12-04):**
+  `src/data-tools.js`, tras `order-export.js`: de `resetOnHand` (con sus
+  comentarios) a `resetOrderHistory`, tal cual. `test-reinicio` leía
+  `resetOnHand` del index: ahora del módulo (roto a propósito: 3 MAL).
+  Los respaldos no tenían prueba: el grupo 6f de `test-index-cuentas`
+  (sacar, meter con `force`, borrar el maestro, y que el `state`
+  REASIGNADO desde este archivo es el que ven los demás); roto a
+  propósito sin `force` (2 MAL) y asignando a `window.state` en vez de a
+  `state` (2 MAL). Pasa también sobre HEAD.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

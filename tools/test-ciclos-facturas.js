@@ -349,7 +349,10 @@ grupo('los tres caminos de abrir ciclo dejan constancia');
     /await registrar\(origen\)/.test(co) &&
     co.indexOf('await registrar(origen)') > co.indexOf('async function settle'));
 
-  prueba('camino 1 · el botón', /settle\?\.\('reset'\)/.test(idx));
+  // resetOnHand vivía en index.html; desde la fase 2 de docs/plan-index.md,
+  // en src/data-tools.js.
+  const dt = fs.readFileSync(path.join(RAIZ, 'src/data-tools.js'), 'utf8');
+  prueba('camino 1 · el botón', /settle\?\.\('reset'\)/.test(dt));
   prueba('camino 2 · importar archivo', /settle\?\.\('file'\)/.test(idx));
   prueba('camino 3 · cerrar un conteo', /settle\?\.\('count'\)/.test(cf));
 

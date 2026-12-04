@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-033036",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-031840",
     "items": [
       "Behind-the-scenes fixes"
@@ -173,12 +179,6 @@
     "items": [
       "People: Orders and invoices can be turned on or off",
       "Without it: no Sent or Invoices; Sold and Spent covered"
-    ]
-  },
-  {
-    "build": "20261203-001214",
-    "items": [
-      "Past days and weeks in Locations on the computer too"
     ]
   }
 ]
