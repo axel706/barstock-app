@@ -33,8 +33,9 @@ const RAIZ = path.join(__dirname, '..');
 const CTX = new WeakMap();
 // Era `const BASE_STORAGE_KEY…`; esa línea se fue con el estado a src/state.js.
 // Era la primera línea de loadTheme; el tema se fue a src/apariencia.js.
-// Ahora es el arranque del bloque, que se queda en él hasta el final.
-const MARCA = 'reconcileLoadedMaster();\nresetLegacyValuesIfNeeded();';
+// Ahora es el arranque del bloque, que se queda en él hasta el final (la
+// segunda línea era resetLegacyValuesIfNeeded, quitada en la fase 3).
+const MARCA = 'reconcileLoadedMaster();\nsaveState();';
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
 const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js', 'src/menus.js'];
@@ -84,10 +85,10 @@ function cargar(op) {
     const suf = String(w.BARSTOCK_CONFIG.LOCATION_NAME).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     w.localStorage.setItem('crown_inventory_v14_' + suf, JSON.stringify(op.estado));
   }
-  // La migración de una sola vez que pone los precios a 0
-  // (resetLegacyValuesIfNeeded) ya corrió en cualquier navegador de
-  // verdad; se marca hecha salvo que la prueba quiera verla correr.
-  if (!op.migracionPendiente) w.localStorage.setItem('crown_inventory_value_reset_v241', 'done');
+  // La marca de la migración vieja que ponía los precios a 0 (quitada en
+  // la fase 3): se pone como en cualquier navegador de verdad, salvo que
+  // la prueba quiera un navegador nuevo, sin ella.
+  if (!op.sinMarcaVieja) w.localStorage.setItem('crown_inventory_value_reset_v241', 'done');
   if (op.antes) op.antes(w);
   // Lo que ya salió del bloque grande a src/ se corre antes que él, como
   // en el index (cada uno con su <script src> justo antes del bloque).

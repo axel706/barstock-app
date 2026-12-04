@@ -34,7 +34,6 @@ const ALIAS_KEY = `crown_inventory_aliases_v14_${getActiveStorageSuffix()}`;
 const LEGACY_STORAGE_KEYS = ['crown_inventory_v13','crown_inventory_v15'];
 const LEGACY_ALIAS_KEYS = ['crown_inventory_aliases_v13','crown_inventory_aliases_v15'];
 const THEME_KEY = 'crown_inventory_theme';
-const VALUE_RESET_MIGRATION_KEY = 'crown_inventory_value_reset_v241';
 const PRICE_ALIAS_KEY = `crown_inventory_price_aliases_v1_${getActiveStorageSuffix()}`;
 const SECTION_STATE_KEY = `crown_inventory_section_visibility_${getActiveStorageSuffix()}`;
 let state = loadState();
@@ -197,16 +196,4 @@ function reconcileLoadedMaster(){
       orderOverride: (r.orderOverride!==undefined && r.orderOverride!==null && r.orderOverride!=='') ? parseNum(r.orderOverride) : ''
     };
   });
-}
-function resetLegacyValuesIfNeeded(){
-  try{
-    if(localStorage.getItem(VALUE_RESET_MIGRATION_KEY)) return;
-    if(!Array.isArray(state.master) || !state.master.length){
-      localStorage.setItem(VALUE_RESET_MIGRATION_KEY, 'done');
-      return;
-    }
-    state.master = state.master.map(r => ({...r, value: 0}));
-    saveState();
-    localStorage.setItem(VALUE_RESET_MIGRATION_KEY, 'done');
-  }catch(e){}
 }

@@ -21,7 +21,6 @@ document.getElementById('placeOrderBtn').addEventListener('click', ()=>placeCurr
 
 
 reconcileLoadedMaster();
-resetLegacyValuesIfNeeded();
 saveState();
 applyTheme(loadTheme());
 

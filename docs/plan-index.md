@@ -150,11 +150,11 @@ globales con el mismo nombre: se mueven, no se renombran.
 
 ## 3. Lo que se apunta al mover (sin arreglarlo todavía)
 
-- **Una migración vieja borra precios** (`resetLegacyValuesIfNeeded`,
-  marca `crown_inventory_value_reset_v241`): en un navegador que nunca la
-  corrió y tiene un inventario guardado, pone TODOS los precios a 0 una
-  vez. Hoy no hace daño (el inventario se vuelve a leer de la nube), pero
-  es código que borra sin razón vigente. Candidata a quitarse en la fase 3.
+- ~~Una migración vieja borra precios (`resetLegacyValuesIfNeeded`,
+  marca `crown_inventory_value_reset_v241`)~~: quitada en la fase 3
+  (2026-12-04). Sólo escribía en el navegador, nunca en la nube. La
+  prueba (un navegador sin la marca conserva sus precios) está en
+  `test-index-cuentas`.
 - **`toOrder` guardado no vale nada**: al arrancar se recalcula siempre
   como par − lo contado redondeado. Lo que se guarde ahí se pisa.
 - `getOrderRowsForVendor` compara el proveedor tal cual (`'loop'` no casa

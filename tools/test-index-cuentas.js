@@ -156,12 +156,12 @@ grupo('5. Cambiar una cantidad a mano (updateFinalOrder / resetFinalOrder)');
 }
 
 {
-  // La migración de una sola vez (crown_inventory_value_reset_v241): en un
-  // navegador que nunca la corrió, pone TODOS los precios guardados a 0.
-  // Apuntada en docs/plan-index.md; aquí sólo se congela.
-  const w = nuevo({ migracionPendiente: true });
-  eq('sin la marca, los precios guardados quedan en 0', w.state.master.map(r => r.value), [0, 0, 0, 0, 0, 0, 0]);
-  eq('y deja la marca puesta', w.localStorage.getItem('crown_inventory_value_reset_v241'), 'done');
+  // Había una migración de una sola vez (crown_inventory_value_reset_v241)
+  // que, en un navegador sin su marca, ponía TODOS los precios guardados a
+  // 0 al arrancar. Se quitó (fase 3 de docs/plan-index.md): un navegador
+  // nuevo conserva los precios que tenga.
+  const w = nuevo({ sinMarcaVieja: true });
+  ok('sin la marca vieja, los precios guardados se quedan', w.state.master.some(r => r.value > 0));
 }
 
 // ── 6 ───────────────────────────────────────────────────────────────
