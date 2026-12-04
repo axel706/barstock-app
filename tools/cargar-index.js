@@ -32,6 +32,9 @@ const RAIZ = path.join(__dirname, '..');
 // la ventana, jsdom lo devuelve envuelto y vm ya no lo reconoce.
 const CTX = new WeakMap();
 const MARCA = "const BASE_STORAGE_KEY = 'crown_inventory_v14';";
+// Los pedazos del bloque grande que ya viven en src/, en el orden en que el
+// index los carga antes de él (fase 2 de docs/plan-index.md).
+const SALIDOS = ['src/utiles.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
@@ -83,8 +86,19 @@ function cargar(op) {
   // verdad; se marca hecha salvo que la prueba quiera verla correr.
   if (!op.migracionPendiente) w.localStorage.setItem('crown_inventory_value_reset_v241', 'done');
   if (op.antes) op.antes(w);
-  const src = op.cambiar ? op.cambiar(codigo) : codigo;
-  correr(w, src);
+  // Lo que ya salió del bloque grande a src/ se corre antes que él, como
+  // en el index (cada uno con su <script src> justo antes del bloque).
+  // `cambiar` recibe TODO junto (estos archivos y el bloque): la prueba de
+  // que la red atrapa un cambio sigue valiendo para lo que se movió, y el
+  // texto que rompe se busca donde esté. Después se vuelve a partir.
+  const SEP = '\n/*__cargar_index_corte__*/\n';
+  const partes = SALIDOS.map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8')).concat([codigo]);
+  let todo = partes.join(SEP);
+  if (op.cambiar) todo = op.cambiar(todo);
+  const trozos = todo.split(SEP);
+  if (trozos.length !== partes.length) throw new Error('cargar-index: cambiar() rompió el corte entre archivos');
+  SALIDOS.forEach((f, i) => correr(w, trozos[i], f));
+  correr(w, trozos[trozos.length - 1]);
   return w;
 }
 

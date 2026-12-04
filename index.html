@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-013951</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-015120</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1417,6 +1417,7 @@
   </div>
 </div>
 
+<script src="src/utiles.js?v=1"></script>
 <script>
 const BASE_STORAGE_KEY = 'crown_inventory_v14';
 function getActiveStorageSuffix(){
@@ -1523,10 +1524,6 @@ function savePriceAliases(){
 function uniqueOrderId(){
   const entropy = Math.random().toString(36).slice(2,8);
   return `ord_${Date.now()}_${entropy}`;
-}
-function clampNonNegative(n){
-  const num = parseNum(n);
-  return num < 0 ? 0 : num;
 }
 function reconcileImportedState(raw){
   const next = (raw && typeof raw === 'object') ? raw : {};
@@ -1641,8 +1638,6 @@ function setStatus(msg){
   const bar = document.getElementById('statusBar');
   if(bar) bar.textContent = msg;
 }
-function normalizeName(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,' '); }
-function parseNum(v){ if(v===null||v===undefined||v==='') return 0; let n = Number(String(v).replace(/,/g,'')); return Number.isFinite(n)?n:0; }
 function roundOnHand(v){
   const n = parseNum(v);
   const whole = Math.floor(n);
@@ -2508,20 +2503,6 @@ function materializeMaster(rows){
       };
     })
     .filter(r => r.itemNorm);
-}
-function fmt(v){ return Number.isInteger(v) ? String(v) : Number(v).toFixed(2).replace(/\.00$/,''); }
-function fmtMoney(v){ return '$' + parseNum(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
-
-// Escapa un texto para meterlo dentro de comillas simples en un onclick.
-// Ojo: NO sirve la entidad &#39; aqui. El navegador la convierte a apostrofo
-// ANTES de que JavaScript lea el atributo, asi que el string se corta igual.
-// Hay que escapar a nivel de JavaScript, con barra invertida.
-// La barra invertida va primero, si no se escaparia a si misma dos veces.
-function escapeJsAttr(s){
-  return String(s ?? '')
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'");
 }
 
 function rowOrderHistoryMatchesItem(orderItem, row){

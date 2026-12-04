@@ -285,6 +285,17 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `test-index-tiempo-real` lo carga de allí (comprobado quitándole la
   espera de 500 ms: falla). En la app, el canal
   `barstock-no-match-realtime-clean` se crea.
+- **Bloque 2, paso 4, las utilidades (2026-12-04):** `src/utiles.js`,
+  cargado justo ANTES del bloque grande: `normalizeName`, `parseNum`,
+  `clampNonNegative`, `fmt`, `fmtMoney`, `escapeHtml` y `escapeJsAttr`,
+  tal cual (las mismas líneas, comprobado). Dentro del bloque ya existían
+  desde su primera línea (una función declarada sube al principio de su
+  `<script>`), y nada de lo que carga antes las usa. `cargar-index` corre
+  lo que ya salió del bloque (`SALIDOS`) antes que él, y `cambiar` recibe
+  todo junto: comprobado rompiendo `parseNum` en el archivo nuevo, y
+  `test-index-cuentas` falla (8). **Apuntado:** `cost-report.js` lleva su
+  propia `fmtMoney` y su `escapeHtml` (y `add-to-order.js`, `zones.js`,
+  su `fmt`): lo mismo en dos sitios, se junta aparte.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
