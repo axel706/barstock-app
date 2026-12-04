@@ -65,6 +65,11 @@ const PANTALLAS = {
     { n: 'counts', ir: DK('counts') },
     // La ventana de Settings: su HTML salió del index a src/html/settings.js
     // (fase 4 de docs/plan-index.md); el menú y un panel con su lista.
+    // Las secciones de la barra lateral cuyo HTML salió a src/html/.
+    { n: 'costs', ir: DK('costReport') },
+    { n: 'pouriq', ir: DK('pourIq') },
+    { n: 'variance', ir: DK('consumption') },
+    { n: 'unmatched', ir: DK('noMatch') },
     { n: 'settings', ir: 'window.openSettingsModal()' },
     { n: 'settings-integrations', ir: "window.openSettingsModal(); window.showSettingsPanel('integrations')" }
   ]
@@ -138,6 +143,10 @@ async function sacar(raiz, dir, filtro) {
         // un cambio de pantalla. Y se repite hasta salir igual dos veces
         // seguidas: lo que aún se mueve no se compara. Una pantalla que no
         // se queda quieta en 8 intentos se apunta.
+        // Con una ventana encima, lo de detrás va desenfocado y el desenfoque
+        // derrama el texto del sello fuera de su recuadro: el texto del
+        // sello, además, transparente (mide lo mismo en cada build).
+        await p.evaluate(() => { const b = document.getElementById('buildBadge'); if (b) b.style.color = 'transparent'; });
         const foto = () => p.screenshot({ mask: [p.locator('#buildBadge, .m-hero-ver')], maskColor: '#ff00ff' });
         let ant = await foto(), img = null;
         for (let k = 0; k < 8 && !img; k++) {

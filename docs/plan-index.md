@@ -726,3 +726,8 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
 - **Paso 1, la ventana de Settings del escritorio** (`src/html/settings.js`,
   ~325 líneas): 2,502 → 2,172. `indexEntero()` da el index de antes byte
   a byte.
+- **Paso 2, la sección Costs** (`src/html/costos.js`, 287 líneas):
+  2,172 → 1,886. Las capturas abren ahora también Costs, Pour·IQ,
+  Variance y Unmatched del escritorio, y el texto del sello va
+  transparente (con una ventana encima, el desenfoque lo derramaba fuera
+  de su recuadro).
