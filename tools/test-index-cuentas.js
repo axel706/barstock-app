@@ -570,7 +570,39 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   $('searchInput').value = 'tito'; r.setInventoryVendorFilter('ALL');
   eq('y la búsqueda', $('inventoryBody').children.length, 1);
   $('searchInput').value = 'nada'; r.render();
-  eq('sin nada que enseñar', T($('inventoryBody')), 'No inventory loaded.');
+  eq('sin nada que enseñar', T($('inventoryBody')), 'No inventory loaded.');  }).then(async () => {
+  // ── 6o ────────────────────────────────────────────────────────────
+  // Settings › Copy prices: elegir otra locación, cuántos cambian y
+  // copiarlos. Congelado al sacarlo a src/copy-prices.js. La red es de
+  // mentira: se apunta lo que se pide.
+  grupo('6o. Copy prices: la lista de locaciones, la vista previa y copiar');
+  const r = cargar({ estado: { master: [
+    { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 0, orderOverride: 9 },
+    { item: 'Nuevo', code: 'X', onHand: 1, suggested: 1, value: 3, orderOverride: '' } ] },
+    antes(w) {
+      w.BARSTOCK_CONFIG = { LOCATION_NAME: 'DEVELOP', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_KEY: 'k' };
+      w.__pide = [];
+      w.fetch = async (u, o) => {
+        u = String(u).replace('https://x.supabase.co', ''); w.__pide.push([(o && o.method) || 'GET', u, o && o.body]);
+        let d = [];
+        if (u.startsWith('/rest/v1/locations?select=id,name')) d = [{ id: 'L1', name: 'DEVELOP' }, { id: 'L2', name: 'Crown Tavern' }];
+        else if (u.startsWith('/rest/v1/inventory_items?location_id=eq.L2')) d = [{ item_name: "TITO'S VODKA", value: 24 }, { item_name: 'Bulleit Bourbon ', value: '31.5' }, { item_name: 'Otra', value: 9 }, { item_name: 'Nuevo', value: 0 }];
+        else if (u.startsWith('/rest/v1/locations?name=eq.DEVELOP')) d = [{ id: 'L1' }];
+        return { ok: true, json: async () => d };
+      };
+    } });
+  const $ = (id) => r.document.getElementById(id);
+  await r.initCopyPricesPanel();
+  eq('las demás locaciones', [...$('copyPricesSource').options].map(o => [o.value, o.textContent]), [['', 'Select a location...'], ['L2', 'Crown Tavern']]);
+  $('copyPricesSource').value = 'L2'; await $('copyPricesSource').onchange();
+  eq('la vista previa: por nombre sin mayúsculas, sólo precios de más de 0', [$('copyPricesPreview').textContent, $('copyPricesBtn').disabled], ['2 items will be updated out of 3 in this location.', false]);
+  r.__pide.length = 0;
+  await r.executeCopyPrices();
+  eq('copiar: los precios en memoria', leer(r, 'state.master.map(x => [x.item, x.value])'), [["Tito's Vodka", 24], ['Bulleit Bourbon', 31.5], ['Nuevo', 3]]);
+  eq('y un PATCH por producto, sólo del precio', r.__pide.filter(x => x[0] === 'PATCH'),
+     [['PATCH', "/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Tito's%20Vodka", '{"value":24}'], ['PATCH', '/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Bulleit%20Bourbon', '{"value":31.5}']]);
+  eq('lo dice', [$('copyPricesBtn').textContent, $('copyPricesPreview').textContent], ['✓ 2 prices copied', 'Done — 2 item prices updated successfully.']);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -652,6 +684,16 @@ return (async () => {
     const de = 'if (urgA !== urgB) return urgA - urgB;';
     ok('lo urgente primero, hoy', orden(cargar({ estado: U })) === '1,0');
     ok('ordenar la orden sin la urgencia se nota', orden(cargar({ estado: U, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } })) !== '1,0');
+  }
+  {
+    const de = 'const price = srcMap.get(row.item.toLowerCase().trim());';
+    const cp2 = cargar({ estado: { master: [{ item: "Tito's Vodka", code: '1', onHand: 1, suggested: 2, value: 26.99 }] },
+      antes(w) { w.BARSTOCK_CONFIG = { LOCATION_NAME: 'DEVELOP', SUPABASE_URL: 'u', SUPABASE_KEY: 'k' };
+        w.fetch = async (u) => ({ json: async () => (String(u).includes('select=item_name,value') ? [{ item_name: "TITO'S VODKA", value: 24 }] : [{ id: 'L1' }]) }); },
+      cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, 'const price = srcMap.get(row.item);'); } });
+    cp2.document.getElementById('copyPricesBtn').dataset.srcLocationId = 'L2';
+    await cp2.executeCopyPrices();
+    ok('copiar sin igualar mayúsculas se nota', cp2.state.master[0].value !== 24);
   }
 })();
 

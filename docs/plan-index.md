@@ -511,6 +511,12 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   pasa también sobre HEAD; roto a propósito ordenando la orden sin la
   urgencia (una primera versión de esa rotura no podía fallar: se
   rehízo con datos donde el orden bueno y el roto difieren).
+- **Bloque 2, paso 17, Copy prices (2026-12-04):** `src/copy-prices.js`,
+  tras `render.js`: del comentario "Copy Prices" a `executeCopyPrices`,
+  tal cual. Ningún módulo de Settings era su dueño. El grupo 6o de
+  `test-index-cuentas` (las demás locaciones, la vista previa y copiar,
+  con un PATCH por producto) pasa también sobre HEAD; roto a propósito
+  sin igualar mayúsculas.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
