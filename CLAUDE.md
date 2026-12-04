@@ -109,7 +109,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~207 módulos
+Frontend estático, sin build. `index.html` es un monolito y hay ~208 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 211 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 212 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -144,6 +144,16 @@ una a tres líneas, en inglés y cortas, de lo que nota quien usa la app
 el centro de versiones de More en el teléfono. `tools/test-changelog.js`
 falla si la build de `index.html` no tiene su entrada. Una build sin
 cambios visibles también la lleva: "Behind-the-scenes fixes".
+
+### El icono de develop
+
+Fuera de `app.barstockpro.com` y `barstock-app.vercel.app` (las Preview
+de Vercel, localhost), `src/icono-dev.js` cambia el icono, el manifest
+(`manifest-dev.json`), el nombre bajo el icono ("BarStock Dev"), el
+favicon y el título por los de `assets/icons/dev/` (Axel, 2026-12-04,
+lámina "B, construction", B1: el plano de la B. sobre azul de plano).
+iOS lee el icono al añadir a la pantalla de inicio: para verlo, se
+quita la app de develop y se vuelve a añadir. Prueba: `test-icono-dev`.
 
 ### El orden de carga
 
@@ -1711,7 +1721,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 211 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 212 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

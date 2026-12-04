@@ -33,7 +33,9 @@
        ésta: "no me gustó"; queda en assets/icons/cristal/ con su
        original de 1024 px. La primera, en assets/icons/blanco/. Cambiar
        es copiar una carpeta encima y subir el ?v de aquí y de
-       manifest.json: Safari guarda el icono por su dirección. -->
+       manifest.json: Safari guarda el icono por su dirección.
+       Fuera de producción, src/icono-dev.js (justo tras el favicon) lo
+       cambia por el plano de assets/icons/dev/ y manifest-dev.json. -->
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=4">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -61,6 +63,8 @@
 
   <link rel="stylesheet" href="styles/theme.css?v=th4">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
+  <!-- Fuera de producción, el icono y el nombre de develop. -->
+  <script src="src/icono-dev.js?v=1"></script>
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/tables.css">
   <link rel="stylesheet" href="styles/buttons.css">
@@ -437,7 +441,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-132537</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-142340</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
