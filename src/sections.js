@@ -264,9 +264,6 @@
 
 // ── Focus Mode ───────────────────────────────────────────────────────────────
 let _focusSectionId = null;
-let _focusSectionBody = null;
-let _focusSectionNext = null;
-let _focusSectionParent = null;
 
 let _focusTransitioning = false;
 function toggleFocusMode(sectionId, label) {

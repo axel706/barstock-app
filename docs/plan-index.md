@@ -189,9 +189,8 @@ globales con el mismo nombre: se mueven, no se renombran.
   fuera no copian su precio. Tampoco mira si la locación está archivada.
 - **La categoría no se guarda en el navegador**: `loadState` no la lee, la
   trae la nube. Sin nube, la lista de Settings sale sin ninguna elegida.
-- **`_focusSectionBody`, `_focusSectionNext` y `_focusSectionParent` no
-  los usa nadie** (`src/sections.js`, el modo focus): se declaran y nunca
-  se leen ni se escriben.
+- ~~`_focusSectionBody`, `_focusSectionNext` y `_focusSectionParent`,
+  declaradas y nunca usadas~~: quitadas en la fase 3 (2026-12-04).
 - ~~`rowOrderHistoryMatchesItem`, `getRecentVendorOrders`,
   `normalizeLooseName` y `tokenKey`, que no usaba nadie~~: quitadas en
   la fase 3 (2026-12-04).
