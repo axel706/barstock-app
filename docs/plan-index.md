@@ -192,12 +192,9 @@ globales con el mismo nombre: se mueven, no se renombran.
 - **`_focusSectionBody`, `_focusSectionNext` y `_focusSectionParent` no
   los usa nadie** (`src/sections.js`, el modo focus): se declaran y nunca
   se leen ni se escriben.
-- **`rowOrderHistoryMatchesItem` y `getRecentVendorOrders` no los usa
-  nadie** (hoy al final de `src/order-compare.js`): código
-  muerto, a quitar en la fase 3.
-- **`normalizeLooseName` y `tokenKey` no los usa nadie** (hoy al final
-  de `src/name-match.js`): código muerto, a quitar en
-  la fase 3.
+- ~~`rowOrderHistoryMatchesItem`, `getRecentVendorOrders`,
+  `normalizeLooseName` y `tokenKey`, que no usaba nadie~~: quitadas en
+  la fase 3 (2026-12-04).
 - **Plegar las secciones del escritorio de antes no hace nada**
   (`initSectionToggles` / `setSectionCollapsed`, hoy en
   `src/apariencia.js`): ninguna de las cinco secciones que lista

@@ -35,21 +35,3 @@ function bestMatch(rawName){
   });
   return bestScore >= 0.34 ? {row:best, index:bestIndex, score:bestScore} : null;
 }
-
-// Dos funciones de nombres que hoy NADIE llama (paso 32 del plan;
-// apuntadas en §3, a quitar en la fase 3). Salieron del bloque grande del
-// index sin cambiar.
-function normalizeLooseName(s){
-  return String(s || '')
-    .toUpperCase()
-    .replace(/['’.,/#!$%\^&\*;:{}=\-_`~()]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-function tokenKey(s){
-  return normalizeLooseName(s)
-    .split(' ')
-    .filter(Boolean)
-    .sort()
-    .join(' ');
-}
