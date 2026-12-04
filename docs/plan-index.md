@@ -731,3 +731,5 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   Variance y Unmatched del escritorio, y el texto del sello va
   transparente (con una ventana encima, el desenfoque lo derramaba fuera
   de su recuadro).
+- **Paso 3, Pour·IQ, Admin y Variance** (`src/html/herramientas.js`, 51
+  líneas): 1,886 → 1,836.
