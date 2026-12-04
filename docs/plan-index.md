@@ -249,6 +249,10 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   5982), pero `setStatus` ya existe y la cadena queda igual: el aviso
   envuelve al pulido, que envuelve al de antes. En la app: la barra de
   estado con `status-pop`, el aviso sale, y los botones ocupados y libres.
+- **Bloque 14, Order analysis (2026-12-04):** `src/order-analysis.js`,
+  nuevo: nadie era dueño (desk-orders sólo le hace clic a su botón). En
+  el mismo sitio, tras el HTML de su ventana. Capturas iguales, datos de
+  verdad iguales, y en la app la ventana se abre y contesta.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
