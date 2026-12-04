@@ -45,10 +45,11 @@
   const P = () => window.BarStockPermisos;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // "Orders and invoices" ya hace algo (2026-12-03, lámina B): sin él,
-  // Orders se queda con To buy y Open, y Sold y Spent del Home van
-  // tapados. Money sigue por dibujar.
-  const PRONTO = ['ver_dinero'];
+  // Lo que aún no hace nada sale gris, "Soon", sin poder tocarse. Ya no
+  // queda ninguno: "Orders and invoices" desde el 2026-12-03 y Money desde
+  // el 2026-12-04 (sus once pasos: botellas en vez de dólares, y lo que es
+  // sólo dinero, tapado). Un permiso nuevo sin construir vuelve aquí.
+  const PRONTO = [];
 
   let _host = null, _cab = null, _volver = null;
   let _vista = 'lista', _tab = 'people';

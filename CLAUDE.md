@@ -2195,8 +2195,11 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   necesita RLS por usuario: Fase 0.
 - **"Money"** (`ver_dinero`; Axel, 2026-12-03, lámina "Money · when it's
   off", A: botellas en vez de dólares, "el dinero que sí pueden ver sería
-  cuánto cuesta una botella y el on the shelf"). Sigue "Soon" en People
-  hasta que esté entero; se construye por pasos. **Paso 1 (hecho): el
+  cuánto cuesta una botella y el on the shelf"). Se construyó por
+  pasos y, entero, dejó de ser "Soon" en People (2026-12-04: `PRONTO` de
+  mobile-bartenders vacío); ya se apaga como cualquier otro. El rol
+  Bartender guardado en `roles` LO TIENE encendido: nada cambia hasta que
+  Axel lo apague en People › Bartender. **Paso 1 (hecho): el
   Home y la tarjeta de Toast**, teléfono y escritorio (es la misma
   cuenta): Sold en botellas ("186 btl", su % contra lo normal en
   botellas), Spent tapado con el candado (no tiene versión en botellas),

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-220642",
+    "items": [
+      "Money can now be turned off in People"
+    ]
+  },
+  {
     "build": "20261203-220035",
     "items": [
       "MarginEdge tab locked without Money access"
@@ -176,13 +182,6 @@
     "build": "20261202-194623",
     "items": [
       "The location button shows the bar's logo"
-    ]
-  },
-  {
-    "build": "20261202-193429",
-    "items": [
-      "Location button opens a screen with today's sales",
-      "Sync all locations at once"
     ]
   }
 ]
