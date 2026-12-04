@@ -121,7 +121,9 @@ grupo('la media query del móvil ya no hace malabares con los bordes');
 
 grupo('el aviso del login se lee antes de volver a pulsar');
 {
-  const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  // Con el HTML de src/html/ en su sitio, como lo ve el navegador: el login
+  // salió a src/html/login.js (fase 4 de docs/plan-index.md).
+  const idx = require('./index-entero').indexEntero();
   const i = idx.indexOf('<div id="authOverlay">');
   const card = idx.slice(i, idx.indexOf('id="locCurtain"'));
 

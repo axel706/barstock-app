@@ -744,3 +744,7 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   174 líneas): 1,382 → 1209.
 - **Paso 7, la portada del escritorio** (`src/html/portada.js`, 78
   líneas): 1,209 → 1132.
+- **Paso 8, el login** (`src/html/login.js`, 82 líneas): 1,131 → 1051.
+  La cabecera se queda en el index: lleva el sello del build
+  (`#buildBadge`), que se pone a mano en el index y que leen
+  `test-sello` y el centro de versiones.
