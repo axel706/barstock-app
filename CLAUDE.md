@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 209 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 210 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1711,7 +1711,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 209 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 210 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3709,6 +3709,16 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 `test-cambiar-locacion`, y el final del grupo 7 (el escritorio).
 
 ## Pendientes conocidos
+
+- **Partir `index.html`** (Axel, 2026-12-04: "que nos deshagamos de ese
+  índex monolítico", con miedo a romper el tiempo real y la matemática de
+  órdenes e inventario). El mapa y el camino: **`docs/plan-index.md`**.
+  La regla: MOVER SIN CAMBIAR, un pedazo por commit. Primero la red: la
+  cuenta de órdenes del index no la ejecutaba ninguna prueba (se
+  imitaba). `tools/cargar-index.js` corre el bloque grande como un
+  `<script>` de verdad y `test-index-cuentas` lo congela; siguen la
+  comparación con datos reales (fuera del repo), el tiempo real y las
+  capturas.
 
 - **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
   (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo

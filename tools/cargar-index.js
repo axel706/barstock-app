@@ -1,0 +1,89 @@
+/*
+ * ── Correr el código de index.html de verdad, en jsdom ────────────────
+ *
+ * Por qué existe (docs/plan-index.md): la cuenta de órdenes vive en el
+ * bloque grande de index.html (getEffectiveOrder, computeToOrder,
+ * autoOrder…) y ninguna prueba la ejecutaba: las que la necesitaban se
+ * escribían su propia imitación de una línea. Al partir el index, romper
+ * la de verdad habría dejado todo en verde. Esto saca el bloque TAL CUAL
+ * del index.html y lo corre, para que las pruebas congelen lo que da hoy.
+ *
+ * Cuando una parte salga del index a src/, este cargador cargará ese
+ * archivo en su lugar, y la MISMA prueba tiene que seguir dando lo mismo:
+ * es la red para mover sin cambiar.
+ *
+ *   const { cargar } = require('./cargar-index');
+ *   const w = cargar({ estado, mapeos, antes(w) {…}, cambiar(src) {…} });
+ *
+ * `cambiar` existe para que la prueba demuestre que atrapa un error:
+ * carga una copia rota a propósito y comprueba que el resultado cambia.
+ * No es para nada más.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { JSDOM } = require('jsdom');
+
+const RAIZ = path.join(__dirname, '..');
+// El bloque grande se reconoce por su primera línea: se busca así y no por
+// su posición, porque el orden de los <script> del index cambia al moverlos.
+// El contexto de cada ventana, fuera de ella: guardado como propiedad de
+// la ventana, jsdom lo devuelve envuelto y vm ya no lo reconoce.
+const CTX = new WeakMap();
+const MARCA = "const BASE_STORAGE_KEY = 'crown_inventory_v14';";
+
+function bloqueGrande() {
+  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const bloques = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  const b = bloques.find(x => x.includes(MARCA));
+  if (!b) throw new Error('cargar-index: no encuentro el bloque grande de index.html (' + MARCA + ')');
+  return { html, codigo: b };
+}
+
+function cargar(op) {
+  op = op || {};
+  const { html, codigo } = bloqueGrande();
+  // El DOM del index sin ningún script: los módulos de src/ no se cargan.
+  // Lo que el bloque pide de ellos, lo pone la prueba en `antes`.
+  const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''), {
+    url: 'https://app.test/', runScripts: 'outside-only', pretendToBeVisual: true
+  });
+  const w = dom.window;
+  CTX.set(w, dom.getInternalVMContext());
+  w.BARSTOCK_CONFIG = { LOCATION_NAME: op.locacion || 'DEVELOP' };
+  // Nada sale a la red: una llamada que se escape contesta vacío y queda
+  // apuntada, para que la prueba pueda decir que no hubo ninguna.
+  w.__llamadas = [];
+  w.fetch = async (url, o) => { w.__llamadas.push({ url: String(url), metodo: (o && o.method) || 'GET' }); return { ok: true, status: 200, json: async () => [], text: async () => '[]' }; };
+  if (op.mapeos) w.__vendorMappings = op.mapeos;
+  if (op.estado) {
+    const suf = String(w.BARSTOCK_CONFIG.LOCATION_NAME).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    w.localStorage.setItem('crown_inventory_v14_' + suf, JSON.stringify(op.estado));
+  }
+  // La migración de una sola vez que pone los precios a 0
+  // (resetLegacyValuesIfNeeded) ya corrió en cualquier navegador de
+  // verdad; se marca hecha salvo que la prueba quiera verla correr.
+  if (!op.migracionPendiente) w.localStorage.setItem('crown_inventory_value_reset_v241', 'done');
+  if (op.antes) op.antes(w);
+  const src = op.cambiar ? op.cambiar(codigo) : codigo;
+  correr(w, src);
+  return w;
+}
+
+// Como un <script> del navegador y no con eval: los const y let de un
+// <script> se ven desde los demás scripts de la página, y los de un eval
+// no salen del eval. Al partir el index en archivos, esa diferencia es
+// justo la que importa (`state`, `activeVendorTab` son let).
+function correr(w, src, nombre) {
+  new vm.Script(src, { filename: nombre || 'index.html' }).runInContext(CTX.get(w));
+}
+// Lo que vive en el ámbito global léxico (const/let), para leerlo desde
+// la prueba: `leer(w, 'STORAGE_KEY')`.
+function leer(w, expr) {
+  const k = '__leer_' + Math.random().toString(36).slice(2);
+  correr(w, 'window.' + k + ' = (' + expr + ');', 'leer');
+  const v = w[k]; delete w[k]; return v;
+}
+
+module.exports = { cargar, bloqueGrande, leer, correr, MARCA };

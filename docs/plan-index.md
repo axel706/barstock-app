@@ -150,4 +150,22 @@ globales con el mismo nombre: se mueven, no se renombran.
 
 ## 3. Lo que se apunta al mover (sin arreglarlo todavía)
 
-- *(vacío)*
+- **Una migración vieja borra precios** (`resetLegacyValuesIfNeeded`,
+  marca `crown_inventory_value_reset_v241`): en un navegador que nunca la
+  corrió y tiene un inventario guardado, pone TODOS los precios a 0 una
+  vez. Hoy no hace daño (el inventario se vuelve a leer de la nube), pero
+  es código que borra sin razón vigente. Candidata a quitarse en la fase 3.
+- **`toOrder` guardado no vale nada**: al arrancar se recalcula siempre
+  como par − lo contado redondeado. Lo que se guarde ahí se pisa.
+- `getOrderRowsForVendor` compara el proveedor tal cual (`'loop'` no casa
+  con `LOOP`), y la llave de "colocado" lo pasa a mayúsculas. Hoy no
+  muerde porque el estado guarda los proveedores en mayúsculas.
+
+## 4. La red, por dónde va
+
+- **Paso 1 hecho (2026-12-04):** `tools/cargar-index.js` corre el bloque
+  grande del index como un `<script>` de verdad (con `vm`, no `eval`: los
+  `const`/`let` de un script se ven desde los demás, los de un eval no) y
+  `tools/test-index-cuentas.js` congela la cuenta de órdenes (50
+  comprobaciones). Rompiendo el index a propósito en cinco sitios, las
+  cinco roturas se notan; una no se notaba (semana saltada) y se añadió.

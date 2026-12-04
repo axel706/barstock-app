@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+/*
+ * ── La cuenta de órdenes de index.html, CONGELADA ─────────────────────
+ *
+ * Primer paso de la red de docs/plan-index.md. Corre el bloque grande de
+ * index.html de verdad (tools/cargar-index.js) y fija lo que da HOY:
+ * cuánto pedir de cada fila, qué entra en la orden de un proveedor, su
+ * subtotal, cómo se lee el estado guardado y qué hace cambiar una
+ * cantidad a mano. No dice si está bien: dice que al mover el código a
+ * src/ nada de esto cambió. Si algún número de aquí está mal, se arregla
+ * DESPUÉS de mover, en su propio cambio, y se cambia aquí con él.
+ *
+ * El último grupo rompe el código a propósito y comprueba que la prueba
+ * lo nota: una red que no puede fallar no sirve.
+ *
+ *   node tools/test-index-cuentas.js
+ */
+
+try { require.resolve('jsdom'); }
+catch (e) {
+  console.error('\nFalta jsdom. Una vez:\n\n  npm install\n\nY despues:  npm test\n');
+  process.exit(2);
+}
+const { cargar, leer } = require('./cargar-index');
+
+let pasa = 0, falla = 0;
+function ok(n, c, d) {
+  if (c) { pasa++; console.log('  ok   ' + n); }
+  else { falla++; console.log('  MAL  ' + n + (d ? '   → ' + d : '')); }
+}
+const eq = (n, got, esp) =>
+  ok(n, JSON.stringify(got) === JSON.stringify(esp),
+     'dio ' + JSON.stringify(got) + ', esperaba ' + JSON.stringify(esp));
+const grupo = (t) => console.log('\n' + t);
+
+// Inventado: el repo es público.
+const ESTADO = {
+  master: [
+    { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 },
+    { item: 'Jameson Irish', code: '100300', onHand: 1, suggested: 4, value: 0, orderOverride: '' },
+    { item: 'Prosecco Nino', code: 'NVO77', onHand: 5, suggested: 3, value: 14, orderOverride: '' },
+    { item: 'Mystery Amaro', code: '', onHand: 0, suggested: 2, value: 10, orderOverride: 5 },
+    { item: 'Ceroed Gin', code: 'BT9', onHand: 0, suggested: 4, value: 20, orderOverride: 0 },
+    { item: '   ', code: 'ST1', onHand: 1, suggested: 1 },
+    { item: 'Negativo', code: '100400', onHand: -3, suggested: '1,200', value: -5, orderOverride: -2 }
+  ],
+  placedOrders: ['LOOP||100300||JAMESON IRISH', 'LOOP||100300||JAMESON IRISH', ''],
+  orderHistory: [{ vendor: 'loop', items: [{ item: 'X', finalOrder: -1 }] }]
+};
+
+function nuevo(extra) {
+  return cargar(Object.assign({
+    estado: ESTADO,
+    antes(w) {
+      w.__render = 0; w.__refresh = 0; w.__nube = [];
+      w.BarStockMobileOrders = { refresh() { w.__refresh++; } };
+      w.BarStockInventoryCloud = { setOrderOverride(x) { w.__nube.push(x); return Promise.resolve(); } };
+    }
+  }, extra || {}));
+}
+// render() es una declaración de función: se cuenta reemplazándola
+// después de cargar (el arranque del bloque ya la llamó).
+function contarRender(w) { w.render = () => { w.__render++; }; return w; }
+
+// ── 1 ───────────────────────────────────────────────────────────────
+grupo('1. Redondear lo contado y cuánto falta (computeToOrder)');
+{
+  const w = nuevo();
+  eq('2.59 baja a 2', w.roundOnHand(2.59), 2);
+  eq('2.60 sube a 3', w.roundOnHand(2.6), 3);
+  eq('par 6 con 2.6 → 3', w.computeToOrder(2.6, 6), 3);
+  eq('par 6 con 2.59 → 4', w.computeToOrder(2.59, 6), 4);
+  eq('de más no pide negativo', w.computeToOrder(9, 6), 0);
+  eq('"1,200" se lee 1200', w.parseNum('1,200'), 1200);
+  eq('basura es 0', [w.parseNum('x'), w.parseNum(''), w.parseNum(null)], [0, 0, 0]);
+}
+
+// ── 2 ───────────────────────────────────────────────────────────────
+grupo('2. Leer el estado guardado (reconcileImportedState)');
+{
+  const w = nuevo();
+  const m = w.state.master;
+  eq('la fila sin nombre se va', m.length, 7);
+  eq('el proveedor sale del código (sin mapeos)', m.map(r => r.vendor),
+     ['LOOP', 'SOUTHERN', 'LOOP', 'WINE MERCHANT', 'UNKNOWN', 'BREAKTHRU', 'LOOP']);
+  eq('toOrder se recalcula al arrancar (par − lo contado redondeado)', m.map(r => r.toOrder),
+     [15, 4, 3, 0, 2, 4, 1200]);
+  const n = m[6];
+  eq('lo negativo queda en 0', [n.onHand, n.value, n.orderOverride], [0, 0, 0]);
+  eq('placedOrders sin repetidos ni vacíos', w.state.placedOrders, ['LOOP||100300||JAMESON IRISH']);
+  eq('una orden vieja: proveedor en mayúsculas y finalOrder ≥ 0',
+     [w.state.orderHistory[0].vendor, w.state.orderHistory[0].items[0].finalOrder, w.state.orderHistory[0].items[0].vendor],
+     ['LOOP', 0, 'LOOP']);
+  ok('window.state es el mismo objeto que state', leer(w, 'window.state === state'));
+}
+
+// ── 3 ───────────────────────────────────────────────────────────────
+grupo('3. Cuánto se pide de cada fila (getEffectiveOrder / autoOrder)');
+{
+  const w = nuevo();
+  const m = w.state.master;
+  eq('lo efectivo de cada fila', m.map(r => w.getEffectiveOrder(r)), [15, 9, 3, 0, 2, 0, 0]);
+  eq('UNKNOWN no admite cantidad a mano', [w.supportsManualFinalOrder('UNKNOWN'), w.supportsManualFinalOrder('ALL'), w.supportsManualFinalOrder(''), w.supportsManualFinalOrder('botanery')], [false, false, false, true]);
+  eq('un 0 a mano es 0, no el automático', w.getEffectiveOrder(m[5]), 0);
+  eq('UNKNOWN ignora su cantidad a mano (5) y pide su toOrder', w.getEffectiveOrder(m[4]), 2);
+  eq('"3.5" a mano', w.getEffectiveOrder({ vendor: 'LOOP', orderOverride: '3.5', toOrder: 1 }), 3.5);
+}
+{
+  // La semana saltada: autoOrder pregunta a count-skip.
+  const w = nuevo({ antes(w) { w.BarStockCountSkip = { aPedir: (r) => (r.item === "Tito's Vodka" ? 7 : null) }; } });
+  const m = w.state.master;
+  eq('semana saltada: lo de count-skip, o toOrder si dice null', [w.autoOrder(m[0]), w.autoOrder(m[2])], [7, 3]);
+  eq('lo que se pide sale de count-skip', w.getEffectiveOrder(m[0]), 7);
+  eq('y la cantidad a mano sigue mandando', w.getEffectiveOrder(m[1]), 9);
+}
+
+// ── 4 ───────────────────────────────────────────────────────────────
+grupo('4. La orden de un proveedor y su subtotal');
+{
+  const w = nuevo();
+  const items = (v) => w.getOrderRowsForVendor(v).map(r => r.item);
+  eq('LOOP: sin lo colocado (Jameson) ni lo que pide 0', items('LOOP'), ["Tito's Vodka"]);
+  eq('SOUTHERN', items('SOUTHERN'), ['Bulleit Bourbon']);
+  eq('WINE MERCHANT no pide nada', items('WINE MERCHANT'), []);
+  eq('el proveedor se compara tal cual (minúsculas no casan)', items('loop'), []);
+  eq('la llave de colocado', w.placedKeyForRow({ vendor: 'loop', code: ' 1  2 ', item: 'a  b' }), 'LOOP||1 2||A B');
+  const sub = w.computeOrderSubtotal(w.state.master);
+  eq('subtotal de todo: 15×26.99 + 9×22.40 + 2×10 (sin precio no suma)', Math.round(sub * 100) / 100, 626.45);
+  eq('copia de una fila para la orden', w.cloneOrderRow(w.state.master[1]),
+     { code: 'ST0042', item: 'Bulleit Bourbon', vendor: 'SOUTHERN', onHand: 2.59, suggested: 6, value: 22.4, toOrder: 4, orderOverride: 9, finalOrder: 9 });
+}
+
+// ── 5 ───────────────────────────────────────────────────────────────
+grupo('5. Cambiar una cantidad a mano (updateFinalOrder / resetFinalOrder)');
+{
+  const w = contarRender(nuevo());
+  w.updateFinalOrder(0, '4');
+  const r = w.state.master[0];
+  eq('queda el número', r.orderOverride, 4);
+  eq('va a la nube con su código y nombre', w.__nube, [{ code: '100200', item: "Tito's Vodka", value: 4 }]);
+  eq('repinta y avisa al teléfono', [w.__render, w.__refresh], [1, 1]);
+  const guardado = JSON.parse(w.localStorage.getItem('crown_inventory_v14_develop'));
+  eq('se guarda en el navegador con la llave de la locación', guardado.master[0].orderOverride, 4);
+  w.updateFinalOrder(0, -3);
+  eq('negativo es 0', r.orderOverride, 0);
+  w.updateFinalOrder(0, '');
+  eq('vacío vuelve al automático', [r.orderOverride, w.getEffectiveOrder(r)], ['', 15]);
+  w.updateFinalOrder(4, 8);
+  eq('UNKNOWN no se toca ni va a la nube', [w.state.master[4].orderOverride, w.__nube.length], [5, 3]);
+  w.resetFinalOrder(1);
+  eq('reset deja el automático', [w.state.master[1].orderOverride, w.getEffectiveOrder(w.state.master[1])], ['', 4]);
+  eq('y nada salió a la red por su cuenta', w.__llamadas.length, 0);
+}
+
+{
+  // La migración de una sola vez (crown_inventory_value_reset_v241): en un
+  // navegador que nunca la corrió, pone TODOS los precios guardados a 0.
+  // Apuntada en docs/plan-index.md; aquí sólo se congela.
+  const w = nuevo({ migracionPendiente: true });
+  eq('sin la marca, los precios guardados quedan en 0', w.state.master.map(r => r.value), [0, 0, 0, 0, 0, 0, 0]);
+  eq('y deja la marca puesta', w.localStorage.getItem('crown_inventory_value_reset_v241'), 'done');
+}
+
+// ── 6 ───────────────────────────────────────────────────────────────
+grupo('6. Los proveedores y la llave de cada locación');
+{
+  const w = nuevo();
+  eq('sin mapeos, los cuatro de siempre', w.getActiveVendors(), ['LOOP', 'SOUTHERN', 'BREAKTHRU', 'WINE MERCHANT']);
+  eq('con UNKNOWN al final', w.getVendorsWithUnknown().slice(-1), ['UNKNOWN']);
+  const mapeos = [{ vendor: 'southern', search_term: 'stn' }, { vendor: 'Loop', is_numeric: true }, { vendor: 'SOUTHERN', search_term: 'ST' }];
+  const v = nuevo({ mapeos });
+  eq('con mapeos: únicos, en mayúsculas, en su orden', v.getActiveVendors(), ['SOUTHERN', 'LOOP']);
+  eq('inferVendor con mapeos', ['STN1', '123', 'BT9', ''].map(c => v.inferVendor(c)), ['SOUTHERN', 'LOOP', 'UNKNOWN', 'UNKNOWN']);
+  const wb = cargar({ locacion: "Will's & Bill's", estado: { master: [{ item: 'A', code: '1', suggested: 1 }] } });
+  eq("la llave de Will's & Bill's", leer(wb, 'STORAGE_KEY'), 'crown_inventory_v14_will_s_bill_s');
+  eq('y lee SU estado', wb.state.master.map(r => r.item), ['A']);
+}
+
+// ── 7 ───────────────────────────────────────────────────────────────
+grupo('7. La red atrapa un cambio (código roto a propósito)');
+{
+  const roto = (de, a) => nuevo({ cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, a); } });
+  const a = roto('return frac >= 0.60 ?', 'return frac >= 0.50 ?');
+  ok('redondear en 0.50 en vez de 0.60 se nota', a.roundOnHand(2.55) !== 2);
+  const b = roto('return shouldShow && r.vendor === vendor && !isRowPlaced(r);', 'return shouldShow && r.vendor === vendor;');
+  ok('olvidar lo colocado se nota', b.getOrderRowsForVendor('LOOP').length !== 1);
+  const c = roto('const qty = effectiveFinalOrder(row);', 'const qty = parseNum(row.toOrder);');
+  ok('un subtotal que ignora la cantidad a mano se nota',
+     Math.round(c.computeOrderSubtotal(c.state.master) * 100) / 100 !== 626.45);
+  const d = roto("return !!v && v !== 'UNKNOWN' && v !== 'ALL';", "return !!v && v !== 'ALL';");
+  ok('dejar cantidad a mano en UNKNOWN se nota', d.getEffectiveOrder(d.state.master[4]) !== 2);
+}
+
+console.log('\n' + (falla ? falla + ' MAL' : 'todo bien') + '   ·   ' + pasa + ' comprobaciones\n');
+process.exit(falla ? 1 : 0);
