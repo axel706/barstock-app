@@ -118,6 +118,27 @@ const MC = fs.existsSync(path.join(RAIZ, 'src/mobile-counts.js')) ? leer('src/mo
   prueba('la pantalla de Counts tiene su propia clase', /class(Name)? = 'm-conteos'/.test(MC) || /className = 'm-conteos'/.test(MC));
   prueba('sólo lee', fetches.length === 0);
 
+  // Axel, 2026-12-03, lámina "Money · when it's off", A.
+  grupo('5. Sin el permiso "Money": botellas');
+  w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+  MCo.abrir();
+  await esperar(30);
+  const elB = D.querySelector('#mScreens > .m-conteos');
+  const filasB = [...elB.querySelectorAll('[data-cnt]')];
+  prueba('la lista sin un $, en botellas', !/\$/.test(elB.textContent) && /btl/.test(filasB[0].textContent), filasB[0].textContent.replace(/\s+/g, ' '));
+  filasB[0].click();
+  await esperar(30);
+  const sinShelf = elB.textContent.replace(/\$[\d,]+\s*on the shelf( · [+−]\$[\d,]+)?/, '');
+  prueba('el reporte: ningún $ salvo "on the shelf"', !/\$/.test(sinShelf), (sinShelf.match(/.{30}\$.{20}/) || [''])[0]);
+  prueba('la cifra grande en botellas', /btl/.test(elB.querySelector('.m-cnt-big').textContent), elB.querySelector('.m-cnt-big').textContent);
+  for (const t of ['mas', 'trend']) {
+    elB.querySelector(`[data-tab="${t}"]`).click();
+    const txt = elB.textContent.replace(/\$[\d,]+\s*on the shelf( · [+−]\$[\d,]+)?/, '');
+    prueba(`la pestaña ${t}, sin un $`, !/\$/.test(txt) && /btl/.test(elB.querySelector('.m-cnt-cuerpo').textContent), (txt.match(/.{30}\$.{20}/) || [''])[0]);
+  }
+  prueba('la cascada: a dónde se fueron las botellas', /Where the bottles went/.test(elB.textContent));
+  delete w.BarStockGuest;
+
   console.log(mal ? `\n${mal} MAL de ${ok + mal}` : `\ntodo bien   ·   ${ok} comprobaciones`);
   process.exit(mal ? 1 : 0);
 })();

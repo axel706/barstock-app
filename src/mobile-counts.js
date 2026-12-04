@@ -30,6 +30,15 @@
   const firma = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + n1(Math.abs(v));
   const usd = (v) => CR().usd(v);
   const usdF = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + usd(v);
+  // Live vs count, sus cascadas y sus totales: en dólares con el permiso
+  // "Money" y en botellas sin él (Axel, 2026-12-03, lámina A), con la regla
+  // y las gemelas (campo + 'B') de count-report, como el escritorio. "On
+  // the shelf" sigue en dólares: ése sí lo pueden ver.
+  const din = () => CR().veDinero();
+  const cant = (v) => CR().cant(v);
+  const cantF = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + cant(v);
+  const lv = (o, k) => CR().val(o, k);
+  const cero = () => (din() ? '$0' : '0 btl');
   const dur = (ms) => { const S = window.BarStockCountSession; return S && S.fmtDur ? S.fmtDur(ms) : Math.round(ms / 60000) + ' min'; };
   const dia = (iso, largo) => {
     const d = new Date(iso);
@@ -80,7 +89,7 @@
     const tramo = L.slice(0, 6).reverse();
     const max = Math.max.apply(null, tramo.map(x => x.activo)) || 1;
     const live = (x) => x.live
-      ? (x.live.lejos ? `<span class="${x.live.corto > 0 ? 'am' : 'ok'}">${x.live.corto > 0 ? '−' + usd(x.live.corto) : '+' + usd(x.live.sobra)} · ${x.live.lejos} far</span>` : '<span class="ok">✓ all close</span>')
+      ? (x.live.lejos ? `<span class="${lv(x.live, 'corto') > 0 ? 'am' : 'ok'}">${lv(x.live, 'corto') > 0 ? '−' + cant(lv(x.live, 'corto')) : '+' + cant(lv(x.live, 'sobra'))} · ${x.live.lejos} far</span>` : '<span class="ok">✓ all close</span>')
       : '<span class="gr">not saved</span>';
     const vs = (x) => x.vs ? `<span class="${x.vs.rapido ? 'ok' : x.vs.lento ? 'ma' : ''}">${x.vs.rapido ? '↘ ' : x.vs.lento ? '↗ ' : ''}${esc(x.vs.txt)}</span>` : `<span class="gr">${x.primero ? 'first saved' : ''}</span>`;
     return `
@@ -91,7 +100,7 @@
         <div class="m-cnt-mini">
           <div><b>${u.botellas != null ? esc(n1(u.botellas)) : '—'}</b><span>bottles</span></div>
           <div><b>${u.porProducto ? esc(dur(u.porProducto)) : '—'}</b><span>per product</span></div>
-          <div><b class="${u.live && u.live.corto > 0 ? 'am' : ''}">${u.live ? (u.live.corto > 0 ? '−' + usd(u.live.corto) : u.live.sobra > 0 ? '+' + usd(u.live.sobra) : '$0') : '—'}</b><span>Live vs count</span></div>
+          <div><b class="${u.live && lv(u.live, 'corto') > 0 ? 'am' : ''}">${u.live ? (lv(u.live, 'corto') > 0 ? '−' + cant(lv(u.live, 'corto')) : lv(u.live, 'sobra') > 0 ? '+' + cant(lv(u.live, 'sobra')) : cero()) : '—'}</b><span>Live vs count</span></div>
         </div>
         ${tramo.length > 1 ? `<div class="m-cnt-ch" aria-hidden="true">${tramo.map((x, i) => `<div><i class="${i === tramo.length - 1 ? 'on' : ''}" style="height:${Math.max(6, Math.round(x.activo / max * 100))}%"></i><small>${esc(dia(x.fecha))}</small></div>`).join('')}</div>` : ''}
       </div>
@@ -123,7 +132,7 @@
     const ck = x.check ? `<span class="m-cnt-ck">✓ ${esc(n1(x.check.n))} · ${esc(hora(x.check.at))}${x.check.by ? ' · ' + esc(x.check.by) : ''}</span>` : '';
     return `<div class="m-cnt-pr${x.msg && x.msg.tono === 'ro' ? ' ro' : ''}">
       <div class="m-cnt-t1"><b>${esc(x.item)}</b>${difHtml(x)}</div>
-      <div class="m-cnt-fl"><span>${esc(semanaDe(x))}</span>${x.dinero ? `<span class="usd ${x.dinero < 0 ? 'am' : 'ok'}">${esc(usdF(x.dinero))}</span>` : ''}</div>
+      <div class="m-cnt-fl"><span>${esc(semanaDe(x))}</span>${x.dinero && din() ? `<span class="usd ${x.dinero < 0 ? 'am' : 'ok'}">${esc(usdF(x.dinero))}</span>` : ''}</div>
       ${ck}
       ${x.msg ? `<div class="m-cnt-wy ${esc(x.msg.tono)}">${esc(x.msg.txt)}</div>` : ''}
     </div>`;
@@ -136,8 +145,8 @@
     const h = (v) => Math.max(0, Math.round(Math.abs(v) / max * 100));
     const b = (tramos, et, t) => `<div><b>${t}</b><span class="m-cnt-pila">${tramos.map(([v, k]) => v > 0 ? `<i class="${k}" style="height:${Math.max(2, h(v))}%"></i>` : '').join('')}</span><span>${et}</span></div>`;
     return `<div class="m-cnt-car">
-      <div class="m-cnt-k">Where the money went</div>
-      <div class="m-cnt-cas">${b([[c.antesResto || 0, 'g'], [c.antes, 't']], 'Last', usd(antesT))}${b([[c.entroResto, 'g'], [c.entro, 'p']], 'In', '+' + usd(c.entro + c.entroResto))}${b([[c.vendido, 'n']], 'Sold', '−' + usd(c.vendido))}${b([[c.esperado, 't']], 'Expected', usd(c.esperado))}${b([[c.contadoResto, 'g'], [c.contado, 'on']], 'Counted', usd(c.contadoTodo))}</div>
+      <div class="m-cnt-k">${din() ? 'Where the money went' : 'Where the bottles went'}</div>
+      <div class="m-cnt-cas">${b([[c.antesResto || 0, 'g'], [c.antes, 't']], 'Last', cant(antesT))}${b([[c.entroResto, 'g'], [c.entro, 'p']], 'In', '+' + cant(c.entro + c.entroResto))}${b([[c.vendido, 'n']], 'Sold', '−' + cant(c.vendido))}${b([[c.esperado, 't']], 'Expected', cant(c.esperado))}${b([[c.contadoResto, 'g'], [c.contado, 'on']], 'Counted', cant(c.contadoTodo))}</div>
       <p class="m-cnt-p">${CR().fraseCascada(c)}</p></div>`;
   }
 
@@ -154,20 +163,20 @@
   function tabMas(r) {
     if (r.sinCiclo) return '<div class="m-cnt-nada">Needs Live vs count, saved since Nov 15.</div>';
     if (!r.cortos.length && !r.mas.length) return '<div class="m-cnt-nada">Nothing came out far from Live.</div>';
-    return (r.cortos.length ? `<div class="m-cnt-k am m-cnt-sk">${r.cortos.length} short · −${usd(r.dineroCorto)}</div>${r.cortos.map(tarjeta).join('')}` : '')
-      + (r.mas.length ? `<div class="m-cnt-k ok m-cnt-sk">${r.mas.length} more · +${usd(r.dineroMas)}</div>${r.mas.map(tarjeta).join('')}` : '');
+    return (r.cortos.length ? `<div class="m-cnt-k am m-cnt-sk">${r.cortos.length} short · −${cant(din() ? r.dineroCorto : r.botCorto)}</div>${r.cortos.map(tarjeta).join('')}` : '')
+      + (r.mas.length ? `<div class="m-cnt-k ok m-cnt-sk">${r.mas.length} more · +${cant(din() ? r.dineroMas : r.botMas)}</div>${r.mas.map(tarjeta).join('')}` : '');
   }
   function tabTrend(r) {
     const S = r.semanas || [];
-    const smax = Math.max.apply(null, S.map(x => Math.abs(x.corto > 0 ? x.corto : x.sobra)).concat([1]));
+    const smax = Math.max.apply(null, S.map(x => Math.abs(lv(x, 'corto') > 0 ? lv(x, 'corto') : lv(x, 'sobra'))).concat([1]));
     const ult = S.length ? S[S.length - 1] : null;
     const reinc = r.reincidentes.length
       ? r.reincidentes.map(x => `<div class="m-cnt-li"><div><b>${esc(x.item)}</b><div class="m-cnt-px">${x.difs.map(d => `<span>${esc(firma(d))}</span>`).join('')}</div></div><span class="${x.lado === 'corto' ? 'am' : 'ok'}">${x.lado === 'corto' ? 'short' : 'more'} · ${x.difs.length}</span></div>`).join('')
       : `<p class="m-cnt-p">${r.sinCiclo ? 'Needs Live vs count, saved since Nov 15.' : 'Nothing off on the same side ' + CR().SEGUIDAS + ' counts in a row.'}</p>`;
-    return cascada(r.cascada)
+    return cascada(din() ? r.cascada : r.cascadaB)
       + `<div class="m-cnt-car"><div class="m-cnt-k">Keeps happening · ${r.reincidentes.length}</div>${reinc}</div>`
       + (S.length ? `<div class="m-cnt-car"><div class="m-cnt-k">Week after week</div>
-        <div class="m-cnt-bars">${S.map(x => { const v = x.corto > 0 ? -x.corto : x.sobra; return `<div><b>${v ? usdF(v) : '$0'}</b><i class="${x.este ? 'on' : ''}${v > 0 ? ' p' : ''}" style="height:${Math.max(4, Math.round(Math.abs(v) / smax * 100))}%"></i><span>${esc(dia(x.fin))}</span></div>`; }).join('')}</div>
+        <div class="m-cnt-bars">${S.map(x => { const v = lv(x, 'corto') > 0 ? -lv(x, 'corto') : lv(x, 'sobra'); return `<div><b>${v ? cantF(v) : cero()}</b><i class="${x.este ? 'on' : ''}${v > 0 ? ' p' : ''}" style="height:${Math.max(4, Math.round(Math.abs(v) / smax * 100))}%"></i><span>${esc(dia(x.fin))}</span></div>`; }).join('')}</div>
         ${ult && ult.sinReceta ? `<p class="m-cnt-p"><b class="am">${ult.sinReceta} drinks sold without a recipe</b> this week: their recipes are empty in Settings › Toast › Recipes.</p><div class="m-cnt-px">${(ult.sinRecetaLista || []).map(x => `<span>${esc(x.nombre)} · ${esc(x.unidades)}</span>`).join('')}</div>` : ''}</div>` : '');
   }
 
@@ -177,8 +186,8 @@
     const cuenta = { check: r.revisar.length };
     const cuerpo = { prod: tabProductos, check: tabCheck, mas: tabMas, trend: tabTrend }[_tab](r);
     return `
-      <div class="m-cnt-car${R.live && R.live.corto > 0 ? ' am' : ''}">
-        <div class="m-cnt-big ${R.live && R.live.corto > 0 ? 'am' : ''}">${R.live ? (R.live.corto > 0 ? '−' + usd(R.live.corto) : R.live.sobra > 0 ? '+' + usd(R.live.sobra) : '$0') : esc(n1(R.botellas)) + ' bottles'}</div>
+      <div class="m-cnt-car${R.live && lv(R.live, 'corto') > 0 ? ' am' : ''}">
+        <div class="m-cnt-big ${R.live && lv(R.live, 'corto') > 0 ? 'am' : ''}">${R.live ? (lv(R.live, 'corto') > 0 ? '−' + cant(lv(R.live, 'corto')) : lv(R.live, 'sobra') > 0 ? '+' + cant(lv(R.live, 'sobra')) : cero()) : esc(n1(R.botellas)) + ' bottles'}</div>
         <p class="m-cnt-p">${CR().frase(r)}</p>
         <div class="m-cnt-mini">
           <div><b>${esc(n1(R.botellas))}</b><span>bottles${R.botellasAntes != null ? ' · ' + esc(firma(R.botellas - R.botellasAntes)) : ''}</span></div>

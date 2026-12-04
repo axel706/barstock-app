@@ -106,18 +106,21 @@
   function resumenCiclo(filas) {
     const G = D();
     let neto = 0, corto = 0, sobra = 0, conToast = 0, dentro = 0, lejos = 0;
+    // Las mismas en botellas (cortoB, sobraB, netoB), para quien no tiene
+    // "Money": es la misma diferencia sin multiplicar por el precio.
+    let netoB = 0, cortoB = 0, sobraB = 0;
     for (const f of filas || []) {
       if (!f.in_toast) continue;
       conToast++;
       const dif = num(f.difference), p = num(f.unit_price);
       const dinero = p > 0 ? dif * p : 0;
-      neto += dinero;
+      neto += dinero; netoB += dif;
       if (G.seAleja(dif, num(f.sold))) {
         lejos++;
-        if (dif < 0) corto += Math.abs(dinero); else sobra += dinero;
+        if (dif < 0) { corto += Math.abs(dinero); cortoB += Math.abs(dif); } else { sobra += dinero; sobraB += dif; }
       } else dentro++;
     }
-    return { neto: r2(neto), corto: r2(corto), sobra: r2(sobra), dentro: conToast ? Math.round(dentro / conToast * 100) : null, lejos };
+    return { neto: r2(neto), corto: r2(corto), sobra: r2(sobra), netoB: r2(netoB), cortoB: r2(cortoB), sobraB: r2(sobraB), dentro: conToast ? Math.round(dentro / conToast * 100) : null, lejos };
   }
 
   // ── La lista (Counts, opción B) ──────────────────────────────────────
@@ -283,10 +286,29 @@
       cascada.antesResto = cascada.antesTodo == null ? null : r2(Math.max(0, cascada.antesTodo - cascada.antes));
       cascada.contadoResto = r2(Math.max(0, cascada.contadoTodo - cascada.contado));
     }
+    // La misma cascada en BOTELLAS, para quien no tiene "Money" (Axel,
+    // 2026-12-03, lámina A). Aquí cuenta también lo que no tiene precio:
+    // una botella sin precio sigue siendo una botella, y así lo contado
+    // entero son las botellas del conteo, las mismas del resumen.
+    let cascadaB = null;
+    if (ciclo) {
+      cascadaB = { antes: 0, entro: 0, vendido: 0, esperado: 0, contado: 0, entroResto: 0 };
+      for (const f of ciclar) {
+        if (!f.in_toast) { cascadaB.entroResto += num(f.arrived); continue; }
+        cascadaB.antes += num(f.start_count); cascadaB.entro += num(f.arrived);
+        cascadaB.vendido += num(f.sold); cascadaB.esperado += num(f.expected); cascadaB.contado += num(f.counted);
+      }
+      for (const k in cascadaB) cascadaB[k] = r1(cascadaB[k]);
+      cascadaB.antesTodo = d.previa ? botellas(antes) : null;
+      cascadaB.contadoTodo = botellas(ahora);
+      cascadaB.antesResto = cascadaB.antesTodo == null ? null : r1(Math.max(0, cascadaB.antesTodo - cascadaB.antes));
+      cascadaB.contadoResto = r1(Math.max(0, cascadaB.contadoTodo - cascadaB.contado));
+    }
     const live = ciclo ? resumenCiclo(ciclar.map(f => Object.assign({}, f, { unit_price: precioDe(f.item_name) }))) : null;
     const cortos = filas.filter(x => x.estado === 'corto').sort((p, q) => (p.dinero || 0) - (q.dinero || 0));
     const mas = filas.filter(x => x.estado === 'mas').sort((p, q) => (q.dinero || 0) - (p.dinero || 0));
     const sum = (xs) => r2(xs.reduce((t, x) => t + (x.dinero || 0), 0));
+    const sumB = (xs) => r2(xs.reduce((t, x) => t + Math.abs(x.dif || 0), 0));
 
     // Lo que se repite: fuera de la regla, del mismo lado, SEGUIDAS
     // conteos o más, empezando por éste.
@@ -317,9 +339,9 @@
         nuevos: filas.filter(x => x.nuevo).length, sinContar: filas.filter(x => x.estado === 'sinContar').length,
         live, cortos: cortos.length, mas: mas.length, revisar: filas.filter(x => x.msg && x.msg.tono === 'ro').length
       },
-      cascada, filas,
+      cascada, cascadaB, filas,
       revisar: filas.filter(x => x.msg && x.msg.tono === 'ro'),
-      cortos, mas, dineroCorto: sum(cortos), dineroMas: sum(mas),
+      cortos, mas, dineroCorto: sum(cortos), dineroMas: sum(mas), botCorto: sumB(cortos), botMas: sumB(mas),
       reincidentes
     };
   }
@@ -411,23 +433,39 @@
   // no digan. Llevan <b> y nada que venga del usuario: sólo números.
   const fmtUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   const usd = (v) => fmtUsd.format(Math.abs(Number(v) || 0));
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: botellas en vez de
+  // dólares), Counts va en botellas en el escritorio y en el teléfono: las
+  // dos pantallas preguntan aquí. Sin el candado cargado, sí ve dinero.
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
+  const btl = (v) => { const x = Math.round(Math.abs(Number(v) || 0) * 10) / 10; return x.toLocaleString('en-US') + ' btl'; };
+  // Una cifra de Live vs count: dólares con Money, botellas sin él. o[k]
+  // es el dinero y o[k + 'B'] su gemela en botellas.
+  const val = (o, k) => (o ? (veDinero() ? o[k] : o[k + 'B']) : 0) || 0;
+  const cant = (v) => (veDinero() ? usd(v) : btl(v));
   function frase(r) {
-    const R = r.resumen, L = R.live;
+    const R = r.resumen, L0 = R.live;
+    const L = L0 && { corto: val(L0, 'corto'), sobra: val(L0, 'sobra'), dentro: L0.dentro };
     if (r.cicloCorto) return 'This count closed less than three days after the one before, so Live vs count can\'t be compared for it.';
     if (!L) return 'Live vs count was not saved for this count: it started with the counts of Nov 15. Below, what was counted against the count before.';
     const partes = [];
-    if (L.corto > 0) partes.push(`The products that were off came up <b>${usd(L.corto)} short</b> of what Live expected` + (L.sobra > 0 ? `, and ${usd(L.sobra)} more on others` : ''));
-    else if (L.sobra > 0) partes.push(`The products that were off had <b>${usd(L.sobra)} more</b> than Live expected`);
+    if (L.corto > 0) partes.push(`The products that were off came up <b>${cant(L.corto)} short</b> of what Live expected` + (L.sobra > 0 ? `, and ${cant(L.sobra)} more on others` : ''));
+    else if (L.sobra > 0) partes.push(`The products that were off had <b>${cant(L.sobra)} more</b> than Live expected`);
     else partes.push('Every product Toast sells came out <b>close to what Live expected</b>');
     if (L.dentro != null) partes.push(`<b>${L.dentro} %</b> of them within the rule`);
     let t = partes.join('; ') + '.';
     if (R.revisar) t += ` <b>${R.revisar} look like counting mistakes</b>: check those first.`;
     return t;
   }
+  // c: la cascada en dinero (r.cascada) o en botellas (r.cascadaB): la
+  // que pase quien pinta, y las cifras con la misma regla de Money.
   function fraseCascada(c) {
     if (!c) return '';
-    return `${c.antesTodo != null ? `The whole count: ${usd(c.antesTodo)} last time, ${usd(c.contadoTodo)} now. ` : ''}Of what Toast sells: ${usd(c.antes)} at the last count, ${usd(c.entro)} came in, Toast sold ${usd(c.vendido)} → Live expected ${usd(c.esperado)}; counted ${usd(c.contado)}, ${usd(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected (short and more together).${(c.contadoResto || 0) > 0 ? ` The other ${usd(c.contadoResto)} has no Live to compare.` : ''}`;
+    const u = cant;
+    return `${c.antesTodo != null ? `The whole count: ${u(c.antesTodo)} last time, ${u(c.contadoTodo)} now. ` : ''}Of what Toast sells: ${u(c.antes)} at the last count, ${u(c.entro)} came in, Toast sold ${u(c.vendido)} → Live expected ${u(c.esperado)}; counted ${u(c.contado)}, ${u(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected (short and more together).${(c.contadoResto || 0) > 0 ? ` The other ${u(c.contadoResto)} has no Live to compare.` : ''}`;
   }
 
-  window.BarStockCountReport = { frase, fraseCascada, usd, semanas, cicloDe, armarLista, armarReporte, armarSemanas, mensaje, lista, reporte, fechaCorta, SEMANAS, SEGUIDAS };
+  window.BarStockCountReport = { frase, fraseCascada, usd, veDinero, btl, val, cant, semanas, cicloDe, armarLista, armarReporte, armarSemanas, mensaje, lista, reporte, fechaCorta, SEMANAS, SEGUIDAS };
 })();

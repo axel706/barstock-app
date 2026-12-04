@@ -90,6 +90,8 @@
   #dkCnt .dkn-tr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #dkCnt .dkn-tr .c { font-weight: 800; }
   #dkCnt .dkn-tr .usd { font-weight: 700; }
+  /* Sin "Money" (lámina A, 2026-12-03), la tabla va sin la columna $. */
+  #dkCnt .dkn-tb.sin-din .dkn-tr { grid-template-columns: minmax(0, 1.7fr) 56px 56px 60px 76px 72px 104px 170px; }
   #dkCnt .dkn-tr.cw { padding-top: 9px; padding-bottom: 10px; }
   /* Los títulos, OPACOS y en su propia capa (Axel, 2026-11-29, en el
      iPad: bajo "PRODUCT … HAD" se leía la fila que pasaba por debajo).
@@ -157,6 +159,7 @@
 #countsSection { container: dkcnt / inline-size; }
 @container dkcnt (max-width: 1100px) {
   #dkCnt .dkn-tr { grid-template-columns: minmax(0, 1.3fr) 40px 46px 52px 66px 64px 92px 60px 128px; gap: 8px; font-size: 13px; padding: 0 12px; }
+  #dkCnt .dkn-tb.sin-din .dkn-tr { grid-template-columns: minmax(0, 1.3fr) 40px 46px 52px 66px 64px 92px 128px; }
   #dkCnt .dkn-th { font-size: 9.5px; letter-spacing: .05em; }
   #dkCnt .dkn-ck .ckx { display: none; }
   #dkCnt .dkn-lc { grid-template-columns: minmax(0, 1fr) 90px 80px 90px 150px 170px; }

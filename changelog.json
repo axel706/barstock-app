@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-212219",
+    "items": [
+      "Without Money: Counts shows bottles instead of dollars"
+    ]
+  },
+  {
     "build": "20261203-181140",
     "items": [
       "Without Money: Live vs count shows bottles"
@@ -177,12 +183,6 @@
     "build": "20261202-175210",
     "items": [
       "Locations on the desktop, in the sidebar"
-    ]
-  },
-  {
-    "build": "20261202-173435",
-    "items": [
-      "Settings › Locations: create, archive or delete one"
     ]
   }
 ]

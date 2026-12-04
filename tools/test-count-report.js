@@ -141,6 +141,21 @@ prueba('lo que parece un error al contar va primero', rep.filas.slice(0, 3).ever
 prueba('"Check these first" son esos tres', rep.revisar.map(x => x.item).sort().join(',') === 'Kamora,Pedro Morales,Triage Vodka', rep.revisar.map(x => x.item).join(','));
 prueba('lo corto, por dinero; lo de más, aparte', rep.cortos[0].item === 'Canyon Oaks' && rep.mas.some(x => x.item === 'Grey Goose') && rep.dineroCorto < 0 && rep.dineroMas > 0,
   rep.cortos.map(x => x.item).join(','));
+
+// Sin "Money" (Axel, 2026-12-03, lámina A): lo mismo en BOTELLAS, de la
+// misma cuenta. La gemela de cada cifra de dinero lleva una B.
+const sumAbs = (xs) => r2t(xs.reduce((t, x) => t + Math.abs(x.dif || 0), 0));
+prueba('lo corto y lo de más, también en botellas', rep.botCorto === sumAbs(rep.cortos) && rep.botMas === sumAbs(rep.mas) && rep.botCorto > 0, rep.botCorto + ' / ' + rep.botMas);
+const Lb = rep.resumen.live;
+prueba('Live vs count en botellas: la suma de lo que se alejó', Lb.cortoB > 0 && Lb.cortoB === r2t(Lb.cortoB) && typeof Lb.sobraB === 'number', JSON.stringify(Lb));
+const cb = rep.cascadaB;
+prueba('la cascada en botellas cuadra igual: antes + entró − vendido = esperado', !!cb && Math.abs(cb.antes + cb.entro - cb.vendido - cb.esperado) < 0.05, JSON.stringify(cb));
+prueba('   y lo contado entero son las botellas del conteo', cb && cb.contadoTodo === rep.resumen.botellas, cb && cb.contadoTodo + ' / ' + rep.resumen.botellas);
+window.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+prueba('la frase sin dinero, en botellas', !/\$/.test(CR.frase(rep)) && /btl/.test(CR.frase(rep)), CR.frase(rep));
+prueba('la de la cascada también', !/\$/.test(CR.fraseCascada(cb)) && /btl/.test(CR.fraseCascada(cb)), CR.fraseCascada(cb));
+delete window.BarStockGuest;
+prueba('con Money, la frase sigue en dólares', /\$/.test(CR.frase(rep)));
 prueba('lo vendido sin receta no se le cuelga a un producto', !rep.filas.some(x => x.msg && /recipe yet|no recipe/i.test(x.msg.txt)));
 
 grupo('4. Lo que se repite y semana tras semana');

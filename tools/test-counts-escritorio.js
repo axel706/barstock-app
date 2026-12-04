@@ -121,6 +121,28 @@ const INDEX = leer('index.html');
   prueba('"Counts" del título vuelve a la lista', caja.dataset.vista === 'lista');
   prueba('sólo lee: nada se escribe', fetches.length === 0 && rutas.every(r => !/method/.test(r)));
 
+  // Axel, 2026-12-03, lámina "Money · when it's off", A: botellas en vez
+  // de dólares; "on the shelf" sí se ve.
+  grupo('5. Sin el permiso "Money": botellas');
+  w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+  w.__spec.alClic({}, { dataset: { dkc: 'miga' } });
+  await esperar(10);
+  const filasB = [...D.querySelectorAll('#dkCnt [data-cnt]')];
+  prueba('la lista: Live vs count en botellas, sin un $', /−2\.6 btl/.test(filasB[0].textContent) && !/\$/.test(filasB[0].textContent), filasB[0].textContent.replace(/\s+/g, ' '));
+  prueba('   y en toda la lista, arriba incluido, ningún $', !/\$/.test(D.getElementById('dkCnt').textContent), (D.getElementById('dkCnt').textContent.match(/.{30}\$.{10}/) || [''])[0]);
+  filasB[0].click();
+  await esperar(30);
+  const cajaB = D.getElementById('dkCnt');
+  const sinShelf = cajaB.textContent.replace(/\$[\d,]+\s*on the shelf( · [+−]\$[\d,]+)?/, '');
+  prueba('el reporte: ningún $ salvo "on the shelf"', !/\$/.test(sinShelf) && /\$[\d,]+\s*on the shelf/.test(cajaB.textContent), (sinShelf.match(/.{30}\$.{20}/) || [''])[0]);
+  prueba('la cifra grande, en botellas', /−2\.6 btl/.test(cajaB.querySelector('.dkn-verd .dkn-big').textContent), cajaB.querySelector('.dkn-verd .dkn-big').textContent);
+  prueba('la cascada: a dónde se fueron las BOTELLAS', /Where the bottles went/.test(cajaB.textContent) && /btl/.test(cajaB.querySelector('.dkn-cas').textContent));
+  prueba('la tabla sin la columna de dinero', !/\$/.test(cajaB.querySelector('.dkn-th').textContent) && !cajaB.querySelector('.dkn-tr .usd') && cajaB.querySelector('.dkn-tb').classList.contains('sin-din'));
+  prueba('   y su rejilla sin ese hueco', /\.dkn-tb\.sin-din \.dkn-tr \{[^}]*grid-template-columns/.test(CSS));
+  prueba('sin "Money" en el orden', /ORDENES\.filter\(x => x\[0\] !== 'dinero'\)/.test(DC) && /concat\(ordenes\(\)\.map/.test(DC));
+  prueba('semana tras semana, en botellas', /btl/.test(cajaB.querySelector('.dkn-bars').textContent) && !/\$/.test(cajaB.querySelector('.dkn-bars').textContent));
+  delete w.BarStockGuest;
+
   console.log(mal ? `\n${mal} MAL de ${ok + mal}` : `\ntodo bien   ·   ${ok} comprobaciones`);
   process.exit(mal ? 1 : 0);
 })();
