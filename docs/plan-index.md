@@ -366,6 +366,15 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `test-index-cuentas` (lo que sale de un texto de factura inventado) y
   una rotura a propósito; pasan también sobre HEAD. Encontrado al
   congelarlo: lee "750ML" como el precio (sección 3).
+- **Bloque 2, paso 7, comparar órdenes y el historial (2026-12-04):**
+  `src/order-compare.js`, tras `invoice-scan.js`: de
+  `clearCompareSelection` a `renderHistoryVendorTabs` (comparar, cambiar
+  la fecha, las pestañas de proveedor del historial), tal cual. Su dueño
+  natural es `order-history-ui.js`, pero carga después del bloque y el
+  bloque llama a `renderCompareToolbar` y `renderHistoryVendorTabs`
+  mientras carga: se juntan cuando eso deje de pasar. Antes de moverlo,
+  el grupo 6d de `test-index-cuentas` y una rotura a propósito; pasan
+  también sobre HEAD.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

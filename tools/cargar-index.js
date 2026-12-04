@@ -35,7 +35,7 @@ const CTX = new WeakMap();
 const MARCA = "function loadTheme(){ try{return localStorage.getItem(THEME_KEY) || 'dark';}catch{return 'dark';} }";
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js'];
+const SALIDOS = ['src/utiles.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');

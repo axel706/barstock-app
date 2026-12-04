@@ -231,6 +231,22 @@ grupo('6b. No Match: crear, enlazar, ignorar');
     eq('el precio, tal como sale hoy (750ML se lee 7.50)', r.map(x => x.price), [7.5, 7.5]);
     eq('emparejado por la descripción sólo el que se parece', r.map(x => [x.matchIndex, x.status]), [[-1, 'unmatched'], [1, 'matched']]);
   }
+  // ── 6d ────────────────────────────────────────────────────────────
+  // Comparar dos órdenes. Congelado al sacarlo a src/order-compare.js.
+  grupo('6d. Comparar dos órdenes');
+  {
+    const c = nuevo();
+    const A = { items: [{ code: '1', item: 'Uno', finalOrder: 2 }, { code: '2', item: 'Dos', finalOrder: 3 }, { code: '', item: 'sin código', finalOrder: 1 }, { code: '4', item: 'Cuatro', finalOrder: 5 }] };
+    const B = { items: [{ code: '1', item: 'Uno', finalOrder: 2 }, { code: '2', item: 'Dos', finalOrder: 6 }, { code: '', item: 'SIN  CÓDIGO', finalOrder: 0 }, { code: '3', item: 'Tres', finalOrder: 4 }] };
+    const r = c.buildOrderComparison(A, B);
+    eq('nuevo, quitado, cambiado e igual', ['added', 'removed', 'changed', 'unchanged'].map(k => r[k].map(x => x.item + ':' + x.diff)),
+       [['Tres:4'], ['Cuatro:-5', 'sin código:-1'], ['Dos:3'], ['Uno:0']]);
+    eq('la diferencia con signo', [c.fmtSigned(3), c.fmtSigned(-1.5), c.fmtSigned(0)], ['+3', '-1.50', '0']);
+    c.toggleCompareSelection('a'); c.toggleCompareSelection('b'); c.toggleCompareSelection('c');
+    eq('se eligen dos como mucho', leer(c, 'compareSelection'), ['a', 'b']);
+    c.toggleCompareSelection('a');
+    eq('tocar otra vez la suelta', leer(c, 'compareSelection'), ['b']);
+  }
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
 grupo('7. La red atrapa un cambio (código roto a propósito)');
@@ -250,6 +266,9 @@ return (async () => {
   ok('ignorar sin quitar la línea se nota', e.state.noMatches.length !== 1);
   const g = cargar({ estado: { master: [] }, cambiar: (s) => { const de = "if(/Total Units:|Total Base Price:|Notes:/i.test(line)) break;"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
   ok('leer más allá de "Total Units" se nota', g.extractInvoiceRowsFromText('Item Code\n000100200 TITOS 6 $22.99\nTotal Units: 8\n000100999 OTRA COSA 1 $5.00', 'LOOP').length !== 1);
+  const h = roto('if(compareSelection.length >= 2){', 'if(compareSelection.length >= 3){');
+  h.toggleCompareSelection('a'); h.toggleCompareSelection('b'); h.toggleCompareSelection('c');
+  ok('dejar elegir tres órdenes se nota', leer(h, 'compareSelection').length !== 2);
 })();
 
 }).then(() => {
