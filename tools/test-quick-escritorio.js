@@ -119,6 +119,15 @@ function entorno() {
   pr.value = '15'; pr.dispatchEvent(new w.Event('change', { bubbles: true })); await esperar(5);
   prueba('el precio de la línea cambia su total', /\$30\.00/.test(txt(lin()[0])), txt(lin()[0]));
   prueba('el total abajo: botellas y dinero', /\$81\.98/.test(txt(D.getElementById('dkqPie'))) && /4 bottles/.test(txt(D.getElementById('dkqPie'))), txt(D.getElementById('dkqPie')));
+  // Sin "Money" (Axel, 2026-12-03, lámina A: "solo botellas en la orden";
+  // el precio de cada botella se queda).
+  w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+  const pr2 = () => lin()[0].querySelector('[data-dkq="precio"]');
+  pr2().dispatchEvent(new w.Event('change', { bubbles: true })); await esperar(5);
+  prueba('sin Money: el total abajo en botellas, sin un $', /4 btl/.test(txt(D.querySelector('#dkqPie .dkq-tot'))) && !/\$/.test(txt(D.querySelector('#dkqPie .dkq-tot'))), txt(D.querySelector('#dkqPie .dkq-tot')));
+  prueba('   cada línea con su precio por botella, sin su total', !!lin()[0].querySelector('[data-dkq="precio"]') && lin().every(l => !/\$\d/.test(txt(l.querySelector('.dkq-lt')))), lin().map(l => txt(l.querySelector('.dkq-lt'))).join('|'));
+  delete w.BarStockGuest;
+  pr2().dispatchEvent(new w.Event('change', { bubbles: true })); await esperar(5);
 
   grupo('3. El borrador es el del teléfono');
   const QE = w.BarStockMobileQuick.escritorio;

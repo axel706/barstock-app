@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261203-213556",
+    "items": [
+      "Without Money: Quick order totals in bottles"
+    ]
+  },
+  {
     "build": "20261203-213132",
     "items": [
       "Without Money: Orders totals in bottles, prices stay"
@@ -177,12 +183,6 @@
     "build": "20261202-184020",
     "items": [
       "Toast sync now keeps each day's total sales"
-    ]
-  },
-  {
-    "build": "20261202-180703",
-    "items": [
-      "Locations shows each restaurant's logo"
     ]
   }
 ]

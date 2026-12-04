@@ -185,6 +185,21 @@ console.log('\nel buscador pide dos letras y solo mira el proveedor elegido');
      'Prosecco es de SOUTHERN y estamos en LOOP');
 }
 
+// Sin "Money" (Axel, 2026-12-03, lámina A: "solo botellas en la orden";
+// el precio de cada botella se queda).
+console.log('\nsin Money: el borrador en botellas');
+{
+  const { w, host } = pantalla();
+  w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+  ok('añade la botella', anadir(w, host, 'tito', 2, 24));
+  const v = host.querySelector('.m-qk-list .v');
+  ok('la línea dice su precio por botella, no su total', /each/.test(v.textContent) && !/48/.test(v.textContent), v.textContent);
+  const pie = host.querySelector('.m-qk-pie-r');
+  ok('el total del pie, en botellas', /2 btl/.test(pie.textContent) && !/\$/.test(pie.textContent), pie.textContent);
+  ok('y lo guardado tampoco dice dinero', /veDinero\(\) \? ' · ' \+ money\(h\.total\)/.test(fs.readFileSync(path.join(RAIZ, 'src/mobile-quick.js'), 'utf8')));
+  delete w.BarStockGuest;
+}
+
 console.log('\nLOOP se guarda y se acabo: no pasa por la revision');
 {
   const { w, host } = pantalla();

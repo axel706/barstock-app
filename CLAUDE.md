@@ -2229,15 +2229,21 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   revisión en botellas ("15 btl"), y la confirmación sin el dinero; cada
   línea conserva su precio por botella ("$26 each") y pierde su total. La
   regla y la cifra, `veDinero` y `totalDe` de mobile-orders (las usa
-  desk-orders). **Falta:** los totales de Quick order, To buy, Sent e
-  Invoices, también en BOTELLAS (los precios por botella se quedan). El correo de la mañana va
+  desk-orders). **Paso 7 (hecho): Quick order**, el del teléfono y Q-O
+  del escritorio (que es también la orden de To buy; To buy no enseña
+  dinero): el total del pie en botellas, cada línea con su precio por
+  botella y sin su importe (en Q-O el campo del precio se queda), y lo
+  guardado sin el dinero. La regla, `veDinero` de mobile-quick (la usa
+  desk-quick). **Falta:** Sent e Invoices, también en BOTELLAS (los
+  precios por botella se quedan). El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
   `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
   `test-cierre-conteo` y de `test-home-escritorio`, el resumen de
   `test-live-diagnostico`, el 5 de `test-counts-escritorio` y de
   `test-counts-telefono`, las botellas de `test-count-report`, "sin
-  Money" de `test-orders-screen` y el 10 de `test-orders-escritorio`.
+  Money" de `test-orders-screen`, el 10 de `test-orders-escritorio`, "sin
+  Money" de `test-quick-movil` y el grupo 2 de `test-quick-escritorio`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda

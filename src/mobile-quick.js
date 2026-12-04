@@ -46,6 +46,14 @@
   };
   const money = (v) => hay('fmtMoney') ? window.fmtMoney(num(v))
     : '$' + num(v).toFixed(2);
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+  // la orden"), el total va en botellas y cada línea dice su precio por
+  // botella, no su importe. Sin el candado cargado, sí ve dinero. La usa
+  // también Q-O del escritorio (desk-quick.js).
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
 
   const master = () => (window.state && Array.isArray(window.state.master))
     ? window.state.master : [];
@@ -330,7 +338,7 @@
       '<div class="m-rev-ok">' +
         '<div class="m-rev-ok-i"><i class="ti ti-circle-check" aria-hidden="true"></i></div>' +
         '<div class="m-rev-ok-t">Saved · ' + esc(h.vendor) + '</div>' +
-        '<div class="m-rev-ok-s">' + n2(h.botellas) + ' bottles · ' + money(h.total) + '</div>' +
+        '<div class="m-rev-ok-s">' + n2(h.botellas) + ' bottles' + (veDinero() ? ' · ' + money(h.total) : '') + '</div>' +
         '<div class="m-rev-ok-n">It is in History with the rest of your orders. ' +
           esc(h.vendor) + ' does not take orders by email, so nothing was sent.</div>' +
         (h.avisoLista ? '<div class="m-rev-ok-n m-qk-aviso">' + esc(h.avisoLista) + '</div>' : '') +
@@ -450,7 +458,7 @@
                 '<span class="q">' + n2(r.qty) + '×</span>' +
                 '<span class="n">' + esc(r.item) + '</span>' +
                 '<span class="v">' + (num(r.value) > 0
-                  ? money(num(r.value) * num(r.qty)) : 'no price') + '</span>' +
+                  ? (veDinero() ? money(num(r.value) * num(r.qty)) : money(r.value) + ' each') : 'no price') + '</span>' +
                 '<button type="button" class="x" data-quitar="' + i + '"' +
                   ' aria-label="Remove ' + esc(r.item) + '">' +
                   '<i class="ti ti-x" aria-hidden="true"></i></button>' +
@@ -473,9 +481,9 @@
       (_items.length
         ? '<div class="m-qk-pie">' +
             '<div class="m-qk-pie-r">' +
-              '<span>' + n2(botellas()) + ' bottle' + (botellas() === 1 ? '' : 's') +
-                ' from ' + esc(_vendor) + '</span>' +
-              '<b>' + money(total()) + '</b>' +
+              '<span>' + (veDinero() ? n2(botellas()) + ' bottle' + (botellas() === 1 ? '' : 's') + ' from ' : 'From ') +
+                esc(_vendor) + '</span>' +
+              '<b>' + (veDinero() ? money(total()) : n2(botellas()) + ' btl') + '</b>' +
             '</div>' +
             // El botón de Done de Running out, en su sitio: fijo justo
             // encima de las pestañas (Axel, 2026-11-18). El hueco deja
@@ -696,7 +704,7 @@
     paraRevisar(llegada) {
       return { nombre: _vendor, filas: _items.slice(), nota: _nota.trim() || 'Quick Order', llegada, cuando: cuando() };
     },
-    botellas, total, porCorreo,
+    botellas, total, porCorreo, veDinero,
     // To buy del escritorio (desk-tobuy.js, lámina "To buy · desktop", B):
     // la orden de LOOP con lo marcado de la lista. Se rehace cada vez que
     // cambia lo marcado, y lo que ya estaba conserva su cantidad y su

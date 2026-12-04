@@ -33,6 +33,9 @@
   const num = (v) => { const n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : 0; };
   const n2 = (v) => { const n = num(v); return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ''); };
   const money = (v) => '$' + num(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  // Sin "Money", el total en botellas y la línea sin su importe (el precio
+  // por botella se queda, en su campo). La regla, la de mobile-quick.
+  const din = () => !(QE() && QE().veDinero) || QE().veDinero();
   const master = () => (window.state && Array.isArray(window.state.master)) ? window.state.master : [];
   const mismo = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase();
 
@@ -149,7 +152,7 @@
           <span class="dkq-ln">${esc(x.item)}</span>
           <span class="dkq-q"><button type="button" class="dki-cr" data-dkq="menos" data-i="${i}" aria-label="One less">−</button><input type="number" min="0" step="1" data-dkq="cant" data-i="${i}" value="${n2(x.qty)}" aria-label="How many"><button type="button" class="dki-cr" data-dkq="mas" data-i="${i}" aria-label="One more">+</button></span>
           <label class="dkq-pr"><span>$</span><input type="number" min="0" step="0.01" data-dkq="precio" data-i="${i}" value="${num(x.value) > 0 ? num(x.value).toFixed(2) : ''}" placeholder="price" aria-label="Price each"></label>
-          <span class="dkq-lt">${num(x.value) > 0 ? money(num(x.value) * num(x.qty)) : 'No price'}</span>
+          <span class="dkq-lt">${num(x.value) > 0 ? (din() ? money(num(x.value) * num(x.qty)) : '') : 'No price'}</span>
           <button type="button" class="dkq-x" data-dkq="quitar" data-i="${i}" aria-label="Remove ${esc(x.item)}"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>`).join('')
         : '<p class="dkq-nada">Nothing on it yet. Add products from the left.</p>'}`;
@@ -185,7 +188,8 @@
     const ls = lineas();
     const listo = ls.length && _live && (_live === 'ya' || _sig);
     const correo = Q.porCorreo(vendor());
-    el.innerHTML = `<div class="dkq-tot"><b>${money(Q.total())}</b><small>${n2(Q.botellas())} bottle${Q.botellas() === 1 ? '' : 's'}</small></div>
+    el.innerHTML = `<div class="dkq-tot">${din() ? `<b>${money(Q.total())}</b><small>${n2(Q.botellas())} bottle${Q.botellas() === 1 ? '' : 's'}</small>`
+        : `<b>${n2(Q.botellas())} btl</b><small>${ls.length} line${ls.length === 1 ? '' : 's'}</small>`}</div>
       <div class="dkq-live"><span>Count in Live</span>
         <div class="dkq-seg" role="radiogroup" aria-label="Count in Live: now, or at the next delivery">
           <button type="button" role="radio" aria-checked="${_live === 'ya'}" class="${_live === 'ya' ? 'on' : ''}" data-dkq="live" data-v="ya" aria-label="Now: it's here">Now</button>
