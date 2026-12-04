@@ -375,6 +375,15 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   mientras carga: se juntan cuando eso deje de pasar. Antes de moverlo,
   el grupo 6d de `test-index-cuentas` y una rotura a propósito; pasan
   también sobre HEAD.
+- **Bloque 2, paso 7, exportar una orden (2026-12-04):**
+  `src/order-export.js`, tras `order-compare.js`: de
+  `currentVendorFilenameStem` a `exportNoMatch` (CSV, XLSX, JPG, PDF,
+  LOOP, el maestro y No Match), tal cual; los comentarios de
+  `resetOnHand`, justo debajo, se quedan con ella. Antes de moverlo, el
+  grupo 6e de `test-index-cuentas` (la orden de la semana por proveedor y
+  lo que va al CSV de LOOP) y una rotura a propósito; pasan también sobre
+  HEAD. Fijado tal como está: la orden de la semana incluye lo ya
+  colocado.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

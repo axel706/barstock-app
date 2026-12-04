@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-031840",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-030653",
     "items": [
       "Behind-the-scenes fixes"
@@ -173,12 +179,6 @@
     "build": "20261203-001214",
     "items": [
       "Past days and weeks in Locations on the computer too"
-    ]
-  },
-  {
-    "build": "20261203-000456",
-    "items": [
-      "Locations: tap a day or week to see past sales"
     ]
   }
 ]

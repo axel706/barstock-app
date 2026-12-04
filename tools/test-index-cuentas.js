@@ -247,6 +247,26 @@ grupo('6b. No Match: crear, enlazar, ignorar');
     c.toggleCompareSelection('a');
     eq('tocar otra vez la suelta', leer(c, 'compareSelection'), ['b']);
   }
+  // ── 6e ────────────────────────────────────────────────────────────
+  // Exportar: lo que va en la orden de la semana y en el CSV de LOOP.
+  // Congelado al sacarlo a src/order-export.js.
+  grupo('6e. Exportar: la orden de la semana y el CSV de LOOP');
+  {
+    const x = cargar({ estado: ESTADO, antes(w) {
+      w.__hoja = null; w.__alertas = [];
+      w.XLSX = { utils: { json_to_sheet: (filas) => { w.__hoja = filas; return {}; }, sheet_to_csv: () => 'csv' } };
+      w.URL.createObjectURL = () => 'blob:x'; w.URL.revokeObjectURL = () => {};
+      w.alert = (m) => w.__alertas.push(m);
+    } });
+    x.HTMLAnchorElement.prototype.click = () => {};
+    // Tal como sale hoy: lo colocado (Jameson) también va en la de la
+    // semana, y un proveedor sin nada que pedir no sale.
+    eq('la semana: cada proveedor con lo suyo y su total', x.getWeeklyOrderSections().map(sec => [sec.vendor, sec.items.map(i => i.item + ':' + i.quantity), sec.total]),
+       [['LOOP', ["Tito's Vodka:15", 'Jameson Irish:3'], 18], ['SOUTHERN', ['Bulleit Bourbon:9'], 9], ['UNKNOWN', ['Mystery Amaro:2'], 2]]);
+    ok('el CSV de LOOP sale', x.exportLoopCsvFromRows(x.state.master) === true);
+    eq('sólo LOOP con código de números, y su cantidad', x.__hoja, [{ catRefId: '100200', Quantity: 15 }, { catRefId: '100300', Quantity: 3 }]);
+    ok('sin nada de LOOP, avisa y no sale', x.exportLoopCsvFromRows([]) === false && x.__alertas.length === 1);
+  }
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
 grupo('7. La red atrapa un cambio (código roto a propósito)');
@@ -269,6 +289,11 @@ return (async () => {
   const h = roto('if(compareSelection.length >= 2){', 'if(compareSelection.length >= 3){');
   h.toggleCompareSelection('a'); h.toggleCompareSelection('b'); h.toggleCompareSelection('c');
   ok('dejar elegir tres órdenes se nota', leer(h, 'compareSelection').length !== 2);
+  const k = cargar({ estado: ESTADO, antes(w) { w.XLSX = { utils: { json_to_sheet: (f) => { w.__hoja = f; return {}; }, sheet_to_csv: () => '' } }; w.URL.createObjectURL = () => ''; w.URL.revokeObjectURL = () => {}; },
+    cambiar: (s) => { const de = "String(r.vendor||'').toUpperCase() === 'LOOP' && /^\\d+$/"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "/^\\d+$/"); } });
+  k.HTMLAnchorElement.prototype.click = () => {};
+  k.exportLoopCsvFromRows(k.state.master.concat([{ vendor: 'SOUTHERN', code: '555', item: 'Z', finalOrder: 4 }]));
+  ok('mandar a LOOP lo de otro proveedor se nota', k.__hoja.length !== 2);
 })();
 
 }).then(() => {
