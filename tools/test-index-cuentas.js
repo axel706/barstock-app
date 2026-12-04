@@ -434,7 +434,23 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   // navegador (loadState no la lee), la trae la nube.
   eq('la lista de Settings: una fila por producto, once categorías cada una', [$('catSettingsList').children.length, $('catSettingsList').querySelectorAll('option').length, $('catSettingsList').querySelectorAll('option[selected]').length], [2, 22, 1]);
   await r.saveCategoryInline("Tito's Vodka", '');
-  eq('quitarla desde la lista la deja en null', [leer(r, 'state.master[0].category'), r.__pide[1]], [null, ['PATCH', "/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Tito's%20Vodka", '{"category":null}']]);
+  eq('quitarla desde la lista la deja en null', [leer(r, 'state.master[0].category'), r.__pide[1]], [null, ['PATCH', "/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Tito's%20Vodka", '{"category":null}']]);  }).then(async () => {
+  // ── 6j ────────────────────────────────────────────────────────────
+  // El modo focus de una sección. Salió al final de src/sections.js
+  // (que lo usa al cambiar de sección), que carga DESPUÉS del bloque:
+  // aquí se corre tras él, como en el index.
+  grupo('6j. El modo focus: entrar, el seguro de 300 ms y salir');
+  const r = cargar({ estado: { master: [] } });
+  correr(r, fs.readFileSync(path.join(__dirname, '..', 'src/sections.js'), 'utf8'), 'sections.js');
+  const d = r.document, sec = d.getElementById('inventorySection');
+  r.toggleFocusMode('inventorySection', 'Inventory');
+  eq('entrar: la sección a pantalla completa, lo demás escondido',
+     [sec.style.position, d.body.style.overflow, d.querySelector('.bs-header').style.display, d.querySelectorAll('.wrap > [data-fh]').length, leer(r, '_focusSectionId'), d.getElementById('focusModeLabel').textContent, sec.querySelector('.focus-max-btn').title],
+     ['fixed', 'hidden', 'none', 10, 'inventorySection', 'Inventory', 'Exit focus mode']);
+  r.toggleFocusMode('inventorySection', 'Inventory');
+  eq('otro toque antes de 300 ms no hace nada', leer(r, '_focusSectionId'), 'inventorySection');
+  r.exitFocusMode();
+  eq('salir lo deja todo como estaba', [sec.style.position, d.body.style.overflow, d.querySelectorAll('[data-fh]').length, leer(r, '_focusSectionId'), sec.querySelector('.focus-max-btn').title], ['', '', 0, null, 'Focus mode']);
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -488,6 +504,15 @@ return (async () => {
     c.openCategoryModal(0); c.document.getElementById('categoryModalSelect').value = 'Gin';
     await c.saveCategoryFromModal();
     ok('guardar la categoría sin ponerla en memoria se nota', c.state.master[0].category !== 'Gin');
+  }
+  {
+    const de = "document.querySelectorAll('[data-fh]').forEach(el => { el.style.display = ''; delete el.dataset.fh; });";
+    const se = fs.readFileSync(path.join(__dirname, '..', 'src/sections.js'), 'utf8');
+    if (!(se.includes(de) || require('./cargar-index').delIndex().includes(de))) throw new Error('no está: ' + de);
+    const f = cargar({ estado: { master: [] }, cambiar: (s) => s.includes(de) ? s.replace(de, '') : s });
+    correr(f, se.includes(de) ? se.replace(de, '') : se, 'sections.js');
+    f.enterFocusMode('inventorySection', 'Inventory'); f.exitFocusMode();
+    ok('salir sin devolver lo escondido se nota', f.document.querySelectorAll('[data-fh]').length !== 0);
   }
 })();
 

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-043521",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-042139",
     "items": [
       "Behind-the-scenes fixes"
@@ -171,12 +177,6 @@
     "build": "20261203-181140",
     "items": [
       "Without Money: Live vs count shows bottles"
-    ]
-  },
-  {
-    "build": "20261203-123549",
-    "items": [
-      "Without Money: Locations shows only the locations"
     ]
   }
 ]

@@ -251,3 +251,108 @@
     updateActiveTab();
   }, { passive: true });
 })();
+
+// ── El modo focus de una sección ──────────────────────────────────────
+//
+// Salió TAL CUAL del bloque grande de index.html (fase 2 de
+// docs/plan-index.md): el botón de maximizar de cada sección
+// (toggleFocusMode, con su seguro de 300 ms) y entrar y salir. Va aquí,
+// con bsOpenSection, que lo usa al cambiar de sección estando en focus.
+// Al final del archivo y no al principio da igual: nada lo llama mientras
+// carga (sólo un clic, o bsOpenSection, que se llama después). Lo congela
+// el grupo 6j de tools/test-index-cuentas.js.
+
+// ── Focus Mode ───────────────────────────────────────────────────────────────
+let _focusSectionId = null;
+let _focusSectionBody = null;
+let _focusSectionNext = null;
+let _focusSectionParent = null;
+
+let _focusTransitioning = false;
+function toggleFocusMode(sectionId, label) {
+  if (_focusTransitioning) return;
+  _focusTransitioning = true;
+  setTimeout(() => { _focusTransitioning = false; }, 300);
+  const prev = _focusSectionId;
+  if (prev) {
+    exitFocusMode();
+  }
+  if (prev !== sectionId) {
+    enterFocusMode(sectionId, label);
+  }
+}
+window.toggleFocusMode = toggleFocusMode;
+
+
+
+function enterFocusMode(sectionId, label) {
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+  _focusSectionId = sectionId;
+
+  const overlay = document.getElementById('focusModeOverlay');
+  const content = document.getElementById('focusModeContent');
+  const labelEl = document.getElementById('focusModeLabel');
+
+  const body = section.querySelector('.section-body');
+  if (!body) return;
+
+  // Save position so we can restore it exactly
+  if (labelEl) labelEl.textContent = label;
+
+  // Hide header and all other wrap siblings
+  const bsHeader = document.querySelector('.bs-header');
+  if (bsHeader) bsHeader.style.display = 'none';
+  const wrap = document.querySelector('.wrap');
+  if (wrap) {
+    Array.from(wrap.children).forEach(el => {
+      if (el.id !== sectionId) { el.dataset.fh = '1'; el.style.display = 'none'; }
+    });
+  }
+
+  // Swap button to minimize — blue + inverted arrows
+  const maxBtn = section.querySelector('.focus-max-btn');
+  if (maxBtn) {
+    maxBtn.innerHTML = '<i class="ti ti-viewport-wide" aria-hidden="true" style="font-size:16px;transform:scaleX(-1);display:inline-block"></i>';
+    maxBtn.title = 'Exit focus mode';
+    maxBtn.style.background = '#0284c7';
+    maxBtn.style.borderColor = '#0284c7';
+    maxBtn.style.color = '#ffffff';
+  }
+
+  // Expand section to fill screen
+  section.style.position = 'fixed';
+  section.style.inset = '0';
+  section.style.zIndex = '8000';
+  section.style.borderRadius = '0';
+  section.style.overflowY = 'auto';
+  section.style.margin = '0';
+  document.body.style.overflow = 'hidden';
+}
+window.enterFocusMode = enterFocusMode;
+
+function exitFocusMode() {
+  const section = _focusSectionId ? document.getElementById(_focusSectionId) : null;
+  if (section) {
+    section.style.position = '';
+    section.style.inset = '';
+    section.style.zIndex = '';
+    section.style.borderRadius = '';
+    section.style.overflowY = '';
+    section.style.margin = '';
+    const btn = section.querySelector('.focus-max-btn');
+    if (btn) {
+      btn.innerHTML = '<i class="ti ti-viewport-wide" aria-hidden="true" style="font-size:18px"></i>';
+      btn.title = 'Focus mode';
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }
+  }
+  const bsHeader = document.querySelector('.bs-header');
+  if (bsHeader) bsHeader.style.display = '';
+  document.querySelectorAll('[data-fh]').forEach(el => { el.style.display = ''; delete el.dataset.fh; });
+  document.body.style.overflow = '';
+  _focusSectionId = null;
+}
+window.exitFocusMode = exitFocusMode;

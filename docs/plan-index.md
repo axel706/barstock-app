@@ -189,6 +189,9 @@ globales con el mismo nombre: se mueven, no se renombran.
   fuera no copian su precio. Tampoco mira si la locación está archivada.
 - **La categoría no se guarda en el navegador**: `loadState` no la lee, la
   trae la nube. Sin nube, la lista de Settings sale sin ninguna elegida.
+- **`_focusSectionBody`, `_focusSectionNext` y `_focusSectionParent` no
+  los usa nadie** (`src/sections.js`, el modo focus): se declaran y nunca
+  se leen ni se escriben.
 - **`normalizeLooseName` y `tokenKey` no los usa nadie** (siguen en el
   bloque 2, tras las ediciones del inventario): código muerto, a quitar en
   la fase 3.
@@ -452,6 +455,12 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   grupo 6i de `test-index-cuentas` corre auto-category.js tras el bloque,
   como el index, y pasa también sobre HEAD; roto a propósito sin poner la
   categoría en memoria.
+- **Bloque 2, paso 11, el modo focus (2026-12-04):** al final de
+  `src/sections.js` (su dueño: `bsOpenSection` lo usa al cambiar de
+  sección en focus), del comentario "Focus Mode" a `exitFocusMode`, tal
+  cual. Carga después del bloque; nada lo llama mientras carga la página.
+  El grupo 6j de `test-index-cuentas` corre sections.js tras el bloque y
+  pasa también sobre HEAD; roto a propósito sin devolver lo escondido.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
