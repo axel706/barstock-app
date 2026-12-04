@@ -32,10 +32,12 @@ const RAIZ = path.join(__dirname, '..');
 // la ventana, jsdom lo devuelve envuelto y vm ya no lo reconoce.
 const CTX = new WeakMap();
 // Era `const BASE_STORAGE_KEY…`; esa línea se fue con el estado a src/state.js.
-const MARCA = "function loadTheme(){ try{return localStorage.getItem(THEME_KEY) || 'dark';}catch{return 'dark';} }";
+// Era la primera línea de loadTheme; el tema se fue a src/apariencia.js.
+// Ahora es el arranque del bloque, que se queda en él hasta el final.
+const MARCA = 'reconcileLoadedMaster();\nresetLegacyValuesIfNeeded();';
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js'];
+const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');

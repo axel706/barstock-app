@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-075855</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-080824</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1434,62 +1434,8 @@
 <script src="src/pour-iq-chip.js?v=1"></script>
 <script src="src/render.js?v=1"></script>
 <script src="src/copy-prices.js?v=1"></script>
+<script src="src/apariencia.js?v=1"></script>
 <script>
-function loadTheme(){ try{return localStorage.getItem(THEME_KEY) || 'dark';}catch{return 'dark';} }
-function saveTheme(theme){ try{localStorage.setItem(THEME_KEY, theme);}catch{} }
-function applyTheme(theme){
-  const next = theme === 'light' ? 'light' : 'dark';
-  document.body.classList.toggle('light', next === 'light');
-  const themeIcon = document.getElementById('themeIcon');
-  if(themeIcon){
-    themeIcon.textContent = next === 'light' ? '☾' : '☀';
-  }
-}
-function toggleTheme(){
-  const next = document.body.classList.contains('light') ? 'dark' : 'light';
-  applyTheme(next);
-  saveTheme(next);
-}
-
-function loadSectionStates(){
-  try{
-    return JSON.parse(localStorage.getItem(SECTION_STATE_KEY) || '{}') || {};
-  }catch(e){
-    return {};
-  }
-}
-function saveSectionStates(states){
-  try{
-    localStorage.setItem(SECTION_STATE_KEY, JSON.stringify(states));
-  }catch(e){}
-}
-function setSectionCollapsed(sectionName, collapsed){
-  const body = document.getElementById(sectionName + 'SectionBody');
-  const btn = document.getElementById(sectionName + 'Toggle');
-  if(!body || !btn) return;
-  body.classList.toggle('collapsed', !!collapsed);
-  btn.textContent = collapsed ? '+' : '−';
-  btn.setAttribute('aria-expanded', String(!collapsed));
-  const states = loadSectionStates();
-  states[sectionName] = !!collapsed;
-  saveSectionStates(states);
-}
-function initSectionToggles(){
-  ['inventory','vendor','history','noMatch','costReport'].forEach(name => {
-    const btn = document.getElementById(name + 'Toggle');
-    const body = document.getElementById(name + 'SectionBody');
-    if(!btn || !body) return;
-    btn.addEventListener('click', () => {
-      setSectionCollapsed(name, !body.classList.contains('collapsed'));
-    });
-  });
-  const states = loadSectionStates();
-  ['inventory','vendor','history','noMatch','costReport'].forEach(name => {
-    setSectionCollapsed(name, !!states[name]);
-  });
-}
-
-
 function rowOrderHistoryMatchesItem(orderItem, row){
   const codeA = String(orderItem?.code || '').trim();
   const codeB = String(row?.code || '').trim();

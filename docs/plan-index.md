@@ -198,6 +198,14 @@ globales con el mismo nombre: se mueven, no se renombran.
 - **`normalizeLooseName` y `tokenKey` no los usa nadie** (siguen en el
   bloque 2, tras las ediciones del inventario): código muerto, a quitar en
   la fase 3.
+- **Plegar las secciones del escritorio de antes no hace nada**
+  (`initSectionToggles` / `setSectionCollapsed`, hoy en
+  `src/apariencia.js`): ninguna de las cinco secciones que lista
+  (inventory, vendor, history, noMatch, costReport) tiene ya su botón
+  `…Toggle` en el HTML, así que las dos salen en la primera línea. Lo
+  llaman al cargar, `data-tools.js` y `sections.js`, y el comentario de
+  `cost-report.js` dice que "el colapso lo maneja initSectionToggles()":
+  una afordancia que ya no existe. A quitar o rehacer en la fase 3.
 
 ## 4. La red, por dónde va
 
@@ -553,6 +561,17 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   quitando el "si existe" de `bindIfExists` (revienta ya al cargar el
   bloque). `test-armazon-escritorio` buscaba `setStatus` en el texto de
   index.html: ahora en `delIndex()`, y se comprobó que falla roto.
+- **Bloque 2, paso 22, el tema y las secciones plegadas (2026-12-04):**
+  `loadTheme`, `saveTheme`, `applyTheme`, `toggleTheme` y las cuatro de
+  plegar secciones, a un módulo nuevo, `src/apariencia.js`, justo antes
+  del bloque: las dos se aplican al cargarlo y no había dueño antes de él
+  (`sections.js` carga después). Era la primera línea del bloque, así que
+  la marca de `cargar-index` pasa a ser su arranque
+  (`reconcileLoadedMaster(); resetLegacyValuesIfNeeded();`), que se queda
+  hasta el final. El grupo nuevo de `test-index-cuentas` (el tema guardado
+  al cargar, cambiarlo, y plegar con un botón que pone la prueba, porque
+  hoy no hay ninguno: §3) pasa también sobre HEAD, roto a propósito sin
+  aplicar el tema claro.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

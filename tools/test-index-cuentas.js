@@ -774,6 +774,31 @@ return (async () => {
     } catch (e) { r2 = !/no está/.test(e.message); }
     ok('bindIfExists sin mirar si existe se nota', r2);
   }
+  {
+    // El tema y las secciones plegadas del escritorio de antes: los dos se
+    // recuerdan en el navegador y se aplican al cargar el bloque.
+    const t = cargar({ estado: { master: [] }, antes(w) { w.localStorage.setItem('crown_inventory_theme', 'light'); } });
+    ok('el tema guardado se aplica al cargar', t.document.body.classList.contains('light'));
+    t.toggleTheme();
+    ok('cambiar de tema lo pone y lo guarda', !t.document.body.classList.contains('light') && t.localStorage.getItem('crown_inventory_theme') === 'dark');
+    // Hoy ninguna de esas secciones tiene su botón …Toggle en el HTML (está
+    // apuntado en el plan): plegar no hace nada. La prueba pone el botón
+    // para congelar la cuenta tal como está.
+    ok('sin su botón, plegar no hace nada', (t.setSectionCollapsed('inventory', true), !t.document.getElementById('inventorySectionBody').classList.contains('collapsed')));
+    const k = leer(t, 'SECTION_STATE_KEY');
+    const conBoton = (w) => { for (const n of ['inventory', 'vendor']) { const b = w.document.createElement('button'); b.id = n + 'Toggle'; w.document.body.appendChild(b); } };
+    const p2 = cargar({ estado: { master: [] }, antes(w) { conBoton(w); w.localStorage.setItem(k, JSON.stringify({ vendor: true })); } });
+    ok('lo plegado se recuerda al cargar', p2.document.getElementById('vendorSectionBody').classList.contains('collapsed') && p2.document.getElementById('vendorToggle').textContent === '+');
+    p2.setSectionCollapsed('inventory', true);
+    ok('plegar una sección la pliega y lo guarda', p2.document.getElementById('inventorySectionBody').classList.contains('collapsed')
+      && p2.document.getElementById('inventoryToggle').textContent === '+' && JSON.parse(p2.localStorage.getItem(k)).inventory === true);
+    p2.document.getElementById('inventoryToggle').click();
+    ok('su botón la vuelve a abrir', !p2.document.getElementById('inventorySectionBody').classList.contains('collapsed'));
+    const de = "  document.body.classList.toggle('light', next === 'light');";
+    const tr = cargar({ estado: { master: [] }, antes(w) { w.localStorage.setItem('crown_inventory_theme', 'light'); },
+      cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "  document.body.classList.toggle('light', false);"); } });
+    ok('un tema que no se aplica se nota', !tr.document.body.classList.contains('light'));
+  }
 })();
 
 }).then(() => {
