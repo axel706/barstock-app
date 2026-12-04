@@ -480,6 +480,16 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   añadió una rotura a propósito (una cantidad a mano negativa). Un
   comentario de `test-orders-screen` que decía "desde index.html" se
   corrigió.
+- **Bloque 2, paso 14, el panel de órdenes de antes (2026-12-04):**
+  `src/vendor-panel.js`, tras `item-save.js`: seis tramos del bloque, cada
+  uno con sus comentarios de encima (las filas de la orden, "colocada"
+  comprobada, la marca de precio, el alto de la tabla, el panel lateral,
+  cambiar de proveedor, el panel de un producto y lo excluido), juntos
+  porque son la misma pantalla. Es la sección Orders del escritorio de
+  antes, escondida pero viva (Export, Quick order y Order analysis le
+  hacen clic). Carga antes del bloque: `render()` la pinta mientras el
+  bloque carga. El grupo 6l de `test-index-cuentas` pasa también sobre
+  HEAD; roto a propósito dejando la marca de una orden que no existe.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

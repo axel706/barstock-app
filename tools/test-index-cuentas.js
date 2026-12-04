@@ -473,7 +473,47 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('reasignar por el código, y a la nube', [leer(r, 'state.master.map(x => x.vendor)'), r.__nube], [['SOUTHERN', 'LOOP'], [2]]);
   r.fillAllVendorSelects();
   // editVendor conserva ACME, que tenía elegido: se rellena con lo de antes.
-  eq('todos los selects de proveedor', ['vendorFilter', 'newItemVendor', 'editVendor', 'nmVendor', 'invoiceVendorSelect'].map(id => d.getElementById(id).options.length), [6, 5, 6, 5, 5]);
+  eq('todos los selects de proveedor', ['vendorFilter', 'newItemVendor', 'editVendor', 'nmVendor', 'invoiceVendorSelect'].map(id => d.getElementById(id).options.length), [6, 5, 6, 5, 5]);  }).then(async () => {
+  // ── 6l ────────────────────────────────────────────────────────────
+  // El panel de órdenes del escritorio de antes (vspPanel): el resumen,
+  // un proveedor, "colocada" comprobada contra el historial, lo excluido
+  // y el panel de un producto. Congelado al sacarlo a
+  // src/vendor-panel.js. Se compara el texto, no el HTML.
+  grupo('6l. El panel de órdenes de antes: resumen, proveedor, colocada y excluidos');
+  const T = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+  const r = cargar({ estado: { master: [
+    { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 },
+    { item: 'Jameson Irish', code: '100300', onHand: 1, suggested: 4, value: 0, orderOverride: 0 },
+    { item: 'Prosecco Nino', code: 'NVO77', onHand: 5, suggested: 3, value: 14, orderOverride: '' } ],
+    orderHistory: [{ id: 'o1', vendor: 'LOOP', createdAt: '2026-11-20T12:00:00Z', subtotal: 300, totalUnits: 12, items: [{ item: 'X', finalOrder: 12 }] }] } });
+  const $ = (id) => r.document.getElementById(id);
+  r.setVendorTab('ALL');
+  eq('ALL: el subtotal de cada proveedor y el total', T($('vspPanelBody')), 'LOOP$404.85SOUTHERN$201.60Total$606.45');
+  r.setVendorTab('LOOP');
+  eq('un proveedor: líneas, botellas, excluidos y contra la última orden',
+     [T($('vspPanelBody')), T($('vspPanelHeader')), !!$('vspPlaceBtn')],
+     ['Items1 Bottles15 Excluded 1 Last order $300.00 12 btl · Nov 20 +$104.85 vs last order Subtotal $404.85 Place & send', 'LOOP', true]);
+  eq('las filas de la orden, su nombre y si se puede colocar', [r.getCurrentVendorRows().map(x => x.item), r.vendorLabel(), r.getActiveVendorTab(), r.canPlaceOrder()], [["Tito's Vodka"], 'LOOP', 'LOOP', true]);
+  r.setVendorTab('UNKNOWN');
+  eq('UNKNOWN no se coloca', r.canPlaceOrder(), false);
+  r.setVendorTab('LOOP');
+  r.sessionStorage.setItem('vsp_placed_LOOP', '__pending__'); r.renderVendorPanel();
+  eq('colocando', [T($('vspPanelBody')), r.placedOrderThisCycle('LOOP')], ['Placing order...', '__pending__']);
+  r.sessionStorage.setItem('vsp_placed_LOOP', 'nada');
+  eq('una marca sin orden se tira', [r.placedOrderThisCycle('LOOP'), r.sessionStorage.getItem('vsp_placed_LOOP')], [null, null]);
+  r.sessionStorage.setItem('vsp_placed_LOOP', 'o1'); r.renderVendorPanel();
+  eq('colocada', T($('vspPanelBody')), 'Order placed 1 items · 12 btl · $300.00');
+  r.sessionStorage.removeItem('vsp_placed_LOOP');
+  eq('la marca de precio registrado', [r.orderingBadgeCell(leer(r, 'state.master[0]')), r.orderingBadgeCell({ item: 'Jameson Irish', value: 0 }), r.hasRegisteredValueForOrdering({ code: '100200' })],
+     ['<span class="verified-badge" title="Price registered">✓</span>', '<span class="verified-placeholder" aria-hidden="true"></span>', true]);
+  r.openExcludedModal('LOOP');
+  eq('los excluidos: cantidad a mano 0 con algo que pedir', [T($('excludedItemsList')), $('excludedItemsModalBg').classList.contains('hidden')], ['Jameson Irish TO ORDER: 3 Restore', false]);
+  await r.openVendorItemPanel(0);
+  eq('el panel de un producto', [T($('vspPanelHeader')), T($('vspPanelBody'))],
+     ["Tito's Vodka", '14% IN STOCK ON HAND2.60 SUGGESTED18 AVG/WK— Optimal par— StatusObserving Trend— UNIT PRICE$26.99 ORDER COST$404.85 Final order qty Auto']);
+  await r.openVendorItemPanel(0);
+  eq('otro toque vuelve al resumen', T($('vspPanelBody')).slice(0, 16), 'Items1 Bottles15');
   });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
@@ -542,6 +582,9 @@ return (async () => {
   const fo = roto('row.orderOverride = Math.max(0, parseNum(value));', 'row.orderOverride = parseNum(value);');
   fo.updateFinalOrder(0, -3);
   ok('una cantidad a mano negativa se nota', fo.state.master[0].orderOverride !== 0);
+  const cp = roto('if (!o || fuera) { sessionStorage.removeItem(k); return null; }', 'if (!o || fuera) { return null; }');
+  cp.sessionStorage.setItem('vsp_placed_LOOP', 'nada'); cp.placedOrderThisCycle('LOOP');
+  ok('dejar la marca de una orden que no existe se nota', cp.sessionStorage.getItem('vsp_placed_LOOP') !== null);
 })();
 
 }).then(() => {
