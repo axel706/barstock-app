@@ -62,7 +62,11 @@ const PANTALLAS = {
     { n: 'orders-sent', ir: DK('ordSent') },
     { n: 'orders-invoices', ir: DK('ordInv') },
     { n: 'running-out', ir: DK('runningOut') },
-    { n: 'counts', ir: DK('counts') }
+    { n: 'counts', ir: DK('counts') },
+    // La ventana de Settings: su HTML salió del index a src/html/settings.js
+    // (fase 4 de docs/plan-index.md); el menú y un panel con su lista.
+    { n: 'settings', ir: 'window.openSettingsModal()' },
+    { n: 'settings-integrations', ir: "window.openSettingsModal(); window.showSettingsPanel('integrations')" }
   ]
 };
 

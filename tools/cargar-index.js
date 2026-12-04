@@ -70,7 +70,7 @@ function cargar(op) {
   const { html, codigo } = bloqueGrande();
   // El DOM del index sin ningún script: los módulos de src/ no se cargan.
   // Lo que el bloque pide de ellos, lo pone la prueba en `antes`.
-  const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''), {
+  const dom = new JSDOM(require('./index-entero').indexEntero(html).replace(/<script[\s\S]*?<\/script>/g, ''), {
     url: 'https://app.test/', runScripts: 'outside-only', pretendToBeVisual: true
   });
   const w = dom.window;

@@ -705,3 +705,24 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
     hay).
   - **Lo que sigue es el bloque 2**, por temas (sección 1), cada tema a
     su dueño o a un módulo nuevo si no lo tiene.
+
+## Fase 4 · el HTML que se usa, a su módulo (2026-12-04)
+
+Axel: "¿vamos a poder bajarlo a menos de 1000 líneas?". Medido: de 2,502
+líneas, ~1,420 son HTML, y lo que ya nadie ve son ~120 (el Inventory
+viejo ~45, el diálogo viejo de Quick order ~55, la sección History ~20).
+Lo que baja el número es mover lo que SÍ se usa. Se decidió empezar por
+ahí y dejar lo muerto para el final.
+
+**La forma:** el HTML va TAL CUAL a `src/html/X.js`, un texto entre
+comillas invertidas; en el index queda su `<script src>` en el mismo
+sitio. Al llegar ahí, el navegador lo corre, el script pone el HTML
+delante de él y se quita: el DOM queda exactamente como antes y en el
+mismo momento. Las pruebas que leen el index usan
+`tools/index-entero.js` (`indexEntero()`), que vuelve a poner cada pedazo
+en su sitio corriendo el mismo archivo; `test-html-modulos` comprueba que
+cada pedazo corre, está una vez, en su sitio, y que el script se va.
+
+- **Paso 1, la ventana de Settings del escritorio** (`src/html/settings.js`,
+  ~325 líneas): 2,502 → 2,172. `indexEntero()` da el index de antes byte
+  a byte.
