@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-090108</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-090931</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1424,7 +1424,7 @@
 <script src="src/state.js?v=2"></script>
 <script src="src/no-match.js?v=3"></script>
 <script src="src/invoice-scan.js?v=3"></script>
-<script src="src/order-compare.js?v=2"></script>
+<script src="src/order-compare.js?v=3"></script>
 <script src="src/order-export.js?v=1"></script>
 <script src="src/data-tools.js?v=2"></script>
 <script src="src/file-import.js?v=2"></script>
@@ -1564,24 +1564,6 @@ const historyDateFilter = document.getElementById('historyDateFilter');
 if(historySearchInput) historySearchInput.addEventListener('input', () => window.renderOrderHistory && window.renderOrderHistory());
 if(historyVendorFilter) historyVendorFilter.addEventListener('change', () => window.renderOrderHistory && window.renderOrderHistory());
 if(historyDateFilter) historyDateFilter.addEventListener('change', () => window.renderOrderHistory && window.renderOrderHistory());
-bindIfExists('compareOrdersBtn', 'click', openCompareModal);
-bindIfExists('clearCompareBtn', 'click', clearCompareSelection);
-
-const compareModalCloseBtn = document.getElementById('compareModalClose');
-const compareModalBgEl = document.getElementById('compareModalBg');
-if(compareModalCloseBtn){
-  compareModalCloseBtn.addEventListener('click', (e)=>{
-    e.preventDefault();
-    closeCompareModal();
-  });
-}
-if(compareModalBgEl){
-  compareModalBgEl.addEventListener('click', (e)=>{
-    if(e.target === compareModalBgEl){
-      closeCompareModal();
-    }
-  });
-}
 
 if (typeof openQuickOrderModal === 'function') {
   bindIfExists('quickOrderBtn', 'click', openQuickOrderModal);

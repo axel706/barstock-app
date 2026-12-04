@@ -961,6 +961,26 @@ return (async () => {
     br.document.getElementById('searchInput').dispatchEvent(new br.Event('input'));
     ok('sin enganchar la búsqueda se nota', br.document.getElementById('inventoryBody').querySelectorAll('tr[data-idx]').length === 2);
   }
+  {
+    // La ventana de comparar dos órdenes: Close y su fondo la cierran;
+    // tocar dentro, no.
+    const c = cargar({ estado: { master: [] } });
+    const $ = (id) => c.document.getElementById(id);
+    const oculto = () => $('compareModalBg').classList.contains('hidden');
+    $('compareModalBg').classList.remove('hidden');
+    $('compareModalClose').click();
+    ok('Close cierra la comparación', oculto());
+    $('compareModalBg').classList.remove('hidden');
+    $('compareModalBg').firstElementChild.click();
+    const dentro = !oculto();
+    $('compareModalBg').click();
+    ok('su fondo la cierra y tocar dentro no', dentro && oculto());
+    const de = '    e.preventDefault();\n    closeCompareModal();';
+    const cr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, '    e.preventDefault();'); } });
+    cr.document.getElementById('compareModalBg').classList.remove('hidden');
+    cr.document.getElementById('compareModalClose').click();
+    ok('sin cerrar con Close se nota', !cr.document.getElementById('compareModalBg').classList.contains('hidden'));
+  }
 })();
 
 }).then(() => {

@@ -286,3 +286,26 @@ function formatHistoryGroupDate(ts){
 function formatHistoryDate(ts){
   try{return new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch{return ts;}
 }
+
+// Los botones de comparar y su ventana, enganchados al cargar (paso 29 del
+// plan): vivían en el bloque grande del index, que carga después. Hoy
+// compareOrdersBtn y clearCompareBtn no existen en el HTML (apuntado en el
+// plan): bindIfExists no engancha nada; Close y el fondo, sí.
+bindIfExists('compareOrdersBtn', 'click', openCompareModal);
+bindIfExists('clearCompareBtn', 'click', clearCompareSelection);
+
+const compareModalCloseBtn = document.getElementById('compareModalClose');
+const compareModalBgEl = document.getElementById('compareModalBg');
+if(compareModalCloseBtn){
+  compareModalCloseBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    closeCompareModal();
+  });
+}
+if(compareModalBgEl){
+  compareModalBgEl.addEventListener('click', (e)=>{
+    if(e.target === compareModalBgEl){
+      closeCompareModal();
+    }
+  });
+}

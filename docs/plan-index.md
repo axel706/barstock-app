@@ -211,6 +211,11 @@ globales con el mismo nombre: se mueven, no se renombran.
   de `src/invoice-scan.js`): cada clic en el fondo cierra dos veces
   (`restoreFocus` corre dos veces). Inofensivo hasta ahora; a quitar la
   copia en la fase 3.
+- **`compareOrdersBtn` y `clearCompareBtn` ya no existen en el HTML**
+  (sus enganches, hoy al final de `src/order-compare.js`, y
+  `renderCompareToolbar`, que también los busca): no enganchan nada.
+  Comparar órdenes vive hoy en el ⋯ de Sent del escritorio. A quitar en
+  la fase 3.
 
 ## 4. La red, por dónde va
 
@@ -626,6 +631,11 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   filtran. Nadie más escucha esos campos. El grupo nuevo de
   `test-index-cuentas` pasa también sobre HEAD, roto a propósito sin
   enganchar la búsqueda.
+- **Bloque 2, paso 29, la ventana de comparar órdenes (2026-12-04):**
+  sus 18 líneas (los dos botones, que hoy no existen: §3; Close y el
+  fondo) al final de `src/order-compare.js`. Nadie más escucha esos
+  elementos. El grupo nuevo de `test-index-cuentas` pasa también sobre
+  HEAD, roto a propósito sin cerrar con Close.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
