@@ -733,3 +733,6 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   de su recuadro).
 - **Paso 3, Pour·IQ, Admin y Variance** (`src/html/herramientas.js`, 51
   líneas): 1,886 → 1,836.
+- **Paso 4, Inventory, Orders, History y Unmatched** (`src/html/secciones.js`,
+  193 líneas): 1,836 → 1,644. Las secciones viejas que el escritorio nuevo
+  esconde (Inventory, Orders) salen tal cual: quitarlas es lo último.

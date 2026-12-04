@@ -37,7 +37,9 @@ const grupo = t => console.log('\n' + t);
 const esperar = (ms) => new Promise(r => setTimeout(r, ms || 0));
 const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 
-const INDEX = leer('index.html');
+// Con el HTML de src/html/ en su sitio, como lo ve el navegador (fase 4 de
+// docs/plan-index.md: las secciones salen del index a su módulo).
+const INDEX = require('./index-entero').indexEntero();
 const MO = leer('src/mobile-orders.js');
 const DO = leer('src/desk-orders.js');
 const DHJ = leer('src/desk-header.js');
