@@ -314,7 +314,7 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
 
   grupo('8i. Sin el renglón de estado de antes');
   prueba('"Orders loaded" y compañía no salen en el escritorio (ya son avisos)', /body\.dk #statusBar \{ display: none !important; \}/.test(CSS));
-  prueba('setStatus lo sigue escribiendo y toast.js lo enseña', /function setStatus\(msg\)\{\s*const bar = document\.getElementById\('statusBar'\)/.test(INDEX) && /window\.setStatus = function \(msg\)[\s\S]{0,200}show\(msg\)/.test(leer('src/toast.js')));
+  prueba('setStatus lo sigue escribiendo y toast.js lo enseña', /function setStatus\(msg\)\{\s*const bar = document\.getElementById\('statusBar'\)/.test(require('./cargar-index').delIndex()) && /window\.setStatus = function \(msg\)[\s\S]{0,200}show\(msg\)/.test(leer('src/toast.js')));
 
   grupo('8j. Dónde estás y cómo volver (lámina C)');
   {

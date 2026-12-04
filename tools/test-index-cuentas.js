@@ -750,6 +750,30 @@ return (async () => {
     correr(qr, 'parAdjustments = new Map([["Angel\'s Envy||A1", { status: "normal", adjustment: 1 }]]);');
     ok('sin escapar el apóstrofo se nota', !qr.getParChipHtml({ item: "Angel's Envy", code: 'A1' }).includes('%27'));
   }
+  {
+    // Las tres ayudas de la página: safeEl, bindIfExists (un id que no
+    // existe no revienta) y setStatus (escribe en #statusBar; toast.js la
+    // envuelve después, en la app).
+    const a = cargar({ estado: { master: [] } });
+    ok('safeEl encuentra y no inventa', a.safeEl('statusBar') === a.document.getElementById('statusBar') && a.safeEl('noExiste') === null);
+    let tocado = 0;
+    let revienta = false;
+    try { a.bindIfExists('noExiste', 'click', () => {}); } catch (e) { revienta = true; }
+    a.bindIfExists('statusBar', 'click', () => { tocado++; });
+    a.document.getElementById('statusBar').click();
+    ok('bindIfExists engancha lo que hay y calla lo que no', !revienta && tocado === 1);
+    a.setStatus('Orders loaded');
+    ok('setStatus escribe en la barra de estado', a.document.getElementById('statusBar').textContent === 'Orders loaded');
+    const de = '  if(el) el.addEventListener(eventName, handler);';
+    // Roto, ya revienta al cargar: el bloque engancha ids que no siempre
+    // existen. Eso también cuenta como notarse.
+    let r2 = false;
+    try {
+      const ar = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, '  el.addEventListener(eventName, handler);'); } });
+      ar.bindIfExists('noExiste', 'click', () => {});
+    } catch (e) { r2 = !/no está/.test(e.message); }
+    ok('bindIfExists sin mirar si existe se nota', r2);
+  }
 })();
 
 }).then(() => {

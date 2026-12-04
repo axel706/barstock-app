@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-074941</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-075855</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1417,7 +1417,7 @@
   </div>
 </div>
 
-<script src="src/utiles.js?v=1"></script>
+<script src="src/utiles.js?v=2"></script>
 <script src="src/name-match.js?v=1"></script>
 <script src="src/order-math.js?v=2"></script>
 <script src="src/vendor-rules.js?v=3"></script>
@@ -1489,19 +1489,6 @@ function initSectionToggles(){
   });
 }
 
-function safeEl(id){
-  return document.getElementById(id);
-}
-
-function bindIfExists(id, eventName, handler){
-  const el = document.getElementById(id);
-  if(el) el.addEventListener(eventName, handler);
-}
-
-function setStatus(msg){
-  const bar = document.getElementById('statusBar');
-  if(bar) bar.textContent = msg;
-}
 
 function rowOrderHistoryMatchesItem(orderItem, row){
   const codeA = String(orderItem?.code || '').trim();

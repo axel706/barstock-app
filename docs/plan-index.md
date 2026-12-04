@@ -544,6 +544,15 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   HEAD, roto a propósito sin escapar el apóstrofo. `test-run-out` buscaba
   el aviso en el texto de index.html: ahora en `delIndex()`, y se
   comprobó que falla sin el aviso.
+- **Bloque 2, paso 21, las tres ayudas de la página (2026-12-04):**
+  `safeEl`, `bindIfExists` y `setStatus`, al final de `src/utiles.js`
+  (sin módulo nuevo). Ningún módulo de antes las usa al cargar
+  (settings-ui sólo al guardar, y mirando si existe), y `toast.js`, que
+  envuelve `setStatus`, sigue cargando después. El grupo nuevo de
+  `test-index-cuentas` pasa también sobre HEAD, roto a propósito
+  quitando el "si existe" de `bindIfExists` (revienta ya al cargar el
+  bloque). `test-armazon-escritorio` buscaba `setStatus` en el texto de
+  index.html: ahora en `delIndex()`, y se comprobó que falla roto.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

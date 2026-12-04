@@ -33,3 +33,20 @@ function escapeJsAttr(s){
     .replace(/\\/g, '\\\\')
     .replace(/'/g, "\\'");
 }
+
+// Tres ayudas de la página, del mismo bloque (paso 21 del plan): buscar un
+// elemento, engancharlo sólo si existe y el mensaje de #statusBar. toast.js
+// carga después y envuelve setStatus para sacar cada mensaje como aviso.
+function safeEl(id){
+  return document.getElementById(id);
+}
+
+function bindIfExists(id, eventName, handler){
+  const el = document.getElementById(id);
+  if(el) el.addEventListener(eventName, handler);
+}
+
+function setStatus(msg){
+  const bar = document.getElementById('statusBar');
+  if(bar) bar.textContent = msg;
+}
