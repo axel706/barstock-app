@@ -441,7 +441,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-172126</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-175227</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -985,67 +985,16 @@
 <script src="src/count-loading.js?v=1"></script>
 
 <!-- Order History — View Items Modal -->
-<div id="ohItemsModal" class="modalbg hidden">
-  <div class="modal" style="width:min(700px,96vw)">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div>
-        <h3 style="margin:0" id="ohItemsModalTitle">Order Items</h3>
-        <div class="small muted" id="ohItemsModalSub"></div>
-      </div>
-      <button onclick="document.getElementById('ohItemsModal').classList.add('hidden')" style="background:transparent;border:none;cursor:pointer;font-size:20px;color:var(--sub)"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>
-    <div class="tablewrap" style="max-height:420px">
-      <table>
-        <thead><tr><th>Code</th><th>Item</th><th>Qty</th></tr></thead>
-        <tbody id="ohItemsModalBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
+<script src="src/html/ordenes-items.js?v=1"></script>
 
 <script src="src/html/settings.js?v=1"></script>
 
-<div id="excludedItemsModalBg" class="modalbg hidden" onclick="if(event.target===this)closeExcludedModal()">
-  <div class="modal" style="width:min(520px,96vw);max-height:80vh;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <h3 style="margin:0;font-size:16px">Excluded items</h3>
-      <button onclick="closeExcludedModal()" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;line-height:1">&times;</button>
-    </div>
-    <div style="font-size:12px;color:var(--sub);margin-bottom:14px">Items with a final order of 0. Click Restore to add them back.</div>
-    <div id="excludedItemsList" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-</div>
-<div id="focusModeOverlay" style="display:none;position:fixed;inset:0;z-index:9000;overflow-y:auto">
-  <div id="focusModeBar" style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;backdrop-filter:blur(4px);z-index:1">
-    <span id="focusModeLabel" style="font-size:15px;font-weight:700"></span>
-    <button onclick="exitFocusMode()" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(56,189,248,.1);color:#38bdf8;border:0.5px solid rgba(56,189,248,.3);cursor:pointer"><i class="ti ti-minimize" aria-hidden="true" style="font-size:13px"></i> Exit focus</button>
-  </div>
-  <div id="focusModeContent" style="padding:16px 20px"></div>
-</div>
+<script src="src/html/excluidos.js?v=1"></script>
 
 <script src="src/item-info.js?v=1"></script>
-<div id="itemInfoModalBg" class="modalbg hidden" onclick="if(event.target===this)document.getElementById('itemInfoModalBg').classList.add('hidden')">
-  <div class="modal" style="width:min(560px,96vw);max-height:85vh;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <h3 id="itemInfoModalTitle" style="margin:0;font-size:16px"></h3>
-      <button onclick="document.getElementById('itemInfoModalBg').classList.add('hidden')" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer">&times;</button>
-    </div>
-    <div id="itemInfoModalBody" style="overflow-y:auto;flex:1"></div>
-  </div>
-</div>
+<script src="src/html/info-producto.js?v=1"></script>
 <script src="src/order-analysis.js?v=1"></script>
 
-<div id="orderAnalysisModalBg" class="modalbg hidden" onclick="if(event.target===this)document.getElementById('orderAnalysisModalBg').classList.add('hidden')">
-  <div class="modal" style="width:min(580px,96vw);max-height:85vh;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <i class="ti ti-brain" style="font-size:18px;color:#f59e0b"></i>
-        <h3 style="margin:0;font-size:16px">Order Analysis</h3>
-      </div>
-      <button onclick="document.getElementById('orderAnalysisModalBg').classList.add('hidden')" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer">&times;</button>
-    </div>
-    <div id="orderAnalysisBody" style="overflow-y:auto;flex:1"></div>
-  </div>
-</div>
+<script src="src/html/analisis.js?v=1"></script>
 </body>
 </html>

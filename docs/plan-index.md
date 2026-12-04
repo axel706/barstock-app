@@ -744,7 +744,14 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   174 líneas): 1,382 → 1209.
 - **Paso 7, la portada del escritorio** (`src/html/portada.js`, 78
   líneas): 1,209 → 1132.
-- **Paso 8, el login** (`src/html/login.js`, 82 líneas): 1,131 → 1051.
+- **Paso 8, el login** (`src/html/login.js`, 82 líneas): 1,132 → 1,051.
   La cabecera se queda en el index: lleva el sello del build
   (`#buildBadge`), que se pone a mano en el index y que leen
   `test-sello` y el centro de versiones.
+- **Paso 9, las ventanas del final** (`ordenes-items.js`, `excluidos.js`
+  con el overlay de focus, `info-producto.js`, `analisis.js`): 1,051 →
+  1,000. Ojo, lo que cazó `test-html-modulos`: el rango de
+  `info-producto` dejó su `</div>` de cierre en el index. El TEXTO
+  re-expandido era idéntico, pero el navegador cierra el `<div>` solo al
+  insertar el pedazo e ignora el `</div>` suelto: el DOM no era el mismo.
+  Cada pedazo tiene que abrir y cerrar sus propias etiquetas.
