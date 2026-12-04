@@ -694,6 +694,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
     propósito. Tiene que correr mientras el HTML se va leyendo, en el
     primer fotograma de la cortina; un archivo aparte es una petición más
     antes de ese fotograma.
+  - **0, la cortina (`__bsCentro`, TOPE de 6 s) y 1, el fotograma del
+    logo de una versión nueva (`__bsUpdCentro`, TOPE de 10 s):** se
+    quedan en línea por la misma razón que el 9 (Axel, 2026-12-04: "si
+    dejarlos es la mejor decisión, déjalos"). Pintan mientras el HTML se
+    lee, antes del primer fotograma; en un archivo aparte, mientras esa
+    petición llega, se vería justo el parpadeo que vinieron a tapar. Y
+    su TOPE no depende de que cargue ningún otro archivo. `__bsCentro`
+    lo usan los dos: viven juntos.
   - **11, el selector de fondos:** son DOS cosas en un bloque: la
     rejilla de fondos (su dueño es `fondo.js`) y `showSettingsPanel`, el
     que abre cada panel de Settings (su dueño es `settings-ui.js`). Los
