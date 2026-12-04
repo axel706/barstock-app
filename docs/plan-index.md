@@ -740,3 +740,5 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   líneas): crear desde Unmatched, producto nuevo, editar, enlazar, la vista
   previa del import, la fecha de una orden, la categoría y el Quick order de
   antes. 1,644 → 1382.
+- **Paso 6, las ventanas de correo y sus avisos** (`src/html/correos.js`,
+  174 líneas): 1,382 → 1209.
