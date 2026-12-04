@@ -244,4 +244,30 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `src/scan-count.js`, el módulo que abre, que cargaba justo antes del
   bloque. Capturas iguales, datos de verdad iguales, y en la app el botón
   lleva su clic.
-- **Siguen:** 4, 5, 8, 9, 11.
+- **Bloque 8, el pulido de setStatus y `setButtonBusy` (2026-12-04):** al
+  final de `src/toast.js`, el de los mensajes. Corre antes (5594 contra
+  5982), pero `setStatus` ya existe y la cadena queda igual: el aviso
+  envuelve al pulido, que envuelve al de antes. En la app: la barra de
+  estado con `status-pop`, el aviso sale, y los botones ocupados y libres.
+- **Lo que NO se mueve todavía, y por qué:**
+  - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
+    pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
+    `renderOrderHistory`). Llevarlas a `inventory-realtime.js` u
+    `orders-cloud.js` cambiaría el ORDEN de las escuchas (weekly-cycle y
+    mobile-shell escuchan `inventoryUpdated` y hoy corren antes que ésta).
+    Van con el código de órdenes del bloque 2, cuando salga a su módulo.
+  - **9, el nombre y el logo de la cortina:** se queda en línea a
+    propósito. Tiene que correr mientras el HTML se va leyendo, en el
+    primer fotograma de la cortina; un archivo aparte es una petición más
+    antes de ese fotograma.
+  - **11, el selector de fondos:** son DOS cosas en un bloque: la
+    rejilla de fondos (su dueño es `fondo.js`) y `showSettingsPanel`, el
+    que abre cada panel de Settings (su dueño es `settings-ui.js`). Los
+    dos dueños cargan al principio (líneas 53–60) y moverlo ahí cambia
+    cuándo corre: `location-access.setActiveLocationName` ya encontraría
+    `BarStockBackground`. Partirlo pide cambiar una línea (la rejilla se
+    llamaría por `BarStockBackground.renderBgGrid`): es un cambio, no un
+    traslado, y va aparte con capturas de Settings › Appearance (hoy no
+    hay).
+  - **Lo que sigue es el bloque 2**, por temas (sección 1), cada tema a
+    su dueño o a un módulo nuevo si no lo tiene.

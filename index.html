@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-003126</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-004740</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5591,7 +5591,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
 <script src="src/focus-stats.js?v=cm4"></script>
-<script src="src/toast.js?v=t6"></script>
+<script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
 <script src="src/inventory-realtime.js?v=rt8"></script>
@@ -5978,72 +5978,6 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 </script>
 <!-- BARSTOCK NO MATCH REALTIME CLEAN END -->
 
-<!-- BARSTOCK UX POLISH START -->
-<script>
-(() => {
-  if (window.__barstockUxPolishBooted) return;
-  window.__barstockUxPolishBooted = true;
-
-  const originalSetStatus = typeof window.setStatus === 'function' ? window.setStatus : null;
-  let statusFadeTimer = null;
-
-  function polishSetStatus(message){
-    if (originalSetStatus) {
-      originalSetStatus(message);
-    } else {
-      const bar = document.getElementById('statusBar');
-      if (bar) bar.textContent = String(message || '');
-    }
-
-    const bar = document.getElementById('statusBar');
-    if (!bar) return;
-
-    bar.classList.remove('status-fade');
-    bar.classList.remove('status-pop');
-    void bar.offsetWidth;
-    bar.classList.add('status-pop');
-
-    clearTimeout(statusFadeTimer);
-    statusFadeTimer = setTimeout(() => {
-      bar.classList.add('status-fade');
-      bar.classList.remove('status-pop');
-    }, 1800);
-  }
-
-  window.setStatus = polishSetStatus;
-
-  function setButtonBusy(btn, label){
-    if (!btn) return;
-    if (!btn.dataset.originalLabel) {
-      btn.dataset.originalLabel = btn.innerHTML;
-    }
-    btn.disabled = true;
-    btn.classList.add('btn-busy');
-    const icon = btn.querySelector('i');
-    if (icon) {
-      icon.style.animation = 'spin 0.8s linear infinite';
-    } else {
-      if (label) btn.textContent = label;
-    }
-  }
-
-  function clearButtonBusy(btn){
-    if (!btn) return;
-    btn.disabled = false;
-    btn.classList.remove('btn-busy');
-    const icon = btn.querySelector('i');
-    if (icon) {
-      icon.style.animation = '';
-    } else if (btn.dataset.originalLabel) {
-      btn.innerHTML = btn.dataset.originalLabel;
-    }
-  }
-
-  window.setButtonBusy = setButtonBusy;
-  window.clearButtonBusy = clearButtonBusy;
-})();
-</script>
-<!-- BARSTOCK UX POLISH END -->
 
 
 
