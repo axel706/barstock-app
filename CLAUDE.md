@@ -2241,8 +2241,13 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   Spent this cycle (no tiene versión en botellas). Los precios que
   cambiaron en la factura (por botella) se quedan. La regla, `veDinero` de
   mobile-history (la usa desk-sent). Sin tocar: Compare to previous y el
-  JPG / CSV de la orden (lo de antes, place-order). **Falta:** Invoices,
-  también en BOTELLAS (los precios por botella se quedan). El correo de la mañana va
+  JPG / CSV de la orden (lo de antes, place-order). **Paso 9 (hecho):
+  Invoices**, teléfono y escritorio (es la misma pantalla): sin el total de
+  cada factura, de cada ciclo ni de "This cycle", sin el subtotal de las
+  órdenes al enlazar, las cifras de arriba sin "total" (quedan líneas y
+  unidades) y cada línea sólo con su precio por botella ("$22.99 ea"). La
+  regla, `veDinero` de mobile-invoices. **Falta:** la tarjeta "Orders
+  placed" del Home del escritorio (sus totales en dinero). El correo de la mañana va
   a direcciones, no a personas: no lo cubre. Pruebas: el último grupo de
   `test-home-secciones` y de `test-ventas-lista`, el 6 de
   `test-sales-escritorio`, el 9 de `test-cambiar-locacion`, "sin Money" de
@@ -2251,7 +2256,7 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   `test-counts-telefono`, las botellas de `test-count-report`, "sin
   Money" de `test-orders-screen`, el 10 de `test-orders-escritorio`, "sin
   Money" de `test-quick-movil`, el grupo 2 de `test-quick-escritorio` y el
-  8 de `test-sent-escritorio`.
+  8 de `test-sent-escritorio` y "sin Money" de `test-facturas`.
 - **"Orders and invoices"** (`ver_ordenes`; Axel, 2026-12-03, lámina
   "Orders and invoices · when it's off", B, al ver a Beth con el
   interruptor gris: lo tenía, el gris mentía). Sin él, Orders se queda

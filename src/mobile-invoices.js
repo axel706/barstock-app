@@ -40,6 +40,15 @@
     .toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const n1 = (n) => String(Math.round((Number(n) || 0) * 100) / 100);
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+  // la orden"), Invoices va sin totales en dinero: ni el de cada factura,
+  // ni el de cada ciclo, ni el de cada línea; el precio de cada botella
+  // ("$22.99 ea") se queda. Sin el candado cargado, sí ve dinero. El
+  // escritorio es esta misma pantalla (abrirEscritorio).
+  function veDinero() {
+    const g = window.BarStockGuest;
+    return !g || !g.puede || g.puede('ver_dinero');
+  }
 
   // PostgREST corta en 1000 filas y no avisa.
   const PAGINA = 1000;
@@ -179,8 +188,8 @@
           f.n + (f.n === 1 ? ' line' : ' lines') +
         '</span>' +
       '</span>' +
-      '<span class="m-hcard-r"><span class="m-hcard-a">' +
-        dinero(f.total) + '</span></span>' +
+      '<span class="m-hcard-r">' + (veDinero() ? '<span class="m-hcard-a">' +
+        dinero(f.total) + '</span>' : '') + '</span>' +
       '<i class="ti ti-chevron-right m-hcard-go" aria-hidden="true"></i>' +
     '</button>';
   }
@@ -215,8 +224,8 @@
       html += '<div class="m-iciclo">' +
           '<span class="m-iciclo-t">' + esc(titulo) + '</span>' +
           '<span class="m-iciclo-s">' + esc(meta) + ' · ' +
-            n + (n === 1 ? ' invoice' : ' invoices') + ' · ' +
-            esc(dinero(total)) + '</span>' +
+            n + (n === 1 ? ' invoice' : ' invoices') +
+            (veDinero() ? ' · ' + esc(dinero(total)) : '') + '</span>' +
         '</div>' +
         g.facturas.map(tarjetaFactura).join('');
     }
@@ -605,7 +614,7 @@
     let ultimoDia = '';
     if (_esc) {
       const t = _facturas.reduce((a, f) => a + (Number(f.total) || 0), 0);
-      html += '<div class="m-lab">This cycle · ' + n + (n === 1 ? ' invoice' : ' invoices') + ' · ' + dinero(t) + '</div>';
+      html += '<div class="m-lab">This cycle · ' + n + (n === 1 ? ' invoice' : ' invoices') + (veDinero() ? ' · ' + dinero(t) : '') + '</div>';
     }
     let vistas = 0;
 
@@ -635,7 +644,7 @@
           // Va bajo el importe, donde Sent pone la suya, y no al lado del
           // número: con uno largo (los de 21 cifras de Fine Wine) bajaba
           // de renglón y se encimaba (Axel, 2026-11-21).
-          '<span class="m-hcard-r"><span class="m-hcard-a">' + dinero(f.total) + '</span>' +
+          '<span class="m-hcard-r">' + (veDinero() ? '<span class="m-hcard-a">' + dinero(f.total) + '</span>' : '') +
             (f.sueltas ? '<i class="m-iflag">' + f.sueltas + ' unlinked</i>' : '') +
           '</span>' +
           '<i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>' +
@@ -923,7 +932,7 @@
                 '<small>' + esc(o.po_number || o.app_order_id || '') + ' · ' +
                   esc(dia(o.created_at).txt) + '</small>' +
               '</span>' +
-              '<span class="m-iord-r">' + dinero(o.subtotal) + '</span>' +
+              (veDinero() ? '<span class="m-iord-r">' + dinero(o.subtotal) + '</span>' : '') +
             '</button>').join('')
         : '<div class="m-ivacio">' + (antes ? 'No orders from earlier cycles in the last weeks.' : 'No orders in the last weeks.') + '</div>';
       return '<div class="m-iatar">' +
@@ -989,7 +998,7 @@
     // línea de la factura iba debajo; desde el 2026-11-21 va a la banda.
     const totales = (fijo) =>
       '<div class="m-itot' + (fijo ? ' m-det-fijo' : '') + '">' +
-        '<div><b>' + dinero(f.total) + '</b><span>total</span></div>' +
+        (veDinero() ? '<div><b>' + dinero(f.total) + '</b><span>total</span></div>' : '') +
         '<div><b>' + f.lineas.length + '</b><span>' +
           (f.lineas.length === 1 ? 'line' : 'lines') + '</span></div>' +
         '<div><b>' + n1(f.unidades) + '</b><span>units</span></div>' +
@@ -1013,7 +1022,7 @@
         '<div class="m-hdk-t"><b>' + esc(titulo) + '</b><span>' + esc(linea) +
           (f.sueltas ? ' <i class="m-iflag">' + f.sueltas + ' unlinked</i>' : '') + '</span></div></div>' +
       totales(true) + bloqueOrden(f) +
-      '<div class="m-iln-cols"><span>Qty</span><span>On the invoice → your bottle</span><span>Total · each</span><span></span></div>';
+      '<div class="m-iln-cols"><span>Qty</span><span>On the invoice → your bottle</span><span>' + (veDinero() ? 'Total · each' : 'Each') + '</span><span></span></div>';
     let html =
       (_esc ? cabEsc()
         : (enBanda
@@ -1028,8 +1037,8 @@
           '<span class="n">' + esc(l.nombre) + '</span>' +
           (l.item ? '<span class="who">&rarr; ' + esc(l.item) + '</span>' : '') +
         '</span>' +
-        '<span class="v">' + dinero(l.total) +
-          '<small>' + dinero(l.unit) + ' ea</small></span>';
+        '<span class="v">' + (veDinero() ? dinero(l.total) +
+          '<small>' + dinero(l.unit) + ' ea</small>' : dinero(l.unit) + ' ea') + '</span>';
 
       // ── Una línea enlazada también se puede corregir ──────────────
       //

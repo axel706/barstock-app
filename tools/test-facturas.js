@@ -606,6 +606,29 @@ const txt = (h) => h.textContent.replace(/\s+/g, ' ');
     prueba('el error se ve', /boom/.test(txt(h)), txt(h).slice(0, 120));
   }
 
+  // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en
+  // la orden"; el precio de cada botella se queda).
+  grupo('sin Money: la factura sin totales en dinero');
+  {
+    const w = entorno({
+      lineas: [
+        L({ line_no: 1, product_id: 'p1', vendor_item_name: 'Tito’s Handmade Vodka 1.75L', quantity: 2, unit_price: 22.99, line_price: 45.98 }),
+        L({ line_no: 2, product_id: 'p2', vendor_item_name: 'Smith & Hook Reserve Cabernet', quantity: 1, unit_price: 12.59, line_price: 12.59 })
+      ],
+      enlaces: [{ product_id: 'p1', item_name: 'Tito’s Vodka 1.75L' }]
+    });
+    w.BarStockGuest = { puede: (k) => k !== 'ver_dinero' };
+    const h = host(w);
+    await w.BarStockMobileInvoices.montar(h);
+    await esperar(30);
+    prueba('la lista sin el total de cada factura ni de cada ciclo', !/\$/.test(txt(h)) && h.querySelectorAll('.m-hcard').length > 0, txt(h).slice(0, 160));
+    h.querySelector('.m-hcard').click();
+    const tot = txt(h.querySelector('.m-itot'));
+    prueba('las cifras de arriba sin dinero, con las unidades', !/\$/.test(tot) && /3\s*units/.test(tot), tot);
+    const v = Array.from(h.querySelectorAll('.m-iln .v')).map(e => e.textContent).join(' | ');
+    prueba('cada línea con su precio por botella, sin su total', /\$22\.99 ea/.test(v) && !/45\.98/.test(v), v);
+  }
+
   console.log('\n' + (mal ? mal + ' fallos' : 'todo bien') +
     '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);
