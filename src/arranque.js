@@ -8,9 +8,7 @@
 // historial de antes, el fondo de Quick order, la primera pintada y el
 // mensaje de la barra de estado.
 //
-// Lo que se apunta en el plan (§3), sin tocar: los cuatro enganches de
-// Quick order de aquí nunca corren (quick-order.js carga después y engancha
-// los suyos), y lo mismo renderQuickOrderVendorTabs. El botón de colocar
+// Lo que se apunta en el plan (§3), sin tocar: el botón de colocar
 // la orden y los filtros del historial podrían ir con sus dueños
 // (place-order.js, order-history-ui.js), que cargan DESPUÉS: llevarlos allí
 // los enganchaba más tarde, y eso es otro paso, con su prueba.
@@ -49,19 +47,9 @@ if(historySearchInput) historySearchInput.addEventListener('input', () => window
 if(historyVendorFilter) historyVendorFilter.addEventListener('change', () => window.renderOrderHistory && window.renderOrderHistory());
 if(historyDateFilter) historyDateFilter.addEventListener('change', () => window.renderOrderHistory && window.renderOrderHistory());
 
-if (typeof openQuickOrderModal === 'function') {
-  bindIfExists('quickOrderBtn', 'click', openQuickOrderModal);
-}
-
-if (typeof closeQuickOrderModal === 'function') {
-  bindIfExists('quickOrderCancelBtn', 'click', closeQuickOrderModal);
-}
-if (typeof addQuickOrderItem === 'function') {
-  bindIfExists('quickOrderAddItemBtn', 'click', addQuickOrderItem);
-}
-if (typeof saveQuickOrder === 'function') {
-  bindIfExists('quickOrderSaveBtn', 'click', saveQuickOrder);
-}
+// Los botones de la ventana de Quick order los engancha quick-order.js
+// (bindControls), que carga después. Aquí sólo el fondo: su
+// closeQuickOrderModal se busca al tocar, cuando ya existe.
 const quickOrderModalEl = document.getElementById('quickOrderModalBg');
 if(quickOrderModalEl){
   quickOrderModalEl.addEventListener('click', (e)=>{
@@ -74,8 +62,5 @@ if(quickOrderModalEl){
 render();
 renderCompareToolbar();
 renderHistoryVendorTabs();
-if (typeof renderQuickOrderVendorTabs === 'function') {
-  renderQuickOrderVendorTabs();
-}
 initSectionToggles();
 if(state.master.length){ setStatus(`Persistent master ready. ${state.master.length} items loaded from local storage. Excel-style TO ORDER rounding refreshed, and Final Order overrides are available for Southern, Breakthru, and Wine Merchant.`); }

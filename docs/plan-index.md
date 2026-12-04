@@ -214,13 +214,10 @@ globales con el mismo nombre: se mueven, no se renombran.
   línea siempre. Lo llaman seis sitios (order-history-ui, orders-cloud,
   arranque, repintar, la propia order-compare): quitarlo es su propio
   paso.
-- **Los cuatro enganches de Quick order del bloque 2 nunca corren**
-  (`if (typeof openQuickOrderModal === 'function') bindIfExists(…)` y sus
-  tres hermanos, y `renderQuickOrderVendorTabs` al final): `quick-order.js`
-  carga DESPUÉS del bloque, así que al correr el bloque esas funciones no
-  existen. No es un fallo: `quick-order.js` engancha sus propios botones
-  (`replaceButtonHandler`). Código muerto, a quitar en la fase 3; el del
-  fondo de su ventana (`quickOrderModalEl`) sí corre.
+- ~~Los cuatro enganches de Quick order del bloque 2 y
+  `renderQuickOrderVendorTabs`, que nunca corrían (quick-order.js carga
+  después y engancha los suyos)~~: quitados en la fase 3 (2026-12-04). El
+  fondo de su ventana se queda, congelado en `test-index-cuentas`.
 
 ## 4. La red, por dónde va
 

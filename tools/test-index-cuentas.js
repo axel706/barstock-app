@@ -1022,6 +1022,24 @@ return (async () => {
     mr.document.body.click();
     ok('sin cerrar al tocar fuera se nota', !mr.document.getElementById('importMenu').classList.contains('hidden'));
   }
+  {
+    // El fondo de la ventana de Quick order (arranque.js): tocar el fondo
+    // la cierra, tocar dentro no. closeQuickOrderModal la pone quick-order.js,
+    // que carga después: el enganche la busca al tocar, no al cargar.
+    const cerrarCon = (r) => { let n = 0; r.closeQuickOrderModal = () => { n++; }; return () => n; };
+    const q = cargar({ estado: { master: [] } });
+    const veces = cerrarCon(q);
+    const bg = q.document.getElementById('quickOrderModalBg');
+    bg.firstElementChild.click();
+    ok('Quick order: tocar dentro no la cierra', veces() === 0);
+    bg.click();
+    ok('Quick order: tocar el fondo la cierra', veces() === 1);
+    const de = 'if(e.target === quickOrderModalEl && ';
+    const qr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, 'if('); } });
+    const vr = cerrarCon(qr);
+    qr.document.getElementById('quickOrderModalBg').firstElementChild.click();
+    ok('sin mirar dónde se tocó se nota', vr() === 1);
+  }
 })();
 
 }).then(() => {
