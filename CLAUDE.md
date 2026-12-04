@@ -3710,6 +3710,24 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 
 ## Pendientes conocidos
 
+- **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
+  (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo
+  analizamos"). Crown tenía sólo 3 ciclos buenos en `live_expected`; con
+  el conteo del domingo 6 serán 4. Es la decisión que quedó en "Cuánto
+  fiarse del LIVE, la conclusión (2026-11-19)". El método, acordado:
+  por producto y ciclo, lo usado de verdad (`start_count + arrived −
+  counted`) contra lo que vio Toast (`sold`), y su razón semana tras
+  semana: estable en 80–120 % es de fiar; siempre por debajo, faltan
+  recetas o el pour es corto; siempre por encima, receta o pour alto; a
+  saltos, conteo, merma o semanas raras. `sold_from` dice de qué trago
+  sale lo que falta. Fuera: los ciclos de antes del 2026-11-17 (medían
+  desde 0), los de menos de 72 h (`MIN_HORAS`) y lo que Toast no vende
+  (`in_toast`). Lo guardado no se recalcula: los ciclos de antes y de
+  después de cada receta dicen si la arregló. Sólo lectura, por
+  locación; el resultado va en una lámina, los productos ordenados por
+  cuánto se equivoca su LIVE con el porqué probable, y con ella Axel
+  elige: corregir el LIVE con el porcentaje de cada producto, marcar el
+  que no es de fiar, o sólo señalar qué receta revisar.
 - **Fase 0**: las 16 políticas RLS en `using (true)` con repo público.
 - **Quitar la estructura vieja de Inventory del escritorio** (Axel,
   2026-11-26: "anótalo como parte del proyecto cuando terminemos con
