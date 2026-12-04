@@ -177,9 +177,49 @@ grupo('6. Los proveedores y la llave de cada locación');
   eq('y lee SU estado', wb.state.master.map(r => r.item), ['A']);
 }
 
+// ── 6b ──────────────────────────────────────────────────────────────
+// No Match (Unmatched): las ventanas de crear, enlazar e ignorar. Se
+// congelaron al sacarlas del bloque a src/no-match.js (fase 2 de
+// docs/plan-index.md): antes ninguna prueba las corría.
+const CON_NM = Object.assign({}, ESTADO, { noMatches: [{ rawItem: 'Titos 1L', count: 3 }, { rawItem: 'Raro', count: 1 }] });
+function conNoMatch(extra) {
+  return cargar(Object.assign({
+    estado: CON_NM,
+    antes(w) {
+      w.__borrados = [];
+      w.BarStockNoMatchCloud = { deleteNoMatch(r) { w.__borrados.push(r); return Promise.resolve(); } };
+      w.alert = () => {};
+    }
+  }, extra || {}));
+}
+grupo('6b. No Match: crear, enlazar, ignorar');
+(async () => {
+  const w = conNoMatch();
+  const D = w.document, $ = (id) => D.getElementById(id);
+  eq('se leen las dos líneas', w.state.noMatches.map(r => r.rawItem), ['Titos 1L', 'Raro']);
+  w.openNoMatchModal(0);
+  eq('crear: el nombre y lo contado de la línea', [$('nmName').value, $('nmOnHand').value], ['Titos 1L', '3']);
+  ok('crear: la ventana se abre', !$('modalBg').classList.contains('hidden'));
+  eq('y recuerda cuál', leer(w, 'currentNoMatchIndex'), 0);
+  w.closeModal();
+  ok('cerrar la esconde y olvida cuál', $('modalBg').classList.contains('hidden') && leer(w, 'currentNoMatchIndex') === null);
+  w.openLinkModal(1);
+  eq('enlazar: lo que dice arriba', $('linkRawLabel').textContent, 'No match: Raro | Imported count: 1');
+  ok('enlazar: la ventana se abre', !$('linkModalBg').classList.contains('hidden'));
+  eq('"Raro" no se parece a nada: lista vacía', $('linkSelect').options.length, 0);
+  w.closeLinkModal();
+  w.openLinkModal(1, 0);
+  eq('con una sugerencia: la busca y la deja elegida', [$('linkSearch').value, $('linkSelect').value], ["Tito's Vodka", '0']);
+  w.closeLinkModal();
+  await w.ignoreNoMatch(0);
+  eq('ignorar: se borra en la nube', w.__borrados, ['Titos 1L']);
+  eq('y queda la otra', w.state.noMatches.map(r => r.rawItem), ['Raro']);
+  const guardado = JSON.parse(w.localStorage.getItem(leer(w, 'STORAGE_KEY')));
+  eq('y se guarda', guardado.noMatches.map(r => r.rawItem), ['Raro']);
+})().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
 grupo('7. La red atrapa un cambio (código roto a propósito)');
-{
+return (async () => {
   const roto = (de, a) => nuevo({ cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, a); } });
   const a = roto('return frac >= 0.60 ?', 'return frac >= 0.50 ?');
   ok('redondear en 0.50 en vez de 0.60 se nota', a.roundOnHand(2.55) !== 2);
@@ -190,7 +230,12 @@ grupo('7. La red atrapa un cambio (código roto a propósito)');
      Math.round(c.computeOrderSubtotal(c.state.master) * 100) / 100 !== 626.45);
   const d = roto("return !!v && v !== 'UNKNOWN' && v !== 'ALL';", "return !!v && v !== 'ALL';");
   ok('dejar cantidad a mano en UNKNOWN se nota', d.getEffectiveOrder(d.state.master[4]) !== 2);
-}
+  const e = conNoMatch({ cambiar: (s) => { const de = 'state.noMatches.splice(index,1);'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+  await e.ignoreNoMatch(0);
+  ok('ignorar sin quitar la línea se nota', e.state.noMatches.length !== 1);
+})();
 
-console.log('\n' + (falla ? falla + ' MAL' : 'todo bien') + '   ·   ' + pasa + ' comprobaciones\n');
-process.exit(falla ? 1 : 0);
+}).then(() => {
+  console.log('\n' + (falla ? falla + ' MAL' : 'todo bien') + '   ·   ' + pasa + ' comprobaciones\n');
+  process.exit(falla ? 1 : 0);
+}).catch((e) => { console.error(e); process.exit(1); });

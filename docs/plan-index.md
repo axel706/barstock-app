@@ -338,6 +338,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `saveState` a otra llave (2 MAL) y `loadState` sumando 1 al on hand
   (10 MAL). En la app: 30 productos, `window.state === state`, guarda y
   los `let` se ven desde fuera.
+- **Bloque 2, paso 7, No Match (2026-12-04):** `src/no-match.js`, tras
+  `state.js`: las ventanas de crear, enlazar e ignorar una línea
+  (`openNoMatchModal` … `saveNoMatchAsItem`, un tramo seguido), tal cual.
+  La nube y el tiempo real ya tenían su módulo; esto es la pantalla.
+  **Ninguna prueba las corría**: antes de moverlas se añadió el grupo 6b
+  de `test-index-cuentas` (abrir, cerrar, enlazar con y sin sugerencia,
+  ignorar: la nube, `state` y lo guardado) y una rotura a propósito en el
+  7; las 63 pasan también con el código de antes (corridas sobre HEAD).
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
