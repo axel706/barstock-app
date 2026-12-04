@@ -346,3 +346,34 @@ async function resetOrderHistory(){
     alert('Order history reset locally, but cloud sync failed.');
   }
 }
+
+// Sus botones, enganchados al cargar (paso 27 del plan): vivían en el
+// bloque grande del index, que carga justo después. Restore llama a
+// bsCloseAllMenus, que sigue en el bloque con los menús del header: sólo al
+// tocarlo, ya cargado todo. backupBtn (exportBackup) se queda con los
+// menús: el menú le engancha primero su cierre, y el orden se conserva.
+// Reset on hand salio del menu de los tres puntitos: ahora es el paso 1
+// del boton de ciclo. La guarda evita que el bloque entero reviente si
+// el boton no existe — sin ella, un getElementById en null tumba todo el
+// script que viene despues.
+const _resetOnHandBtn = document.getElementById('resetOnHandBtn');
+if (_resetOnHandBtn) _resetOnHandBtn.addEventListener('click', resetOnHand);
+
+const _restoreBtn = document.getElementById('restoreBackupBtn');
+if (_restoreBtn) _restoreBtn.addEventListener('click', () => {
+  bsCloseAllMenus();
+  if (window.BarStockBackup) window.BarStockBackup.openRestore();
+});
+document.getElementById('resetBtn').addEventListener('click', resetMaster);
+
+document.getElementById('ohExportBtn').addEventListener('click', exportOrderHistory);
+document.getElementById('ohResetBtn').addEventListener('click', () => resetOrderHistory().catch(err => { console.error(err); alert(err.message || String(err)); }));
+document.getElementById('ohImportBtn').addEventListener('click', () => document.getElementById('ohImportFile').click());
+document.getElementById('ohImportFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  try { await importOrderHistory(f); }
+  catch(err){ alert(err.message || String(err)); setStatus('Error importing order history.'); }
+  e.target.value = '';
+});
+document.getElementById('backupFile').addEventListener('change', async e=>{ const f=e.target.files[0]; if(!f) return; try{ await importBackup(f);} catch(err){ alert('Invalid backup file.'); } e.target.value=''; const m=document.getElementById('importMenu'); if(m) m.classList.add('hidden');});

@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-084246</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-085130</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1426,7 +1426,7 @@
 <script src="src/invoice-scan.js?v=3"></script>
 <script src="src/order-compare.js?v=2"></script>
 <script src="src/order-export.js?v=1"></script>
-<script src="src/data-tools.js?v=1"></script>
+<script src="src/data-tools.js?v=2"></script>
 <script src="src/file-import.js?v=2"></script>
 <script src="src/item-save.js?v=2"></script>
 <script src="src/vendor-panel.js?v=2"></script>
@@ -1531,36 +1531,11 @@ document.getElementById('exportVendorXlsxBtn').addEventListener('click', exportC
 document.getElementById('exportVendorJpgBtn').addEventListener('click', ()=>exportCurrentVendorJpg().catch(err=>{alert('Could not export vendor JPG.'); setStatus('Error exporting vendor JPG.');}));
 document.getElementById('exportVendorLoopBtn').addEventListener('click', exportVendorLoopReady);
 document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-// Reset on hand salio del menu de los tres puntitos: ahora es el paso 1
-// del boton de ciclo. La guarda evita que el bloque entero reviente si
-// el boton no existe — sin ella, un getElementById en null tumba todo el
-// script que viene despues.
-const _resetOnHandBtn = document.getElementById('resetOnHandBtn');
-if (_resetOnHandBtn) _resetOnHandBtn.addEventListener('click', resetOnHand);
-
-const _restoreBtn = document.getElementById('restoreBackupBtn');
-if (_restoreBtn) _restoreBtn.addEventListener('click', () => {
-  bsCloseAllMenus();
-  if (window.BarStockBackup) window.BarStockBackup.openRestore();
-});
-document.getElementById('resetBtn').addEventListener('click', resetMaster);
-
-document.getElementById('ohExportBtn').addEventListener('click', exportOrderHistory);
-document.getElementById('ohResetBtn').addEventListener('click', () => resetOrderHistory().catch(err => { console.error(err); alert(err.message || String(err)); }));
-document.getElementById('ohImportBtn').addEventListener('click', () => document.getElementById('ohImportFile').click());
-document.getElementById('ohImportFile').addEventListener('change', async e => {
-  const f = e.target.files[0];
-  if(!f) return;
-  try { await importOrderHistory(f); }
-  catch(err){ alert(err.message || String(err)); setStatus('Error importing order history.'); }
-  e.target.value = '';
-});
 document.getElementById('searchInput').addEventListener('input', render);
 document.getElementById('vendorFilter').addEventListener('change', (e) => { invVendorFilter = e.target.value || 'ALL'; render(); });
 document.getElementById('vendorSearchInput').addEventListener('input', render);
 document.getElementById('placeOrderBtn').addEventListener('click', ()=>placeCurrentOrder().catch(err=>{console.error(err); alert('Could not place vendor order.'); setStatus('Error placing vendor order.');}));
 
-document.getElementById('backupFile').addEventListener('change', async e=>{ const f=e.target.files[0]; if(!f) return; try{ await importBackup(f);} catch(err){ alert('Invalid backup file.'); } e.target.value=''; const m=document.getElementById('importMenu'); if(m) m.classList.add('hidden');});
 
 
 

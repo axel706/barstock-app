@@ -905,6 +905,39 @@ return (async () => {
     er.document.getElementById('addInventoryItemBtn').click();
     ok('sin enganchar añadir se nota', er.document.getElementById('newItemModalBg').classList.contains('hidden'));
   }
+  {
+    // Reiniciar y respaldar: Restore, borrar el maestro (pregunta antes),
+    // el historial de órdenes (Import abre su archivo) y el respaldo.
+    let pregunta = '';
+    const d = cargar({ estado: { master: [] }, antes(w) { w.confirm = (m) => { pregunta = m; return false; }; } });
+    const $ = (id) => d.document.getElementById(id);
+    let restaurar = 0;
+    d.BarStockBackup = { openRestore: () => { restaurar++; } };
+    $('bsMoreMenu').classList.remove('hidden');
+    $('restoreBackupBtn').click();
+    ok('Restore abre los respaldos y cierra el menú', restaurar === 1 && $('bsMoreMenu').classList.contains('hidden'));
+    $('resetBtn').click();
+    ok('borrar el maestro pregunta antes', /erase the persistent master/.test(pregunta));
+    let abreArchivo = 0;
+    $('ohImportFile').addEventListener('click', () => { abreArchivo++; });
+    $('ohImportBtn').click();
+    ok('Import del historial abre su archivo', abreArchivo === 1);
+    correr(d, 'importOrderHistory = async (x) => { window.__hist = x.name; }; importBackup = async (x) => { window.__resp = x.name; };');
+    const elegir = async (id, nombre) => {
+      Object.defineProperty($(id), 'files', { value: [{ name: nombre }], configurable: true });
+      $(id).dispatchEvent(new d.Event('change'));
+      await new Promise(r => setTimeout(r, 0));
+    };
+    await elegir('ohImportFile', 'h.json');
+    $('importMenu').classList.remove('hidden');
+    await elegir('backupFile', 'b.json');
+    ok('el historial y el respaldo llegan a su lector', d.__hist === 'h.json' && d.__resp === 'b.json' && $('importMenu').classList.contains('hidden'));
+    const de = "document.getElementById('resetBtn').addEventListener('click', resetMaster);";
+    let p2 = '';
+    const dr = cargar({ estado: { master: [] }, antes(w) { w.confirm = (m) => { p2 = m; return false; }; }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    dr.document.getElementById('resetBtn').click();
+    ok('sin enganchar borrar el maestro se nota', p2 === '');
+  }
 })();
 
 }).then(() => {

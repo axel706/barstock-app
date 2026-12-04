@@ -610,6 +610,16 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   entre item-save y el bloque toca esos elementos. El grupo nuevo de
   `test-index-cuentas` pasa también sobre HEAD, roto a propósito sin
   enganchar el botón de añadir.
+- **Bloque 2, paso 27, los botones de reiniciar y respaldar
+  (2026-12-04):** Reset on hand (su botón ya no existe: lo dice su
+  comentario, que va con él), Restore, Reset master, los tres del
+  historial de órdenes y su archivo, y el archivo del respaldo, al final
+  de `src/data-tools.js`, en su orden. `backupBtn` NO: el menú de Export le
+  engancha primero su cierre y después el respaldo; moverlo antes daría la
+  vuelta a ese orden. Va con los menús del header, igual que los botones
+  de exportar. Restore llama a `bsCloseAllMenus` al tocarlo, con todo ya
+  cargado. El grupo nuevo de `test-index-cuentas` pasa también sobre HEAD,
+  roto a propósito sin enganchar Reset master.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
