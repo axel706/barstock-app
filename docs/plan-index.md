@@ -173,10 +173,9 @@ globales con el mismo nombre: se mueven, no se renombran.
 - **`orders-realtime.js` pide el mapeo de proveedores** a los 800 ms del
   'load' (`hydrateVendorMappings`), que no es tiempo real: su sitio es
   `vendor-rules.js`, con cuidado de no cambiar cuándo corre.
-- **`detectColumns` toma "Item Code" como la columna del NOMBRE**
-  (`src/file-import.js`, 2026-12-04): busca "ITEM" dentro del título, y
-  "Item Code" lo contiene. Un archivo con "Item Code" y "Product" lee el
-  código como nombre. Lo fija el grupo 6g tal como está.
+- ~~**`detectColumns` toma "Item Code" como la columna del NOMBRE**~~:
+  arreglado en la fase 3 (2026-12-04): una columna con CODE en el título
+  ya no puede ser la del nombre ("Item Code", "Product Code").
 - **"TITOS VODKA" contra "Tito's Vodka" se parece sólo 0.25**
   (`scoreMatch`, `src/name-match.js`): el apóstrofo parte "TITO S" en dos
   palabras. Se salva porque el conteo prueba antes el nombre exacto y el

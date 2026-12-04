@@ -19,7 +19,10 @@ function detectColumns(row){
   for(const k of keys){
     const n = normalizeName(k);
     if(!map.code && (n==='CODE' || n.includes('CODE'))) map.code = k;
-    if(!map.item && (n==='ITEM' || n.includes('ITEM') || n.includes('PRODUCT'))) map.item = k;
+    // El nombre NO es una columna de código: "Item Code" y "Product Code"
+    // llevan ITEM o PRODUCT dentro, y con ellas delante el nombre de cada
+    // producto salía siendo su código (2026-12-04).
+    if(!map.item && !n.includes('CODE') && (n==='ITEM' || n.includes('ITEM') || n.includes('PRODUCT'))) map.item = k;
 
     // CURRENT count only. Never let PREV COUNT win this slot.
     if(!map.onhand && (n==='COUNT' || n==='CURRENT COUNT' || n==='ON HAND' || n==='ONHAND' || n.includes('CURRENT COUNT') || n.includes('ON HAND'))) map.onhand = k;

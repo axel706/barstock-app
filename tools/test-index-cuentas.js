@@ -320,7 +320,11 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('el parecido de nombres', [r.scoreMatch('TITOS VODKA', "Tito's Vodka"), r.scoreMatch('Bulleit', 'Bulleit Bourbon'), Math.round(r.scoreMatch('Irish Jameson Whiskey', 'Jameson Irish') * 1000), r.scoreMatch('', 'x')], [0.25, 0.92, 667, 0]);
   eq('el mejor parecido, y sin ninguno de 0.34', [r.bestMatch('Irish Jameson Whiskey').index, r.bestMatch('jameson whiskey')], [2, null]);
   eq('las columnas de un archivo', r.detectColumns({ 'Item Code': 1, 'Product': 2, 'Prev Count': 3, 'Current Count': 4, 'PAR': 5, 'Supplier': 6 }),
-     { code: 'Item Code', item: 'Item Code', prevcount: 'Prev Count', onhand: 'Current Count', suggested: 'PAR', vendor: 'Supplier' });
+     { code: 'Item Code', item: 'Product', prevcount: 'Prev Count', onhand: 'Current Count', suggested: 'PAR', vendor: 'Supplier' });
+  // "Item Code" lleva ITEM dentro pero es el código, no el nombre: con él
+  // primero, el nombre de cada producto salía siendo su código (2026-12-04).
+  eq('Item Code no es el nombre, en cualquier orden', [r.detectColumns({ 'Product Code': 1, 'Item Name': 2 }).item, r.detectColumns({ 'Item': 1, 'Item Code': 2 }).item, r.detectColumns({ 'Item Code': 1 }).item],
+     ['Item Name', 'Item', undefined]);
   eq('un maestro leído: sin renglones vacíos, el proveedor del código', r.materializeMaster([{ Code: '', Item: '' }, { Code: 'ST9', Item: ' Aperol ', 'On Hand': '2.5', Suggested: '4', Vendor: '' }, { Code: '1', Item: '', 'On Hand': 1 }]),
      [{ code: 'ST9', item: 'Aperol', itemNorm: 'APEROL', onHand: 2.5, suggested: 4, vendor: 'SOUTHERN', value: 0, toOrder: 2, orderOverride: '' }]);
   eq('a qué fila va cada nombre del conteo', ['Bulleit', "TITO'S VODKA", 'Irish', 'nada de nada', 'Prosecco Nino'].map(x => r.resolveCountMatch(x)),
