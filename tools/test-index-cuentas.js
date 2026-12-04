@@ -981,6 +981,19 @@ return (async () => {
     cr.document.getElementById('compareModalClose').click();
     ok('sin cerrar con Close se nota', !cr.document.getElementById('compareModalBg').classList.contains('hidden'));
   }
+  {
+    // El botón del tema cambia de tema.
+    const t = cargar({ estado: { master: [] } });
+    const claro = () => t.document.body.classList.contains('light');
+    const a = claro();
+    t.document.getElementById('themeToggle').click();
+    ok('el botón del tema lo cambia', claro() === !a);
+    const de = "document.getElementById('themeToggle').addEventListener('click', toggleTheme);";
+    const tr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    const b = tr.document.body.classList.contains('light');
+    tr.document.getElementById('themeToggle').click();
+    ok('sin enganchar el botón del tema se nota', tr.document.body.classList.contains('light') === b);
+  }
 })();
 
 }).then(() => {

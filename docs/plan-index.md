@@ -216,6 +216,13 @@ globales con el mismo nombre: se mueven, no se renombran.
   `renderCompareToolbar`, que también los busca): no enganchan nada.
   Comparar órdenes vive hoy en el ⋯ de Sent del escritorio. A quitar en
   la fase 3.
+- **Los cuatro enganches de Quick order del bloque 2 nunca corren**
+  (`if (typeof openQuickOrderModal === 'function') bindIfExists(…)` y sus
+  tres hermanos, y `renderQuickOrderVendorTabs` al final): `quick-order.js`
+  carga DESPUÉS del bloque, así que al correr el bloque esas funciones no
+  existen. No es un fallo: `quick-order.js` engancha sus propios botones
+  (`replaceButtonHandler`). Código muerto, a quitar en la fase 3; el del
+  fondo de su ventana (`quickOrderModalEl`) sí corre.
 
 ## 4. La red, por dónde va
 
@@ -636,6 +643,11 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   fondo) al final de `src/order-compare.js`. Nadie más escucha esos
   elementos. El grupo nuevo de `test-index-cuentas` pasa también sobre
   HEAD, roto a propósito sin cerrar con Close.
+- **Bloque 2, paso 30, el botón del tema (2026-12-04):** su línea, al
+  final de `src/apariencia.js`, con el tema. Nadie más lo escucha
+  (desk-header sólo lo lee para su menú). El grupo nuevo de
+  `test-index-cuentas` pasa también sobre HEAD, roto a propósito sin
+  engancharlo.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

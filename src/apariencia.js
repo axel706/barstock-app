@@ -64,3 +64,7 @@ function initSectionToggles(){
     setSectionCollapsed(name, !!states[name]);
   });
 }
+
+// El botón del tema, enganchado al cargar (paso 30 del plan): vivía en el
+// bloque grande del index, entre los enganches de los menús.
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);

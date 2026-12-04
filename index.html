@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-090931</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-091757</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1434,7 +1434,7 @@
 <script src="src/pour-iq-chip.js?v=1"></script>
 <script src="src/render.js?v=2"></script>
 <script src="src/copy-prices.js?v=1"></script>
-<script src="src/apariencia.js?v=1"></script>
+<script src="src/apariencia.js?v=2"></script>
 <script>
 function rowOrderHistoryMatchesItem(orderItem, row){
   const codeA = String(orderItem?.code || '').trim();
@@ -1530,7 +1530,6 @@ document.getElementById('exportVendorCsvBtn').addEventListener('click', exportCu
 document.getElementById('exportVendorXlsxBtn').addEventListener('click', exportCurrentVendorXlsx);
 document.getElementById('exportVendorJpgBtn').addEventListener('click', ()=>exportCurrentVendorJpg().catch(err=>{alert('Could not export vendor JPG.'); setStatus('Error exporting vendor JPG.');}));
 document.getElementById('exportVendorLoopBtn').addEventListener('click', exportVendorLoopReady);
-document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 document.getElementById('placeOrderBtn').addEventListener('click', ()=>placeCurrentOrder().catch(err=>{console.error(err); alert('Could not place vendor order.'); setStatus('Error placing vendor order.');}));
 
 
