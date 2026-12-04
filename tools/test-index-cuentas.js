@@ -300,7 +300,51 @@ grupo('6b. No Match: crear, enlazar, ignorar');
     await r.resetMaster();
     eq('borrar el maestro: la nube primero', r.__nube, ['borrar-inventario', 'nomatch:0', 'borrar-ordenes']);
     eq('y el estado queda vacío', leer(r, 'state.master.length'), 0);
-  })();
+  })().then(async () => {
+  // ── 6g ────────────────────────────────────────────────────────────
+  // Leer un archivo: el maestro y el conteo de la semana, con el
+  // parecido de nombres que usan también No Match y las facturas.
+  // Congelado al sacarlo a src/name-match.js y src/file-import.js. El
+  // archivo no se lee de verdad: `parseFile` se cambia por lo que daría.
+  grupo('6g. Importar: el maestro, el conteo y el parecido de nombres');
+  const M = { master: [
+    { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
+    { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 },
+    { item: 'Jameson Irish', code: '100300', onHand: 1, suggested: 4, value: 0, orderOverride: '' },
+    { item: 'Prosecco Nino', code: 'NVO77', onHand: 5, suggested: 3, value: 14, orderOverride: '' },
+    { item: 'Bulleit Rye', code: 'ST0043', onHand: 1, suggested: 2, value: 20, orderOverride: '' }
+  ] };
+  const r = cargar({ estado: M, antes(w) {
+    w.__nube = []; w.alert = () => {};
+    w.BarStockInventoryCloud = { replaceInventoryMaster: (m) => { w.__nube.push('inventario:' + m.length); return Promise.resolve(); } };
+    w.BarStockNoMatchCloud = { replaceNoMatches: (l) => { w.__nube.push('nomatch:' + l.length); return Promise.resolve(); } };
+  } });
+  eq('el parecido de nombres', [r.scoreMatch('TITOS VODKA', "Tito's Vodka"), r.scoreMatch('Bulleit', 'Bulleit Bourbon'), Math.round(r.scoreMatch('Irish Jameson Whiskey', 'Jameson Irish') * 1000), r.scoreMatch('', 'x')], [0.25, 0.92, 667, 0]);
+  eq('el mejor parecido, y sin ninguno de 0.34', [r.bestMatch('Irish Jameson Whiskey').index, r.bestMatch('jameson whiskey')], [2, null]);
+  eq('las columnas de un archivo', r.detectColumns({ 'Item Code': 1, 'Product': 2, 'Prev Count': 3, 'Current Count': 4, 'PAR': 5, 'Supplier': 6 }),
+     { code: 'Item Code', item: 'Item Code', prevcount: 'Prev Count', onhand: 'Current Count', suggested: 'PAR', vendor: 'Supplier' });
+  eq('un maestro leído: sin renglones vacíos, el proveedor del código', r.materializeMaster([{ Code: '', Item: '' }, { Code: 'ST9', Item: ' Aperol ', 'On Hand': '2.5', Suggested: '4', Vendor: '' }, { Code: '1', Item: '', 'On Hand': 1 }]),
+     [{ code: 'ST9', item: 'Aperol', itemNorm: 'APEROL', onHand: 2.5, suggested: 4, vendor: 'SOUTHERN', value: 0, toOrder: 2, orderOverride: '' }]);
+  eq('a qué fila va cada nombre del conteo', ['Bulleit', "TITO'S VODKA", 'Irish', 'nada de nada', 'Prosecco Nino'].map(x => r.resolveCountMatch(x)),
+     [{ status: 'ambiguous', indices: [1, 4] }, { status: 'unique', index: 0 }, { status: 'unique', index: 2 }, { status: 'none' }, { status: 'unique', index: 3 }]);
+  r.parseFile = async () => ({ rows: [{ Item: "TITO'S VODKA", Count: 5 }, { Item: 'Bulleit', Count: 3 }, { Item: 'Jameson', Count: '1' }, { Item: 'Nada', Count: 2 }, { Item: '', Count: 9 }], sheetName: 'S' });
+  await r.importCountFile({ name: 'conteo.xlsx' });
+  const p = leer(r, 'pendingImport');
+  eq('el conteo, antes de aplicarlo', [p.matches, p.ambiguousMatches, p.noMatches, p.changes],
+     [2, 1, [{ rawItem: 'Bulleit', count: 3, reason: 'Duplicate match in master' }, { rawItem: 'Nada', count: 2, reason: 'No match found' }],
+      [{ item: "Tito's Vodka", oldOnHand: 2.6, newOnHand: 5, newToOrder: 13, vendor: 'LOOP' }]]);
+  eq('la vista previa se abre con sus cifras', [r.document.getElementById('previewMatchesMetric').textContent, r.document.getElementById('previewModalBg').classList.contains('hidden')], ['2', false]);
+  eq('y nada cambió todavía', leer(r, 'state.master[0].onHand'), 2.6);
+  await r.applyPendingImport();
+  eq('aplicado: el on hand y lo que pedir', leer(r, 'state.master.map(x => [x.item, x.onHand, x.toOrder])'),
+     [["Tito's Vodka", 5, 13], ['Bulleit Bourbon', 2.59, 4], ['Jameson Irish', 1, 3], ['Prosecco Nino', 5, 0], ['Bulleit Rye', 1, 1]]);
+  eq('lo que no casó va a Unmatched, y a la nube', [leer(r, 'state.noMatches.length'), leer(r, 'state.lastCountName'), r.__nube], [2, 'conteo.xlsx', ['inventario:5', 'nomatch:2']]);
+  r.parseFile = async () => ({ rows: [{ Code: '100200', Item: "Tito's Vodka", 'On Hand': 7, Suggested: 10 }, { Code: 'ST50', Item: 'Nuevo', 'On Hand': 1, Suggested: 2 }], sheetName: 'IN' });
+  r.__nube.length = 0;
+  await r.loadMasterFile({ name: 'm.xlsx' });
+  eq('un maestro nuevo conserva el precio de lo que ya estaba', leer(r, 'state.master.map(x => [x.item, x.value, x.onHand, x.vendor])'), [["Tito's Vodka", 26.99, 7, 'LOOP'], ['Nuevo', 0, 1, 'SOUTHERN']]);
+  eq('su nombre y la nube', [leer(r, 'state.lastMasterName'), r.__nube], ['m.xlsx [IN]', ['inventario:2', 'nomatch:0']]);
+  });
 })().then(() => {
 // ── 7 ───────────────────────────────────────────────────────────────
 grupo('7. La red atrapa un cambio (código roto a propósito)');
@@ -328,6 +372,12 @@ return (async () => {
   k.HTMLAnchorElement.prototype.click = () => {};
   k.exportLoopCsvFromRows(k.state.master.concat([{ vendor: 'SOUTHERN', code: '555', item: 'Z', finalOrder: 4 }]));
   ok('mandar a LOOP lo de otro proveedor se nota', k.__hoja.length !== 2);
+  const m = cargar({ estado: ESTADO, cambiar: (s) => { const de = 'return bestScore >= 0.34 ?'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, 'return bestScore >= 0.3 ?'); } });
+  ok('un umbral de parecido más bajo se nota', m.bestMatch('jameson whiskey') !== null);
+  const empate = { master: [{ item: 'Old Forester Bourbon', code: '1', onHand: 1, suggested: 1 }, { item: 'Old Forester Rye', code: '2', onHand: 1, suggested: 1 }] };
+  ok('dos igual de parecidos, hoy dudosos', cargar({ estado: empate }).resolveCountMatch('Old Forester 86').status === 'ambiguous');
+  const n = cargar({ estado: empate, cambiar: (s) => { const de = "if(top.length === 1) return {status:'unique', index: top[0].idx, score: topScore};"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "return {status:'unique', index: top[0].idx, score: topScore};"); } });
+  ok('elegir uno entre dos igual de parecidos se nota', n.resolveCountMatch('Old Forester 86').status !== 'ambiguous');
 })();
 
 }).then(() => {

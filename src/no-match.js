@@ -10,8 +10,9 @@
 //
 // Globales con el mismo nombre (las llaman los onclick del index).
 // Carga justo antes de lo que queda del bloque grande, tras state.js:
-// sólo usa `state`, los alias y lo demás del bloque (render, scoreMatch,
-// fillVendorSelect…) cuando se la llama, nunca al cargar.
+// sólo usa `state`, los alias, scoreMatch (src/name-match.js) y lo demás
+// del bloque (render, fillVendorSelect…) cuando se la llama, nunca al
+// cargar.
 
 function openNoMatchModal(index){
   currentNoMatchIndex = index;

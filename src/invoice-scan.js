@@ -10,8 +10,8 @@
 // Inventory: los precios vienen de MarginEdge), pero sus botones siguen
 // en el index y se enganchan al final del bloque grande, mientras carga:
 // por eso este archivo va ANTES del bloque, como los demás pedazos. Usa
-// scoreMatch y bestMatch, que se quedan en el bloque (también los usan
-// el import y No Match), sólo cuando se le llama.
+// scoreMatch y bestMatch (src/name-match.js, que carga antes; también los
+// usan el import y No Match), sólo cuando se le llama.
 
 function cleanInvoiceCode(raw){
   return String(raw||'').toUpperCase().replace(/[OQ]/g,'0').replace(/[IL]/g,'1').replace(/[^A-Z0-9]/g,'').trim();

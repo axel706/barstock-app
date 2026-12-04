@@ -172,6 +172,17 @@ globales con el mismo nombre: se mueven, no se renombran.
 - **`orders-realtime.js` pide el mapeo de proveedores** a los 800 ms del
   'load' (`hydrateVendorMappings`), que no es tiempo real: su sitio es
   `vendor-rules.js`, con cuidado de no cambiar cuándo corre.
+- **`detectColumns` toma "Item Code" como la columna del NOMBRE**
+  (`src/file-import.js`, 2026-12-04): busca "ITEM" dentro del título, y
+  "Item Code" lo contiene. Un archivo con "Item Code" y "Product" lee el
+  código como nombre. Lo fija el grupo 6g tal como está.
+- **"TITOS VODKA" contra "Tito's Vodka" se parece sólo 0.25**
+  (`scoreMatch`, `src/name-match.js`): el apóstrofo parte "TITO S" en dos
+  palabras. Se salva porque el conteo prueba antes el nombre exacto y el
+  "contiene"; un nombre con apóstrofo y otra palabra no casaría.
+- **`normalizeLooseName` y `tokenKey` no los usa nadie** (siguen en el
+  bloque 2, tras las ediciones del inventario): código muerto, a quitar en
+  la fase 3.
 
 ## 4. La red, por dónde va
 
@@ -393,6 +404,21 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   REASIGNADO desde este archivo es el que ven los demás); roto a
   propósito sin `force` (2 MAL) y asignando a `window.state` en vez de a
   `state` (2 MAL). Pasa también sobre HEAD.
+- **Bloque 2, paso 8, leer archivos y el parecido de nombres
+  (2026-12-04):** dos módulos, porque son dos temas con usuarios
+  distintos. `src/name-match.js` (de `sanitizeForTokens` a `bestMatch`),
+  justo tras `utiles.js`: lo usan No Match, las facturas, el import y
+  `render()`, y lo compartido va antes de quien lo usa.
+  `src/file-import.js`, tras `data-tools.js`: dos tramos del bloque, de
+  `detectColumns` a `materializeMaster` y de `loadMasterFile` a
+  `applyPendingImport`, juntos porque son lo mismo (leer un archivo).
+  Tal cual; los comentarios de invoice-scan y no-match que decían que
+  `scoreMatch` "se queda en el bloque" se corrigieron. El grupo 6g de
+  `test-index-cuentas` (el parecido, las columnas, el maestro leído, a qué
+  fila va cada nombre del conteo, la vista previa, aplicarlo y cargar un
+  maestro que conserva precios) pasa también sobre HEAD; roto a propósito
+  con otro umbral y eligiendo uno de dos empatados. `test-ciclos-facturas`
+  (camino 2) lee ahora file-import.js (roto: MAL).
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,

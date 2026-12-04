@@ -338,7 +338,6 @@ grupo('sin la tabla, la pantalla sigue de pie');
 grupo('los tres caminos de abrir ciclo dejan constancia');
 {
   const co = fs.readFileSync(path.join(RAIZ, 'src/cycle-open.js'), 'utf8');
-  const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
   const cf = fs.readFileSync(path.join(RAIZ, 'src/count-finish.js'), 'utf8');
 
   prueba('el registro vive en cycle-open', /function registrar/.test(co));
@@ -349,11 +348,12 @@ grupo('los tres caminos de abrir ciclo dejan constancia');
     /await registrar\(origen\)/.test(co) &&
     co.indexOf('await registrar(origen)') > co.indexOf('async function settle'));
 
-  // resetOnHand vivía en index.html; desde la fase 2 de docs/plan-index.md,
-  // en src/data-tools.js.
+  // resetOnHand y applyPendingImport vivían en index.html; desde la fase 2
+  // de docs/plan-index.md, en src/data-tools.js y src/file-import.js.
   const dt = fs.readFileSync(path.join(RAIZ, 'src/data-tools.js'), 'utf8');
+  const fi = fs.readFileSync(path.join(RAIZ, 'src/file-import.js'), 'utf8');
   prueba('camino 1 · el botón', /settle\?\.\('reset'\)/.test(dt));
-  prueba('camino 2 · importar archivo', /settle\?\.\('file'\)/.test(idx));
+  prueba('camino 2 · importar archivo', /settle\?\.\('file'\)/.test(fi));
   prueba('camino 3 · cerrar un conteo', /settle\?\.\('count'\)/.test(cf));
 
   // Dos dispositivos pueden cerrar el mismo ciclo a la vez.

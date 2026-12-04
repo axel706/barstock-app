@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261204-034842",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261204-033036",
     "items": [
       "Behind-the-scenes fixes"
@@ -172,13 +178,6 @@
     "items": [
       "Without Money: Sold shows bottles, Spent is covered",
       "Toast card without the $ view when Money is off"
-    ]
-  },
-  {
-    "build": "20261203-090037",
-    "items": [
-      "People: Orders and invoices can be turned on or off",
-      "Without it: no Sent or Invoices; Sold and Spent covered"
     ]
   }
 ]
