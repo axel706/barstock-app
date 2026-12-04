@@ -438,7 +438,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261204-044819</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261204-050020</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -1419,7 +1419,7 @@
 
 <script src="src/utiles.js?v=1"></script>
 <script src="src/name-match.js?v=1"></script>
-<script src="src/order-math.js?v=1"></script>
+<script src="src/order-math.js?v=2"></script>
 <script src="src/vendor-rules.js?v=3"></script>
 <script src="src/state.js?v=1"></script>
 <script src="src/no-match.js?v=2"></script>
@@ -1634,19 +1634,6 @@ function orderingBadgeCell(row){
 }
 
 
-function cloneOrderRow(row){
-  return {
-    code: String(row.code||''),
-    item: String(row.item||''),
-    vendor: String(row.vendor||''),
-    onHand: parseNum(row.onHand),
-    suggested: parseNum(row.suggested),
-    value: parseNum(row.value),
-    toOrder: parseNum(row.toOrder),
-    orderOverride: (row.orderOverride!=='' && row.orderOverride!==null && row.orderOverride!==undefined) ? parseNum(row.orderOverride) : '',
-    finalOrder: parseNum(getEffectiveOrder(row))
-  };
-}
 
 // Order history UI functions moved to src/order-history-ui.js
 async function refreshParAdjustments(){
@@ -2074,61 +2061,6 @@ function setInventoryVendorFilter(v){
 }
 window.setInventoryVendorFilter = setInventoryVendorFilter;
 
-// Guarda el override en la nube. Se hace en segundo plano para no frenar la
-// UI, pero si falla hay que avisar: si solo queda en el navegador se pierde
-// en la siguiente recarga, que es justo el bug que esto viene a arreglar.
-function persistOrderOverride(row){
-  if(!row || !window.BarStockInventoryCloud?.setOrderOverride) return;
-  window.BarStockInventoryCloud.setOrderOverride({
-    code: row.code,
-    item: row.item,
-    value: row.orderOverride
-  }).catch(err => {
-    console.error('No se pudo guardar el override en la nube', err);
-    setStatus(`Warning: '${row.item}' final order saved locally only.`);
-    // ── Y que se entere el telefono ──────────────────────────────────
-    //
-    // El aviso de arriba sale en la barra de estado del escritorio, que
-    // en el movil no existe. Sin esto, ajustar una cantidad en la barra
-    // con mala señal se ve exactamente igual que ajustarla bien: el
-    // numero cambia, y el dia del pedido falta. La pantalla de ordenes
-    // del telefono marca la linea.
-    if (window.BarStockMobileOrders?.falloAlGuardar) {
-      try { window.BarStockMobileOrders.falloAlGuardar(row); } catch(e) {}
-    }
-  });
-}
-
-function updateFinalOrder(index, value){
-  const row = state.master[index];
-  if(!row || !supportsManualFinalOrder(row.vendor)) return;
-  if(value === '' || value === null || value === undefined){
-    row.orderOverride = '';
-  } else {
-    row.orderOverride = Math.max(0, parseNum(value));
-  }
-  saveState();
-  persistOrderOverride(row);
-  render();
-  // Y la pantalla de ordenes del telefono, que mira estas mismas filas.
-  // Va aqui y no en cada sitio que llama: el dialogo de añadir, el
-  // panel del escritorio y los botones de la propia pantalla pasan
-  // todos por aqui.
-  if (window.BarStockMobileOrders?.refresh) window.BarStockMobileOrders.refresh();
-  setStatus(`Final order updated for '${row.item}'.`);
-}
-window.updateFinalOrder = updateFinalOrder;
-function resetFinalOrder(index){
-  const row = state.master[index];
-  if(!row) return;
-  row.orderOverride = '';
-  saveState();
-  persistOrderOverride(row);
-  render();
-  if (window.BarStockMobileOrders?.refresh) window.BarStockMobileOrders.refresh();
-  setStatus(`Final order reset to automatic TO ORDER for '${row.item}'.`);
-}
-window.resetFinalOrder = resetFinalOrder;
 
 // ── Inventory Item Panel ─────────────────────────────────────────────────────
 let _invSelectedIdx = null;

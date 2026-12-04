@@ -539,6 +539,9 @@ return (async () => {
   }
   const vd = roto("'WINE MERCHANT':'#e879f9','WINE':'#e879f9'", "'WINE MERCHANT':'#e879f9'");
   ok('olvidar el color de WINE se nota', vd.vendorDotColor('wine') === '#e879f9' ? false : true);
+  const fo = roto('row.orderOverride = Math.max(0, parseNum(value));', 'row.orderOverride = parseNum(value);');
+  fo.updateFinalOrder(0, -3);
+  ok('una cantidad a mano negativa se nota', fo.state.master[0].orderOverride !== 0);
 })();
 
 }).then(() => {

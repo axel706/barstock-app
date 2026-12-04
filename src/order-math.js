@@ -68,3 +68,83 @@ function computeOrderSubtotal(rows){
     return sum + (qty * value);
   }, 0);
 }
+
+// ── Copiar una fila para la orden, y la cantidad a mano ──────────────
+//
+// También del bloque grande, tal cual (paso 13): cloneOrderRow, la copia
+// de una fila que guarda una orden (la usan place-order, mobile-orders y
+// los exports), y cambiar o quitar la cantidad a mano (updateFinalOrder,
+// resetFinalOrder, con su guardado en la nube, persistOrderOverride). Es
+// la otra mitad de getEffectiveOrder: aquélla la lee, éstas la escriben.
+// Las llaman el teléfono, el escritorio nuevo, add-to-order y la
+// sugerencia. Las congelan los grupos 4 y 5 de test-index-cuentas.
+
+function cloneOrderRow(row){
+  return {
+    code: String(row.code||''),
+    item: String(row.item||''),
+    vendor: String(row.vendor||''),
+    onHand: parseNum(row.onHand),
+    suggested: parseNum(row.suggested),
+    value: parseNum(row.value),
+    toOrder: parseNum(row.toOrder),
+    orderOverride: (row.orderOverride!=='' && row.orderOverride!==null && row.orderOverride!==undefined) ? parseNum(row.orderOverride) : '',
+    finalOrder: parseNum(getEffectiveOrder(row))
+  };
+}
+
+// Guarda el override en la nube. Se hace en segundo plano para no frenar la
+// UI, pero si falla hay que avisar: si solo queda en el navegador se pierde
+// en la siguiente recarga, que es justo el bug que esto viene a arreglar.
+function persistOrderOverride(row){
+  if(!row || !window.BarStockInventoryCloud?.setOrderOverride) return;
+  window.BarStockInventoryCloud.setOrderOverride({
+    code: row.code,
+    item: row.item,
+    value: row.orderOverride
+  }).catch(err => {
+    console.error('No se pudo guardar el override en la nube', err);
+    setStatus(`Warning: '${row.item}' final order saved locally only.`);
+    // ── Y que se entere el telefono ──────────────────────────────────
+    //
+    // El aviso de arriba sale en la barra de estado del escritorio, que
+    // en el movil no existe. Sin esto, ajustar una cantidad en la barra
+    // con mala señal se ve exactamente igual que ajustarla bien: el
+    // numero cambia, y el dia del pedido falta. La pantalla de ordenes
+    // del telefono marca la linea.
+    if (window.BarStockMobileOrders?.falloAlGuardar) {
+      try { window.BarStockMobileOrders.falloAlGuardar(row); } catch(e) {}
+    }
+  });
+}
+
+function updateFinalOrder(index, value){
+  const row = state.master[index];
+  if(!row || !supportsManualFinalOrder(row.vendor)) return;
+  if(value === '' || value === null || value === undefined){
+    row.orderOverride = '';
+  } else {
+    row.orderOverride = Math.max(0, parseNum(value));
+  }
+  saveState();
+  persistOrderOverride(row);
+  render();
+  // Y la pantalla de ordenes del telefono, que mira estas mismas filas.
+  // Va aqui y no en cada sitio que llama: el dialogo de añadir, el
+  // panel del escritorio y los botones de la propia pantalla pasan
+  // todos por aqui.
+  if (window.BarStockMobileOrders?.refresh) window.BarStockMobileOrders.refresh();
+  setStatus(`Final order updated for '${row.item}'.`);
+}
+window.updateFinalOrder = updateFinalOrder;
+function resetFinalOrder(index){
+  const row = state.master[index];
+  if(!row) return;
+  row.orderOverride = '';
+  saveState();
+  persistOrderOverride(row);
+  render();
+  if (window.BarStockMobileOrders?.refresh) window.BarStockMobileOrders.refresh();
+  setStatus(`Final order reset to automatic TO ORDER for '${row.item}'.`);
+}
+window.resetFinalOrder = resetFinalOrder;

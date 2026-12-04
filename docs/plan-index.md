@@ -192,6 +192,9 @@ globales con el mismo nombre: se mueven, no se renombran.
 - **`_focusSectionBody`, `_focusSectionNext` y `_focusSectionParent` no
   los usa nadie** (`src/sections.js`, el modo focus): se declaran y nunca
   se leen ni se escriben.
+- **`rowOrderHistoryMatchesItem` y `getRecentVendorOrders` no los usa
+  nadie** (bloque 2, junto a las ayudas del panel de órdenes): código
+  muerto, a quitar en la fase 3.
 - **`normalizeLooseName` y `tokenKey` no los usa nadie** (siguen en el
   bloque 2, tras las ediciones del inventario): código muerto, a quitar en
   la fase 3.
@@ -469,6 +472,14 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   `fillVendorSelect` del texto del index: ahora de `delIndex()` (roto a
   propósito: 3 MAL). El grupo 6k de `test-index-cuentas` pasa también
   sobre HEAD; roto a propósito sin el color de WINE.
+- **Bloque 2, paso 13, copiar una fila y la cantidad a mano
+  (2026-12-04):** al final de `src/order-math.js` (su dueño: es la otra
+  mitad de `getEffectiveOrder`): `cloneOrderRow` y, con sus comentarios,
+  `persistOrderOverride`, `updateFinalOrder` y `resetFinalOrder`, tal
+  cual. Ya los congelaban los grupos 4 y 5 de `test-index-cuentas`; se
+  añadió una rotura a propósito (una cantidad a mano negativa). Un
+  comentario de `test-orders-screen` que decía "desde index.html" se
+  corrigió.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
