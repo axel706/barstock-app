@@ -37,7 +37,7 @@ const CTX = new WeakMap();
 const MARCA = 'reconcileLoadedMaster();\nresetLegacyValuesIfNeeded();';
 // Los pedazos del bloque grande que ya viven en src/, en el orden en que el
 // index los carga antes de él (fase 2 de docs/plan-index.md).
-const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js'];
+const SALIDOS = ['src/utiles.js', 'src/name-match.js', 'src/order-math.js', 'src/vendor-rules.js', 'src/state.js', 'src/no-match.js', 'src/invoice-scan.js', 'src/order-compare.js', 'src/order-export.js', 'src/data-tools.js', 'src/file-import.js', 'src/item-save.js', 'src/vendor-panel.js', 'src/inventory-panel.js', 'src/pour-iq-chip.js', 'src/render.js', 'src/copy-prices.js', 'src/apariencia.js', 'src/menus.js'];
 
 function bloqueGrande() {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');

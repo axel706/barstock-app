@@ -994,6 +994,34 @@ return (async () => {
     tr.document.getElementById('themeToggle').click();
     ok('sin enganchar el botón del tema se nota', tr.document.body.classList.contains('light') === b);
   }
+  {
+    // Los menús de Import, Export y More del header y el Export de la
+    // orden: abrir uno cierra los demás, tocar fuera los cierra, y elegir
+    // un renglón de Export lo cierra.
+    const m = cargar({ estado: { master: [] } });
+    const $ = (id) => m.document.getElementById(id);
+    const abierto = (id) => !$(id).classList.contains('hidden');
+    $('importMenuBtn').click();
+    ok('Import abre su menú con la píldora abierta', abierto('importMenu') && $('importMenuBtn').classList.contains('tb-open'));
+    $('exportMenuBtn').click();
+    ok('abrir Export cierra Import', abierto('exportMenu') && !abierto('importMenu') && !$('importMenuBtn').classList.contains('tb-open'));
+    $('exportMenu').click();
+    ok('tocar dentro del menú no lo cierra', abierto('exportMenu'));
+    m.document.body.click();
+    ok('tocar fuera cierra todos', !abierto('exportMenu') && !abierto('importMenu') && !abierto('bsMoreMenu'));
+    $('bsMoreBtn').click();
+    ok('More abre el suyo', abierto('bsMoreMenu'));
+    m.document.body.click();
+    $('vendorExportMenuBtn').click();
+    ok('Export de la orden abre el suyo', abierto('vendorExportMenu'));
+    m.document.body.click();
+    ok('y tocar fuera lo cierra', !abierto('vendorExportMenu'));
+    const de = "document.addEventListener('click',()=>bsCloseAllMenus());";
+    const mr = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    mr.document.getElementById('importMenuBtn').click();
+    mr.document.body.click();
+    ok('sin cerrar al tocar fuera se nota', !mr.document.getElementById('importMenu').classList.contains('hidden'));
+  }
 })();
 
 }).then(() => {

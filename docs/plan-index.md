@@ -648,6 +648,18 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   (desk-header sólo lo lee para su menú). El grupo nuevo de
   `test-index-cuentas` pasa también sobre HEAD, roto a propósito sin
   engancharlo.
+- **Bloque 2, paso 31, los menús desplegables (2026-12-04):** Import,
+  Export y More del header con sus botones de exportar, y el Export de la
+  orden del escritorio de antes con los suyos, a un módulo nuevo,
+  `src/menus.js`, justo antes del bloque, ENTERO y en su orden: está
+  trabado (en cada botón de exportar se engancha primero el cierre del
+  menú y después la exportación, y dos escuchas en el documento cierran
+  al tocar fuera); partirlo por dueños daría la vuelta a ese orden. No
+  tenía dueño antes del bloque. `bsCloseAllMenus` la siguen llamando
+  data-tools y file-import por su nombre, al tocar. El grupo nuevo de
+  `test-index-cuentas` (abrir uno cierra los demás, tocar dentro no
+  cierra, tocar fuera sí, More y el Export de la orden) pasa también
+  sobre HEAD, roto a propósito sin cerrar al tocar fuera.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
