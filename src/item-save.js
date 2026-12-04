@@ -382,3 +382,15 @@ async function deleteEditedItem(){
     setStatus('Error deleting the item: ' + (err.message || String(err)));
   }
 }
+
+// Los botones de sus dos ventanas, enganchados al cargar (paso 26 del
+// plan): vivían en el bloque grande del index, que carga justo después.
+// Lo que enganchan está arriba; bindIfExists, en utiles.js.
+document.getElementById('newItemCancel').addEventListener('click', closeNewItemModal);
+document.getElementById('newItemSave').addEventListener('click', saveNewInventoryItem);
+document.getElementById('newItemModalBg').addEventListener('click', e=>{ if(e.target.id==='newItemModalBg') closeNewItemModal(); });
+bindIfExists('addInventoryItemBtn', 'click', openNewItemModal);
+document.getElementById('editCancel').addEventListener('click', closeEditModal);
+document.getElementById('editSave').addEventListener('click', saveEditedItem);
+document.getElementById('editDelete').addEventListener('click', deleteEditedItem);
+document.getElementById('editModalBg').addEventListener('click', e=>{ if(e.target.id==='editModalBg') closeEditModal(); });

@@ -880,6 +880,31 @@ return (async () => {
     fr.document.getElementById('previewCancel').click();
     ok('sin enganchar Cancel de la vista previa se nota', !fr.document.getElementById('previewModalBg').classList.contains('hidden'));
   }
+  {
+    // Crear y editar un producto: el botón de añadir, Cancel y el fondo de
+    // las dos ventanas.
+    const e = cargar({ estado: { master: [{ item: "Tito's Vodka", code: '1', onHand: 1, suggested: 2, vendor: 'LOOP' }] } });
+    const $ = (id) => e.document.getElementById(id);
+    const oculto = (id) => $(id).classList.contains('hidden');
+    $('addInventoryItemBtn').click();
+    ok('el botón de añadir abre la ventana', !oculto('newItemModalBg'));
+    $('newItemCancel').click();
+    ok('su Cancel la cierra', oculto('newItemModalBg'));
+    $('addInventoryItemBtn').click();
+    $('newItemModalBg').click();
+    ok('su fondo la cierra', oculto('newItemModalBg'));
+    $('editModalBg').classList.remove('hidden');
+    correr(e, 'currentEditIndex = 0;');
+    $('editCancel').click();
+    ok('Cancel de editar la cierra y suelta el producto', oculto('editModalBg') && leer(e, 'currentEditIndex') === null);
+    $('editModalBg').classList.remove('hidden');
+    $('editModalBg').click();
+    ok('el fondo de editar la cierra', oculto('editModalBg'));
+    const de = "bindIfExists('addInventoryItemBtn', 'click', openNewItemModal);";
+    const er = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
+    er.document.getElementById('addInventoryItemBtn').click();
+    ok('sin enganchar añadir se nota', er.document.getElementById('newItemModalBg').classList.contains('hidden'));
+  }
 })();
 
 }).then(() => {

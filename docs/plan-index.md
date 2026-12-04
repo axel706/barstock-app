@@ -604,6 +604,12 @@ moverlo cambiaría cuándo corre. Nada de un archivo suelto por bloque.
   grupo nuevo de `test-index-cuentas` cambia los lectores por unos de
   mentira para ver que el enganche les pasa el archivo y cierra el menú;
   pasa también sobre HEAD, roto a propósito sin enganchar Cancel.
+- **Bloque 2, paso 26, los botones de crear y editar un producto
+  (2026-12-04):** sus 8 líneas (añadir, Cancel, Save y el fondo de las dos
+  ventanas, y Delete) al final de `src/item-save.js`, en su orden. Nada
+  entre item-save y el bloque toca esos elementos. El grupo nuevo de
+  `test-index-cuentas` pasa también sobre HEAD, roto a propósito sin
+  enganchar el botón de añadir.
 - **Lo que NO se mueve todavía, y por qué:**
   - **4 y 5, las escuchas de `inventoryUpdated` y `ordersUpdated`:** son
     pegamento del index (`rebuildPlacedOrdersFromHistory`, `render`,
