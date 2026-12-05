@@ -2174,10 +2174,14 @@ que miente.
    La llave la exige `cronAutorizado()` de `lib/integracion.js`, la
    misma de la carga de Toast.
 
-**Visto de paso, sin tocar:** el pie de la lista de facturas del
-teléfono (`src/mobile-invoices.js`) dice que el stock sale del
-"confirmed packaging", y en el código no hay ningún sitio que confirme
-un empaque. Es una afordancia que miente: se arregla aparte.
+**El pie de una factura dice la regla de verdad** (Axel, 2026-12-05,
+lámina "three visible errors", 2A; decía "purchase units" y que el stock
+salía del "confirmed packaging", que nada confirma): "A line that says
+"case/12", or costs what a case does, counts as bottles in Live.
+Anything else counts as written." Y la línea en cajas enseña sus
+botellas con la MISMA regla del LIVE (`order-receipts.botellasPorUnidad`):
+"45 cs" y debajo "540 btl". Teléfono y escritorio (es la misma
+pantalla). Prueba: "Invoices: el pie" de `test-detalle-banda`.
 
 ### Roles y permisos (2026-11-13, lámina 3A)
 

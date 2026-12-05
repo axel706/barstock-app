@@ -98,7 +98,7 @@ const L = (o) => Object.assign({
   product_id: 'p1', vendor_item_name: 'Algo', unit_price: 10, quantity: 1, line_price: 10
 }, o);
 
-async function facturas() {
+async function facturas(lineasPedidas) {
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });
   const w = dom.window;
   global.window = w; global.document = w.document;
@@ -108,7 +108,7 @@ async function facturas() {
   w.BARSTOCK_CONFIG = { SUPABASE_URL: 'https://db.test', SUPABASE_KEY: 'k' };
   w.BarStockParIntelligence = { fetchLocationId: async () => 'loc-1' };
   w.BarStockWeeklyCycle = { resetAt: () => '2026-10-25T08:00:00Z', fmtDate: () => 'Oct 25', fechaInicioLocal: () => '2026-10-25' };
-  const lineas = [L({ line_no: 1 }), L({ line_no: 2, product_id: 'p2', vendor_item_name: 'Otra' })];
+  const lineas = lineasPedidas || [L({ line_no: 1 }), L({ line_no: 2, product_id: 'p2', vendor_item_name: 'Otra' })];
   const f = async (u) => {
     const pag = (x) => ({ ok: true, headers: { get: () => '0-0/0' }, json: async () => (/offset=[1-9]/.test(u) ? [] : x), text: async () => '' });
     if (/marginedge_invoice_lines/.test(u)) return pag(/invoice_date=lt\./.test(u) ? [] : lineas);
@@ -116,6 +116,7 @@ async function facturas() {
     return pag([]);
   };
   w.fetch = f; global.fetch = f;
+  new Function(leer('src/order-receipts.js'))();
   new Function(leer('src/marginedge-match.js'))();
   new Function(leer('src/marginedge-unclaimed.js'))();
   new Function(leer('src/mobile-invoices.js'))();
@@ -242,6 +243,29 @@ grupo('Invoices: el proveedor en el header y los totales pegados');
   prueba('y no se repite en la página', !host.querySelector('.m-hsub'));
   if (w.__banda.atras) w.__banda.atras();
   prueba('el atrás de la banda vuelve a la lista', !!host.querySelector('.m-hcard') && !host.querySelector('.m-itot'));
+}
+
+grupo('Invoices: el pie dice la regla de verdad, y la caja enseña sus botellas');
+{
+  // Axel, 2026-12-05, lámina "three visible errors", 2A. El pie decía
+  // "purchase units, not bottles" y "comes from the confirmed packaging":
+  // nada confirma un empaque, y desde el 2026-11-22 el LIVE ya pasa a
+  // botellas la línea que dice "case/12" o cuesta lo que una caja
+  // (order-receipts.botellasPorUnidad). Ahora lo dice, y la línea lo enseña.
+  const { host } = await facturas([
+    L({ line_no: 1, vendor_item_name: 'Triage Vodka [case/12]', quantity: 45, unit_price: 66, line_price: 2970 }),
+    // Sin "case" en el nombre, a 12 veces la botella del producto ($20).
+    L({ line_no: 2, product_id: 'p1', vendor_item_name: 'Tito’s caja', quantity: 2, unit_price: 240, line_price: 480 }),
+    L({ line_no: 3, product_id: 'p2', vendor_item_name: 'Otra', quantity: 3, unit_price: 10, line_price: 30 })
+  ]);
+  host.querySelector('.m-hcard').click();
+  const q = [...host.querySelectorAll('.m-iln .q')].map(txt);
+  prueba('la caja por su nombre: 45 cs · 540 btl', q.some(t => /45 cs/.test(t) && /540 btl/.test(t)), JSON.stringify(q));
+  prueba('la caja por su precio: 2 cs · 24 btl', q.some(t => /2 cs/.test(t) && /24 btl/.test(t)), JSON.stringify(q));
+  prueba('lo demás, tal cual', q.some(t => /^3×$/.test(t)), JSON.stringify(q));
+  const pie = txt(host.querySelector('.m-ipie:last-of-type')) + ' ' + [...host.querySelectorAll('.m-ipie')].map(txt).join(' ');
+  prueba('el pie dice la regla', /counts as bottles in Live/.test(pie) && /Anything else counts as written/.test(pie), pie);
+  prueba('y no lo de antes', !/purchase units/.test(pie) && !/confirmed packaging/.test(pie));
 }
 
 grupo('dentro de Orders, de verdad: Orders y Sent juntos');

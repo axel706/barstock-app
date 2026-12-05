@@ -3752,6 +3752,12 @@
     font-weight: 800;
     color: #fff;
   }
+  #dkOrd[data-vista="inv"] .m-iln .q small {
+    display: block;
+    font-weight: 500;
+    font-size: var(--m-meta);
+    color: #8fa3b8;
+  }
   #dkOrd[data-vista="inv"] .m-iln .co {
     flex: 1;
     min-width: 0;
