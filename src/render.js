@@ -93,7 +93,6 @@ function render(){
     document.getElementById('vendorSummary').textContent = `Current list: ${vendRows.length} code${vendRows.length===1?'':'s'} | ${fmt(totalBottles)} bottle${Number(totalBottles)===1?'':'s'} | ${editedCount} edited`;
   }
   window.renderOrderHistory && window.renderOrderHistory();
-  window.BarStockSpend && window.BarStockSpend.render();
   // El panel de la orden de antes (vspPanel) y el relleno de su tabla,
   // también sólo sin el armazón.
   if (!_conArmazon) {

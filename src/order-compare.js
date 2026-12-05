@@ -18,7 +18,6 @@
 function clearCompareSelection(){
   compareSelection = [];
   window.renderOrderHistory && window.renderOrderHistory();
-  window.BarStockSpend && window.BarStockSpend.render();
 }
 function toggleCompareSelection(id){
   if(compareSelection.includes(id)){
@@ -31,7 +30,6 @@ function toggleCompareSelection(id){
     compareSelection = [...compareSelection, id];
   }
   window.renderOrderHistory && window.renderOrderHistory();
-  window.BarStockSpend && window.BarStockSpend.render();
 }
 
 function openCompareModal(){
@@ -245,7 +243,6 @@ function saveHistoryDateEdit(){
   saveState();
   closeHistoryDateEdit();
   window.renderOrderHistory && window.renderOrderHistory();
-  window.BarStockSpend && window.BarStockSpend.render();
   setStatus('Order date updated.');
 }
 
@@ -253,7 +250,6 @@ function setHistoryVendorFilter(vendor){
   historyVendorTab = String(vendor || 'ALL').toUpperCase();
   renderHistoryVendorTabs();
   window.renderOrderHistory && window.renderOrderHistory();
-  window.BarStockSpend && window.BarStockSpend.render();
 }
 function renderHistoryVendorTabs(){
   const wrap = safeEl('historyVendorTabs');

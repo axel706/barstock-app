@@ -186,7 +186,6 @@ function visible(w) {
       w.rebuildPlacedOrdersFromHistory = async () => { await new Promise(r => setTimeout(r, 5)); orden.push('rehacer'); };
       w.render = () => orden.push('pintar');
       w.renderOrderHistory = () => orden.push('historial');
-      w.BarStockSpend = { render: () => orden.push('gasto') };
       w.BarStockQuickOrder = { refreshProducts: () => orden.push('quick') };
       const a = bloqueCon(INV), b = bloqueCon(ORD);
       const textos = a === b ? [a] : [a, b];
@@ -199,7 +198,7 @@ function visible(w) {
     eq('inventario: rehace, Quick order y pinta, en ese orden', p.orden, ['rehacer', 'quick', 'pintar']);
     p.orden.length = 0;
     await p.oye.ordersUpdated[0]();
-    eq('órdenes: rehace y pinta todo, en ese orden', p.orden, ['rehacer', 'pintar', 'historial', 'gasto']);
+    eq('órdenes: rehace y pinta todo, en ese orden', p.orden, ['rehacer', 'pintar', 'historial']);
     const r = await pegamento(s => s.replace('        await rebuildPlacedOrdersFromHistory();\n      }\n\n      if (window.BarStockQuickOrder', '        rebuildPlacedOrdersFromHistory();\n      }\n\n      if (window.BarStockQuickOrder'));
     await r.oye.inventoryUpdated[0]();
     await new Promise(res => setTimeout(res, 20));
