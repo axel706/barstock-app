@@ -58,8 +58,11 @@ function render(){
   // guardado y cada cambio en tiempo real. Paso 1 de "Quitar la
   // estructura vieja de Inventory" (CLAUDE.md). Sin el armazón (mientras
   // carga, antes de que monte) se pinta como siempre.
-  if (!(document.body && document.body.classList.contains('dk'))) {
-    document.getElementById('inventoryVendorTabs').innerHTML = inventoryVendors.map(v => `<div class="oh-filter-chip ${vendorFilter===v?'active':''}" onclick="setInventoryVendorFilter('${escapeJsAttr(v)}')">${v==='ALL'?'ALL':v}</div>`).join('');
+  // Y si su HTML no está (se va: paso 3 del mismo plan), tampoco.
+  const _invTabs = document.getElementById('inventoryVendorTabs');
+  const _invBody = document.getElementById('inventoryBody');
+  if (_invTabs && _invBody && !(document.body && document.body.classList.contains('dk'))) {
+    _invTabs.innerHTML = inventoryVendors.map(v => `<div class="oh-filter-chip ${vendorFilter===v?'active':''}" onclick="setInventoryVendorFilter('${escapeJsAttr(v)}')">${v==='ALL'?'ALL':v}</div>`).join('');
     const base = state.master;
     const filtered = base.filter(r => (!q || r.itemNorm.includes(q) || normalizeName(r.code).includes(q)) && (vendorFilter==='ALL' || r.vendor===vendorFilter));
     const invVendorActive = vendorFilter !== 'ALL';
@@ -73,7 +76,7 @@ function render(){
       }
     }
 
-    document.getElementById('inventoryBody').innerHTML = filtered.map(r => {
+    _invBody.innerHTML = filtered.map(r => {
       const idx = state.master.findIndex(m => m.itemNorm===r.itemNorm && String(m.code||'')===String(r.code||''));
       const catIcon = `<button class="tu-comment-btn${r.category ? ' has-comment' : ''}" onclick="openCategoryModal(${idx})" title="${r.category ? 'Category: ' + r.category : 'Assign category'}"><i class="ti ti-tag" aria-hidden="true"></i></button>`;
       const parKey = `${r.item}||${r.code || ''}`;
@@ -213,6 +216,8 @@ window.setInventoryVendorFilter = setInventoryVendorFilter;
 // La búsqueda y el filtro de Inventory y la búsqueda de la orden, que
 // repintan lo de aquí. Enganchados al cargar (paso 28 del plan): vivían en
 // el bloque grande del index, que carga después. invVendorFilter, en state.js.
-document.getElementById('searchInput').addEventListener('input', render);
-document.getElementById('vendorFilter').addEventListener('change', (e) => { invVendorFilter = e.target.value || 'ALL'; render(); });
-document.getElementById('vendorSearchInput').addEventListener('input', render);
+// Con bindIfExists: los dos primeros son de la tabla de Inventory de
+// antes, que se va, y sin ellos la carga reventaba aquí.
+bindIfExists('searchInput', 'input', render);
+bindIfExists('vendorFilter', 'change', (e) => { invVendorFilter = e.target.value || 'ALL'; render(); });
+bindIfExists('vendorSearchInput', 'input', render);

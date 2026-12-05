@@ -3772,7 +3772,12 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   Count en su propia función (hecho, 2026-12-05: `BarStockScanCount.
   contar()`, que llaman el botón, la barra lateral y el header de
   Inventory; `test-contar-ciclo`), (3) el conteo a medias y el proveedor con
-  su sitio propio, (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
+  su sitio propio (hecho, 2026-12-05: desk-inventory crea
+  `#countResumeHost` en su hueco si no está, grupo 8 de
+  `test-inventario-escritorio`; render.js engancha con `bindIfExists` y
+  sólo pinta la tabla si su HTML existe, 6n2 de `test-index-cuentas`; el
+  panel viejo y el esqueleto de inventory-realtime ya miraban si
+  existía), (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
   todas las filas que nadie ve en cada `render()`, y el código en dos
   sitios.
 - **Producción tarda unos minutos en Vercel** (2026-11-26): tras empujar

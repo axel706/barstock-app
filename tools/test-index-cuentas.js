@@ -590,7 +590,25 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('con .dk, Inventory de antes no se pinta', [$('inventoryBody').innerHTML, $('inventoryVendorTabs').innerHTML], ['', '']);
   eq('con .dk, la orden y Unmatched sí', [filas($('vendorBody')).length, filas($('noMatchBody')).length], [2, 2]);
   r.document.body.classList.remove('dk'); r.render();
-  eq('sin .dk, vuelve a pintarse', filas($('inventoryBody')).length, 3);  }).then(async () => {
+  eq('sin .dk, vuelve a pintarse', filas($('inventoryBody')).length, 3);
+
+  // Sin la tabla de Inventory de antes en el HTML (paso 3 de "Quitar la
+  // estructura vieja de Inventory", 2026-12-05): render.js enganchaba sus
+  // campos al cargar sin mirar si existían, y sin ellos la carga reventaba
+  // y render() también. La orden de antes y Unmatched siguen pintándose.
+  grupo('6n2. render() sin la tabla de Inventory de antes');
+  let r2 = null, err2 = null;
+  try {
+    r2 = cargar({ estado: { master: [
+      { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' } ], noMatches: [{ rawItem: 'zzz', count: 1 }] },
+      antes(w) { ['inventoryVendorTabs', 'searchInput', 'vendorFilter', 'inventoryBody', 'invItemPanel'].forEach(id => { const el = w.document.getElementById(id); if (el) el.remove(); }); } });
+  } catch (e) { err2 = e; }
+  eq('la carga no revienta', err2 ? String(err2.message || err2) : '', '');
+  let err3 = null;
+  if (r2) { try { r2.render(); r2.setInventoryVendorFilter('LOOP'); } catch (e) { err3 = e; } }
+  eq('render() y el filtro tampoco', err3 ? String(err3.message || err3) : (r2 ? '' : 'sin cargar'), '');
+  eq('la orden y Unmatched se pintan igual', r2 ? [filas(r2.document.getElementById('vendorBody')).length, filas(r2.document.getElementById('noMatchBody')).length] : null, [1, 1]);
+  }).then(async () => {
   // ── 6o ────────────────────────────────────────────────────────────
   // Settings › Copy prices: elegir otra locación, cuántos cambian y
   // copiarlos. Congelado al sacarlo a src/copy-prices.js. La red es de
@@ -964,7 +982,7 @@ return (async () => {
     $('vendorFilter').value = 'LOOP';
     $('vendorFilter').dispatchEvent(new b.Event('change'));
     ok('elegir proveedor lo guarda y repinta', leer(b, 'invVendorFilter') === 'LOOP' && filas() === 1);
-    const de = "document.getElementById('searchInput').addEventListener('input', render);";
+    const de = "bindIfExists('searchInput', 'input', render);";
     const br = cargar({ estado: { master: M }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
     br.document.getElementById('searchInput').value = 'Gin';
     br.document.getElementById('searchInput').dispatchEvent(new br.Event('input'));
