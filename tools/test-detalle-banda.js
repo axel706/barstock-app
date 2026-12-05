@@ -202,6 +202,32 @@ grupo('Sent: el nombre en el header y los dos botones pegados');
   prueba('pero su nombre sí va a la banda', w.__banda.titulo === 'SOUTHERN');
 }
 
+grupo('Sent en el teléfono: una orden de LOOP baja su CSV, no se reenvía');
+{
+  // Axel, 2026-12-05, lámina "three visible errors", 1B: LOOP no recibe
+  // correo (se sube el CSV a su web), y Resend le mandaba un correo que
+  // nadie lee. En su sitio, "Download CSV": el mismo re-export del
+  // escritorio (reExportHistoryOrder). Reopen se queda.
+  const { w, host, abrir } = await sent();
+  w.state.orderHistory[0].exportType = 'loop_csv';
+  const pedidos = [];
+  w.reExportHistoryOrder = (id) => { pedidos.push(id); };
+  abrir('LOOP');
+  const acc = host.querySelector('#mhAcc');
+  const b = acc && acc.querySelector('#mhRe');
+  prueba('en el sitio de Resend, "Download CSV"', !!b && /Download CSV/.test(txt(b)), b && b.outerHTML);
+  prueba('y ningún Resend', !/Resend/.test(txt(acc)));
+  prueba('Reopen se queda', !!acc && !!acc.querySelector('#mhAbrir'));
+  b && b.click();
+  await esperar(5);
+  prueba('baja el CSV de esa orden', pedidos.length === 1 && pedidos[0] === 'a2', JSON.stringify(pedidos));
+  // Una orden que no es de LOOP (sin export_type de CSV) sigue con Resend.
+  w.state.orderHistory[0].exportType = 'vendor_jpg';
+  if (w.__banda.atras) w.__banda.atras();
+  abrir('LOOP');
+  prueba('una orden por correo sigue con Resend', /Resend/.test(txt(host.querySelector('#mhAcc #mhRe'))));
+}
+
 grupo('Invoices: el proveedor en el header y los totales pegados');
 {
   const { w, host } = await facturas();

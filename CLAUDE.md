@@ -1083,7 +1083,11 @@ sección de hoy vive tal cual dentro del armazón.
   cantidades son las pedidas (`_enviada` → `finalOrder`, no
   `getEffectiveOrder`). En el título, "Sent › SOUTHERN › Resend"; "Sent" y
   Done vuelven a esa orden (`desk-orders.reenviar` / `terminarReenvio`). En
-  el teléfono Resend sigue mandando al guardado. Los menús del header se
+  el teléfono Resend sigue mandando al guardado, salvo en una orden de
+  LOOP (`exportType` `loop_csv`): ahí, en su sitio, "Download CSV"
+  (`reExportHistoryOrder`, el JPG/CSV del escritorio), porque LOOP no
+  recibe correo (Axel, 2026-12-05, lámina "three visible errors", 1B).
+  Prueba: "Sent en el teléfono" de `test-detalle-banda`. Los menús del header se
   abren hacia ARRIBA si abajo no caben (el ⋯ del pie se salía de la
   pantalla), y el pie va más abajo (la vista sin aire debajo).
 - **Orders › Q-O, Quick order en el escritorio** (Axel, 2026-11-26,
@@ -3799,8 +3803,6 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   minutos después del Preview de `develop`. Mirarlo en seguida y no verlo
   NO es que falle: con `e3b604d` se dio por fallo y salió 40 s después.
   Antes de decir que no se desplegó, esperar y volver a mirar.
-- `Resend` sigue apareciendo en órdenes LOOP, que salen por CSV y nunca por
-  correo.
 - No hay forma de abrir el panel de una botella fuera de un conteo activo.
 - El manual de usuario (`docs/manual-usuario.md`) le faltan las secciones
   5–9 y nueve capturas.
