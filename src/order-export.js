@@ -146,6 +146,13 @@ async function exportCurrentVendorJpg(){
   setStatus(`Vendor JPG exported for ${activeVendorTab}.`);
 }
 
+// El JPG con su aviso si falla: lo llaman el botón de la orden de antes
+// (menus.js) y Export del escritorio (desk-orders.js). Estaba escrito sólo
+// en el enganche del botón.
+function exportarJpgProveedor(){
+  return exportCurrentVendorJpg().catch(err=>{alert('Could not export vendor JPG.'); setStatus('Error exporting vendor JPG.');});
+}
+
 function exportVendorLoopReady(){
   if(exportLoopCsvFromRows(getCurrentVendorRows().map(cloneOrderRow), 'loop_upload.csv')){
     setStatus('LOOP upload-ready CSV exported from Ordering.');

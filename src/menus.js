@@ -52,5 +52,5 @@ document.addEventListener('click',(e)=>{if(!vendorExportMenu.classList.contains(
 
 document.getElementById('exportVendorCsvBtn').addEventListener('click', exportCurrentVendorCsv);
 document.getElementById('exportVendorXlsxBtn').addEventListener('click', exportCurrentVendorXlsx);
-document.getElementById('exportVendorJpgBtn').addEventListener('click', ()=>exportCurrentVendorJpg().catch(err=>{alert('Could not export vendor JPG.'); setStatus('Error exporting vendor JPG.');}));
+document.getElementById('exportVendorJpgBtn').addEventListener('click', exportarJpgProveedor);
 document.getElementById('exportVendorLoopBtn').addEventListener('click', exportVendorLoopReady);

@@ -222,7 +222,7 @@
   function abrirQuick() {
     // Sin desk-quick.js (no cargó), el diálogo de antes: mejor que una
     // vista vacía.
-    if (!DQ()) return clicEn('quickOrderBtn');
+    if (!DQ()) { const Q = window.BarStockQuickOrder; if (Q && Q.openModal) Q.openModal(); return; }
     if (_otra) salirOtra();
     if (_vista === 'quick') { if (DQ()) DQ().paso1(); return; }
     verVista('quick');
@@ -410,7 +410,7 @@
     extras() {
       if (enSent()) return DS().CAB.extras();
       if (enInv()) return DV().CAB.extras();
-      return [{ icon: 'ti-chart-dots', label: 'Order analysis', fn: () => conProveedor(() => clicEn('orderAnalysisBtn')) }];
+      return [{ icon: 'ti-chart-dots', label: 'Order analysis', fn: () => conProveedor(() => llamar('openOrderAnalysisModal')) }];
     },
     alClic(ev, t) {
       const k = t.dataset.dkc;
@@ -428,10 +428,10 @@
       if (enSent()) return DS().CAB.alClic(ev, t);
       if (enInv()) return DV().CAB.alClic(ev, t);
       if (k === 'exportar') {
-        const it = (label, id, icon) => ({ icon, label, fn: () => conProveedor(() => clicEn(id)) });
+        const it = (label, fn, icon) => ({ icon, label, fn: () => conProveedor(() => llamar(fn)) });
         DH().menu(t, [{ h: _vendor ? 'Export ' + _vendor : 'Export' },
-          it('CSV', 'exportVendorCsvBtn', 'ti-file-spreadsheet'), it('XLSX', 'exportVendorXlsxBtn', 'ti-file-spreadsheet'),
-          it('JPG', 'exportVendorJpgBtn', 'ti-photo'), it('LOOP (upload ready)', 'exportVendorLoopBtn', 'ti-file-upload')]);
+          it('CSV', 'exportCurrentVendorCsv', 'ti-file-spreadsheet'), it('XLSX', 'exportCurrentVendorXlsx', 'ti-file-spreadsheet'),
+          it('JPG', 'exportarJpgProveedor', 'ti-photo'), it('LOOP (upload ready)', 'exportVendorLoopReady', 'ti-file-upload')]);
       }
     },
     alEscribir(ev) {
@@ -449,7 +449,10 @@
     if (_vendor && typeof window.setVendorTab === 'function') window.setVendorTab(_vendor);
     fn();
   }
-  function clicEn(id) { const b = document.getElementById(id); if (b) b.click(); }
+  // Las funciones de siempre (order-export.js, order-analysis.js), por su
+  // nombre. Antes se les hacía clic a sus botones, escondidos en la orden
+  // de antes: sin ese HTML, Export y Order analysis no harían nada.
+  function llamar(fn) { if (typeof window[fn] === 'function') window[fn](); }
 
   // ── Los toques ──
   function alClic(ev) {

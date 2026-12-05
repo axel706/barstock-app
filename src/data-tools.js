@@ -366,9 +366,19 @@ if (_restoreBtn) _restoreBtn.addEventListener('click', () => {
 });
 document.getElementById('resetBtn').addEventListener('click', resetMaster);
 
+// Reiniciar e importar el historial con lo que va alrededor (el aviso si
+// falla, abrir el archivo): los llaman los botones de History de antes y
+// el ⋯ de Sent del escritorio (desk-sent.js), que antes les hacía clic.
+function reiniciarHistorial(){
+  return resetOrderHistory().catch(err => { console.error(err); alert(err.message || String(err)); });
+}
+function importarHistorial(){
+  const f = document.getElementById('ohImportFile');
+  if (f) f.click();
+}
 document.getElementById('ohExportBtn').addEventListener('click', exportOrderHistory);
-document.getElementById('ohResetBtn').addEventListener('click', () => resetOrderHistory().catch(err => { console.error(err); alert(err.message || String(err)); }));
-document.getElementById('ohImportBtn').addEventListener('click', () => document.getElementById('ohImportFile').click());
+document.getElementById('ohResetBtn').addEventListener('click', reiniciarHistorial);
+document.getElementById('ohImportBtn').addEventListener('click', importarHistorial);
 document.getElementById('ohImportFile').addEventListener('change', async e => {
   const f = e.target.files[0];
   if(!f) return;
