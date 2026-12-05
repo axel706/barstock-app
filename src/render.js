@@ -49,55 +49,66 @@ function render(){
   //
   // La lista enseña el inventario entero. La regla sigue viva donde si
   // tiene sentido: el total del conteo, en `src/count-session.js`.
-  document.getElementById('inventoryVendorTabs').innerHTML = inventoryVendors.map(v => `<div class="oh-filter-chip ${vendorFilter===v?'active':''}" onclick="setInventoryVendorFilter('${escapeJsAttr(v)}')">${v==='ALL'?'ALL':v}</div>`).join('');
-  const base = state.master;
-  const filtered = base.filter(r => (!q || r.itemNorm.includes(q) || normalizeName(r.code).includes(q)) && (vendorFilter==='ALL' || r.vendor===vendorFilter));
-  const invVendorActive = vendorFilter !== 'ALL';
-  // Toggle vendor column visibility
-  const invTable = document.querySelector('#inventorySection table');
-  if (invTable) {
-    const invHeader = invTable.querySelector('thead tr');
-    if (invHeader) {
-      const vendorTh = invHeader.querySelectorAll('th')[2];
-      if (vendorTh) vendorTh.style.display = invVendorActive ? 'none' : '';
+  // ── La tabla de Inventory de antes, sólo sin el armazón ────────────
+  //
+  // Con body.dk (desk-shell lo pone al montar, también en el teléfono) la
+  // tabla va en display: none (desk-inventory.css) y el Inventory que se
+  // ve es el de desk-inventory o el del teléfono. Pintarla igual era
+  // armar el HTML de todas las filas, sin que nadie lo viera, tras cada
+  // guardado y cada cambio en tiempo real. Paso 1 de "Quitar la
+  // estructura vieja de Inventory" (CLAUDE.md). Sin el armazón (mientras
+  // carga, antes de que monte) se pinta como siempre.
+  if (!(document.body && document.body.classList.contains('dk'))) {
+    document.getElementById('inventoryVendorTabs').innerHTML = inventoryVendors.map(v => `<div class="oh-filter-chip ${vendorFilter===v?'active':''}" onclick="setInventoryVendorFilter('${escapeJsAttr(v)}')">${v==='ALL'?'ALL':v}</div>`).join('');
+    const base = state.master;
+    const filtered = base.filter(r => (!q || r.itemNorm.includes(q) || normalizeName(r.code).includes(q)) && (vendorFilter==='ALL' || r.vendor===vendorFilter));
+    const invVendorActive = vendorFilter !== 'ALL';
+    // Toggle vendor column visibility
+    const invTable = document.querySelector('#inventorySection table');
+    if (invTable) {
+      const invHeader = invTable.querySelector('thead tr');
+      if (invHeader) {
+        const vendorTh = invHeader.querySelectorAll('th')[2];
+        if (vendorTh) vendorTh.style.display = invVendorActive ? 'none' : '';
+      }
     }
-  }
 
-  document.getElementById('inventoryBody').innerHTML = filtered.map(r => {
-    const idx = state.master.findIndex(m => m.itemNorm===r.itemNorm && String(m.code||'')===String(r.code||''));
-    const catIcon = `<button class="tu-comment-btn${r.category ? ' has-comment' : ''}" onclick="openCategoryModal(${idx})" title="${r.category ? 'Category: ' + r.category : 'Assign category'}"><i class="ti ti-tag" aria-hidden="true"></i></button>`;
-    const parKey = `${r.item}||${r.code || ''}`;
-    const parData = window.parAdjustments ? window.parAdjustments.get(parKey) : null;
-    const avgUsed = parData && parData.avgUsed !== null && parData.avgUsed !== undefined ? parData.avgUsed : null;
-    const avgCell = _avgWkHidden ? '<i class="ti ti-eye-off" aria-hidden="true" style="font-size:14px;color:#f59e0b;opacity:.7"></i>' : (avgUsed !== null ? `<span style="font-weight:600">${avgUsed}</span>` : '<i class="ti ti-brain" aria-hidden="true" style="font-size:15px;color:var(--sub);opacity:.5"></i>');
-    const vendorCell = invVendorActive ? '' : `<td class="col-vendor">${badge(r.vendor)}</td>`;
-    // Las clases col-* existen para que el telefono pueda esconder
-    // columnas por NOMBRE y no por posicion. La posicion aqui no es
-    // fiable: con un filtro de proveedor activo, vendorCell queda vacio
-    // y la fila pasa de ocho celdas a siete, asi que la cuarta celda es
-    // ON HAND unas veces y VENDOR otras. Un nth-child escondería la
-    // columna equivocada segun el filtro. Por nombre no hay ambiguedad.
-    // Ninguna hoja de escritorio define estas clases: solo las usa
-    // mobile.css dentro de su media query.
-    return `<tr data-idx="${idx}" style="cursor:pointer" onclick="openInvPanel(${idx})"><td class="col-code">${escapeHtml(r.code)}</td><td class="col-item">${escapeHtml(r.item)}${getParChipHtml(r)}</td>${vendorCell}<td class="col-onhand">${fmt(r.onHand)}</td><td class="col-avg" style="text-align:center">${avgCell}</td><td class="col-sugg">${fmt(r.suggested)}</td><td class="col-toorder">${fmt(r.toOrder)}</td><td class="col-value">${fmtMoney(r.value)}</td></tr>`;
-  }).join('') || (() => {
-    if (!window.BarStockEmpty) return `<tr><td colspan="8" class="muted">No inventory loaded.</td></tr>`;
-    // Dos situaciones que antes se veian identicas: no tener inventario
-    // (usuario nuevo) o que el filtro no encontro nada (usuario buscando).
-    const filtering = !!q || vendorFilter !== 'ALL';
-    if (state.master.length && filtering) {
+    document.getElementById('inventoryBody').innerHTML = filtered.map(r => {
+      const idx = state.master.findIndex(m => m.itemNorm===r.itemNorm && String(m.code||'')===String(r.code||''));
+      const catIcon = `<button class="tu-comment-btn${r.category ? ' has-comment' : ''}" onclick="openCategoryModal(${idx})" title="${r.category ? 'Category: ' + r.category : 'Assign category'}"><i class="ti ti-tag" aria-hidden="true"></i></button>`;
+      const parKey = `${r.item}||${r.code || ''}`;
+      const parData = window.parAdjustments ? window.parAdjustments.get(parKey) : null;
+      const avgUsed = parData && parData.avgUsed !== null && parData.avgUsed !== undefined ? parData.avgUsed : null;
+      const avgCell = _avgWkHidden ? '<i class="ti ti-eye-off" aria-hidden="true" style="font-size:14px;color:#f59e0b;opacity:.7"></i>' : (avgUsed !== null ? `<span style="font-weight:600">${avgUsed}</span>` : '<i class="ti ti-brain" aria-hidden="true" style="font-size:15px;color:var(--sub);opacity:.5"></i>');
+      const vendorCell = invVendorActive ? '' : `<td class="col-vendor">${badge(r.vendor)}</td>`;
+      // Las clases col-* existen para que el telefono pueda esconder
+      // columnas por NOMBRE y no por posicion. La posicion aqui no es
+      // fiable: con un filtro de proveedor activo, vendorCell queda vacio
+      // y la fila pasa de ocho celdas a siete, asi que la cuarta celda es
+      // ON HAND unas veces y VENDOR otras. Un nth-child escondería la
+      // columna equivocada segun el filtro. Por nombre no hay ambiguedad.
+      // Ninguna hoja de escritorio define estas clases: solo las usa
+      // mobile.css dentro de su media query.
+      return `<tr data-idx="${idx}" style="cursor:pointer" onclick="openInvPanel(${idx})"><td class="col-code">${escapeHtml(r.code)}</td><td class="col-item">${escapeHtml(r.item)}${getParChipHtml(r)}</td>${vendorCell}<td class="col-onhand">${fmt(r.onHand)}</td><td class="col-avg" style="text-align:center">${avgCell}</td><td class="col-sugg">${fmt(r.suggested)}</td><td class="col-toorder">${fmt(r.toOrder)}</td><td class="col-value">${fmtMoney(r.value)}</td></tr>`;
+    }).join('') || (() => {
+      if (!window.BarStockEmpty) return `<tr><td colspan="8" class="muted">No inventory loaded.</td></tr>`;
+      // Dos situaciones que antes se veian identicas: no tener inventario
+      // (usuario nuevo) o que el filtro no encontro nada (usuario buscando).
+      const filtering = !!q || vendorFilter !== 'ALL';
+      if (state.master.length && filtering) {
+        return window.BarStockEmpty.row(8, {
+          icon: 'ti-search-off',
+          title: 'No matches',
+          text: 'Nothing here matches your search or vendor filter.'
+        });
+      }
       return window.BarStockEmpty.row(8, {
-        icon: 'ti-search-off',
-        title: 'No matches',
-        text: 'Nothing here matches your search or vendor filter.'
+        icon: 'ti-package',
+        title: 'No inventory yet',
+        text: 'Import a count to start tracking your items.'
       });
-    }
-    return window.BarStockEmpty.row(8, {
-      icon: 'ti-package',
-      title: 'No inventory yet',
-      text: 'Import a count to start tracking your items.'
-    });
-  })();
+    })();
+  }
 
   const vendors = getVendorsForFilter();
   document.getElementById('vendorTabs').innerHTML = vendors.map(v => `<div class="oh-filter-chip ${activeVendorTab===v?'active':''}" onclick="setVendorTab('${escapeJsAttr(v)}')">${v}</div>`).join('');

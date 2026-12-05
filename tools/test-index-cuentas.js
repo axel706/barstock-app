@@ -578,7 +578,19 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   $('searchInput').value = 'tito'; r.setInventoryVendorFilter('ALL');
   eq('y la búsqueda', $('inventoryBody').children.length, 1);
   $('searchInput').value = 'nada'; r.render();
-  eq('sin nada que enseñar', T($('inventoryBody')), 'No inventory loaded.');  }).then(async () => {
+  eq('sin nada que enseñar', T($('inventoryBody')), 'No inventory loaded.');
+  // Con el armazón del escritorio (body.dk, que desk-shell pone también en
+  // el teléfono) la tabla de Inventory de antes va en display: none
+  // (desk-inventory.css): render() no la pinta. Paso 1 de "Quitar la
+  // estructura vieja de Inventory" (CLAUDE.md, 2026-12-05). La orden de
+  // antes y Unmatched sí: el escritorio aún le hace clic a sus botones.
+  $('searchInput').value = ''; $('inventoryBody').innerHTML = ''; $('inventoryVendorTabs').innerHTML = '';
+  $('vendorBody').innerHTML = ''; $('noMatchBody').innerHTML = '';
+  r.document.body.classList.add('dk'); r.render();
+  eq('con .dk, Inventory de antes no se pinta', [$('inventoryBody').innerHTML, $('inventoryVendorTabs').innerHTML], ['', '']);
+  eq('con .dk, la orden y Unmatched sí', [filas($('vendorBody')).length, filas($('noMatchBody')).length], [2, 2]);
+  r.document.body.classList.remove('dk'); r.render();
+  eq('sin .dk, vuelve a pintarse', filas($('inventoryBody')).length, 3);  }).then(async () => {
   // ── 6o ────────────────────────────────────────────────────────────
   // Settings › Copy prices: elegir otra locación, cuántos cambian y
   // copiarlos. Congelado al sacarlo a src/copy-prices.js. La red es de

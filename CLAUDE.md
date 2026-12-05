@@ -3766,7 +3766,9 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   lo leen order-history-ui y theoretical-usage; inventory-realtime mira
   `#inventoryBody`; inventory-value escribe en `#invPanelBody`. Por
   pasos, cada uno con su prueba y nada visible: (1) que `render()` no
-  pinte la tabla en el escritorio nuevo, (2) la comprobación del ciclo de
+  pinte la tabla en el escritorio nuevo (hecho, 2026-12-05: con `body.dk`
+  se salta Inventory y sus pestañas; la orden de antes y Unmatched
+  siguen; 6n de `test-index-cuentas`), (2) la comprobación del ciclo de
   Count en su propia función, (3) el conteo a medias y el proveedor con
   su sitio propio, (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
   todas las filas que nadie ve en cada `render()`, y el código en dos
