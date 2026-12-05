@@ -39,12 +39,6 @@ if (state.master && state.master.length > 0) {
   setTimeout(() => { if (typeof PourIqSection !== 'undefined') PourIqSection.refresh(); }, 3200);
 }
 
-const historySearchInput = document.getElementById('historySearchInput');
-const historyVendorFilter = document.getElementById('historyVendorFilter');
-const historyDateFilter = document.getElementById('historyDateFilter');
-if(historySearchInput) historySearchInput.addEventListener('input', () => window.renderOrderHistory && window.renderOrderHistory());
-if(historyVendorFilter) historyVendorFilter.addEventListener('change', () => window.renderOrderHistory && window.renderOrderHistory());
-if(historyDateFilter) historyDateFilter.addEventListener('change', () => window.renderOrderHistory && window.renderOrderHistory());
 
 // Los botones de la ventana de Quick order los engancha quick-order.js
 // (bindControls), que carga después. Aquí sólo el fondo: su

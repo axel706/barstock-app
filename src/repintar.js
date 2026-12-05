@@ -53,7 +53,6 @@
       }
 
       if (typeof render === 'function') render();
-      if (typeof renderOrderHistory === 'function') window.renderOrderHistory && window.renderOrderHistory();
     } catch (e) {
       console.warn('ordersUpdated listener failed', e);
     }
