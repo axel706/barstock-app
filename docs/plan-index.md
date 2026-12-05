@@ -29,7 +29,7 @@ JavaScript escritos dentro (5,365 líneas). Casi todo está en UNO.
 | 8 | 6020 | 63 | pulido de UX |
 | 9 | 6188 | 22 | lo que corre mientras arranca |
 | 10 | 6217 | 244 | navegación entre secciones (`bsScrollTo`…) |
-| 11 | 6528 | 108 | selector de fondos |
+| ~~11~~ | | | ~~selector de fondos~~: `src/fondo-selector.js` (2026-12-05) |
 | 12 | 6850 | 42 | frases de carga |
 | 13 | 7262 | 242 | ficha de un artículo (lee snapshots y órdenes) |
 | 14 | 7514 | 83 | Order analysis |
