@@ -116,7 +116,6 @@
       } else {
         wrap.innerHTML = `<div class="oh-empty">No orders found.</div>`;
       }
-      renderCompareToolbar();
       return;
     }
 
@@ -168,7 +167,6 @@
     }
 
     wrap.innerHTML = chipsHtml + currentHtml + previousHtml;
-    renderCompareToolbar();
   }
 
   window.__ohTogglePrevious = function() {
@@ -203,7 +201,6 @@
       compareSelection = compareSelection.filter(entryId => entryId !== id);
       if (typeof rebuildPlacedOrdersFromHistory === 'function') rebuildPlacedOrdersFromHistory();
       saveState();
-      renderCompareToolbar();
       renderOrderHistory();
       if (typeof render === 'function') render();
       setStatus('Order removed from history and cloud.');

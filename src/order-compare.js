@@ -7,15 +7,16 @@
 // proveedor del historial. Un tramo seguido del bloque.
 //
 // No va a order-history-ui.js, que sería su dueño, porque ése carga
-// DESPUÉS del bloque grande, y el bloque llama a renderCompareToolbar y
-// renderHistoryVendorTabs mientras carga. Va antes del bloque, como los
+// DESPUÉS del bloque grande, y el bloque llama a renderHistoryVendorTabs
+// mientras carga. (renderCompareToolbar se quitó el 2026-12-05: pintaba
+// la barra #compareToolbar de History vieja, que ya no existe, y salía
+// sin hacer nada; Sent del escritorio tiene su propia barra.) Va antes del bloque, como los
 // demás pedazos; usa compareSelection y historyVendorTab (de state.js) y
 // lo demás sólo cuando se le llama. Se puede juntar con order-history-ui
 // cuando el bloque ya no las llame al cargar.
 
 function clearCompareSelection(){
   compareSelection = [];
-  renderCompareToolbar();
   window.renderOrderHistory && window.renderOrderHistory();
   window.BarStockSpend && window.BarStockSpend.render();
 }
@@ -29,22 +30,8 @@ function toggleCompareSelection(id){
     }
     compareSelection = [...compareSelection, id];
   }
-  renderCompareToolbar();
   window.renderOrderHistory && window.renderOrderHistory();
   window.BarStockSpend && window.BarStockSpend.render();
-}
-function renderCompareToolbar(){
-  const toolbar = document.getElementById('compareToolbar');
-  const status = document.getElementById('compareStatus');
-  const compareBtn = document.getElementById('compareOrdersBtn');
-  if(!toolbar || !status || !compareBtn) return;
-  if(!Array.isArray(compareSelection)) compareSelection = [];
-  compareSelection = compareSelection.filter(Boolean).slice(0,2);
-  const count = compareSelection.length;
-  toolbar.classList.toggle('hidden', count === 0);
-  status.textContent = `${count} selected`;
-  compareBtn.disabled = count !== 2;
-  compareBtn.textContent = count === 2 ? 'Compare 2 Orders' : 'Compare Orders';
 }
 
 function openCompareModal(){
@@ -206,7 +193,6 @@ function compareWithPrevious(id){
   const prev = findPreviousOrder(id);
   if(!prev){ setStatus('No previous order for this vendor'); return; }
   compareSelection = [prev.id, curr.id];
-  renderCompareToolbar();
   openCompareModal();
 }
 
@@ -260,7 +246,6 @@ function saveHistoryDateEdit(){
   closeHistoryDateEdit();
   window.renderOrderHistory && window.renderOrderHistory();
   window.BarStockSpend && window.BarStockSpend.render();
-  renderCompareToolbar();
   setStatus('Order date updated.');
 }
 

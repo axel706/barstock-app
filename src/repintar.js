@@ -55,7 +55,6 @@
       if (typeof render === 'function') render();
       if (typeof renderOrderHistory === 'function') window.renderOrderHistory && window.renderOrderHistory();
   window.BarStockSpend && window.BarStockSpend.render();
-      if (typeof renderCompareToolbar === 'function') renderCompareToolbar();
     } catch (e) {
       console.warn('ordersUpdated listener failed', e);
     }
