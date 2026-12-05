@@ -898,9 +898,9 @@ sección de hoy vive tal cual dentro del armazón.
   toolbar" C y "Product panel" A): `src/desk-inventory.js` y
   `styles/desk-inventory.css`, con el estándar de las secciones
   (`dk-pantalla`). Lo de antes (`.section-header-row` y
-  `#inventorySectionBody`) se ESCONDE, no se quita: `render()` de
-  index.html sigue escribiendo ahí y el conteo, los modales y el
-  tiempo real cuelgan de eso. Desde el 2026-11-26 los controles van en
+  `#inventorySectionBody`) se escondió hasta el 2026-12-05 y ese día se
+  quitó (abajo, "Quitar la estructura vieja de Inventory"):
+  `#inventorySection` va vacía y desk-inventory monta dentro. Desde el 2026-11-26 los controles van en
   el header de sitios fijos (abajo): All / Needs fixing / Running out
   al centro, con sus cuentas acotadas por el filtro y el proveedor;
   filtro, proveedor y orden; Count y Add item; en ⋯, categorías y
@@ -3775,11 +3775,14 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   su sitio propio (hecho, 2026-12-05: desk-inventory crea
   `#countResumeHost` en su hueco si no está, grupo 8 de
   `test-inventario-escritorio`; render.js engancha con `bindIfExists` y
-  sólo pinta la tabla si su HTML existe, 6n2 de `test-index-cuentas`; el
+  sólo pinta la tabla si su HTML existe; el
   panel viejo y el esqueleto de inventory-realtime ya miraban si
-  existía), (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
-  todas las filas que nadie ve en cada `render()`, y el código en dos
-  sitios.
+  existía), (4) borrar el HTML (hecho, 2026-12-05: `#inventorySection`
+  va vacía; con ella se fueron la rama de Inventory de `render()`,
+  `setInventoryVendorFilter` e `invVendorFilter`, el panel viejo
+  `openInvPanel` y su AVG/WK, "Add New Item" y su enganche; quedan
+  `openStockIn` y `applyInvPourIq`; 6m y 6n de `test-index-cuentas`).
+  **Terminado.**
 - **Producción tarda unos minutos en Vercel** (2026-11-26): tras empujar
   a `main`, el despliegue de Production aparece en GitHub
   (`api.github.com/repos/axel706/barstock-app/deployments`) uno a varios

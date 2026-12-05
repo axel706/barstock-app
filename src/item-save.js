@@ -389,7 +389,8 @@ async function deleteEditedItem(){
 document.getElementById('newItemCancel').addEventListener('click', closeNewItemModal);
 document.getElementById('newItemSave').addEventListener('click', saveNewInventoryItem);
 document.getElementById('newItemModalBg').addEventListener('click', e=>{ if(e.target.id==='newItemModalBg') closeNewItemModal(); });
-bindIfExists('addInventoryItemBtn', 'click', openNewItemModal);
+// "Add New Item" de la tabla de Inventory de antes se fue con ella
+// (2026-12-05): el "Add item" de desk-inventory llama a openNewItemModal.
 document.getElementById('editCancel').addEventListener('click', closeEditModal);
 document.getElementById('editSave').addEventListener('click', saveEditedItem);
 document.getElementById('editDelete').addEventListener('click', deleteEditedItem);

@@ -448,13 +448,14 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   grupo('6j. El modo focus: entrar, el seguro de 300 ms y salir');
   const r = cargar({ estado: { master: [] } });
   correr(r, fs.readFileSync(path.join(__dirname, '..', 'src/sections.js'), 'utf8'), 'sections.js');
-  const d = r.document, sec = d.getElementById('inventorySection');
-  r.toggleFocusMode('inventorySection', 'Inventory');
+  // Con Unmatched: Inventory de antes perdió su botón con su HTML (2026-12-05).
+  const d = r.document, sec = d.getElementById('noMatchSection');
+  r.toggleFocusMode('noMatchSection', 'Unmatched');
   eq('entrar: la sección a pantalla completa, lo demás escondido',
      [sec.style.position, d.body.style.overflow, d.querySelector('.bs-header').style.display, d.querySelectorAll('.wrap > [data-fh]').length, leer(r, '_focusSectionId'), d.getElementById('focusModeLabel').textContent, sec.querySelector('.focus-max-btn').title],
-     ['fixed', 'hidden', 'none', 10, 'inventorySection', 'Inventory', 'Exit focus mode']);
-  r.toggleFocusMode('inventorySection', 'Inventory');
-  eq('otro toque antes de 300 ms no hace nada', leer(r, '_focusSectionId'), 'inventorySection');
+     ['fixed', 'hidden', 'none', 10, 'noMatchSection', 'Unmatched', 'Exit focus mode']);
+  r.toggleFocusMode('noMatchSection', 'Unmatched');
+  eq('otro toque antes de 300 ms no hace nada', leer(r, '_focusSectionId'), 'noMatchSection');
   r.exitFocusMode();
   eq('salir lo deja todo como estaba', [sec.style.position, d.body.style.overflow, d.querySelectorAll('[data-fh]').length, leer(r, '_focusSectionId'), sec.querySelector('.focus-max-btn').title], ['', '', 0, null, 'Focus mode']);  }).then(async () => {
   // ── 6k ────────────────────────────────────────────────────────────
@@ -470,8 +471,11 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   r.fillVendorSelect('editVendor', { valor: 'ACME' });
   eq('un proveedor que no está en la lista se añade y se elige', [[...d.getElementById('editVendor').options].map(o => [o.value, o.textContent]), d.getElementById('editVendor').value],
      [[['LOOP', 'LOOP'], ['SOUTHERN', 'SOUTHERN'], ['BREAKTHRU', 'BREAKTHRU'], ['WINE MERCHANT', 'WINE MERCHANT'], ['UNKNOWN', 'UNKNOWN'], ['ACME', 'ACME (not in vendor list)']], 'ACME']);
-  r.fillVendorSelect('vendorFilter', { conAll: true });
-  eq('el filtro lleva ALL primero', [...d.getElementById('vendorFilter').options].map(o => o.value), ['ALL', 'LOOP', 'SOUTHERN', 'BREAKTHRU', 'WINE MERCHANT', 'UNKNOWN']);
+  // El filtro de Inventory de antes (#vendorFilter) se fue con su tabla
+  // (2026-12-05): ALL primero se prueba en un select propio.
+  const filtro = d.createElement('select'); filtro.id = 'filtroPrueba'; d.body.appendChild(filtro);
+  r.fillVendorSelect('filtroPrueba', { conAll: true });
+  eq('el filtro lleva ALL primero', [...d.getElementById('filtroPrueba').options].map(o => o.value), ['ALL', 'LOOP', 'SOUTHERN', 'BREAKTHRU', 'WINE MERCHANT', 'UNKNOWN']);
   eq('la pastilla: los conocidos por clase, los demás con su color', [r.badge('LOOP'), r.badge('Acme Wines')],
      ['<span class="pill loop">LOOP</span>', '<span class="pill" style="background:hsla(300, 70%, 50%, 0.18);color:hsl(300, 75%, 75%);border-color:hsla(300, 70%, 50%, 0.35)">Acme Wines</span>']);
   eq('el punto de color', [r.vendorDotColor('wine'), r.vendorDotColor('Acme')], ['#e879f9', 'hsl(218, 75%, 75%)']);
@@ -479,7 +483,7 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('reasignar por el código, y a la nube', [leer(r, 'state.master.map(x => x.vendor)'), r.__nube], [['SOUTHERN', 'LOOP'], [2]]);
   r.fillAllVendorSelects();
   // editVendor conserva ACME, que tenía elegido: se rellena con lo de antes.
-  eq('todos los selects de proveedor', ['vendorFilter', 'newItemVendor', 'editVendor', 'nmVendor'].map(id => d.getElementById(id).options.length), [6, 5, 6, 5]);  }).then(async () => {
+  eq('todos los selects de proveedor', ['newItemVendor', 'editVendor', 'nmVendor'].map(id => d.getElementById(id).options.length), [5, 6, 5]);  }).then(async () => {
   // ── 6l ────────────────────────────────────────────────────────────
   // El panel de órdenes del escritorio de antes (vspPanel): el resumen,
   // un proveedor, "colocada" comprobada contra el historial, lo excluido
@@ -521,40 +525,29 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   await r.openVendorItemPanel(0);
   eq('otro toque vuelve al resumen', T($('vspPanelBody')).slice(0, 16), 'Items1 Bottles15');  }).then(async () => {
   // ── 6m ────────────────────────────────────────────────────────────
-  // El panel de un producto en el Inventory de antes, "Received", aplicar
-  // el par de Pour·IQ y esconder AVG/WK. Congelado al sacarlo a
-  // src/inventory-panel.js (render() lee sus dos variables).
-  grupo('6m. El panel de Inventory de antes: abrir, cerrar, Received, el par y AVG/WK');
-  const T = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+  // src/inventory-panel.js.
+  // El panel de la tabla de antes y su AVG/WK se fueron con su HTML
+  // (2026-12-05, paso 4 de "Quitar la estructura vieja de Inventory"):
+  // quedan Received y aplicar el par, que usan el Inventory nuevo y Pour·IQ.
+  grupo('6m. Received y aplicar el par de Pour·IQ');
   const r = cargar({ estado: { master: [
     { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' },
     { item: 'Bulleit Bourbon', code: 'ST0042', onHand: 2.59, suggested: 6, value: 22.40, orderOverride: 9 } ] },
     antes(w) {
-      w.__iv = 0; w.BarStockInventoryValue = { render() { w.__iv++; } };
       w.__si = []; w.BarStockStockIn = { open(r, cb) { w.__si.push(r.item); cb(true); } };
       w.BarStockProductWeeks = { semanas: async () => [], aplicarPar: async (r, t) => { r.suggested = t; } };
     } });
-  const $ = (id) => r.document.getElementById(id);
-  await r.openInvPanel(1);
-  eq('abrir: la fila marcada y el panel con su producto',
-     [leer(r, '_invSelectedIdx'), r.document.querySelectorAll('#inventoryBody tr.inv-row-selected').length, T($('invPanelBody')).slice(0, 120)],
-     [1, 1, 'Bulleit Bourbon ST0042 No category ON HAND2.59 SUGGESTED6 AVG/WK— Optimal par— StatusObserving Trend— Data— LAST WEEKS N']);
-  const iv = r.__iv; await r.openInvPanel(1);
-  eq('otro toque vuelve al resumen del anaquel', [leer(r, '_invSelectedIdx'), r.__iv - iv], [null, 1]);
   r.openStockIn(0);
   eq('Received abre lo suyo con el producto', r.__si, ["Tito's Vodka"]);
-  r.toggleAvgWkColumn();
-  eq('esconder AVG/WK', [leer(r, '_avgWkHidden'), $('avgWkHeader').style.color, r.document.querySelectorAll('#inventoryBody .ti-eye-off').length], [true, 'rgb(245, 158, 11)', 2]);
-  r.toggleAvgWkColumn();
-  eq('y volverlo a enseñar', leer(r, '_avgWkHidden'), false);
-  await r.applyInvPourIq(0, 12); await new Promise((x) => setTimeout(x, 80));
-  eq('aplicar el par de Pour·IQ y volver a abrir el panel', [leer(r, 'state.master[0].suggested'), leer(r, '_invSelectedIdx')], [12, 0]);  }).then(async () => {
+  eq('el panel viejo ya no existe', [typeof r.openInvPanel, typeof r.toggleAvgWkColumn], ['undefined', 'undefined']);
+  await r.applyInvPourIq(0, 12);
+  eq('aplicar el par de Pour·IQ', leer(r, 'state.master[0].suggested'), 12);  }).then(async () => {
   // ── 6n ────────────────────────────────────────────────────────────
   // render(): lo que pinta en el escritorio de antes (Inventory, la tabla
   // de la orden, Unmatched), el color de "to order" y el filtro de
   // proveedor de Inventory. Congelado al sacarlo a src/render.js. Se
   // compara el texto de cada fila.
-  grupo('6n. render(): Inventory, la orden, Unmatched y el filtro');
+  grupo('6n. render(): la orden, Unmatched y el color de "to order"');
   const T = (el) => el.textContent.replace(/\s+/g, ' ').trim();
   const filas = (el) => [...el.children].map(T);
   const r = cargar({ estado: { master: [
@@ -564,50 +557,22 @@ grupo('6b. No Match: crear, enlazar, ignorar');
     noMatches: [{ rawItem: 'TITOS VODKA 1L', count: 2 }, { rawItem: 'zzz', count: 1 }], lastMasterName: 'm.xlsx' } });
   const $ = (id) => r.document.getElementById(id);
   r.render();
-  eq('las pestañas de proveedor', [T($('inventoryVendorTabs')), T($('vendorTabs'))], ['ALLLOOPSOUTHERNBREAKTHRUWINE MERCHANTUNKNOWN', 'ALLLOOPSOUTHERNBREAKTHRUWINE MERCHANTUNKNOWN']);
-  eq('Inventory: una fila por producto', filas($('inventoryBody')),
-     ["100200Tito's VodkaLOOP2.601815$26.99", 'ST0042Bulleit BourbonSOUTHERN2.5964$22.40', 'NVO77Prosecco NinoWINE MERCHANT530$14.00']);
+  eq('las pestañas de proveedor', T($('vendorTabs')), 'ALLLOOPSOUTHERNBREAKTHRUWINE MERCHANTUNKNOWN');
   eq('la orden: lo que hay que pedir, con su resumen', [filas($('vendorBody')), T($('vendorSummary'))],
      [["LOOP✓Tito's Vodka2.601815Auto", 'SOUTHERN✓Bulleit Bourbon2.5964Auto'], 'Current list: 2 codes | 24 bottles | 1 edited']);
   // "TITOS VODKA 1L" ya sugiere Tito's Vodka: con el apóstrofo partiendo
   // la palabra salía sin sugerencia (2026-12-04).
   eq('Unmatched', filas($('noMatchBody')), ["TITOS VODKA 1L2Tito's Vodka (92% match)Create ItemLink ExistingLink SuggestedIgnore", 'zzz1No suggestionCreate ItemLink ExistingIgnore']);
   eq('el color de "to order"', [r.toOrderClass(1, 10, 1), r.toOrderClass(5, 10, 5), r.toOrderClass(0, 10, 9), r.toOrderClass(1, 0, 0)], ['toorder-high', 'toorder-mid', 'toorder-low', 'toorder-low']);
-  r.setInventoryVendorFilter('SOUTHERN');
-  eq('el filtro de proveedor', [filas($('inventoryBody')), $('vendorFilter').value, leer(r, 'invVendorFilter')], [['ST0042Bulleit Bourbon2.5964$22.40'], 'SOUTHERN', 'SOUTHERN']);
-  $('searchInput').value = 'tito'; r.setInventoryVendorFilter('ALL');
-  eq('y la búsqueda', $('inventoryBody').children.length, 1);
-  $('searchInput').value = 'nada'; r.render();
-  eq('sin nada que enseñar', T($('inventoryBody')), 'No inventory loaded.');
-  // Con el armazón del escritorio (body.dk, que desk-shell pone también en
-  // el teléfono) la tabla de Inventory de antes va en display: none
-  // (desk-inventory.css): render() no la pinta. Paso 1 de "Quitar la
-  // estructura vieja de Inventory" (CLAUDE.md, 2026-12-05). La orden de
-  // antes y Unmatched sí: el escritorio aún le hace clic a sus botones.
-  $('searchInput').value = ''; $('inventoryBody').innerHTML = ''; $('inventoryVendorTabs').innerHTML = '';
+  // La tabla de Inventory de antes se fue con su HTML (2026-12-05, pasos 1
+  // a 4 de "Quitar la estructura vieja de Inventory", CLAUDE.md): ni su
+  // HTML, ni su filtro, ni render() la busca. Con .dk (el armazón) o sin
+  // él, la orden y Unmatched se pintan igual.
+  eq('la tabla de antes no está, ni su filtro', [!!$('inventoryBody'), !!$('inventoryVendorTabs'), !!$('vendorFilter'), !!$('searchInput'), typeof r.setInventoryVendorFilter], [false, false, false, false, 'undefined']);
+  eq('la caja de la sección sigue: desk-inventory monta ahí', [!!$('inventorySection'), $('inventorySection') && $('inventorySection').children.length], [true, 0]);
   $('vendorBody').innerHTML = ''; $('noMatchBody').innerHTML = '';
   r.document.body.classList.add('dk'); r.render();
-  eq('con .dk, Inventory de antes no se pinta', [$('inventoryBody').innerHTML, $('inventoryVendorTabs').innerHTML], ['', '']);
-  eq('con .dk, la orden y Unmatched sí', [filas($('vendorBody')).length, filas($('noMatchBody')).length], [2, 2]);
-  r.document.body.classList.remove('dk'); r.render();
-  eq('sin .dk, vuelve a pintarse', filas($('inventoryBody')).length, 3);
-
-  // Sin la tabla de Inventory de antes en el HTML (paso 3 de "Quitar la
-  // estructura vieja de Inventory", 2026-12-05): render.js enganchaba sus
-  // campos al cargar sin mirar si existían, y sin ellos la carga reventaba
-  // y render() también. La orden de antes y Unmatched siguen pintándose.
-  grupo('6n2. render() sin la tabla de Inventory de antes');
-  let r2 = null, err2 = null;
-  try {
-    r2 = cargar({ estado: { master: [
-      { item: "Tito's Vodka", code: '100200', onHand: 2.6, suggested: 18, value: 26.99, orderOverride: '' } ], noMatches: [{ rawItem: 'zzz', count: 1 }] },
-      antes(w) { ['inventoryVendorTabs', 'searchInput', 'vendorFilter', 'inventoryBody', 'invItemPanel'].forEach(id => { const el = w.document.getElementById(id); if (el) el.remove(); }); } });
-  } catch (e) { err2 = e; }
-  eq('la carga no revienta', err2 ? String(err2.message || err2) : '', '');
-  let err3 = null;
-  if (r2) { try { r2.render(); r2.setInventoryVendorFilter('LOOP'); } catch (e) { err3 = e; } }
-  eq('render() y el filtro tampoco', err3 ? String(err3.message || err3) : (r2 ? '' : 'sin cargar'), '');
-  eq('la orden y Unmatched se pintan igual', r2 ? [filas(r2.document.getElementById('vendorBody')).length, filas(r2.document.getElementById('noMatchBody')).length] : null, [1, 1]);
+  eq('con .dk, la orden y Unmatched', [filas($('vendorBody')).length, filas($('noMatchBody')).length], [2, 2]);
   }).then(async () => {
   // ── 6o ────────────────────────────────────────────────────────────
   // Settings › Copy prices: elegir otra locación, cuántos cambian y
@@ -714,7 +679,7 @@ return (async () => {
     if (!(se.includes(de) || require('./cargar-index').delIndex().includes(de))) throw new Error('no está: ' + de);
     const f = cargar({ estado: { master: [] }, cambiar: (s) => s.includes(de) ? s.replace(de, '') : s });
     correr(f, se.includes(de) ? se.replace(de, '') : se, 'sections.js');
-    f.enterFocusMode('inventorySection', 'Inventory'); f.exitFocusMode();
+    f.enterFocusMode('noMatchSection', 'Unmatched'); f.exitFocusMode();
     ok('salir sin devolver lo escondido se nota', f.document.querySelectorAll('[data-fh]').length !== 0);
   }
   const vd = roto("'WINE MERCHANT':'#e879f9','WINE':'#e879f9'", "'WINE MERCHANT':'#e879f9'");
@@ -725,9 +690,6 @@ return (async () => {
   const cp = roto('if (!o || fuera) { sessionStorage.removeItem(k); return null; }', 'if (!o || fuera) { return null; }');
   cp.sessionStorage.setItem('vsp_placed_LOOP', 'nada'); cp.placedOrderThisCycle('LOOP');
   ok('dejar la marca de una orden que no existe se nota', cp.sessionStorage.getItem('vsp_placed_LOOP') !== null);
-  const av = roto('  _avgWkHidden = !_avgWkHidden;', '');
-  av.toggleAvgWkColumn();
-  ok('un AVG/WK que no se esconde se nota', av.document.querySelectorAll('#inventoryBody .ti-eye-off').length === 0);
   {
     // Lo urgente (0 de 2) va antes que lo que pide más (5 de 10).
     const U = { master: [{ item: 'Grande', code: '100200', onHand: 5, suggested: 10, value: 1, orderOverride: '' }, { item: 'Urgente', code: '100300', onHand: 0, suggested: 2, value: 1, orderOverride: '' }] };
@@ -834,17 +796,18 @@ return (async () => {
     ok('cambiar de tema lo pone y lo guarda', !t.document.body.classList.contains('light') && t.localStorage.getItem('crown_inventory_theme') === 'dark');
     // Hoy ninguna de esas secciones tiene su botón …Toggle en el HTML (está
     // apuntado en el plan): plegar no hace nada. La prueba pone el botón
-    // para congelar la cuenta tal como está.
-    ok('sin su botón, plegar no hace nada', (t.setSectionCollapsed('inventory', true), !t.document.getElementById('inventorySectionBody').classList.contains('collapsed')));
+    // para congelar la cuenta tal como está. Con Unmatched: Inventory de
+    // antes perdió su cuerpo con su HTML (2026-12-05).
+    ok('sin su botón, plegar no hace nada', (t.setSectionCollapsed('noMatch', true), !t.document.getElementById('noMatchSectionBody').classList.contains('collapsed')));
     const k = leer(t, 'SECTION_STATE_KEY');
-    const conBoton = (w) => { for (const n of ['inventory', 'vendor']) { const b = w.document.createElement('button'); b.id = n + 'Toggle'; w.document.body.appendChild(b); } };
+    const conBoton = (w) => { for (const n of ['noMatch', 'vendor']) { const b = w.document.createElement('button'); b.id = n + 'Toggle'; w.document.body.appendChild(b); } };
     const p2 = cargar({ estado: { master: [] }, antes(w) { conBoton(w); w.localStorage.setItem(k, JSON.stringify({ vendor: true })); } });
     ok('lo plegado se recuerda al cargar', p2.document.getElementById('vendorSectionBody').classList.contains('collapsed') && p2.document.getElementById('vendorToggle').textContent === '+');
-    p2.setSectionCollapsed('inventory', true);
-    ok('plegar una sección la pliega y lo guarda', p2.document.getElementById('inventorySectionBody').classList.contains('collapsed')
-      && p2.document.getElementById('inventoryToggle').textContent === '+' && JSON.parse(p2.localStorage.getItem(k)).inventory === true);
-    p2.document.getElementById('inventoryToggle').click();
-    ok('su botón la vuelve a abrir', !p2.document.getElementById('inventorySectionBody').classList.contains('collapsed'));
+    p2.setSectionCollapsed('noMatch', true);
+    ok('plegar una sección la pliega y lo guarda', p2.document.getElementById('noMatchSectionBody').classList.contains('collapsed')
+      && p2.document.getElementById('noMatchToggle').textContent === '+' && JSON.parse(p2.localStorage.getItem(k)).noMatch === true);
+    p2.document.getElementById('noMatchToggle').click();
+    ok('su botón la vuelve a abrir', !p2.document.getElementById('noMatchSectionBody').classList.contains('collapsed'));
     const de = "  document.body.classList.toggle('light', next === 'light');";
     const tr = cargar({ estado: { master: [] }, antes(w) { w.localStorage.setItem('crown_inventory_theme', 'light'); },
       cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "  document.body.classList.toggle('light', false);"); } });
@@ -908,16 +871,17 @@ return (async () => {
     ok('sin enganchar Cancel de la vista previa se nota', !fr.document.getElementById('previewModalBg').classList.contains('hidden'));
   }
   {
-    // Crear y editar un producto: el botón de añadir, Cancel y el fondo de
-    // las dos ventanas.
+    // Crear y editar un producto: abrir (lo que llama "Add item" de
+    // desk-inventory; el botón de la tabla de antes se fue con ella el
+    // 2026-12-05), Cancel y el fondo de las dos ventanas.
     const e = cargar({ estado: { master: [{ item: "Tito's Vodka", code: '1', onHand: 1, suggested: 2, vendor: 'LOOP' }] } });
     const $ = (id) => e.document.getElementById(id);
     const oculto = (id) => $(id).classList.contains('hidden');
-    $('addInventoryItemBtn').click();
-    ok('el botón de añadir abre la ventana', !oculto('newItemModalBg'));
+    e.openNewItemModal();
+    ok('abrir para añadir abre la ventana', !oculto('newItemModalBg'));
     $('newItemCancel').click();
     ok('su Cancel la cierra', oculto('newItemModalBg'));
-    $('addInventoryItemBtn').click();
+    e.openNewItemModal();
     $('newItemModalBg').click();
     ok('su fondo la cierra', oculto('newItemModalBg'));
     $('editModalBg').classList.remove('hidden');
@@ -927,10 +891,6 @@ return (async () => {
     $('editModalBg').classList.remove('hidden');
     $('editModalBg').click();
     ok('el fondo de editar la cierra', oculto('editModalBg'));
-    const de = "bindIfExists('addInventoryItemBtn', 'click', openNewItemModal);";
-    const er = cargar({ estado: { master: [] }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
-    er.document.getElementById('addInventoryItemBtn').click();
-    ok('sin enganchar añadir se nota', er.document.getElementById('newItemModalBg').classList.contains('hidden'));
   }
   {
     // Reiniciar y respaldar: Restore, borrar el maestro (pregunta antes),
@@ -966,27 +926,21 @@ return (async () => {
     ok('sin enganchar borrar el maestro se nota', p2 === '');
   }
   {
-    // La búsqueda y el filtro de Inventory, y la búsqueda de la orden:
-    // escribir o elegir repinta la tabla.
+    // La búsqueda de la orden de antes: escribir repinta la tabla. La
+    // búsqueda y el filtro de Inventory se fueron con su tabla (2026-12-05).
     const M = [{ item: "Tito's Vodka", code: '1', onHand: 1, suggested: 2, vendor: 'LOOP' }, { item: 'Bombay Gin', code: '2', onHand: 1, suggested: 2, vendor: 'SOUTHERN' }];
     const b = cargar({ estado: { master: M } });
     const $ = (id) => b.document.getElementById(id);
-    const filas = () => $('inventoryBody').querySelectorAll('tr[data-idx]').length;
+    const filas = () => $('vendorBody').querySelectorAll('tr[data-idx]').length;
     const todas = filas();
-    $('searchInput').value = 'Gin';
-    $('searchInput').dispatchEvent(new b.Event('input'));
-    ok('escribir en la búsqueda repinta Inventory', todas === 2 && filas() === 1);
-    $('searchInput').value = '';
-    $('searchInput').dispatchEvent(new b.Event('input'));
-    const op = b.document.createElement('option'); op.value = 'LOOP'; $('vendorFilter').appendChild(op);
-    $('vendorFilter').value = 'LOOP';
-    $('vendorFilter').dispatchEvent(new b.Event('change'));
-    ok('elegir proveedor lo guarda y repinta', leer(b, 'invVendorFilter') === 'LOOP' && filas() === 1);
-    const de = "bindIfExists('searchInput', 'input', render);";
+    $('vendorSearchInput').value = 'Gin';
+    $('vendorSearchInput').dispatchEvent(new b.Event('input'));
+    ok('escribir en la búsqueda de la orden la repinta', todas === 2 && filas() === 1);
+    const de = "bindIfExists('vendorSearchInput', 'input', render);";
     const br = cargar({ estado: { master: M }, cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ''); } });
-    br.document.getElementById('searchInput').value = 'Gin';
-    br.document.getElementById('searchInput').dispatchEvent(new br.Event('input'));
-    ok('sin enganchar la búsqueda se nota', br.document.getElementById('inventoryBody').querySelectorAll('tr[data-idx]').length === 2);
+    br.document.getElementById('vendorSearchInput').value = 'Gin';
+    br.document.getElementById('vendorSearchInput').dispatchEvent(new br.Event('input'));
+    ok('sin enganchar la búsqueda se nota', br.document.getElementById('vendorBody').querySelectorAll('tr[data-idx]').length === 2);
   }
   {
     // La ventana de comparar dos órdenes: Close y su fondo la cierran;

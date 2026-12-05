@@ -6,70 +6,19 @@
 // render() y los modales siguen usando; History ya no la abre nada;
 // Unmatched sigue tal cual.
 //
+// #inventorySection va vacía desde el 2026-12-05 (paso 4 de "Quitar la
+// estructura vieja de Inventory", CLAUDE.md): su tabla, su panel y sus
+// botones de antes no los veía nadie, y desk-inventory monta dentro la
+// pantalla nueva. Se queda la caja porque desk-shell y desk-inventory la
+// buscan por su id.
+//
 // Salió TAL CUAL de index.html (fase 4 de docs/plan-index.md). Este
 // <script> va en el index justo donde estaba el HTML: el navegador lo corre
 // al llegar ahí, el HTML queda delante de él y él se quita. El DOM es el
 // mismo y en el mismo momento. Es texto entre comillas invertidas: una
 // comilla invertida, una barra invertida o un "${" van escapados.
 (function () {
-  var HTML = `  <div class="card section-card" id="inventorySection">
-    <div class="section-header-row">
-      <div style="flex:1 1 auto">
-        <div class="sectionhead inventory-header-row">
-          <div>
-            <strong><span class="section-title">Inventory</span></strong>
-            <div class="small muted">View, search, and edit all inventory items, counts, suggested levels, and prices.</div>
-          </div>
-        </div>
-      </div>
-      <button onclick="BarStockAutoCategory && BarStockAutoCategory.run()" class="section-toggle" title="Assign categories automatically"><i class="ti ti-tags" aria-hidden="true" style="font-size:18px"></i></button>
-        <button onclick="BarStockBottleAssign && BarStockBottleAssign.run()" class="section-toggle" title="Assign bottle shapes and sizes"><i class="ti ti-bottle" aria-hidden="true"></i></button>
-      <button onclick="toggleFocusMode('inventorySection','Inventory')" class="section-toggle focus-max-btn" title="Focus mode"><i class="ti ti-viewport-wide" aria-hidden="true" style="font-size:18px"></i></button>
-    </div>
-    <div class="section-body" id="inventorySectionBody">
-      <!-- Barra de conteo en curso. Vive aquí, encima de los controles de
-           Inventory, porque es donde empieza y donde termina un conteo.
-           La rellena count-resume.js y está vacía —sin ocupar sitio—
-           mientras no haya una sesión a medias. -->
-      <div id="countResumeHost"></div>
-      <div class="inventory-controls-top">
-        <div class="tabs" id="inventoryVendorTabs"></div>
-        <div class="inventory-tools">
-          <button id="addInventoryItemBtn">Add New Item</button>
-          <!-- Atajo al mismo sitio al que lleva el paso 2 del ciclo. Ya
-               no esta oculto tras el candado de admin: mientras lo
-               estuvo, nadie del staff podia contar, que es precisamente
-               para quien se hizo. -->
-          <button id="takeInventoryBtn" type="button" style="display:none"><i class="ti ti-scan" aria-hidden="true" style="font-size:15px;vertical-align:-2px;margin-right:5px"></i>Take inventory</button>
-          <input id="searchInput" placeholder="Filter current order" style="margin-left:auto;max-width:240px" />
-        </div>
-      </div>
-      <select id="vendorFilter" class="hidden" aria-hidden="true">
-        <option value="ALL">All Vendors</option>
-        <option value="LOOP">LOOP</option>
-        <option value="SOUTHERN">SOUTHERN</option>
-        <option value="BREAKTHRU">BREAKTHRU</option>
-        <option value="WINE MERCHANT">WINE MERCHANT</option>
-        <option value="UNKNOWN">UNKNOWN</option>
-      </select>
-      <div class="inv-layout">
-        <div class="tablewrap" style="flex:1;min-width:0">
-          <table>
-            <thead><tr><th class="col-code" style="width:55px">CODE</th><th class="col-item">ITEM</th><th class="col-vendor" style="width:100px">VENDOR</th><th class="col-onhand" style="width:72px">ON HAND</th><th class="col-avg" style="width:68px;cursor:pointer;user-select:none" id="avgWkHeader" onclick="toggleAvgWkColumn()" title="Show/hide AVG/WK">AVG/WK</th><th class="col-sugg" style="width:78px">SUGGESTED</th><th class="col-toorder" style="width:72px">TO ORDER</th><th class="col-value" style="width:72px">VALUE</th></tr></thead>
-            <tbody id="inventoryBody"></tbody>
-          </table>
-        </div>
-        <div class="inv-item-panel" id="invItemPanel">
-          <!-- El layout va ENTERO en app.css (#invPanelBody). Aqui habia
-               un style="display:flex" en linea, y un estilo en linea le
-               gana a cualquier regla del CSS: la rejilla de filas fijas
-               que se escribio alla nunca llego a aplicarse, y el panel
-               siguio repartiendo el sobrante como flex. -->
-          <div id="invPanelBody"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  var HTML = `  <div class="card section-card" id="inventorySection"></div>
 
   <div class="card section-card" id="vendorSection">
     <div class="section-header-row">

@@ -42,7 +42,6 @@ state.orderHistory = Array.isArray(state.orderHistory) ? state.orderHistory : []
 state.placedOrders = Array.isArray(state.placedOrders) ? state.placedOrders : [];
 let aliases = loadAliases();
 let activeVendorTab = 'ALL';
-let invVendorFilter = 'ALL';   // el filtro de la pantalla de inventario
 let currentNoMatchIndex = null;
 let currentLinkMasterIndex = null;
 let currentEditIndex = null;

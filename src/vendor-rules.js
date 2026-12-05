@@ -150,7 +150,8 @@ function fillVendorSelect(id, opts) {
 window.fillVendorSelect = fillVendorSelect;
 
 function fillAllVendorSelects() {
-  fillVendorSelect('vendorFilter', { conAll: true, valor: invVendorFilter });
+  // El filtro de Inventory de antes (#vendorFilter) se fue con su tabla
+  // (2026-12-05).
   fillVendorSelect('newItemVendor');
   fillVendorSelect('editVendor');
   fillVendorSelect('nmVendor');

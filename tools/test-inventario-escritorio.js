@@ -112,7 +112,10 @@ w.eval(DI);
 
   grupo('1. El estándar y la pantalla');
   prueba('la sección es una pantalla del estándar (.dk-pantalla)', sec.classList.contains('dk-pantalla'));
-  prueba('lo de antes se esconde en el escritorio (sigue en el DOM para render())', /#inventorySection > \.section-header-row,\s*body\.dk #inventorySection > #inventorySectionBody \{ display: none !important; \}/.test(CSS) && !!D.getElementById('inventorySectionBody'));
+  // La tabla de antes ya no está en el index (2026-12-05, paso 4 de
+  // "Quitar la estructura vieja de Inventory"): ni se esconde ni se pinta.
+  const ENTERO = require('./index-entero').indexEntero(INDEX);
+  prueba('lo de antes ya no está: ni su HTML ni la regla que lo escondía', !/id="inventorySectionBody"|id="inventoryBody"|id="invItemPanel"/.test(ENTERO) && /id="inventorySection"><\/div>/.test(ENTERO) && !/#inventorySectionBody/.test(CSS));
   prueba('el conteo en curso, bajo el dinero', !!caja.querySelector('#dkiConteo #countResumeHost'));
   const din = txt(caja.querySelector('.dki-cifras .dki-k1'));
   const cif = txt(caja.querySelector('.dki-cifras'));
