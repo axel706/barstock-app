@@ -768,3 +768,10 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   `showCountLoadingOverlay` la enciende, así que las capturas no la ven:
   se encendió en Chromium antes y después (sin el `auth-locked` de sin
   sesión, que esconde todo menos el login) y salió idéntica.
+
+## Fase 5 · lo muerto, fuera (2026-12-05)
+
+- **La ventana de lo pedido de una orden** (`src/html/ordenes-items.js`,
+  `#ohItemsModal`): la abría sólo `openOrderItemsModal` del historial de
+  antes, que se quitó con `renderOrderHistory` (6c8a6b4). Fuera el
+  archivo y su `<script>`.
