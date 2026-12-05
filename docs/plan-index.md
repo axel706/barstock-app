@@ -755,3 +755,8 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   re-expandido era idéntico, pero el navegador cierra el `<div>` solo al
   insertar el pedazo e ignora el `</div>` suelto: el DOM no era el mismo.
   Cada pedazo tiene que abrir y cerrar sus propias etiquetas.
+- **Paso 10, la pantalla de carga del conteo** (`src/html/carga-conteo.js`,
+  con su `<style>`): 1,000 → 969. Está escondida hasta que
+  `showCountLoadingOverlay` la enciende, así que las capturas no la ven:
+  se encendió en Chromium antes y después (sin el `auth-locked` de sin
+  sesión, que esconde todo menos el login) y salió idéntica.
