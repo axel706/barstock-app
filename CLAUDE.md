@@ -34,6 +34,11 @@ justa fue: *"¿por qué no dijiste esto antes de que implementáramos?"*.
 
 **Verifícalo tú.** Nunca digas que algo funciona sin haberlo corrido.
 
+**Sin avisos de espera.** Axel espera bien: no le digas que algo "puede
+tardar varios minutos", que "el trabajo sigue aunque cuelgues" ni nada
+parecido (2026-12-05: "me desesperan porque cada que hablamos me lo
+dices"). Di lo que hiciste y lo que sigue, nada más.
+
 ---
 
 ## Git
@@ -109,7 +114,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~209 módulos
+Frontend estático, sin build. `index.html` es un monolito y hay ~210 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
@@ -119,7 +124,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 215 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 216 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1730,7 +1735,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 215 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 216 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3775,7 +3780,19 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   cuánto se equivoca su LIVE con el porqué probable, y con ella Axel
   elige: corregir el LIVE con el porcentaje de cada producto, marcar el
   que no es de fiar, o sólo señalar qué receta revisar.
-- **Fase 0**: las 16 políticas RLS en `using (true)` con repo público.
+- **Fase 0**: las 16 políticas RLS en `using (true)` con repo público, y
+  20 tablas SIN RLS (el informe de seguridad de Supabase, 2026-12-05:
+  `inventory_items`, `vendor_orders`, `locations`, `user_location_access`
+  —con ella cualquiera se daría acceso a una locación: va primero—, el
+  respaldo `inventory_items_backup_20260817`…). Axel no quiere pegar SQL
+  (2026-12-05): lo de la base espera a que decida cómo se corre.
+  **Paso 1 hecho (2026-12-05), sólo código:** `src/sesion-rest.js`, justo
+  tras guest.js, hace que lo que sale a `/rest/v1/` con la llave pública
+  salga con la SESIÓN (los ~40 módulos de fetch crudo; supabase-js ya lo
+  hacía), para que un día las políticas puedan mirar `auth.uid()`. Sin
+  sesión vigente, como antes; si la base niega con la sesión (401/403),
+  repite una vez con la llave y lo cuenta (`BarStockSesionRest.stats()`,
+  `vuelta`). Prueba: `test-sesion-rest`.
 - **Quitar la estructura vieja de Inventory del escritorio** (Axel,
   2026-11-26: "anótalo como parte del proyecto cuando terminemos con
   todo"; al final de rehacer las secciones, no antes). Sigue escondida
