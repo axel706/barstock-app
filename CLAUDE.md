@@ -1056,11 +1056,15 @@ sección de hoy vive tal cual dentro del armazón.
   ⋯, Import y Reset orders. **"Edit date" no pasó**: sólo cambiaba la copia
   del navegador (`saveHistoryDateEdit` no escribe en la nube) y la
   siguiente carga lo deshacía. Sus estilos del teléfono, GENERADOS bajo
-  `#dkOrd[data-vista="sent"]`; ojo: en mobile-app.css el `@media
-  (max-width: 640px)` se cierra antes de "Historial de órdenes" (la llave
-  tras `.m-qk-vacio`) y ~350 reglas quedaron sueltas, también en el
-  escritorio; el generador las lee sólo para Sent (`sueltas`). Arreglar esa
-  llave es otro cambio. **Ajustado el mismo día sobre el iPad** (Axel, en
+  `#dkOrd[data-vista="sent"]`. Hasta el 2026-12-05 el `@media (max-width:
+  640px)` de mobile-app.css se cerraba antes de "Historial de órdenes" (la
+  llave tras `.m-qk-vacio`) y ~620 reglas del teléfono valían también en el
+  escritorio; la llave se movió al final de ese tramo (Axel, lámina "three
+  visible errors", 3A). El generador sigue leyendo ese tramo aparte, sólo
+  para Sent, Invoices y la hoja (`tramoSent`), y lo generado no cambió ni un
+  byte. Fuera del @media sólo queda lo que vale en los dos a propósito (las
+  variables de `:root`, el tamaño de letra y la píldora `.m-trip-ty` de
+  TripleSeat): `test-buscador-escritorio` lo exige. **Ajustado el mismo día sobre el iPad** (Axel, en
   una captura): cada columna rueda POR SU CUENTA y la página no (la vista
   mide la pantalla bajo el header; `.wrap` pierde sus 20 px de abajo, que
   con el alto mínimo de `dk-pantalla` hacían rodar la página); los botones
