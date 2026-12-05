@@ -101,8 +101,9 @@ grupo('3 · no toca el PDF ni el asunto');
 
 grupo('4 · el escritorio');
 {
-  // La ventana de verdad, sacada de index.html.
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  // La ventana de verdad, sacada de index.html con el HTML de src/html/ en
+  // su sitio (fase 4 de docs/plan-index.md: salió a src/html/correos.js).
+  const html = require('./index-entero').indexEntero();
   const i = html.indexOf('<div id="emailOrderModalBg"');
   let j = i, prof = 0;
   const re = /<\/?div\b[^>]*>/g; re.lastIndex = i;

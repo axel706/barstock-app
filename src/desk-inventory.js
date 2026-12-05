@@ -280,7 +280,9 @@
   };
 
   function accion(a) {
-    if (a === 'contar') { const b = document.getElementById('takeInventoryBtn'); if (b) b.click(); }
+    // La comprobación del ciclo es la del escáner, no el clic al botón
+    // escondido de la tabla de antes (2026-12-05).
+    if (a === 'contar') { const S = window.BarStockScanCount; if (S && typeof S.contar === 'function') S.contar(); }
     else if (a === 'nuevo' && typeof window.openNewItemModal === 'function') window.openNewItemModal();
     else if (a === 'categorias' && window.BarStockAutoCategory) window.BarStockAutoCategory.run();
     else if (a === 'botellas' && window.BarStockBottleAssign) window.BarStockBottleAssign.run();
@@ -378,9 +380,19 @@
     const conservarPanel = !!(_borrador && _sel && _caja.querySelector('#dkiPanel .dki-pn') && !(opts && opts.panel));
 
     _caja.querySelector('#dkiCabeza').innerHTML = cifras();
-    const conteo = document.getElementById('countResumeHost');
+    // La barra del conteo a medias nacía en la tabla de Inventory de antes
+    // y aquí se movía. Si no está (esa tabla se va), nace en su hueco y
+    // count-resume la pinta al momento: si no, salía vacía hasta su
+    // siguiente refresco (volver a la pestaña, cerrar el escáner).
+    let conteo = document.getElementById('countResumeHost');
     const hueco = _caja.querySelector('#dkiConteo');
-    if (conteo && hueco) hueco.appendChild(conteo);
+    if (!conteo && hueco) {
+      conteo = document.createElement('div');
+      conteo.id = 'countResumeHost';
+      hueco.appendChild(conteo);
+      const CR = window.BarStockCountResume;
+      if (CR && typeof CR.refresh === 'function') CR.refresh();
+    } else if (conteo && hueco && conteo.parentNode !== hueco) hueco.appendChild(conteo);
     _caja.querySelector('#dkiPega').innerHTML = barra();
     _caja.querySelector('#dkiLista').innerHTML = lista.length ? lista.map(fila).join('')
       : `<p class="dki-vacio">${_q.trim().length >= 2 ? 'Nothing matches.' : _vista === 'fix' ? 'Nothing left to fix.' : _vista === 'agota' ? 'Nothing runs out this week.' : master().length ? 'Nothing here with this vendor.' : 'No inventory yet.'}</p>`;

@@ -369,12 +369,13 @@
       b.addEventListener('click', () => ir(b.dataset.dk));
     });
 
-    // Count es el mismo botón de "Take inventory" de Inventory: el que
-    // comprueba que el ciclo esté abierto antes de contar. No se copia su
-    // regla, se le hace clic.
+    // Count comprueba que el ciclo esté abierto antes de contar, con la
+    // MISMA regla del escáner (BarStockScanCount.contar): no se copia. Le
+    // hacía clic al "Take inventory" escondido de la tabla de antes; sin
+    // ese botón, Count no hacía nada (2026-12-05).
     _lado.querySelector('#dkContar').addEventListener('click', () => {
-      const t = document.getElementById('takeInventoryBtn');
-      if (t) t.click();
+      const S = window.BarStockScanCount;
+      if (S && typeof S.contar === 'function') S.contar();
     });
 
     // El estado del maestro y el sello del build, al pie. Se MUEVEN (son

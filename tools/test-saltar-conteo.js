@@ -149,11 +149,12 @@ const fila = (o) => Object.assign({ id: 1, skipped_at: SALTO, prev_reset_at: DOM
 
   grupo('el interruptor de Open: Live o Empty shelf');
   {
-    // getEffectiveOrder y autoOrder tal cual están en index.html.
-    const html = leer('index.html');
+    // getEffectiveOrder y autoOrder tal cual están en el código (vivían en
+    // index.html; desde la fase 2 de docs/plan-index.md, en src/order-math.js).
+    const html = leer('src/order-math.js');
     const trozo = (n) => { const m = new RegExp('function ' + n + '\\(row\\)\\{[\\s\\S]*?\\n\\}').exec(html); return m ? m[0] : ''; };
     const fuente = trozo('getEffectiveOrder') + '\n' + trozo('autoOrder');
-    prueba('index.html tiene autoOrder y getEffectiveOrder la usa', /autoOrder\(row\)/.test(trozo('getEffectiveOrder')) && !!trozo('autoOrder'));
+    prueba('order-math.js tiene autoOrder y getEffectiveOrder la usa', /autoOrder\(row\)/.test(trozo('getEffectiveOrder')) && !!trozo('autoOrder'));
     const { w } = entorno({ saltos: [fila()] });
     await w.BarStockCountSkip.leer();
     let listo = true;

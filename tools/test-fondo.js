@@ -147,13 +147,16 @@ grupo('guardar: copia local y la columna de siempre');
   prueba('y deja la columna vacia', JSON.stringify((reg.updates[1] || {}).update) === JSON.stringify({ background_src: null }));
 }
 
-grupo('el selector del escritorio, tal cual esta en el index');
+grupo('el selector del escritorio, en src/fondo-selector.js');
 {
+  // Vivía en un <script> en línea del index (bloque 11 de
+  // docs/plan-index.md); desde el 2026-12-05 es su archivo, cargado en el
+  // mismo sitio. El index ya no lo lleva dentro.
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-  const i = html.indexOf('// ===== BACKGROUND SELECTOR =====');
-  const fin = html.indexOf('</script>', i);
-  const selector = html.slice(i, fin);
-  prueba('se encuentra', i > 0 && fin > i);
+  const arch = path.join(RAIZ, 'src/fondo-selector.js');
+  const selector = fs.existsSync(arch) ? fs.readFileSync(arch, 'utf8') : '';
+  prueba('se encuentra', selector.includes('// ===== BACKGROUND SELECTOR ====='));
+  prueba('y el index ya no lo lleva en línea', !html.includes('// ===== BACKGROUND SELECTOR ====='));
 
   const { w, reg } = entorno({ locId: 'loc-1' });
   new Function('window', 'localStorage', 'document', selector)(w, w.localStorage, w.document);
@@ -307,7 +310,7 @@ grupo('se carga antes que quien lo usa');
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
   const p = (s) => html.indexOf(s);
   prueba('despues del catalogo', p('src/backgrounds.js') < p('src/fondo.js'));
-  prueba('y antes del selector del escritorio', p('src/fondo.js') > 0 && p('src/fondo.js') < p('// ===== BACKGROUND SELECTOR ====='));
+  prueba('y antes del selector del escritorio', p('src/fondo.js') > 0 && p('src/fondo.js') < p('src/fondo-selector.js'));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') +

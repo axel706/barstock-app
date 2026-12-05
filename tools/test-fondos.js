@@ -120,8 +120,10 @@ console.log('\nlos dos selectores leen el catalogo, no su propia lista');
 
   ok('la pantalla de entrada lo lee',
      /PRESETS\s*=\s*\(window\.BarStockBackgrounds/.test(login));
+  // El selector del escritorio salió del index a su archivo (2026-12-05).
+  const selector = fs.readFileSync(path.join(RAIZ, 'src/fondo-selector.js'), 'utf8');
   ok('el selector de la app tambien',
-     /BACKGROUNDS\s*=\s*\(\(window\.BarStockBackgrounds/.test(index));
+     /BACKGROUNDS\s*=\s*\(\(window\.BarStockBackgrounds/.test(selector));
 
   // El catálogo tiene que cargarse ANTES que quien lo lee. El fondo de
   // la entrada se pinta sin sesión y no espera a nadie.
@@ -139,7 +141,8 @@ console.log('\nlos dos selectores leen el catalogo, no su propia lista');
   // El respaldo (5) mas las dos rutas que aparecen en los comentarios
   // que explican el fallo de la barra inicial.
   ok('la entrada solo tiene su respaldo', cuenta(login) <= 8, String(cuenta(login)));
-  ok('y el index solo el suyo', cuenta(index) <= 5, String(cuenta(index)));
+  ok('y el selector solo el suyo', cuenta(selector) <= 5, String(cuenta(selector)));
+  ok('y el index ninguno', cuenta(index) === 0, String(cuenta(index)));
 }
 
 console.log('\nla ruta del fondo de la entrada sale con barra inicial');

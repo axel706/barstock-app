@@ -37,7 +37,9 @@ const grupo = t => console.log('\n' + t);
 const esperar = (ms) => new Promise(r => setTimeout(r, ms || 0));
 const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 
-const INDEX = leer('index.html');
+// Con el HTML de src/html/ en su sitio, como lo ve el navegador (fase 4 de
+// docs/plan-index.md: las secciones salen del index a su módulo).
+const INDEX = require('./index-entero').indexEntero();
 const MO = leer('src/mobile-orders.js');
 const DO = leer('src/desk-orders.js');
 const DHJ = leer('src/desk-header.js');
@@ -64,6 +66,16 @@ function entorno() {
   w.autoOrder = (r) => r.toOrder;
   w.supportsManualFinalOrder = () => true;
   w.setVendorTab = (v) => w.__clics.push('tab:' + v);
+  // Las funciones de Export, Order analysis y el Quick order de antes: el
+  // escritorio las llama directamente (2026-12-05), sin hacerle clic a los
+  // botones escondidos de la orden de antes, que siguen en el HTML de
+  // prueba para que un clic a ellos se note.
+  w.exportCurrentVendorCsv = () => w.__clics.push('csv');
+  w.exportCurrentVendorXlsx = () => w.__clics.push('xlsx');
+  w.exportarJpgProveedor = () => w.__clics.push('jpg');
+  w.exportVendorLoopReady = () => w.__clics.push('loop');
+  w.openOrderAnalysisModal = () => w.__clics.push('analisis');
+  w.BarStockQuickOrder = { openModal: () => w.__clics.push('dialogo') };
   w.BarStockVendorLogo = { html: (v) => `<span class="logo-falso">${v}</span>`, color: () => '#888' };
   w.BarStockSugerencia = { preparar: async () => {}, para: () => null, antes: () => null, llegada: (v) => (v === 'SOUTHERN' ? 'Wed 4 PM' : null) };
   // La cabecera del armazón del teléfono (mobile-shell.cabecera), con su
@@ -139,15 +151,22 @@ function entorno() {
   prueba('Export azul y Quick order verde', !!cab.querySelector('.dkc-acciones .dkc-pl.azul[data-dkc="exportar"]') && !!cab.querySelector('.dkc-acciones .dkc-pl.verde[data-dkc="quick"]'));
   w.__clics.length = 0;
   cab.querySelector('.dkc-hueco[data-dkc="quick"]').click();
-  prueba('Quick order sin desk-quick (no cargó): el diálogo de siempre (con él, la pantalla Q-O: test-quick-escritorio)', w.__clics.includes('quickOrderBtn'));
+  prueba('Quick order sin desk-quick (no cargó): el diálogo de siempre (con él, la pantalla Q-O: test-quick-escritorio)', w.__clics.join(',') === 'dialogo', w.__clics.join(','));
   let menu = null;
   w.BarStockDeskHeader.menu = (a, items) => { menu = items; };
   cab.querySelector('.dkc-hueco[data-dkc="exportar"]').click();
   prueba('Export: CSV, XLSX, JPG y LOOP', menu && menu.filter(i => i.label).map(i => i.label).join('|') === 'CSV|XLSX|JPG|LOOP (upload ready)');
   w.__clics.length = 0;
   menu.find(i => i.label === 'CSV').fn();
-  prueba('   del proveedor elegido (pone su pestaña y le hace clic al de siempre)', w.__clics.join(',') === 'tab:BREAKTHRU,exportVendorCsvBtn', w.__clics.join(','));
-  prueba('Order analysis en ⋯', /Order analysis/.test(DO) && /orderAnalysisBtn/.test(DO));
+  prueba('   del proveedor elegido (pone su pestaña y llama a la de siempre)', w.__clics.join(',') === 'tab:BREAKTHRU,csv', w.__clics.join(','));
+  w.__clics.length = 0;
+  ['XLSX', 'JPG', 'LOOP (upload ready)'].forEach(l => menu.find(i => i.label === l).fn());
+  prueba('   XLSX, JPG y LOOP también', w.__clics.join(',') === 'tab:BREAKTHRU,xlsx,tab:BREAKTHRU,jpg,tab:BREAKTHRU,loop', w.__clics.join(','));
+  w.__clics.length = 0;
+  cab.querySelector('button[data-dkc="mas"]').click();
+  const analisis = [...D.querySelectorAll('button')].find(b => /Order analysis/.test(b.textContent) && !b.closest('#vendorSectionBody'));
+  if (analisis) analisis.click();
+  prueba('Order analysis en ⋯, del proveedor elegido', w.__clics.join(',') === 'tab:BREAKTHRU,analisis', w.__clics.join(','));
   const q = D.getElementById('dkoQ');
   D.querySelector('#dkoLista .dko-v[data-v="SOUTHERN"]').click(); await esperar(10);
   D.getElementById('dkoQ').value = 'kam'; D.getElementById('dkoQ').dispatchEvent(new w.Event('input', { bubbles: true }));

@@ -71,6 +71,12 @@ function entorno() {
   w.console = { log() {}, warn() {}, error() {} };
   w.requestAnimationFrame = (f) => setTimeout(f, 0);
   w.__clics = [];
+  // Export, Import y Reset del historial: el escritorio los llama
+  // directamente (2026-12-05); los botones de antes siguen en el HTML de
+  // prueba para que un clic a ellos se note.
+  w.exportOrderHistory = () => w.__clics.push('exportarTodo');
+  w.reiniciarHistorial = () => w.__clics.push('reiniciar');
+  w.importarHistorial = () => w.__clics.push('importar');
   w.document.querySelectorAll('button[id]').forEach(b => b.addEventListener('click', () => w.__clics.push(b.id)));
   w.BARSTOCK_CONFIG = { SUPABASE_URL: 'https://db.test', SUPABASE_KEY: 'k' };
   w.state = {
@@ -241,9 +247,12 @@ function entorno() {
   const exps = (menu || []).filter(i => i.label).map(i => i.label);
   prueba('Export: la orden elegida (JPG o CSV) y todas (JSON)', exps.length === 2 && /order · (JPG|CSV)/.test(exps[0]) && exps[1] === 'All orders (JSON)', exps.join('|'));
   menu.find(i => i.label === 'All orders (JSON)').fn();
-  prueba('   todas es el Export orders de antes', w.__clics.includes('ohExportBtn'));
-  const ex = w.BarStockDeskSent.CAB.extras().map(i => i.label);
-  prueba('en ⋯ del header: Import y Reset orders', ex.join('|') === 'Import orders|Reset orders');
+  prueba('   todas es el Export orders de antes, sin su botón', w.__clics.join(',') === 'exportarTodo', w.__clics.join(','));
+  const ex = w.BarStockDeskSent.CAB.extras();
+  prueba('en ⋯ del header: Import y Reset orders', ex.map(i => i.label).join('|') === 'Import orders|Reset orders');
+  w.__clics.length = 0;
+  ex.forEach(i => i.fn());
+  prueba('   que llaman a lo suyo, sin sus botones', w.__clics.join(',') === 'importar,reiniciar', w.__clics.join(','));
 
   grupo('Volver a Open suelta Sent');
   cab.querySelector('.dkc-seg [data-vista="open"]').click(); await esperar(10);

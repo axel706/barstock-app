@@ -197,3 +197,93 @@
 
   window.BarStockAutoCategory = { run, byRules, CATS };
 })();
+
+// ── Las categorías de cada producto, a mano ──────────────────────────
+//
+// Salió TAL CUAL del bloque grande de index.html (fase 2 de
+// docs/plan-index.md): el modal de la categoría de una fila
+// (openCategoryModal → saveCategoryFromModal), la lista de Settings ›
+// Categories (renderCategorySettings) y el guardado de cada renglón de
+// esa lista (saveCategoryInline, que usa también la revisión de arriba).
+// Va aquí, fuera del IIFE y con sus nombres globales de siempre (los
+// llaman los onclick del index y showSettingsPanel), porque es el mismo
+// tema. Carga después del bloque grande, y nada las llama mientras carga
+// la página: sólo un clic o abrir el panel. Lo congela el grupo 6i de
+// tools/test-index-cuentas.js.
+
+function openCategoryModal(idx) {
+  const r = state.master[idx];
+  if (!r) return;
+  document.getElementById('categoryModalItem').textContent = r.item + (r.vendor ? ' · ' + r.vendor : '');
+  document.getElementById('categoryModalSelect').value = r.category || '';
+  document.getElementById('categoryModalSelect').dataset.idx = idx;
+  document.getElementById('categoryModalBg').classList.remove('hidden');
+}
+window.openCategoryModal = openCategoryModal;
+
+async function saveCategoryFromModal() {
+  const sel = document.getElementById('categoryModalSelect');
+  const idx = parseInt(sel.dataset.idx);
+  const category = sel.value || null;
+  const r = state.master[idx];
+  if (!r) return;
+  const { url, key } = { url: window.BARSTOCK_CONFIG.SUPABASE_URL, key: window.BARSTOCK_CONFIG.SUPABASE_KEY };
+  const locationId = await (async () => {
+    const res = await fetch(`${url}/rest/v1/locations?name=eq.${encodeURIComponent(window.BARSTOCK_CONFIG.LOCATION_NAME)}&select=id`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const d = await res.json(); return d[0].id;
+  })();
+  await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${locationId}&item_name=eq.${encodeURIComponent(r.item)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: 'return=minimal' },
+    body: JSON.stringify({ category })
+  });
+  state.master[idx].category = category;
+  document.getElementById('categoryModalBg').classList.add('hidden');
+  render();
+}
+window.saveCategoryFromModal = saveCategoryFromModal;
+
+// La lista de Settings es CATS de arriba con el renglón vacío ("— none —")
+// delante: escrita dos veces, una categoría nueva en una no llegaba a la
+// otra (2026-12-05).
+const CATEGORIES = [''].concat(window.BarStockAutoCategory.CATS);
+
+function renderCategorySettings() {
+  const list = document.getElementById('catSettingsList');
+  if (!list || !state.master) return;
+  const q = (document.getElementById('catSettingsSearch')?.value || '').toLowerCase();
+  const filter = document.getElementById('catSettingsFilter')?.value || '';
+  const items = state.master.filter(r => {
+    if (q && !r.item.toLowerCase().includes(q)) return false;
+    if (filter === 'unassigned') return !r.category;
+    if (filter && filter !== 'unassigned') return r.category === filter;
+    return true;
+  });
+  list.innerHTML = items.map((r) => {
+    const opts = CATEGORIES.map(c => `<option value="${c}" ${r.category === c ? 'selected' : ''}>${c || '— none —'}</option>`).join('');
+    const safeItemName = escapeHtml(r.item).replace(/'/g, "&#39;");
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:var(--muted)">
+      <span style="flex:1;font-size:12px;color:var(--text)">${escapeHtml(r.item)}</span>
+      <span style="font-size:11px;color:var(--sub);min-width:60px">${r.vendor || ''}</span>
+      <select style="background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:3px 6px;font-size:12px" onchange="saveCategoryInline('${safeItemName}', this.value)">${opts}</select>
+    </div>`;
+  }).join('') || '<div class="small muted" style="padding:10px">No items found.</div>';
+}
+window.renderCategorySettings = renderCategorySettings;
+
+async function saveCategoryInline(itemName, category) {
+  const r = state.master.find(m => m.item === itemName);
+  if (!r) { console.warn('saveCategoryInline: item not found', itemName); return; }
+  const url = window.BARSTOCK_CONFIG.SUPABASE_URL;
+  const key = window.BARSTOCK_CONFIG.SUPABASE_KEY;
+  const locRes = await fetch(`${url}/rest/v1/locations?name=eq.${encodeURIComponent(window.BARSTOCK_CONFIG.LOCATION_NAME)}&select=id`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  const locData = await locRes.json();
+  const locationId = locData[0].id;
+  await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${locationId}&item_name=eq.${encodeURIComponent(r.item)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}`, Prefer: 'return=minimal' },
+    body: JSON.stringify({ category: category || null })
+  });
+  r.category = category || null;
+}
+window.saveCategoryInline = saveCategoryInline;

@@ -109,7 +109,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~178 módulos
+Frontend estático, sin build. `index.html` es un monolito y hay ~209 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 209 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 215 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -144,6 +144,16 @@ una a tres líneas, en inglés y cortas, de lo que nota quien usa la app
 el centro de versiones de More en el teléfono. `tools/test-changelog.js`
 falla si la build de `index.html` no tiene su entrada. Una build sin
 cambios visibles también la lleva: "Behind-the-scenes fixes".
+
+### El icono de develop
+
+Fuera de `app.barstockpro.com` y `barstock-app.vercel.app` (las Preview
+de Vercel, localhost), `src/icono-dev.js` cambia el icono, el manifest
+(`manifest-dev.json`), el nombre bajo el icono ("BarStock Dev"), el
+favicon y el título por los de `assets/icons/dev/` (Axel, 2026-12-04,
+lámina "B, construction", B1: el plano de la B. sobre azul de plano).
+iOS lee el icono al añadir a la pantalla de inicio: para verlo, se
+quita la app de develop y se vuelve a añadir. Prueba: `test-icono-dev`.
 
 ### El orden de carga
 
@@ -888,9 +898,9 @@ sección de hoy vive tal cual dentro del armazón.
   toolbar" C y "Product panel" A): `src/desk-inventory.js` y
   `styles/desk-inventory.css`, con el estándar de las secciones
   (`dk-pantalla`). Lo de antes (`.section-header-row` y
-  `#inventorySectionBody`) se ESCONDE, no se quita: `render()` de
-  index.html sigue escribiendo ahí y el conteo, los modales y el
-  tiempo real cuelgan de eso. Desde el 2026-11-26 los controles van en
+  `#inventorySectionBody`) se escondió hasta el 2026-12-05 y ese día se
+  quitó (abajo, "Quitar la estructura vieja de Inventory"):
+  `#inventorySection` va vacía y desk-inventory monta dentro. Desde el 2026-11-26 los controles van en
   el header de sitios fijos (abajo): All / Needs fixing / Running out
   al centro, con sus cuentas acotadas por el filtro y el proveedor;
   filtro, proveedor y orden; Count y Add item; en ⋯, categorías y
@@ -1026,8 +1036,9 @@ sección de hoy vive tal cual dentro del armazón.
   "la parte superior se siente muy saturada"): `src/desk-sent.js`, la vista
   Sent de Orders (Open · Sent en el header). **Sent de la barra lateral
   (antes History) abre esta vista** (`desk-shell.ir` →
-  `BarStockDeskOrders.ver`) y se marca; la sección History de antes queda escondida, sin que nada
-  la abra. La forma de Open: a la izquierda Spent this cycle (la cuenta de
+  `BarStockDeskOrders.ver`) y se marca; la sección History de antes se quitó (2026-12-05: su HTML,
+  su sitio en la portada y sus botones; Export / Import / Reset del
+  historial son funciones de data-tools que llama desk-sent). La forma de Open: a la izquierda Spent this cycle (la cuenta de
   History de antes, `BarStockSpend.compute`, con una barra por categoría y
   lo de antes al pasar el ratón) y las órdenes (este ciclo, "This cycle · N
   orders": el dinero ya está arriba y es otra cuenta; los meses plegados);
@@ -1711,7 +1722,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 209 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 215 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -1776,6 +1787,15 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   (`ping`, `locations`, `events`, `bookings`, `search`, `menu`, `detalle`, `catalogo`), por la misma función.
   Lo mismo con botones, sin consola: Settings → Connections →
   *TripleSeat · Developer tools* (`src/tripleseat-panel.js`)
+- `fiarse-live.js` → `await bsFiarseLive()` / `bsFiarseLive('Tito')` —
+  cuánto fiarse del LIVE de cada producto: por ciclo de `live_expected`
+  (desde el 2026-11-18 y de 72 h o más, sólo lo que Toast vende), lo
+  usado de verdad (`start_count + arrived − counted`) contra lo que vio
+  Toast, y si es de fiar (80–120 % todas las semanas), le faltan recetas
+  o pour corto (siempre por debajo), receta o pour alto (siempre por
+  encima) o va a saltos. Ordenado por lo que pesa en dinero; con un
+  nombre, ciclo por ciclo con de qué tragos salió. Es la medición de "la
+  semana del 2026-12-07" de Pendientes. Prueba: `test-fiarse-live`
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
@@ -3710,6 +3730,39 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 
 ## Pendientes conocidos
 
+- **Partir `index.html`** (Axel, 2026-12-04: "que nos deshagamos de ese
+  índex monolítico", con miedo a romper el tiempo real y la matemática de
+  órdenes e inventario). El mapa y el camino: **`docs/plan-index.md`**.
+  La regla: MOVER SIN CAMBIAR, un pedazo por commit. Primero la red: la
+  cuenta de órdenes del index no la ejecutaba ninguna prueba (se
+  imitaba). `tools/cargar-index.js` corre el bloque grande como un
+  `<script>` de verdad y `test-index-cuentas` lo congela;
+  `test-index-tiempo-real` congela el tiempo real de órdenes y No Match;
+  la comparación con los datos reales vive fuera del repo (scratchpad).
+  Y las capturas: `node tools/capturas.js <carpeta> --base HEAD` arranca
+  la app en Chromium con un Supabase de mentira (nada sale a la red) y
+  datos inventados, y compara 19 pantallas de teléfono, iPad y
+  escritorio contra el commit de antes, píxel a píxel. Fuera de `npm
+  test` (tarda ~5 min); se corre en cada paso. La red está completa.
+
+- **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
+  (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo
+  analizamos"). Crown tenía sólo 3 ciclos buenos en `live_expected`; con
+  el conteo del domingo 6 serán 4. Es la decisión que quedó en "Cuánto
+  fiarse del LIVE, la conclusión (2026-11-19)". El método, acordado:
+  por producto y ciclo, lo usado de verdad (`start_count + arrived −
+  counted`) contra lo que vio Toast (`sold`), y su razón semana tras
+  semana: estable en 80–120 % es de fiar; siempre por debajo, faltan
+  recetas o el pour es corto; siempre por encima, receta o pour alto; a
+  saltos, conteo, merma o semanas raras. `sold_from` dice de qué trago
+  sale lo que falta. Fuera: los ciclos de antes del 2026-11-17 (medían
+  desde 0), los de menos de 72 h (`MIN_HORAS`) y lo que Toast no vende
+  (`in_toast`). Lo guardado no se recalcula: los ciclos de antes y de
+  después de cada receta dicen si la arregló. Sólo lectura, por
+  locación; el resultado va en una lámina, los productos ordenados por
+  cuánto se equivoca su LIVE con el porqué probable, y con ella Axel
+  elige: corregir el LIVE con el porcentaje de cada producto, marcar el
+  que no es de fiar, o sólo señalar qué receta revisar.
 - **Fase 0**: las 16 políticas RLS en `using (true)` con repo público.
 - **Quitar la estructura vieja de Inventory del escritorio** (Axel,
   2026-11-26: "anótalo como parte del proyecto cuando terminemos con
@@ -3723,11 +3776,23 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   lo leen order-history-ui y theoretical-usage; inventory-realtime mira
   `#inventoryBody`; inventory-value escribe en `#invPanelBody`. Por
   pasos, cada uno con su prueba y nada visible: (1) que `render()` no
-  pinte la tabla en el escritorio nuevo, (2) la comprobación del ciclo de
-  Count en su propia función, (3) el conteo a medias y el proveedor con
-  su sitio propio, (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
-  todas las filas que nadie ve en cada `render()`, y el código en dos
-  sitios.
+  pinte la tabla en el escritorio nuevo (hecho, 2026-12-05: con `body.dk`
+  se salta Inventory y sus pestañas; la orden de antes y Unmatched
+  siguen; 6n de `test-index-cuentas`), (2) la comprobación del ciclo de
+  Count en su propia función (hecho, 2026-12-05: `BarStockScanCount.
+  contar()`, que llaman el botón, la barra lateral y el header de
+  Inventory; `test-contar-ciclo`), (3) el conteo a medias y el proveedor con
+  su sitio propio (hecho, 2026-12-05: desk-inventory crea
+  `#countResumeHost` en su hueco si no está, grupo 8 de
+  `test-inventario-escritorio`; render.js engancha con `bindIfExists` y
+  sólo pinta la tabla si su HTML existe; el
+  panel viejo y el esqueleto de inventory-realtime ya miraban si
+  existía), (4) borrar el HTML (hecho, 2026-12-05: `#inventorySection`
+  va vacía; con ella se fueron la rama de Inventory de `render()`,
+  `setInventoryVendorFilter` e `invVendorFilter`, el panel viejo
+  `openInvPanel` y su AVG/WK, "Add New Item" y su enganche; quedan
+  `openStockIn` y `applyInvPourIq`; 6m y 6n de `test-index-cuentas`).
+  **Terminado.**
 - **Producción tarda unos minutos en Vercel** (2026-11-26): tras empujar
   a `main`, el despliegue de Production aparece en GitHub
   (`api.github.com/repos/axel706/barstock-app/deployments`) uno a varios

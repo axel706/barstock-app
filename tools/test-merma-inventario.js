@@ -196,7 +196,9 @@ grupo('si no se puede contar, se sigue');
 
 grupo('y el respaldo se pide ANTES de los caminos destructivos');
 {
-  const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  // El index y lo que ya salió de él a src/ (fase 2 de docs/plan-index.md):
+  // importBackup vive ahora en src/data-tools.js.
+  const idx = require('./cargar-index').delIndex();
   const cf = fs.readFileSync(path.join(RAIZ, 'src/count-finish.js'), 'utf8');
   prueba('el import de conteo respalda', /snapshot\('import-count'\)/.test(idx));
   prueba('el cierre de conteo respalda', /snapshot\(/.test(cf));

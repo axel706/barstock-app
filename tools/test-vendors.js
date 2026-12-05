@@ -18,7 +18,8 @@
  * El segundo es el caro: no es una pantalla que no filtra, es un dato
  * que se corrompe solo.
  *
- * La funcion se toma del propio index.html, no se copia aqui.
+ * La funcion se toma del propio codigo (index.html y lo que salio de el
+ * a src/), no se copia aqui.
  *
  *   node tools/test-vendors.js
  */
@@ -44,7 +45,10 @@ const eq = (n, got, esp) =>
   ok(n, JSON.stringify(got) === JSON.stringify(esp),
      'dio ' + JSON.stringify(got) + ', esperaba ' + JSON.stringify(esp));
 
-const HTML = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+// Lo que era el index: él y lo que ya salió de su bloque grande a src/
+// (fillVendorSelect, desde la fase 2 de docs/plan-index.md, vive en
+// src/vendor-rules.js).
+const HTML = require('./cargar-index').delIndex();
 
 function sacar(nombre) {
   const re = new RegExp('\\nfunction ' + nombre + '\\([\\s\\S]*?\\n\\}', 'm');

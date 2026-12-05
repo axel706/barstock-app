@@ -1,187 +1,182 @@
 [
   {
-    "build": "20261203-220642",
+    "build": "20261205-034903",
     "items": [
-      "Money can now be turned off in People"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-220035",
+    "build": "20261205-032852",
     "items": [
-      "MarginEdge tab locked without Money access"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-215356",
+    "build": "20261205-031540",
     "items": [
-      "Without Money: Home order cards in bottles"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-215010",
+    "build": "20261205-030237",
     "items": [
-      "Without Money: Invoices show no dollar totals"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-214437",
+    "build": "20261205-024908",
     "items": [
-      "Without Money: Sent shows bottles, no dollars"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-213556",
+    "build": "20261205-023529",
     "items": [
-      "Without Money: Quick order totals in bottles"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-213132",
+    "build": "20261205-022214",
     "items": [
-      "Without Money: Orders totals in bottles, prices stay"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-212219",
+    "build": "20261205-020743",
     "items": [
-      "Without Money: Counts shows bottles instead of dollars"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-181140",
+    "build": "20261205-014830",
     "items": [
-      "Without Money: Live vs count shows bottles"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-123549",
+    "build": "20261205-013440",
     "items": [
-      "Without Money: Locations shows only the locations"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-114523",
+    "build": "20261205-004749",
     "items": [
-      "Without Money: the Toast screen and Sales show only bottles"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-113428",
+    "build": "20261205-001933",
     "items": [
-      "Without Money: Sold shows bottles, Spent is covered",
-      "Toast card without the $ view when Money is off"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-090037",
+    "build": "20261204-225419",
     "items": [
-      "People: Orders and invoices can be turned on or off",
-      "Without it: no Sent or Invoices; Sold and Spent covered"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-001214",
+    "build": "20261204-175227",
     "items": [
-      "Past days and weeks in Locations on the computer too"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-000456",
+    "build": "20261204-174038",
     "items": [
-      "Locations: tap a day or week to see past sales"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-234553",
+    "build": "20261204-172126",
     "items": [
-      "Bottom tabs come back after switching location"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-233746",
+    "build": "20261204-170852",
     "items": [
-      "Counting marks for 8 more bottles, Tanqueray to Tamdhu"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-223637",
+    "build": "20261204-165349",
     "items": [
-      "The location switch logo no longer jumps"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-222554",
+    "build": "20261204-164045",
     "items": [
-      "Desktop header keeps its blur with an animated background"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-220949",
+    "build": "20261204-162645",
     "items": [
-      "Switching location now really opens at the top"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-215641",
+    "build": "20261204-161357",
     "items": [
-      "Switching location opens at the top of Home"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-214416",
+    "build": "20261204-160053",
     "items": [
-      "Sharper Will's & Bill's logo"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-212917",
+    "build": "20261204-155053",
     "items": [
-      "Sharper Crown Tavern and Will's & Bill's logos"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-211648",
+    "build": "20261204-152937",
     "items": [
-      "Switching location shows its logo: “Opening …”"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-205239",
+    "build": "20261204-150546",
     "items": [
-      "TripleSeat events load once a day, no more 429s",
-      "Events card shows when the events were last read"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-203617",
+    "build": "20261204-145416",
     "items": [
-      "TripleSeat says when it limits requests",
-      "Locations reads events less often"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-201742",
+    "build": "20261204-144252",
     "items": [
-      "Locations cards show at full size while loading"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-200417",
+    "build": "20261204-142340",
     "items": [
-      "Locations screen is full screen: no tab bar underneath"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-195417",
+    "build": "20261204-132537",
     "items": [
-      "Desktop: the location button shows the logo",
-      "Desktop: today's sales of every bar, under the logo"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261202-194623",
+    "build": "20261204-131333",
     "items": [
-      "The location button shows the bar's logo"
+      "Behind-the-scenes fixes"
     ]
   }
 ]

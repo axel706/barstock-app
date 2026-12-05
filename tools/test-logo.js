@@ -279,7 +279,9 @@ grupo('los otros tres logos llevan el mismo degradado');
   // bienvenida. Antes iban en blanco mientras el móvil ya viajaba de
   // verde a azul: el mismo producto con dos marcas.
   const app = raiz("styles/app.css");
-  const idx = raiz("index.html");
+  // Con el HTML de src/html/ en su sitio, como lo ve el navegador: el login
+  // salió a src/html/login.js (fase 4 de docs/plan-index.md).
+  const idx = require('./index-entero').indexEntero(raiz("index.html"));
   const onb = raiz("src/onboarding.js");
 
   prueba('hay una regla compartida', /\.bs-stock\s*\{/.test(app));

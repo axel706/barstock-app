@@ -191,17 +191,24 @@ grupo('un par que no se guardo no dice que si');
 
 grupo('y esto vive en UN sitio, no en dos');
 {
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  // El index y lo que salió de su bloque grande a src/ (el panel del
+  // escritorio vive en src/inventory-panel.js desde la fase 2 de
+  // docs/plan-index.md): las comprobaciones de "ya no" tienen que seguir
+  // mirando ese código donde esté, o pasarían sin mirar nada.
+  const html = require('./cargar-index').delIndex();
   const movil = fs.readFileSync(path.join(RAIZ, 'src/mobile-search.js'), 'utf8');
 
-  prueba('el escritorio pide las semanas al modulo',
-    /BarStockProductWeeks\.semanas\(/.test(html));
+  // El panel de producto del escritorio de antes (openInvPanel) se fue con
+  // su tabla el 2026-12-05; el de hoy (desk-inventory) pinta LA ficha del
+  // teléfono (llenarFicha de mobile-search), que pide semanas y paso al
+  // módulo: lo de abajo, "el movil tambien".
+  const desk = fs.readFileSync(path.join(RAIZ, 'src/desk-inventory.js'), 'utf8');
+  prueba('el escritorio pinta la ficha del telefono',
+    /BarStockMobileSearch[\s\S]{0,80}llenarFicha|\.llenarFicha\(/.test(desk));
   // El movil lo guarda en una local `W`, asi que se busca el modulo,
   // no la llamada literal.
   prueba('el movil tambien', /BarStockProductWeeks/.test(movil) &&
     /W\.semanas\(/.test(movil));
-  prueba('el escritorio pide el paso al modulo',
-    /BarStockProductWeeks\.paso\(/.test(html));
   prueba('el movil tambien', /W\.paso\(/.test(movil));
   prueba('y los dos escriben por el mismo sitio',
     /BarStockProductWeeks\.aplicarPar\(/.test(html) &&
