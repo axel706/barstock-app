@@ -29,60 +29,77 @@ function render(){
   // CLAUDE.md): nadie la veía, el Inventory de hoy es el de
   // desk-inventory.js en el escritorio y el de mobile-inventory.js en el
   // teléfono. Lo que pinta render() desde entonces es la orden de antes
-  // y Unmatched.
+  // (sólo sin el armazón, abajo) y Unmatched.
 
-  const vendors = getVendorsForFilter();
-  document.getElementById('vendorTabs').innerHTML = vendors.map(v => `<div class="oh-filter-chip ${activeVendorTab===v?'active':''}" onclick="setVendorTab('${escapeJsAttr(v)}')">${v}</div>`).join('');
-  let vendRows = getCurrentVendorRows();
-  // Sort by urgency then by quantity to order descending
-  vendRows = vendRows.slice().sort((a, b) => {
-    const ratioA = parseNum(a.suggested) > 0 ? parseNum(a.onHand) / parseNum(a.suggested) : 1;
-    const ratioB = parseNum(b.suggested) > 0 ? parseNum(b.onHand) / parseNum(b.suggested) : 1;
-    const urgA = ratioA <= 0.25 ? 0 : ratioA <= 0.60 ? 1 : 2;
-    const urgB = ratioB <= 0.25 ? 0 : ratioB <= 0.60 ? 1 : 2;
-    if (urgA !== urgB) return urgA - urgB;
-    return parseNum(b.toOrder) - parseNum(a.toOrder);
-  });
-  const vendorSectionBody = document.getElementById('vendorSectionBody');
-  if(vendorSectionBody) vendorSectionBody.classList.toggle('compact-empty', vendRows.length === 0);
-  const placeBar = document.getElementById('placeOrderBar');
-  const placeableRows = canPlaceOrder() ? getOrderRowsForVendor(activeVendorTab) : [];
-  const subtotalAmount = document.getElementById('vendorSubtotalAmount');
-  if(subtotalAmount) subtotalAmount.textContent = fmtMoney(computeOrderSubtotal(placeableRows));
-  if(placeBar) placeBar.classList.toggle('hidden', !(canPlaceOrder() && placeableRows.length));
-  const placeBtn = document.getElementById('placeOrderBtn');
-  if(placeBtn){ placeBtn.disabled = isPlacingOrder || !(canPlaceOrder() && placeableRows.length); }
-  document.getElementById('vendorBody').innerHTML = vendRows.map((r) => {
-    const masterIndex = state.master.findIndex(m => m.itemNorm===r.itemNorm && String(m.code||'')===String(r.code||''));
-    const overrideActive = supportsManualFinalOrder(r.vendor) && r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined;
-    const finalCell = supportsManualFinalOrder(r.vendor)
-      ? `<div class="rowactions ${overrideActive ? 'final-override' : ''}"><input type="number" min="0" step="1" value="${overrideActive ? escapeHtml(String(r.orderOverride)) : ''}" placeholder="Auto ${fmt(r.toOrder)}" style="width:110px" onchange="updateFinalOrder(${masterIndex}, this.value)"><button onclick="resetFinalOrder(${masterIndex})">Auto</button></div>`
-      : `<span class="muted">Auto only</span>`;
-    const toClass = toOrderClass(r.toOrder, r.suggested, r.onHand);
-    return `<tr data-idx="${masterIndex}" style="cursor:pointer" onclick="openVendorItemPanel(${masterIndex})"><td class="col-vendor">${badge(r.vendor)}</td><td class="badgecell">${orderingBadgeCell(r)}</td><td class="col-item">${escapeHtml(r.item)}${getParChipHtml(r)}</td><td class="col-onhand">${fmt(r.onHand)}</td><td class="col-sugg">${fmt(r.suggested)}</td><td class="toorder-col col-toorder" style="text-align:center"><span class="${toClass}" style="padding:3px 10px;border-radius:999px;display:inline-block">${fmt(r.toOrder)}</span></td><td class="col-final">${finalCell}</td></tr>`;
-  }).join('') || (() => {
-    const wasPlaced = placedOrderThisCycle(activeVendorTab);
-    if (wasPlaced && activeVendorTab !== 'ALL') {
-      // colspan 7, no 6: la tabla tiene siete columnas y con seis el
-      // mensaje quedaba descentrado, empujado hacia la izquierda.
-      return `<tr><td colspan="7" style="text-align:center;padding:48px 0"><i class="ti ti-circle-check" style="font-size:36px;display:block;margin:0 auto 12px;color:#22c55e"></i><strong style="font-size:15px;color:var(--text);display:block;margin-bottom:6px">All items ordered</strong><span style="font-size:13px;color:var(--sub)">No pending items for this vendor.</span></td></tr>`;
-    }
-    if (window.BarStockEmpty) {
-      return window.BarStockEmpty.row(7, {
-        icon: 'ti-shopping-cart-off',
-        title: 'Nothing to order',
-        text: 'Every item for this vendor is above its par level.'
-      });
-    }
-    return `<tr><td colspan="6" style="text-align:center;padding:48px 0;color:var(--sub)">No items to order.</td></tr>`;
-  })();
-  const totalBottles = vendRows.reduce((sum, r) => sum + parseNum(getEffectiveOrder(r)), 0);
-  const editedCount = vendRows.filter(r => supportsManualFinalOrder(r.vendor) && r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined).length;
-  document.getElementById('vendorSummary').textContent = `Current list: ${vendRows.length} code${vendRows.length===1?'':'s'} | ${fmt(totalBottles)} bottle${Number(totalBottles)===1?'':'s'} | ${editedCount} edited`;
+  // ── La orden de antes, sólo sin el armazón ─────────────────────────
+  //
+  // Con body.dk (desk-shell lo pone al montar, también en el teléfono)
+  // Orders es desk-orders.js en el escritorio y mobile-orders.js en el
+  // teléfono, y la tabla de antes va escondida detrás. Pintarla igual era
+  // armar todas sus filas, sin que nadie las viera, tras cada guardado y
+  // cada cambio en tiempo real. Export, Quick order y Order analysis del
+  // escritorio ya no le hacen clic a sus botones (2026-12-05), y las
+  // exportaciones salen de los datos (getCurrentVendorRows), no de esta
+  // tabla. Sin el armazón (mientras carga) se pinta como siempre.
+  const _conArmazon = !!(document.body && document.body.classList.contains('dk'));
+  if (!_conArmazon) {
+    const vendors = getVendorsForFilter();
+    document.getElementById('vendorTabs').innerHTML = vendors.map(v => `<div class="oh-filter-chip ${activeVendorTab===v?'active':''}" onclick="setVendorTab('${escapeJsAttr(v)}')">${v}</div>`).join('');
+    let vendRows = getCurrentVendorRows();
+    // Sort by urgency then by quantity to order descending
+    vendRows = vendRows.slice().sort((a, b) => {
+      const ratioA = parseNum(a.suggested) > 0 ? parseNum(a.onHand) / parseNum(a.suggested) : 1;
+      const ratioB = parseNum(b.suggested) > 0 ? parseNum(b.onHand) / parseNum(b.suggested) : 1;
+      const urgA = ratioA <= 0.25 ? 0 : ratioA <= 0.60 ? 1 : 2;
+      const urgB = ratioB <= 0.25 ? 0 : ratioB <= 0.60 ? 1 : 2;
+      if (urgA !== urgB) return urgA - urgB;
+      return parseNum(b.toOrder) - parseNum(a.toOrder);
+    });
+    const vendorSectionBody = document.getElementById('vendorSectionBody');
+    if(vendorSectionBody) vendorSectionBody.classList.toggle('compact-empty', vendRows.length === 0);
+    const placeBar = document.getElementById('placeOrderBar');
+    const placeableRows = canPlaceOrder() ? getOrderRowsForVendor(activeVendorTab) : [];
+    const subtotalAmount = document.getElementById('vendorSubtotalAmount');
+    if(subtotalAmount) subtotalAmount.textContent = fmtMoney(computeOrderSubtotal(placeableRows));
+    if(placeBar) placeBar.classList.toggle('hidden', !(canPlaceOrder() && placeableRows.length));
+    const placeBtn = document.getElementById('placeOrderBtn');
+    if(placeBtn){ placeBtn.disabled = isPlacingOrder || !(canPlaceOrder() && placeableRows.length); }
+    document.getElementById('vendorBody').innerHTML = vendRows.map((r) => {
+      const masterIndex = state.master.findIndex(m => m.itemNorm===r.itemNorm && String(m.code||'')===String(r.code||''));
+      const overrideActive = supportsManualFinalOrder(r.vendor) && r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined;
+      const finalCell = supportsManualFinalOrder(r.vendor)
+        ? `<div class="rowactions ${overrideActive ? 'final-override' : ''}"><input type="number" min="0" step="1" value="${overrideActive ? escapeHtml(String(r.orderOverride)) : ''}" placeholder="Auto ${fmt(r.toOrder)}" style="width:110px" onchange="updateFinalOrder(${masterIndex}, this.value)"><button onclick="resetFinalOrder(${masterIndex})">Auto</button></div>`
+        : `<span class="muted">Auto only</span>`;
+      const toClass = toOrderClass(r.toOrder, r.suggested, r.onHand);
+      return `<tr data-idx="${masterIndex}" style="cursor:pointer" onclick="openVendorItemPanel(${masterIndex})"><td class="col-vendor">${badge(r.vendor)}</td><td class="badgecell">${orderingBadgeCell(r)}</td><td class="col-item">${escapeHtml(r.item)}${getParChipHtml(r)}</td><td class="col-onhand">${fmt(r.onHand)}</td><td class="col-sugg">${fmt(r.suggested)}</td><td class="toorder-col col-toorder" style="text-align:center"><span class="${toClass}" style="padding:3px 10px;border-radius:999px;display:inline-block">${fmt(r.toOrder)}</span></td><td class="col-final">${finalCell}</td></tr>`;
+    }).join('') || (() => {
+      const wasPlaced = placedOrderThisCycle(activeVendorTab);
+      if (wasPlaced && activeVendorTab !== 'ALL') {
+        // colspan 7, no 6: la tabla tiene siete columnas y con seis el
+        // mensaje quedaba descentrado, empujado hacia la izquierda.
+        return `<tr><td colspan="7" style="text-align:center;padding:48px 0"><i class="ti ti-circle-check" style="font-size:36px;display:block;margin:0 auto 12px;color:#22c55e"></i><strong style="font-size:15px;color:var(--text);display:block;margin-bottom:6px">All items ordered</strong><span style="font-size:13px;color:var(--sub)">No pending items for this vendor.</span></td></tr>`;
+      }
+      if (window.BarStockEmpty) {
+        return window.BarStockEmpty.row(7, {
+          icon: 'ti-shopping-cart-off',
+          title: 'Nothing to order',
+          text: 'Every item for this vendor is above its par level.'
+        });
+      }
+      return `<tr><td colspan="6" style="text-align:center;padding:48px 0;color:var(--sub)">No items to order.</td></tr>`;
+    })();
+    const totalBottles = vendRows.reduce((sum, r) => sum + parseNum(getEffectiveOrder(r)), 0);
+    const editedCount = vendRows.filter(r => supportsManualFinalOrder(r.vendor) && r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined).length;
+    document.getElementById('vendorSummary').textContent = `Current list: ${vendRows.length} code${vendRows.length===1?'':'s'} | ${fmt(totalBottles)} bottle${Number(totalBottles)===1?'':'s'} | ${editedCount} edited`;
+  }
   window.renderOrderHistory && window.renderOrderHistory();
   window.BarStockSpend && window.BarStockSpend.render();
-  if(typeof renderVendorPanel === 'function') renderVendorPanel();
-  padVendorRows();
+  // El panel de la orden de antes (vspPanel) y el relleno de su tabla,
+  // también sólo sin el armazón.
+  if (!_conArmazon) {
+    if(typeof renderVendorPanel === 'function') renderVendorPanel();
+    padVendorRows();
+  }
   // Aquí se repintaba el resumen del anaquel del panel de Inventory de
   // antes (BarStockInventoryValue.render, en #invItemPanel): se fue con
   // su HTML. Su cuenta (compute) la siguen usando el Home y desk-inventory.

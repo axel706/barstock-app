@@ -566,13 +566,21 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   eq('el color de "to order"', [r.toOrderClass(1, 10, 1), r.toOrderClass(5, 10, 5), r.toOrderClass(0, 10, 9), r.toOrderClass(1, 0, 0)], ['toorder-high', 'toorder-mid', 'toorder-low', 'toorder-low']);
   // La tabla de Inventory de antes se fue con su HTML (2026-12-05, pasos 1
   // a 4 de "Quitar la estructura vieja de Inventory", CLAUDE.md): ni su
-  // HTML, ni su filtro, ni render() la busca. Con .dk (el armazón) o sin
-  // él, la orden y Unmatched se pintan igual.
+  // HTML, ni su filtro, ni render() la busca.
   eq('la tabla de antes no está, ni su filtro', [!!$('inventoryBody'), !!$('inventoryVendorTabs'), !!$('vendorFilter'), !!$('searchInput'), typeof r.setInventoryVendorFilter], [false, false, false, false, 'undefined']);
   eq('la caja de la sección sigue: desk-inventory monta ahí', [!!$('inventorySection'), $('inventorySection') && $('inventorySection').children.length], [true, 0]);
-  $('vendorBody').innerHTML = ''; $('noMatchBody').innerHTML = '';
+  // Con el armazón (body.dk, que desk-shell pone también en el teléfono)
+  // la orden de antes tampoco se pinta (2026-12-05): Orders es
+  // desk-orders.js en el escritorio y mobile-orders.js en el teléfono, y
+  // Export, Quick order y Order analysis ya no le hacen clic a sus
+  // botones. Unmatched sí: es la sección del escritorio de hoy.
+  $('vendorBody').innerHTML = ''; $('vendorTabs').innerHTML = ''; $('vendorSummary').textContent = '';
+  $('noMatchBody').innerHTML = '';
   r.document.body.classList.add('dk'); r.render();
-  eq('con .dk, la orden y Unmatched', [filas($('vendorBody')).length, filas($('noMatchBody')).length], [2, 2]);
+  eq('con .dk, la orden de antes no se pinta', [$('vendorBody').innerHTML, $('vendorTabs').innerHTML, $('vendorSummary').textContent], ['', '', '']);
+  eq('con .dk, Unmatched sí', filas($('noMatchBody')).length, 2);
+  r.document.body.classList.remove('dk'); r.render();
+  eq('sin .dk, la orden vuelve a pintarse', filas($('vendorBody')).length, 2);
   }).then(async () => {
   // ── 6o ────────────────────────────────────────────────────────────
   // Settings › Copy prices: elegir otra locación, cuántos cambian y
