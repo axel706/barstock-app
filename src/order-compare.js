@@ -2,9 +2,10 @@
 //
 // Salió TAL CUAL del bloque grande de index.html (fase 2 de
 // docs/plan-index.md, paso 7): elegir órdenes para compararlas y su
-// ventana (Compare / Compare to previous, buildOrderComparison), la
-// ventana de cambiar la fecha de una orden (Edit date) y las pestañas de
-// proveedor del historial. Un tramo seguido del bloque.
+// ventana (Compare / Compare to previous, buildOrderComparison) y las
+// pestañas de proveedor del historial. (La ventana Edit date se quitó el
+// 2026-12-05: la abría sólo el menú del historial de antes, y cambiaba
+// la fecha sólo en la copia del navegador, nunca en la nube.) Un tramo seguido del bloque.
 //
 // No va a order-history-ui.js, que sería su dueño, porque ése carga
 // DESPUÉS del bloque grande, y el bloque llama a renderHistoryVendorTabs
@@ -190,57 +191,6 @@ function compareWithPrevious(id){
   if(!prev){ setStatus('No previous order for this vendor'); return; }
   compareSelection = [prev.id, curr.id];
   openCompareModal();
-}
-
-function openHistoryDateEdit(id){
-  const order = (state.orderHistory || []).find(o => o.id === id);
-  if(!order) return;
-  currentHistoryDateEditId = id;
-  const dt = new Date(order.createdAt || Date.now());
-  const dateInput = document.getElementById('historyDateEditInput');
-  const timeInput = document.getElementById('historyTimeEditInput');
-  const label = document.getElementById('historyDateEditLabel');
-  const modal = document.getElementById('historyDateEditModalBg');
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth()+1).padStart(2,'0');
-  const d = String(dt.getDate()).padStart(2,'0');
-  const hh = String(dt.getHours()).padStart(2,'0');
-  const mm = String(dt.getMinutes()).padStart(2,'0');
-  if(dateInput) dateInput.value = `${y}-${m}-${d}`;
-  if(timeInput) timeInput.value = `${hh}:${mm}`;
-  if(label) label.textContent = `Update placed date for ${order.vendor || 'order'}.`;
-  if(modal) modal.classList.remove('hidden');
-}
-function closeHistoryDateEdit(){
-  const modal = document.getElementById('historyDateEditModalBg');
-  currentHistoryDateEditId = null;
-  if(modal) modal.classList.add('hidden');
-}
-function saveHistoryDateEdit(){
-  if(!currentHistoryDateEditId){
-    closeHistoryDateEdit();
-    return;
-  }
-  const dateInput = document.getElementById('historyDateEditInput');
-  const timeInput = document.getElementById('historyTimeEditInput');
-  const dateValue = String(dateInput ? dateInput.value : '').trim();
-  const timeValue = String(timeInput ? timeInput.value : '').trim() || '12:00';
-  if(!dateValue){
-    setStatus('Please choose a date.');
-    return;
-  }
-  const nextIso = new Date(`${dateValue}T${timeValue}:00`);
-  if(Number.isNaN(nextIso.getTime())){
-    setStatus('Invalid date or time.');
-    return;
-  }
-  state.orderHistory = (state.orderHistory || []).map(order => {
-    if(order.id !== currentHistoryDateEditId) return order;
-    return { ...order, createdAt: nextIso.toISOString() };
-  });
-  saveState();
-  closeHistoryDateEdit();
-  setStatus('Order date updated.');
 }
 
 function setHistoryVendorFilter(vendor){

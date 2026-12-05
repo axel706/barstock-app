@@ -50,7 +50,6 @@ let priceAliases = loadPriceAliases();
 let isPlacingOrder = false;
 let compareSelection = [];
 let parAdjustments = new Map();
-let currentHistoryDateEditId = null;
 let compareShowUnchanged = false;
 let lastFocusedElement = null;
 let historyVendorTab = 'ALL';

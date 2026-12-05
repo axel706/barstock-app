@@ -1,9 +1,10 @@
 // ── Las ventanas del inventario, su HTML ─────────────────────────────────
 //
 // Las ventanas de antes de los módulos: crear desde Unmatched (#modalBg),
-// producto nuevo, editar, enlazar, la vista previa del import, editar la
-// fecha de una orden, la categoría y el Quick order de antes (que Q-O
-// reemplazó en el escritorio; sigue en el DOM).
+// producto nuevo, editar, enlazar, la vista previa del import, la
+// categoría y el Quick order de antes (que Q-O reemplazó en el escritorio;
+// sigue en el DOM). La de editar la fecha de una orden se quitó el
+// 2026-12-05: sólo la abría el historial de antes.
 //
 // Salió TAL CUAL de index.html (fase 4 de docs/plan-index.md). Este
 // <script> va en el index justo donde estaba el HTML: el navegador lo corre
@@ -173,21 +174,6 @@
     <div id="compareSections"></div>
     <div class="toolbar" style="margin-top:16px;justify-content:flex-end">
       <button id="compareModalClose">Close</button>
-    </div>
-  </div>
-</div>
-
-<div id="historyDateEditModalBg" class="modalbg hidden" style="z-index:25000;" onclick="if(event.target===this) closeHistoryDateEdit()">
-  <div class="modal" style="width:min(520px,100%);z-index:25001;">
-    <h3 style="margin-top:0">Edit Order Date</h3>
-    <div class="small muted" id="historyDateEditLabel" style="margin-bottom:12px">Assign a different placed date to this order.</div>
-    <div class="formgrid">
-      <div class="full"><label>Date<br><input id="historyDateEditInput" type="date" style="width:100%"></label></div>
-      <div class="full"><label>Time<br><input id="historyTimeEditInput" type="time" style="width:100%"></label></div>
-    </div>
-    <div class="toolbar" style="margin-top:16px;justify-content:flex-end">
-      <button id="historyDateEditCancel" type="button" onclick="closeHistoryDateEdit()">Cancel</button>
-      <button id="historyDateEditSave" type="button" class="primary" onclick="saveHistoryDateEdit()">Save Date</button>
     </div>
   </div>
 </div>

@@ -775,3 +775,7 @@ cada pedazo corre, está una vez, en su sitio, y que el script se va.
   `#ohItemsModal`): la abría sólo `openOrderItemsModal` del historial de
   antes, que se quitó con `renderOrderHistory` (6c8a6b4). Fuera el
   archivo y su `<script>`.
+- **La ventana Edit date** (`#historyDateEditModalBg`, en
+  `src/html/ventanas.js`, y sus funciones de order-compare.js): la abría
+  sólo el menú de cada orden del historial de antes. Y nunca guardaba en
+  la nube (sólo la copia del navegador; la siguiente carga lo deshacía).
