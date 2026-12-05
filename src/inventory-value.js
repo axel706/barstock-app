@@ -3,40 +3,12 @@
 
   // ── Dinero en el anaquel ─────────────────────────────────────────────
   //
-  // Vive en el panel de Inventory como estado por defecto: el panel
-  // estaba oculto salvo cuando seleccionabas un articulo, o sea que la
-  // mitad del tiempo ese espacio no decia nada. Mismo patron que
-  // Ordering — resumen cuando no hay seleccion, detalle cuando la hay.
+  // La cuenta: on hand × precio de state.master, por categoría. La usan el
+  // Home (On the shelf) y las cifras de Inventory del escritorio. Su panel
+  // propio en el Inventory de antes, con sus colores por categoría, se fue
+  // con él (2026-12-05).
   //
   // Todo sale de state.master, que ya esta cargado. Ni una consulta.
-
-  function money(n) {
-    const v = Number(n) || 0;
-    if (v >= 10000) return '$' + Math.round(v).toLocaleString();
-    return '$' + v.toFixed(v >= 100 ? 0 : 2).replace(/\.00$/, '');
-  }
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
-      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-  }
-
-  // Un color por categoria, estable. No se reparte por posicion en la
-  // lista: si el orden cambia porque compraste mas vino, los colores no
-  // deben bailar. Nada de rojo, ambar ni verde — esos significan estado.
-  const COLORS = {
-    'Wine':               '#a78bfa',
-    'Whiskey & Bourbon':  '#c084fc',
-    'Vodka':              '#38bdf8',
-    'Gin':                '#22d3ee',
-    'Tequila & Mezcal':   '#818cf8',
-    'Rum':                '#f472b6',
-    'Liqueur':            '#e879f9',
-    'Brandy & Cognac':    '#a5b4fc',
-    'Beer & Cider':       '#7dd3fc',
-    'Non-Alcoholic':      '#94a3b8'
-  };
-  const NONE = '#475569';
 
   function compute() {
     const master = (window.state && state.master) || [];
@@ -97,39 +69,7 @@
     _llegado = Number(n) || 0;
   }
 
-  function render() {
-    const panel = document.getElementById('invItemPanel');
-    const body  = document.getElementById('invPanelBody');
-    if (!panel || !body) return;
-
-    const d = compute();
-    if (!d.items) { panel.style.display = 'none'; return; }
-    panel.style.display = '';
-
-    const rows = d.cats.map(c => {
-      const col = c.name.startsWith('—') ? NONE : (COLORS[c.name] || NONE);
-      return `
-        <div class="iv-row">
-          <div class="iv-row-top">
-            <span class="iv-dot" style="background:${col}"></span>
-            <span class="iv-name">${esc(c.name)}</span>
-            <span class="iv-val">${money(c.value)}</span>
-          </div>
-          <div class="iv-bar"><span style="width:${c.pct.toFixed(1)}%;background:${col}"></span></div>
-        </div>`;
-    }).join('');
-
-    const notes = [];
-    if (d.uncategorized) notes.push(`${d.uncategorized} without a category`);
-    if (d.noPrice) notes.push(`${d.noPrice} in stock with no price`);
-
-    body.innerHTML = `
-      <div class="iv-head">Money on the shelf</div>
-      <div class="iv-total">${money(d.total)}</div>
-      <div class="iv-sub">${d.items} items${notes.length ? ' · ' + notes.join(' · ') : ''}</div>
-      ${d.llegado > 0 ? `<div class="iv-sub">+${money(d.llegado).slice(1)} arrived since the count, not in the breakdown below</div>` : ''}
-      <div class="iv-list">${rows}</div>`;
-  }
-
-  window.BarStockInventoryValue = { render, compute, recordarLlegado };
+  // render() pintaba #invItemPanel, el panel viejo de Inventory del
+  // escritorio; se fue con él (2026-12-05). Lo que queda es la cuenta.
+  window.BarStockInventoryValue = { compute, recordarLlegado };
 })();

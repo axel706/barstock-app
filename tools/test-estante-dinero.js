@@ -110,12 +110,15 @@ grupo('el numero vive en UN sitio');
   const home = fs.readFileSync(path.join(RAIZ, 'src/mobile-home.js'), 'utf8');
   const iv   = fs.readFileSync(path.join(RAIZ, 'src/inventory-value.js'), 'utf8');
   prueba('inventory-value lo guarda', /function recordarLlegado/.test(iv));
-  prueba('y lo exporta', /render, compute, recordarLlegado/.test(iv));
+  // Sin render (2026-12-05): pintaba #invItemPanel, el panel viejo de
+  // Inventory del escritorio, que ya no existe; nadie lo llamaba.
+  prueba('y lo exporta, sin el render del panel viejo', /BarStockInventoryValue = \{ compute, recordarLlegado \}/.test(iv) && !/function render\(/.test(iv));
   prueba('el Home lo deposita', /V\.recordarLlegado\(/.test(home));
-  // El panel del escritorio tiene que decirlo tambien, o los dos
-  // numeros se contradicen sin explicacion.
-  prueba('el panel del escritorio lo menciona',
-    /arrived since the count/.test(iv));
+  // El escritorio no hace su propia cuenta: Money on the shelf de
+  // Inventory es el numero del Home (BarStockMobileHome.estante). El
+  // panel viejo que decia "arrived since the count" se fue.
+  const dki = fs.readFileSync(path.join(RAIZ, 'src/desk-inventory.js'), 'utf8');
+  prueba('el Inventory del escritorio usa el del Home', /MH\.estante\(\)/.test(dki));
 }
 
 grupo('si la consulta fallo, cero y no el de antes');
