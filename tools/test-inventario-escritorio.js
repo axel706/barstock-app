@@ -187,10 +187,10 @@ w.eval(DI);
 
   grupo('3b. Las acciones y ⋯');
   llamadas.length = 0;
-  let contado = 0; D.getElementById('takeInventoryBtn').addEventListener('click', () => contado++);
+  let contado = 0; D.getElementById('takeInventoryBtn').remove(); w.BarStockScanCount = { contar: () => contado++ };
   cab.querySelector('.dkc-hueco[data-dkc="contar"]').click();
   cab.querySelector('.dkc-hueco[data-dkc="nuevo"]').click();
-  prueba('Count = Take inventory (con su comprobación del ciclo)', contado === 1);
+  prueba('Count = la comprobación del ciclo del escáner (sin el botón viejo)', contado === 1);
   prueba('Add item, el de siempre', llamadas.includes('nuevo'), llamadas.join(','));
   cab.querySelector('.dkc-hueco[data-dkc="mas"]').click(); await esperar(10);
   const mas = txt(pop());

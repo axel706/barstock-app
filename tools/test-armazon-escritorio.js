@@ -83,7 +83,10 @@ const oyentesMH = [];
 w.BarStockMobileHome = { saludo: () => nombre ? 'Hello, ' + nombre : 'Wednesday', alCambiar: (fn) => oyentesMH.push(fn) };
 let clicsCiclo = 0;
 w.document.getElementById('cycleBtn').addEventListener('click', () => clicsCiclo++);
-w.document.getElementById('takeInventoryBtn').addEventListener('click', () => llamadas.push('contar'));
+// Count llama a la comprobación del escáner, no al botón de la tabla de
+// antes: se quita del HTML para que no pueda colarse (2026-12-05).
+w.document.getElementById('takeInventoryBtn').remove();
+w.BarStockScanCount = { contar: () => llamadas.push('contar') };
 w.eval(leer('src/desk-shell.js'));
 const D = w.document;
 let lado = null;
@@ -142,7 +145,7 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
   item('settings').click();
   prueba('Settings → el modal de siempre', llamadas[3] === 'settings', llamadas.join(','));
   D.getElementById('dkContar').click();
-  prueba('Count → el "Take inventory" de siempre', llamadas[4] === 'contar', llamadas.join(','));
+  prueba('Count → la comprobación del ciclo del escáner (sin el botón viejo)', llamadas[4] === 'contar', llamadas.join(','));
   prueba('bsOpenSection no se reemplazó', !/bsOpenSection\s*=(?!=)/.test(leer('src/desk-shell.js')));
 
   grupo('4. Lo encendido sigue a la sección abierta');

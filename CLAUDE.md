@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 213 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 214 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1721,7 +1721,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 213 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 214 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3769,7 +3769,9 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   pinte la tabla en el escritorio nuevo (hecho, 2026-12-05: con `body.dk`
   se salta Inventory y sus pestañas; la orden de antes y Unmatched
   siguen; 6n de `test-index-cuentas`), (2) la comprobación del ciclo de
-  Count en su propia función, (3) el conteo a medias y el proveedor con
+  Count en su propia función (hecho, 2026-12-05: `BarStockScanCount.
+  contar()`, que llaman el botón, la barra lateral y el header de
+  Inventory; `test-contar-ciclo`), (3) el conteo a medias y el proveedor con
   su sitio propio, (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
   todas las filas que nadie ve en cada `render()`, y el código en dos
   sitios.

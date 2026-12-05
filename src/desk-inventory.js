@@ -280,7 +280,9 @@
   };
 
   function accion(a) {
-    if (a === 'contar') { const b = document.getElementById('takeInventoryBtn'); if (b) b.click(); }
+    // La comprobación del ciclo es la del escáner, no el clic al botón
+    // escondido de la tabla de antes (2026-12-05).
+    if (a === 'contar') { const S = window.BarStockScanCount; if (S && typeof S.contar === 'function') S.contar(); }
     else if (a === 'nuevo' && typeof window.openNewItemModal === 'function') window.openNewItemModal();
     else if (a === 'categorias' && window.BarStockAutoCategory) window.BarStockAutoCategory.run();
     else if (a === 'botellas' && window.BarStockBottleAssign) window.BarStockBottleAssign.run();

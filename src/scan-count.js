@@ -1422,11 +1422,15 @@
   // Y comprueba lo mismo que comprueba aquel: contar sin haber reseteado
   // el on hand mezcla lo de esta semana con lo de la anterior, y el
   // resultado parece correcto porque los numeros existen.
+  //
+  // La comprobación es BarStockScanCount.contar() (2026-12-05, paso 2 de
+  // "Quitar la estructura vieja de Inventory" en CLAUDE.md): vivía sólo en
+  // el clic de este botón, que va en la tabla de Inventory de antes
+  // (escondida), y los Count del escritorio le hacían clic. Ahora el
+  // botón, la barra lateral y el header de Inventory la llaman a ella, y
+  // el botón se puede quitar sin que Count deje de comprobar el ciclo.
   (() => {
-    const btn = document.getElementById('takeInventoryBtn');
-    if (!btn) return;
-    btn.style.display = '';
-    btn.onclick = () => {
+    function contar() {
       if (!window.BarStockScanCount) return;
 
       const C = window.BarStockCycle;
@@ -1447,5 +1451,11 @@
         if (!ok) return;
       }
       window.BarStockScanCount.open();
-    };
+    }
+    if (window.BarStockScanCount) window.BarStockScanCount.contar = contar;
+
+    const btn = document.getElementById('takeInventoryBtn');
+    if (!btn) return;
+    btn.style.display = '';
+    btn.onclick = () => contar();
   })();
