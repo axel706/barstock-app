@@ -62,7 +62,6 @@
     }
 
     updateActiveTab();
-    if (typeof setSectionCollapsed === 'function') setSectionCollapsed(name, false);
     const backBtn = document.getElementById('bsNavBackBtn');
     if (backBtn) { backBtn.style.display = 'inline-flex'; backBtn.onclick = bsCloseSection; }
     window.scrollTo({top:0, behavior:'smooth'});

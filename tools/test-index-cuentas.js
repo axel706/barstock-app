@@ -803,20 +803,12 @@ return (async () => {
     ok('el tema guardado se aplica al cargar', t.document.body.classList.contains('light'));
     t.toggleTheme();
     ok('cambiar de tema lo pone y lo guarda', !t.document.body.classList.contains('light') && t.localStorage.getItem('crown_inventory_theme') === 'dark');
-    // Hoy ninguna de esas secciones tiene su botón …Toggle en el HTML (está
-    // apuntado en el plan): plegar no hace nada. La prueba pone el botón
-    // para congelar la cuenta tal como está. Con Unmatched: Inventory de
-    // antes perdió su cuerpo con su HTML (2026-12-05).
-    ok('sin su botón, plegar no hace nada', (t.setSectionCollapsed('noMatch', true), !t.document.getElementById('noMatchSectionBody').classList.contains('collapsed')));
-    const k = leer(t, 'SECTION_STATE_KEY');
-    const conBoton = (w) => { for (const n of ['noMatch', 'vendor']) { const b = w.document.createElement('button'); b.id = n + 'Toggle'; w.document.body.appendChild(b); } };
-    const p2 = cargar({ estado: { master: [] }, antes(w) { conBoton(w); w.localStorage.setItem(k, JSON.stringify({ vendor: true })); } });
-    ok('lo plegado se recuerda al cargar', p2.document.getElementById('vendorSectionBody').classList.contains('collapsed') && p2.document.getElementById('vendorToggle').textContent === '+');
-    p2.setSectionCollapsed('noMatch', true);
-    ok('plegar una sección la pliega y lo guarda', p2.document.getElementById('noMatchSectionBody').classList.contains('collapsed')
-      && p2.document.getElementById('noMatchToggle').textContent === '+' && JSON.parse(p2.localStorage.getItem(k)).noMatch === true);
-    p2.document.getElementById('noMatchToggle').click();
-    ok('su botón la vuelve a abrir', !p2.document.getElementById('noMatchSectionBody').classList.contains('collapsed'));
+    // Plegar secciones se quitó (2026-12-05): ninguna sección tenía su
+    // botón …Toggle en el HTML y no hacía nada. Lo plegado guardado se
+    // sigue leyendo y escribiendo en el respaldo (sectionStates), para que
+    // el formato del archivo no cambie.
+    ok('plegar secciones ya no existe', typeof t.setSectionCollapsed === 'undefined' && typeof t.initSectionToggles === 'undefined');
+    ok('lo plegado sigue en el respaldo', typeof t.loadSectionStates === 'function' && typeof t.saveSectionStates === 'function');
     const de = "  document.body.classList.toggle('light', next === 'light');";
     const tr = cargar({ estado: { master: [] }, antes(w) { w.localStorage.setItem('crown_inventory_theme', 'light'); },
       cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "  document.body.classList.toggle('light', false);"); } });

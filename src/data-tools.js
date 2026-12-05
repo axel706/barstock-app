@@ -206,7 +206,6 @@ async function importBackup(file){
   if(data.sectionStates && typeof data.sectionStates === 'object'){ saveSectionStates(data.sectionStates); }
 
   render();
-  initSectionToggles();
 
   // Importar un respaldo tambien reemplaza todo: si el archivo es el
   // equivocado, esta copia es la vuelta atras.

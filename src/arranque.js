@@ -61,5 +61,4 @@ if(quickOrderModalEl){
 render();
 renderCompareToolbar();
 renderHistoryVendorTabs();
-initSectionToggles();
 if(state.master.length){ setStatus(`Persistent master ready. ${state.master.length} items loaded from local storage. Excel-style TO ORDER rounding refreshed, and Final Order overrides are available for Southern, Breakthru, and Wine Merchant.`); }
