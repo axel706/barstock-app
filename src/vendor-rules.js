@@ -62,7 +62,6 @@ async function hydrateVendorMappings(){
     // en ningun desplegable.
     if (typeof fillAllVendorSelects === 'function') fillAllVendorSelects();
     if (typeof render === 'function') render();
-    if (typeof renderHistoryVendorTabs === 'function') renderHistoryVendorTabs();
   } catch (e) { console.warn('Re-render after mapping load failed', e); }
 }
 window.hydrateVendorMappings = hydrateVendorMappings;
@@ -177,7 +176,6 @@ async function reapplyVendorMapping(){
   });
   saveState();
   render();
-  if (typeof renderHistoryVendorTabs === 'function') renderHistoryVendorTabs();
   // Sincronizar al cloud si hubo cambios
   if (changed > 0 && window.BarStockInventoryCloud) {
     try {

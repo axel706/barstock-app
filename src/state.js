@@ -52,7 +52,6 @@ let compareSelection = [];
 let parAdjustments = new Map();
 let compareShowUnchanged = false;
 let lastFocusedElement = null;
-let historyVendorTab = 'ALL';
 
 function defaultState(){ return {master:[], noMatches:[], orderHistory:[], placedOrders:[], lastMasterName:null, lastCountName:null, lastUpdated:null}; }
 function migrateLegacy(primaryKey, legacyKeys, fallback){

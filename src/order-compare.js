@@ -1,20 +1,17 @@
-// ── Comparar órdenes y retocar el historial ──────────────────────────
+// ── Comparar órdenes ────────────────────────────────────────────────
 //
 // Salió TAL CUAL del bloque grande de index.html (fase 2 de
 // docs/plan-index.md, paso 7): elegir órdenes para compararlas y su
-// ventana (Compare / Compare to previous, buildOrderComparison) y las
-// pestañas de proveedor del historial. (La ventana Edit date se quitó el
-// 2026-12-05: la abría sólo el menú del historial de antes, y cambiaba
-// la fecha sólo en la copia del navegador, nunca en la nube.) Un tramo seguido del bloque.
+// ventana (Compare / Compare to previous, buildOrderComparison). Lo usa
+// Sent del escritorio. Usa compareSelection (de state.js) y lo demás
+// sólo cuando se le llama.
 //
-// No va a order-history-ui.js, que sería su dueño, porque ése carga
-// DESPUÉS del bloque grande, y el bloque llama a renderHistoryVendorTabs
-// mientras carga. (renderCompareToolbar se quitó el 2026-12-05: pintaba
-// la barra #compareToolbar de History vieja, que ya no existe, y salía
-// sin hacer nada; Sent del escritorio tiene su propia barra.) Va antes del bloque, como los
-// demás pedazos; usa compareSelection y historyVendorTab (de state.js) y
-// lo demás sólo cuando se le llama. Se puede juntar con order-history-ui
-// cuando el bloque ya no las llame al cargar.
+// Se quitó el 2026-12-05 lo que pintaba la sección History de antes, que
+// ya no existe: la barra #compareToolbar (renderCompareToolbar), las
+// pestañas de proveedor #historyVendorTabs (renderHistoryVendorTabs) y la
+// ventana Edit date, que además sólo cambiaba la fecha en la copia del
+// navegador, nunca en la nube. Ahora que el bloque no llama a nada de
+// aquí al cargar, se puede juntar con order-history-ui.js.
 
 function clearCompareSelection(){
   compareSelection = [];
@@ -193,16 +190,6 @@ function compareWithPrevious(id){
   openCompareModal();
 }
 
-function setHistoryVendorFilter(vendor){
-  historyVendorTab = String(vendor || 'ALL').toUpperCase();
-  renderHistoryVendorTabs();
-}
-function renderHistoryVendorTabs(){
-  const wrap = safeEl('historyVendorTabs');
-  if(!wrap) return;
-  const vendors = getVendorsForFilter();
-  wrap.innerHTML = vendors.map(v => `<button class="${historyVendorTab===v?'active':''}" onclick="setHistoryVendorFilter('${escapeJsAttr(v)}')">${v==='ALL' ? 'All Vendors' : v}</button>`).join('');
-}
 
 // Las fechas del historial de órdenes (el día de un grupo y la hora de una
 // orden). Las usan la comparación de aquí y order-history-ui.js, que carga
