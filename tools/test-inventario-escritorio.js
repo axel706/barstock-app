@@ -350,6 +350,21 @@ w.eval(DI);
   prueba('su hoja, con versión', /styles\/desk-inventory\.css\?v=/.test(INDEX));
   prueba('la ficha del panel con los estilos del teléfono (#dkiPanel en desk-ficha.css)', /#dkiPanel \.m-fic \{/.test(leer('styles/desk-ficha.css')));
 
+  // Paso 3 de "Quitar la estructura vieja de Inventory" (2026-12-05): el
+  // conteo a medias nacía en la tabla de antes y desk-inventory lo movía.
+  // Sin ese HTML, la barra tiene que nacer en su hueco y pintarse.
+  grupo('8. El conteo en curso, sin la tabla de antes');
+  D.getElementById('countResumeHost')?.remove();
+  w.BarStockCountResume = { refresh: () => { const h = D.getElementById('countResumeHost'); if (h) h.innerHTML = '<div class="cr-bar">Paused</div>'; } };
+  (oyentes.inventoryUpdated || []).forEach(f => f());
+  await esperar(160);
+  const host = D.querySelector('#dkiConteo #countResumeHost');
+  prueba('nace en su hueco, bajo el dinero', !!host);
+  prueba('y count-resume lo pinta al momento', /Paused/.test(txt(host)), txt(host));
+  (oyentes.inventoryUpdated || []).forEach(f => f());
+  await esperar(160);
+  prueba('repintar no crea otro', D.querySelectorAll('#countResumeHost').length === 1);
+
   console.log('\n' + ok + ' ok · ' + mal + ' mal');
   process.exit(mal ? 1 : 0);
 })();

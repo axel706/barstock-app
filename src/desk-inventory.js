@@ -380,9 +380,19 @@
     const conservarPanel = !!(_borrador && _sel && _caja.querySelector('#dkiPanel .dki-pn') && !(opts && opts.panel));
 
     _caja.querySelector('#dkiCabeza').innerHTML = cifras();
-    const conteo = document.getElementById('countResumeHost');
+    // La barra del conteo a medias nacía en la tabla de Inventory de antes
+    // y aquí se movía. Si no está (esa tabla se va), nace en su hueco y
+    // count-resume la pinta al momento: si no, salía vacía hasta su
+    // siguiente refresco (volver a la pestaña, cerrar el escáner).
+    let conteo = document.getElementById('countResumeHost');
     const hueco = _caja.querySelector('#dkiConteo');
-    if (conteo && hueco) hueco.appendChild(conteo);
+    if (!conteo && hueco) {
+      conteo = document.createElement('div');
+      conteo.id = 'countResumeHost';
+      hueco.appendChild(conteo);
+      const CR = window.BarStockCountResume;
+      if (CR && typeof CR.refresh === 'function') CR.refresh();
+    } else if (conteo && hueco && conteo.parentNode !== hueco) hueco.appendChild(conteo);
     _caja.querySelector('#dkiPega').innerHTML = barra();
     _caja.querySelector('#dkiLista').innerHTML = lista.length ? lista.map(fila).join('')
       : `<p class="dki-vacio">${_q.trim().length >= 2 ? 'Nothing matches.' : _vista === 'fix' ? 'Nothing left to fix.' : _vista === 'agota' ? 'Nothing runs out this week.' : master().length ? 'Nothing here with this vendor.' : 'No inventory yet.'}</p>`;
