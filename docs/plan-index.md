@@ -157,9 +157,13 @@ globales con el mismo nombre: se mueven, no se renombran.
   `test-index-cuentas`.
 - **`toOrder` guardado no vale nada**: al arrancar se recalcula siempre
   como par − lo contado redondeado. Lo que se guarde ahí se pisa.
-- `getOrderRowsForVendor` compara el proveedor tal cual (`'loop'` no casa
-  con `LOOP`), y la llave de "colocado" lo pasa a mayúsculas. Hoy no
-  muerde porque el estado guarda los proveedores en mayúsculas.
+- ~~`getOrderRowsForVendor` compara el proveedor tal cual~~: desde el
+  2026-12-05 en mayúsculas, como la llave de "colocado".
+- ~~Plegar secciones (`initSectionToggles`) no hacía nada~~: quitado el
+  2026-12-05 (`loadSectionStates`/`saveSectionStates` se quedan por el
+  formato del respaldo).
+- ~~Las categorías escritas dos veces (`CATS` y `CATEGORIES`)~~: desde el
+  2026-12-05 `CATEGORIES` sale de `CATS`.
 - ~~Escanear una factura lee "750ML" como el precio~~: el escaneo entero
   (Scan Price Invoice, sus dos ventanas, `src/invoice-scan.js` y la
   librería de OCR, tesseract.js, que se descargaba en cada carga) se quitó
@@ -168,8 +172,12 @@ globales con el mismo nombre: se mueven, no se renombran.
   los respaldos (`data-tools.js`, sacar y meter); quitarlo cambia el
   formato del respaldo y es su propio paso.
 - **Copias de las utilidades** (`cost-report.js` con su `fmtMoney` y su
-  `escapeHtml`; `add-to-order.js` y `zones.js` con su `fmt`): lo mismo en
-  dos sitios, a juntar con `src/utiles.js`.
+  `escapeHtml`; `add-to-order.js` y `zones.js` con su `fmt`). **No son lo
+  mismo** (mirado el 2026-12-05): el `fmt` de utiles da "1.50" y el de
+  add-to-order y zones "1.5"; el `escapeHtml` de cost-report no escapa la
+  comilla simple y deja un 0 en blanco; su `fmtMoney` fuerza `en-US`.
+  Juntarlas cambia lo que se enseña: no es mover sin cambiar. Se juntan
+  sólo con una decisión de cuál vale.
 - **`orders-realtime.js` pide el mapeo de proveedores** a los 800 ms del
   'load' (`hydrateVendorMappings`), que no es tiempo real: su sitio es
   `vendor-rules.js`, con cuidado de no cambiar cuándo corre.

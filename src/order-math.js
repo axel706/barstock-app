@@ -47,11 +47,16 @@ function autoOrder(row){
 function placedKeyForRow(row){ return `${String(row.vendor||'').toUpperCase()}||${normalizeName(row.code)}||${normalizeName(row.item)}`; }
 function isRowPlaced(row){ return Array.isArray(state.placedOrders) && state.placedOrders.includes(placedKeyForRow(row)); }
 
+// El proveedor se compara en mayúsculas, como placedKeyForRow: antes iba
+// tal cual ('loop' no casaba con LOOP) mientras la llave de colocado sí
+// las igualaba, y una fila con el proveedor en minúsculas se quedaba
+// fuera de su orden (2026-12-05).
 function getOrderRowsForVendor(vendor){
+  const v = String(vendor || '').toUpperCase();
   return state.master.filter(r => {
     const effective = getEffectiveOrder(r);
     const shouldShow = parseNum(effective) > 0;
-    return shouldShow && r.vendor === vendor && !isRowPlaced(r);
+    return shouldShow && String(r.vendor || '').toUpperCase() === v && !isRowPlaced(r);
   });
 }
 

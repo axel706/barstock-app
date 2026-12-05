@@ -125,7 +125,9 @@ grupo('4. La orden de un proveedor y su subtotal');
   eq('LOOP: sin lo colocado (Jameson) ni lo que pide 0', items('LOOP'), ["Tito's Vodka"]);
   eq('SOUTHERN', items('SOUTHERN'), ['Bulleit Bourbon']);
   eq('WINE MERCHANT no pide nada', items('WINE MERCHANT'), []);
-  eq('el proveedor se compara tal cual (minúsculas no casan)', items('loop'), []);
+  // Antes se comparaba tal cual ('loop' no casaba con LOOP) mientras la
+  // llave de colocado lo pasaba a mayúsculas: ahora las dos igual.
+  eq('el proveedor se compara sin mayúsculas, como la llave de colocado', items('loop'), ["Tito's Vodka"]);
   eq('la llave de colocado', w.placedKeyForRow({ vendor: 'loop', code: ' 1  2 ', item: 'a  b' }), 'LOOP||1 2||A B');
   const sub = w.computeOrderSubtotal(w.state.master);
   eq('subtotal de todo: 15×26.99 + 9×22.40 + 2×10 (sin precio no suma)', Math.round(sub * 100) / 100, 626.45);
@@ -651,7 +653,7 @@ return (async () => {
   const roto = (de, a) => nuevo({ cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, a); } });
   const a = roto('return frac >= 0.60 ?', 'return frac >= 0.50 ?');
   ok('redondear en 0.50 en vez de 0.60 se nota', a.roundOnHand(2.55) !== 2);
-  const b = roto('return shouldShow && r.vendor === vendor && !isRowPlaced(r);', 'return shouldShow && r.vendor === vendor;');
+  const b = roto("return shouldShow && String(r.vendor || '').toUpperCase() === v && !isRowPlaced(r);", "return shouldShow && String(r.vendor || '').toUpperCase() === v;");
   ok('olvidar lo colocado se nota', b.getOrderRowsForVendor('LOOP').length !== 1);
   const c = roto('const qty = effectiveFinalOrder(row);', 'const qty = parseNum(row.toOrder);');
   ok('un subtotal que ignora la cantidad a mano se nota',
