@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 214 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 215 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1722,7 +1722,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 214 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 215 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -1787,6 +1787,15 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   (`ping`, `locations`, `events`, `bookings`, `search`, `menu`, `detalle`, `catalogo`), por la misma función.
   Lo mismo con botones, sin consola: Settings → Connections →
   *TripleSeat · Developer tools* (`src/tripleseat-panel.js`)
+- `fiarse-live.js` → `await bsFiarseLive()` / `bsFiarseLive('Tito')` —
+  cuánto fiarse del LIVE de cada producto: por ciclo de `live_expected`
+  (desde el 2026-11-18 y de 72 h o más, sólo lo que Toast vende), lo
+  usado de verdad (`start_count + arrived − counted`) contra lo que vio
+  Toast, y si es de fiar (80–120 % todas las semanas), le faltan recetas
+  o pour corto (siempre por debajo), receta o pour alto (siempre por
+  encima) o va a saltos. Ordenado por lo que pesa en dinero; con un
+  nombre, ciclo por ciclo con de qué tragos salió. Es la medición de "la
+  semana del 2026-12-07" de Pendientes. Prueba: `test-fiarse-live`
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
