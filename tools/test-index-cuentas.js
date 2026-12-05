@@ -439,6 +439,19 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   // Elegida, sólo la de Bulleit: la categoría no se guarda en el
   // navegador (loadState no la lee), la trae la nube.
   eq('la lista de Settings: una fila por producto, once categorías cada una', [$('catSettingsList').children.length, $('catSettingsList').querySelectorAll('option').length, $('catSettingsList').querySelectorAll('option[selected]').length], [2, 22, 1]);
+  // Una sola lista de categorías (2026-12-05): CATEGORIES de la lista de
+  // Settings sale de CATS, la de la revisión automática. Añadir una a CATS
+  // tiene que llegar a Settings; escritas dos veces, no llegaba.
+  {
+    const r2 = cargar({ estado: C, antes(w) { w.BARSTOCK_CONFIG = { LOCATION_NAME: 'DEVELOP', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_KEY: 'k' }; } });
+    const ac = fs.readFileSync(path.join(__dirname, '..', 'src/auto-category.js'), 'utf8');
+    const de = "'Liqueur','Wine','Beer & Cider','Non-Alcoholic'];";
+    if (!ac.includes(de)) throw new Error('no está: ' + de);
+    correr(r2, ac.replace(de, "'Liqueur','Wine','Beer & Cider','Non-Alcoholic','Sake'];"), 'auto-category.js');
+    r2.renderCategorySettings();
+    const ops = [...r2.document.getElementById('catSettingsList').children[0].querySelectorAll('option')].map(o => o.value);
+    eq('una categoría nueva en CATS llega a la lista de Settings', [ops.length, ops[0], ops[ops.length - 1]], [12, '', 'Sake']);
+  }
   await r.saveCategoryInline("Tito's Vodka", '');
   eq('quitarla desde la lista la deja en null', [leer(r, 'state.master[0].category'), r.__pide[1]], [null, ['PATCH', "/rest/v1/inventory_items?location_id=eq.L1&item_name=eq.Tito's%20Vodka", '{"category":null}']]);  }).then(async () => {
   // ── 6j ────────────────────────────────────────────────────────────

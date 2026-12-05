@@ -210,9 +210,6 @@
 // tema. Carga después del bloque grande, y nada las llama mientras carga
 // la página: sólo un clic o abrir el panel. Lo congela el grupo 6i de
 // tools/test-index-cuentas.js.
-//
-// Ojo: CATEGORIES (aquí) y CATS (arriba, dentro del IIFE) son la misma
-// lista escrita dos veces (docs/plan-index.md, sección 3).
 
 function openCategoryModal(idx) {
   const r = state.master[idx];
@@ -246,7 +243,10 @@ async function saveCategoryFromModal() {
 }
 window.saveCategoryFromModal = saveCategoryFromModal;
 
-const CATEGORIES = ['', 'Vodka', 'Gin', 'Tequila & Mezcal', 'Whiskey & Bourbon', 'Rum', 'Brandy & Cognac', 'Liqueur', 'Wine', 'Beer & Cider', 'Non-Alcoholic'];
+// La lista de Settings es CATS de arriba con el renglón vacío ("— none —")
+// delante: escrita dos veces, una categoría nueva en una no llegaba a la
+// otra (2026-12-05).
+const CATEGORIES = [''].concat(window.BarStockAutoCategory.CATS);
 
 function renderCategorySettings() {
   const list = document.getElementById('catSettingsList');
