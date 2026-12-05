@@ -376,9 +376,18 @@ function importarHistorial(){
   const f = document.getElementById('ohImportFile');
   if (f) f.click();
 }
-document.getElementById('ohExportBtn').addEventListener('click', exportOrderHistory);
-document.getElementById('ohResetBtn').addEventListener('click', reiniciarHistorial);
-document.getElementById('ohImportBtn').addEventListener('click', importarHistorial);
+// Los botones de History de antes se fueron con su sección (2026-12-05):
+// si alguna vez vuelven, se enganchan; si no, el ⋯ de Sent llama a las
+// funciones de arriba. El <input> del archivo vivía ahí también: ahora lo
+// crea esto, escondido, si no está.
+bindIfExists('ohExportBtn', 'click', exportOrderHistory);
+bindIfExists('ohResetBtn', 'click', reiniciarHistorial);
+bindIfExists('ohImportBtn', 'click', importarHistorial);
+if (!document.getElementById('ohImportFile')) {
+  const f = document.createElement('input');
+  f.type = 'file'; f.id = 'ohImportFile'; f.accept = 'application/json'; f.style.display = 'none';
+  document.body.appendChild(f);
+}
 document.getElementById('ohImportFile').addEventListener('change', async e => {
   const f = e.target.files[0];
   if(!f) return;

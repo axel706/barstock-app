@@ -453,7 +453,8 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   r.toggleFocusMode('noMatchSection', 'Unmatched');
   eq('entrar: la sección a pantalla completa, lo demás escondido',
      [sec.style.position, d.body.style.overflow, d.querySelector('.bs-header').style.display, d.querySelectorAll('.wrap > [data-fh]').length, leer(r, '_focusSectionId'), d.getElementById('focusModeLabel').textContent, sec.querySelector('.focus-max-btn').title],
-     ['fixed', 'hidden', 'none', 10, 'noMatchSection', 'Unmatched', 'Exit focus mode']);
+     // 9 hermanos escondidos: eran 10 hasta que se quitó History de antes (2026-12-05).
+     ['fixed', 'hidden', 'none', 9, 'noMatchSection', 'Unmatched', 'Exit focus mode']);
   r.toggleFocusMode('noMatchSection', 'Unmatched');
   eq('otro toque antes de 300 ms no hace nada', leer(r, '_focusSectionId'), 'noMatchSection');
   r.exitFocusMode();
@@ -915,8 +916,12 @@ return (async () => {
     ok('borrar el maestro pregunta antes', /erase the persistent master/.test(pregunta));
     let abreArchivo = 0;
     $('ohImportFile').addEventListener('click', () => { abreArchivo++; });
-    $('ohImportBtn').click();
+    // Lo que llama el ⋯ de Sent del escritorio. History de antes, con sus
+    // botones, se quitó (2026-12-05): el archivo existe igual, lo crea
+    // data-tools.js.
+    d.importarHistorial();
     ok('Import del historial abre su archivo', abreArchivo === 1);
+    ok('History de antes ya no está, ni sus botones', !$('historySection') && !$('ohImportBtn') && !$('ohExportBtn') && !$('ohResetBtn'));
     correr(d, 'importOrderHistory = async (x) => { window.__hist = x.name; }; importBackup = async (x) => { window.__resp = x.name; };');
     const elegir = async (id, nombre) => {
       Object.defineProperty($(id), 'files', { value: [{ name: nombre }], configurable: true });

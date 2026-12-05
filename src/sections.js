@@ -71,7 +71,7 @@
     if (_focusSectionId) {
       const nameToId = {
         'inventory': 'inventorySection', 'vendor': 'vendorSection',
-        'history': 'historySection', 'noMatch': 'noMatchSection',
+        'noMatch': 'noMatchSection',
         'costReport': 'costReportSection',
           'consumption': 'consumptionSection',
         'pourIq': 'pourIqSection'
@@ -105,7 +105,8 @@
   const miniSections = [
     {id:'inventory', icon:'ti-package', label:'Inventory'},
     {id:'vendor', icon:'ti-shopping-cart', label:'Orders'},
-    {id:'history', icon:'ti-history', label:'History'},
+    // History se fue (2026-12-05): su sección de antes ya no existe y
+    // abrirla dejaba la pantalla vacía. Sent la sustituye.
     {id:'noMatch', icon:'ti-alert-circle', label:'Unmatched'},
     {id:'costReport', icon:'ti-chart-bar', label:'Costs'},
     {id:'consumption', icon:'ti-chart-histogram', label:'Variance'},

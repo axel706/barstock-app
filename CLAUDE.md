@@ -1036,8 +1036,9 @@ sección de hoy vive tal cual dentro del armazón.
   "la parte superior se siente muy saturada"): `src/desk-sent.js`, la vista
   Sent de Orders (Open · Sent en el header). **Sent de la barra lateral
   (antes History) abre esta vista** (`desk-shell.ir` →
-  `BarStockDeskOrders.ver`) y se marca; la sección History de antes queda escondida, sin que nada
-  la abra. La forma de Open: a la izquierda Spent this cycle (la cuenta de
+  `BarStockDeskOrders.ver`) y se marca; la sección History de antes se quitó (2026-12-05: su HTML,
+  su sitio en la portada y sus botones; Export / Import / Reset del
+  historial son funciones de data-tools que llama desk-sent). La forma de Open: a la izquierda Spent this cycle (la cuenta de
   History de antes, `BarStockSpend.compute`, con una barra por categoría y
   lo de antes al pasar el ratón) y las órdenes (este ciclo, "This cycle · N
   orders": el dinero ya está arriba y es otra cuenta; los meses plegados);

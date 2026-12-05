@@ -3,8 +3,11 @@
 // Las secciones #inventorySection, #vendorSection, #historySection y
 // #noMatchSection. En el escritorio de hoy, Inventory y Orders llevan su
 // pantalla nueva encima (desk-inventory, desk-orders) y esconden ésta, que
-// render() y los modales siguen usando; History ya no la abre nada;
-// Unmatched sigue tal cual.
+// render() y los modales siguen usando; Unmatched sigue tal cual.
+// #historySection (el historial de antes, con Spent por categoría y los
+// botones de exportar, importar y reiniciar) se quitó el 2026-12-05: ya no
+// la abría nada, Sent del escritorio y del teléfono la sustituyen, y esos
+// tres botones los llama el ⋯ de Sent por su función (data-tools.js).
 //
 // #inventorySection va vacía desde el 2026-12-05 (paso 4 de "Quitar la
 // estructura vieja de Inventory", CLAUDE.md): su tabla, su panel y sus
@@ -97,39 +100,6 @@
         </div>
         <button id="placeOrderBtn" class="success">PLACE ORDER</button>
       </div>
-    </div>
-  </div>
-
-  <div class="card section-card" id="historySection">
-    <div class="section-header-row">
-      <div style="flex:1 1 auto">
-        <div class="sectionhead">
-          <div>
-            <strong><span class="section-title">History</span></strong>
-            <div class="small muted">Browse previously placed orders, filter them, and export or reopen them when needed.</div>
-          </div>
-        </div>
-      </div>
-      <button onclick="toggleFocusMode('historySection','History')" class="section-toggle focus-max-btn" title="Focus mode"><i class="ti ti-viewport-wide" aria-hidden="true" style="font-size:18px"></i></button>
-    </div>
-    <div class="section-body" id="historySectionBody">
-      <!-- Gasto por categoria. Vive en Order History y no en Costs porque
-           sale de las ordenes colocadas, que es de lo que trata esta
-           seccion. Costs son las facturas capturadas a mano: otra fuente. -->
-      <div id="spendByCat" class="sp-wrap"></div>
-      <div class="oh-toolbar">
-        <button class="bs-btn bs-btn-default" id="ohExportBtn" title="Export order history to JSON">
-          <i class="ti ti-upload" aria-hidden="true"></i> Export orders
-        </button>
-        <button class="bs-btn bs-btn-default" id="ohImportBtn" title="Import order history from JSON">
-          <i class="ti ti-download" aria-hidden="true"></i> Import orders
-        </button>
-        <button class="bs-btn bs-btn-default bs-btn-danger" id="ohResetBtn" title="Delete all order history">
-          <i class="ti ti-trash" aria-hidden="true"></i> Reset orders
-        </button>
-        <input type="file" id="ohImportFile" accept="application/json" style="display:none;">
-      </div>
-      <div id="historyList" class="history-list"></div>
     </div>
   </div>
 
