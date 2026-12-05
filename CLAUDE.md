@@ -3792,7 +3792,25 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   hacía), para que un día las políticas puedan mirar `auth.uid()`. Sin
   sesión vigente, como antes; si la base niega con la sesión (401/403),
   repite una vez con la llave y lo cuenta (`BarStockSesionRest.stats()`,
-  `vuelta`). Prueba: `test-sesion-rest`.
+  `vuelta`). Prueba: `test-sesion-rest`. **Una sesión caducada se
+  RENUEVA, no se cambia por la llave** (2026-12-05, antes del candado de
+  `locations`): al volver a la app tras horas cerrada, la sesión guardada
+  ya caducó y varios módulos piden datos antes de que supabase-js la
+  renueve. Con RLS, la llave no da error: lee VACÍO y una escritura dice
+  "OK" sin escribir (el ciclo que no se abre, la orden "CT-null"), y la
+  vuelta del 401/403 no lo cubre. Ahora, con `refresh_token` guardado, se
+  espera a `getSession()` (una renovación para todas, tope de 8 s; si no
+  sale, la llave y 30 s sin volver a esperar). `stats()` cuenta
+  `renovada` y `sinRenovar`.
+  **Paso 3, `locations` (mapa hecho, sin migración):** el servidor va con
+  service_role. El navegador LEE ~30 sitios, tres de ellos TODAS las de
+  la cuenta (Transfers, Setup y Copy prices), y ESCRIBE sólo en la suya:
+  `weekly_reset_at`, `counting_*`, `zones`/`default_zone`, los dos
+  fondos y `po_counter` (por `increment_po_counter`, que corre como quien
+  llama). Crear y borrar, sólo el servidor. La 052 acordada: leer, quien
+  tenga acceso a alguna locación de la cuenta; editar, sólo las suyas y
+  sólo esas columnas; `anon`, nada. Antes de correrla, unos días de
+  `BarStockSesionRest.stats()` en producción.
   **Paso 2 corrido y comprobado (2026-12-05):** la migración 051, RLS en
   `user_location_access` con `ula_lee_lo_suyo` (cada sesión lee sus
   filas; nadie con la llave pública ni con una sesión escribe: lo que
