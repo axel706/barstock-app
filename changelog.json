@@ -6,6 +6,18 @@
     ]
   },
   {
+    "build": "20261205-214026",
+    "items": [
+      "The app opens at the top again"
+    ]
+  },
+  {
+    "build": "20261205-144220",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261205-120934",
     "items": [
       "Behind-the-scenes fixes"
@@ -163,18 +175,6 @@
   },
   {
     "build": "20261204-172126",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261204-170852",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261204-165349",
     "items": [
       "Behind-the-scenes fixes"
     ]

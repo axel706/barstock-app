@@ -124,7 +124,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 216 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 217 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1735,7 +1735,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 216 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 217 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3686,7 +3686,13 @@ un campo que recibe el foco lo suelta (el login de debajo abría el
 teclado detrás), el bloque va a una altura fija (`--lc-cy`, de
 `__bsCentro`, la misma medida que usa la llegada de una versión), el
 fondo se pasa 140 px por abajo, y la página vuelve arriba antes de
-recargar y al levantarse. **Y la barra de pestañas vuelve** (Axel, el
+recargar y al levantarse. **Y cualquier arranque de la app instalada,
+también** (Axel, 2026-12-05: al abrirla por primera vez en el día salía
+bajada): iOS la recarga tras sacarla de memoria y le devolvía el scroll.
+Un script en línea del <head> (`__bsArriba`) pone `scrollRestoration`
+en manual y la página arriba sólo en la app instalada (en el navegador,
+una recarga a mano sigue donde estaba), y `auth.js` vuelve arriba al
+quitar el login la primera vez. Prueba: `test-arranque-arriba`. **Y la barra de pestañas vuelve** (Axel, el
 mismo día, en video: tras cambiar de locación el Home salía sin ella):
 soltar el foco dentro del aviso hacía que el armazón recibiera "lo
 soltó" ANTES que "lo recibió" y se quedaba con `m-kb` (teclado
@@ -3792,7 +3798,34 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   hacía), para que un día las políticas puedan mirar `auth.uid()`. Sin
   sesión vigente, como antes; si la base niega con la sesión (401/403),
   repite una vez con la llave y lo cuenta (`BarStockSesionRest.stats()`,
-  `vuelta`). Prueba: `test-sesion-rest`.
+  `vuelta`). Prueba: `test-sesion-rest`. **Una sesión caducada se
+  RENUEVA, no se cambia por la llave** (2026-12-05, antes del candado de
+  `locations`): al volver a la app tras horas cerrada, la sesión guardada
+  ya caducó y varios módulos piden datos antes de que supabase-js la
+  renueve. Con RLS, la llave no da error: lee VACÍO y una escritura dice
+  "OK" sin escribir (el ciclo que no se abre, la orden "CT-null"), y la
+  vuelta del 401/403 no lo cubre. Ahora, con `refresh_token` guardado, se
+  espera a `getSession()` (una renovación para todas, tope de 8 s; si no
+  sale, la llave y 30 s sin volver a esperar). `stats()` cuenta
+  `renovada` y `sinRenovar`.
+  **Paso 3, `locations` (mapa hecho, sin migración):** el servidor va con
+  service_role. El navegador LEE ~30 sitios, tres de ellos TODAS las de
+  la cuenta (Transfers, Setup y Copy prices), y ESCRIBE sólo en la suya:
+  `weekly_reset_at`, `counting_*`, `zones`/`default_zone`, los dos
+  fondos y `po_counter` (por `increment_po_counter`, que corre como quien
+  llama). Crear y borrar, sólo el servidor. La 052 acordada: leer, quien
+  tenga acceso a alguna locación de la cuenta; editar, sólo las suyas y
+  sólo esas columnas; `anon`, nada. Antes de correrla, unos días de
+  `BarStockSesionRest.stats()` en producción.
+  **Paso 2 corrido y comprobado (2026-12-05):** la migración 051, RLS en
+  `user_location_access` con `ula_lee_lo_suyo` (cada sesión lee sus
+  filas; nadie con la llave pública ni con una sesión escribe: lo que
+  escribe va con service_role). La corrió una sesión en la nube con
+  permiso de Axel. Antes: sin RLS, sin políticas, 19 filas; ninguna
+  política, función de `public` ni vista dependía de ella. Después: 19
+  filas; simulado dentro de un bloque que se deshace, una sesión ve sus
+  4 filas y 0 ajenas, y ni ella ni `anon` pueden insertar (`anon` ve 0).
+  En el informe de seguridad ya no sale; quedan 19 tablas sin RLS.
 - **Quitar la estructura vieja de Inventory del escritorio** (Axel,
   2026-11-26: "anótalo como parte del proyecto cuando terminemos con
   todo"; al final de rehacer las secciones, no antes). Sigue escondida

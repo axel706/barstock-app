@@ -47,7 +47,7 @@
 <script src="src/bartender-id.js?v=bid1"></script>
 <script src="src/permisos.js?v=prm4"></script>
 <script src="src/guest.js?v=gst5"></script>
-<script src="src/sesion-rest.js?v=sr1"></script>
+<script src="src/sesion-rest.js?v=sr2"></script>
 <script src="src/events.js"></script>
 <script src="src/supabase-client.js?v=sbc2"></script>
 <script src="src/location-access.js?v=active-location-6"></script>
@@ -126,6 +126,32 @@
 <style>
 #emailCostReportCheckSvg polyline,#emailOrderCheckSvg polyline{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset 0.35s ease 0.45s;}
 </style>
+
+<!-- ── La app instalada abre ARRIBA ──────────────────────────────────
+     Axel, 2026-12-05: al abrirla por primera vez en el día salía ya
+     bajada, sin el saludo ni la locación, "cortadita". Es lo mismo que
+     pasaba al cambiar de locación: iOS saca de memoria la app que lleva
+     horas en segundo plano y, al volver, RECARGA la página y le devuelve
+     el scroll que tenía (history.scrollRestoration 'auto'). El arreglo
+     de allí (abajo) sólo corría con la marca del cambio de locación.
+     Aquí vale para cualquier arranque de la app instalada; en el
+     navegador, una recarga a mano sigue como siempre. Va en línea y en
+     el <head> por lo mismo que la cortina: antes del primer píxel.
+     `__bsArriba` lo lee auth.js para volver arriba al quitar el login,
+     por si algo bajó la página mientras cargaba tapada. -->
+<script>
+(function(){
+  var st = false;
+  try {
+    st = !!(navigator.standalone ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  } catch (e) {}
+  window.__bsArriba = st;
+  if (!st) return;
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  try { window.scrollTo(0, 0); } catch (e) {}
+})();
+</script>
 
 <!-- ── La cortina al cambiar de locación ─────────────────────────────
      Este script va EN LÍNEA y en el <head> por la misma razón por la
@@ -763,7 +789,7 @@
 </script>
 
 <script src="src/session-cutoff.js?v=sc1"></script>
-<script src="src/auth.js?v=gate11"></script>
+<script src="src/auth.js?v=gate12"></script>
 <script src="src/pin-login.js?v=pin7"></script>
 <script src="src/wipe-location.js?v=wipe2"></script>
 <script src="src/admin-panel.js?v=adm5"></script>

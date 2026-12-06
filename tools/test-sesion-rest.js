@@ -15,6 +15,11 @@
  *      (nada deja de funcionar), salvo el 403 del candado del invitado.
  *   5. No cambia el objeto de cabeceras de quien llama.
  *   6. Carga justo después de guest.js y antes de supabase-client.js.
+ *   7. Con la sesión caducada pero renovable, espera a que supabase-js la
+ *      renueve y sale con la nueva: con RLS, la llave pública leería
+ *      vacío y escribiría "OK" sin escribir. Una sola renovación para
+ *      todas a la vez; si no sale (error o tope), la llave como antes, y
+ *      no se vuelve a esperar en un rato.
  *
  *   node tools/test-sesion-rest.js
  */
@@ -31,7 +36,7 @@ function prueba(n, c, d) {
 const grupo = t => console.log('\n' + t);
 
 const URL_DB = 'https://db.test', KEY = 'llave-publica';
-function montar({ sesion, respuestas, guest } = {}) {
+function montar({ sesion, respuestas, guest, cliente, tope } = {}) {
   const almacen = {};
   if (sesion) almacen['sb-db-auth-token'] = JSON.stringify(sesion);
   const llamadas = [];
@@ -39,18 +44,27 @@ function montar({ sesion, respuestas, guest } = {}) {
   const w = {
     BARSTOCK_CONFIG: { SUPABASE_URL: URL_DB, SUPABASE_KEY: KEY },
     fetch: async (u, o) => { llamadas.push({ u: String(u), o }); const st = cola.length ? cola.shift() : 200; return { status: st, ok: st < 300 }; },
-    BarStockGuest: guest ? { activo: () => true } : undefined
+    BarStockGuest: guest ? { activo: () => true } : undefined,
+    BarStockSupabase: cliente ? { getClient: () => cliente } : undefined
   };
+  // El tope de espera, sin esperarlo de verdad: `tope` dice si salta.
+  const st = (fn, ms) => { if (tope) Promise.resolve().then(fn); return 0; };
   const ls = {
     get length() { return Object.keys(almacen).length; },
     key: i => Object.keys(almacen)[i],
     getItem: k => (k in almacen ? almacen[k] : null)
   };
-  new Function('window', 'localStorage', 'Headers', 'URL', 'console', leer('src/sesion-rest.js'))(w, ls, Headers, URL, { warn() {} });
+  new Function('window', 'localStorage', 'Headers', 'URL', 'console', 'setTimeout', leer('src/sesion-rest.js'))(w, ls, Headers, URL, { warn() {} }, st);
   return { w, llamadas };
 }
 const vigente = { access_token: 'TOKEN-USUARIO', expires_at: Math.floor(Date.now() / 1000) + 3600 };
 const caducada = { access_token: 'TOKEN-VIEJO', expires_at: Math.floor(Date.now() / 1000) + 10 };
+const renovable = Object.assign({ refresh_token: 'R' }, caducada);
+const nueva = { access_token: 'TOKEN-NUEVO', expires_at: Math.floor(Date.now() / 1000) + 3600 };
+function clienteQue(respuesta) {
+  const c = { veces: 0, auth: { getSession: () => { c.veces++; return respuesta(); } } };
+  return c;
+}
 const auth = (o) => new Headers(o.headers).get('Authorization');
 const cab = () => ({ apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' });
 
@@ -132,6 +146,54 @@ const cab = () => ({ apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type'
     prueba('index.html lo carga', pos('sesion-rest.js') > 0);
     prueba('después de guest.js y antes de supabase-client.js',
       pos('guest.js') < pos('sesion-rest.js') && pos('sesion-rest.js') < pos('supabase-client.js'));
+  }
+
+  grupo('7. sesión caducada pero renovable: se espera la nueva, no la llave');
+  {
+    const cli = clienteQue(() => Promise.resolve({ data: { session: nueva } }));
+    const { w, llamadas } = montar({ sesion: renovable, cliente: cli });
+    await Promise.all([
+      w.fetch(URL_DB + '/rest/v1/locations?select=id', { headers: cab() }),
+      w.fetch(URL_DB + '/rest/v1/locations?id=eq.1', { method: 'PATCH', headers: cab(), body: '{}' })
+    ]);
+    prueba('las dos salen con la sesión renovada',
+      llamadas.length === 2 && llamadas.every(l => auth(l.o) === 'Bearer TOKEN-NUEVO'), llamadas.map(l => auth(l.o)).join(', '));
+    prueba('una sola renovación para las dos', cli.veces === 1, cli.veces);
+    prueba('lo apunta', w.BarStockSesionRest.stats().renovada === 1 && w.BarStockSesionRest.stats().llave === 0);
+  }
+  {
+    const cli = clienteQue(() => Promise.resolve({ data: { session: null }, error: { message: 'Invalid Refresh Token' } }));
+    const { w, llamadas } = montar({ sesion: renovable, cliente: cli });
+    await w.fetch(URL_DB + '/rest/v1/x', { headers: cab() });
+    prueba('si no se renueva: la llave, como antes', auth(llamadas[0].o) === 'Bearer ' + KEY);
+    await w.fetch(URL_DB + '/rest/v1/x', { headers: cab() });
+    prueba('y no vuelve a esperar enseguida', cli.veces === 1 && auth(llamadas[1].o) === 'Bearer ' + KEY, cli.veces);
+    prueba('lo apunta', w.BarStockSesionRest.stats().sinRenovar === 1);
+  }
+  {
+    const cli = clienteQue(() => Promise.reject(new Error('red')));
+    const { w, llamadas } = montar({ sesion: renovable, cliente: cli });
+    await w.fetch(URL_DB + '/rest/v1/x', { headers: cab() });
+    prueba('si la renovación lanza: la llave', auth(llamadas[0].o) === 'Bearer ' + KEY);
+  }
+  {
+    const cli = clienteQue(() => new Promise(() => {}));
+    const { w, llamadas } = montar({ sesion: renovable, cliente: cli, tope: true });
+    await w.fetch(URL_DB + '/rest/v1/x', { headers: cab() });
+    prueba('si tarda más del tope: la llave', llamadas.length === 1 && auth(llamadas[0].o) === 'Bearer ' + KEY);
+  }
+  {
+    const cli = clienteQue(() => Promise.resolve({ data: { session: nueva } }));
+    const { w, llamadas } = montar({ sesion: caducada, cliente: cli });
+    await w.fetch(URL_DB + '/rest/v1/x', { headers: cab() });
+    prueba('sin refresh_token no espera', cli.veces === 0 && auth(llamadas[0].o) === 'Bearer ' + KEY);
+  }
+  {
+    const cli = clienteQue(() => Promise.resolve({ data: { session: nueva } }));
+    const { w, llamadas } = montar({ sesion: renovable, cliente: cli });
+    await w.fetch(URL_DB + '/auth/v1/token?grant_type=refresh_token', { headers: cab() });
+    await w.fetch(URL_DB + '/rest/v1/x', { headers: { apikey: KEY, Authorization: 'Bearer OTRO' } });
+    prueba('lo que no va con la llave a /rest/v1/ no espera', cli.veces === 0 && auth(llamadas[1].o) === 'Bearer OTRO');
   }
 
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
