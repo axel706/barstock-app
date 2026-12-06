@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261206-084750",
+    "items": [
+      "iPhone autofill fills the email again at login"
+    ]
+  },
+  {
     "build": "20261205-214026",
     "items": [
       "The app opens at the top again"
@@ -175,13 +181,6 @@
     "build": "20261202-200417",
     "items": [
       "Locations screen is full screen: no tab bar underneath"
-    ]
-  },
-  {
-    "build": "20261202-195417",
-    "items": [
-      "Desktop: the location button shows the logo",
-      "Desktop: today's sales of every bar, under the logo"
     ]
   }
 ]

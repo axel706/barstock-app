@@ -464,7 +464,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261205-214026</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261206-084750</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -6132,7 +6132,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 
     <label class="auth-label" for="authEmail">Email</label>
     <div class="auth-field">
-      <input id="authEmail" type="email" placeholder="Enter your email">
+      <input id="authEmail" type="email" autocomplete="username" placeholder="Enter your email">
     </div>
 
     <div id="authSignupFields" style="display:none;">
@@ -6177,7 +6177,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
     <div id="authPasswordGroup">
       <label class="auth-label" for="authPassword">Password</label>
       <div class="auth-field">
-        <input id="authPassword" type="password" placeholder="Enter your password">
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password">
       </div>
     </div>
 
@@ -6237,7 +6237,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 
 <script src="src/session-cutoff.js?v=sc1"></script>
 <script src="src/auth.js?v=gate12"></script>
-<script src="src/pin-login.js?v=pin6"></script>
+<script src="src/pin-login.js?v=pin7"></script>
 <script src="src/wipe-location.js?v=wipe2"></script>
 <script src="src/admin-panel.js?v=adm5"></script>
 <script>
