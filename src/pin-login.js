@@ -56,8 +56,23 @@
     });
   }
 
+  // ── Quién es "el usuario" para el autorrelleno ───────────────────────
+  //
+  // El nombre del PIN iba marcado `username` siempre, y vive en el DOM
+  // ANTES del correo (escondido en el modo de correo). El correo no decía
+  // nada, así que el iPhone le daba el correo guardado al nombre escondido
+  // y sólo se veía llena la contraseña (Axel, 2026-12-06: "desde hace unas
+  // semanas solo rellena la contraseña", desde las pestañas Email | PIN).
+  // En cada modo, UN solo campo dice ser el usuario; el otro, `off`.
+  function marcarUsuario(modo) {
+    const e = $('authEmail'), n = $('authPinName');
+    if (e) e.setAttribute('autocomplete', modo === 'pin' ? 'off' : 'username');
+    if (n) n.setAttribute('autocomplete', modo === 'pin' ? 'username' : 'off');
+  }
+
   function abrir() {
     raiz().classList.add('auth-pin');
+    marcarUsuario('pin');
     raiz().classList.remove('auth-pin-loc');
     guardarModo('pin');
     marcarTabs('pin');
@@ -69,6 +84,7 @@
 
   function cerrar() {
     raiz().classList.remove('auth-pin', 'auth-pin-loc');
+    marcarUsuario('email');
     guardarModo('email');
     marcarTabs('email');
     _pin = ''; decir('');
@@ -231,7 +247,7 @@
     bloque.id = 'authPin';
     bloque.innerHTML =
       '<label class="auth-label" for="authPinName">Name</label>' +
-      '<div class="auth-field"><input id="authPinName" type="text" autocomplete="username" autocapitalize="words" ' +
+      '<div class="auth-field"><input id="authPinName" type="text" autocomplete="off" autocapitalize="words" ' +
         'spellcheck="false" placeholder="Your name"></div>' +
       '<div id="authPinBoxes" class="auth-pin-boxes" role="status"></div>' +
       '<div class="auth-pin-pad">' +

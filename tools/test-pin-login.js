@@ -117,6 +117,26 @@ function entorno(o) {
     prueba('el CSS las esconde fuera de login', /html\.auth-no-login #authPinTabs\s*\{\s*display:\s*none/.test(leer('styles/auth.css')));
   }
 
+  // Axel, 2026-12-06: desde las pestañas, el autorrelleno del iPhone sólo
+  // llenaba la contraseña. El nombre del PIN (escondido, ANTES del correo
+  // en el DOM) era el único campo marcado `username`, e iOS le daba a él
+  // el correo guardado. En cada modo, UN solo campo dice ser el usuario.
+  grupo('1b · el autorrelleno: un solo usuario por modo');
+  {
+    const w = entorno();
+    const d = w.document;
+    const ac = id => (d.getElementById(id).getAttribute('autocomplete') || '');
+    const usuarios = () => [...d.querySelectorAll('#authCard input')].filter(i => /\busername\b/.test(i.getAttribute('autocomplete') || '')).map(i => i.id);
+    prueba('con correo: el correo es el usuario y nada más', usuarios().join() === 'authEmail', usuarios().join());
+    prueba('la contraseña dice current-password', ac('authPassword') === 'current-password');
+    d.querySelector('#authPinTabs [data-modo="pin"]').click();
+    prueba('con PIN: el nombre es el usuario y nada más', usuarios().join() === 'authPinName', usuarios().join());
+    d.querySelector('#authPinTabs [data-modo="email"]').click();
+    prueba('de vuelta al correo, otra vez el correo', usuarios().join() === 'authEmail', usuarios().join());
+    const w2 = entorno({ modo: 'pin' });
+    prueba('abriendo ya en PIN, el nombre', [...w2.document.querySelectorAll('#authCard input')].filter(i => /\busername\b/.test(i.getAttribute('autocomplete') || '')).map(i => i.id).join() === 'authPinName');
+  }
+
   grupo('2 · seis teclas entran solas');
   {
     const w = entorno({ modo: 'pin' });

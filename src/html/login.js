@@ -29,7 +29,7 @@
 
     <label class="auth-label" for="authEmail">Email</label>
     <div class="auth-field">
-      <input id="authEmail" type="email" placeholder="Enter your email">
+      <input id="authEmail" type="email" autocomplete="username" placeholder="Enter your email">
     </div>
 
     <div id="authSignupFields" style="display:none;">
@@ -74,7 +74,7 @@
     <div id="authPasswordGroup">
       <label class="auth-label" for="authPassword">Password</label>
       <div class="auth-field">
-        <input id="authPassword" type="password" placeholder="Enter your password">
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password">
       </div>
     </div>
 
