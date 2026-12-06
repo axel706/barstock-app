@@ -39,6 +39,22 @@
     try { if (window.__bsUpdListo) window.__bsUpdListo(); } catch (e) {}
   }
 
+  // ── La app instalada se enseña desde arriba ─────────────────────
+  //
+  // El <head> (index.html, "La app instalada abre ARRIBA") ya apaga que
+  // iOS devuelva el scroll de antes al recargarla. Esto es la segunda
+  // mitad, la misma que hace la cortina del cambio de locación: lo que
+  // la página haya bajado mientras cargaba detrás del login no se ve
+  // nunca, porque al quitarlo se vuelve arriba. Sólo la PRIMERA vez:
+  // hideOverlay no vuelve a correr con la app en uso, pero si lo hiciera
+  // no tiene que mover a nadie de donde está.
+  let _arribaHecho = false;
+  function arribaAlEntrar(){
+    if (_arribaHecho || !window.__bsArriba) return;
+    _arribaHecho = true;
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
   function showOverlay(){
     document.body.classList.add('auth-locked');
     document.body.style.pointerEvents = '';
@@ -57,6 +73,7 @@
     document.body.style.pointerEvents = '';
     const overlay = document.getElementById('authOverlay');
     if (overlay) overlay.classList.add('auth-ok');
+    arribaAlEntrar();
     levantarCortina();
     // Con la app a la vista: la primera vez en un teléfono apunta la
     // versión. What's new ya no sale aquí; lo saca "Update now" de More
