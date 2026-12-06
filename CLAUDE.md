@@ -124,7 +124,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 216 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 217 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1735,7 +1735,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 216 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 217 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3686,7 +3686,13 @@ un campo que recibe el foco lo suelta (el login de debajo abría el
 teclado detrás), el bloque va a una altura fija (`--lc-cy`, de
 `__bsCentro`, la misma medida que usa la llegada de una versión), el
 fondo se pasa 140 px por abajo, y la página vuelve arriba antes de
-recargar y al levantarse. **Y la barra de pestañas vuelve** (Axel, el
+recargar y al levantarse. **Y cualquier arranque de la app instalada,
+también** (Axel, 2026-12-05: al abrirla por primera vez en el día salía
+bajada): iOS la recarga tras sacarla de memoria y le devolvía el scroll.
+Un script en línea del <head> (`__bsArriba`) pone `scrollRestoration`
+en manual y la página arriba sólo en la app instalada (en el navegador,
+una recarga a mano sigue donde estaba), y `auth.js` vuelve arriba al
+quitar el login la primera vez. Prueba: `test-arranque-arriba`. **Y la barra de pestañas vuelve** (Axel, el
 mismo día, en video: tras cambiar de locación el Home salía sin ella):
 soltar el foco dentro del aviso hacía que el armazón recibiera "lo
 soltó" ANTES que "lo recibió" y se quedaba con `m-kb` (teclado
