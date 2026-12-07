@@ -84,57 +84,61 @@
     return f ? f[1] : null;
   }
 
-  // Lo que se lleva cada paquete, MEDIDO (Axel, 2026-11-29): botellas de
-  // más por cada 100 invitados, de la regresión de tools/eventos.js
-  // (bsEventos) sobre seis meses de Crown, 173 eventos DEFINITE con bar
-  // contra 183 días de Toast. Sólo los productos de fiar (su subida pasa
-  // de dos errores estándar); por100 es el total de los de fiar, también
-  // los de menos de 0.3 que aquí no van. eventos e invitados son los del
-  // periodo: con ellos se saca lo que trae una semana TÍPICA de eventos,
-  // que la orden normal ya lleva dentro (eventos-pedido.js).
-  // Platinum (4 eventos) y Luxe Brunch (5) son una primera lectura.
-  // Se rehace corriendo bsEventos({ dias: 183 }) cada pocos meses; los
-  // nombres son los del inventario, como salen de Toast.
+  // Lo que se lleva cada paquete, MEDIDO: botellas de más por cada 100
+  // invitados, de la regresión de tools/eventos.js (bsEventos) sobre seis
+  // meses. Crown, rehecho el 2026-12-07 (Axel, la primera fue el
+  // 2026-11-29) con el Mimosa Open Bar ya reconocido: 205 eventos
+  // DEFINITE, ninguno sin detalle, contra 183 días de Toast. Sólo los
+  // productos de fiar (su subida pasa de dos errores estándar); por100 es
+  // el total de los de fiar, también los de menos de 0.3 que aquí no van.
+  // eventos e invitados son los del periodo: con ellos se saca lo que trae
+  // una semana TÍPICA de eventos, que la orden normal ya lleva dentro
+  // (eventos-pedido.js). Platinum (4 eventos), Luxe Brunch (5) y Mimosa
+  // (12, todos sábado o domingo: casi todo es su prosecco) son una
+  // primera lectura. Se rehace corriendo bsEventos({ dias: 183 }) cada
+  // pocos meses; los nombres son los del inventario, como salen de Toast.
   const CONSUMO = {
-    15361: { medido: '2026-11-29', desde: '2026-05-30', hasta: '2026-11-28', dias: 183, paquetes: {
-      silver: { eventos: 9, invitados: 366, por100: 19.8, productos: {
-        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 4.38, 'Triage Vodka': 2.83,
-        'Canyon Oaks Cabernet Sauvignon 1.5L': 2.05, 'Smirnoff Vanilla Vodka': 1.51, 'KAMORA COFFEE LIQUEUR': 1.28,
-        "Tito's Vodka": 1.20, 'Phillips Triple Sec': 1.02, 'Canyon Oaks Chardonnay': 0.79,
-        'Casa Noble Crystal Organic Tequila Blanco': 0.75, 'Triage Vanilla Vodka': 0.68, 'Laboure Roi Chardonnay': 0.68,
-        'Bailey’s Irish Cream': 0.55, "Hendrick's Gin": 0.40, 'The Arborist': 0.33 } },
-      gold: { eventos: 8, invitados: 369, por100: 16.4, productos: {
-        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 4.14, 'White Haven Sauvignon Blanc': 3.13, "Tito's Vodka": 1.32,
-        'William Hill Chardonnay': 1.29, 'Aviary Cabernet Sauvignon 2021': 1.16, 'Canal Grando Pinot Grigio 2021': 0.99,
-        "Maker's Mark Bourbon": 0.95, 'Smirnoff Vanilla Vodka': 0.79, 'KAMORA COFFEE LIQUEUR': 0.67,
-        'Milagro Silver Tequila': 0.56, 'Ketel One Vodka': 0.44, 'Tanqueray Dry Gin': 0.38 } },
-      platinum: { eventos: 4, invitados: 229, por100: 20.8, productos: {
-        'White Haven Sauvignon Blanc': 6.92, 'William Hill Chardonnay': 3.34, "Tito's Vodka": 2.50,
-        'Laboure Roi Chardonnay': 1.65, 'Aperol Aperitivo': 0.62, 'Tanqueray Dry Gin': 0.58,
-        'Captain Morgan Spiced Rum': 0.56, 'Woodford Reserve Bourbon': 0.48, 'Beefeater London Dry Gin': 0.44,
-        'Casillo Silver Rum': 0.39, 'Patron Silver Tequila': 0.35, 'Milagro Silver Tequila': 0.32,
-        'Rumple Minze Peppermint Schnapps': 0.32, "Angel's Envy Bourbon": 0.31, 'Buffalo Trace': 0.31 } },
-      tavern: { eventos: 8, invitados: 320, por100: 11.0, productos: {
-        'Villa Brici Pinot Grigio 1.5L': 4.15, 'White Haven Sauvignon Blanc': 3.12, 'Canyon Oaks Chardonnay': 1.08,
-        'Casamigos Tequila Reposado': 0.78, 'Paul Hobbs CrossBarn Sonoma Coast Chardonnay 2007': 0.43,
-        'Fleur De Mer Cotes De Provence Rose Blend': 0.41, 'Jack Daniels Black': 0.38, 'FRENCH BLUE SAUVIGNON BLANC': 0.36 } },
+    15361: { medido: '2026-12-07', desde: '2026-06-07', hasta: '2026-12-06', dias: 183, paquetes: {
+      silver: { eventos: 10, invitados: 396, por100: 23.2, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 3.46, 'Triage Vodka': 2.75,
+        'Canyon Oaks Cabernet Sauvignon 1.5L': 2.04, "Tito's Vodka": 1.83, 'Smirnoff Vanilla Vodka': 1.55,
+        'KAMORA COFFEE LIQUEUR': 1.54, 'Phillips Triple Sec': 1.35, 'Villa Brici Pinot Grigio 1.5L': 1.33,
+        'Casa Noble Crystal Organic Tequila Blanco': 1.09, 'Triage Vanilla Vodka': 0.88,
+        'Triage Blood Orange Vodka': 0.68, 'Laboure Roi Chardonnay': 0.61, 'Bailey’s Irish Cream': 0.58,
+        'St  Elder  Natural  Elderflower  Liqueur': 0.49, "Dad's Hat Pennsylvania 90 Proof Rye": 0.48,
+        "Hendrick's Gin": 0.44, 'The Arborist': 0.41 } },
+      gold: { eventos: 9, invitados: 411, por100: 17.3, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 4.67, 'White Haven Sauvignon Blanc': 3.04,
+        'William Hill Chardonnay': 1.52, "Tito's Vodka": 1.48, 'Canal Grando Pinot Grigio 2021': 1.05,
+        'Aviary Cabernet Sauvignon 2021': 0.96, "Maker's Mark Bourbon": 0.87, 'Smirnoff Vanilla Vodka': 0.77,
+        'KAMORA COFFEE LIQUEUR': 0.67, 'Milagro Silver Tequila': 0.55, 'Ketel One Vodka': 0.39,
+        'Tanqueray Dry Gin': 0.34 } },
+      platinum: { eventos: 4, invitados: 229, por100: 21.8, productos: {
+        'White Haven Sauvignon Blanc': 6.82, 'William Hill Chardonnay': 3.35, "Tito's Vodka": 2.55,
+        'Laboure Roi Chardonnay': 1.61, 'Triage Blood Orange Vodka': 0.77, 'Aperol Aperitivo': 0.75,
+        'Tanqueray Dry Gin': 0.61, 'Captain Morgan Spiced Rum': 0.58, 'Woodford Reserve Bourbon': 0.48,
+        'Beefeater London Dry Gin': 0.48, 'Casillo Silver Rum': 0.37, 'Patron Silver Tequila': 0.37,
+        'Paul Hobbs CrossBarn Sonoma Coast Chardonnay 2007': 0.35, 'Milagro Silver Tequila': 0.33,
+        'Rumple Minze Peppermint Schnapps': 0.31, "Angel's Envy Bourbon": 0.31, 'Buffalo Trace': 0.30 } },
+      tavern: { eventos: 9, invitados: 372, por100: 9.6, productos: {
+        'Villa Brici Pinot Grigio 1.5L': 4.48, 'Canyon Oaks Cabernet Sauvignon 1.5L': 1.84,
+        'Canyon Oaks Chardonnay': 1.23, 'Casamigos Tequila Reposado': 0.61,
+        'Paul Hobbs CrossBarn Sonoma Coast Chardonnay 2007': 0.38, 'Jack Daniels Black': 0.34,
+        'Fleur De Mer Cotes De Provence Rose Blend': 0.31 } },
       brunch: { eventos: 5, invitados: 179, por100: 6.0, productos: {
-        'J Lohr Riesling': 1.96, 'Milagro Silver Tequila': 0.96, 'Tanqueray Dry Gin': 0.78, "Hendrick's Gin": 0.67,
-        'Cabernet Sauvignon Clos du Val The District': 0.50, 'Stolichnaya Vodka': 0.44 } },
-      // Mimosa Open Bar, medido aparte (2026-12-07, bsEventos de 183 días,
-      // 2026-06-07 → 2026-12-06): hasta ese día no se reconocía y no entró en
-      // la medición de arriba. 12 eventos, todos en sábado o domingo, en 12
-      // días: primera lectura. Lo de fiar es casi todo el prosecco; los otros
-      // tres son lo que los invitados piden aparte (o casualidad del brunch).
+        'J Lohr Riesling': 2.04, 'Milagro Silver Tequila': 0.95, 'Tanqueray Dry Gin': 0.83, "Hendrick's Gin": 0.67,
+        'Cabernet Sauvignon Clos du Val The District': 0.52, 'Stolichnaya Vodka': 0.44 } },
       mimosa: { eventos: 12, invitados: 464, por100: 11.1, productos: {
         'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 8.04, 'Smith Hook Cabernet Sauvignon': 1.11,
         'Crown Royal Regal Apple': 0.54, 'Casamigos Tequila Reposado': 0.52 } },
-      consumo: { eventos: 101, invitados: 4008, por100: 10.7, productos: {
-        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 2.67, 'White Haven Sauvignon Blanc': 1.76, "Tito's Vodka": 0.99,
-        'Canal Grando Pinot Grigio 2021': 0.81, 'William Hill Chardonnay': 0.70, 'Aviary Cabernet Sauvignon 2021': 0.48,
-        "Maker's Mark Bourbon": 0.41 } },
-      cash: { eventos: 38, invitados: 1673, por100: 4.2, productos: {
-        'Villa Brici Pinot Grigio 1.5L': 1.02, "Tito's Vodka": 0.90, 'Mirabeau Rose': 0.58 } }
+      consumo: { eventos: 94, invitados: 3742, por100: 12.2, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 3.04, 'White Haven Sauvignon Blanc': 2.00,
+        "Tito's Vodka": 0.99, 'Canal Grando Pinot Grigio 2021': 0.70, 'Aviary Cabernet Sauvignon 2021': 0.41,
+        'High Note Malbec 2021': 0.40, 'KAMORA COFFEE LIQUEUR': 0.37, "Maker's Mark Bourbon": 0.37,
+        'Smirnoff Vanilla Vodka': 0.36 } },
+      cash: { eventos: 41, invitados: 1756, por100: 5.0, productos: {
+        "Tito's Vodka": 1.09, 'Villa Brici Pinot Grigio 1.5L': 0.96, 'William Hill Chardonnay': 0.65,
+        'Mirabeau Rose': 0.58 } }
     } },
     // Will's & Bill's (Axel, 2026-12-01, bsEventos({ dias: 183 }) en su
     // locación): 63 eventos DEFINITE, pero Toast sólo tiene 109 días

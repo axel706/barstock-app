@@ -2569,11 +2569,14 @@ primera lectura: su total salió −1.6, ruido). Cosmopolitan (2 días),
 Uptown y Luxe Brunch, sin medir: salen sin botellas. 7 eventos con
 bebida no se reconocieron (nombres fuera de la hoja). Jockey sigue sin
 hoja.
-**Medido en Crown (2026-11-29, seis meses, 173 eventos con bar, 7,144
-invitados)**, botellas de más por cada 100 invitados, sólo lo de fiar:
-Platinum 20.8, Silver 19.8, Gold 16.4, Tavern 11.0, Consumption 10.7,
-Luxe Brunch 6.0, Cash 4.2 (Platinum y Brunch, 4 y 5 eventos: primera
-lectura). Un día normal sin eventos, ~181 botellas a la semana; los
+**Medido en Crown (rehecho el 2026-12-07 con el Mimosa Open Bar ya
+reconocido: seis meses, 205 eventos DEFINITE, ninguno sin detalle)**,
+botellas de más por cada 100 invitados, sólo lo de fiar: Silver 23.2,
+Platinum 21.8, Gold 17.3, Consumption 12.2, Mimosa 11.1, Tavern 9.6,
+Luxe Brunch 6.0, Cash 5.0 (Platinum, Brunch y Mimosa, 4, 5 y 12
+eventos: primera lectura; la primera medición, del 2026-11-29, daba
+Silver 19.8 y Tavern 11.0). Las pruebas leen las cifras de `CONSUMO`,
+no las copian: rehacerlo no las rompe salvo las que pintan una pantalla. Un día normal sin eventos, ~181 botellas a la semana; los
 eventos suman ~28 de media, que la orden normal YA cubre: la sugerencia
 sólo pide lo que una semana trae por encima. El informe en inglés para
 Axel se hizo fuera del repo (es público). **Con seis meses de una vez

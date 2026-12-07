@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261207-110719",
+    "items": [
+      "Event suggestions use the new six-month measurement"
+    ]
+  },
+  {
     "build": "20261207-105638",
     "items": [
       "Mimosa Open Bar events now suggest how much prosecco to add"
@@ -170,12 +176,6 @@
   },
   {
     "build": "20261205-013440",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-004749",
     "items": [
       "Behind-the-scenes fixes"
     ]

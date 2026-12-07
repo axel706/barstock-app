@@ -81,7 +81,7 @@ async function abrir(w) {
   const el = () => w.document.getElementById('dkTrip');
   const cab = () => el().querySelector('.dktr-cab');
   prueba('arriba el logo de TripleSeat', !!cab().querySelector('img[src="assets/brands/tripleseat.png"]'));
-  prueba('…las cifras de la semana: eventos, invitados, ≈ botellas (sin el de dentro de 10 días)', /4 events/.test(t(cab())) && /223 guests/.test(t(cab())) && /≈31 bottles/.test(t(cab())), t(cab()));
+  prueba('…las cifras de la semana: eventos, invitados, ≈ botellas (sin el de dentro de 10 días)', /4 events/.test(t(cab())) && /223 guests/.test(t(cab())) && /≈36 bottles/.test(t(cab())), t(cab()));
   // Lámina "TripleSeat · the top block" (Axel, 2026-12-01): A con los
   // títulos de C. Todo en UN bloque Tinta; la semana con su rótulo.
   prueba('arriba es UN bloque: el resumen y la semana dentro', cab().classList.contains('dktr-bloque') &&
@@ -98,13 +98,13 @@ async function abrir(w) {
     barras().map(b => t(b.querySelector('em'))).join(','));
   const filas = () => [...el().querySelectorAll('#dktrLista [data-ev]')];
   prueba('a la izquierda, un renglón por evento: día, paquete, invitados, ≈ botellas', filas().length === 4 && /Silver/.test(t(filas()[0])) &&
-    /88/.test(t(filas()[0])) && /≈17 btl/.test(t(filas()[0])) && /—/.test(t(filas()[3])), filas().map(t).join(' | '));
+    /88/.test(t(filas()[0])) && /≈20 btl/.test(t(filas()[0])) && /—/.test(t(filas()[3])), filas().map(t).join(' | '));
   prueba('…por día, con su rótulo', [...el().querySelectorAll('#dktrLista .dktr-k')].length === 3);
   const det = () => el().querySelector('#dktrDet');
   prueba('a la derecha, el primero elegido: su paquete, el día y los invitados', /Silver Open Bar/.test(t(det())) && /88 guests/.test(t(det())) && filas()[0].classList.contains('sel'), t(det()).slice(0, 120));
-  prueba('…lo que incluye, las botellas, el vino y el licor', /Draught, house wine, house liquor/.test(t(det())) && /≈17 bottles/.test(t(det())) &&
-    /7 wine/.test(t(det())) && /9 liquor/.test(t(det())) && !!det().querySelector('.dktr-vl'), t(det()));
-  prueba('…y TODO lo que se lleva, cada uno con su número', /Nino Ardevi Prosecco Extra Dry Veneto Vintage Wine 3\.9/.test(t(det())) && /Hendrick's Gin Liquor 0\.4/.test(t(det())), t(det()));
+  prueba('…lo que incluye, las botellas, el vino y el licor', /Draught, house wine, house liquor/.test(t(det())) && /≈20 bottles/.test(t(det())) &&
+    /7 wine/.test(t(det())) && /12 liquor/.test(t(det())) && !!det().querySelector('.dktr-vl'), t(det()));
+  prueba('…y TODO lo que se lleva, cada uno con su número', /Nino Ardevi Prosecco Extra Dry Veneto Vintage Wine 3(?!\.)/.test(t(det())) && /Hendrick's Gin Liquor 0\.4/.test(t(det())), t(det()));
   filas()[3].click(); await esperar();
   prueba('el bar sin reconocer, sin botellas y dice por qué', /not recognized/i.test(t(det())) && /matches no package/.test(t(det())) && !/bottles/.test(t(det())), t(det()));
   filas()[1].click(); await esperar();
@@ -123,7 +123,7 @@ async function abrir(w) {
   spec.alClic({}, tmp.querySelector('[data-vista="bot"]')); await esperar();
   const bts = () => [...el().querySelectorAll('.dktr-bt')];
   const tri = bts().find(x => /^Triage Vodka/.test(t(x)));
-  prueba('cada producto con lo que se llevan los eventos y lo de más', !!tri && /2\.5/.test(t(tri)) && /\+2/.test(t(tri)), tri && t(tri));
+  prueba('cada producto con lo que se llevan los eventos y lo de más', !!tri && /2\.4/.test(t(tri)) && /\+2/.test(t(tri)), tri && t(tri));
   prueba('vino y licor aparte', [...el().querySelectorAll('.dktr-gk')].map(t).join('|') === 'Wine|Liquor');
   spec.alClic({}, Object.assign(tmp.querySelector('[data-vista="ev"]'))); await esperar();
   prueba('de vuelta a Events', filas().length === 4);
