@@ -43,7 +43,7 @@
     // un evento (Axel, 2026-12-07; el Baby Shower del 12 decía "Bar ?").
     // Prosecco y jugos, más lo sin alcohol. La hoja de cocina no dice su
     // precio: sin tarifa, las horas sólo si el texto las dice ("3 hours").
-    // Sin consumo medido (CONSUMO): sale sin botellas hasta medirlo.
+    // Su consumo, medido el mismo día: CONSUMO[15361].mimosa.
     { clave: 'mimosa', nombre: 'Mimosa Open Bar', tipo: 'open', porHora: null, incluye: ['mimosas'] },
     { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo', porHora: null, incluye: [] },
     { clave: 'cash', nombre: 'Cash Bar', tipo: 'cash', porHora: null, incluye: [] }
@@ -121,6 +121,14 @@
       brunch: { eventos: 5, invitados: 179, por100: 6.0, productos: {
         'J Lohr Riesling': 1.96, 'Milagro Silver Tequila': 0.96, 'Tanqueray Dry Gin': 0.78, "Hendrick's Gin": 0.67,
         'Cabernet Sauvignon Clos du Val The District': 0.50, 'Stolichnaya Vodka': 0.44 } },
+      // Mimosa Open Bar, medido aparte (2026-12-07, bsEventos de 183 días,
+      // 2026-06-07 → 2026-12-06): hasta ese día no se reconocía y no entró en
+      // la medición de arriba. 12 eventos, todos en sábado o domingo, en 12
+      // días: primera lectura. Lo de fiar es casi todo el prosecco; los otros
+      // tres son lo que los invitados piden aparte (o casualidad del brunch).
+      mimosa: { eventos: 12, invitados: 464, por100: 11.1, productos: {
+        'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 8.04, 'Smith Hook Cabernet Sauvignon': 1.11,
+        'Crown Royal Regal Apple': 0.54, 'Casamigos Tequila Reposado': 0.52 } },
       consumo: { eventos: 101, invitados: 4008, por100: 10.7, productos: {
         'Nino Ardevi Prosecco Extra Dry Veneto Vintage': 2.67, 'White Haven Sauvignon Blanc': 1.76, "Tito's Vodka": 0.99,
         'Canal Grando Pinot Grigio 2021': 0.81, 'William Hill Chardonnay': 0.70, 'Aviary Cabernet Sauvignon 2021': 0.48,

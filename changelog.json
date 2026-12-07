@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261207-105638",
+    "items": [
+      "Mimosa Open Bar events now suggest how much prosecco to add"
+    ]
+  },
+  {
     "build": "20261207-094547",
     "items": [
       "Mimosa Open Bar is recognized in TripleSeat events"
@@ -170,12 +176,6 @@
   },
   {
     "build": "20261205-004749",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-001933",
     "items": [
       "Behind-the-scenes fixes"
     ]

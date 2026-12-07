@@ -2527,8 +2527,9 @@ Consumption y Cash— y las marcas de cada nivel (`NIVELES`; el licor de
 la casa no viene en la hoja). **Mimosa Open Bar** (2026-12-07), fuera de la hoja: salió
 de la hoja de cocina de un evento (Prosecco, jugos y lo sin alcohol, "3
 hours | per person"), que decía "Bar ?". Sin tarifa (la hoja de cocina
-no la dice) y sin consumo medido: sale sin botellas. Prueba: su grupo en
-`test-tripleseat-api`. Cada línea del contrato lleva `paquete`:
+no la dice). Medido el mismo día con `bsEventos({ dias: 183 })`: 12
+eventos, 464 invitados, 11.1 botellas de más por cada 100, 8 de ellas
+prosecco (Nino Ardevi). Prueba: su grupo en `test-tripleseat-api`. Cada línea del contrato lleva `paquete`:
 reconocido si su texto EMPIEZA por un nombre de la lista (aunque venga
 pegado, "Silver Open Barhand…"), con las horas sólo si el texto las dice
 o el precio es un múltiplo exacto de la tarifa (un Silver real iba a

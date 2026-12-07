@@ -628,7 +628,9 @@ grupo('Crown: Mimosa Open Bar (Axel, 2026-12-07: el Baby Shower del sábado 12 s
   const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));
   const m = BP.POR_LOCACION[15361].find(x => x.clave === 'mimosa') || {};
   prueba('   sin tarifa inventada (la hoja de cocina no la dice) y con lo que incluye: prosecco y jugos', m.porHora === null && JSON.stringify(m.incluye) === '["mimosas"]', JSON.stringify(m));
-  prueba('   sin consumo medido: no se le inventan botellas', !((BP.CONSUMO[15361] || {}).paquetes || {}).mimosa);
+  const cm = (((BP.CONSUMO[15361] || {}).paquetes || {}).mimosa) || {};
+  prueba('   medido (bsEventos 183 días, 2026-12-07): 12 eventos, 464 invitados, 11.1 por cada 100, casi todo prosecco',
+    cm.eventos === 12 && cm.invitados === 464 && cm.por100 === 11.1 && (cm.productos || {})['Nino Ardevi Prosecco Extra Dry Veneto Vintage'] === 8.04, JSON.stringify(cm));
   prueba('   no es de Will\'s & Bill\'s', !BP.POR_LOCACION[22225].some(x => x.clave === 'mimosa'));
 }
 {
