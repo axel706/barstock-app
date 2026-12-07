@@ -3825,8 +3825,13 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 
 - **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
   (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo
-  analizamos"). Crown tenía sólo 3 ciclos buenos en `live_expected`; con
-  el conteo del domingo 6 serán 4. Es la decisión que quedó en "Cuánto
+  analizamos"). Se decía que Crown tenía 3 ciclos buenos y que con el
+  conteo del domingo 6 serían 4: era mal contado. El 2026-12-07 la tabla
+  de Crown tenía cuatro ciclos: el de 3 h del 15 de noviembre (de antes
+  del arreglo del 17, sigue `provisional`) y TRES buenos, los que cierran
+  el 22 y el 29 de noviembre y el 6 de diciembre. Con el domingo 6 son 3,
+  no 4: `bsFiarseLive` lo dice bien. La primera lectura, ese día, con
+  esos 3. Es la decisión que quedó en "Cuánto
   fiarse del LIVE, la conclusión (2026-11-19)". El método, acordado:
   por producto y ciclo, lo usado de verdad (`start_count + arrived −
   counted`) contra lo que vio Toast (`sold`), y su razón semana tras
