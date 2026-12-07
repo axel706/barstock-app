@@ -860,6 +860,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Antes era azul sólido con el texto oscuro (.m-tab.on, más abajo:
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
+  body.m-shell #mBand #mcExp,
   body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
@@ -876,7 +877,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
   body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #lhSync):active,
+  body.m-shell #mBand #mcExp:active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
+  /* Exportar un conteo (Axel, 2026-12-07, lámina "Count export", T2 en
+   * azul): dentro del reporte de Counts, ⤓ (#mcExp, mobile-counts.js) va
+   * en el sitio de la campana, con el cristal azul de Done (arriba). La
+   * campana se esconde mientras tanto, no se quita. */
+  body.m-shell #mBand.m-con-exp .m-band-ico > :not(#mcExp) { display: none; }
   /* "It arrived before the count" de la factura (Axel, 2026-11-18,
    * lámina B): el mismo cristal, en violeta, para que no se confunda
    * con "Link to an order" (azul, el de Done) que va justo encima. */

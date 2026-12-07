@@ -79,6 +79,60 @@
       m.enBanda(dia(_rep.fecha, true), `${R.productos} products · ${dur(R.activo)}${R.vs ? ' · ' + R.vs.txt : ''}`);
     } else m.enBanda('Counts', 'Active time, pauses not counted');
     if (m.alVolverBanda) m.alVolverBanda(() => (_sel ? aLista() : cerrar()));
+    botonExportar(!!(_sel && _rep));
+  }
+
+  // ── Exportar (Axel, 2026-12-07, lámina "Count export", T2 en azul) ──
+  // Dentro de un conteo, el botón redondo de la derecha de la banda deja
+  // de ser la campana y pasa a ser ⤓, en el cristal azul de Done
+  // (mobile-app.css, #mBand #mcExp): la campana se esconde, no se quita,
+  // y vuelve al salir del reporte. Abre la hoja con PDF, Excel o los dos;
+  // los archivos los arma count-export.js, el mismo del escritorio.
+  function botonExportar(on) {
+    const b = document.getElementById('mBand');
+    let x = document.getElementById('mcExp');
+    if (!on) { if (x) x.remove(); if (b) b.classList.remove('m-con-exp'); return; }
+    const g = b && b.querySelector('.m-band-ico');
+    if (!g || !window.BarStockCountExport) return;
+    if (!x) {
+      x = document.createElement('button');
+      x.type = 'button'; x.className = 'm-ico'; x.id = 'mcExp';
+      x.setAttribute('aria-label', 'Export this count');
+      x.innerHTML = '<i class="ti ti-download" aria-hidden="true"></i>';
+      x.addEventListener('click', hojaExportar);
+      g.appendChild(x);
+    }
+    b.classList.add('m-con-exp');
+  }
+  function hojaExportar() {
+    const X = window.BarStockCountExport;
+    if (!X || !_rep || document.getElementById('mSheet')) return;
+    const rep = _rep;
+    const hoja = document.createElement('div');
+    hoja.className = 'm-sheet';
+    // El id: las reglas de la hoja se apoyan en él para ganarle al radio
+    // de app.css (cabecera de mobile-app.css).
+    hoja.id = 'mSheet';
+    hoja.innerHTML = `<div class="m-sheet-bg"></div>
+      <div class="m-sheet-box" role="dialog" aria-label="Export this count">
+        <div class="m-sheet-grip"></div>
+        <div class="m-sheet-t">Export ${esc(dia(rep.fecha, true))}</div>
+        ${X.OPCIONES.map(o => `<button type="button" class="m-sheet-op" data-exp="${esc(o.k)}"><span><i class="ti ${esc(o.icon)}" aria-hidden="true"></i> ${esc(o.label)}</span></button>`).join('')}
+      </div>`;
+    document.body.appendChild(hoja);
+    const cerrarH = () => hoja.remove();
+    if (window.BarStockSheet) window.BarStockSheet.enganchar(hoja, cerrarH);
+    hoja.querySelector('.m-sheet-bg').onclick = cerrarH;
+    hoja.querySelectorAll('[data-exp]').forEach(op => {
+      // Dentro del mismo toque: la hoja de compartir del iPhone sólo se
+      // abre desde un gesto del usuario.
+      op.onclick = () => {
+        cerrarH();
+        X.exportar(rep, op.dataset.exp).catch(e => {
+          if (window.BarStockToast) window.BarStockToast.show('Could not export: ' + ((e && e.message) || e));
+        });
+      };
+    });
   }
 
   // ── La lista ──
@@ -236,6 +290,7 @@
     if (_el) _el.remove();
     _el = null; _sel = null; _rep = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }
+    botonExportar(false);
     const m = M();
     if (m && m.salirBanda) m.salirBanda();
     if (m && m.sinPestana) m.sinPestana(false);

@@ -114,7 +114,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~210 módulos
+Frontend estático, sin build. `index.html` es un monolito y hay ~212 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
 en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
 
@@ -124,7 +124,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 217 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 218 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1223,6 +1223,30 @@ sección de hoy vive tal cual dentro del armazón.
   dos. La hoja de Time Machine (`mobile-time-machine.js`) se quitó; "Time
   Machine" queda para los respaldos de antes de borrar. Pruebas:
   `test-count-report`, `test-counts-escritorio` y `test-counts-telefono`.
+  **Exportar un conteo, PDF y Excel** (Axel, 2026-12-07, lámina "Count
+  export"; en develop y en main a la vez, sólo este cambio):
+  `src/count-export.js`, del MISMO reporte de la pantalla (no calcula
+  nada). En el escritorio, D2: Export es la acción azul del header del
+  reporte (como el de Orders), y para dejarle sitio Count before / after
+  pasaron a afinar y Sort a ⋯. En el teléfono, T2 en azul: dentro de un
+  conteo, ⤓ (`#mcExp`) va en la banda en el sitio de la campana, con el
+  cristal azul de Done; la campana se esconde (`#mBand.m-con-exp`) y
+  vuelve al salir. Los dos abren PDF, Excel o los dos (`OPCIONES`); el
+  teléfono los da a la hoja de compartir del iPhone. PDF opción A: la
+  cabecera del Cost Report (salió a `src/pdf-cabecera.js`, UNA para los
+  dos; comprobado que el Cost Report sale igual), el resumen, a dónde se
+  fue el dinero y todos los productos. Excel: Products y Summary, números
+  como números. Las decisiones: (1) Ordered y Arrived las dos; Arrived es
+  lo que el Live sabía al CERRAR (`live_expected.arrived`) y no se
+  recalcula: una factura que entra después no lo cambia, y se ve porque
+  Ordered va al lado (Ordered es `inventory_snapshots.ordered` de la
+  semana del ciclo, `x.pedido` en count-report); (2) lo que Toast no vende,
+  al final, con Used = started + arrived − counted y sin diferencia; (3) un
+  conteo de antes del 15 de noviembre, sólo Started, Ordered y Counted con
+  una línea que lo dice; (4) sin "Money", sin columnas de dinero ("On the
+  shelf" sigue en dólares, como en la pantalla). En el PDF sólo va lo que
+  dibuja su letra (`pdfTxt`: → y − pasan a ASCII). Prueba:
+  `test-count-export`.
 - **LOS PIES DEL ESCRITORIO: UNA barra de cristal** (Axel, 2026-11-26,
   lámina "Quick order & To buy · the footer", A: "ese pie está HORRIBLE";
   "aplícalo a TODAS las pantallas que llevan barras de ese estilo"). Open
@@ -1735,7 +1759,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 217 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 218 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

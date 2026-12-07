@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261206-232148",
+    "items": [
+      "Export a count to PDF or Excel from Counts"
+    ]
+  },
+  {
     "build": "20261206-082741",
     "items": [
       "iPhone autofill fills the email again at login"
@@ -169,12 +175,6 @@
   },
   {
     "build": "20261204-174038",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261204-172126",
     "items": [
       "Behind-the-scenes fixes"
     ]

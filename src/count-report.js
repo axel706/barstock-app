@@ -207,8 +207,8 @@
   //   esos ciclos), master }
   function armarReporte(d) {
     const G = D();
-    const precio = new Map(), par = new Map();
-    for (const r of d.master || []) if (r && r.item) { precio.set(r.item, num(r.value)); par.set(r.item, num(r.suggested)); }
+    const precio = new Map(), par = new Map(), prov = new Map();
+    for (const r of d.master || []) if (r && r.item) { precio.set(r.item, num(r.value)); par.set(r.item, num(r.suggested)); prov.set(r.item, r.vendor || ''); }
     const foto = (sem) => new Map((d.fotos || []).filter(f => f.week_start === sem && f.item_name).map(f => [f.item_name, f]));
     const ahora = foto(d.semana), antes = d.previa ? foto(d.previa) : new Map();
     const ciclo = d.ciclo && !G.corto(d.ciclo) ? d.ciclo : null;
@@ -227,6 +227,13 @@
       const fs = fila.get(item), f = fs && fs[0];
       const a = antes.get(item), w = ahora.get(item);
       const x = { item, par: par.get(item) || 0, nuevo: !a && !!(w && num(w.on_hand_start) > 0) };
+      // Lo PEDIDO en la semana del ciclo: la fila de Pour·IQ abierta por el
+      // conteo de antes (filaDelPedido la llena). Va al lado de lo que
+      // llegó en el archivo exportado (Axel, 2026-12-07, decisión 1: "las
+      // dos columnas"): lo que llegó es lo que el Live sabía al cerrar, y
+      // si no cuadran se ve. null sin la fila: un 0 diría "no se pidió".
+      x.pedido = a && a.ordered != null ? num(a.ordered) : null;
+      x.vendor = prov.get(item) || '';
       x.tenia = f ? num(f.start_count) : (a ? num(a.on_hand_start) : null);
       if (f) {
         x.entro = num(f.arrived); x.vendido = num(f.sold); x.contado = num(f.counted);
@@ -259,6 +266,9 @@
     const pDe = new Map();
     for (const f of (ciclo ? (d.filas || []).filter(f => f.cycle_id === ciclo.id) : [])) if (num(f.unit_price) > 0) pDe.set(f.item_name, num(f.unit_price));
     const precioDe = (item) => pDe.get(item) || precio.get(item) || 0;
+    // El precio de cada fila, el MISMO de su dinero y del resumen: lo pide
+    // el Excel exportado (count-export.js) para su columna "Unit $".
+    for (const x of filas) x.precio = precioDe(x.item) || null;
     const valor = (m) => { let t = 0; for (const [item, f] of m) t += num(f.on_hand_start) * precioDe(item); return r2(t); };
     const botellas = (m) => { let t = 0; for (const f of m.values()) t += num(f.on_hand_start); return r1(t); };
     const ciclar = ciclo ? (d.filas || []).filter(f => f.cycle_id === ciclo.id) : [];
@@ -423,6 +433,9 @@
       fotos, ciclo, ciclos, filas: b.filas, master });
     rep.semanas = armarSemanas(b.ciclos, b.filas, rep.sinCiclo ? null : ciclo);
     rep.anterior = previa ? previa.semana : null;
+    // La fecha del conteo de antes: el archivo exportado dice "Since the
+    // count of Sun Nov 22" (count-export.js).
+    rep.fechaAnterior = previa ? previa.sesion.finished_at : null;
     rep.siguiente = i > 0 ? ss[i - 1].semana : null;
     rep.reconteos = ss[i].reconteos;
     return rep;
