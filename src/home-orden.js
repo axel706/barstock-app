@@ -99,6 +99,32 @@
     const fin = (!cerrado && ymd(ph) === domingo) ? domingo : domingo + 7 * 864e5;
     return new Date(fin).toISOString().slice(0, 10);
   }
+  // ── El conteo atrasado (Axel, 2026-12-07, lámina "Cycle card · count
+  // overdue", opción C) ──────────────────────────────────────────────
+  //
+  // En Will's & Bill's no se cerró el conteo del domingo 6 y la tarjeta
+  // del ciclo del escritorio pintó del 29 de noviembre al 13 de diciembre
+  // (finCiclo salta al domingo siguiente: es lo que quiere Running out),
+  // quince renglones en el alto de siete, con "Day 1 of 7" y "Count Sun
+  // 13". Un ciclo atrasado no tiene "semana": tiene un domingo que pasó.
+  //
+  // → null a tiempo, o { debia: 'AAAA-MM-DD' (el domingo que tocaba),
+  //   dias: cuántos días van desde él }.
+  // El domingo que tocaba es el PRIMERO estrictamente después del día en
+  // que se abrió el ciclo: un ciclo abierto el domingo (el conteo de ese
+  // domingo, antes o después de las 4) cuenta el siguiente; uno abierto
+  // el lunes (el conteo que se hizo tarde), el domingo de esa semana. El
+  // domingo mismo no es atraso: es el día de contar. Desde el lunes, sí.
+  function atraso(o) {
+    const r = o.resetAt ? new Date(o.resetAt).getTime() : NaN;
+    if (isNaN(r)) return null;
+    const pr = partes(r), ph = partes(o.ahora);
+    const debia = Date.UTC(pr.y, pr.m - 1, pr.d) + (7 - pr.dow) * 864e5;
+    const dias = Math.round((Date.UTC(ph.y, ph.m - 1, ph.d) - debia) / 864e5);
+    if (dias < 1) return null;
+    return { debia: new Date(debia).toISOString().slice(0, 10), dias };
+  }
+
   // El de ahora, con el resetAt del ciclo. null sin el módulo del ciclo:
   // quien llama sigue como antes (los siete días).
   function finCicloAhora() {
@@ -107,5 +133,5 @@
     return finCiclo({ ahora: Date.now(), resetAt: W.resetAt() });
   }
 
-  window.BarStockHomeOrden = { primera, corte, finCiclo, finCicloAhora, HORA };
+  window.BarStockHomeOrden = { primera, corte, finCiclo, finCicloAhora, atraso, HORA };
 })();

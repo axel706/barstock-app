@@ -797,7 +797,13 @@
       hora: HO && HO.HORA != null ? (HO.HORA % 12 || 12) + (HO.HORA < 12 ? ' AM' : ' PM') : '4 PM'
     });
 
+    // El conteo atrasado (opción C de la lámina "Cycle card · count
+    // overdue"): sólo lo pinta el escritorio; el teléfono sigue con su
+    // pista. Con la semana saltada no hay atraso (el salto abre ciclo).
+    const atr = !salto && HO && HO.atraso && inicio ? HO.atraso({ ahora: Date.now(), resetAt: inicio }) : null;
+
     return Object.assign({
+      atraso: atr ? atrasoDe(atr, inicio, cuenta, SK) : null,
       tono: viejo && !salto ? 'amber' : 'teal',
       k: 'Cycle open',
       tt: fecha ? 'Since ' + fecha : 'Open',
@@ -874,6 +880,47 @@
   }
   let _saltosDe = null;
 
+  // ── La tarjeta del conteo atrasado, en el escritorio ─────────────────
+  // (Axel, 2026-12-07, lámina "Cycle card · count overdue", C: "Just the
+  // overdue count".) Sin lista de días: lo que se juntó desde el conteo,
+  // el domingo que pasó sin contar y hoy. El título dice cuándo tocaba
+  // ("Was due Sun Dec 6") y la cifra cuánto va ("1d late"). Las acciones:
+  // Count now, que es el mismo Restart de siempre (el paso 1 del domingo:
+  // on hand a cero, con sus dos preguntas) y luego el escáner, y Skip week.
+  function atrasoDe(atr, inicio, cuenta, SK) {
+    const fU = (k, o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(k + 'T12:00:00Z'));
+    const debia = fU(atr.debia, { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
+    const domingo = fU(atr.debia, { weekday: 'short' }) + ' ' + Number(atr.debia.slice(8));
+    const desde = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date(inicio));
+    const junto = [];
+    if (_entregas && _entregas.n) junto.push('<em>' + _entregas.n + (_entregas.n === 1 ? ' delivery' : ' deliveries') + '</em> in');
+    const LC = window.BarStockLiveCache;
+    const dl = veDinero() && LC && LC.dinero ? LC.dinero() : null;
+    if (dl && dl.vendido > 0) junto.push('<em>$' + Math.round(dl.vendido).toLocaleString('en-US') + '</em> sold in Toast');
+    if (!junto.length) junto.push('<em>' + contados() + ' items</em> counted');
+    return {
+      titulo: 'Was due ' + debia,
+      amt: atr.dias + 'd late',
+      dias: [
+        { u: 'Since ' + desde, ev: [junto.join(' · ')] },
+        { u: domingo, mal: true, ev: ['Count missed'] },
+        { u: 'Today', hoy: true, ev: ['Live keeps going from ' + desde + '.', '<span>The longer it waits, the less Live can be trusted.</span>'] }
+      ],
+      go: cuenta ? contarAhora : null,
+      go2: cuenta && SK ? saltarSemana : null
+    };
+  }
+
+  // Count now: el Restart de siempre y, si de verdad abrió el ciclo
+  // (resetAt cambió: Cancel no lo cambia), el escáner.
+  async function contarAhora() {
+    const W = window.BarStockWeeklyCycle;
+    const antes = W && W.resetAt ? W.resetAt() : null;
+    await reiniciar();
+    const despues = W && W.resetAt ? W.resetAt() : null;
+    if (despues && despues !== antes && window.BarStockScanCount && window.BarStockScanCount.open) window.BarStockScanCount.open();
+  }
+
   // ── Saltar la semana / deshacerlo ──────────────────────────────────
   // Lo que pasa, dicho antes de decidir: el on hand NO se toca (eso es
   // lo que lo distingue de Restart), las órdenes se abren y el LIVE
@@ -948,7 +995,7 @@
     });
     if (!ok) return;
     const W = window.BarStockWeeklyCycle;
-    if (W && W.reiniciar) W.reiniciar({ yaConfirmado: true });
+    if (W && W.reiniciar) await W.reiniciar({ yaConfirmado: true });
   }
 
   // El mismo descarte que la pantalla del ciclo: tira el conteo, deja
@@ -3694,7 +3741,7 @@
     alCambiar(fn) { _oyentes.add(fn); return () => _oyentes.delete(fn); },
     // La semana del ciclo día por día (la cuenta de la tarjeta del ciclo
     // del escritorio), para las pruebas.
-    _diasDelCiclo: diasDelCiclo,
+    _diasDelCiclo: diasDelCiclo, _atrasoDe: atrasoDe,
     _ordenesDelCiclo: ordenesDelCiclo,
     // La tarjeta de Toast, pintada en otra caja (el Home del escritorio).
     ventas: (caja, repintar, opts) => pintarVentasEn(caja, repintar || (() => pintarVentasEn(caja, null, opts)), opts)

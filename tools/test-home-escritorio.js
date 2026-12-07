@@ -602,6 +602,28 @@ const H = () => D.getElementById('dkHome');
     prueba('y su estilo: hecho, hoy, el domingo de contar', /\.dkh-semana \.hoy i \{/.test(CSS_DH) && /\.dkh-semana \.cuenta i \{/.test(CSS_DH));
   }
 
+  grupo('7e2. El conteo atrasado (lámina "Cycle card · count overdue", C)');
+  {
+    // Pasado el domingo sin contar, la semana iba del día en que se abrió
+    // al domingo SIGUIENTE: quince renglones en el alto de siete.
+    const w2 = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', url: 'https://x.test/' }).window;
+    w2.console = { log() {}, warn() {}, error() {} };
+    w2.state = { master: [], orderHistory: [] };
+    w2.eval(leer('src/mobile-home.js'));
+    const A = w2.BarStockMobileHome._atrasoDe ? w2.BarStockMobileHome._atrasoDe({ debia: '2026-12-06', dias: 1 }, '2026-11-30T02:30:00Z', true, {}) : null;
+    const t = (x) => x.ev.join(' ').replace(/<[^>]+>/g, '');
+    prueba('cuándo tocaba y cuánto va', !!A && A.titulo === 'Was due Sun Dec 6' && A.amt === '1d late', A && A.titulo + ' / ' + A.amt);
+    prueba('tres renglones: desde el conteo, el domingo que pasó, hoy', !!A && A.dias.length === 3 && /^Since Nov 29$/.test(A.dias[0].u)
+      && A.dias[1].u === 'Sun 6' && A.dias[1].mal && /Count missed/.test(t(A.dias[1])) && A.dias[2].hoy && /Live keeps going from Nov 29/.test(t(A.dias[2])));
+    prueba('Count now y Skip week con permiso; sin él, ninguno', !!A && typeof A.go === 'function' && typeof A.go2 === 'function'
+      && (() => { const B = w2.BarStockMobileHome._atrasoDe({ debia: '2026-12-06', dias: 1 }, '2026-11-30T02:30:00Z', false, {}); return !B.go && !B.go2; })());
+    prueba('Count now es el Restart de siempre y luego el escáner', /async function contarAhora\(\)[\s\S]{0,300}await reiniciar\(\);[\s\S]{0,200}BarStockScanCount\.open\(\)/.test(leer('src/mobile-home.js')));
+    prueba('el escritorio la pinta en su lugar, sin la semana ni "Day N of 7"', /if \(c\.atraso\) return tarjetaAtraso\(c, i, clase\);/.test(DH)
+      && /function tarjetaAtraso[\s\S]{0,400}dkh-atraso[\s\S]{0,1000}Count overdue/.test(DH) && !/Day ' \+/.test(DH.slice(DH.indexOf('function tarjetaAtraso'), DH.indexOf('// ── Transfers, sin nada que confirmar'))));
+    prueba('sus renglones no se reparten el alto: cada uno en los suyos', /\.dkh-semana\.dkh-atraso \{ flex: 0 0 auto;/.test(CSS_DH) && /\.dkh-atraso p \{ white-space: normal; \}/.test(CSS_DH));
+    prueba('el teléfono no la pinta', !/tarjetaAtraso|dkh-atraso/.test(leer('src/mobile-home.js')));
+  }
+
   grupo('7f. Orders placed: las órdenes del ciclo (lámina 2A)');
   {
     const w3 = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', url: 'https://x.test/' }).window;

@@ -147,6 +147,24 @@ grupo('hasta cuándo es "esta semana": el domingo del ciclo (Axel, 2026-11-19)')
   prueba('lunes 23 sin contar todavía → el domingo 29, no una lista vacía', f('2026-11-23T15:00:00Z', cerradoDom15) === '2026-11-29');
   prueba('el domingo por la mañana, antes del corte → ese domingo', f('2026-11-22T15:00:00Z', cerradoDom15) === '2026-11-22');
 }
+grupo('el conteo atrasado: el domingo que pasó sin contar (Axel, 2026-12-07)');
+{
+  // Will's & Bill's: abierto el domingo 29 de noviembre (el conteo de ese
+  // día) y sin cerrar el del domingo 6. El lunes 7 la tarjeta pintaba del
+  // 29 al 13 ("Day 1 of 7").
+  const a = (ahora, resetAt) => HO.atraso ? HO.atraso({ ahora: T(ahora), resetAt }) : 'sin atraso()';
+  const abierto29 = '2026-11-30T02:30:00Z';         // domingo 29, 9:30 PM NY
+  const lunes7 = a('2026-12-07T15:00:00Z', abierto29);
+  prueba('lunes 7 sin contar el 6 → tocaba el domingo 6, 1 día tarde', lunes7 && lunes7.debia === '2026-12-06' && lunes7.dias === 1, JSON.stringify(lunes7));
+  prueba('el domingo 6 mismo, por la noche, no es atraso: es el día de contar', a('2026-12-07T03:00:00Z', abierto29) === null);
+  prueba('el sábado 5, a tiempo', a('2026-12-05T20:00:00Z', abierto29) === null);
+  const mier9 = a('2026-12-09T15:00:00Z', abierto29);
+  prueba('miércoles 9 → 3 días tarde, del mismo domingo 6', mier9 && mier9.debia === '2026-12-06' && mier9.dias === 3);
+  prueba('abierto el domingo 6 (contado ese día) → el lunes 7 va a tiempo', a('2026-12-07T15:00:00Z', '2026-12-06T19:00:00Z') === null);
+  prueba('contado tarde, el lunes 7 → lo siguiente es el domingo 13', a('2026-12-10T15:00:00Z', '2026-12-07T23:00:00Z') === null
+    && a('2026-12-14T15:00:00Z', '2026-12-07T23:00:00Z').debia === '2026-12-13');
+  prueba('sin ciclo, nada', a('2026-12-07T15:00:00Z', null) === null);
+}
 {
   const html = leer('index.html');
   const i = (f) => html.indexOf('src/' + f + '?v=');
