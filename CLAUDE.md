@@ -1811,6 +1811,13 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
 - `sin-botella.js` → `await bsSinBotella()` — lo que Toast vende y la cuenta
   del LIVE no resta de ninguna botella, con su motivo, y lo marcado "no es
   del inventario" con lo que vendió
+- `bebidas.js` → `await bsBebidas()` / `bsBebidas(60, 'Margarita')` —
+  TODO lo que Toast vendió de bebida, una fila por artículo y
+  combinación de modificadores, con cómo la cuenta el LIVE (de qué
+  botellas resta y cuántas onzas por trago, y por qué camino: receta,
+  Liquor from Toast…) y lo que NO se resta con su motivo (la fuga).
+  Cada combinación pasa por `toast-usage.calcular`, la cuenta del LIVE.
+  Baja un CSV con todo (Axel, 2026-12-07)
 - `toast.js` → `await bsToast('ping')` — qué contesta Toast (`ping`,
   `restaurant`, `menu`, `orders`, `drinks`, `wine`, `sales`), a través de `api/integrations.js`.
   `await bsToastVentas('liquor')` es el DINERO vendido hoy por categoría
