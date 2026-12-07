@@ -52,15 +52,26 @@
             // le diste al escribirla, si al emparejarla con Toast cambió.
             // `tambien`: otros nombres de Toast con la misma receta
             // ("Same as…").
-            const recetas = filas.map(x => ({
-              id: x.id, tipo: x.tipo, nombre: x.toast_name, titulo: x.name || x.toast_name,
-              tambien: Array.isArray(x.also) ? x.also : [], hh: !!x.happy_hour,
-              precio: x.price == null ? null : Number(x.price), nota: x.note || '', pendiente: x.pending || '',
-              lineas: (x.toast_recipe_lines || []).map(l => ({
+            // `pending` ("Not on the sheet.") lo puso la migración 029 a lo
+            // que no venía en la hoja de Axel. Sólo vale mientras la receta
+            // no tenga líneas: hasta el 2026-12-07 guardarlas no lo
+            // quitaba, y el Bloody Mary y la Margarita, ya escritos, seguían
+            // "Recipe missing" en la pantalla y fuera del LIVE (toast-usage
+            // mira `pendiente` antes que las líneas). Con líneas manda lo
+            // escrito, aunque la marca vieja siga en la base.
+            const recetas = filas.map(x => {
+              const lineas = (x.toast_recipe_lines || []).map(l => ({
                 id: l.id, etiqueta: l.label, oz: Number(l.oz), producto: l.item_name || null,
                 eleccion: !!l.chosen, soloCon: l.only_with || null, sinCon: l.not_with || []
-              }))
-            }));
+              }));
+              return {
+                id: x.id, tipo: x.tipo, nombre: x.toast_name, titulo: x.name || x.toast_name,
+                tambien: Array.isArray(x.also) ? x.also : [], hh: !!x.happy_hour,
+                precio: x.price == null ? null : Number(x.price), nota: x.note || '',
+                pendiente: lineas.length ? '' : (x.pending || ''), _marca: !!x.pending,
+                lineas
+              };
+            });
             _d = { estado: 'listo', locationId, recetas, productos };
           }
         }
@@ -218,8 +229,13 @@
     if (nuevas.length) {
       await pedir('toast_recipe_lines', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(nuevas) });
     }
-    if (!!o.hh !== R.hh) {
-      await pedir('toast_recipes?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ happy_hour: !!o.hh }) });
+    // Escrita con líneas, deja de faltar también en la base (ver cargar).
+    // Sin líneas la marca se queda: "no se sabe" no es "no gasta nada".
+    const cambioR = {};
+    if (!!o.hh !== R.hh) cambioR.happy_hour = !!o.hh;
+    if (R._marca && o.lineas.length) cambioR.pending = null;
+    if (Object.keys(cambioR).length) {
+      await pedir('toast_recipes?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(cambioR) });
     }
     const fuera = R.lineas.filter(l => !quedan.has(l.id)).map(l => l.id);
     if (fuera.length) await pedir('toast_recipe_lines?id=in.(' + fuera.join(',') + ')', { method: 'DELETE' });

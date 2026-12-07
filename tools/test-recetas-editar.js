@@ -224,6 +224,38 @@ grupo('3 · editar');
   prueba('y deja de estar en la pantalla', !receta(w, 'Espresso Martini'));
 }
 
+// Axel, 2026-12-07: escribió el Bloody Mary y la Margarita y seguían
+// diciendo "Recipe missing". La migración 029 las cargó con `pending`
+// ("Not on the sheet.") y guardar las líneas no lo quitaba; el LIVE mira
+// `pending` antes que las líneas, así que lo vendido no restaba de nada.
+grupo('3b · una receta de la hoja que faltaba: escrita, deja de faltar');
+{
+  const w = entorno();
+  w.__db.toast_recipes.push({ id: 3, location_id: 'loc', tipo: 'cocktail', toast_name: 'Bloody Mary', name: null, also: [], happy_hour: false, price: null, note: null, pending: 'Not on the sheet.' });
+  // Una que ya se escribió antes del arreglo: líneas Y la marca vieja.
+  w.__db.toast_recipes.push({ id: 4, location_id: 'loc', tipo: 'cocktail', toast_name: 'Margarita', name: null, also: [], happy_hour: false, price: null, note: null, pending: 'Not on the sheet.' });
+  w.__db.toast_recipe_lines.push({ id: 40, recipe_id: 4, position: 0, label: 'Casamigos Blanco', item_name: 'Casamigos Blanco', oz: 1.5, chosen: false, only_with: null, not_with: [] });
+  await R(w).cargar();
+  prueba('sin líneas sigue faltando', receta(w, 'Bloody Mary').pendiente === 'Not on the sheet.');
+  prueba('con líneas (aunque la marca vieja siga en la base) ya no falta', receta(w, 'Margarita').pendiente === '', JSON.stringify(receta(w, 'Margarita')));
+  await R(w).guardarReceta(3, { hh: false, lineas: [{ producto: 'Triage Vodka', oz: 1.5 }] });
+  prueba('guardarla con líneas borra la marca en la base', w.__db.toast_recipes.find(x => x.id === 3).pending === null, JSON.stringify(w.__db.toast_recipes.find(x => x.id === 3)));
+  prueba('y en la pantalla ya no falta', receta(w, 'Bloody Mary').pendiente === '');
+  const U = w.BarStockToastUsage;
+  const c = U.calcular([
+    { business_date: '2026-12-06', toast_item_guid: 'g-bm', toast_item_name: 'Bloody Mary', mods: '', quantity: 4, sales_category: 'Liquor' },
+    { business_date: '2026-12-06', toast_item_guid: 'g-mg', toast_item_name: 'Margarita', mods: '', quantity: 2, sales_category: 'Liquor' }
+  ], [], R(w).recetas(), { 'Triage Vodka': 750, 'Casamigos Blanco': 750 });
+  const bot = n => (c.productos.find(p => p.producto === n) || {}).botellas || 0;
+  prueba('el LIVE resta lo vendido de las dos', Math.abs(bot('Triage Vodka') - 4 * 1.5 * 29.5735 / 750) < 0.001 &&
+    Math.abs(bot('Casamigos Blanco') - 2 * 1.5 * 29.5735 / 750) < 0.001, JSON.stringify(c.sinConvertir));
+  await R(w).guardarReceta(3, { hh: false, lineas: [] });
+  prueba('quitarle todas las líneas no la marca como hecha: vuelve a faltar en el LIVE', (() => {
+    const c2 = U.calcular([{ business_date: '2026-12-06', toast_item_guid: 'g-bm', toast_item_name: 'Bloody Mary', mods: '', quantity: 4, sales_category: 'Liquor' }], [], R(w).recetas(), { 'Triage Vodka': 750 });
+    return !c2.productos.length && JSON.stringify(c2.sinConvertir).includes('Recipe missing');
+  })());
+}
+
 grupo('4 · emparejar con Toast una receta que no casa');
 {
   const w = entorno();

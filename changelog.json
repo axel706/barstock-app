@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261207-012703",
+    "items": [
+      "Written recipes no longer say \"Recipe missing\"",
+      "Their drinks now count in Live"
+    ]
+  },
+  {
     "build": "20261207-005549",
     "items": [
       "The cycle card says when a count is overdue"
@@ -174,13 +181,6 @@
     "items": [
       "TripleSeat events load once a day, no more 429s",
       "Events card shows when the events were last read"
-    ]
-  },
-  {
-    "build": "20261202-203617",
-    "items": [
-      "TripleSeat says when it limits requests",
-      "Locations reads events less often"
     ]
   }
 ]
