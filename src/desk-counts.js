@@ -49,6 +49,7 @@
     // "Sun Nov 23", sin la coma que pone toLocaleDateString con el día.
     return largo ? d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }) + ' ' + md : md;
   };
+  const avisar = (t) => { if (window.BarStockToast) window.BarStockToast.show(t); else alert(t); };
   const hora = (iso) => { const d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); };
 
   let _sec = null, _base = null, _rep = null, _sel = null, _error = '', _cargando = false;
@@ -256,26 +257,43 @@
     titulo: () => (_sel && _rep ? [{ t: 'Counts', miga: 'lista' }, dia(_rep.fecha, true)] : _sel ? [{ t: 'Counts', miga: 'lista' }, '…'] : 'Counts'),
     alTitulo() { if (_sel) aLista(); else if (window.scrollTo) window.scrollTo(0, 0); },
     vistas() { return ''; },
+    // Export, la acción azul de la sección (Axel, 2026-12-07, lámina
+    // "Count export", D2: "como Export de Orders"). Para dejarle su sitio,
+    // Count before / after pasan a afinar, junto al filtro, y Sort se va a
+    // ⋯ con sus órdenes a la vista (la marca en el que está puesto).
     afinar() {
       const D = DH();
       if (!_sel || !_rep) return [D.vacio(), D.vacio(), D.vacio()];
-      const o = ordenes().find(x => x[0] === _orden);
       return [D.campo({ id: 'dknQ', icon: 'ti-search', placeholder: 'Product', value: _q }),
-        D.boton({ acc: 'orden', icon: 'ti-arrows-sort', label: 'Sort', en: _orden !== 'pide', valor: 'Sort: ' + (o ? o[1] : '') }), D.vacio()];
+        D.boton({ acc: 'antes', icon: 'ti-chevron-left', label: 'Count before', apagado: !_rep.anterior }),
+        D.boton({ acc: 'despues', icon: 'ti-chevron-right', label: 'Count after', apagado: !_rep.siguiente })];
     },
     acciones() {
       const D = DH();
       if (!_sel || !_rep) return [D.vacio(), D.vacio()];
-      return [D.boton({ acc: 'antes', icon: 'ti-chevron-left', label: 'Count before', apagado: !_rep.anterior }),
-        D.boton({ acc: 'despues', icon: 'ti-chevron-right', label: 'Count after', apagado: !_rep.siguiente })];
+      return [D.boton({ acc: 'exportar', icon: 'ti-download', label: 'Export', tono: 'azul' }), D.vacio()];
     },
-    extras() { return []; },
+    extras() {
+      if (!_sel || !_rep) return [];
+      return [{ h: 'Sort' }].concat(ordenes().map(([v, l]) => ({ icon: 'ti-arrows-sort', label: l, on: _orden === v,
+        fn: () => { _orden = v; pintarTabla(); } })));
+    },
     alClic(ev, t) {
       const k = t.dataset.dkc;
       if (k === 'miga') return aLista();
       if (k === 'antes' && _rep && _rep.anterior) return abrirConteo(_rep.anterior);
       if (k === 'despues' && _rep && _rep.siguiente) return abrirConteo(_rep.siguiente);
-      if (k === 'orden') DH().menu(t, [{ h: 'Sort' }].concat(ordenes().map(([v, l]) => ({ icon: _orden === v ? 'ti-check' : 'ti-point', label: l, fn: () => { _orden = v; pintarTabla(); DH().refrescar('counts'); } }))));
+      if (k === 'exportar' && _rep) {
+        const D = DH();
+        if (D.abiertoMenu()) { D.cerrarMenu(); return; }
+        const X = window.BarStockCountExport;
+        if (!X) return avisar('Export did not load. Reload the app.');
+        // El reporte que se exporta es el que está a la vista: si el
+        // usuario pasa a otro conteo mientras se arma, no cambia.
+        const rep = _rep;
+        D.menu(t, [{ h: 'Export ' + dia(rep.fecha, true) }].concat(X.OPCIONES.map(o => ({ icon: o.icon, label: o.label,
+          fn: () => X.exportar(rep, o.k).catch(e => avisar('Could not export: ' + ((e && e.message) || e))) }))));
+      }
     },
     alEscribir(ev) {
       if (ev.target.id !== 'dknQ') return;

@@ -95,7 +95,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp331">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp331exp">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -464,7 +464,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261206-084750</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261206-233509</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5721,7 +5721,9 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/live-diagnostico.js?v=ld4"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
-<script src="src/count-report.js?v=cr6"></script>
+<script src="src/count-report.js?v=cr7"></script>
+<script src="src/pdf-cabecera.js?v=1"></script>
+<script src="src/count-export.js?v=1"></script>
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8e"></script>
@@ -5780,7 +5782,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
-<script src="src/mobile-counts.js?v=mc3"></script>
+<script src="src/mobile-counts.js?v=mc4"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal8"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
@@ -5902,7 +5904,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/place-order.js?v=po2"></script>
 <script src="src/quick-order.js?v=qo3"></script>
 <script src="src/cost-report-cloud.js"></script>
-<script src="src/cost-report.js"></script>
+<script src="src/cost-report.js?v=3"></script>
 <script src="src/cost-report-steps.js?v=snap2"></script>
 
 <!-- BARSTOCK ORDERS REALTIME CLEAN START -->
@@ -6509,7 +6511,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/desk-tripleseat.js?v=dktr6"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn7"></script>
+<script src="src/desk-counts.js?v=dkn8"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261206-233509",
+    "items": [
+      "Export a count to PDF or Excel from Counts"
+    ]
+  },
+  {
     "build": "20261206-084750",
     "items": [
       "iPhone autofill fills the email again at login"
@@ -175,12 +181,6 @@
     "build": "20261202-201742",
     "items": [
       "Locations cards show at full size while loading"
-    ]
-  },
-  {
-    "build": "20261202-200417",
-    "items": [
-      "Locations screen is full screen: no tab bar underneath"
     ]
   }
 ]
