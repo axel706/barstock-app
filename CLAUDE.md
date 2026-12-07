@@ -2099,6 +2099,12 @@ que miente.
    `toast_name` y guarda el tuyo en `name`. Migración 036 (`name`,
    `also`). Los datos en `src/toast-recipes.js`, la pantalla en
    `src/mobile-toast-recipes.js`; la prueba, `test-recetas-editar`.
+   **`pending` sólo vale sin líneas** (2026-12-07): la 029 marcó lo que
+   no venía en la hoja ("Not on the sheet.") y guardar las líneas no lo
+   quitaba; el Bloody Mary y la Margarita, ya escritos, seguían "Recipe
+   missing" y fuera del LIVE (toast-usage mira `pendiente` antes que las
+   líneas). Ahora con líneas manda lo escrito al leer, y guardar con
+   líneas pone `pending` a null. Grupo 3b.
 6. El correo de la mañana. Resend ya está; la tarea diaria tiene que
    caber en una función de `api/` que ya exista (están las 12).
    **Diseño acordado (Axel, 2026-11-12, sobre lámina; sin construir):**
