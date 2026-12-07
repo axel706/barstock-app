@@ -83,14 +83,14 @@ function entorno(resp) {
   grupo('2 · Events: un renglón por evento, que se abre');
   const filas = () => Array.from(el().querySelectorAll('.m-trip-ev'));
   prueba('cuatro renglones: día, paquete, invitados y botellas', filas().length === 4 &&
-    /Silver/i.test(t(filas()[0])) && /88/.test(t(filas()[0])) && /≈17 btl/.test(t(filas()[0])), filas().map(t).join(' | '));
+    /Silver/i.test(t(filas()[0])) && /88/.test(t(filas()[0])) && /≈20 btl/.test(t(filas()[0])), filas().map(t).join(' | '));
   prueba('el bar sin reconocer, sin botellas', /not recognized/i.test(t(filas()[3])) && /30/.test(t(filas()[3])) && !/btl/.test(t(filas()[3])), t(filas()[3]));
   filas()[0].querySelector('[data-ev]').click();
   await esperar();
   const ab = filas()[0];
   prueba('al tocarlo: lo que incluye el paquete', /Draught, house wine, house liquor/.test(t(ab)), t(ab));
-  prueba('…el vino y el licor', /Wine 7/.test(t(ab)) && /Liquor 9/.test(t(ab)) && !!ab.querySelector('.m-trip-vl'), t(ab));
-  prueba('…y lo que más se lleva, con su número', /Nino Ardevi Prosecco Extra Dry Veneto Vintage 3\.9/.test(t(ab)) && /Triage Vodka 2\.5/.test(t(ab)), t(ab));
+  prueba('…el vino y el licor', /Wine 7/.test(t(ab)) && /Liquor 12/.test(t(ab)) && !!ab.querySelector('.m-trip-vl'), t(ab));
+  prueba('…y lo que más se lleva, con su número', /Nino Ardevi Prosecco Extra Dry Veneto Vintage 3(?!\.)/.test(t(ab)) && /Triage Vodka 2\.4/.test(t(ab)), t(ab));
 
   grupo('2b · el tipo de evento (Axel, 2026-12-01); la kitchen sheet se quitó');
   prueba('el tipo, una píldora junto al paquete', /Rehearsal dinner/.test(t(filas()[0].querySelector('.m-trip-ty'))) &&
@@ -119,7 +119,7 @@ function entorno(resp) {
   el().querySelector('#mtTabs [data-tab="bot"]').click();
   await esperar();
   const tri = Array.from(el().querySelectorAll('.m-trip-bt')).find(x => /^Triage Vodka/.test(t(x)));
-  prueba('cada producto con lo que se llevan los eventos y lo de más', !!tri && /2\.5/.test(t(tri)) && /\+2/.test(t(tri)), tri && t(tri));
+  prueba('cada producto con lo que se llevan los eventos y lo de más', !!tri && /2\.4/.test(t(tri)) && /\+2/.test(t(tri)), tri && t(tri));
   const grupos = Array.from(el().querySelectorAll('.m-trip-gk')).map(t);
   prueba('vino y licor aparte', grupos.join('|') === 'Wine|Liquor', grupos.join('|'));
   const wh = Array.from(el().querySelectorAll('.m-trip-bt')).find(x => /^White Haven/.test(t(x)));

@@ -82,13 +82,16 @@ grupo('2 · lo de más: lo de los eventos menos una semana típica');
 {
   const C = B.CONSUMO[15361];
   const sem = C.dias / 7;
-  const tipTriage = C.paquetes.silver.invitados * C.paquetes.silver.productos['Triage Vodka'] / 100 / sem;
+  // Las cifras se leen de CONSUMO, no se copian: se rehace cada pocos
+  // meses (2026-12-07) y lo que se prueba aquí es la cuenta, no el dato.
+  const triage = C.paquetes.silver.productos['Triage Vodka'];   // por 100 invitados
+  const tipTriage = C.paquetes.silver.invitados * triage / 100 / sem;
   const r = E.extra({ locacion: 15361, desde: '2026-12-01', hasta: '2026-12-08', eventos: [ev('2026-12-05', 'silver', 100)] });
   const t = (r.todos || []).find(x => x.producto === 'Triage Vodka');
-  prueba('un Silver de 100: Triage Vodka pide 2.83 por los eventos', t && cerca(t.eventos, 2.83), JSON.stringify(t));
+  prueba('un Silver de 100: Triage Vodka pide lo suyo por cada 100 invitados', t && cerca(t.eventos, triage), JSON.stringify(t));
   prueba('   menos lo de una semana típica', t && cerca(t.tipico, tipTriage), t && t.tipico + ' vs ' + tipTriage);
-  prueba('   y lo de más es la diferencia', t && cerca(t.extra, 2.83 - tipTriage), JSON.stringify(t));
-  prueba('   y dice de qué evento sale', t && t.de.length === 1 && t.de[0].dia === '2026-12-05' && cerca(t.de[0].botellas, 2.83), JSON.stringify(t && t.de));
+  prueba('   y lo de más es la diferencia', t && cerca(t.extra, triage - tipTriage), JSON.stringify(t));
+  prueba('   y dice de qué evento sale', t && t.de.length === 1 && t.de[0].dia === '2026-12-05' && cerca(t.de[0].botellas, triage), JSON.stringify(t && t.de));
   prueba('productos sólo trae lo que pide algo de más, lo mayor primero', r.productos.length > 0 && r.productos.every(x => x.extra > 0) &&
     r.productos.every((x, i, a) => !i || a[i - 1].extra >= x.extra), JSON.stringify(r.productos.slice(0, 3)));
 
@@ -107,17 +110,18 @@ grupo('2 · lo de más: lo de los eventos menos una semana típica');
   const f = E.extra({ locacion: 15361, desde: '2026-12-01', hasta: '2026-12-08',
     eventos: [ev('2026-11-30', 'silver', 100), ev('2026-12-08', 'silver', 100), ev('2026-12-07', 'silver', 50)] });
   const t3 = f.todos.find(x => x.producto === 'Triage Vodka');
-  prueba('sólo cuentan los eventos dentro de la ventana (hasta sin incluir)', t3 && cerca(t3.eventos, 2.83 / 2) && f.eventos.length === 1,
+  prueba('sólo cuentan los eventos dentro de la ventana (hasta sin incluir)', t3 && cerca(t3.eventos, triage / 2) && f.eventos.length === 1,
     JSON.stringify(t3) + ' ' + f.eventos.length);
 }
 
 grupo('2b · lo que se lleva UN evento (la pantalla TripleSeat, 2026-11-29)');
 {
+  const S = B.CONSUMO[15361].paquetes.silver;
   const d = E.delEvento && E.delEvento(15361, ev('2026-12-05', 'silver', 88));
-  prueba('un Silver de 88: lo que suele llevarse, con sus invitados (no los de otro)', d && cerca(d.total, 88 * 19.8 / 100) &&
-    cerca(d.productos[0].b, 88 * 4.38 / 100) && d.productos[0].producto === 'Nino Ardevi Prosecco Extra Dry Veneto Vintage', JSON.stringify(d && d.productos.slice(0, 2)));
+  prueba('un Silver de 88: lo que suele llevarse, con sus invitados (no los de otro)', d && cerca(d.total, 88 * S.por100 / 100) &&
+    cerca(d.productos[0].b, 88 * S.productos['Nino Ardevi Prosecco Extra Dry Veneto Vintage'] / 100) && d.productos[0].producto === 'Nino Ardevi Prosecco Extra Dry Veneto Vintage', JSON.stringify(d && d.productos.slice(0, 2)));
   const d30 = E.delEvento(15361, ev('2026-12-05', 'silver', 30));
-  prueba('…y uno de 30, lo suyo', d30 && cerca(d30.total, 30 * 19.8 / 100), d30 && d30.total);
+  prueba('…y uno de 30, lo suyo', d30 && cerca(d30.total, 30 * S.por100 / 100), d30 && d30.total);
   prueba('vino y licor por separado (por el nombre)', d && d.vino > 0 && d.licor > 0 && cerca(d.vino + d.licor, d.productos.reduce((t, x) => t + x.b, 0)),
     d && [d.vino, d.licor].join());
   prueba('Triage Vodka es licor, el Prosecco y el Canyon Oaks vino', E.esLicor('Triage Vodka') && E.esLicor('KAMORA COFFEE LIQUEUR') && E.esLicor('Phillips Triple Sec') &&
