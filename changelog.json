@@ -2,7 +2,8 @@
   {
     "build": "20261207-012703",
     "items": [
-      "Recipes you've written no longer say \"Recipe missing\", and their drinks now count in Live"
+      "Written recipes no longer say \"Recipe missing\"",
+      "Their drinks now count in Live"
     ]
   },
   {
