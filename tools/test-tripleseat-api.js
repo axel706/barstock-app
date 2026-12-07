@@ -613,7 +613,23 @@ grupo("los paquetes de Will's & Bill's, de su hoja \"Beverage Packages\" (Axel, 
   const nv = (BP.NIVELES_POR || {})[22225] || {};
   prueba('y las marcas de cada nivel (Gold y Silver de su hoja)', (nv.gold || []).includes('Woodford Reserve Bourbon') && (nv.silver || []).includes('Jose Cuervo Tequila') &&
     (nv.vinoPremium || []).includes('Riesling'));
-  prueba('Crown no cambia', (BP.NIVELES_POR || {})[15361] === BP.NIVELES && (BP.POR_LOCACION[15361] || []).length === 7);
+  prueba('Crown no cambia', (BP.NIVELES_POR || {})[15361] === BP.NIVELES && (BP.POR_LOCACION[15361] || []).length === 8);
+}
+grupo('Crown: Mimosa Open Bar (Axel, 2026-12-07: el Baby Shower del sábado 12 salía "Bar ?")');
+{
+  entorno();
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/7101.json': { status: 200, body: { event: { id: 7101, location_id: 15361,
+    documents: [{ id: 1, line_items: [
+      { display_name: '', category: 'Beverage', quantity: 30, price: '0.0',
+        description: 'Mimosa Open BarProsecco| assorted juices|soft drinks | coffee | Tea |iced tea |Lemonade | water 3 hours| per person' }] }] } } } };
+  const r = await llamar({ accion: 'detalle', params: { event_id: 7101 } });
+  const p = ((((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || [])[0] || {}).paquete || {};
+  prueba('reconocido aunque venga pegado a su texto, con sus 3 horas del texto', p.clave === 'mimosa' && p.nombre === 'Mimosa Open Bar' && p.horas === 3, JSON.stringify(p));
+  const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));
+  const m = BP.POR_LOCACION[15361].find(x => x.clave === 'mimosa') || {};
+  prueba('   sin tarifa inventada (la hoja de cocina no la dice) y con lo que incluye: prosecco y jugos', m.porHora === null && JSON.stringify(m.incluye) === '["mimosas"]', JSON.stringify(m));
+  prueba('   sin consumo medido: no se le inventan botellas', !((BP.CONSUMO[15361] || {}).paquetes || {}).mimosa);
+  prueba('   no es de Will\'s & Bill\'s', !BP.POR_LOCACION[22225].some(x => x.clave === 'mimosa'));
 }
 {
   const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));

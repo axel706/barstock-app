@@ -1878,6 +1878,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-hc-pk-platinum, .m-hc-pk-cosmo { background: #e2e8f0; color: #1e1b4b; }
   .m-hc-pk-tavern, .m-hc-pk-seasonal { background: #fda4af; color: #4c0519; }
   .m-hc-pk-brunch { background: #f9a8d4; color: #500724; }
+  /* Mimosa Open Bar de Crown (2026-12-07): el naranja de la mimosa. */
+  .m-hc-pk-mimosa { background: #fdba74; color: #431407; }
   .m-hc-pk-consumo { background: #93c5fd; color: #0b2a55; }
   .m-hc-pk-cash { background: #86efac; color: #052e16; }
   .m-hc-pk-no { background: rgba(245,158,11,.2); color: #fcd34d; box-shadow: inset 0 0 0 1px #f59e0b; }
