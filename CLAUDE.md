@@ -620,7 +620,17 @@ sección de hoy vive tal cual dentro del armazón.
   (`arrivesAt`, sólo lo que no ha llegado), lo que falta pedir hoy y el
   conteo "from 4 PM". Un día sin nada no se rellena. La cuenta es
   `diasDelCiclo` de mobile-home (en la tarjeta, `semana`); el teléfono
-  sigue con su pista.
+  sigue con su pista. **Con el conteo atrasado** (Axel, 2026-12-07,
+  lámina "Cycle card · count overdue", C: el domingo pasó sin cerrar el
+  conteo y la tarjeta pintaba quince días en el alto de siete, con "Day 1
+  of 7"), la tarjeta es otra: "Count overdue", "Was due Sun Dec 6" y "1d
+  late", tres renglones (lo que se juntó desde el conteo, el domingo que
+  pasó en rojo, hoy) y Count now en azul (el Restart de siempre, con sus
+  dos preguntas, y luego el escáner) junto a Skip week. Atrasado es desde
+  el día SIGUIENTE al primer domingo después del día en que se abrió el
+  ciclo (`home-orden.atraso`); el domingo mismo es el día de contar. Los
+  datos, `atrasoDe` de mobile-home; el teléfono no cambia. Pruebas: el
+  grupo del atraso de `test-home-orden` y 7e2 de `test-home-escritorio`.
 - **Orders placed en el escritorio** (lámina 2A, el mismo día): "Next:
   Southern Thu 4 PM" de título, los siete días desde hoy con el logo de
   lo que llega cada uno, y cada orden del ciclo (enviada en él o que

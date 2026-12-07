@@ -268,6 +268,17 @@
   #dkHome .dkh-semana .hoy i { background: #fde047; box-shadow: 0 0 0 4px rgba(253, 224, 71, .25); }
   #dkHome .dkh-semana .cuenta i { background: transparent; border: 2px solid #fff; }
   #dkHome .dkh-semana .fut p { color: rgba(255, 255, 255, .7); }
+  /* El conteo atrasado (lámina "Cycle card · count overdue", C): tres
+     renglones que no se reparten el alto, cada uno en los suyos. */
+  #dkHome .dkh-semana.dkh-atraso { flex: 0 0 auto; margin-top: 14px; gap: 6px; }
+  #dkHome .dkh-atraso li { flex: none; max-height: none; align-items: start; grid-template-columns: 88px 14px minmax(0, 1fr); padding-bottom: 6px; }
+  #dkHome .dkh-atraso i { margin-top: 4px; }
+  #dkHome .dkh-atraso i::after { display: none; }
+  #dkHome .dkh-atraso p { white-space: normal; }
+  #dkHome .dkh-atraso p span { color: rgba(255, 255, 255, .7); }
+  #dkHome .dkh-atraso .mal i { background: #ff5a4e; box-shadow: 0 0 0 4px rgba(255, 90, 78, .3); }
+  #dkHome .dkh-atraso .mal p { color: #ffd1cc; font-weight: 700; }
+  #dkHome .dkh-b.dkh-azul { background: linear-gradient(180deg, #4f8bff, #2457e6); color: #fff; border-color: transparent; }
 
   /* Orders placed (lámina 2A): los siete días con el logo de lo que
      llega, y cada orden del ciclo con su estado. */

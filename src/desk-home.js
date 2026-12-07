@@ -427,6 +427,7 @@
   // derecha, Live al final; la tinta que se acaba sólo donde la tarjeta
   // la pide (Running out). El ⇄ de Transfer delante (`kIco`): aquí cabe.
   function tarjeta(c, i, clase) {
+    if (c.atraso) return tarjetaAtraso(c, i, clase);
     const amt = c.amt ? `<div class="dkh-amt">${esc(c.amt)}${c.amtPie ? `<small>${esc(c.amtPie)}</small>` : ''}</div>` : '';
     return `
       <article class="dkh-card dkh-${esc(c.tono || 'calm')} ${clase || ''}${c.ciclo || c.fase === 'puestas' ? ' dkh-fija' : ''}">
@@ -441,6 +442,33 @@
         ${semanaHtml(c)}
         ${ordenesHtml(c)}
         ${botones(c, i)}
+      </article>`;
+  }
+
+  // ── El conteo atrasado (Axel, 2026-12-07, lámina "Cycle card · count
+  // overdue", C) ──────────────────────────────────────────────────────
+  // Pasado el domingo sin cerrar el conteo, la semana día por día pintaba
+  // del día en que se abrió al domingo SIGUIENTE (quince renglones en el
+  // alto de siete, "Day 1 of 7"). Ahora tres renglones: lo que se juntó
+  // desde el conteo, el domingo que pasó y hoy; Count now en azul y Skip
+  // week. Los datos y las acciones son de mobile-home (atrasoDe).
+  function tarjetaAtraso(c, i, clase) {
+    const a = c.atraso;
+    const dias = `<ol class="dkh-semana dkh-atraso">${a.dias.map(x =>
+      `<li class="${[x.mal ? 'mal' : 'hecho', x.hoy ? 'hoy' : ''].filter(Boolean).join(' ')}">` +
+      `<u>${esc(x.u)}</u><i aria-hidden="true"></i><p>${x.ev.join('<br>')}</p></li>`).join('')}</ol>`;
+    const bs = [];
+    if (a.go) bs.push(`<button type="button" class="dkh-b dkh-azul" data-goat="${i}">Count now</button>`);
+    if (a.go2) bs.push(`<button type="button" class="dkh-b" data-goat2="${i}">Skip week</button>`);
+    return `
+      <article class="dkh-card dkh-amber dkh-fija ${clase || ''}">
+        <div class="dkh-k"><span>Count overdue</span>${c.kr ? `<i>${esc(c.kr)}</i>` : ''}</div>
+        <div class="dkh-top">
+          <div class="dkh-txt"><h3>${esc(a.titulo)}</h3></div>
+          <div class="dkh-amt">${esc(a.amt)}</div>
+        </div>
+        ${dias}
+        ${bs.length ? `<div class="dkh-acts">${bs.join('')}</div>` : ''}
       </article>`;
   }
 
@@ -980,6 +1008,13 @@
     en('[data-go]', 'go', 'go');
     en('[data-go2]', 'go2', 'go2');
     en('[data-gob3]', 'gob3', 'goB3');
+    const enAt = (sel, clave, fn) => _host.querySelectorAll(sel).forEach(b => {
+      const c = _cards[Number(b.dataset[clave])];
+      const a = c && c.atraso;
+      if (a && a[fn]) b.onclick = (ev) => { ev.stopPropagation(); a[fn](); };
+    });
+    enAt('[data-goat]', 'goat', 'go');
+    enAt('[data-goat2]', 'goat2', 'go2');
     _host.querySelectorAll('[data-pv]').forEach(b => {
       const [ci, pi] = String(b.dataset.pv).split('-').map(Number);
       const p = _cards[ci] && _cards[ci].prov && _cards[ci].prov[pi];

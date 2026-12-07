@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261207-005549",
+    "items": [
+      "The cycle card says when a count is overdue"
+    ]
+  },
+  {
     "build": "20261206-233509",
     "items": [
       "Export a count to PDF or Excel from Counts"
@@ -175,12 +181,6 @@
     "items": [
       "TripleSeat says when it limits requests",
       "Locations reads events less often"
-    ]
-  },
-  {
-    "build": "20261202-201742",
-    "items": [
-      "Locations cards show at full size while loading"
     ]
   }
 ]
