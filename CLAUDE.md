@@ -2480,7 +2480,11 @@ vino de la casa), Gold $15 (draught, vino premium, licor premium),
 Platinum $17 (draught, vino premium, licor platino), Luxe Brunch $12
 (vino de la casa, draught y cerveza, mimosas y bloody marys),
 Consumption y Cash— y las marcas de cada nivel (`NIVELES`; el licor de
-la casa no viene en la hoja). Cada línea del contrato lleva `paquete`:
+la casa no viene en la hoja). **Mimosa Open Bar** (2026-12-07), fuera de la hoja: salió
+de la hoja de cocina de un evento (Prosecco, jugos y lo sin alcohol, "3
+hours | per person"), que decía "Bar ?". Sin tarifa (la hoja de cocina
+no la dice) y sin consumo medido: sale sin botellas. Prueba: su grupo en
+`test-tripleseat-api`. Cada línea del contrato lleva `paquete`:
 reconocido si su texto EMPIEZA por un nombre de la lista (aunque venga
 pegado, "Silver Open Barhand…"), con las horas sólo si el texto las dice
 o el precio es un múltiplo exacto de la tarifa (un Silver real iba a

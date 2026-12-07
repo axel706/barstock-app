@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261207-094547",
+    "items": [
+      "Mimosa Open Bar is recognized in TripleSeat events"
+    ]
+  },
+  {
     "build": "20261207-012703",
     "items": [
       "Written recipes no longer say \"Recipe missing\"",
@@ -174,13 +180,6 @@
     "build": "20261202-211648",
     "items": [
       "Switching location shows its logo: “Opening …”"
-    ]
-  },
-  {
-    "build": "20261202-205239",
-    "items": [
-      "TripleSeat events load once a day, no more 429s",
-      "Events card shows when the events were last read"
     ]
   }
 ]

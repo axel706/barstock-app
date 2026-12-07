@@ -1922,6 +1922,11 @@
     background: #f9a8d4;
     color: #500724;
   }
+  #dkHome .m-hc-pk-mimosa,
+  #dkTrip .m-hc-pk-mimosa {
+    background: #fdba74;
+    color: #431407;
+  }
   #dkHome .m-hc-pk-consumo,
   #dkTrip .m-hc-pk-consumo {
     background: #93c5fd;

@@ -39,6 +39,12 @@
     { clave: 'gold', nombre: 'Gold Open Bar', tipo: 'open', porHora: 15, incluye: ['draught', 'vinoPremium', 'licorPremium'] },
     { clave: 'platinum', nombre: 'Platinum Open Bar', tipo: 'open', porHora: 17, incluye: ['draught', 'vinoPremium', 'licorPlatino'] },
     { clave: 'brunch', nombre: 'Luxe Brunch Open Bar', tipo: 'open', porHora: 12, incluye: ['vinoCasa', 'draught', 'botella', 'mimosas', 'bloody'] },
+    // No viene en la hoja "Beverage Packages": salió de la hoja de cocina de
+    // un evento (Axel, 2026-12-07; el Baby Shower del 12 decía "Bar ?").
+    // Prosecco y jugos, más lo sin alcohol. La hoja de cocina no dice su
+    // precio: sin tarifa, las horas sólo si el texto las dice ("3 hours").
+    // Sin consumo medido (CONSUMO): sale sin botellas hasta medirlo.
+    { clave: 'mimosa', nombre: 'Mimosa Open Bar', tipo: 'open', porHora: null, incluye: ['mimosas'] },
     { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo', porHora: null, incluye: [] },
     { clave: 'cash', nombre: 'Cash Bar', tipo: 'cash', porHora: null, incluye: [] }
   ];
