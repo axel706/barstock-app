@@ -119,7 +119,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 211 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 212 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1745,7 +1745,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 211 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 212 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2072,6 +2072,25 @@ que miente.
    missing" y fuera del LIVE (toast-usage mira `pendiente` antes que las
    líneas). Ahora con líneas manda lo escrito al leer, y guardar con
    líneas pone `pending` a null. Grupo 3b.
+   **El licor del cliente sale de la CASA** (Axel, 2026-12-08, lámina
+   "Recipes · three changes", cambio 1 con sus dos opciones: "una
+   pantalla con las botellas de la casa"): Toast vende la Orange Crush,
+   el Bloody Mary y la Margarita sin decir qué licor llevan, y "Customer's
+   choice" no restaba nada (216 tragos en 30 días en Crown). Settings ›
+   Toast › *House spirits* (`src/mobile-toast-house.js`): una botella de
+   la casa por tipo (vodka, tequila, gin, rum, bourbon, whiskey), en
+   `location_settings.house_spirits` (migración 052, la corre Axel; sin
+   ella, la pantalla lo dice y el LIVE sigue como antes). En la receta,
+   la línea del licor del cliente de un CÓCTEL dice su tipo, guardado en
+   su `label` ("Tequila"; sin otra columna), y puede llevar su botella
+   propia en `item_name` ("only this drink": la Orange Crush con Triage
+   Blood Orange). El orden en `toast-usage.calcular`: la marca de Toast,
+   la propia de la línea, la de la casa de su tipo; sin ninguna, "No
+   house bottle", sin inventar. En un modificador (Martini) la pone
+   Toast, como siempre. Lo que falta (`porElegir`) cuenta el cóctel sin
+   botella para su licor. La casa NO sigue a un renombre (la 038 no la
+   conoce): la pantalla dice "Not in the inventory anymore". Los datos,
+   `src/toast-house.js`. Prueba: `test-licor-casa`.
 6. El correo de la mañana. Resend ya está; la tarea diaria tiene que
    caber en una función de `api/` que ya exista (están las 12).
    **Diseño acordado (Axel, 2026-11-12, sobre lámina; sin construir):**

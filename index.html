@@ -95,7 +95,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp331mim">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp331casa">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -464,7 +464,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261207-111107</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261208-091206</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -5673,10 +5673,13 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/eventos-pedido.js?v=ep10"></script>
 <script src="src/toast-panel.js?v=tp3"></script>
 <script src="src/toast-pours.js?v=tp1"></script>
+<!-- Los licores de la casa (Settings › Toast › House spirits): antes que las
+     recetas y el cálculo, que los leen. -->
+<script src="src/toast-house.js?v=th1"></script>
 <script src="src/toast-links.js?v=tl3"></script>
 <script src="src/toast-wine.js?v=tw4"></script>
 <script src="src/toast-liquor.js?v=tq4"></script>
-<script src="src/toast-recipes.js?v=tr5"></script>
+<script src="src/toast-recipes.js?v=tr6"></script>
 <script src="src/toast-wine-panel.js?v=twp1"></script>
 
 <!-- ── La app movil ─────────────────────────────────────────────────
@@ -5689,7 +5692,7 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
      Las pantallas se REGISTRAN en el armazon; no hay ninguna lista
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
-<script src="src/toast-usage.js?v=tu8skip"></script>
+<script src="src/toast-usage.js?v=tu9casa"></script>
 <script src="src/mobile-shell.js?v=msh39"></script>
 <!-- El gesto de las hojas: arrastrar para cerrar, y que el fondo no se
      mueva. Lo piden CUATRO pantallas (home, search, inventory, history),
@@ -5769,12 +5772,13 @@ if(state.master.length){ setStatus(`Persistent master ready. ${state.master.leng
 <script src="src/mobile-toast-wine.js?v=mtw2"></script>
 <script src="src/mobile-toast-liquor.js?v=mtq6"></script>
 <script src="src/mobile-toast-pours.js?v=mtp1"></script>
-<script src="src/mobile-toast-recipes.js?v=mtr3"></script>
+<script src="src/mobile-toast-house.js?v=mth1"></script>
+<script src="src/mobile-toast-recipes.js?v=mtr4"></script>
 <script src="src/admin-api.js?v=aa1"></script>
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt13"></script>
 <script src="src/mobile-cambiar-locacion.js?v=mcl6"></script>
-<script src="src/mobile-settings.js?v=mset23"></script>
+<script src="src/mobile-settings.js?v=mset24"></script>
 <script src="src/mobile-notif.js?v=mnf12"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
 <script src="src/count-insight.js?v=cnt13"></script>
