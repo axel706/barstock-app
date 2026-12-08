@@ -62,7 +62,10 @@
             const recetas = filas.map(x => {
               const lineas = (x.toast_recipe_lines || []).map(l => ({
                 id: l.id, etiqueta: l.label, oz: Number(l.oz), producto: l.item_name || null,
-                eleccion: !!l.chosen, soloCon: l.only_with || null, sinCon: l.not_with || []
+                eleccion: !!l.chosen, soloCon: l.only_with || null, sinCon: l.not_with || [],
+                // El tipo del licor del cliente ("Tequila"), en su etiqueta:
+                // de ahí sale la botella de la casa (toast-house.js).
+                tipo: l.chosen && Hs() ? Hs().tipoDe(l.label) : null
               }));
               return {
                 id: x.id, tipo: x.tipo, nombre: x.toast_name, titulo: x.name || x.toast_name,
@@ -98,7 +101,22 @@
 
   // Lo que falta: líneas con botella por elegir (el licor del cliente no
   // cuenta, no tiene botella fija) y recetas que no se saben.
-  const porElegir = (R) => R.lineas.filter(l => !l.eleccion && !l.producto).length;
+  //
+  // Desde el 2026-12-08 (Axel, lámina "Recipes · three changes", cambio 1
+  // A): la línea del licor del cliente de un CÓCTEL lleva su botella de la
+  // casa en `producto` (item_name, la misma columna: renombrar ya la
+  // sigue), la que se resta cuando Toast no dice cuál fue. Toast no lo
+  // dice nunca en la Orange Crush, el Bloody Mary ni la Margarita (216
+  // tragos en 30 días en Crown que no restaban licor). Sin ella también
+  // falta. En un modificador no: la botella la pone el licor de Toast.
+  //
+  // Las dos opciones juntas (Axel, el mismo día): la botella de la casa
+  // sale de Settings › Toast › House spirits por el TIPO de la línea, y la
+  // de la línea, si tiene, gana (casaDe).
+  const Hs = () => window.BarStockToastHouse;
+  const casaDe = (l) => l.producto || (l.tipo && Hs() ? Hs().botellaDe(l.tipo) : null);
+  const sinCasa = (R, l) => l.eleccion && R.tipo !== 'modifier' && !casaDe(l);
+  const porElegir = (R) => R.lineas.filter(l => (!l.eleccion && !l.producto) || sinCasa(R, l)).length;
   const faltan = (lista) => (lista || recetas()).reduce((n, R) => n + porElegir(R), 0);
 
   // La sugerida: la botella que ya tiene ese mismo ingrediente en otra
@@ -117,7 +135,7 @@
   // la pantalla con la botella puesta y la base de datos sin ella.
   async function guardar(id, producto) {
     const x = linea(id);
-    if (!x || x.l.eleccion) return false;
+    if (!x || (x.l.eleccion && x.R.tipo === 'modifier')) return false;
     const r = await fetch(cfg().SUPABASE_URL + '/rest/v1/toast_recipe_lines?id=eq.' + id, {
       method: 'PATCH',
       headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, H()),
@@ -174,8 +192,9 @@
     }
   }
   const filaDe = (l, recipeId, pos) => ({
-    recipe_id: recipeId, position: pos, label: l.eleccion ? ELECCION : (l.etiqueta && !l._cambio ? l.etiqueta : l.producto),
-    item_name: l.eleccion ? null : l.producto, oz: Number(l.oz), chosen: !!l.eleccion,
+    recipe_id: recipeId, position: pos,
+    label: l.eleccion ? ((Hs() && Hs().etiquetaDe(l.tipo)) || ELECCION) : (l.etiqueta && !l._cambio ? l.etiqueta : l.producto),
+    item_name: l.producto || null, oz: Number(l.oz), chosen: !!l.eleccion,
     only_with: l.soloCon || null, not_with: l.sinCon || []
   });
 
@@ -220,7 +239,8 @@
       const cambioBotella = (viejo.producto || null) !== (l.producto || null);
       const cambio = {};
       if (Number(viejo.oz) !== Number(l.oz)) cambio.oz = Number(l.oz);
-      if (cambioBotella) { cambio.item_name = l.eleccion ? null : l.producto; if (!l.eleccion) cambio.label = l.producto; }
+      if (cambioBotella) { cambio.item_name = l.producto || null; if (!l.eleccion) cambio.label = l.producto; }
+      if (l.eleccion && (viejo.tipo || null) !== (l.tipo || null)) cambio.label = (Hs() && Hs().etiquetaDe(l.tipo)) || ELECCION;
       if (i !== R.lineas.indexOf(viejo)) cambio.position = i;
       if (Object.keys(cambio).length) {
         await pedir('toast_recipe_lines?id=eq.' + l.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(cambio) });
@@ -379,7 +399,7 @@
 
   window.BarStockToastRecipes = {
     cargar, datos, recetas, grupo, porElegir, faltan, sugerida, elegir, quitar, condicion, alCambiar,
-    crear, guardarReceta, borrar, emparejar, igualQue, ignorar, noBebidas, restaurar, sinReceta, enToast, ELECCION,
+    crear, guardarReceta, borrar, emparejar, igualQue, ignorar, noBebidas, restaurar, sinReceta, enToast, ELECCION, casaDe, sinCasa,
     _reset: () => { _d = null; _cargando = null; }
   };
 })();

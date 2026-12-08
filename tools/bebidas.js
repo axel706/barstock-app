@@ -55,6 +55,8 @@
     const P = window.BarStockToastPours;
     let pourDe = null;
     if (P) { try { await P.cargar(); pourDe = (g) => P.ozDe(P.medidaDeGrupo(g)); } catch (e) { pourDe = null; } }
+    // Los licores de la casa, como el LIVE (toast-usage.casa).
+    const casaDe = U.casa ? await U.casa() : null;
     const ml = (p) => Number(tamanos[p]) || U.ML_SIN_TAMANO;
 
     // Una combinación = el artículo y sus modificadores, sin importar el
@@ -75,7 +77,7 @@
     const filas = [];
     for (const g of grupos.values()) {
       if (!(g.q > 0)) continue;
-      const c = U.calcular(g.ventas, enlaces, recetas, tamanos, pourDe);
+      const c = U.calcular(g.ventas, enlaces, recetas, tamanos, pourDe, casaDe);
       // Las onzas, con lo que va sin redondear (p.de): calcular redondea las
       // botellas a tres decimales y en un grupo chico eso movía la onza.
       const sinRed = (p) => Object.values(p.de || {}).reduce((s, x) => s + x, 0);

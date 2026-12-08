@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261208-090242",
+    "items": [
+      "House spirits: drinks Toast doesn't name count from them",
+      "Recipes: each customer's choice says its spirit"
+    ]
+  },
+  {
     "build": "20261207-110719",
     "items": [
       "Event suggestions use the new six-month measurement"
@@ -170,12 +177,6 @@
   },
   {
     "build": "20261205-014830",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-013440",
     "items": [
       "Behind-the-scenes fixes"
     ]
