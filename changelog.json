@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-164135",
+    "items": [
+      "Inventory filters faster as you type"
+    ]
+  },
+  {
     "build": "20261209-163910",
     "items": [
       "A product stays where you were reading when stock updates"
@@ -179,12 +185,6 @@
     "build": "20261202-234553",
     "items": [
       "Bottom tabs come back after switching location"
-    ]
-  },
-  {
-    "build": "20261202-233746",
-    "items": [
-      "Counting marks for 8 more bottles, Tanqueray to Tamdhu"
     ]
   }
 ]

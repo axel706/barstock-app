@@ -270,6 +270,50 @@ console.log('\nse guarda contra el indice del maestro');
     // alguien concluye que le faltan productos.
   }
 
+  console.log('\nla lista no se rehace entera a cada toque (2026-12-09)');
+  {
+    // 250 filas de golpe en cada letra y en cada vuelta a la pestaña eran
+    // 110–470 ms con el dedo esperando (medido, procesador frenado 4×).
+    const { w, host, def } = pantalla();
+    const base = w.state.master[2];
+    w.state.master = Array.from({ length: 120 }, (_, i) =>
+      Object.assign({}, base, { item: 'Producto ' + String(i).padStart(3, '0'), value: 500 - i }));
+    const espera = (ms) => new Promise(r => setTimeout(r, ms));
+    def.show(host);
+    const alMomento = host.querySelectorAll('.m-inv').length;
+    ok('al momento sólo las primeras', alMomento > 0 && alMomento < 120, String(alMomento));
+    await espera(120);
+    eq('y enseguida, todas', host.querySelectorAll('.m-inv').length, 120);
+
+    // Volver a la pestaña sin que nada cambie: las MISMAS filas.
+    const primera = host.querySelector('.m-inv');
+    def.show(host);
+    ok('sin cambios, no se repinta', host.querySelector('.m-inv') === primera);
+    w.state.master[0].onHand = 99;
+    def.show(host);
+    ok('con un cambio, sí', host.querySelector('.m-inv') !== primera);
+    await espera(120);
+
+    // Dos letras seguidas: la tanda de la primera no se cuela en la segunda.
+    const inp = host.querySelector('#miInput');
+    inp.value = 'producto 0'; inp.oninput();
+    inp.value = 'producto 00'; inp.oninput();
+    await espera(120);
+    eq('una pintada vieja no añade sus filas', host.querySelectorAll('.m-inv').length, 10);
+
+    // El toque se escucha en la lista: una fila de una tanda tardía abre lo suyo.
+    inp.value = ''; inp.oninput();
+    await espera(120);
+    const ultima = Array.from(host.querySelectorAll('.m-inv')).pop();
+    ultima.click();
+    const ed = w.document.querySelector('.m-ed');
+    ok('una fila de la última tanda abre SU producto',
+      !!ed && ed.textContent.includes(w.state.master[Number(ultima.dataset.i)].item));
+
+    const css = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8');
+    ok('lo de fuera de la pantalla no se dibuja', /#miList > \.m-inv \{[^}]*content-visibility: auto/.test(css));
+  }
+
   console.log('\n' + (falla ? falla + ' FALLO(S)' : 'todo bien') + '   ·   ' + pasa + ' comprobaciones');
   process.exit(falla ? 1 : 0);
 }

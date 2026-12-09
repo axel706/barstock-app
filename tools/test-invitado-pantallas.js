@@ -109,8 +109,10 @@ function ventana(rol, nombre) {
   grupo('3 · mirar y editar no son el mismo toque');
   {
     const inv = leer('src/mobile-inventory.js');
-    prueba('Inventory: para un invitado la fila abre la ficha (abrirItem)', /invitado\s*\n?\s*\? \(\) => \{ const r = master\(\)\[Number\(b\.dataset\.i\)\]; if \(r\) S\.abrirItem\(r\.item\); \}/.test(inv));
-    prueba('y para los demás, la hoja de editar como siempre', /: \(\) => hoja\(host, Number\(b\.dataset\.i\)\)/.test(inv));
+    // Desde el 2026-12-09 el toque se escucha una vez en la lista y el
+    // permiso se mira al tocar.
+    prueba('Inventory: para un invitado la fila abre la ficha (abrirItem)', /if \(invitado\) \{ const r = master\(\)\[i\]; if \(r\) S\.abrirItem\(r\.item\); \}/.test(inv));
+    prueba('y para los demás, la hoja de editar como siempre', /else hoja\(host, i\);/.test(inv));
     const home = leer('src/mobile-home.js');
     prueba('Home: la tarjeta del ciclo se marca, y ninguna otra', /\[Object\.assign\(tarjetaCiclo\(\), \{ ciclo: true \}\)\]/.test(home) &&
       (home.match(/ciclo: true/g) || []).length === 1 && /\$\{c\.ciclo \? ' data-kind="cycle"' : ''\}/.test(home));

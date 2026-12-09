@@ -265,12 +265,51 @@
     return master().filter(pred).length;
   }
 
+  // ── Pintar sin atascar el dedo ───────────────────────────────────────
+  //
+  // Medido en Chromium con el procesador frenado 4× y 250 productos: cada
+  // letra del filtro y cada vuelta a la pestaña rehacían las 250 filas de
+  // golpe, 110–210 ms con la pantalla quieta (y 220–470 al entrar). Tres
+  // cosas lo quitan:
+  //   · si lo que se va a pintar es LO MISMO que ya está (volver a la
+  //     pestaña, un aviso de tiempo real que no cambió nada), no se toca;
+  //   · las primeras filas salen al momento y el resto por tandas, un
+  //     fotograma cada una; una tanda de una pintada vieja se tira;
+  //   · el toque se escucha UNA vez en la lista, no en cada fila.
+  const PRIMERAS = 30, TANDA = 60;
+  let _tanda = 0;
+  const luego = (f) => (window.requestAnimationFrame
+    ? window.requestAnimationFrame(() => setTimeout(f, 0)) : setTimeout(f, 0));
+
+  function escuchar(host, caja) {
+    if (caja._conToque) return;
+    caja._conToque = true;
+    caja.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.m-inv') : null;
+      if (!b || !caja.contains(b)) return;
+      // Quien no puede editar productos (el bartender, o un rol sin "Edit
+      // items", src/guest.js) no edita: su toque abre la ficha del
+      // producto, la misma que Buscar, que enseña todo y no cambia nada.
+      // Sin esto se abriría la pantalla de editar con sus botones
+      // escondidos, una pantalla vacía. Se mira al tocar, no al pintar:
+      // los permisos llegan con la sesión, a veces después de la lista.
+      const G = window.BarStockGuest;
+      const S = window.BarStockMobileSearch;
+      const invitado = !!(G && G.puede && !G.puede('editar_productos') && S && S.abrirItem);
+      const i = Number(b.dataset.i);
+      if (invitado) { const r = master()[i]; if (r) S.abrirItem(r.item); }
+      else hoja(host, i);
+    });
+  }
+
   function pintarLista(host) {
     const caja = host.querySelector('#miList');
     if (!caja) return;
+    escuchar(host, caja);
 
     const filas = visibles();
     if (!filas.length) {
+      _tanda++; caja._html = null;
       const nada = (ico, bien, t, s) => `
         <div class="m-nada">
           <span class="m-nada-i${bien ? ' bien' : ''}"><i class="ti ti-${ico}" aria-hidden="true"></i></span>
@@ -296,8 +335,12 @@
 
     // Se guarda el índice del maestro, no el de la lista filtrada: al
     // guardar, la lista se repinta y las posiciones cambian.
-    caja.innerHTML = filas.map(r => {
-      const i = master().indexOf(r);
+    // El índice de cada fila, de una pasada: indexOf por fila eran 250
+    // recorridos del maestro.
+    const donde = new Map();
+    master().forEach((r, i) => { if (!donde.has(r)) donde.set(r, i); });
+    const trozos = filas.map(r => {
+      const i = donde.get(r);
       const v = vivoDe(r);
       // El tono de la fila con el número que se enseña (el LIVE si lo hay).
       const s = salud(v ? Object.assign({}, r, { onHand: v.live }) : r);
@@ -332,21 +375,25 @@
             <b style="color:${s.c}">${v ? '\u2248' + v.live.toFixed(1) : n2(r.onHand)}</b><i>/${num(r.suggested) > 0 ? n2(r.suggested) : '—'}</i>
           </span>
         </button>`;
-    }).join('');
-
-    // Quien no puede editar productos (el bartender, o un rol sin "Edit
-    // items", src/guest.js) no edita: su toque abre la ficha del
-    // producto, la misma que Buscar, que enseña todo y no cambia nada.
-    // Sin esto se abriría la pantalla de editar con sus botones
-    // escondidos, una pantalla vacía.
-    const G = window.BarStockGuest;
-    const S = window.BarStockMobileSearch;
-    const invitado = !!(G && G.puede && !G.puede('editar_productos') && S && S.abrirItem);
-    caja.querySelectorAll('.m-inv').forEach(b => {
-      b.onclick = invitado
-        ? () => { const r = master()[Number(b.dataset.i)]; if (r) S.abrirItem(r.item); }
-        : () => hoja(host, Number(b.dataset.i));
     });
+
+    // Lo mismo que ya está pintado (y entero): no se toca. La lista no
+    // parpadea ni pierde lo rodado al volver a la pestaña.
+    const todo = trozos.join('');
+    if (caja._html === todo) return;
+    caja._html = todo;
+
+    const mia = ++_tanda;
+    caja.innerHTML = trozos.slice(0, PRIMERAS).join('');
+    let desde = PRIMERAS;
+    const sigue = () => {
+      // Otra pintada llegó después (otra letra, otro filtro): ésta sobra.
+      if (mia !== _tanda || desde >= trozos.length) return;
+      caja.insertAdjacentHTML('beforeend', trozos.slice(desde, desde + TANDA).join(''));
+      desde += TANDA;
+      if (desde < trozos.length) luego(sigue);
+    };
+    if (desde < trozos.length) luego(sigue);
   }
 
   function pintarCabecera(host) {

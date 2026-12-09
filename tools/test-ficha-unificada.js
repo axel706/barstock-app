@@ -124,7 +124,7 @@ function hojaInventario() {
 
   const fila = Array.from(host.querySelectorAll('[data-i]'))
     .find(b => /Tito/.test(b.textContent));
-  fila.onclick();
+  fila.click();
   const h = w.document.querySelector('.m-ed');
   return { w, host, hoja: h, fic: h.querySelector('.m-fic') };
 }
