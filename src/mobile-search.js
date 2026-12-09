@@ -137,6 +137,8 @@
     const cnt = host.querySelector('#msCount');
     if (!caja) return;
 
+    // Cualquier pintado deja sin efecto el resto pendiente del anterior.
+    _tanda++;
     if (norm(_q).length < 2) {
       caja.innerHTML = '<div class="m-empty">Type at least two letters.</div>';
       if (cnt) cnt.textContent = '';
@@ -171,9 +173,38 @@
     //
     // `m-res` sigue en el envoltorio porque es lo que se toca para abrir
     // la ficha, igual que con la fila.
-    caja.innerHTML = res.map(r => tarjetaResultado(r)).join('');
-    engancharResultados(caja, (i) => ficha(host, i), () => pintarLista(host));
+    //
+    // ── Las primeras ya, el resto en el fotograma siguiente ──────────
+    //
+    // Con la botella grande (L1, 2026-12-09) cada tarjeta pesa unos 14 KB
+    // y pintar las 40 de golpe costaba ~230 ms por letra en un teléfono
+    // lento (medido en Chromium frenado 4×; antes de L1, ~100). Caben dos
+    // o tres en pantalla: se pintan PRIMERAS y el resto llega después,
+    // sin bloquear la letra siguiente. Si entre tanto se volvió a pintar
+    // (otra letra, el LIVE), el resto de ESTA vez se tira: `_tanda`.
+    const tanda = ++_tanda;
+    const abrir = (i) => ficha(host, i), repintar = () => pintarLista(host);
+    caja.innerHTML = res.slice(0, PRIMERAS).map(r => tarjetaResultado(r)).join('');
+    engancharResultados(caja, abrir, repintar);
+    if (res.length <= PRIMERAS) return;
+    // De doce en doce: las 34 que faltan de una vez eran otro tirón de
+    // ~100 ms justo cuando llega la letra siguiente.
+    let desde = PRIMERAS;
+    const luego = (fn) => {
+      if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(() => setTimeout(fn, 0));
+      else setTimeout(fn, 0);
+    };
+    const resto = () => {
+      if (tanda !== _tanda || !caja.isConnected) return;
+      caja.insertAdjacentHTML('beforeend', res.slice(desde, desde + TANDA).map(r => tarjetaResultado(r)).join(''));
+      desde += TANDA;
+      engancharResultados(caja, abrir, repintar);
+      if (desde < res.length) luego(resto);
+    };
+    luego(resto);
   }
+  const PRIMERAS = 6, TANDA = 12;
+  let _tanda = 0;
 
   // ── Una tarjeta de resultado y sus botones ──────────────────────────
   //

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-163710",
+    "items": [
+      "Do we have answers faster as you type"
+    ]
+  },
+  {
     "build": "20261209-160529",
     "items": [
       "Do we have: tapping a product opens its full screen",
@@ -178,12 +184,6 @@
   },
   {
     "build": "20261205-034903",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-032852",
     "items": [
       "Behind-the-scenes fixes"
     ]

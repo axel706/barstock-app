@@ -251,6 +251,11 @@
     background: none;
     border: 0;
   }
+  #dkBuscar .m-res-fic,
+  #dkiPanel .m-res-fic {
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--m-base) * 14.5);
+  }
   #dkBuscar .m-res-fic .m-fic-n,
   #dkiPanel .m-res-fic .m-fic-n {
     display: -webkit-box;

@@ -126,6 +126,43 @@ grupo('L1: la botella grande a un lado, el número en su caja, el botón dentro'
   prueba('el escritorio (Do we have) la tiene, generada', /#dkBuscar \.m-fic-lista \.m-fic-n/.test(gen));
 }
 
+grupo('la lista no pinta las 40 de golpe');
+{
+  // Con la botella grande, pintar todas en cada letra costaba ~230 ms
+  // por letra en un teléfono lento (2026-12-09). Las primeras salen YA,
+  // dentro de la misma letra; el resto llega después y, si entre tanto
+  // se escribió otra cosa, se tira.
+  const { w, host } = entorno();
+  const inp = host.querySelector('#msInput');
+  inp.value = 'blanc'; inp.oninput();
+  const ya = host.querySelectorAll('#msList .m-res').length;
+  prueba('en la misma letra, sólo las primeras', ya === 6, String(ya));
+  prueba('y ya se pueden tocar', typeof host.querySelector('#msList .m-res').onclick === 'function');
+  await esperar(30);
+  const todas = host.querySelectorAll('#msList .m-res');
+  prueba('después, todas', todas.length === 10, String(todas.length));
+  prueba('las que llegan después también se tocan', typeof todas[9].onclick === 'function');
+  prueba('sin repetir ninguna', new Set([...todas].map(t => t.dataset.i)).size === 10);
+
+  // Otra letra antes de que llegue el resto: lo pendiente no se cuela.
+  inp.value = 'blanco'; inp.oninput();
+  inp.value = 'blanco 3'; inp.oninput();
+  await esperar(30);
+  const una = host.querySelectorAll('#msList .m-res');
+  prueba('otra letra tira el resto pendiente de la anterior', una.length === 1 && /Blanco 3/.test(una[0].textContent), String(una.length));
+
+  // El contorno y las marcas de una forma se calculan una vez.
+  const V = w.BarStockBottleProfiles;
+  let n = 0; const marcas = V.marcasFor;
+  V.marcasFor = function () { n++; return marcas.apply(this, arguments); };
+  const r = Object.assign({}, w.state.master[0], { bottleShape: 'woodford' });
+  w.BarStockProductHero.siluetaGrande(r, '#fff');
+  w.BarStockProductHero.siluetaGrande(Object.assign({}, r, { onHand: 2 }), '#f00');
+  prueba('la botella grande calcula sus marcas una vez por forma', n === 1, String(n));
+  const css = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  prueba('lo que no está en pantalla no se maqueta', /\.m-res-fic\s*\{\s*content-visibility:\s*auto;\s*contain-intrinsic-size:\s*auto /.test(css));
+}
+
 grupo('en la lista, nada; en la ficha, las zonas y la grafica');
 {
   const { w, host } = entorno({ observador: true });
