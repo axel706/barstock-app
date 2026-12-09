@@ -83,6 +83,30 @@
     background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .08);
     display: flex; flex-direction: column; gap: 10px;
   }
+  /* ── El producto elegido: la pantalla del teléfono (F1) en el panel ──
+     (Axel, 2026-12-09, lámina "the product, on the desktop", P1.) La
+     botella grande y las cajas son las reglas del teléfono, GENERADAS
+     bajo #dkbFicha (compartir-ficha.js); aquí sólo lo que es del panel.
+     Rueda el panel; Received y Add to order se quedan abajo en LA barra
+     de cristal de los pies (desk-header.css). */
+  #dkBuscar .dkb-ficha.dkb-f1 { position: relative; display: block; padding: 0 14px; }
+  #dkbFicha.dkb-f1 > * { margin-top: 12px; }
+  #dkbFicha.dkb-f1 > .m-ed-hero { margin-top: 0; }
+  /* 230 px en el teléfono; aquí 200, para que On hand y el primer bloque
+     se vean sin rodar a 900 de alto. */
+  #dkbFicha .m-ed-hero .m-bot-grande svg { height: 200px; }
+  #dkbFicha .m-ed-hero .m-fic-grande .m-fic-n { font-size: 34px; }
+  #dkbFicha .m-ed-acts { margin-top: 14px; gap: 10px; }
+  #dkbFicha .m-ed-acts .dki-cr { flex: 1; height: 44px; font-size: 14.5px; font-weight: 800; }
+  #dkbFicha .m-ed-acts #msRecv { flex: 0 0 38%; }
+  /* La franja bajo la barra, tapada con el tono del panel: lo que pasaba
+     por debajo asomaba cortado (lo mismo que en el panel de Inventory). Sólo esa
+     franja: más alta, alargaba lo que rueda y la barra no llegaba abajo. */
+  #dkbFicha .m-ed-acts::after {
+    content: ''; position: absolute; pointer-events: none;
+    left: -15px; right: -15px; top: calc(100% + 1px); height: 11px;
+    background: rgb(13, 20, 34);
+  }
   #dkBuscar .dkb-vacia {
     margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px;
     color: #94a3b8; font-size: 13px; text-align: center;
@@ -128,4 +152,10 @@
    debajo de la lista. */
 @media (min-width: 641px) and (max-width: 1100px) {
   #dkBuscar .dkb-caja { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); left: 12px; right: 12px; }
+  /* Con un producto elegido (P1), la ficha se lleva más alto y la botella
+     encoge: a partes iguales, en 768 de alto la botella de 200 px llenaba
+     su mitad y el nombre quedaba detrás de los botones. */
+  #dkBuscar .dkb-caja:has(.dkb-f1) { grid-template-rows: minmax(0, .6fr) minmax(0, 1.4fr); }
+  #dkbFicha .m-ed-hero .m-bot-grande svg { height: 130px; }
+  #dkbFicha .m-ed-hero .m-fic-grande .m-fic-n { font-size: 28px; }
 }

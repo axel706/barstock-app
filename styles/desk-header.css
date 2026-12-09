@@ -58,7 +58,7 @@
      Done y el +. El reflejo va DEBAJO del icono y del texto (isolation y
      z-index −1), o los lava. */
   #dkCab :is(.dkc-pl, .dkc-seg),
-  :is(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc) :is(.dki-cr, .dki-tabs, .dkq-seg),
+  :is(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc, #dkBuscar) :is(.dki-cr, .dki-tabs, .dkq-seg),
   #dkOrd[data-vista="sent"] .dks-pie .m-hacc button,
   #dkOrd #dkoDet .m-ord-q button,
   body.dk.dk-cab .bs-header #dkMenu,
@@ -76,7 +76,7 @@
     isolation: isolate;
   }
   #dkCab :is(.dkc-pl, .dkc-seg)::before,
-  :is(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc) :is(.dki-cr, .dki-tabs, .dkq-seg)::before,
+  :is(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc, #dkBuscar) :is(.dki-cr, .dki-tabs, .dkq-seg)::before,
   #dkOrd[data-vista="sent"] .dks-pie .m-hacc button::before,
   #dkOrd #dkoDet .m-ord-q button::before,
   body.dk.dk-cab .bs-header #dkMenu::before,
@@ -86,7 +86,7 @@
     mix-blend-mode: screen;
   }
   body.dk.dk-cab .bs-header #dkMenu { position: relative; }
-  #dkCab .dkc-pl.azul, #dkCab .dkc-pl.en, :is(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc) .dki-cr.azul:not(:disabled),
+  #dkCab .dkc-pl.azul, #dkCab .dkc-pl.en, :is(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc, #dkBuscar) .dki-cr.azul:not(:disabled),
   #dkOrd[data-vista="sent"] .dks-pie .m-hacc button:not(.mal):not(#mhNo) {
     color: #f0f9ff; background: rgba(56, 189, 248, .42); border-color: rgba(186, 230, 253, .62);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 0 14px rgba(56, 189, 248, .45), 0 6px 18px rgba(0, 0, 0, .28);
@@ -289,7 +289,7 @@
      regla: un pie nuevo entra en esta lista, no se copia.
      Flota a 10 px del borde (media zona segura si es más), y con el mismo
      margen debajo cuando no rueda nada. */
-  :is(#dkOrd .dko-pie, #dkOrd .dks-pie, #dkOrd .dkv-pie, #dkOrd .dkq-pie, #dkiPanel .dki-pie, #dkTx .dktx-pie, #dkTrip .dktr-pie, #dkLoc .dklc-pie) {
+  :is(#dkOrd .dko-pie, #dkOrd .dks-pie, #dkOrd .dkv-pie, #dkOrd .dkq-pie, #dkiPanel .dki-pie, #dkTx .dktx-pie, #dkTrip .dktr-pie, #dkLoc .dklc-pie, #dkbFicha .m-ed-acts) {
     position: sticky; z-index: 5; bottom: max(10px, calc(env(safe-area-inset-bottom) / 2));
     margin-bottom: max(10px, calc(env(safe-area-inset-bottom) / 2));
     box-sizing: border-box; min-height: 70px;
@@ -301,5 +301,5 @@
   }
   /* Los que empiezan con botones (Sent, Invoices, Inventory): el mismo aire
      por los cuatro lados. */
-  :is(#dkOrd .dks-pie, #dkOrd .dkv-pie, #dkiPanel .dki-pie) { padding-left: 12px; }
+  :is(#dkOrd .dks-pie, #dkOrd .dkv-pie, #dkiPanel .dki-pie, #dkbFicha .m-ed-acts) { padding-left: 12px; }
 }

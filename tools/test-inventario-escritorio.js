@@ -159,7 +159,7 @@ w.eval(DI);
   prueba('   medir no es animar: se mide con todo cerrado y tras la animación', /setTimeout\(medir, 260\)/.test(DH) && /if \(_cab\.querySelector\('\.dkc-pl\.abierto, \.dkc-pl\.toque, \.dkc-hueco:hover'\)/.test(DH));
   prueba('   Do we have sí se abre ancho por encima (va a escribirse)', /#dkCab #dkBusca \{\s*position: absolute;/.test(CSSH));
   prueba('sin la etiqueta gris del navegador (title) en los botones del header', !/title=/.test(txt(cab) + cab.innerHTML.replace(/<input[^>]*>/g, '')) && !cab.querySelector('[title]'), [...cab.querySelectorAll('[title]')].map(e => e.outerHTML.slice(0, 60)).join(' | '));
-  prueba('liquid glass: el cristal del teléfono en todos (desenfoque, filo de luz, reflejo)', /#dkCab :is\(\.dkc-pl, \.dkc-seg\),[\s\S]{0,200}#dkMenu,[\s\S]{0,120}#dkBusca \{\s*-webkit-backdrop-filter: blur\(10px\) saturate\(180%\) brightness\(1\.08\);/.test(CSSH) && /inset 0 1\.5px 0 rgba\(255, 255, 255, \.5\)/.test(CSSH) && /radial-gradient\(120% 70% at 30% 0%/.test(CSSH));
+  prueba('liquid glass: el cristal del teléfono en todos (desenfoque, filo de luz, reflejo)', /#dkCab :is\(\.dkc-pl, \.dkc-seg\),[\s\S]{0,240}#dkMenu,[\s\S]{0,120}#dkBusca \{\s*-webkit-backdrop-filter: blur\(10px\) saturate\(180%\) brightness\(1\.08\);/.test(CSSH) && /inset 0 1\.5px 0 rgba\(255, 255, 255, \.5\)/.test(CSSH) && /radial-gradient\(120% 70% at 30% 0%/.test(CSSH));
 
   grupo('3. Las vistas y afinar, con las reglas del teléfono');
   cab.querySelector('[data-vista="fix"]').click(); await esperar(10);
@@ -289,7 +289,7 @@ w.eval(DI);
   prueba('   las reglas de la pantalla del teléfono, GENERADAS bajo #dkiPanel', /#dkiPanel \.m-fic-grande/.test(FICHA) && /#dkiPanel \.m-ed-caja/.test(FICHA) && /#dkiPanel \.m-ed-paso button/.test(FICHA));
   prueba('un solo Received', pan().querySelectorAll('[data-acc="recibido"]').length === 1);
   prueba('Add to order es el de la ficha (#msAdd)', /msAdd/.test(DI) && pan().querySelector('[data-acc="pedir"]'));
-  prueba('los botones del panel, de cristal (la MISMA regla que el header)', /:is\(#dkInv, #dkOrd(, #dkTx)?(, #dkTrip)?(, #dkLoc)?\) :is\(\.dki-cr, \.dki-tabs(, [^)]*)?\)/.test(CSSH) && pan().querySelectorAll('.dki-cr').length >= 4 && pan().querySelector('.dki-tabs'));
+  prueba('los botones del panel, de cristal (la MISMA regla que el header)', /:is\(#dkInv, #dkOrd(, #dkTx)?(, #dkTrip)?(, #dkLoc)?(, #dkBuscar)?\) :is\(\.dki-cr, \.dki-tabs(, [^)]*)?\)/.test(CSSH) && pan().querySelectorAll('.dki-cr').length >= 4 && pan().querySelector('.dki-tabs'));
   prueba('abre en Overview: los campos de Edit escondidos', pan().dataset.tab === 'ver' && /#dkiPanel\[data-tab="ver"\] :is\(\.dki-ed, \.dki-pie\) \{ display: none/.test(CSSI4));
   pan().querySelector('[data-acc="mas"]').click();
   prueba('⋯ lleva Pour·IQ history y Zero par', llamadas.includes('menu') && (w._menuItems || []).map(i => i.label).join('|') === 'Pour·IQ history|Zero par');

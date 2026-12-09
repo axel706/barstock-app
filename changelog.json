@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-170632",
+    "items": [
+      "Do we have on desktop: the product looks like the phone",
+      "Received and Add to order stay at the bottom"
+    ]
+  },
+  {
     "build": "20261209-164135",
     "items": [
       "Inventory filters faster as you type"
@@ -180,12 +187,6 @@
     "build": "20261205-094124",
     "items": [
       "Invoices: case lines show their bottles"
-    ]
-  },
-  {
-    "build": "20261205-092743",
-    "items": [
-      "LOOP orders in Sent: Download CSV instead of Resend"
     ]
   }
 ]

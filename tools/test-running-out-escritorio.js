@@ -144,7 +144,7 @@ function entorno(html) {
 
   grupo('4. Los estilos');
   prueba('los del teléfono, generados bajo #dkRo', /#dkRo \.m-ro-c \{/.test(GEN) && /#dkRo \.m-ro-dias \{/.test(GEN) && /#dkRo \.m-ro-b \{/.test(GEN));
-  prueba('sin el contenedor fijo del teléfono (.m-ro)', !/#dkRo \.m-ro[ ,{]/.test(GEN) && !/:has\(/.test(GEN));
+  prueba('sin el contenedor fijo del teléfono (.m-ro)', !/#dkRo \.m-ro[ ,{]/.test(GEN) && !/#dkRo [^{]*:has\(/.test(GEN));
   prueba('la fila ancha: silueta, nombre, número, días, el por qué', /grid-template-columns: 48px minmax\(0, 1\.4fr\) 120px minmax\(0, 1\.3fr\) minmax\(0, 1\.7fr\)/.test(CSS));
   prueba('la cabecera del teléfono se abre en columnas', /\.m-ro-top \{ display: contents; \}/.test(CSS));
   prueba('con poco sitio se apila (por el ancho de la sección)', /@container dkro \(max-width: 900px\)/.test(CSS));

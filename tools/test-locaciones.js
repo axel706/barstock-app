@@ -244,7 +244,7 @@ async function llamar(token, action, cuerpo) {
     prueba('la lectura y las acciones son las del teléfono (no tiene su copia)',
       /ML\(\)\.leer\(\)/.test(DL) && /ML\(\)\.llamar\(nombre, params\)/.test(DL) && !/BarStockAdminApi/.test(DL) && !/TONOS/.test(DL));
     prueba('su pie en LA barra de cristal, sus botones en el cristal de todos',
-      /#dkTrip \.dktr-pie, #dkLoc \.dklc-pie\) \{/.test(CAB) && /:is\(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc\) :is\(\.dki-cr/.test(CAB));
+      /#dkTrip \.dktr-pie, #dkLoc \.dklc-pie(, #dkbFicha \.m-ed-acts)?\) \{/.test(CAB) && /:is\(#dkInv, #dkOrd, #dkTx, #dkTrip, #dkLoc(, #dkBuscar)?\) :is\(\.dki-cr/.test(CAB));
     const iL = html.indexOf('src/desk-locations.js');
     prueba('se carga tras mobile-locations y antes de desk-shell, con su hoja',
       iL > html.indexOf('src/mobile-locations.js') && iL < html.indexOf('src/desk-shell.js') && /styles\/desk-locations\.css\?v=/.test(html));
