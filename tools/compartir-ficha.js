@@ -197,9 +197,30 @@ function aTeclado(s) {
   return s;
 }
 
+// La pantalla de producto del teléfono (.m-ed: la botella grande, el
+// nombre, On hand en su caja y los campos con el rótulo en el borde;
+// Axel, 2026-12-09) es también el panel del producto de Inventory del
+// escritorio (D1): sus reglas, colgadas de #dkiPanel en vez de .m-ed.
+// Lo que es sólo de la pantalla del teléfono (su marco, la gráfica de
+// semanas, Delete y Save fijos) no viaja.
+const ED = ['m-fic-grande', 'm-fic-esc', 'm-bot-grande', 'm-bot-marcas', 'm-fic-ren', 'm-ed-hero', 'm-ed-rencaja',
+  'm-ed-ren-n', 'm-fic-caja', 'm-fic-rot', 'm-ed-caja', 'm-ed-lab', 'm-ed-fila', 'm-ed-k', 'm-ed-dot', 'm-ed-chev',
+  'm-ed-in1', 'm-ed-paso'];
+const reEd = new RegExp('\\.(' + ED.map(c => c.replace(/-/g, '\\-')).join('|') + ')(?![A-Za-z0-9_-])');
+const reEdFuera = /:has\(|m-ed-acts|m-ed-sem|#miDel|#miSave|m-ed-tit|m-ed-in(?![\w-])|m-iqline|m-txt-|bs-guest|bs-sin-|fondo-vivo/;
+function aEd(s) {
+  if (!reEd.test(s) || reEdFuera.test(s)) return null;
+  let t = s, q = true;
+  while (q) { q = false; for (const a of ARMAZON) { if (a.test(t)) { t = t.replace(a, ''); q = true; } } }
+  if (/^(html|body)\b/.test(t)) return null;
+  t = t.replace(/^\.m-ed\s+/, '');
+  if (/\.m-ed(?![\w-])/.test(t)) return null;
+  return '#dkiPanel ' + t;
+}
+
 function generar() {
   const { resto, tramo } = tramoSent(fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8'));
-  const reglas = [], teclado = [], ro = [], ts = [], ord = [], sent = [], inv = [], pk = [];
+  const reglas = [], teclado = [], ro = [], ts = [], ord = [], sent = [], inv = [], pk = [], ed = [];
   const deMedia = trozos(resto);
   const fuera = new Set(sueltas(resto).concat(sueltas(tramo)));
   for (const r of deMedia.concat([...fuera])) {
@@ -294,6 +315,8 @@ function generar() {
     if (deInv.length) inv.push('  ' + deInv.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deSent.length) sent.push('  ' + deSent.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deOrd.length) ord.push('  ' + deOrd.join(',\n  ') + ' {\n' + decl + '\n  }');
+    const deEd = soloSent ? [] : sel.map(aEd).filter(Boolean);
+    if (deEd.length) ed.push('  ' + deEd.join(',\n  ') + ' {\n' + decl + '\n  }');
     const tec = sel.map(aTeclado).filter(Boolean);
     if (tec.length) teclado.push('  ' + tec.join(',\n  ') + ' {\n' + decl + '\n  }');
   }
@@ -306,6 +329,9 @@ function generar() {
     ' * Running out, en su sección (#dkRo), y las ventas de Toast del Home\n' +
     ' * (#dkVentas). */\n' +
     '@media (min-width: 641px) {\n' + reglas.join('\n') + '\n\n' +
+    '  /* La pantalla de producto del teléfono (.m-ed), en el panel del producto\n' +
+    '     de Inventory: DESPUÉS de la ficha, para ganarle a la tarjeta chica. */\n' +
+    ed.join('\n') + '\n\n' +
     '  /* Running out (mobile-running-out.js), en la sección del escritorio. */\n' +
     ro.join('\n') + '\n\n' +
     '  /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */\n' +

@@ -140,7 +140,9 @@ function final() {
             const lista = m ? m[1] : '';
             prueba('los cinco pies (Open, Sent, Invoices, Q-O/To buy, Inventory) son UNA barra de cristal', ['.dko-pie', '.dks-pie', '.dkv-pie', '.dkq-pie', '.dki-pie'].every(c => lista.includes(c)), lista);
             const O = leer('styles/desk-orders.css') + leer('styles/desk-inventory.css');
-            prueba('   y ninguno conserva su fondo propio de antes', !/\.(dko|dks|dkv|dkq|dki)-pie[^{]*\{[^}]*background:/.test(O));
+            // El ::after de Inventory no es un fondo del pie: tapa la franja de
+            // debajo mientras el panel rueda.
+            prueba('   y ninguno conserva su fondo propio de antes', !/\.(dko|dks|dkv|dkq|dki)-pie(?!::)[^{]*\{[^}]*background:/.test(O));
           }
           prueba('el pie de To buy y Q-O en UNA línea (sin wrap ni la rejilla de dos filas)', /#dkOrd \.dkq-pie \{[^}]*flex-wrap: nowrap;/.test(leer('styles/desk-orders.css')) && !/grid-template-areas: "tot go" "live live"/.test(leer('styles/desk-orders.css')));
           fin();

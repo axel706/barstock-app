@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-135116",
+    "items": [
+      "Desktop product panel: the big bottle, like the phone",
+      "Rename it right under its name"
+    ]
+  },
+  {
     "build": "20261209-125525",
     "items": [
       "Rename a product right under its name"
@@ -175,12 +182,6 @@
   },
   {
     "build": "20261205-030237",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-024908",
     "items": [
       "Behind-the-scenes fixes"
     ]

@@ -313,42 +313,56 @@
     const prof = r.bottleShape && clave !== 'generic' && BP && BP.get ? BP.get(clave) : null;
     const forma = !r.bottleShape || clave === 'generic' ? 'Not set · generic bottle' : (prof && prof.name) || String(r.bottleShape);
     const manual = typeof window.supportsManualFinalOrder === 'function' && window.supportsManualFinalOrder(vend);
+    // D1 (Axel, 2026-12-09, lámina "Product · on the desktop"): el panel
+    // es la pantalla de producto del teléfono, en el mismo sitio y ancho.
+    // Arriba la botella con su etiqueta y la luz del nivel, el nombre, su
+    // renglón con "✎ Rename" y On hand en su caja (product-hero, `grande`,
+    // con el lápiz de Check the shelf); en Edit los campos con el rótulo
+    // en el borde y el par − n +. Sus estilos son los del teléfono,
+    // generados bajo #dkiPanel (compartir-ficha.js). Ya no cabe sin
+    // rodar: el panel rueda y Delete / Save se quedan abajo (sticky).
+    const ren = !!(b && b.renombrar);
+    const H = window.BarStockProductHero;
+    const sub = [r.code, r.vendor, r.category, num(r.bottleSizeMl) ? num(r.bottleSizeMl) + ' ml' : ''].filter(Boolean).join(' · ');
+    const campos = ren ? `
+      <fieldset class="m-ed-caja"><legend class="m-ed-lab">Name</legend>
+        <div class="m-ed-in1"><input id="dkiNombre" type="text" autocomplete="off" value="${esc(b.nombre)}" aria-label="Product name"></div></fieldset>
+      <fieldset class="m-ed-caja"><legend class="m-ed-lab">Code</legend>
+        <div class="m-ed-in1"><input id="dkiCodigo" type="text" autocomplete="off" value="${esc(b.codigo)}" placeholder="—" aria-label="Vendor code"></div></fieldset>
+      <div class="m-ed-ren-n">Renames it everywhere at this location: counts, orders, invoices, Toast and recipes. Save to apply.</div>` : '';
+    const renBtn = edita ? '<button type="button" class="m-fic-ren" data-acc="renombrar"><i class="ti ti-pencil" aria-hidden="true"></i>Rename</button>' : '';
+    const heroH = H && H.html
+      ? H.html(r, { par: parAdj(r), sub, grande: true, lapiz: idx, alSub: renBtn, bajoSub: `<div class="m-ed-rencaja">${campos}</div>` })
+      : `<div class="m-fic-n">${esc(r.item)}</div><div class="m-fic-s">${esc(sub)}${renBtn}</div><div class="m-ed-rencaja">${campos}</div>`;
+    const colorV = typeof window.vendorDotColor === 'function' ? window.vendorDotColor(vend) : '#94a3b8';
+    const fila = (acc, txt) => `<button type="button" class="m-ed-fila" data-acc="${acc}"><span class="m-ed-k">${txt}</span>` +
+      '<span class="m-ed-chev"><i class="ti ti-chevron-right" aria-hidden="true"></i></span></button>';
+    const caja = (rot, html, cls) => `<fieldset class="m-ed-caja${cls ? ' ' + cls : ''}"><legend class="m-ed-lab">${rot}</legend>${html}</fieldset>`;
     const editar = !edita ? '' : `
-      <div class="dki-blk dki-ed">
-        <u>Edit <span>${b ? 'Not saved yet' : 'Changes save with Save'}</span></u>
-        ${b && b.renombrar ? `
-          <label class="dki-in"><span>Name</span><input id="dkiNombre" value="${esc(b.nombre)}"></label>
-          <label class="dki-in"><span>Code</span><input id="dkiCodigo" value="${esc(b.codigo)}"></label>` : `
-          <div class="dki-fr"><span>Name &amp; code</span><b>${esc(r.code || 'No code')} <button type="button" class="dki-lnk" data-acc="renombrar">Rename</button></b></div>`}
-        <div class="dki-fr"><span>Vendor</span><b><select id="dkiVend" aria-label="Vendor">${vendors.map(v =>
-          `<option value="${esc(v)}"${String(v).toUpperCase() === String(vend).toUpperCase() ? ' selected' : ''}>${esc(cap(v))}</option>`).join('')}</select></b></div>
-        <div class="dki-fr"><span>Category</span><b>${esc(r.category || 'No category')} <button type="button" class="dki-lnk" data-acc="categoria">Change</button></b></div>
-        <div class="dki-fr"><span>Bottle</span><b>${esc(forma)}${num(r.bottleSizeMl) ? ' · ' + num(r.bottleSizeMl) + ' ml' : ''} <button type="button" class="dki-lnk" data-acc="botella">Change</button></b></div>
-        <div class="dki-duo">
-          <div class="dki-stp"><u>Par</u><span><button type="button" data-par="-1" aria-label="Less">−</button><input id="dkiPar" type="number" min="0" step="1" value="${esc(String(par))}"><button type="button" data-par="1" aria-label="More">+</button></span></div>
-          <div class="dki-stp"><u>Price</u><span>$<input id="dkiPrecio" type="number" min="0" step="0.01" value="${esc(String(precio))}"></span></div>
-        </div>
-        <div class="dki-fr"><span>Order override</span><b>${manual
-          ? `<input id="dkiOv" type="number" min="0" step="1" placeholder="auto ${esc(r1(r.toOrder))}" value="${esc(String(ov))}">`
-          : '<em>not for this vendor</em>'}</b></div>
+      <div class="dki-ed">
+        <u>Details <span>${b ? 'Not saved yet' : 'Changes save with Save'}</span></u>
+        ${caja('Par', `<div class="m-ed-paso">
+            <button type="button" data-par="-1" aria-label="Lower the par"><i class="ti ti-minus" aria-hidden="true"></i></button>
+            <input id="dkiPar" type="number" min="0" step="1" value="${esc(String(par))}" aria-label="Par">
+            <button type="button" data-par="1" aria-label="Raise the par"><i class="ti ti-plus" aria-hidden="true"></i></button></div>`, 'dki-par')}
+        ${caja('Vendor', `<div class="m-ed-fila dki-vend"><span class="m-ed-dot" style="background:${esc(colorV)}"></span>
+            <select id="dkiVend" aria-label="Vendor">${vendors.map(v =>
+              `<option value="${esc(v)}"${String(v).toUpperCase() === String(vend).toUpperCase() ? ' selected' : ''}>${esc(cap(v))}</option>`).join('')}</select>
+            <span class="m-ed-chev"><i class="ti ti-chevron-down" aria-hidden="true"></i></span></div>`)}
+        ${caja('Unit price', `<div class="m-ed-in1"><span>$</span><input id="dkiPrecio" type="number" min="0" step="0.01" value="${esc(String(precio))}" aria-label="Unit price"></div>`)}
+        ${caja('Category', fila('categoria', esc(r.category || 'No category')))}
+        ${caja('Bottle', fila('botella', esc(forma) + (num(r.bottleSizeMl) ? ' · ' + num(r.bottleSizeMl) + ' ml' : '')))}
+        ${caja('Order override', manual
+          ? `<div class="m-ed-in1"><input id="dkiOv" type="number" min="0" step="1" placeholder="auto ${esc(r1(r.toOrder))}" value="${esc(String(ov))}" aria-label="Order override"></div>`
+          : '<div class="m-ed-fila"><span class="m-ed-k dki-mut">Not for this vendor</span></div>')}
         <p class="dki-err" id="dkiErr"></p>
       </div>`;
-    // Lámina "Product panel · reorganized", B (Axel, 2026-11-26): la
-    // tarjeta de la botella primero (es la de la ficha: #dkiFicha va en
-    // `display: contents` y el CSS la pone delante con `order`), sus tres
-    // cifras, las acciones, y debajo Overview | Edit. El nombre se decía
-    // dos veces (la cabecera y la tarjeta), Received salía dos veces y los
-    // renglones Uses / Par / Unit price de la ficha repetían los campos:
-    // se fueron. Pour·IQ history y Zero par, en ⋯.
-    const ag = LC() && LC().agota ? LC().agota(r) : null;
-    const pa = parAdj(r);
-    const c3 = (v, k) => `<div><b>${v}</b><small>${k}</small></div>`;
     const tab = edita ? _tab : 'ver';
     return `
       <div class="dki-pn">
       <button type="button" class="dki-x dki-cr" data-acc="cerrar" aria-label="Close (Esc)"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <div class="m-ed-hero dki-hero${ren ? ' m-ed-ren-on' : ''}">${heroH}</div>
       <div class="dki-ficha m-ficha" id="dkiFicha"></div>
-      <div class="dki-c3">${c3(pa && num(pa.avgUsed) > 0 ? r1(pa.avgUsed) : '—', 'Uses / week')}${c3(num(r.value) > 0 ? dinero(r.value) : '—', 'Unit price')}${c3(ag ? esc(String(ag.txt).replace(/^Out\s+/, '')) : '—', 'Runs out')}</div>
       <div class="dki-acts">
         ${puede('ordenes') ? '<button type="button" class="dki-cr azul" data-acc="pedir"><i class="ti ti-plus" aria-hidden="true"></i>Add to order</button>' : ''}
         ${edita && typeof window.openStockIn === 'function' ? '<button type="button" class="dki-cr" data-acc="recibido"><i class="ti ti-truck-delivery" aria-hidden="true"></i>Received</button>' : ''}
@@ -401,7 +415,6 @@
     pan.dataset.tab = _sel && puede('editar_productos') ? _tab : 'ver';
     if (!_sel) { pan.innerHTML = ''; }
     else if (!conservarPanel) {
-      pan.classList.remove('apretado'); pan._altoLleno = 0;
       pan.innerHTML = panel(master()[idx], idx);
       const ficha = pan.querySelector('#dkiFicha');
       const MS = window.BarStockMobileSearch;
@@ -411,7 +424,7 @@
       // algo que mirar. Se MUEVE el bloque de la ficha (con su Apply ya
       // enganchado); sin Edit (sin permiso de editar), se queda en Overview.
       const iq = ficha && ficha.querySelector('.m-iqb');
-      const duo = pan.querySelector('.dki-ed .dki-duo');
+      const duo = pan.querySelector('.dki-ed .dki-par');
       if (iq && duo) duo.after(iq);
     }
     // El header (vistas con sus cuentas, el filtro, lo que está en uso);
@@ -421,25 +434,6 @@
   }
   let _raf = 0;
   const repintar = () => { if (_raf) return; _raf = requestAnimationFrame(() => { _raf = 0; pintar(); }); };
-
-  // Se aprieta si el contenido no cabe, y se guarda ESE alto completo, el
-  // que no cupo; sólo se suelta si ese alto cabe (la ventana creció). Lo
-  // que llegue después, apretado, no lo suelta. Antes se soltaba comparando
-  // con el alto de ANTES de que llegaran las ventas, que siempre cabía:
-  // cualquier cambio lo soltaba, no cabía, volvía a apretar… sin parar (en
-  // el iPad la gráfica de Toast "se glitchea": 20 veces en 1,5 s medido).
-  function apretar() {
-    const pan = _caja && _caja.querySelector('#dkiPanel');
-    const pn = pan && pan.querySelector('.dki-pn');
-    if (!pn) return;
-    const sitio = pan.clientHeight - 28;
-    if (!pan.classList.contains('apretado')) {
-      const alto = pn.scrollHeight;
-      if (alto > sitio + 1) { pan._altoLleno = alto; pan.classList.add('apretado'); }
-    } else if (pan._altoLleno && pan._altoLleno <= sitio) {
-      pan.classList.remove('apretado');
-    }
-  }
 
   // ── El borrador ──
   function leerBorrador(r) {
@@ -554,6 +548,10 @@
   function alClic(ev) {
     const t = ev.target;
     if (t.closest('.par-chip')) return;          // el chip de Pour·IQ abre lo suyo
+    // El lápiz de Check the shelf (y su "Change") en la cabecera grande:
+    // la ficha lo engancha en su propia caja y la cabecera va fuera de ella.
+    const ck = t.closest('.dki-hero [data-check]');
+    if (ck) { const rr = master()[Number(ck.dataset.check)]; if (rr && window.BarStockCheckShelf) window.BarStockCheckShelf.abrir(rr); return; }
     const acc = t.closest('[data-acc]');
     if (acc) {
       const a = acc.dataset.acc;
@@ -653,17 +651,9 @@
     const E = window.BarStockEvents;
     if (E && E.on) ['inventoryUpdated', 'ordersUpdated', 'parAdjustmentsUpdated'].forEach(n => E.on(n, repintar));
     if (LC() && LC().alCambiar) LC().alCambiar(repintar);
-    // Sin scroll dentro del panel (Axel): si lo que lleva no cabe en su
-    // alto, Sold in Toast deja sus barras y se queda en su renglón. Se
-    // mira cada vez que el panel cambia de tamaño o de contenido (las
-    // zonas, los transfers y las ventas llegan después).
-    const pan = _caja.querySelector('#dkiPanel');
-    if (window.ResizeObserver) {
-      const ro = new ResizeObserver(() => apretar());
-      ro.observe(pan);
-      new MutationObserver(() => { const pn = pan.querySelector('.dki-pn'); if (pn && !pn._visto) { pn._visto = true; ro.observe(pn); } apretar(); })
-        .observe(pan, { childList: true, subtree: true });
-    }
+    // El panel ya no se aprieta para caber (Sold in Toast sin sus barras):
+    // con la botella grande (D1, 2026-12-09) no cabe nunca y Axel eligió
+    // que ruede.
     const DH = window.BarStockDeskHeader;
     if (DH && DH.registrar) DH.registrar('inventory', CABECERA);
   }
@@ -671,5 +661,5 @@
   if (document.getElementById('inventorySection')) montar();
   else document.addEventListener('DOMContentLoaded', montar);
 
-  window.BarStockDeskInventory = { montar, pintar, abierta, elegir: (n) => elegir(n), _apretar: () => apretar(), _estado: () => ({ sel: _sel, borrador: _borrador, vista: _vista, vendor: _vendor, orden: _orden, q: _q }) };
+  window.BarStockDeskInventory = { montar, pintar, abierta, elegir: (n) => elegir(n), _estado: () => ({ sel: _sel, borrador: _borrador, vista: _vista, vendor: _vendor, orden: _orden, q: _q }) };
 })();
