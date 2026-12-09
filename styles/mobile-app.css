@@ -7035,6 +7035,19 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   #mScreens .m-re-x { color: #94a3b8; background: none; border-color: transparent; }
   #mScreens .m-re-cond { flex-basis: 100%; font-size: var(--m-meta); color: #94a3b8; }
+  /* El licor del cliente de un cóctel (Axel, 2026-12-08): su tipo con
+     "Customer's choice" debajo, y a lo ancho la botella de la que sale si
+     Toast no dice cuál (la de la casa o la propia de la receta). */
+  #mScreens .m-re-cl { display: block; margin-top: 2px; font-size: var(--m-meta); font-weight: 600; color: #94a3b8; }
+  #mScreens .m-re-casa { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+    margin-top: 2px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.08); }
+  #mScreens .m-re-casa small { flex: 1 1 auto; font-size: var(--m-meta); color: #94a3b8; }
+  #mScreens .m-re-casa-b {
+    flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; cursor: pointer;
+    font-size: var(--m-body); font-weight: 700; color: #93c5fd; background: none; border: 0; box-shadow: none; border-radius: 0 !important;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #mScreens .m-re-casa-b.vacio { color: #fbbf24; }
   #mScreens .m-re-add {
     display: block; width: 100%; margin-top: 8px; padding: 11px; cursor: pointer; box-shadow: none;
     font-size: var(--m-body); font-weight: 800; color: #7dd3fc;

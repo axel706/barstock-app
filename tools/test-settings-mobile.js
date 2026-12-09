@@ -87,10 +87,11 @@ function entorno(guardado) {
   // también en Toast: Axel pidió poder mandarse el correo de la mañana a
   // mano para probarlo, "en ajustes tal vez" (2026-11-12).
   // Doce desde Pours, en Toast: cada restaurante pone sus medidas
-  // (Axel, 2026-11-13).
-  prueba('doce entradas', items.length === 12, items.join(', '));
+  // (Axel, 2026-11-13). Trece desde House spirits, tras Pours: la botella
+  // de la casa de cada licor (Axel, 2026-12-08).
+  prueba('trece entradas', items.length === 13, items.join(', '));
   prueba('y son las acordadas',
-    items.join(',') === 'Sender,Emails,Delivery,Zones,Wine from Toast,Liquor from Toast,Pours,Recipes,Morning email,Typeface,Text size,Background',
+    items.join(',') === 'Sender,Emails,Delivery,Zones,Wine from Toast,Liquor from Toast,Pours,House spirits,Recipes,Morning email,Typeface,Text size,Background',
     items.join(','));
   prueba('cada una enseña su valor', /Axel Torres/.test(host.textContent) &&
     /2 recipients/.test(host.textContent));

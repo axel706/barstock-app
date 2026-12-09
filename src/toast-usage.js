@@ -106,7 +106,9 @@
   // tamanos:  { producto: ml }
   // pourDe:   (grupo de Toast) → onzas, o undefined. Las de la locación
   //           (toast-pours.js). Sin ella, el pour_oz guardado al emparejar.
-  function calcular(ventas, enlaces, recetas, tamanos, pourDe) {
+  // casaDe:   (tipo: 'tequila'…) → la botella de la casa de la locación, o
+  //           null (toast-house.js). Sin ella, sólo la de cada receta.
+  function calcular(ventas, enlaces, recetas, tamanos, pourDe, casaDe) {
     const porGuid = new Map((enlaces || []).map(e => [e.toast_item_guid, e]));
     const cocteles = new Map(), mods = new Map();
     // Cada receta por su nombre de Toast y por los de "Same as…" (also):
@@ -146,8 +148,17 @@
       const m = new Set(String(v.mods || '').split(' · ').map(bajo).filter(Boolean));
       for (const l of R.lineas) {
         if (!vale(l, m)) continue;
-        const p = l.eleccion ? eleccion : l.producto;
-        if (!p) { perder(v.toast_item_name, 'No bottle chosen for "' + l.etiqueta + '" in ' + R.nombre, q); continue; }
+        // El licor del cliente: el que dice Toast (la marca del licor con
+        // su modificador); si no dice ninguno, la botella que la receta le
+        // puso a esa línea, y si no, la de la casa de su tipo (Axel,
+        // 2026-12-08, cambio 1, las dos opciones). Sin ninguna, no se
+        // inventa: se dice.
+        const p = l.eleccion ? (eleccion || l.producto || (casaDe && l.tipo ? casaDe(l.tipo) : null)) : l.producto;
+        if (!p) {
+          perder(v.toast_item_name, l.eleccion ? 'No house bottle for "' + l.etiqueta + '" in ' + R.nombre
+            : 'No bottle chosen for "' + l.etiqueta + '" in ' + R.nombre, q);
+          continue;
+        }
         sumar(p, v.business_date, q * l.oz * ML_POR_OZ / ml(p), v.toast_item_name, v.sales_category);
       }
     };
@@ -252,7 +263,17 @@
       try { await P.cargar(); pourDe = (g) => P.ozDe(P.medidaDeGrupo(g)); }
       catch (e) { pourDe = null; }
     }
-    return Object.assign({ desde, dias, ventas }, calcular(ventas, enlaces, recetas, tamanos, pourDe));
+    return Object.assign({ desde, dias, ventas }, calcular(ventas, enlaces, recetas, tamanos, pourDe, await casa()));
+  }
+
+  // Los licores de la casa de la locación (toast-house.js). Si no se
+  // pueden leer (la migración 052 sin correr, un fallo), sólo cuentan las
+  // botellas de cada receta, como antes: el LIVE no se queda en blanco.
+  async function casa() {
+    const Hs = window.BarStockToastHouse;
+    if (!Hs) return null;
+    try { await Hs.cargar(); return (t) => Hs.botellaDe(t); }
+    catch (e) { return null; }
   }
 
   // ── Lo vendido entre dos instantes (Axel, 2026-11-14) ────────────────
@@ -318,5 +339,5 @@
     return Object.assign({ estado: 'listo', conteo: conteo.toISOString() }, r);
   }
 
-  window.BarStockToastUsage = { calcular, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H };
+  window.BarStockToastUsage = { calcular, casa, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H };
 })();

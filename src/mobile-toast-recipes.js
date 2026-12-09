@@ -28,6 +28,7 @@
   //     nombre en 30 días se empareja con el artículo que es.
 
   const T = () => window.BarStockToastRecipes;
+  const Hs = () => window.BarStockToastHouse;
   const S = () => window.BarStockBottleSearch;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -59,7 +60,16 @@
     const cond = T().condicion(l);
     const izq = `<span class="m-rc-ing">${esc(l.etiqueta)} · ${oz(l.oz)}${cond ? `<small>${esc(cond)}</small>` : ''}</span>`;
     if (l.eleccion) {
-      return `<div class="m-rc-fila">${izq}<span class="m-tl-dest mut">Guest's choice</span></div>`;
+      // En un cóctel, de qué botella sale lo que Toast no dice (Axel,
+      // 2026-12-08): la de la receta, la de la casa de su tipo, o en
+      // ámbar lo que falta para saberlo. En un modificador la pone Toast.
+      if (R.tipo === 'modifier') return `<div class="m-rc-fila">${izq}<span class="m-tl-dest mut">Guest's choice</span></div>`;
+      const izqT = `<span class="m-rc-ing">${esc(l.tipo ? Hs().NOMBRE[l.tipo] : T().ELECCION)} · ${oz(l.oz)}<small>Customer's choice${cond ? ' · ' + esc(cond) : ''}</small></span>`;
+      const casa = T().casaDe(l);
+      const dest = l.producto ? `<span class="m-tl-dest">${esc(l.producto)}</span>`
+        : casa ? `<span class="m-tl-dest">House · ${esc(casa)}</span>`
+          : `<span class="m-tl-dest vacio">${l.tipo ? 'No house ' + esc(Hs().NOMBRE[l.tipo].toLowerCase()) : 'Choose the spirit'}</span>`;
+      return `<button type="button" class="m-tl-fila m-rc-fila" data-ed="${R.id}">${izqT}${dest}<i class="ti ti-chevron-right m-tl-v" aria-hidden="true"></i></button>`;
     }
     const destino = l.producto ? `<span class="m-tl-dest">${esc(l.producto)}</span>`
       : '<span class="m-tl-dest vacio">Choose a bottle</span>';
@@ -249,7 +259,7 @@
   function editar(id) {
     const R = T().recetas().find(r => r.id === id);
     if (!R) return;
-    _ed = { id, nombre: R.titulo || R.nombre, fijo: true, hh: R.hh,
+    _ed = { id, nombre: R.titulo || R.nombre, fijo: true, hh: R.hh, tipoR: R.tipo,
       lineas: R.lineas.map(l => Object.assign({}, l)) };
     _error = '';
     pintar();
@@ -258,12 +268,30 @@
   function pintarEditor(host, d) {
     const e = _ed;
     const elige = e.lineas.some(l => l.eleccion);
+    // El licor del cliente de un cóctel (Axel, 2026-12-08, cambio 1 con
+    // sus dos opciones): su tipo ("Tequila", la botella de la casa sale de
+    // Settings › Toast › House spirits) y, debajo, de qué botella se resta
+    // si Toast no dice cuál: la de la casa o una propia de esta receta.
+    const coctel = e.tipoR !== 'modifier';
+    const casaDe = (l) => l.producto || (l.tipo ? Hs().botellaDe(l.tipo) : null);
+    const eleccion = (l, i) => !coctel ? `<span class="m-re-bot mut">${esc(T().ELECCION)}</span>`
+      : `<button type="button" class="m-re-bot${l.tipo ? '' : ' vacio'}" data-tipo="${i}">${esc(l.tipo ? Hs().NOMBRE[l.tipo] : 'Choose the spirit')}<small class="m-re-cl">Customer's choice</small></button>`;
+    const casa = (l, i) => {
+      if (!coctel || !l.eleccion) return '';
+      const c = casaDe(l);
+      const txt = l.producto ? esc(l.producto) + ' · only this drink'
+        : c ? 'House · ' + esc(c)
+          : l.tipo ? 'No house ' + esc(Hs().NOMBRE[l.tipo].toLowerCase()) + ' yet' : 'Choose the spirit first';
+      return `<div class="m-re-casa"><small>If Toast doesn't say which</small>
+        <button type="button" class="m-re-casa-b${c ? '' : ' vacio'}" data-casa="${i}">${txt}<i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>`;
+    };
     const fila = (l, i) => `<div class="m-re-fila">
-        ${l.eleccion ? `<span class="m-re-bot mut">${esc(T().ELECCION)}</span>`
+        ${l.eleccion ? eleccion(l, i)
           : `<button type="button" class="m-re-bot${l.producto ? '' : ' vacio'}" data-bot="${i}">${esc(l.producto || 'Choose a bottle')}</button>`}
         <span class="m-re-paso"><button type="button" data-menos="${i}" aria-label="Less">−</button><b>${oz(l.oz)}</b><button type="button" data-mas="${i}" aria-label="More">+</button></span>
         <button type="button" class="m-re-x" data-x="${i}" aria-label="Remove">×</button>
         ${T().condicion(l) ? `<small class="m-re-cond">${esc(T().condicion(l))}</small>` : ''}
+        ${casa(l, i)}
       </div>`;
     host.innerHTML = (_cab ? _cab() : '') + `<div class="m-tw m-rc m-re">
       <div class="m-re-tit">${e.id ? 'Edit recipe' : 'New recipe'}</div>
@@ -302,6 +330,23 @@
     host.querySelectorAll('[data-bot]').forEach(b => { b.onclick = () => {
       const l = e.lineas[Number(b.dataset.bot)];
       elegirBotella(l.producto || 'Ingredient', l.producto, (p) => { l.producto = p; });
+    }; });
+    host.querySelectorAll('[data-tipo]').forEach(b => { b.onclick = () => {
+      const l = e.lineas[Number(b.dataset.tipo)];
+      const nombres = Hs().TIPOS.map(t => Hs().NOMBRE[t]);
+      S().abrir({ titulo: 'Which spirit?', sub: e.nombre || 'New recipe', que: 'spirits', verTodo: true,
+        productos: nombres, actual: l.tipo ? Hs().NOMBRE[l.tipo] : null,
+        alElegir: (n) => { l.tipo = Hs().tipoDe(n); S().cerrar(); pintar(); } });
+    }; });
+    host.querySelectorAll('[data-casa]').forEach(b => { b.onclick = () => {
+      const l = e.lineas[Number(b.dataset.casa)];
+      const h = l.tipo ? Hs().botellaDe(l.tipo) : null;
+      // "Use the house one" quita la propia: vuelve a seguir a la casa.
+      S().abrir({ titulo: 'If Toast doesn\'t say which', sub: (e.nombre || 'New recipe') + ' · only this drink', productos: d.productos,
+        pista: l.producto || h || (l.tipo ? Hs().NOMBRE[l.tipo] : ''), actual: l.producto,
+        pie: l.producto ? [{ id: 'casa', texto: h ? 'Use the house one · ' + h : 'Use the house one' }] : [],
+        alElegir: (p) => { l.producto = p; S().cerrar(); pintar(); },
+        alPie: () => { l.producto = null; S().cerrar(); pintar(); } });
     }; });
     host.querySelector('#reAdd').onclick = () => elegirBotella('Add ingredient', null, (p) => { e.lineas.splice(e.lineas.filter(l => !l.eleccion).length, 0, { producto: p, oz: 1 }); });
     host.querySelector('#reCancel').onclick = salirEditor;
@@ -348,7 +393,16 @@
     // Las ventas sin receta, después de las recetas: necesita saber cuáles
     // hay para no ofrecerlas.
     T().cargar().then(leerSin);
+    // Los licores de la casa: de ellos sale "House · …" y lo que falta.
+    // Si no se pueden leer (la 052 sin correr), las líneas lo dicen en
+    // ámbar y nada más se para.
+    const H = Hs();
+    if (H) {
+      if (!_quitarH) _quitarH = H.alCambiar(() => { if (_host && _host.querySelector('.m-rc')) pintar(); });
+      H.cargar(true).catch(() => {});
+    }
   }
+  let _quitarH = null;
 
   window.BarStockMobileToastRecipes = { montar, pintar };
 })();
