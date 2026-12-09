@@ -42,6 +42,8 @@
   let _q = '';
   // Qué ficha está abierta, para poder repintarla sin cerrarla.
   let _ficha = -1;
+  // Su nombre: el índice deja de valer cuando el maestro se recarga.
+  let _fichaItem = null;
 
   function master() { return (window.state && window.state.master) || []; }
 
@@ -634,6 +636,7 @@
     // ficha abierta quedaba siempre en -1: refrescar() repintaba la lista
     // en vez de la ficha, y el LIVE que llegaba no la encontraba.
     _ficha = idx;
+    _fichaItem = master()[idx].item;
     const ed = document.createElement('div');
     ed.className = 'm-ed m-edf';
     ed.setAttribute('role', 'dialog');
@@ -647,7 +650,37 @@
     if (M && M.enBanda) M.enBanda('');
     if (M && M.alVolverBanda) M.alVolverBanda(() => cerrarHoja());
 
-    llenarFicha(caja, idx, () => ficha(host, idx), false, { pantalla: true });
+    llenarFicha(caja, idx, () => rehacerFicha(host), false, { pantalla: true });
+  }
+
+  // ── Repintar la ficha abierta SIN desmontarla (2026-12-09) ─────────
+  //
+  // Cuando llega un cambio en tiempo real (alguien cuenta, entra una
+  // orden) o tras Received / aplicar el par, se volvía a llamar a
+  // ficha(): pantalla nueva desde cero. Dos fallos: quien leía abajo
+  // saltaba arriba, y cerrarHoja() se llevaba el teclado de "cuántas hay"
+  // (#mSheet) a media escritura. Ahora se rellena la MISMA caja, se
+  // conserva lo rodado y no se toca ninguna hoja abierta encima.
+  //
+  // El producto se busca por su NOMBRE: la recarga cambia los objetos del
+  // maestro y puede cambiar su orden, y el índice de antes apuntaría a
+  // otro. Si ya no existe (lo borraron), se vuelve a la lista.
+  function rehacerFicha(host) {
+    const ed = pantallaFicha();
+    const caja = ed && ed.querySelector('.m-ficha');
+    if (!caja) { pintarLista(host); return; }
+    const idx = master().findIndex(r => r && r.item === _fichaItem);
+    if (idx < 0) { cerrarHoja(); pintarLista(host); return; }
+    _ficha = idx;
+    const y = ed.scrollTop;
+    // Los bloques (zonas, ventas…) se rellenan después, leyendo: mientras
+    // tanto la caja no encoge, o lo rodado se recortaría.
+    caja.style.minHeight = caja.offsetHeight + 'px';
+    llenarFicha(caja, idx, () => rehacerFicha(host), false, { pantalla: true, conservar: true });
+    ed.scrollTop = y;
+    setTimeout(() => { if (caja.isConnected) caja.style.minHeight = ''; }, 800);
+    // La lista de detrás, también al día para cuando se vuelva.
+    pintarLista(host);
   }
 
   // La cabecera de la pantalla: la botella grande de product-hero, la
@@ -671,7 +704,8 @@
     if (!r || !caja) return;
     // Abrir una ficha vuelve a poner "Sold in Toast" en ayer: el día que
     // tocaste en otra (o en ésta, la vez anterior) no es el que buscas.
-    _diaFicha = null;
+    // (Al repintar la que ya está abierta, `conservar`, se queda el día.)
+    if (!o.conservar) _diaFicha = null;
     const par = parDe(r);
     const k = tono(r);
 
@@ -815,7 +849,9 @@
     // El lápiz de la cabecera y su "Change" (check-shelf.js). Delegado en
     // la caja: alLive() cambia la cabecera entera cuando se rehace el
     // LIVE, y un onclick puesto en el botón viejo se perdería con ella.
-    caja.addEventListener('click', (ev) => {
+    // Una sola vez por caja: rehacerFicha() rellena la misma, y dos
+    // escuchas abrirían el teclado dos veces.
+    if (!caja._conLapiz) caja._conLapiz = true, caja.addEventListener('click', (ev) => {
       const b = ev.target.closest && ev.target.closest('[data-check]');
       if (!b || !window.BarStockCheckShelf) return;
       const rr = master()[Number(b.dataset.check)];
@@ -931,7 +967,8 @@
     pintarLista(host);
     const ed = pantallaFicha();
     const caja = ed && ed.querySelector('.m-ficha');
-    const r = caja && _ficha >= 0 ? master()[_ficha] : null;
+    // Por nombre: el índice no vale tras una recarga del maestro.
+    const r = caja && _fichaItem ? master().find(x => x && x.item === _fichaItem) || null : null;
     const viejo = caja && caja.querySelector('.m-ed-hero .m-fic');
     if (!r || !viejo) return;
     const t = document.createElement('div');
@@ -965,7 +1002,7 @@
       // Sin tocar dónde estás: en la lista repinta la lista, y con una
       // ficha abierta repinta ESA ficha. show() te sacaría de ella.
       refrescar(host) {
-        if (hojaAbierta() && _ficha >= 0) ficha(host, _ficha);
+        if (pantallaFicha() && _ficha >= 0) rehacerFicha(host);
         else pintarLista(host);
       },
       // Con la hoja abierta, atras la cierra. En la lista no hay vuelta

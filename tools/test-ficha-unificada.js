@@ -192,6 +192,39 @@ grupo('la de búsqueda es una PANTALLA, como la de Inventory (F1)');
   prueba('Add to order en el cristal azul de Save', /#miSave, #msAdd, #lhSync\)\s*,\s*body\.m-shell #mTabs \.m-tab\.on \{\s*color: #f0f9ff/.test(css));
 }
 
+grupo('un cambio en tiempo real repinta la ficha SIN desmontarla');
+{
+  // Se volvía a montar desde cero: quien leía abajo saltaba arriba, y el
+  // teclado de "cuántas hay" (#mSheet) se cerraba a media escritura.
+  const a = fichaBusqueda();
+  const w = a.w, ed = a.host.querySelector(':scope > .m-ed');
+  let abiertos = 0;
+  w.BarStockCheckShelf = { abrir: () => { abiertos++; }, lapiz: (r, i) => '<button type="button" data-check="' + i + '"></button>', linea: () => '' };
+  ed.scrollTop = 300;
+  const teclado = w.document.createElement('div'); teclado.id = 'mSheet';
+  w.document.body.appendChild(teclado);
+  // La recarga cambia los objetos del maestro y su orden.
+  const tito = w.state.master.find(r => /Tito/.test(r.item));
+  w.state.master = [{ item: 'Aaa Nuevo', vendor: 'LOOP', onHand: 1, suggested: 2 }]
+    .concat(w.state.master.map(r => Object.assign({}, r, r === tito ? { onHand: 9 } : {})));
+  a.def.refrescar(a.host);
+  const ed2 = a.host.querySelector(':scope > .m-ed');
+  prueba('es la MISMA pantalla, no una nueva', ed2 === ed);
+  prueba('lo rodado se conserva', ed.scrollTop === 300, String(ed.scrollTop));
+  prueba('el teclado abierto encima sigue ahí', w.document.getElementById('mSheet') === teclado);
+  prueba('sigue siendo el mismo producto, aunque cambió de sitio en el maestro',
+    /Tito/.test(ed.querySelector('.m-fic-n').textContent) && ed.querySelector('.m-fic-big b').textContent.trim() === '9',
+    ed.querySelector('.m-fic-n').textContent + ' ' + ed.querySelector('.m-fic-big b').textContent);
+  a.def.refrescar(a.host);
+  ed.querySelector('[data-check]').click();
+  prueba('el lápiz abre el teclado UNA vez tras varios repintados', abiertos === 1, String(abiertos));
+
+  // Lo borraron en otro teléfono: de vuelta a la lista, sin pantalla vacía.
+  w.state.master = w.state.master.filter(r => !/Tito/.test(r.item));
+  a.def.refrescar(a.host);
+  prueba('si el producto ya no existe, vuelve a la lista', !a.host.querySelector(':scope > .m-ed'));
+}
+
 grupo('pero sólo Inventory lleva el código, que es lo que casa facturas');
 {
   const a = fichaBusqueda();
