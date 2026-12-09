@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-114732",
+    "items": [
+      "Product screen: the bottle in the middle, with its label",
+      "No tab bar while a product is open"
+    ]
+  },
+  {
     "build": "20261208-090242",
     "items": [
       "House spirits: drinks Toast doesn't name count from them",
@@ -171,12 +178,6 @@
   },
   {
     "build": "20261205-020743",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-014830",
     "items": [
       "Behind-the-scenes fixes"
     ]

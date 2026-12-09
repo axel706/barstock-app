@@ -220,9 +220,23 @@ grupo('la silueta mide contra el par, no contra la botella abierta');
 {
   // 7.3 de 18 es menos de la mitad. Si midiera la parte decimal —0.3—
   // el recorte caería casi abajo del todo y el medidor mentiría.
-  const { fic } = hojaInventario();
+  const { fic } = fichaBusqueda();
   const y = Number(fic.querySelector('clipPath rect').getAttribute('y'));
   prueba('el recorte cae en la mitad de arriba', y > 116 * 0.4 && y < 116 * 0.75, 'y=' + y);
+
+  // La botella GRANDE de la pantalla de editar (2026-12-09) es el MISMO
+  // medidor: el par llega a la línea de llena y el on hand marca el
+  // nivel, lineal. 7.3 de 18 → 0.41 de la línea de llena, no 0.3 (la
+  // parte decimal, que sería "la botella abierta").
+  const { w, fic: g } = hojaInventario();
+  const svg = g.querySelector('.m-bot-grande svg');
+  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number);
+  const liq = Number(svg.querySelector('g[clip-path] rect').getAttribute('y'));
+  const V = w.BarStockBottleProfiles;
+  const key = V.forSize(w.state.master.find(r => /Tito/.test(r.item)).bottleShape, 750);
+  const { usable, base } = V.boxFor(key, W, H, 6);
+  const nivel = (base - liq) / usable / V.get(key).yFull;
+  prueba('la grande también: el nivel es on hand / par de la línea de llena', Math.abs(nivel - 7.3 / 18) < 0.02, 'nivel=' + nivel.toFixed(3));
 }
 
 grupo('y ninguna de las dos guarda su propia copia');

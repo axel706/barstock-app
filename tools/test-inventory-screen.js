@@ -221,7 +221,7 @@ console.log('\nse guarda contra el indice del maestro');
     ok('y su tamaño', !!fila && /750 ml/.test(fila.textContent));
     ok('con la silueta dibujada', !!fila && !!fila.querySelector('svg path'));
     const titulos = Array.from(hoja.querySelectorAll('.m-ed-lab')).map(t => t.textContent.trim());
-    eq('debajo de Unit price', titulos.slice(-2), ['Unit price', 'Bottle']);
+    eq('debajo de Unit price', titulos.slice(titulos.indexOf('Unit price'), titulos.indexOf('Unit price') + 2), ['Unit price', 'Bottle']);
     eq('y no añade campos de texto', Array.from(hoja.querySelectorAll('input')).map(i => i.id).sort(), ['miPar', 'miVal']);
 
     if (fila) fila.click();

@@ -143,12 +143,20 @@ function entorno(o) {
     let def = null;
     w.__banda = null; w.__atras = null;
     w.BarStockMobile = { register(d) { def = d; }, refrescarBadges() {},
-      enBanda: (t) => { w.__banda = t; return true; }, alVolverBanda: (fn) => { w.__atras = fn; }, salirBanda: () => { w.__banda = null; },
+      enBanda: (t, sub) => { w.__banda = t; w.__bandaSub = sub; return true; }, alVolverBanda: (fn) => { w.__atras = fn; }, salirBanda: () => { w.__banda = null; },
       ir: (id) => { w.__ir = id; } };
+    // El nombre sube a la banda al bajar: lo decide un IntersectionObserver
+    // (jsdom no tiene). Uno de mentira que guarda su función para llamarla
+    // como lo haría el navegador.
+    w.__vigias = [];
+    w.IntersectionObserver = function (fn, op) { this.fn = fn; this.op = op; this.observe = (el) => { this.el = el; w.__vigias.push(this); }; this.disconnect = () => { this.off = true; }; };
     w.vendorDotColor = (v) => ({ LOOP: '#38bdf8', UNKNOWN: '#71717a' }[v] || '#123456');
     w.BarStockProductWeeks = { semanas: async (item, n) => { w.__semanasPedidas = [item, n];
       return [{ semana: '2026-10-19', usado: 3 }, { semana: '2026-10-26', usado: 6.25 }, { semana: '2026-11-02', usado: 4 }]; } };
     w.parAdjustments = new Map([['Triage House Vodka||', { avgUsed: 4.37, suggestedOptimal: 14 }]]);
+    // La cabecera de verdad (la grande lleva el nombre que sube a la banda).
+    w.eval(leer('src/bottle-profiles.js'));
+    w.eval(leer('src/product-hero.js'));
     w.eval(leer('src/mobile-inventory.js'));
     w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
     const host = w.document.createElement('div'); host.className = 'm-screen on'; host.dataset.screen = 'inventory'; w.document.body.appendChild(host);
@@ -172,16 +180,34 @@ function entorno(o) {
       prueba('y usarlo pone el par y mueve la raya', hoja().querySelector('#miPar').value === '14' && /par 14/.test(g().textContent));
       hoja().querySelector('#miPar').value = '12';
     }
-    prueba('es pantalla, con "Edit item" en la banda', !!hoja() && w.__banda === 'Edit item');
-    // Opción B (2026-11-13): el aire de un teléfono alto, repartido entre
-    // los bloques con separadores elásticos, no todo junto antes de los
-    // botones.
-    prueba('un separador elástico entre cada bloque (6), y el último antes de los botones',
-      hoja().querySelectorAll('.m-ed-in > .m-ed-aire').length === 6 && !!hoja().querySelector('.m-ed-in > #miHero') &&
-      hoja().querySelector('.m-ed-acts').previousElementSibling.previousElementSibling.classList.contains('m-ed-aire'));
-    prueba('en el CSS crecen por igual y en una pantalla justa miden 0',
-      /\.m-ed-aire \{ display: block; flex: 1 1 0; min-height: 0; \}/.test(leer('styles/mobile-app.css')) &&
-      !/\.m-ed-in > \.m-ed-acts \{[^}]*margin-top: auto/.test(leer('styles/mobile-app.css')));
+    // Opción A (Axel, 2026-12-09, lámina "the bottle in the middle"): la
+    // banda sin título al abrir (el nombre está grande debajo); al bajar,
+    // cuando el nombre pasa bajo la banda, sube a ella con su número.
+    prueba('es pantalla, con la banda sin título al abrir', !!hoja() && w.__banda === '');
+    {
+      const v = w.__vigias[w.__vigias.length - 1];
+      prueba('se vigila el nombre grande, con la pantalla de raíz', !!v && v.el && v.el.classList.contains('m-fic-n') && v.op.root === hoja());
+      v.fn([{ isIntersecting: false, boundingClientRect: { top: -20 }, rootBounds: { top: 0 } }]);
+      prueba('al bajar, el nombre y su número suben a la banda', w.__banda === 'Triage House Vodka' && /of 12 par/.test(w.__bandaSub || ''), w.__banda + ' / ' + w.__bandaSub);
+      v.fn([{ isIntersecting: true, boundingClientRect: { top: 200 }, rootBounds: { top: 0 } }]);
+      prueba('y al volver arriba, se van', w.__banda === '');
+      v.fn([{ isIntersecting: false, boundingClientRect: { top: 900 }, rootBounds: { top: 0 } }]);
+      prueba('fuera por ABAJO (aún no se ha llegado) no sube nada', w.__banda === '');
+    }
+    {
+      const css = leer('styles/mobile-app.css');
+      // La barra de pestañas: la esconde el CSS mientras haya una .m-ed en
+      // la pantalla encendida, no un botón. Cualquier forma de volver a la
+      // lista la devuelve.
+      prueba('sin la barra de pestañas mientras está abierta (por :has, no por un botón)',
+        /body:has\(#mScreens > \.m-screen\.on > \.m-ed\) :is\(#mTabs, #mFloor\) \{ visibility: hidden; \}/.test(css) &&
+        !/mTabs|mFloor/.test(leer('src/mobile-inventory.js').replace(/\/\/.*$/gm, '')));
+      prueba('Delete y Save flotan abajo, en su línea', /\.m-ed-acts \{\s*position: fixed;[^}]*bottom: calc\(env\(safe-area-inset-bottom, 0px\) \+ 14px\)/.test(css));
+      prueba('los campos son cajas con el rótulo en el borde (fieldset y legend)',
+        hoja().querySelectorAll('fieldset.m-ed-caja > legend.m-ed-lab').length >= 5 && !hoja().querySelector('.m-ed-aire'));
+      prueba('la cabecera es la grande, con la botella y su caja de On hand',
+        !!hoja().querySelector('#miHero .m-fic-grande .m-bot-grande svg') && /On hand/.test(hoja().querySelector('#miHero fieldset.m-fic-caja > legend').textContent));
+    }
     prueba('el atrás de la banda vuelve a la lista', typeof w.__atras === 'function' && (w.__atras(), !hoja()) && w.__banda === null &&
       !!host.querySelector('.m-inv'));
     host.querySelector('.m-inv').click();
@@ -197,8 +223,8 @@ function entorno(o) {
 
     prueba('el nombre, una vez: en la tarjeta; Rename abre nombre y código', !hoja().querySelector('#miName') && !!hoja().querySelector('#miRen'));
     hoja().querySelector('#miRen').click();
-    prueba('nombre y código, con lo de ahora, antes del proveedor', hoja().querySelector('#miName').value === 'Triage House Vodka' && hoja().querySelector('#miCode').value === '' &&
-      hoja().innerHTML.indexOf('miName') < hoja().innerHTML.indexOf('miVendBtn'));
+    prueba('nombre y código, con lo de ahora, tras la botella (el orden de la lámina A)', hoja().querySelector('#miName').value === 'Triage House Vodka' && hoja().querySelector('#miCode').value === '' &&
+      hoja().innerHTML.indexOf('miName') > hoja().innerHTML.indexOf('miBottle'));
     prueba('y Delete en la línea de Save', !!hoja().querySelector('.m-ed-acts #miDel') && !!hoja().querySelector('.m-ed-acts #miSave'));
 
     hv.querySelector('[data-nv="LOOP"]').click();

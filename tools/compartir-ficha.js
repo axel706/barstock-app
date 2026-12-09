@@ -269,6 +269,10 @@ function generar() {
       // Lo que depende del tamaño de letra del teléfono o del modo invitado
       // no aplica en el escritorio.
       if (/m-txt-|bs-guest|bs-sin-|m-on\b|fondo-vivo/.test(s)) continue;
+      // La pantalla de editar del teléfono (.m-ed) lleva la tarjeta en
+      // grande (product-hero, `grande`, 2026-12-09): es suya, no de la
+      // ficha del escritorio.
+      if (/\.m-ed(?![\w-])/.test(s)) continue;
       let quitado = true;
       while (quitado) {
         quitado = false;
