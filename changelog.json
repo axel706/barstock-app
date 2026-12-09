@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-185217",
+    "items": [
+      "Behind-the-scenes fixes: Live updates faster"
+    ]
+  },
+  {
     "build": "20261209-184903",
     "items": [
       "Behind-the-scenes fixes"
@@ -182,12 +188,6 @@
   },
   {
     "build": "20261205-115609",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-114236",
     "items": [
       "Behind-the-scenes fixes"
     ]

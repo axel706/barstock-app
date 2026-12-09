@@ -235,6 +235,51 @@ grupo('el LIVE espera al inicio del ciclo');
     'inicioCiclo ' + inicio + ' vs ' + INI);
 }
 
+grupo('el LIVE no compara nombres uno por uno (2026-12-09)');
+{
+  // Cada línea buscaba su producto recorriendo el maestro y normalizando
+  // los dos nombres otra vez: 250 productos × cada línea y cada venta, en
+  // cada aviso de tiempo real (120–370 ms medidos con el procesador
+  // frenado 4×). Ahora el maestro se indexa una vez. El resultado tiene
+  // que ser IDÉNTICO al de antes.
+  const master = [];
+  for (let i = 0; i < 250; i++) master.push({ item: 'Producto Nº ' + i + " d'Été", onHand: i % 5 });
+  // Dos filas del maestro que "son el mismo nombre": gana la primera.
+  master.push({ item: 'Baileys Irish Cream', onHand: 4 }, { item: "Bailey's  Irish Cream", onHand: 9 });
+  const vendido = [];
+  for (let i = 0; i < 250; i += 2) vendido.push({ producto: 'PRODUCTO N° ' + i + ' D’ETE', botellas: 1 });   // otra caja, otro apóstrofe, sin acento
+  vendido.push({ producto: 'baileys irish cream', botellas: 2 }, { producto: 'No Está En El Inventario', botellas: 1 });
+  let llamadas = 0;
+  const mismo = RC.mismoNombre, nrm = RC.norm;
+  RC.mismoNombre = (a, b) => { llamadas++; return mismo(a, b); };
+  RC.norm = (x) => { llamadas++; return nrm(x); };
+  const filas = L.calcular({ master, ordenes: [], repartido: new Map(), recibos: [], conteo: CONTEO, diaConteo: DIA, ahora: T('2026-11-18T12:00:00Z'), vendido });
+  RC.mismoNombre = mismo; RC.norm = nrm;
+  const de = (p) => filas.find(x => x.producto === p);
+  prueba('un nombre escrito de otra forma cae en SU producto', de("Producto Nº 4 d'Été") && de("Producto Nº 4 d'Été").vendido === 1 && de("Producto Nº 4 d'Été").live === 3, JSON.stringify(de("Producto Nº 4 d'Été")));
+  prueba('el que no vendió, lo contado', de("Producto Nº 3 d'Été").live === 3 && de("Producto Nº 3 d'Été").vendido === 0);
+  prueba('una fila por producto del maestro, más lo que no está en él', filas.length === 252 && filas.filter(f => !f.enInventario).length === 1, String(filas.length));
+  prueba('dos del maestro que son "el mismo" son UNA fila, la del primero (como antes)',
+    de('Baileys Irish Cream').vendido === 2 && de('Baileys Irish Cream').contado === 4 && !de("Bailey's  Irish Cream"));
+  prueba('lo que no está en el inventario, con su nombre y sin contado',
+    de('No Está En El Inventario') && de('No Está En El Inventario').enInventario === false && de('No Está En El Inventario').contado === 0);
+  prueba('sin recorrer el maestro por cada nombre', llamadas < 2 * (master.length + vendido.length), llamadas + ' comparaciones');
+
+  // La normalización recordada da lo mismo que sin recordar.
+  const w3 = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
+  w3.eval(leer('src/marginedge-match.js'));
+  const N = w3.BarStockMarginEdgeMatch._norm;
+  const casos = ["Bailey's Irish Cream", 'Bailey’s  Irish-Cream', 'Señor Río, Añejo', '', null, undefined, 42, '  x  '];
+  const esperado = ['BAILEYS IRISH CREAM', 'BAILEYS IRISH CREAM', 'SENOR RIO ANEJO', '', '', '', '42', 'X'];
+  prueba('norm: igual la primera vez y las siguientes', casos.every((c, i) => N(c) === esperado[i] && N(c) === esperado[i]),
+    JSON.stringify(casos.map(N)));
+  let n = 0; const orig = w3.String.prototype.normalize;
+  w3.String.prototype.normalize = function () { n++; return orig.apply(this, arguments); };
+  for (let i = 0; i < 50; i++) N('Tito’s Handmade Vodka');
+  w3.String.prototype.normalize = orig;
+  prueba('norm: un nombre repetido se calcula una vez', n <= 1, n + ' veces');
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
 })();

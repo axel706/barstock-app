@@ -228,7 +228,7 @@ const fila = (o) => Object.assign({ id: 1, skipped_at: SALTO, prev_reset_at: DOM
       desdeElConteo: async () => ({ estado: 'listo', conteo: DOM_15, desde: '2026-11-15', dias: [], productos: [] })
     });
     w.BarStockOrderReceipts = { leer: async () => ({ manuales: [], facturas: [], enlaces: [], recortadas: [], lineas: [] }),
-      recibosDe: () => [], repartir: (o) => { recibido = o.inicioCiclo; return new Map(); }, mismoNombre: (a, b) => a === b };
+      recibosDe: () => [], repartir: (o) => { recibido = o.inicioCiclo; return new Map(); }, mismoNombre: (a, b) => a === b, norm: (x) => x };
     await w.BarStockLive.ahora();
     prueba('el LIVE reparte desde el inicio de verdad, no desde el salto', recibido === Date.parse(DOM_15),
       recibido && new Date(recibido).toISOString());

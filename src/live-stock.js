@@ -44,13 +44,25 @@
   //   diaConteo  su día de negocio 'AAAA-MM-DD'
   //   vendido    [{ producto, botellas }] de toast-usage.js
   function calcular(o) {
-    const igual = (a, b) => RC().mismoNombre(a, b);
     const ahora = o.ahora == null ? Date.now() : o.ahora;
     const filas = new Map();
+    // El maestro, por su nombre normalizado, UNA vez (2026-12-09). Antes
+    // cada línea de orden, de factura y de venta lo recorría entero con
+    // mismoNombre, normalizando los dos nombres en cada comparación: 250
+    // productos por cada nombre, en cada aviso de tiempo real. La regla
+    // no cambia: el mismo `norm` de order-receipts, y con dos productos
+    // que dan la misma clave gana el primero, como con el find de antes.
+    const nrm = RC().norm;
+    const porNombre = new Map();
+    for (const r of o.master || []) {
+      if (!r) continue;
+      const k = nrm(r.item);
+      if (!porNombre.has(k)) porNombre.set(k, r);
+    }
     const fila = (item) => {
       let f = filas.get(item);
       if (!f) {
-        const m = (o.master || []).find(r => r && igual(r.item, item));
+        const m = porNombre.get(nrm(item));
         const nombre = m ? m.item : item;
         f = filas.get(nombre);
         if (!f) {

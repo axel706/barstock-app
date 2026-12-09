@@ -303,8 +303,24 @@
   // recto (') y el tipográfico (') son caracteres distintos que se
   // dibujan casi igual. Dos nombres que una persona lee como el mismo
   // tienen que dar la misma clave, así que fuera signos y acentos.
+  //
+  // Recordada (2026-12-09): es una función pura y la llaman el LIVE, el
+  // reparto de facturas y el emparejado miles de veces con los mismos
+  // nombres (cada producto contra cada línea). El tope es por si alguien
+  // le pasa texto libre sin fin; al llegar, se vacía y vuelve a empezar.
+  const _normadas = new Map();
   function norm(x) {
-    return String(x == null ? '' : x)
+    const s = String(x == null ? '' : x);
+    let n = _normadas.get(s);
+    if (n === undefined) {
+      if (_normadas.size >= 20000) _normadas.clear();
+      n = normar(s);
+      _normadas.set(s, n);
+    }
+    return n;
+  }
+  function normar(x) {
+    return x
       .normalize('NFD').replace(/[̀-ͯ]/g, '')  // acentos
       .toUpperCase()
       // Los apóstrofes se BORRAN, no se cambian por espacio: si no,

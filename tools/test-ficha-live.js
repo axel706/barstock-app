@@ -232,7 +232,7 @@ grupo('el número que llegó lo calcula live-stock, una vez');
 {
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });
   global.window = dom.window;
-  window.BarStockOrderReceipts = { mismoNombre: (a, b) => String(a).toLowerCase() === String(b).toLowerCase() };
+  window.BarStockOrderReceipts = { mismoNombre: (a, b) => String(a).toLowerCase() === String(b).toLowerCase(), norm: (x) => String(x).toLowerCase() };
   new Function(leer('src/live-stock.js'))();
   const ahora = Date.parse('2026-11-11T18:00:00Z');
   const filas = window.BarStockLive.calcular({

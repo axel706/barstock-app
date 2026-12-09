@@ -41,7 +41,7 @@ const diaDe = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_Y
 function cargarLive() {
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });
   global.window = dom.window; global.document = dom.window.document;
-  window.BarStockOrderReceipts = { mismoNombre: (a, b) => a === b };
+  window.BarStockOrderReceipts = { mismoNombre: (a, b) => a === b, norm: (x) => x };
   new Function(leer('src/live-stock.js'))();
   return window.BarStockLive;
 }
@@ -82,7 +82,7 @@ function lista(o) {
   const w = dom.window;
   global.window = w; global.document = w.document;
   w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
-  w.BarStockOrderReceipts = { mismoNombre: (a, b) => a === b };
+  w.BarStockOrderReceipts = { mismoNombre: (a, b) => a === b, norm: (x) => x };
   new Function(leer('src/live-stock.js'))();
   new Function(leer('src/bottle-profiles.js'))();
   new Function(leer('src/product-hero.js'))();
