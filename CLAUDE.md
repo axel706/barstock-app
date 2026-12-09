@@ -114,9 +114,17 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~212 módulos
-`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
-en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
+Frontend estático, sin build. `index.html` ya NO es un monolito: se
+partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
+hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
+(la cortina, el logo, lo que corre antes que nada). Hay ~214 módulos
+`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
+HTML que se usa vive en `src/html/`. 45 hojas en `styles/`. Supabase se
+habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
+sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
+la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
+<carpeta> --base HEAD` (fuera de `npm test`, ~5 min) compara 19
+pantallas contra el commit de antes con un Supabase de mentira.
 
 12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
 desde `api/integrations.js`, que es la de Toast y TripleSeat: cada
@@ -1848,8 +1856,8 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   Toast, y si es de fiar (80–120 % todas las semanas), le faltan recetas
   o pour corto (siempre por debajo), receta o pour alto (siempre por
   encima) o va a saltos. Ordenado por lo que pesa en dinero; con un
-  nombre, ciclo por ciclo con de qué tragos salió. Es la medición de "la
-  semana del 2026-12-07" de Pendientes. Prueba: `test-fiarse-live`
+  nombre, ciclo por ciclo con de qué tragos salió. La primera lectura fue
+  el 2026-12-07; la siguiente, en Pendientes. Prueba: `test-fiarse-live`
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
@@ -2024,6 +2032,22 @@ las llegadas por su día y lo vendido por día), así que el último punto
 ES el número grande. Compacta a propósito ("que las tarjetas no crezcan
 demasiado"): 48 px de gráfica, unos 105 px más por tarjeta; con más de
 ocho días, los ocho últimos y "Since …". Prueba: `test-semana-tarjeta`.
+
+**Cargar hoy a mano desde Toast** (2026-11-13, sobre lámina).
+Es el botón **Sync** de la mini tarjeta "Sold" del Home, donde estaba
+Report (el reporte sigue en *Full report* de la tarjeta grande).
+`BarStockToastSales.sincronizarHoy()` llama a `sync` con el día de
+hoy y avisa `toastSalesUpdated`: toast-sales olvida lo leído y
+live-cache rehace el LIVE. Con ventas, la tarjeta dice "Sold today"
+con la hora del sync **bajo el título** (Axel: no bajo la cifra); sin
+ventas sigue ayer con "no sales yet"; si falla, ámbar, "Sync failed",
+Retry y un aviso con lo que dijo el servidor. La tarjeta grande y sus
+hojas enseñan hoy como "Today", con "So far today" en vez de un %
+(`semanaConHoy`); `resumir().semana` sigue acabando AYER porque el
+correo toma su último día como "ayer". No cuenta doble: `sync` borra
+el día y lo vuelve a escribir, y la carga de la madrugada rehace los
+días `closed: false`. `run-out.js` ya resta lo vendido hoy del día 0.
+El invitado no ve el botón (el servidor se lo niega igual).
 
 **"On the shelf" del Home lleva las botellas** bajo el título (Axel,
 2026-11-13): "≈1,204 bottles" con LIVE, lo contado sin "≈" si no. Es la
@@ -3827,44 +3851,14 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 
 ## Pendientes conocidos
 
-- **Partir `index.html`** (Axel, 2026-12-04: "que nos deshagamos de ese
-  índex monolítico", con miedo a romper el tiempo real y la matemática de
-  órdenes e inventario). El mapa y el camino: **`docs/plan-index.md`**.
-  La regla: MOVER SIN CAMBIAR, un pedazo por commit. Primero la red: la
-  cuenta de órdenes del index no la ejecutaba ninguna prueba (se
-  imitaba). `tools/cargar-index.js` corre el bloque grande como un
-  `<script>` de verdad y `test-index-cuentas` lo congela;
-  `test-index-tiempo-real` congela el tiempo real de órdenes y No Match;
-  la comparación con los datos reales vive fuera del repo (scratchpad).
-  Y las capturas: `node tools/capturas.js <carpeta> --base HEAD` arranca
-  la app en Chromium con un Supabase de mentira (nada sale a la red) y
-  datos inventados, y compara 19 pantallas de teléfono, iPad y
-  escritorio contra el commit de antes, píxel a píxel. Fuera de `npm
-  test` (tarda ~5 min); se corre en cada paso. La red está completa.
-
-- **IMPORTANTE, la semana del 2026-12-07: medir cuánto fiarse del LIVE**
-  (Axel, 2026-12-04: "esperemos a cerrar esta semana y entonces sí lo
-  analizamos"). Se decía que Crown tenía 3 ciclos buenos y que con el
-  conteo del domingo 6 serían 4: era mal contado. El 2026-12-07 la tabla
-  de Crown tenía cuatro ciclos: el de 3 h del 15 de noviembre (de antes
-  del arreglo del 17, sigue `provisional`) y TRES buenos, los que cierran
-  el 22 y el 29 de noviembre y el 6 de diciembre. Con el domingo 6 son 3,
-  no 4: `bsFiarseLive` lo dice bien. La primera lectura, ese día, con
-  esos 3. Es la decisión que quedó en "Cuánto
-  fiarse del LIVE, la conclusión (2026-11-19)". El método, acordado:
-  por producto y ciclo, lo usado de verdad (`start_count + arrived −
-  counted`) contra lo que vio Toast (`sold`), y su razón semana tras
-  semana: estable en 80–120 % es de fiar; siempre por debajo, faltan
-  recetas o el pour es corto; siempre por encima, receta o pour alto; a
-  saltos, conteo, merma o semanas raras. `sold_from` dice de qué trago
-  sale lo que falta. Fuera: los ciclos de antes del 2026-11-17 (medían
-  desde 0), los de menos de 72 h (`MIN_HORAS`) y lo que Toast no vende
-  (`in_toast`). Lo guardado no se recalcula: los ciclos de antes y de
-  después de cada receta dicen si la arregló. Sólo lectura, por
-  locación; el resultado va en una lámina, los productos ordenados por
-  cuánto se equivoca su LIVE con el porqué probable, y con ella Axel
-  elige: corregir el LIVE con el porcentaje de cada producto, marcar el
-  que no es de fiar, o sólo señalar qué receta revisar.
+- **Volver a medir cuánto fiarse del LIVE tras el conteo del domingo
+  13 de diciembre.** La primera lectura ya se hizo (2026-12-07) con los
+  TRES ciclos buenos de Crown, los que cierran el 22 y el 29 de noviembre
+  y el 6 de diciembre (el de 3 h del 15 de noviembre no cuenta: es de
+  antes del arreglo del 17). Con tres es poco: se espera a tener más
+  ciclos antes de elegir entre corregir el LIVE con el porcentaje de cada
+  producto, marcar el que no es de fiar o sólo señalar qué receta
+  revisar. El método es `bsFiarseLive` (Herramientas de diagnóstico).
 - **Fase 0**: las 16 políticas RLS en `using (true)` con repo público, y
   20 tablas SIN RLS (el informe de seguridad de Supabase, 2026-12-05:
   `inventory_items`, `vendor_orders`, `locations`, `user_location_access`
@@ -3905,59 +3899,14 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
   filas; simulado dentro de un bloque que se deshace, una sesión ve sus
   4 filas y 0 ajenas, y ni ella ni `anon` pueden insertar (`anon` ve 0).
   En el informe de seguridad ya no sale; quedan 19 tablas sin RLS.
-- **Quitar la estructura vieja de Inventory del escritorio** (Axel,
-  2026-11-26: "anótalo como parte del proyecto cuando terminemos con
-  todo"; al final de rehacer las secciones, no antes). Sigue escondida
-  detrás del Inventory nuevo y NO se puede borrar de golpe: `render()` de
-  index.html escribe `#inventoryBody` y `#inventoryVendorTabs` sin mirar
-  si existen y corre también en el teléfono (tras cada guardado y cada
-  cambio en tiempo real); Count del escritorio le hace clic a
-  `#takeInventoryBtn` (ahí vive la comprobación del ciclo);
-  `#countResumeHost` nace ahí y desk-inventory lo mueve; `#vendorFilter`
-  lo leen order-history-ui y theoretical-usage; inventory-realtime mira
-  `#inventoryBody`; inventory-value escribe en `#invPanelBody`. Por
-  pasos, cada uno con su prueba y nada visible: (1) que `render()` no
-  pinte la tabla en el escritorio nuevo (hecho, 2026-12-05: con `body.dk`
-  se salta Inventory y sus pestañas; la orden de antes y Unmatched
-  siguen; 6n de `test-index-cuentas`), (2) la comprobación del ciclo de
-  Count en su propia función (hecho, 2026-12-05: `BarStockScanCount.
-  contar()`, que llaman el botón, la barra lateral y el header de
-  Inventory; `test-contar-ciclo`), (3) el conteo a medias y el proveedor con
-  su sitio propio (hecho, 2026-12-05: desk-inventory crea
-  `#countResumeHost` en su hueco si no está, grupo 8 de
-  `test-inventario-escritorio`; render.js engancha con `bindIfExists` y
-  sólo pinta la tabla si su HTML existe; el
-  panel viejo y el esqueleto de inventory-realtime ya miraban si
-  existía), (4) borrar el HTML (hecho, 2026-12-05: `#inventorySection`
-  va vacía; con ella se fueron la rama de Inventory de `render()`,
-  `setInventoryVendorFilter` e `invVendorFilter`, el panel viejo
-  `openInvPanel` y su AVG/WK, "Add New Item" y su enganche; quedan
-  `openStockIn` y `applyInvPourIq`; 6m y 6n de `test-index-cuentas`).
-  **Terminado.**
 - **Producción tarda unos minutos en Vercel** (2026-11-26): tras empujar
   a `main`, el despliegue de Production aparece en GitHub
   (`api.github.com/repos/axel706/barstock-app/deployments`) uno a varios
   minutos después del Preview de `develop`. Mirarlo en seguida y no verlo
   NO es que falle: con `e3b604d` se dio por fallo y salió 40 s después.
   Antes de decir que no se desplegó, esperar y volver a mirar.
-- No hay forma de abrir el panel de una botella fuera de un conteo activo.
 - El manual de usuario (`docs/manual-usuario.md`) le faltan las secciones
   5–9 y nueve capturas.
 - Las órdenes `waiting` de Crown: muy probablemente la fecha de factura
   sin hora (arreglado el 2026-11-18, ver "Estrenado el 2026-11-18");
   confirmarlo cuando una entrega del lunes llegue sin enlace a mano.
-- **Cargar hoy a mano desde Toast**: hecho (2026-11-13, sobre lámina).
-  Es el botón **Sync** de la mini tarjeta "Sold" del Home, donde estaba
-  Report (el reporte sigue en *Full report* de la tarjeta grande).
-  `BarStockToastSales.sincronizarHoy()` llama a `sync` con el día de
-  hoy y avisa `toastSalesUpdated`: toast-sales olvida lo leído y
-  live-cache rehace el LIVE. Con ventas, la tarjeta dice "Sold today"
-  con la hora del sync **bajo el título** (Axel: no bajo la cifra); sin
-  ventas sigue ayer con "no sales yet"; si falla, ámbar, "Sync failed",
-  Retry y un aviso con lo que dijo el servidor. La tarjeta grande y sus
-  hojas enseñan hoy como "Today", con "So far today" en vez de un %
-  (`semanaConHoy`); `resumir().semana` sigue acabando AYER porque el
-  correo toma su último día como "ayer". No cuenta doble: `sync` borra
-  el día y lo vuelve a escribir, y la carga de la madrugada rehace los
-  días `closed: false`. `run-out.js` ya resta lo vendido hoy del día 0.
-  El invitado no ve el botón (el servidor se lo niega igual).
