@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-155432",
+    "items": [
+      "Do we have: each product with its big bottle",
+      "Tell the team it's low stays inside the card"
+    ]
+  },
+  {
     "build": "20261209-135116",
     "items": [
       "Desktop product panel: the big bottle, like the phone",
@@ -176,12 +183,6 @@
   },
   {
     "build": "20261205-031540",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-030237",
     "items": [
       "Behind-the-scenes fixes"
     ]

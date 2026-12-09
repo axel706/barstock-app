@@ -373,6 +373,38 @@
       </div>`;
     }
 
+    // `lista`: la tarjeta de "Do we have" (Axel, 2026-12-09, lámina L1
+    // ajustada): la botella GRANDE de la pantalla de producto, con su
+    // etiqueta y la luz de su nivel, a la izquierda; el nombre del tamaño
+    // de siempre, un poco más grande y en UN renglón ("no es necesario"
+    // el póster de la maqueta, que lo partía en dos); el número en su caja
+    // con "On hand" en el borde, como la pantalla de producto. La semana,
+    // lo verificado y "Tell the team it's low" van DENTRO, a lo ancho:
+    // en la primera maqueta el botón quedaba fuera, "encimado".
+    if (o.lista) {
+      return `
+      <div class="m-fic m-fic-lista m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}${sem ? ' m-fic-consem' : ''}${pie ? ' m-fic-conpie' : ''}${chk ? ' m-fic-conchk' : ''}" style="--nivel:${k.c}">
+        <div class="m-fic-esc">${siluetaGrande(rv, k.c)}</div>
+        <div class="m-fic-d">
+          <div class="m-fic-n">${esc(r.item)}</div>
+          <div class="m-fic-s">${esc(sub)}</div>
+          <fieldset class="m-fic-caja">
+            <legend class="m-fic-rot">On hand</legend>
+            <div class="m-fic-big">
+              <b style="color:${k.c}">${v ? '\u2248' + v.live.toFixed(1) : n2(r.onHand)}</b>
+              <span>${Number(r.suggested) > 0 ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
+              ${out ? `<span class="m-fic-x">${out}</span>` : ''}${lap}
+            </div>
+            ${av ? `<div class="m-fic-av" style="color:${k.c}">${esc(av)}</div>` : ''}
+          </fieldset>
+        </div>
+        ${v ? '<span class="m-live m-fic-live"><i></i>Live</span>' : ''}
+        ${sem}
+        ${chk}
+        ${pie}
+      </div>`;
+    }
+
     return `
       <div class="m-fic m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}${sem ? ' m-fic-consem' : ''}${pie ? ' m-fic-conpie' : ''}${chk ? ' m-fic-conchk' : ''}">
         ${silueta(rv, k.c)}

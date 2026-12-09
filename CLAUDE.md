@@ -2037,6 +2037,19 @@ sale de marginedge_invoice_lines" de arriba):
 - Ejemplo de Axel: contó 3 Tito's el domingo, ordenó 5 → martes 7 AM, 8 →
   miércoles con las ventas del martes, 7 → la factura dice que no llegó, 2.
 
+**La tarjeta de "Do we have", L1** (Axel, 2026-12-09, lámina "Do we
+have · like the new product screen", L1 ajustada): la botella GRANDE de
+la pantalla de producto (`siluetaGrande`, con su etiqueta y la luz de su
+nivel) a la izquierda; el nombre como antes, ×1.15 y en UN renglón con
+"…" (el póster de la maqueta lo partía en dos: "no es necesario"); el
+número en su caja con "On hand" en el borde y el lápiz. La semana, lo
+verificado y "Tell the team it's low" van DENTRO de la tarjeta, a lo
+ancho, en su naranja (en la primera maqueta el botón iba fuera, "se ve
+como encimado"). `product-hero.html(r, { lista: true, … })`; las marcas
+de la etiqueta comparten la regla de `.m-ed`. El escritorio la pinta
+igual (sus estilos, generados). Prueba: el grupo L1 de
+`test-busqueda-tarjetas`.
+
 **La semana en la tarjeta de "Do we have"** (Axel, 2026-11-13, opción
 A sobre lámina): lo que tiene "Live" lleva una línea con lo que quedaba
 al final de cada día desde el conteo, cada punto con su número y hoy

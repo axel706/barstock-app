@@ -177,7 +177,7 @@
     const mi = master().indexOf(r);
     if (H && H.html) {
       return `<div class="m-res m-res-fic" data-i="${mi}" role="button" tabindex="0">
-          ${H.html(r, { par: parDe(r), semana: true, pie: bajo(r, mi), lapiz: mi })}</div>`;
+          ${H.html(r, { lista: true, par: parDe(r), semana: true, pie: bajo(r, mi), lapiz: mi })}</div>`;
     }
     // Sin el módulo, la fila de antes: fea, pero dice qué hay.
     const k = tono(r);
