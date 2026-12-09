@@ -348,6 +348,13 @@ grupo('Events · next 7 days (Axel, 2026-11-29, lámina "Events · where they sh
     new w.Function(leer('src/eventos-pedido.js'))();
     w.__pedidas = 0;
     w.BarStockEventosPedido.proximos = async () => { w.__pedidas++; return { estado: 'listo', locacion: 15361, eventos }; };
+    // La semana de la tarjeta va de hoy al domingo del ciclo: con los
+    // eventos puestos a +1…+3 días desde HOY, un viernes el +3 caía en la
+    // semana siguiente y la prueba fallaba según el día en que se corría.
+    // Se le fija el domingo a seis días (la semana empieza hoy), con la
+    // cuenta de verdad de semana(): los de +1…+3 entran y el de +9 no.
+    const semanaReal = w.BarStockEventosPedido.semana;
+    w.BarStockEventosPedido.semana = (k, op) => semanaReal(k, Object.assign({ fin: dia(6) }, op));
   };
   const EV = [ev(1, 'silver', 'Silver Open Bar', 88), ev(2, 'consumo', 'Consumption Bar', 60), ev(2, 'gold', 'Gold Open Bar', 45),
     ev(3, null, null, 30), ev(9, 'silver', 'Silver Open Bar', 200)];

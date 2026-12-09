@@ -377,7 +377,7 @@ console.log('\nlo que no llego a la nube se ve');
 {
   const { w, host } = pantalla();
   abrir(host, 'LOOP');
-  // Lo llama persistOrderOverride desde index.html cuando Supabase
+  // Lo llama persistOrderOverride (src/order-math.js, antes en index.html) cuando Supabase
   // rechaza el cambio. Sin esto, ajustar con mala señal se ve
   // exactamente igual que ajustar bien.
   w.BarStockMobileOrders.falloAlGuardar(w.state.master[0]);

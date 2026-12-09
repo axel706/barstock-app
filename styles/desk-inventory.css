@@ -9,15 +9,13 @@
  * header al bajar), una fila por producto y el producto en un panel a la
  * derecha (A), pegado bajo las columnas.
  * Lo de antes de la sección (su cabecera, la tabla, el panel lateral) se
- * esconde: el render() de siempre lo sigue pintando, porque el tiempo
- * real y otros módulos lo llaman.
+ * escondía aquí mientras render() lo pintaba; desde el 2026-12-05 ya no
+ * está en el HTML (paso 4 de "Quitar la estructura vieja de Inventory").
  */
 
 #dkInv { display: none; }
 
 @media (min-width: 641px) {
-  body.dk #inventorySection > .section-header-row,
-  body.dk #inventorySection > #inventorySectionBody { display: none !important; }
   body.dk #dkInv { display: block; color: #f8fafc; }
   /* El contenedor de las reglas de ancho es #dkiMain, no #dkInv: un
      contenedor hace de caja a lo fijo de dentro, y el panel (fijo, fuera

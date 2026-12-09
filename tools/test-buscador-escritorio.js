@@ -69,6 +69,27 @@ prueba('van dentro de @media (min-width: 641px)', /^@media \(min-width: 641px\) 
 // Que el check muerda: con el archivo cambiado, tiene que fallar.
 const { generar } = require(path.join(RAIZ, 'tools/compartir-ficha.js'));
 prueba('generar() da exactamente el archivo', generar() === GEN);
+// La llave del @media del teléfono (Axel, 2026-12-05, lámina "three
+// visible errors", 3A): se cerraba tras .m-qk-vacio y ~620 reglas del
+// teléfono (Sent, Invoices, Counts, TripleSeat…) quedaban sueltas, también
+// en el escritorio. Fuera de cualquier @media sólo puede quedar lo que vale
+// en los dos A PROPÓSITO: las variables de :root, el tamaño de letra del
+// teléfono y la píldora del tipo de evento, que pinta también la sección
+// TripleSeat del escritorio.
+{
+  const CSS = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const fuera = [];
+  let prof = 0, j = 0;
+  for (let i = 0; i < CSS.length; i++) {
+    if (CSS[i] === '{') { if (prof === 0) { const sel = CSS.slice(j, i).trim(); if (!sel.startsWith('@')) fuera.push(sel); } prof++; }
+    else if (CSS[i] === '}') { prof--; if (prof === 0) j = i + 1; }
+  }
+  const PERMITIDAS = [':root', 'body.m-shell.m-txt-sm', 'body.m-shell.m-txt-lg', '.m-trip-evb .p:has(.m-trip-ty)', '.m-trip-ty'];
+  const otras = fuera.filter(s => !PERMITIDAS.includes(s));
+  prueba('mobile-app.css: fuera del @media sólo lo que vale a propósito en los dos', otras.length === 0,
+    otras.length + ' sueltas, p. ej. ' + otras.slice(0, 3).join(' | '));
+  prueba('y la píldora de TripleSeat sigue fuera', fuera.includes('.m-trip-ty'));
+}
 prueba('un cambio en la tarjeta del teléfono cambiaría lo generado',
   /#dkBuscar \.m-res/.test(GEN) && /#dkBuscar \.m-fic/.test(GEN));
 

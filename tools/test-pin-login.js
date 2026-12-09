@@ -32,8 +32,9 @@ function prueba(n, c, d) {
 const grupo = t => console.log('\n' + t);
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 
-// La tarjeta de entrada de verdad, sacada de index.html.
-const IDX = leer('index.html');
+// La tarjeta de entrada de verdad, sacada de index.html con el HTML de
+// src/html/ en su sitio (fase 4 de docs/plan-index.md: salió a login.js).
+const IDX = require('./index-entero').indexEntero();
 const TARJETA = IDX.slice(IDX.indexOf('<div id="authOverlay">'), IDX.indexOf('<div id="locCurtain"'));
 
 function entorno(o) {

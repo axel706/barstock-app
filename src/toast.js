@@ -294,3 +294,74 @@
     window.addEventListener('load', () => setTimeout(hook, 0));
   }
 })();
+
+// ── El pulido de setStatus y los botones ocupados ─────────────────────
+//
+// Vivía en un <script> escrito dentro de index.html (bloque 8 del mapa de
+// docs/plan-index.md): se mueve TAL CUAL al final de este archivo, que es
+// el de los mensajes. Corre antes que allí, pero setStatus ya existe (lo
+// define el index mucho más arriba) y el orden de los envoltorios es el
+// mismo: éste al cargar el archivo, el del aviso (hook) en el 'load',
+// encima de él.
+(() => {
+  if (window.__barstockUxPolishBooted) return;
+  window.__barstockUxPolishBooted = true;
+
+  const originalSetStatus = typeof window.setStatus === 'function' ? window.setStatus : null;
+  let statusFadeTimer = null;
+
+  function polishSetStatus(message){
+    if (originalSetStatus) {
+      originalSetStatus(message);
+    } else {
+      const bar = document.getElementById('statusBar');
+      if (bar) bar.textContent = String(message || '');
+    }
+
+    const bar = document.getElementById('statusBar');
+    if (!bar) return;
+
+    bar.classList.remove('status-fade');
+    bar.classList.remove('status-pop');
+    void bar.offsetWidth;
+    bar.classList.add('status-pop');
+
+    clearTimeout(statusFadeTimer);
+    statusFadeTimer = setTimeout(() => {
+      bar.classList.add('status-fade');
+      bar.classList.remove('status-pop');
+    }, 1800);
+  }
+
+  window.setStatus = polishSetStatus;
+
+  function setButtonBusy(btn, label){
+    if (!btn) return;
+    if (!btn.dataset.originalLabel) {
+      btn.dataset.originalLabel = btn.innerHTML;
+    }
+    btn.disabled = true;
+    btn.classList.add('btn-busy');
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.style.animation = 'spin 0.8s linear infinite';
+    } else {
+      if (label) btn.textContent = label;
+    }
+  }
+
+  function clearButtonBusy(btn){
+    if (!btn) return;
+    btn.disabled = false;
+    btn.classList.remove('btn-busy');
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.style.animation = '';
+    } else if (btn.dataset.originalLabel) {
+      btn.innerHTML = btn.dataset.originalLabel;
+    }
+  }
+
+  window.setButtonBusy = setButtonBusy;
+  window.clearButtonBusy = clearButtonBusy;
+})();

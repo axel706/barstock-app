@@ -44,7 +44,9 @@ function prueba(n, c, d) {
 const grupo = t => console.log('\n' + t);
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 
-const INDEX = leer('index.html');
+// Con el HTML de src/html/ en su sitio, como lo ve el navegador (la
+// ventana de Settings salió del index en la fase 4 de docs/plan-index.md).
+const INDEX = require('./index-entero').indexEntero();
 
 // El plegable tal como lo trae index.html.
 function sacarPanel() {

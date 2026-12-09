@@ -34,6 +34,11 @@ justa fue: *"¿por qué no dijiste esto antes de que implementáramos?"*.
 
 **Verifícalo tú.** Nunca digas que algo funciona sin haberlo corrido.
 
+**Sin avisos de espera.** Axel espera bien: no le digas que algo "puede
+tardar varios minutos", que "el trabajo sigue aunque cuelgues" ni nada
+parecido (2026-12-05: "me desesperan porque cada que hablamos me lo
+dices"). Di lo que hiciste y lo que sigue, nada más.
+
 ---
 
 ## Git
@@ -109,9 +114,17 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 
 ## La arquitectura
 
-Frontend estático, sin build. `index.html` es un monolito y hay ~183 módulos
-`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`. 45 hojas
-en `styles/`. Supabase se habla con `fetch` crudo contra PostgREST.
+Frontend estático, sin build. `index.html` ya NO es un monolito: se
+partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
+hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
+(la cortina, el logo, lo que corre antes que nada). Hay ~214 módulos
+`src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
+HTML que se usa vive en `src/html/`. 45 hojas en `styles/`. Supabase se
+habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
+sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
+la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
+<carpeta> --base HEAD` (fuera de `npm test`, ~5 min) compara 19
+pantallas contra el commit de antes con un Supabase de mentira.
 
 12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
 desde `api/integrations.js`, que es la de Toast y TripleSeat: cada
@@ -119,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 212 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 219 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -144,6 +157,16 @@ una a tres líneas, en inglés y cortas, de lo que nota quien usa la app
 el centro de versiones de More en el teléfono. `tools/test-changelog.js`
 falla si la build de `index.html` no tiene su entrada. Una build sin
 cambios visibles también la lleva: "Behind-the-scenes fixes".
+
+### El icono de develop
+
+Fuera de `app.barstockpro.com` y `barstock-app.vercel.app` (las Preview
+de Vercel, localhost), `src/icono-dev.js` cambia el icono, el manifest
+(`manifest-dev.json`), el nombre bajo el icono ("BarStock Dev"), el
+favicon y el título por los de `assets/icons/dev/` (Axel, 2026-12-04,
+lámina "B, construction", B1: el plano de la B. sobre azul de plano).
+iOS lee el icono al añadir a la pantalla de inicio: para verlo, se
+quita la app de develop y se vuelve a añadir. Prueba: `test-icono-dev`.
 
 ### El orden de carga
 
@@ -898,9 +921,9 @@ sección de hoy vive tal cual dentro del armazón.
   toolbar" C y "Product panel" A): `src/desk-inventory.js` y
   `styles/desk-inventory.css`, con el estándar de las secciones
   (`dk-pantalla`). Lo de antes (`.section-header-row` y
-  `#inventorySectionBody`) se ESCONDE, no se quita: `render()` de
-  index.html sigue escribiendo ahí y el conteo, los modales y el
-  tiempo real cuelgan de eso. Desde el 2026-11-26 los controles van en
+  `#inventorySectionBody`) se escondió hasta el 2026-12-05 y ese día se
+  quitó (abajo, "Quitar la estructura vieja de Inventory"):
+  `#inventorySection` va vacía y desk-inventory monta dentro. Desde el 2026-11-26 los controles van en
   el header de sitios fijos (abajo): All / Needs fixing / Running out
   al centro, con sus cuentas acotadas por el filtro y el proveedor;
   filtro, proveedor y orden; Count y Add item; en ⋯, categorías y
@@ -1051,8 +1074,9 @@ sección de hoy vive tal cual dentro del armazón.
   "la parte superior se siente muy saturada"): `src/desk-sent.js`, la vista
   Sent de Orders (Open · Sent en el header). **Sent de la barra lateral
   (antes History) abre esta vista** (`desk-shell.ir` →
-  `BarStockDeskOrders.ver`) y se marca; la sección History de antes queda escondida, sin que nada
-  la abra. La forma de Open: a la izquierda Spent this cycle (la cuenta de
+  `BarStockDeskOrders.ver`) y se marca; la sección History de antes se quitó (2026-12-05: su HTML,
+  su sitio en la portada y sus botones; Export / Import / Reset del
+  historial son funciones de data-tools que llama desk-sent). La forma de Open: a la izquierda Spent this cycle (la cuenta de
   History de antes, `BarStockSpend.compute`, con una barra por categoría y
   lo de antes al pasar el ratón) y las órdenes (este ciclo, "This cycle · N
   orders": el dinero ya está arriba y es otra cuenta; los meses plegados);
@@ -1070,11 +1094,15 @@ sección de hoy vive tal cual dentro del armazón.
   ⋯, Import y Reset orders. **"Edit date" no pasó**: sólo cambiaba la copia
   del navegador (`saveHistoryDateEdit` no escribe en la nube) y la
   siguiente carga lo deshacía. Sus estilos del teléfono, GENERADOS bajo
-  `#dkOrd[data-vista="sent"]`; ojo: en mobile-app.css el `@media
-  (max-width: 640px)` se cierra antes de "Historial de órdenes" (la llave
-  tras `.m-qk-vacio`) y ~350 reglas quedaron sueltas, también en el
-  escritorio; el generador las lee sólo para Sent (`sueltas`). Arreglar esa
-  llave es otro cambio. **Ajustado el mismo día sobre el iPad** (Axel, en
+  `#dkOrd[data-vista="sent"]`. Hasta el 2026-12-05 el `@media (max-width:
+  640px)` de mobile-app.css se cerraba antes de "Historial de órdenes" (la
+  llave tras `.m-qk-vacio`) y ~620 reglas del teléfono valían también en el
+  escritorio; la llave se movió al final de ese tramo (Axel, lámina "three
+  visible errors", 3A). El generador sigue leyendo ese tramo aparte, sólo
+  para Sent, Invoices y la hoja (`tramoSent`), y lo generado no cambió ni un
+  byte. Fuera del @media sólo queda lo que vale en los dos a propósito (las
+  variables de `:root`, el tamaño de letra y la píldora `.m-trip-ty` de
+  TripleSeat): `test-buscador-escritorio` lo exige. **Ajustado el mismo día sobre el iPad** (Axel, en
   una captura): cada columna rueda POR SU CUENTA y la página no (la vista
   mide la pantalla bajo el header; `.wrap` pierde sus 20 px de abajo, que
   con el alto mínimo de `dk-pantalla` hacían rodar la página); los botones
@@ -1097,7 +1125,11 @@ sección de hoy vive tal cual dentro del armazón.
   cantidades son las pedidas (`_enviada` → `finalOrder`, no
   `getEffectiveOrder`). En el título, "Sent › SOUTHERN › Resend"; "Sent" y
   Done vuelven a esa orden (`desk-orders.reenviar` / `terminarReenvio`). En
-  el teléfono Resend sigue mandando al guardado. Los menús del header se
+  el teléfono Resend sigue mandando al guardado, salvo en una orden de
+  LOOP (`exportType` `loop_csv`): ahí, en su sitio, "Download CSV"
+  (`reExportHistoryOrder`, el JPG/CSV del escritorio), porque LOOP no
+  recibe correo (Axel, 2026-12-05, lámina "three visible errors", 1B).
+  Prueba: "Sent en el teléfono" de `test-detalle-banda`. Los menús del header se
   abren hacia ARRIBA si abajo no caben (el ⋯ del pie se salía de la
   pantalla), y el pie va más abajo (la vista sin aire debajo).
 - **Orders › Q-O, Quick order en el escritorio** (Axel, 2026-11-26,
@@ -1760,7 +1792,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 212 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 219 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -1802,6 +1834,13 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
 - `sin-botella.js` → `await bsSinBotella()` — lo que Toast vende y la cuenta
   del LIVE no resta de ninguna botella, con su motivo, y lo marcado "no es
   del inventario" con lo que vendió
+- `bebidas.js` → `await bsBebidas()` / `bsBebidas(60, 'Margarita')` —
+  TODO lo que Toast vendió de bebida, una fila por artículo y
+  combinación de modificadores, con cómo la cuenta el LIVE (de qué
+  botellas resta y cuántas onzas por trago, y por qué camino: receta,
+  Liquor from Toast…) y lo que NO se resta con su motivo (la fuga).
+  Cada combinación pasa por `toast-usage.calcular`, la cuenta del LIVE.
+  Baja un CSV con todo (Axel, 2026-12-07)
 - `toast.js` → `await bsToast('ping')` — qué contesta Toast (`ping`,
   `restaurant`, `menu`, `orders`, `drinks`, `wine`, `sales`), a través de `api/integrations.js`.
   `await bsToastVentas('liquor')` es el DINERO vendido hoy por categoría
@@ -1825,6 +1864,15 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   (`ping`, `locations`, `events`, `bookings`, `search`, `menu`, `detalle`, `catalogo`), por la misma función.
   Lo mismo con botones, sin consola: Settings → Connections →
   *TripleSeat · Developer tools* (`src/tripleseat-panel.js`)
+- `fiarse-live.js` → `await bsFiarseLive()` / `bsFiarseLive('Tito')` —
+  cuánto fiarse del LIVE de cada producto: por ciclo de `live_expected`
+  (desde el 2026-11-18 y de 72 h o más, sólo lo que Toast vende), lo
+  usado de verdad (`start_count + arrived − counted`) contra lo que vio
+  Toast, y si es de fiar (80–120 % todas las semanas), le faltan recetas
+  o pour corto (siempre por debajo), receta o pour alto (siempre por
+  encima) o va a saltos. Ordenado por lo que pesa en dinero; con un
+  nombre, ciclo por ciclo con de qué tragos salió. La primera lectura fue
+  el 2026-12-07; la siguiente, en Pendientes. Prueba: `test-fiarse-live`
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
@@ -2034,6 +2082,22 @@ las llegadas por su día y lo vendido por día), así que el último punto
 ES el número grande. Compacta a propósito ("que las tarjetas no crezcan
 demasiado"): 48 px de gráfica, unos 105 px más por tarjeta; con más de
 ocho días, los ocho últimos y "Since …". Prueba: `test-semana-tarjeta`.
+
+**Cargar hoy a mano desde Toast** (2026-11-13, sobre lámina).
+Es el botón **Sync** de la mini tarjeta "Sold" del Home, donde estaba
+Report (el reporte sigue en *Full report* de la tarjeta grande).
+`BarStockToastSales.sincronizarHoy()` llama a `sync` con el día de
+hoy y avisa `toastSalesUpdated`: toast-sales olvida lo leído y
+live-cache rehace el LIVE. Con ventas, la tarjeta dice "Sold today"
+con la hora del sync **bajo el título** (Axel: no bajo la cifra); sin
+ventas sigue ayer con "no sales yet"; si falla, ámbar, "Sync failed",
+Retry y un aviso con lo que dijo el servidor. La tarjeta grande y sus
+hojas enseñan hoy como "Today", con "So far today" en vez de un %
+(`semanaConHoy`); `resumir().semana` sigue acabando AYER porque el
+correo toma su último día como "ayer". No cuenta doble: `sync` borra
+el día y lo vuelve a escribir, y la carga de la madrugada rehace los
+días `closed: false`. `run-out.js` ya resta lo vendido hoy del día 0.
+El invitado no ve el botón (el servidor se lo niega igual).
 
 **"On the shelf" del Home lleva las botellas** bajo el título (Axel,
 2026-11-13): "≈1,204 bottles" con LIVE, lo contado sin "≈" si no. Es la
@@ -2259,10 +2323,14 @@ que miente.
    La llave la exige `cronAutorizado()` de `lib/integracion.js`, la
    misma de la carga de Toast.
 
-**Visto de paso, sin tocar:** el pie de la lista de facturas del
-teléfono (`src/mobile-invoices.js`) dice que el stock sale del
-"confirmed packaging", y en el código no hay ningún sitio que confirme
-un empaque. Es una afordancia que miente: se arregla aparte.
+**El pie de una factura dice la regla de verdad** (Axel, 2026-12-05,
+lámina "three visible errors", 2A; decía "purchase units" y que el stock
+salía del "confirmed packaging", que nada confirma): "A line that says
+"case/12", or costs what a case does, counts as bottles in Live.
+Anything else counts as written." Y la línea en cajas enseña sus
+botellas con la MISMA regla del LIVE (`order-receipts.botellasPorUnidad`):
+"45 cs" y debajo "540 btl". Teléfono y escritorio (es la misma
+pantalla). Prueba: "Invoices: el pie" de `test-detalle-banda`.
 
 ### Roles y permisos (2026-11-13, lámina 3A)
 
@@ -3833,50 +3901,62 @@ cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 
 ## Pendientes conocidos
 
-- **Fase 0**: las 16 políticas RLS en `using (true)` con repo público.
-- **Quitar la estructura vieja de Inventory del escritorio** (Axel,
-  2026-11-26: "anótalo como parte del proyecto cuando terminemos con
-  todo"; al final de rehacer las secciones, no antes). Sigue escondida
-  detrás del Inventory nuevo y NO se puede borrar de golpe: `render()` de
-  index.html escribe `#inventoryBody` y `#inventoryVendorTabs` sin mirar
-  si existen y corre también en el teléfono (tras cada guardado y cada
-  cambio en tiempo real); Count del escritorio le hace clic a
-  `#takeInventoryBtn` (ahí vive la comprobación del ciclo);
-  `#countResumeHost` nace ahí y desk-inventory lo mueve; `#vendorFilter`
-  lo leen order-history-ui y theoretical-usage; inventory-realtime mira
-  `#inventoryBody`; inventory-value escribe en `#invPanelBody`. Por
-  pasos, cada uno con su prueba y nada visible: (1) que `render()` no
-  pinte la tabla en el escritorio nuevo, (2) la comprobación del ciclo de
-  Count en su propia función, (3) el conteo a medias y el proveedor con
-  su sitio propio, (4) borrar el HTML. Lo que cuesta dejarla: el HTML de
-  todas las filas que nadie ve en cada `render()`, y el código en dos
-  sitios.
+- **Volver a medir cuánto fiarse del LIVE tras el conteo del domingo
+  13 de diciembre.** La primera lectura ya se hizo (2026-12-07) con los
+  TRES ciclos buenos de Crown, los que cierran el 22 y el 29 de noviembre
+  y el 6 de diciembre (el de 3 h del 15 de noviembre no cuenta: es de
+  antes del arreglo del 17). Con tres es poco: se espera a tener más
+  ciclos antes de elegir entre corregir el LIVE con el porcentaje de cada
+  producto, marcar el que no es de fiar o sólo señalar qué receta
+  revisar. El método es `bsFiarseLive` (Herramientas de diagnóstico).
+- **Fase 0**: las 16 políticas RLS en `using (true)` con repo público, y
+  20 tablas SIN RLS (el informe de seguridad de Supabase, 2026-12-05:
+  `inventory_items`, `vendor_orders`, `locations`, `user_location_access`
+  —con ella cualquiera se daría acceso a una locación: va primero—, el
+  respaldo `inventory_items_backup_20260817`…). Axel no quiere pegar SQL
+  (2026-12-05): lo de la base espera a que decida cómo se corre.
+  **Paso 1 hecho (2026-12-05), sólo código:** `src/sesion-rest.js`, justo
+  tras guest.js, hace que lo que sale a `/rest/v1/` con la llave pública
+  salga con la SESIÓN (los ~40 módulos de fetch crudo; supabase-js ya lo
+  hacía), para que un día las políticas puedan mirar `auth.uid()`. Sin
+  sesión vigente, como antes; si la base niega con la sesión (401/403),
+  repite una vez con la llave y lo cuenta (`BarStockSesionRest.stats()`,
+  `vuelta`). Prueba: `test-sesion-rest`. **Una sesión caducada se
+  RENUEVA, no se cambia por la llave** (2026-12-05, antes del candado de
+  `locations`): al volver a la app tras horas cerrada, la sesión guardada
+  ya caducó y varios módulos piden datos antes de que supabase-js la
+  renueve. Con RLS, la llave no da error: lee VACÍO y una escritura dice
+  "OK" sin escribir (el ciclo que no se abre, la orden "CT-null"), y la
+  vuelta del 401/403 no lo cubre. Ahora, con `refresh_token` guardado, se
+  espera a `getSession()` (una renovación para todas, tope de 8 s; si no
+  sale, la llave y 30 s sin volver a esperar). `stats()` cuenta
+  `renovada` y `sinRenovar`.
+  **Paso 3, `locations` (mapa hecho, sin migración):** el servidor va con
+  service_role. El navegador LEE ~30 sitios, tres de ellos TODAS las de
+  la cuenta (Transfers, Setup y Copy prices), y ESCRIBE sólo en la suya:
+  `weekly_reset_at`, `counting_*`, `zones`/`default_zone`, los dos
+  fondos y `po_counter` (por `increment_po_counter`, que corre como quien
+  llama). Crear y borrar, sólo el servidor. La migración acordada (la 053: la 052 son los licores de la casa): leer, quien
+  tenga acceso a alguna locación de la cuenta; editar, sólo las suyas y
+  sólo esas columnas; `anon`, nada. Antes de correrla, unos días de
+  `BarStockSesionRest.stats()` en producción.
+  **Paso 2 corrido y comprobado (2026-12-05):** la migración 051, RLS en
+  `user_location_access` con `ula_lee_lo_suyo` (cada sesión lee sus
+  filas; nadie con la llave pública ni con una sesión escribe: lo que
+  escribe va con service_role). La corrió una sesión en la nube con
+  permiso de Axel. Antes: sin RLS, sin políticas, 19 filas; ninguna
+  política, función de `public` ni vista dependía de ella. Después: 19
+  filas; simulado dentro de un bloque que se deshace, una sesión ve sus
+  4 filas y 0 ajenas, y ni ella ni `anon` pueden insertar (`anon` ve 0).
+  En el informe de seguridad ya no sale; quedan 19 tablas sin RLS.
 - **Producción tarda unos minutos en Vercel** (2026-11-26): tras empujar
   a `main`, el despliegue de Production aparece en GitHub
   (`api.github.com/repos/axel706/barstock-app/deployments`) uno a varios
   minutos después del Preview de `develop`. Mirarlo en seguida y no verlo
   NO es que falle: con `e3b604d` se dio por fallo y salió 40 s después.
   Antes de decir que no se desplegó, esperar y volver a mirar.
-- `Resend` sigue apareciendo en órdenes LOOP, que salen por CSV y nunca por
-  correo.
-- No hay forma de abrir el panel de una botella fuera de un conteo activo.
 - El manual de usuario (`docs/manual-usuario.md`) le faltan las secciones
   5–9 y nueve capturas.
 - Las órdenes `waiting` de Crown: muy probablemente la fecha de factura
   sin hora (arreglado el 2026-11-18, ver "Estrenado el 2026-11-18");
   confirmarlo cuando una entrega del lunes llegue sin enlace a mano.
-- **Cargar hoy a mano desde Toast**: hecho (2026-11-13, sobre lámina).
-  Es el botón **Sync** de la mini tarjeta "Sold" del Home, donde estaba
-  Report (el reporte sigue en *Full report* de la tarjeta grande).
-  `BarStockToastSales.sincronizarHoy()` llama a `sync` con el día de
-  hoy y avisa `toastSalesUpdated`: toast-sales olvida lo leído y
-  live-cache rehace el LIVE. Con ventas, la tarjeta dice "Sold today"
-  con la hora del sync **bajo el título** (Axel: no bajo la cifra); sin
-  ventas sigue ayer con "no sales yet"; si falla, ámbar, "Sync failed",
-  Retry y un aviso con lo que dijo el servidor. La tarjeta grande y sus
-  hojas enseñan hoy como "Today", con "So far today" en vez de un %
-  (`semanaConHoy`); `resumir().semana` sigue acabando AYER porque el
-  correo toma su último día como "ayer". No cuenta doble: `sync` borra
-  el día y lo vuelve a escribir, y la carga de la madrugada rehace los
-  días `closed: false`. `run-out.js` ya resta lo vendido hoy del día 0.
-  El invitado no ve el botón (el servidor se lo niega igual).

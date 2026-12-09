@@ -126,7 +126,10 @@ grupo('en el escritorio');
   // vidrio, #dkMarco: lo que se lee encima de un fondo que se mueve.
   prueba('el header y la barra lateral conservan su desenfoque', !/body\.dk\.fondo-vivo[^{]*#dkMarco/.test(dk));
   const html = leer('index.html');
-  prueba('el selector del escritorio usa su lista y la miniatura de los animados', /BarStockBackgrounds\.listaEscritorio/.test(html) && /\$\{bg\.anim \? `background:\$\{bg\.mini\};`/.test(html));
+  // El selector del escritorio vive en src/fondo-selector.js desde el
+  // 2026-12-05 (salió del index tal cual).
+  const sel = leer('src/fondo-selector.js');
+  prueba('el selector del escritorio usa su lista y la miniatura de los animados', /BarStockBackgrounds\.listaEscritorio/.test(sel) && /\$\{bg\.anim \? `background:\$\{bg\.mini\};`/.test(sel));
   prueba('la hoja carga', /styles\/fondo-vivo\.css\?v=/.test(html));
 }
 

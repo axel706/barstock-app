@@ -109,7 +109,7 @@ const SENT_RAIZ = '#dkOrd[data-vista="sent"] ';
 // Invoices (desk-invoices.js, lámina "Invoices · desktop", A,
 // 2026-11-26): Invoices del teléfono (mobile-invoices.js en modo
 // escritorio), con la misma forma que Sent. Sus reglas también están
-// entre las sueltas (ver sueltas()).
+// en el tramo de Sent (ver tramoSent()).
 const INV = ['m-iln', 'm-icard', 'm-isin', 'm-iask', 'm-isug', 'm-irow2', 'm-ialt', 'm-ino', 'm-ibus', 'm-iav',
   'm-iatar', 'm-iord', 'm-itot', 'm-iday', 'm-iflag', 'm-ipie', 'm-ilink', 'm-idanger', 'm-idlab', 'm-idrow',
   'm-idbtn', 'm-idnote', 'm-ivacio', 'm-ichg', 'm-isub', 'm-hcard', 'm-hsub', 'm-lab', 'm-empty', 'm-cab', 'm-atras', 'm-inv-t'];
@@ -126,11 +126,7 @@ const TECLADO = ['m-sheet', 'm-kp', 'm-ro-b', 'm-ro-go', 'm-vl', 'm-searchbar', 
 const reTeclado = new RegExp('\\.(' + TECLADO.map(c => c.replace(/-/g, '\\-')).join('|') + ')(?![A-Za-z0-9_])|\\.(' +
   TECLADO.map(c => c.replace(/-/g, '\\-')).join('|') + ')-[A-Za-z0-9_-]+');
 
-// Las reglas de primer nivel, fuera de cualquier @media. Sent las
-// necesita: en mobile-app.css el @media (max-width: 640px) se cierra antes
-// del bloque "Historial de órdenes" (la llave suelta tras .m-qk-vacio), y
-// lo de detrás quedó suelto. Sólo se usan para Sent: arreglar esa llave es
-// otro cambio (mueve ~350 reglas que hoy también tocan el escritorio).
+// Las reglas de primer nivel, fuera de cualquier @media.
 function sueltas(css) {
   const out = [];
   const limpio = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -141,6 +137,28 @@ function sueltas(css) {
     else if (ch === '}') { prof--; if (prof === 0) { if (!sel.startsWith('@')) out.push({ sel, decl: limpio.slice(ini, i) }); j = i + 1; } }
   }
   return out;
+}
+
+// El tramo de Sent e Invoices: desde "Historial de órdenes" hasta el
+// final del @media (max-width: 640px) que lo contiene. Hasta el
+// 2026-12-05 ese @media se cerraba justo antes (una llave suelta tras
+// .m-qk-vacio) y el tramo vivía fuera, valiendo también en el escritorio
+// (Axel, lámina "three visible errors", 3A: se movió la llave). Se sigue
+// leyendo APARTE y se reparte como entonces (Sent, Invoices y la hoja):
+// mandado por las demás rutas, la ficha, Running out, Orders… recibirían
+// reglas que nunca tuvieron, y lo generado cambiaría sin que cambiara nada
+// del teléfono. Devuelve el CSS sin el tramo y el tramo.
+const MARCA_SENT = '/* ── Historial de órdenes';
+function tramoSent(css) {
+  const ini = css.indexOf(MARCA_SENT);
+  if (ini < 0) throw new Error('compartir-ficha: no encuentro "' + MARCA_SENT + '" en mobile-app.css');
+  let prof = 0, i = ini;
+  for (; i < css.length; i++) {
+    if (css.startsWith('/*', i)) { const f = css.indexOf('*/', i + 2); i = f < 0 ? css.length : f + 1; continue; }
+    if (css[i] === '{') prof++;
+    else if (css[i] === '}') { if (prof === 0) break; prof--; }
+  }
+  return { resto: css.slice(0, ini) + css.slice(i), tramo: css.slice(ini, i) };
 }
 
 function partir(sel) {
@@ -216,10 +234,10 @@ function aEdf(s) {
 }
 
 function generar() {
-  const css = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8');
+  const { resto, tramo } = tramoSent(fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8'));
   const reglas = [], teclado = [], ro = [], ts = [], ord = [], sent = [], inv = [], pk = [], ed = [];
-  const deMedia = trozos(css);
-  const fuera = new Set(sueltas(css));
+  const deMedia = trozos(resto);
+  const fuera = new Set(sueltas(resto).concat(sueltas(tramo)));
   for (const r of deMedia.concat([...fuera])) {
     const soloSent = fuera.has(r);
     if (!r.sel || r.sel.startsWith('@')) continue;          // las @media de dentro (reducir movimiento) se quedan fuera

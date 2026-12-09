@@ -169,10 +169,11 @@
       ];
     },
     extras() {
-      const clic = (id) => () => { const b = document.getElementById(id); if (b) b.click(); };
+      // Las de data-tools.js por su nombre: antes se les hacía clic a los
+      // botones de History de antes, escondida.
       return [
-        { icon: 'ti-download', label: 'Import orders', fn: clic('ohImportBtn') },
-        { icon: 'ti-trash', label: 'Reset orders', fn: clic('ohResetBtn') }
+        { icon: 'ti-download', label: 'Import orders', fn: () => llamar('importarHistorial') },
+        { icon: 'ti-trash', label: 'Reset orders', fn: () => llamar('reiniciarHistorial') }
       ];
     },
     alClic(ev, t) {
@@ -198,7 +199,7 @@
         const h = o && M.laDelEscritorio ? M.laDelEscritorio(o.appId) : null;
         const it = [{ h: 'Export' }];
         if (h) it.push({ icon: 'ti-photo-down', label: o.vendor + ' order · ' + (h.exportType === 'loop_csv' ? 'CSV' : 'JPG'), fn: () => llamar('reExportHistoryOrder', h.id) });
-        it.push({ icon: 'ti-file-export', label: 'All orders (JSON)', fn: () => { const b = document.getElementById('ohExportBtn'); if (b) b.click(); } });
+        it.push({ icon: 'ti-file-export', label: 'All orders (JSON)', fn: () => llamar('exportOrderHistory') });
         DH().menu(t, it);
         return true;
       }

@@ -411,7 +411,7 @@ grupo('fase 2 de docs/plan-pedido.md: la demanda de pedido.js, con Pour·IQ');
   const im = (m) => mods.indexOf("'" + m + "'");
   prueba('el correo en el servidor carga Pour·IQ y pedido antes de run-out', im('par-intelligence') > 0 && im('pedido') > 0 && im('week') >= 0 && im('week') < im('par-intelligence') && im('pedido') < im('run-out'), mods);
   prueba('y calcula parAdjustments antes de los datos', /ctx\.parAdjustments = await ctx\.BarStockParIntelligence\.getPendingAdjustments/.test(cron));
-  prueba('Pour·IQ llega tarde en la app: avisa y el LIVE se rehace', /emit\('parAdjustmentsUpdated'/.test(idx) && /'parAdjustmentsUpdated'\]\) window\.BarStockEvents\.on\(ev, caducar\)/.test(lc));
+  prueba('Pour·IQ llega tarde en la app: avisa y el LIVE se rehace', /emit\('parAdjustmentsUpdated'/.test(require('./cargar-index').delIndex()) && /'parAdjustmentsUpdated'\]\) window\.BarStockEvents\.on\(ev, caducar\)/.test(lc));
   prueba('el correo y la lista piden con la demanda', /dem: f\.dem/.test(mr) && /dem: a\.dem/.test(lc));
 
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

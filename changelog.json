@@ -46,7 +46,49 @@
     ]
   },
   {
+    "build": "20261209-135116",
+    "items": [
+      "Desktop product panel: the big bottle, like the phone",
+      "Rename it right under its name"
+    ]
+  },
+  {
+    "build": "20261209-125525",
+    "items": [
+      "Rename a product right under its name"
+    ]
+  },
+  {
+    "build": "20261209-123527",
+    "items": [
+      "Product screen: − and + on each side of the par",
+      "Unit price label no longer cut off"
+    ]
+  },
+  {
+    "build": "20261209-121437",
+    "items": [
+      "Product screen scrolls again",
+      "Delete and Save sit lower, where the tabs were",
+      "Centered name, glow in the bottle's level color"
+    ]
+  },
+  {
+    "build": "20261209-114732",
+    "items": [
+      "Product screen: the bottle in the middle, with its label",
+      "No tab bar while a product is open"
+    ]
+  },
+  {
     "build": "20261208-091206",
+    "items": [
+      "House spirits: drinks Toast doesn't name count from them",
+      "Recipes: each customer's choice says its spirit"
+    ]
+  },
+  {
+    "build": "20261208-090242",
     "items": [
       "House spirits: drinks Toast doesn't name count from them",
       "Recipes: each customer's choice says its spirit"
@@ -57,6 +99,18 @@
     "items": [
       "Mimosa Open Bar events suggest how much prosecco to add",
       "Event suggestions use the new six-month measurement"
+    ]
+  },
+  {
+    "build": "20261207-110719",
+    "items": [
+      "Event suggestions use the new six-month measurement"
+    ]
+  },
+  {
+    "build": "20261207-105638",
+    "items": [
+      "Mimosa Open Bar events now suggest how much prosecco to add"
     ]
   },
   {
@@ -85,7 +139,19 @@
     ]
   },
   {
+    "build": "20261206-232148",
+    "items": [
+      "Export a count to PDF or Excel from Counts"
+    ]
+  },
+  {
     "build": "20261206-084750",
+    "items": [
+      "iPhone autofill fills the email again at login"
+    ]
+  },
+  {
+    "build": "20261206-082741",
     "items": [
       "iPhone autofill fills the email again at login"
     ]
@@ -97,95 +163,33 @@
     ]
   },
   {
-    "build": "20261203-220642",
+    "build": "20261205-144220",
     "items": [
-      "Money can now be turned off in People"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-220035",
+    "build": "20261205-120934",
     "items": [
-      "MarginEdge tab locked without Money access"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-215356",
+    "build": "20261205-115609",
     "items": [
-      "Without Money: Home order cards in bottles"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-215010",
+    "build": "20261205-114236",
     "items": [
-      "Without Money: Invoices show no dollar totals"
+      "Behind-the-scenes fixes"
     ]
   },
   {
-    "build": "20261203-214437",
+    "build": "20261205-112935",
     "items": [
-      "Without Money: Sent shows bottles, no dollars"
-    ]
-  },
-  {
-    "build": "20261203-213556",
-    "items": [
-      "Without Money: Quick order totals in bottles"
-    ]
-  },
-  {
-    "build": "20261203-213132",
-    "items": [
-      "Without Money: Orders totals in bottles, prices stay"
-    ]
-  },
-  {
-    "build": "20261203-212219",
-    "items": [
-      "Without Money: Counts shows bottles instead of dollars"
-    ]
-  },
-  {
-    "build": "20261203-181140",
-    "items": [
-      "Without Money: Live vs count shows bottles"
-    ]
-  },
-  {
-    "build": "20261203-123549",
-    "items": [
-      "Without Money: Locations shows only the locations"
-    ]
-  },
-  {
-    "build": "20261203-114523",
-    "items": [
-      "Without Money: the Toast screen and Sales show only bottles"
-    ]
-  },
-  {
-    "build": "20261203-113428",
-    "items": [
-      "Without Money: Sold shows bottles, Spent is covered",
-      "Toast card without the $ view when Money is off"
-    ]
-  },
-  {
-    "build": "20261203-090037",
-    "items": [
-      "People: Orders and invoices can be turned on or off",
-      "Without it: no Sent or Invoices; Sold and Spent covered"
-    ]
-  },
-  {
-    "build": "20261203-001214",
-    "items": [
-      "Past days and weeks in Locations on the computer too"
-    ]
-  },
-  {
-    "build": "20261203-000456",
-    "items": [
-      "Locations: tap a day or week to see past sales"
+      "Behind-the-scenes fixes"
     ]
   }
 ]

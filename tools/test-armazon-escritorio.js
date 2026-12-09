@@ -38,7 +38,9 @@ function prueba(n, c, d) {
 const grupo = t => console.log('\n' + t);
 const espera = () => new Promise(r => setTimeout(r, 0));
 
-const INDEX = leer('index.html');
+// Con el HTML de src/html/ en su sitio, como lo ve el navegador (fase 4 de
+// docs/plan-index.md: las secciones salen del index a su módulo).
+const INDEX = require('./index-entero').indexEntero();
 const CSS = leer('styles/desk-shell.css');
 
 const html = `<!doctype html><body>
@@ -81,7 +83,10 @@ const oyentesMH = [];
 w.BarStockMobileHome = { saludo: () => nombre ? 'Hello, ' + nombre : 'Wednesday', alCambiar: (fn) => oyentesMH.push(fn) };
 let clicsCiclo = 0;
 w.document.getElementById('cycleBtn').addEventListener('click', () => clicsCiclo++);
-w.document.getElementById('takeInventoryBtn').addEventListener('click', () => llamadas.push('contar'));
+// Count llama a la comprobación del escáner, no al botón de la tabla de
+// antes: se quita del HTML para que no pueda colarse (2026-12-05).
+w.document.getElementById('takeInventoryBtn').remove();
+w.BarStockScanCount = { contar: () => llamadas.push('contar') };
 w.eval(leer('src/desk-shell.js'));
 const D = w.document;
 let lado = null;
@@ -140,7 +145,7 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
   item('settings').click();
   prueba('Settings → el modal de siempre', llamadas[3] === 'settings', llamadas.join(','));
   D.getElementById('dkContar').click();
-  prueba('Count → el "Take inventory" de siempre', llamadas[4] === 'contar', llamadas.join(','));
+  prueba('Count → la comprobación del ciclo del escáner (sin el botón viejo)', llamadas[4] === 'contar', llamadas.join(','));
   prueba('bsOpenSection no se reemplazó', !/bsOpenSection\s*=(?!=)/.test(leer('src/desk-shell.js')));
 
   grupo('4. Lo encendido sigue a la sección abierta');
@@ -314,7 +319,7 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
 
   grupo('8i. Sin el renglón de estado de antes');
   prueba('"Orders loaded" y compañía no salen en el escritorio (ya son avisos)', /body\.dk #statusBar \{ display: none !important; \}/.test(CSS));
-  prueba('setStatus lo sigue escribiendo y toast.js lo enseña', /function setStatus\(msg\)\{\s*const bar = document\.getElementById\('statusBar'\)/.test(INDEX) && /window\.setStatus = function \(msg\)[\s\S]{0,200}show\(msg\)/.test(leer('src/toast.js')));
+  prueba('setStatus lo sigue escribiendo y toast.js lo enseña', /function setStatus\(msg\)\{\s*const bar = document\.getElementById\('statusBar'\)/.test(require('./cargar-index').delIndex()) && /window\.setStatus = function \(msg\)[\s\S]{0,200}show\(msg\)/.test(leer('src/toast.js')));
 
   grupo('8j. Dónde estás y cómo volver (lámina C)');
   {
@@ -347,8 +352,11 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
 
   grupo('9. El orden de carga');
   const iMod = INDEX.indexOf('src/desk-shell.js');
-  const iOpen = INDEX.indexOf('window.bsOpenSection = function');
+  // bsOpenSection vivía en un <script> del index; desde la fase 2 de
+  // docs/plan-index.md la define src/sections.js, que tiene que cargar antes.
+  const iOpen = INDEX.indexOf('src/sections.js');
   prueba('desk-shell.js carga', iMod > 0);
+  prueba('sections.js define bsOpenSection', /window\.bsOpenSection = function/.test(leer('src/sections.js')));
   prueba('después de quien define bsOpenSection', iOpen > 0 && iMod > iOpen);
   const iCss = INDEX.indexOf('styles/desk-shell.css');
   prueba('la hoja va después de app.css', iCss > INDEX.indexOf('styles/app.css'));

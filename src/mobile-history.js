@@ -844,13 +844,29 @@
     // de deshacer el aviso, no la de entrar al detalle.
     const vuelve = abajo && _vuelve ? ' vuelve' : '';
     _vuelve = false;
+    // LOOP no recibe correo: su orden se sube a su web como CSV. En el
+    // teléfono, Resend le mandaba un correo que nadie lee (Axel,
+    // 2026-12-05, lámina "three visible errors", 1B): en su sitio, bajar
+    // el CSV, el mismo re-export de siempre. En el escritorio Resend abre
+    // la revisión, que en LOOP ya baja el CSV: allí no cambia nada. Mismo
+    // id, para que lleve el cristal azul de Done.
+    const csv = !_esc && esCsv(o);
     return '<div class="m-hacc' + vuelve + '"' + id + '>' +
-      '<button type="button" id="mhRe">Resend</button>' +
+      (csv
+        ? '<button type="button" id="mhRe" data-csv="1"><i class="ti ti-download" aria-hidden="true"></i> Download CSV</button>'
+        : '<button type="button" id="mhRe">Resend</button>') +
       (abajo
         ? '<button type="button" id="mhAbrir" class="mal" aria-label="Reopen">' +
             '<i class="ti ti-arrow-back-up" aria-hidden="true"></i></button>'
         : '<button type="button" id="mhAbrir" class="mal">Reopen</button>') +
       '</div>';
+  }
+
+  // La regla del re-export (reExportHistoryOrder): CSV si la orden se
+  // guardó como export de LOOP.
+  function esCsv(o) {
+    const h = laDelEscritorio(o.appId);
+    return !!h && h.exportType === 'loop_csv';
   }
 
   function engancharAcciones(host, o) {
@@ -866,7 +882,14 @@
     // En el escritorio Resend abre la revisión de "Review and send" con
     // esta orden (desk-orders), para mandarla a quien sea; en el teléfono,
     // al correo guardado del proveedor, como siempre.
-    if (re && _esc && _esc.reenviar) re.onclick = () => _esc.reenviar(laDelEscritorio(o.appId), o);
+    if (re && re.dataset.csv) re.onclick = () => {
+      const h = laDelEscritorio(o.appId);
+      if (!h || typeof window.reExportHistoryOrder !== 'function') {
+        return avisar('The CSV export is not available right now.');
+      }
+      window.reExportHistoryOrder(h.id);
+    };
+    else if (re && _esc && _esc.reenviar) re.onclick = () => _esc.reenviar(laDelEscritorio(o.appId), o);
     else if (re) re.onclick = async () => {
       const orden = laDelEscritorio(o.appId);
       const M = window.BarStockMobileOrders;

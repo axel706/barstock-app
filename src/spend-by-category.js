@@ -29,16 +29,6 @@
   };
   const NONE = '#475569';
 
-  function money(n) {
-    const v = Number(n) || 0;
-    if (v >= 10000) return '$' + Math.round(v).toLocaleString();
-    return '$' + v.toFixed(v >= 100 ? 0 : 2).replace(/\.00$/, '');
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
-      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-  }
-
   // Lunes de la semana que contiene esa fecha
   function mondayOf(d) { return window.BarStockWeek.weekOf(d); }
 
@@ -129,78 +119,12 @@
     return { now, prev, cats, totalDelta, totalPct, weekStart: new Date(v.ahora[0]) };
   }
 
-  function trendHtml(c) {
-    if (c.now === 0 && c.prev > 0) {
-      return `<span class="sp-trend down">nothing this cycle</span>`;
-    }
-    if (c.pctChange === null) {
-      return `<span class="sp-trend new">new</span>`;
-    }
-    if (Math.abs(c.pctChange) < 5) {
-      return `<span class="sp-trend flat">about the same</span>`;
-    }
-    const up = c.pctChange > 0;
-    return `<span class="sp-trend ${up ? 'up' : 'down'}">
-      <i class="ti ti-${up ? 'trending-up' : 'trending-down'}" aria-hidden="true"></i>
-      ${up ? '+' : ''}${Math.round(c.pctChange)}%</span>`;
-  }
-
-  function render() {
-    const el = document.getElementById('spendByCat');
-    if (!el) return;
-    const d = compute();
-
-    if (!d.now.lines && !d.prev.lines) {
-      el.innerHTML = `<div class="sp-empty"><i class="ti ti-receipt-off" aria-hidden="true"></i>
-        No orders placed this cycle or before it.</div>`;
-      return;
-    }
-
-    const max = Math.max(...d.cats.map(c => Math.max(c.now, c.prev)), 1);
-
-    const rows = d.cats.map(c => {
-      const col = c.name.startsWith('—') ? NONE : (COLORS[c.name] || NONE);
-      return `
-        <div class="sp-row">
-          <div class="sp-top">
-            <span class="sp-dot" style="background:${col}"></span>
-            <span class="sp-name">${esc(c.name)}</span>
-            <span class="sp-amt">${money(c.now)}</span>
-          </div>
-          <div class="sp-bars">
-            <span class="sp-bar now" style="width:${(c.now / max * 100).toFixed(1)}%;background:${col}"></span>
-            <span class="sp-bar prev" style="width:${(c.prev / max * 100).toFixed(1)}%"></span>
-          </div>
-          <div class="sp-foot">
-            ${trendHtml(c)}
-            <span class="sp-prev">before ${money(c.prev)}</span>
-          </div>
-        </div>`;
-    }).join('');
-
-    const up = d.totalDelta > 0;
-    const totalTrend = d.totalPct === null ? ''
-      : `<span class="sp-total-trend ${up ? 'up' : 'down'}">
-           <i class="ti ti-${up ? 'trending-up' : 'trending-down'}" aria-hidden="true"></i>
-           ${up ? '+' : ''}${money(Math.abs(d.totalDelta))} vs before this cycle</span>`;
-
-    el.innerHTML = `
-      <div class="sp-head">
-        <div>
-          <div class="sp-label">Spent this cycle</div>
-          <div class="sp-total">${money(d.now.total)}</div>
-          ${totalTrend}
-        </div>
-      </div>
-      <div class="sp-legend">
-        <span><span class="sp-key now"></span> this cycle</span>
-        <span><span class="sp-key prev"></span> before it</span>
-      </div>
-      <div class="sp-list">${rows}</div>`;
-  }
+  // render() pintaba estas cuentas en #spendByCat, la caja de la sección
+  // History de antes; se fue con ella (2026-12-05, sus estilos .sp-* de
+  // app.css también). Lo de hoy es compute(): Sent del escritorio.
 
   // El color de una categoría, el mismo de estas barras: Sent del
   // escritorio (desk-sent.js) pinta la suya con él.
   const color = (name) => String(name || '').startsWith('—') ? NONE : (COLORS[name] || NONE);
-  window.BarStockSpend = { render, compute, color };
+  window.BarStockSpend = { compute, color };
 })();

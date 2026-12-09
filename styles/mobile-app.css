@@ -4770,7 +4770,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-qk-go { border-radius: 12px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-qk-l .x { border-radius: 50% !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-qk-vacio { border-radius: 16px !important; }
-}
 
   /* ── Historial de órdenes ──────────────────────────────────────────
    *
@@ -5908,6 +5907,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     flex: 0 0 auto; min-width: 24px;
     font-size: var(--m-small); font-weight: 800; color: #fff;
   }
+  /* Una caja: "45 cs" y debajo sus botellas, como el "ea" del precio. */
+  .m-iln .q small {
+    display: block; font-weight: 500; font-size: var(--m-meta); color: #8fa3b8;
+  }
   .m-iln .co { flex: 1; min-width: 0; }
   .m-iln .n { font-size: var(--m-small); color: #dbe7f3; line-height: 1.3; }
   /* La botella a la que alimenta la línea. Verde porque es lo que
@@ -6278,12 +6281,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-trip-nada { margin: 18px 0 6px; text-align: center; color: #a9bacd; font-size: var(--m-small); line-height: 1.5; }
   .m-trip-nada b { display: block; color: #fff; font-size: var(--m-strong); margin-bottom: 4px; }
   .m-trip-nada.mal b { color: #fca5a5; }
-  /* El tipo de evento (Axel, 2026-12-01): la píldora rosa junto al
-   * paquete. La usa también la sección del escritorio: estas reglas están
-   * fuera del @media del teléfono. */
-  .m-trip-evb .p:has(.m-trip-ty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: normal; overflow: visible; }
-  .m-trip-ty { display: inline-block; vertical-align: middle; border-radius: 99px; padding: 1px 8px; font-style: normal; font-size: var(--m-meta);
-    font-weight: 700; line-height: 1.5; background: rgba(244,114,182,.16); color: #fbcfe8; box-shadow: inset 0 0 0 1px rgba(244,114,182,.4); }
   .m-conteos #mcTabs { margin-top: 12px; }
   .m-conteos #mcTabs em { font-style: normal; color: #fcd34d; margin-left: 4px; }
   .m-cnt-cuerpo { margin-top: 4px; }
@@ -6349,6 +6346,21 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell #mBand .m-ico.m-tm-on {
     background: rgba(125,211,252,.26); border-color: rgba(125,211,252,.58); color: #e0f2fe;
   }
+}
+/* Aquí se cierra el @media (max-width: 640px) que abre arriba, al
+ * principio del teléfono. Se cerraba antes de "Historial de órdenes" (una
+ * llave suelta tras .m-qk-vacio) y ~620 reglas del teléfono valían también
+ * en el escritorio (Axel, 2026-12-05, lámina "three visible errors", 3A).
+ * Lo que de verdad es de los dos va fuera, y sólo eso: test-buscador-
+ * escritorio lo exige. Sent e Invoices del escritorio siguen con sus
+ * reglas: las copia tools/compartir-ficha.js (su `tramoSent`). */
+
+/* El tipo de evento (Axel, 2026-12-01): la píldora rosa junto al
+ * paquete. La usa también la sección TripleSeat del escritorio
+ * (desk-tripleseat.js): por eso va fuera del @media del teléfono. */
+.m-trip-evb .p:has(.m-trip-ty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; white-space: normal; overflow: visible; }
+.m-trip-ty { display: inline-block; vertical-align: middle; border-radius: 99px; padding: 1px 8px; font-style: normal; font-size: var(--m-meta);
+  font-weight: 700; line-height: 1.5; background: rgba(244,114,182,.16); color: #fbcfe8; box-shadow: inset 0 0 0 1px rgba(244,114,182,.4); }
 
 /* ── El selector de botella, como hoja del teléfono ──────────────────
  *

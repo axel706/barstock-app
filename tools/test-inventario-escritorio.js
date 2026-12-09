@@ -115,7 +115,10 @@ w.eval(DI);
 
   grupo('1. El estándar y la pantalla');
   prueba('la sección es una pantalla del estándar (.dk-pantalla)', sec.classList.contains('dk-pantalla'));
-  prueba('lo de antes se esconde en el escritorio (sigue en el DOM para render())', /#inventorySection > \.section-header-row,\s*body\.dk #inventorySection > #inventorySectionBody \{ display: none !important; \}/.test(CSS) && !!D.getElementById('inventorySectionBody'));
+  // La tabla de antes ya no está en el index (2026-12-05, paso 4 de
+  // "Quitar la estructura vieja de Inventory"): ni se esconde ni se pinta.
+  const ENTERO = require('./index-entero').indexEntero(INDEX);
+  prueba('lo de antes ya no está: ni su HTML ni la regla que lo escondía', !/id="inventorySectionBody"|id="inventoryBody"|id="invItemPanel"/.test(ENTERO) && /id="inventorySection"><\/div>/.test(ENTERO) && !/#inventorySectionBody/.test(CSS));
   prueba('el conteo en curso, bajo el dinero', !!caja.querySelector('#dkiConteo #countResumeHost'));
   const din = txt(caja.querySelector('.dki-cifras .dki-k1'));
   const cif = txt(caja.querySelector('.dki-cifras'));
@@ -190,10 +193,10 @@ w.eval(DI);
 
   grupo('3b. Las acciones y ⋯');
   llamadas.length = 0;
-  let contado = 0; D.getElementById('takeInventoryBtn').addEventListener('click', () => contado++);
+  let contado = 0; D.getElementById('takeInventoryBtn').remove(); w.BarStockScanCount = { contar: () => contado++ };
   cab.querySelector('.dkc-hueco[data-dkc="contar"]').click();
   cab.querySelector('.dkc-hueco[data-dkc="nuevo"]').click();
-  prueba('Count = Take inventory (con su comprobación del ciclo)', contado === 1);
+  prueba('Count = la comprobación del ciclo del escáner (sin el botón viejo)', contado === 1);
   prueba('Add item, el de siempre', llamadas.includes('nuevo'), llamadas.join(','));
   cab.querySelector('.dkc-hueco[data-dkc="mas"]').click(); await esperar(10);
   const mas = txt(pop());
@@ -351,6 +354,21 @@ w.eval(DI);
   prueba('se carga antes que desk-shell y después de mobile-inventory y mobile-search', pos('src/desk-inventory.js') > pos('src/mobile-inventory.js') && pos('src/desk-inventory.js') > pos('src/mobile-search.js') && pos('src/desk-inventory.js') < pos('src/desk-shell.js'));
   prueba('su hoja, con versión', /styles\/desk-inventory\.css\?v=/.test(INDEX));
   prueba('la ficha del panel con los estilos del teléfono (#dkiPanel en desk-ficha.css)', /#dkiPanel \.m-fic \{/.test(leer('styles/desk-ficha.css')));
+
+  // Paso 3 de "Quitar la estructura vieja de Inventory" (2026-12-05): el
+  // conteo a medias nacía en la tabla de antes y desk-inventory lo movía.
+  // Sin ese HTML, la barra tiene que nacer en su hueco y pintarse.
+  grupo('8. El conteo en curso, sin la tabla de antes');
+  D.getElementById('countResumeHost')?.remove();
+  w.BarStockCountResume = { refresh: () => { const h = D.getElementById('countResumeHost'); if (h) h.innerHTML = '<div class="cr-bar">Paused</div>'; } };
+  (oyentes.inventoryUpdated || []).forEach(f => f());
+  await esperar(160);
+  const host = D.querySelector('#dkiConteo #countResumeHost');
+  prueba('nace en su hueco, bajo el dinero', !!host);
+  prueba('y count-resume lo pinta al momento', /Paused/.test(txt(host)), txt(host));
+  (oyentes.inventoryUpdated || []).forEach(f => f());
+  await esperar(160);
+  prueba('repintar no crea otro', D.querySelectorAll('#countResumeHost').length === 1);
 
   console.log('\n' + ok + ' ok · ' + mal + ' mal');
   process.exit(mal ? 1 : 0);

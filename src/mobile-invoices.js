@@ -1030,9 +1030,25 @@
           : cab({ volverA: 'Invoices', titulo, sub }) + totales(false)) +
           bloqueOrden(f));
 
+    // Una línea en cajas suma botellas en el LIVE (order-receipts.
+    // botellasPorUnidad: "case/12" en el nombre, o el precio de 6, 12 o
+    // 24 botellas del producto). La línea lo enseña con la MISMA regla
+    // (Axel, 2026-12-05, lámina "three visible errors", 2A): "45 cs ·
+    // 540 btl". Sin la regla cargada, como antes.
+    const OR = window.BarStockOrderReceipts;
+    const precioDe = new Map(((window.state && window.state.master) || [])
+      .filter(r => r && r.item).map(r => [r.item, Number(r.value) || 0]));
+    const cant = (l) => {
+      const n = OR && OR.botellasPorUnidad
+        ? OR.botellasPorUnidad(l.nombre, l.unit, l.item ? precioDe.get(l.item) : 0) : 1;
+      return n > 1
+        ? n1(l.qty) + ' cs<small>' + n1(l.qty * n) + ' btl</small>'
+        : n1(l.qty) + '&times;';
+    };
+
     f.lineas.forEach((l, k) => {
       const cuerpo =
-        '<span class="q">' + n1(l.qty) + '&times;</span>' +
+        '<span class="q">' + cant(l) + '</span>' +
         '<span class="co">' +
           '<span class="n">' + esc(l.nombre) + '</span>' +
           (l.item ? '<span class="who">&rarr; ' + esc(l.item) + '</span>' : '') +
@@ -1126,13 +1142,14 @@
           'tell the app which ones are yours.</div>' +
       '</div>';
 
-    // En el escritorio sin "What gets written to your stock comes from the
-    // confirmed packaging": nada en la app confirma un empaque (una
-    // afordancia que miente, anotada en CLAUDE.md). El teléfono, aparte.
+    // La regla de verdad, la de botellasPorUnidad, en una frase. Decía
+    // "purchase units, not bottles" y "comes from the confirmed
+    // packaging": nada en la app confirma un empaque, y las cajas ya
+    // cuentan como botellas desde el 2026-11-22 (Axel, 2026-12-05,
+    // lámina "three visible errors", 2A). En los dos: es la misma pantalla.
     html += '<div class="m-ipie">' + ocultas +
-      'These are <b>purchase units</b>, not bottles: a 2 might be ' +
-      'two bottles or two cases of twelve.' + (_esc ? '' : ' What gets written to your stock comes from the ' +
-      'confirmed packaging, not from here.') + '</div>';
+      'A line that says "case/12", or costs what a case does, counts as ' +
+      'bottles in Live. Anything else counts as written.</div>';
 
     host.innerHTML = html;
     enganchar(host, f);

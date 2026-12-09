@@ -50,7 +50,6 @@
     renderVendors();
     updatePreview();
     renderHistory();
-    // El colapso lo maneja initSectionToggles() de la app (botón costReportToggle).
   }
 
   function formatDate(d) { return d.toISOString().slice(0, 10); }

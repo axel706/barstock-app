@@ -467,8 +467,6 @@
         });
       } else {
         if (typeof render === 'function') render();
-        if (typeof renderOrderHistory === 'function') renderOrderHistory();
-        if (typeof renderCompareToolbar === 'function') renderCompareToolbar();
       }
 
       if (typeof setStatus === 'function') setStatus('Orders loaded');
