@@ -205,6 +205,12 @@ function entorno(o) {
       prueba('Delete y Save flotan abajo, en su línea', /\.m-ed-acts \{\s*position: fixed;[^}]*bottom: max\(calc\(env\(safe-area-inset-bottom, 0px\) \+ 4px\), 12px\)/.test(css));
       prueba('los campos son cajas con el rótulo en el borde (fieldset y legend)',
         hoja().querySelectorAll('fieldset.m-ed-caja > legend.m-ed-lab').length >= 5 && !hoja().querySelector('.m-ed-aire'));
+      prueba('el par va − número +, de izquierda a derecha', (() => {
+        const hs = [...hoja().querySelector('.m-ed-paso').children].map(e => e.id);
+        return hs.join(',') === 'miLess,miPar,miMore';
+      })());
+      prueba('ningún campo se sube sobre su rótulo (mordía "Unit price" en el iPhone)',
+        !/\.m-ed-in1, \.m-ed-paso \{[^}]*margin-top: -/.test(css) && !/#mScreens \.m-ed-fila \{[^}]*margin-top: -/.test(css));
       prueba('el nombre grande sin el hueco de "● Live" de la tarjeta chica (salía descentrado)',
         /\.m-ed \.m-fic-grande \.m-fic-n \{[^}]*padding: 0;/.test(css));
       prueba('la luz de arriba, del color del nivel', /--nivel:#/.test(hoja().querySelector('#miHero .m-fic-grande').getAttribute('style')) &&

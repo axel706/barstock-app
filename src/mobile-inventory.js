@@ -580,11 +580,13 @@
 
         <fieldset class="m-ed-caja">
           <legend class="m-ed-lab">Par</legend>
+          <!-- − a la izquierda, el número en medio y + a la derecha, como el
+               −/+ de una orden (Axel, 2026-12-09: los dos círculos juntos a
+               la derecha eran la lámina de Starbucks, no la app). -->
           <div class="m-ed-paso">
+            <button type="button" id="miLess" aria-label="Lower the par"><i class="ti ti-minus" aria-hidden="true"></i></button>
             <input id="miPar" type="number" inputmode="decimal" step="1" min="0"
                    value="${num(r.suggested)}" aria-label="Par">
-            <span class="m-ed-uni">bottles</span>
-            <button type="button" id="miLess" aria-label="Lower the par"><i class="ti ti-minus" aria-hidden="true"></i></button>
             <button type="button" id="miMore" aria-label="Raise the par"><i class="ti ti-plus" aria-hidden="true"></i></button>
           </div>
         </fieldset>
