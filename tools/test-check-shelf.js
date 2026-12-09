@@ -106,7 +106,7 @@ grupo('2 · la tarjeta: el lápiz y lo verificado (product-hero.js)');
 grupo('3 · dónde va y en qué orden');
 {
   const ms = leer('src/mobile-search.js');
-  prueba('Do we have y la ficha piden el lápiz', /H\.html\(r, \{ par: parDe\(r\), semana: true, pie: bajo\(r, mi\), lapiz: mi \}\)/.test(ms) &&
+  prueba('Do we have y la ficha piden el lápiz', /H\.html\(r, \{ lista: true, par: parDe\(r\), semana: true, pie: bajo\(r, mi\), lapiz: mi \}\)/.test(ms) &&
     /H\.html\(r, \{ par, hueco: true, lapiz: master\(\)\.indexOf\(r\) \}\)/.test(ms));
   prueba('en la tarjeta, el toque no abre también la ficha', /querySelectorAll\('\[data-check\]'\)[\s\S]{0,120}stopPropagation/.test(ms));
   prueba('en la ficha, delegado (la cabecera se rehace con el LIVE)', /caja\.addEventListener\('click'[\s\S]{0,160}\[data-check\]/.test(ms));

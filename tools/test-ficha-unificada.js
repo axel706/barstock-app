@@ -96,7 +96,8 @@ function fichaBusqueda() {
   }
   // La ficha de busqueda es ahora una HOJA y vive en <body>, igual que
   // la de Inventory. Era lo ultimo que las hacia distintas.
-  return { w, host, fic: w.document.querySelector('.m-fic') };
+  // La de la hoja: la lista de detrás también tiene sus tarjetas (L1).
+  return { w, host, fic: w.document.querySelector('#mSheet .m-fic') };
 }
 
 // La hoja de Inventory.

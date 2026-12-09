@@ -95,6 +95,37 @@ grupo('cada resultado es la tarjeta de la ficha');
   prueba('y su nombre', !!t && /Tequila Blanco 0/.test(t.querySelector('.m-fic-n').textContent));
 }
 
+grupo('L1: la botella grande a un lado, el número en su caja, el botón dentro');
+{
+  // Axel, 2026-12-09, lámina L1 ajustada: la botella de la pantalla de
+  // producto con su etiqueta; el nombre "un poquito" más grande que antes
+  // y en un renglón; "Tell the team it's low" DENTRO de la tarjeta (en
+  // la primera maqueta iba fuera y "se ve como encimado").
+  const { host } = entorno();
+  await esperar(30);
+  const t = host.querySelector('#msList .m-res');
+  const fic = t && t.querySelector('.m-fic');
+  prueba('la tarjeta es la de la lista (.m-fic-lista)', !!fic && fic.classList.contains('m-fic-lista'));
+  prueba('con la botella GRANDE de la pantalla de producto', !!t && !!t.querySelector('.m-fic-esc .m-bot-grande svg'));
+  prueba('con la luz de su nivel', !!fic && /--nivel:#f87171/.test(fic.getAttribute('style') || ''));
+  const caja = t && t.querySelector('fieldset.m-fic-caja');
+  prueba('el número en su caja, "On hand" en el borde',
+    !!caja && /On hand/.test(caja.querySelector('legend').textContent) && /0\.85/.test(caja.textContent) && /of 4 par/.test(caja.textContent));
+  const pie = t && t.querySelector('.m-fic-pie');
+  prueba('"Tell the team it\u2019s low" dentro de la misma tarjeta', !!pie && pie.parentElement === fic && !!pie.querySelector('.m-low-b'));
+  const css = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const n = /\.m-fic-lista \.m-fic-n\s*\{([^}]*)\}/.exec(css);
+  prueba('el nombre en UN renglón, con "…"', !!n && /white-space:\s*nowrap/.test(n[1]) && /text-overflow:\s*ellipsis/.test(n[1]), n && n[1]);
+  prueba('un poco más grande que antes, no el póster',
+    !!n && /font-size:\s*calc\(var\(--m-strong\) \* 1\.15\)/.test(n[1]) && !/m-poster/.test(n[1]), n && n[1]);
+  prueba('y la regla le gana al recorte a dos renglones (va después)',
+    css.indexOf('.m-res-fic .m-fic-n') > -1 && css.indexOf('.m-res-fic .m-fic-n') < css.indexOf('.m-fic-lista .m-fic-n'));
+  prueba('las marcas de la etiqueta, la MISMA regla que la pantalla de producto',
+    /\.m-ed \.m-bot-marcas \.cp-marca, \.m-fic-lista \.m-bot-marcas \.cp-marca\s*\{/.test(css));
+  const gen = leer('styles/desk-ficha.css');
+  prueba('el escritorio (Do we have) la tiene, generada', /#dkBuscar \.m-fic-lista \.m-fic-n/.test(gen));
+}
+
 grupo('en la lista, nada; en la ficha, las zonas y la grafica');
 {
   const { w, host } = entorno({ observador: true });

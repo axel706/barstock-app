@@ -1042,9 +1042,165 @@
     backdrop-filter: none;
     box-shadow: none;
   }
+  #dkBuscar .m-fic-lista,
+  #dkiPanel .m-fic-lista {
+    flex-wrap: wrap;
+    padding: 14px 14px 14px 8px;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  #dkBuscar .m-fic-lista .m-fic-esc,
+  #dkiPanel .m-fic-lista .m-fic-esc {
+    position: relative;
+    flex: 0 0 calc(var(--m-base) * 6.9);
+    display: flex;
+    justify-content: center;
+  }
+  #dkBuscar .m-fic-lista .m-fic-esc::before,
+  #dkiPanel .m-fic-lista .m-fic-esc::before {
+    content: '';
+    position: absolute;
+    inset: -30px -20px;
+    pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 55%, color-mix(in srgb, var(--nivel, #fde68a) 30%, transparent), transparent 72%);
+  }
+  #dkBuscar .m-fic-lista .m-bot-grande,
+  #dkiPanel .m-fic-lista .m-bot-grande {
+    position: relative;
+    flex: none;
+    margin: 0;
+  }
+  #dkBuscar .m-fic-lista .m-bot-grande svg,
+  #dkiPanel .m-fic-lista .m-bot-grande svg {
+    display: block;
+    width: auto;
+    height: calc(var(--m-base) * 9);
+  }
+  #dkBuscar .m-fic-lista .m-fic-n,
+  #dkiPanel .m-fic-lista .m-fic-n {
+    display: block;
+    -webkit-line-clamp: unset;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: calc(var(--m-strong) * 1.15);
+  }
+  #dkBuscar .m-fic-lista .m-fic-s,
+  #dkiPanel .m-fic-lista .m-fic-s {
+    margin-top: 4px;
+  }
+  #dkBuscar .m-fic-lista .m-fic-caja,
+  #dkiPanel .m-fic-lista .m-fic-caja {
+    margin: 8px 0 0;
+    padding: 0 10px 4px 12px;
+    min-width: 0;
+    border: 1.5px solid rgba(255,255,255,.8);
+    border-radius: 14px;
+  }
+  #dkBuscar .m-fic-lista .m-fic-rot,
+  #dkiPanel .m-fic-lista .m-fic-rot {
+    padding: 0 5px;
+    font-size: var(--m-meta);
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
+  #dkBuscar .m-fic-lista .m-fic-big,
+  #dkiPanel .m-fic-lista .m-fic-big {
+    margin: 0;
+    align-items: baseline;
+  }
+  #dkBuscar .m-fic-lista .m-fic-big b,
+  #dkiPanel .m-fic-lista .m-fic-big b {
+    font-size: calc(var(--m-figure) * 1.05);
+    line-height: 1.15;
+  }
+  #dkBuscar .m-fic-lista .m-fic-big > span:not(.m-fic-x),
+  #dkiPanel .m-fic-lista .m-fic-big > span:not(.m-fic-x) {
+    flex: 1;
+    min-width: 0;
+  }
+  #dkBuscar .m-fic-lista .m-fic-x,
+  #dkiPanel .m-fic-lista .m-fic-x {
+    flex: none;
+    margin: 0;
+    align-self: center;
+  }
+  #dkBuscar .m-fic-lista .m-fic-av,
+  #dkiPanel .m-fic-lista .m-fic-av {
+    margin: 0 0 2px;
+  }
+  #dkBuscar .m-fic-lista .m-fic-lapiz,
+  #dkiPanel .m-fic-lista .m-fic-lapiz {
+    border: 1.5px solid rgba(255,255,255,.6);
+    color: #fff;
+  }
+  #dkBuscar .m-fic-lista :is(.m-fic-pie, .m-dad, .m-fic-chk),
+  #dkiPanel .m-fic-lista :is(.m-fic-pie, .m-dad, .m-fic-chk) {
+    flex-basis: calc(100% - 6px);
+    margin-left: 6px;
+  }
+  #dkBuscar .m-fic-lista .m-bot-marcas .cp-marca,
+  #dkiPanel .m-fic-lista .m-bot-marcas .cp-marca {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: .55;
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+    vector-effect: non-scaling-stroke;
+  }
+  #dkBuscar .m-fic-lista .m-bot-marcas .cp-barra,
+  #dkiPanel .m-fic-lista .m-bot-marcas .cp-barra {
+    fill: #fff;
+    fill-opacity: .7;
+  }
+  #dkBuscar .m-fic-lista .m-bot-marcas .cp-barra-arco,
+  #dkiPanel .m-fic-lista .m-bot-marcas .cp-barra-arco {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: .7;
+    stroke-linecap: round;
+  }
 
   /* La pantalla de producto del teléfono (.m-ed), en el panel del producto
      de Inventory: DESPUÉS de la ficha, para ganarle a la tarjeta chica. */
+  #dkiPanel .m-fic-lista .m-fic-esc {
+    position: relative;
+    flex: 0 0 calc(var(--m-base) * 6.9);
+    display: flex;
+    justify-content: center;
+  }
+  #dkiPanel .m-fic-lista .m-fic-esc::before {
+    content: '';
+    position: absolute;
+    inset: -30px -20px;
+    pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 55%, color-mix(in srgb, var(--nivel, #fde68a) 30%, transparent), transparent 72%);
+  }
+  #dkiPanel .m-fic-lista .m-bot-grande {
+    position: relative;
+    flex: none;
+    margin: 0;
+  }
+  #dkiPanel .m-fic-lista .m-bot-grande svg {
+    display: block;
+    width: auto;
+    height: calc(var(--m-base) * 9);
+  }
+  #dkiPanel .m-fic-lista .m-fic-caja {
+    margin: 8px 0 0;
+    padding: 0 10px 4px 12px;
+    min-width: 0;
+    border: 1.5px solid rgba(255,255,255,.8);
+    border-radius: 14px;
+  }
+  #dkiPanel .m-fic-lista .m-fic-rot {
+    padding: 0 5px;
+    font-size: var(--m-meta);
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
   #dkiPanel .m-fic-grande {
     display: flex;
     flex-direction: column;
@@ -1104,7 +1260,8 @@
     width: auto;
     height: calc(var(--m-base) * 16.4);
   }
-  #dkiPanel .m-bot-marcas .cp-marca {
+  #dkiPanel .m-bot-marcas .cp-marca,
+  #dkiPanel .m-fic-lista .m-bot-marcas .cp-marca {
     fill: none;
     stroke: #fff;
     stroke-opacity: .55;
@@ -1112,11 +1269,13 @@
     stroke-dasharray: 4 3;
     vector-effect: non-scaling-stroke;
   }
-  #dkiPanel .m-bot-marcas .cp-barra {
+  #dkiPanel .m-bot-marcas .cp-barra,
+  #dkiPanel .m-fic-lista .m-bot-marcas .cp-barra {
     fill: #fff;
     fill-opacity: .7;
   }
-  #dkiPanel .m-bot-marcas .cp-barra-arco {
+  #dkiPanel .m-bot-marcas .cp-barra-arco,
+  #dkiPanel .m-fic-lista .m-bot-marcas .cp-barra-arco {
     fill: none;
     stroke: #fff;
     stroke-opacity: .7;

@@ -6792,6 +6792,41 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-fic-chk span { min-width: 0; }
   :is(#mScreens, #mSheet) .m-fic-chk-x { flex: 0 0 auto; padding: 0; border: 0; background: none; color: #7dd3fc; font-weight: 700;
     font-size: var(--m-small); cursor: pointer; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  /* ── La tarjeta de "Do we have", L1 (Axel, 2026-12-09, lámina L1
+   * ajustada; product-hero.html con `lista`) ─────────────────────────
+   * La botella grande de la pantalla de producto, con su etiqueta y la
+   * luz del color de su nivel, a la izquierda. El nombre como el de
+   * siempre, un poco más grande (×1.15) y en UN renglón con "…": el
+   * póster de la primera maqueta lo partía en dos. El número en su caja
+   * con "On hand" en el borde. La semana, lo verificado y "Tell the team
+   * it's low" siguen DENTRO, a lo ancho (.m-fic-pie de arriba): en la
+   * primera maqueta el botón iba fuera y se veía encimado. overflow:
+   * la luz de la botella no se sale de la tarjeta. */
+  .m-fic-lista { flex-wrap: wrap; padding: 14px 14px 14px 8px; border-radius: 20px; overflow: hidden; }
+  .m-fic-lista .m-fic-esc { position: relative; flex: 0 0 calc(var(--m-base) * 6.9); display: flex; justify-content: center; }
+  .m-fic-lista .m-fic-esc::before {
+    content: ''; position: absolute; inset: -30px -20px; pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 55%, color-mix(in srgb, var(--nivel, #fde68a) 30%, transparent), transparent 72%);
+  }
+  .m-fic-lista .m-bot-grande { position: relative; flex: none; margin: 0; }
+  .m-fic-lista .m-bot-grande svg { display: block; width: auto; height: calc(var(--m-base) * 9); }
+  .m-fic-lista .m-fic-n {
+    display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: calc(var(--m-strong) * 1.15);
+  }
+  .m-fic-lista .m-fic-s { margin-top: 4px; }
+  .m-fic-lista .m-fic-caja {
+    margin: 8px 0 0; padding: 0 10px 4px 12px; min-width: 0;
+    border: 1.5px solid rgba(255,255,255,.8); border-radius: 14px;
+  }
+  .m-fic-lista .m-fic-rot { padding: 0 5px; font-size: var(--m-meta); font-weight: 600; color: #cbd5e1; line-height: 1.35; }
+  .m-fic-lista .m-fic-big { margin: 0; align-items: baseline; }
+  .m-fic-lista .m-fic-big b { font-size: calc(var(--m-figure) * 1.05); line-height: 1.15; }
+  .m-fic-lista .m-fic-big > span:not(.m-fic-x) { flex: 1; min-width: 0; }
+  .m-fic-lista .m-fic-x { flex: none; margin: 0; align-self: center; }
+  .m-fic-lista .m-fic-av { margin: 0 0 2px; }
+  :is(#mScreens, #mSheet) .m-fic-lista .m-fic-lapiz { border: 1.5px solid rgba(255,255,255,.6); color: #fff; }
+  .m-fic-lista :is(.m-fic-pie, .m-dad, .m-fic-chk) { flex-basis: calc(100% - 6px); margin-left: 6px; }
   /* El por qué (2026-11-18, lámina E): los días y la frase. */
   .m-ro-dias { display: flex; gap: 6px; margin-top: 12px; }
   .m-ro-dia { flex: 1; min-width: 0; text-align: center; font-size: var(--m-meta); color: #cbd5e1; }
@@ -6918,9 +6953,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* Las marcas de la etiqueta, las del panel de conteo (cp-marca y
    * cp-barra, de bottle-profiles.marcasFor), aquí en blanco: sobre el
    * líquido de color el amarillo del conteo no se leía. */
-  .m-ed .m-bot-marcas .cp-marca { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
-  .m-ed .m-bot-marcas .cp-barra { fill: #fff; fill-opacity: .7; }
-  .m-ed .m-bot-marcas .cp-barra-arco { fill: none; stroke: #fff; stroke-opacity: .7; stroke-linecap: round; }
+  .m-ed .m-bot-marcas .cp-marca, .m-fic-lista .m-bot-marcas .cp-marca { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+  .m-ed .m-bot-marcas .cp-barra, .m-fic-lista .m-bot-marcas .cp-barra { fill: #fff; fill-opacity: .7; }
+  .m-ed .m-bot-marcas .cp-barra-arco, .m-fic-lista .m-bot-marcas .cp-barra-arco { fill: none; stroke: #fff; stroke-opacity: .7; stroke-linecap: round; }
   .m-ed .m-fic-grande .m-fic-live { position: absolute; top: 0; right: 4px; }
   /* padding 0: la tarjeta chica deja sitio a "● Live" a la derecha del
    * nombre (.m-fic-conlive .m-fic-n), y aquí lo corría a la izquierda
