@@ -326,6 +326,12 @@
     const band = document.getElementById('mBand');
     const nuestro = (a.pantalla.contains(t)) || (band && band.contains(t)) || (_dock && _dock.contains(t));
     if (!nuestro) return;
+    // La pantalla de editar un producto (.m-ed) vive DENTRO de la de
+    // Inventory, fija encima y con su propio scroll. Mientras cabía sin
+    // rodar daba igual frenarla; desde la opción A (2026-12-09, la botella
+    // grande) rueda, y frenada no se movía (Axel, en el iPhone: "la
+    // pantalla no tiene scroll"). Su arrastre es suyo.
+    if (t && t.closest && t.closest('.m-ed')) return;
     // Fuera de la lista, o con una lista que cabe entera (no tiene
     // dónde separarse del tope): el arrastre no es de nadie.
     if (!a.scroll.contains(t) || !cabeMover(a.scroll)) e.preventDefault();

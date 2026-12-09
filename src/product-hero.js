@@ -353,7 +353,7 @@
     // debajo; "Out Fri" o el aviso, a su derecha.
     if (o.grande) {
       return `
-      <div class="m-fic m-fic-grande m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}">
+      <div class="m-fic m-fic-grande m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}" style="--nivel:${k.c}">
         <div class="m-fic-esc">${siluetaGrande(rv, k.c)}${v ? '<span class="m-live m-fic-live"><i></i>Live</span>' : ''}</div>
         <div class="m-fic-n">${esc(r.item)}</div>
         <div class="m-fic-s">${esc(sub)}</div>

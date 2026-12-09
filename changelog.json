@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261209-121437",
+    "items": [
+      "Product screen scrolls again",
+      "Delete and Save sit lower, where the tabs were",
+      "Centered name, glow in the bottle's level color"
+    ]
+  },
+  {
     "build": "20261209-114732",
     "items": [
       "Product screen: the bottle in the middle, with its label",
@@ -172,12 +180,6 @@
   },
   {
     "build": "20261205-022214",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261205-020743",
     "items": [
       "Behind-the-scenes fixes"
     ]

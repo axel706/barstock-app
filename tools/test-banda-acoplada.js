@@ -257,6 +257,17 @@ if (SRC) {
     sc.scrollTop = 1500;
     prueba('al final de la lista, se puede volver', arrastre(fila, 300, 400) === false);
     prueba('y empujar más tampoco se frena (lo contiene la CSS)', arrastre(fila, 400, 300) === false);
+    // La pantalla de editar (.m-ed) va DENTRO de la de Inventory, fija
+    // encima y con su propio scroll: frenarla la dejaba sin rodar (Axel,
+    // 2026-12-09, en el iPhone, con la botella grande de la opción A).
+    {
+      const ed = w.document.createElement('div');
+      ed.className = 'm-ed'; ed.innerHTML = '<p id="edP">Par</p>';
+      bus.appendChild(ed);
+      prueba('la pantalla de editar, encima, rueda (su arrastre no se frena)', arrastre(w.document.getElementById('edP'), 400, 300) === false);
+      ed.remove();
+      prueba('y fuera de ella, la pantalla sigue frenada', arrastre(sb, 300, 200) === true);
+    }
     prueba('la lista no pasa el rebote a la página', /\.m-dock-scroll\s*\{[^}]*overscroll-behavior\s*:\s*none/.test(css));
     // Y la pantalla conserva su alto mínimo. Se le quitó para que la
     // página no tuviera nada que desplazar, y con una página corta la

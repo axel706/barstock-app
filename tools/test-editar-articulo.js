@@ -202,9 +202,13 @@ function entorno(o) {
       prueba('sin la barra de pestañas mientras está abierta (por :has, no por un botón)',
         /body:has\(#mScreens > \.m-screen\.on > \.m-ed\) :is\(#mTabs, #mFloor\) \{ visibility: hidden; \}/.test(css) &&
         !/mTabs|mFloor/.test(leer('src/mobile-inventory.js').replace(/\/\/.*$/gm, '')));
-      prueba('Delete y Save flotan abajo, en su línea', /\.m-ed-acts \{\s*position: fixed;[^}]*bottom: calc\(env\(safe-area-inset-bottom, 0px\) \+ 14px\)/.test(css));
+      prueba('Delete y Save flotan abajo, en su línea', /\.m-ed-acts \{\s*position: fixed;[^}]*bottom: max\(calc\(env\(safe-area-inset-bottom, 0px\) \+ 4px\), 12px\)/.test(css));
       prueba('los campos son cajas con el rótulo en el borde (fieldset y legend)',
         hoja().querySelectorAll('fieldset.m-ed-caja > legend.m-ed-lab').length >= 5 && !hoja().querySelector('.m-ed-aire'));
+      prueba('el nombre grande sin el hueco de "● Live" de la tarjeta chica (salía descentrado)',
+        /\.m-ed \.m-fic-grande \.m-fic-n \{[^}]*padding: 0;/.test(css));
+      prueba('la luz de arriba, del color del nivel', /--nivel:#/.test(hoja().querySelector('#miHero .m-fic-grande').getAttribute('style')) &&
+        /\.m-ed \.m-fic-esc::before \{[^}]*var\(--nivel/.test(css));
       prueba('la cabecera es la grande, con la botella y su caja de On hand',
         !!hoja().querySelector('#miHero .m-fic-grande .m-bot-grande svg') && /On hand/.test(hoja().querySelector('#miHero fieldset.m-fic-caja > legend').textContent));
     }
