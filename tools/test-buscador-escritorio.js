@@ -62,7 +62,7 @@ const GEN = leer('styles/desk-ficha.css');
 prueba('el generado lo dice en su cabecera', /GENERADO por tools\/compartir-ficha\.js/.test(GEN));
 // #dkHome y #dkTrip: las pastillas de los paquetes de TripleSeat (2026-11-29).
 prueba('todas sus reglas cuelgan de #dkBuscar, #dkRo (Running out), #dkVentas (Toast), #dkiPanel (Inventory), #dkoDet (Orders), la vista Sent, TripleSeat (#dkHome, #dkTrip) o de la hoja del escritorio',
-  GEN.split('\n').filter(l => /^\s{2}[^\s/@}].*[{,]$/.test(l)).every(l => /^\s{2}(#dkBuscar |#dkRo |#dkVentas |#dkiPanel |#dkoDet |#dkOrd\[data-vista="(?:sent|inv)"\] |#dkHome \.m-hc-pk|#dkTrip \.m-hc-pk|body\.dk)/.test(l)));
+  GEN.split('\n').filter(l => /^\s{2}[^\s/@}].*[{,]$/.test(l)).every(l => /^\s{2}(#dkBuscar |#dkbFicha |#dkRo |#dkVentas |#dkiPanel |#dkoDet |#dkOrd\[data-vista="(?:sent|inv)"\] |#dkHome \.m-hc-pk|#dkTrip \.m-hc-pk|body\.dk)/.test(l)));
 prueba('lo de dentro de la hoja cuelga de #mSheet (no toca nada más del escritorio)',
   GEN.split('\n').filter(l => /^\s{2}body\.dk /.test(l)).every(l => /^\s{2}body\.dk (#mSheet|\.m-sheet)/.test(l)));
 prueba('van dentro de @media (min-width: 641px)', /^@media \(min-width: 641px\) \{/m.test(GEN));
@@ -90,7 +90,10 @@ w.BarStockMobileSearch = {
     llamadas.push(['enganchar']);
     caja.querySelectorAll('.m-res').forEach(t => t.addEventListener('click', () => abrir(Number(t.dataset.i))));
   },
-  llenarFicha: (caja, i, rehacer, asa) => { llamadas.push(['ficha', i, asa]); caja.innerHTML = '<div class="m-fic">' + MAESTRO[i].item + '</div>'; }
+  llenarFicha: (caja, i, rehacer, asa, o) => {
+    llamadas.push(['ficha', i, asa, o || null]); w.__rehacer = rehacer;
+    caja.innerHTML = '<div class="m-fic">' + MAESTRO[i].item + '</div><div class="m-ed-acts"><button id="msRecv"></button><button id="msAdd"></button></div>';
+  }
 };
 w.ResizeObserver = class { observe() {} };
 w.eval(DS);
@@ -120,6 +123,30 @@ w.eval(DS);
   prueba('tocar una tarjeta llena la ficha con llenarFicha', /Handmade/.test(D.getElementById('dkbFicha').textContent));
   prueba('sin el asa de la hoja del teléfono', llamadas.some(l => l[0] === 'ficha' && l[1] === 1 && l[2] === false));
   prueba('la tarjeta elegida se marca', panel.querySelector('#dkbLista .m-res[data-i="1"]').classList.contains('dkb-elegida'));
+  // P1 (Axel, 2026-12-09): el panel es la PANTALLA del teléfono (F1).
+  {
+    const fi = D.getElementById('dkbFicha');
+    const ult = () => llamadas.filter(l => l[0] === 'ficha').pop();
+    prueba('la ficha es la pantalla del teléfono (pantalla: true)', !!(ult()[3] && ult()[3].pantalla) && fi.classList.contains('dkb-f1'));
+    prueba('al elegir un producto no conserva el día de las ventas del anterior', ult()[3].conservar === false);
+    prueba('Received y Add to order llevan el cristal del escritorio, por su clase',
+      fi.querySelector('#msRecv').classList.contains('dki-cr') && fi.querySelector('#msAdd').className === 'dki-cr azul');
+    const CAB = leer('styles/desk-header.css'), DSC = leer('styles/desk-search.css');
+    prueba('y esa clase tiene sus reglas en el buscador (forma y cristal)',
+      /:is\([^)]*#dkBuscar\) :is\(\.dki-cr/.test(CAB) && /:is\(#dkInv, #dkOrd, #dkBuscar\) \.dki-cr \{/.test(leer('styles/desk-inventory.css')));
+    prueba('los botones van en LA barra de cristal de los pies, no en una copia',
+      /#dkbFicha \.m-ed-acts\) \{\s*position: sticky/.test(CAB) && !/#dkbFicha \.m-ed-acts \{[^}]*backdrop-filter/.test(DSC));
+    prueba('las reglas de la pantalla del teléfono, GENERADAS bajo #dkbFicha',
+      /#dkbFicha \.m-fic-grande/.test(GEN) && /#dkbFicha \.m-ed-caja/.test(GEN) && /#dkbFicha \.m-edf-b:has\(> \.m-edf-c:empty\)/.test(GEN));
+    prueba('sin los botones fijos del teléfono', !/#dkbFicha[^{]*m-ed-acts/.test(GEN));
+    // Tras Apply o Received la ficha se repinta: no vuelve arriba.
+    fi.scrollTop = 140;
+    w.__rehacer();
+    prueba('al repintarse la misma, conserva lo rodado y el día', fi.scrollTop === 140 && ult()[3].conservar === true, fi.scrollTop + ' ' + JSON.stringify(ult()[3]));
+    tarjetas[0].click();
+    prueba('otro producto empieza arriba', fi.scrollTop === 0 && ult()[3].conservar === false);
+    tarjetas[1].click();
+  }
   escribir('zzz');
   prueba('sin resultados, lo dice con lo escrito', /Nothing called “zzz”/.test(D.getElementById('dkbLista').textContent));
   escribir('ape');

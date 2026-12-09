@@ -153,14 +153,28 @@
   }
 
   // La ficha del producto elegido, en la columna derecha.
-  function elegir(i) {
-    _elegido = i;
+  //
+  // Desde el 2026-12-09 (Axel, lámina "the product, on the desktop", P1) es
+  // la PANTALLA del teléfono (F1) en este mismo panel: la botella grande,
+  // On hand en su caja, cada bloque con su rótulo en el borde, y Received /
+  // Add to order abajo en la barra de cristal mientras lo demás rueda.
+  // `conservar`: la misma ficha que se repinta (tras Apply o Received) no
+  // vuelve arriba ni olvida el día elegido de las ventas.
+  function elegir(i, conservar) {
     const caja = _panel.querySelector('#dkbFicha');
     const M = MS();
     if (!caja || !M || !M.llenarFicha) return;
-    caja.classList.add('m-ficha');
-    M.llenarFicha(caja, i, () => elegir(i), false);
-    caja.scrollTop = 0;
+    const misma = !!conservar && _elegido === i;
+    const rodado = misma ? caja.scrollTop : 0;
+    _elegido = i;
+    caja.classList.add('m-ficha', 'dkb-f1');
+    M.llenarFicha(caja, i, () => elegir(i, true), false, { pantalla: true, conservar: misma });
+    // Los botones llevan el cristal del escritorio (desk-header.css, por
+    // su clase): la MISMA regla que los de Inventory, no una copia.
+    const rc = caja.querySelector('#msRecv'), ad = caja.querySelector('#msAdd');
+    if (rc) rc.classList.add('dki-cr');
+    if (ad) ad.classList.add('dki-cr', 'azul');
+    caja.scrollTop = rodado;
     _panel.querySelectorAll('#dkbLista .m-res').forEach(t => {
       t.classList.toggle('dkb-elegida', Number(t.dataset.i) === i);
     });
@@ -170,7 +184,7 @@
     _elegido = -1;
     const caja = _panel && _panel.querySelector('#dkbFicha');
     if (caja) {
-      caja.classList.remove('m-ficha');
+      caja.classList.remove('m-ficha', 'dkb-f1');
       caja.innerHTML = '<p class="dkb-vacia"><i class="ti ti-hand-click" aria-hidden="true"></i>Choose a product to see its full card</p>';
     }
   }

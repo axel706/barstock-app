@@ -197,7 +197,22 @@ function aEd(s) {
   if (/^(html|body)\b/.test(t)) return null;
   t = t.replace(/^\.m-ed\s+/, '');
   if (/\.m-ed(?![\w-])/.test(t)) return null;
-  return '#dkiPanel ' + t;
+  // Y el panel del producto de Do we have (#dkbFicha, P1, 2026-12-09):
+  // la misma cabecera grande y las mismas cajas.
+  return '#dkiPanel ' + t + ',\n  #dkbFicha ' + t;
+}
+// La ficha de "Do we have" como pantalla (.m-edf, F1) es también el panel
+// derecho del buscador del escritorio (Axel, 2026-12-09, lámina "the
+// product, on the desktop", P1): sus reglas, colgadas de #dkbFicha. Los
+// botones de abajo no viajan: allí van en LA barra de cristal de los pies.
+function aEdf(s) {
+  if (!/\.m-edf(?![\w-])/.test(s) || /m-txt-|bs-guest|bs-sin-|fondo-vivo|m-ed-acts/.test(s)) return null;
+  let t = s, q = true;
+  while (q) { q = false; for (const a of ARMAZON) { if (a.test(t)) { t = t.replace(a, ''); q = true; } } }
+  if (/^(html|body)\b/.test(t)) return null;
+  t = t.replace(/^\.m-edf\s+/, '');
+  if (/\.m-edf(?![\w-])/.test(t)) return null;
+  return '#dkbFicha ' + t;
 }
 
 function generar() {
@@ -300,7 +315,7 @@ function generar() {
     if (deInv.length) inv.push('  ' + deInv.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deSent.length) sent.push('  ' + deSent.join(',\n  ') + ' {\n' + decl + '\n  }');
     if (deOrd.length) ord.push('  ' + deOrd.join(',\n  ') + ' {\n' + decl + '\n  }');
-    const deEd = soloSent ? [] : sel.map(aEd).filter(Boolean);
+    const deEd = soloSent ? [] : sel.map(aEd).concat(sel.map(aEdf)).filter(Boolean);
     if (deEd.length) ed.push('  ' + deEd.join(',\n  ') + ' {\n' + decl + '\n  }');
     const tec = sel.map(aTeclado).filter(Boolean);
     if (tec.length) teclado.push('  ' + tec.join(',\n  ') + ' {\n' + decl + '\n  }');

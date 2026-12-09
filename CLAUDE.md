@@ -2008,9 +2008,21 @@ el nombre, On hand en su caja y cada bloque (Where it is, Transfers, Sold
 in Toast, This product con sus semanas, Pour·IQ) en su caja con el rótulo
 en el borde; una caja vacía no sale. Received y Add to order fijos abajo,
 donde Delete y Save. El atrás de la banda vuelve a la lista. Es
-`llenarFicha(…, { pantalla: true })`; el escritorio sigue con la ficha de
-su panel (sin `pantalla`). Prueba: "la de búsqueda es una PANTALLA" de
-`test-ficha-unificada`.
+`llenarFicha(…, { pantalla: true })`. Prueba: "la de búsqueda es una
+PANTALLA" de `test-ficha-unificada`. **En el escritorio, la misma
+pantalla en el panel derecho de Do we have** (Axel, el mismo día, lámina
+"the product, on the desktop", P1: el mismo reparto, todo en una columna
+como el teléfono): `desk-search.elegir` llama a `llenarFicha` con
+`pantalla`, el panel RUEDA y Received / Add to order van abajo en LA
+barra de cristal de los pies (`#dkbFicha .m-ed-acts`, en la lista de
+desk-header.css) con el cristal de `.dki-cr` (la clase se la pone
+desk-search; `#dkBuscar` entró en esas reglas). Las reglas de la botella
+grande, las cajas y `.m-edf` se GENERAN bajo `#dkbFicha` (`aEd` y `aEdf`
+de compartir-ficha.js); en desk-search.css sólo lo del panel (la botella
+a 200 px). Al repintarse la misma ficha (Apply, Received) no vuelve
+arriba. El panel de Inventory (`#dkiPanel`) sigue con la ficha sin
+`pantalla`. Prueba: el bloque P1 del grupo 3 de
+`test-buscador-escritorio`.
 
 **La semana en la tarjeta de "Do we have"** (Axel, 2026-11-13, opción
 A sobre lámina): lo que tiene "Live" lleva una línea con lo que quedaba

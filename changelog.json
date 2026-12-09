@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-170632",
+    "items": [
+      "Do we have on desktop: the product looks like the phone",
+      "Received and Add to order stay at the bottom"
+    ]
+  },
+  {
     "build": "20261209-164135",
     "items": [
       "Inventory filters faster as you type"
@@ -179,12 +186,6 @@
     "build": "20261203-000456",
     "items": [
       "Locations: tap a day or week to see past sales"
-    ]
-  },
-  {
-    "build": "20261202-234553",
-    "items": [
-      "Bottom tabs come back after switching location"
     ]
   }
 ]
