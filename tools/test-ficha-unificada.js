@@ -96,8 +96,9 @@ function fichaBusqueda() {
   }
   // La ficha de busqueda es ahora una HOJA y vive en <body>, igual que
   // la de Inventory. Era lo ultimo que las hacia distintas.
-  // La de la hoja: la lista de detrás también tiene sus tarjetas (L1).
-  return { w, host, fic: w.document.querySelector('#mSheet .m-fic') };
+  // La de la pantalla de la ficha (F1, 2026-12-09): la lista de detrás
+  // también tiene sus tarjetas (L1).
+  return { w, host, def, fic: w.document.querySelector('.m-edf .m-fic') };
 }
 
 // La hoja de Inventory.
@@ -160,25 +161,35 @@ grupo('las dos pantallas pintan la misma cabecera');
     a.fic.className + ' vs ' + b.fic.className);
 }
 
-grupo('y la de búsqueda también es una HOJA, no una pantalla');
+grupo('la de búsqueda es una PANTALLA, como la de Inventory (F1)');
 {
-  // Antes reemplazaba la lista de resultados y traía su propio chevron
-  // de vuelta: dos vueltas atrás en la misma pantalla, y al volver
-  // perdías los resultados que estabas mirando.
+  // Fue una hoja desde abajo (al volver no se perdían los resultados).
+  // Desde el 2026-12-09 (Axel, lámina "Do we have · the detail", F1) es
+  // la pantalla de producto de Inventory: fija encima de la lista, que
+  // sigue detrás tal cual, y el atrás vuelve a ella.
   const a = fichaBusqueda();
-  const hoja = a.w.document.querySelector('#mSheet .m-sheet-box');
-  prueba('sube como hoja', !!hoja);
-  prueba('con su asa', !!a.w.document.querySelector('#mSheet .m-sheet-grip'));
-  prueba('y la ficha va dentro', !!hoja && !!hoja.querySelector('.m-fic'));
+  const ed = a.host.querySelector(':scope > .m-ed.m-edf');
+  prueba('es pantalla (.m-ed), dentro de Buscar', !!ed);
+  prueba('sin hoja ni asa', !a.w.document.querySelector('#mSheet') && !a.w.document.querySelector('.m-sheet-grip'));
+  prueba('con la botella grande de la pantalla de producto', !!ed && !!ed.querySelector('.m-ed-hero .m-fic-grande .m-bot-grande svg'));
+  prueba('cada bloque en su caja con el rótulo en el borde',
+    !!ed && ['Where it is', 'This product'].every(t => [...ed.querySelectorAll('fieldset.m-ed-caja > legend')].some(l => l.textContent === t)));
+  prueba('Received y Add to order abajo, donde Delete y Save',
+    !!ed && !!ed.querySelector('.m-ed-acts #msRecv') && !!ed.querySelector('.m-ed-acts #msAdd'));
 
   // Los resultados siguen detrás: no se navegó a ningún sitio.
   prueba('los resultados siguen ahí', !!a.host.querySelector('[data-i]'));
-  prueba('y ya no hay chevron propio', !a.w.document.querySelector('#msBack'));
+  prueba('y no hay chevron propio', !a.w.document.querySelector('#msBack'));
 
-  // Tocar el fondo la cierra, como las demás hojas de la app.
-  a.w.document.querySelector('#mSheet .m-sheet-bg').onclick();
-  prueba('el fondo la cierra', !a.w.document.querySelector('#mSheet'));
+  prueba('el atrás la cierra', a.def.atras(a.host, true) === true && !a.host.querySelector('.m-ed'));
   prueba('y los resultados siguen enteros', !!a.host.querySelector('[data-i]'));
+  prueba('cerrada, el atrás ya no tiene nada que cerrar', a.def.atras(a.host, false) === false);
+
+  // Lo que escondían los permisos en la hoja lo esconden en la pantalla.
+  const css = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8');
+  prueba('sin "Make and send orders", sin Received ni Add to order', /html\.bs-sin-ordenes #mScreens \.m-edf \.m-ed-acts,/.test(css));
+  prueba('sin "Edit products", sin aplicar el par de Pour·IQ', /html\.bs-sin-editar_productos #mScreens \.m-edf #msIQ,/.test(css));
+  prueba('Add to order en el cristal azul de Save', /#miSave, #msAdd, #lhSync\)\s*,\s*body\.m-shell #mTabs \.m-tab\.on \{\s*color: #f0f9ff/.test(css));
 }
 
 grupo('pero sólo Inventory lleva el código, que es lo que casa facturas');
@@ -221,8 +232,12 @@ grupo('la silueta mide contra el par, no contra la botella abierta');
 {
   // 7.3 de 18 es menos de la mitad. Si midiera la parte decimal —0.3—
   // el recorte caería casi abajo del todo y el medidor mentiría.
-  const { fic } = fichaBusqueda();
-  const y = Number(fic.querySelector('clipPath rect').getAttribute('y'));
+  // La botella chica es la de la tarjeta de siempre (la ficha del
+  // escritorio); el teléfono ya pinta la grande en la lista y la ficha.
+  const { w: w0 } = fichaBusqueda();
+  const t0 = w0.document.createElement('div');
+  t0.innerHTML = w0.BarStockProductHero.html(w0.state.master.find(r => /Tito/.test(r.item)));
+  const y = Number(t0.querySelector('clipPath rect').getAttribute('y'));
   prueba('el recorte cae en la mitad de arriba', y > 116 * 0.4 && y < 116 * 0.75, 'y=' + y);
 
   // La botella GRANDE de la pantalla de editar (2026-12-09) es el MISMO

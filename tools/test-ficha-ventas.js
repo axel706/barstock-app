@@ -78,7 +78,7 @@ async function ficha(e, q, nombre) {
   await esperar(10);
   [...e.host.querySelectorAll('#msList .m-res')].find(t => t.textContent.includes(nombre)).click();
   await esperar(40);
-  return e.w.document.querySelector('#mSheet #msVentas');
+  return e.w.document.querySelector('.m-edf #msVentas');
 }
 
 (async () => {
@@ -107,7 +107,7 @@ grupo('tocar otro día');
   const v = await ficha(e, 'tito', "Tito's");
   v.querySelectorAll('.m-ts-b')[0].click();
   await esperar(10);   // repinta al llegar los datos, de la memoria
-  const v2 = e.w.document.querySelector('#mSheet #msVentas');
+  const v2 = e.w.document.querySelector('.m-edf #msVentas');
   const t = v2.querySelector('.m-vt-s').textContent.replace(/\s+/g, ' ').trim();
   prueba('la barra tocada queda marcada', v2.querySelectorAll('.m-ts-b')[0].classList.contains('on') &&
     !v2.querySelectorAll('.m-ts-b')[6].classList.contains('on'));

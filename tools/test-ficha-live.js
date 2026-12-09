@@ -164,7 +164,7 @@ grupo('la ficha: zonas y lo que llegó');
   await esperar(30);
   tarjeta(host, "Tito's").click();
   await esperar(30);
-  const hoja = w.document.querySelector('#mSheet');
+  const hoja = w.document.querySelector('.m-edf');
   prueba('la cabecera de la ficha enseña el LIVE', !!hoja && /≈7\.1/.test(hoja.querySelector('.m-fic-big').textContent));
   const z = hoja && hoja.querySelector('#msZonas');
   const t = z ? z.textContent.replace(/\s+/g, ' ') : '';
@@ -204,7 +204,7 @@ grupo('el LIVE llega con Do we have abierto');
   await esperar(10);
   tarjeta(host, "Tito's").click();
   await esperar(10);
-  const antes = w.document.querySelector('#mSheet .m-fic-big b').textContent.trim();
+  const antes = w.document.querySelector('.m-edf .m-fic-big b').textContent.trim();
   w.BarStockMobileSearch.show(host);
   buscar('tito');
   tarjeta(host, "Tito's").click();
@@ -219,11 +219,11 @@ grupo('el LIVE llega con Do we have abierto');
   await esperar(10);
   tarjeta(host, "Tito's").click();
   await esperar(10);
-  const hoja = w.document.querySelector('#mSheet');
+  const hoja = w.document.querySelector('.m-edf');
   await w.BarStockLiveCache.cargar();
   await esperar(20);
   prueba('con la ficha abierta, se repinta su cabecera sin cerrarla',
-    w.document.querySelector('#mSheet') === hoja && /\u22487\.1/.test(hoja.querySelector('.m-fic-big').textContent),
+    w.document.querySelector('.m-edf') === hoja && /\u22487\.1/.test(hoja.querySelector('.m-fic-big').textContent),
     hoja.querySelector('.m-fic-big').textContent);
   prueba('y "Where it is" añade lo que llegó', !!hoja.querySelector('#msZonas .lleg'));
 }

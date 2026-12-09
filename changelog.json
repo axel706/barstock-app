@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-160529",
+    "items": [
+      "Do we have: tapping a product opens its full screen",
+      "Received and Add to order at the bottom"
+    ]
+  },
+  {
     "build": "20261209-155432",
     "items": [
       "Do we have: each product with its big bottle",
@@ -178,12 +185,6 @@
     "build": "20261202-222554",
     "items": [
       "Desktop header keeps its blur with an animated background"
-    ]
-  },
-  {
-    "build": "20261202-220949",
-    "items": [
-      "Switching location now really opens at the top"
     ]
   }
 ]

@@ -687,7 +687,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -705,7 +705,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -861,7 +861,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
   body.m-shell #mBand #mcExp,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #lhSync),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -870,13 +870,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #lhSync)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #lhSync):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
   body.m-shell #mBand #mcExp:active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* Exportar un conteo (Axel, 2026-12-07, lámina "Count export", T2 en
@@ -7094,7 +7094,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     bottom: max(calc(env(safe-area-inset-bottom, 0px) + 4px), 12px);
     display: flex; gap: 12px;
   }
-  #mScreens .m-ed-acts :is(#miDel, #miSave) {
+  #mScreens .m-ed-acts :is(#miDel, #miSave, #msRecv, #msAdd) {
     position: relative; isolation: isolate; flex: 1; height: calc(var(--m-base) * 3.6); cursor: pointer;
     font-size: max(16px, var(--m-strong)); font-weight: 800; border-radius: 999px !important;
   }
@@ -7102,6 +7102,23 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * blanco con la misma especificidad y le ganaba. */
   body.m-shell #mScreens .m-ed-acts #miDel { flex: 0 0 38%; color: #fca5a5; }
   #mScreens .m-ed-acts :is(#miDel, #miSave):disabled { opacity: .6; }
+  /* La ficha de "Do we have" como pantalla (F1, 2026-12-09): Received
+   * y Add to order donde Delete y Save. Received, el cristal claro con
+   * la letra blanca; Add to order, el azul. */
+  body.m-shell #mScreens .m-ed-acts #msRecv { flex: 0 0 38%; }
+  /* Cada bloque de la ficha en su caja (.m-ed-caja, la de los campos):
+   * el rótulo de cada bloque lo dice el legend y el de dentro se
+   * esconde; sin marco propio dentro de la caja; una caja vacía (zonas
+   * apagadas, sin transfers, lo que Toast no vende) no sale. */
+  .m-edf .m-edf-b:has(> .m-edf-c:empty) { display: none; }
+  .m-edf .m-edf-b :is(.m-zon, .m-vt, .m-trf, .m-iqb) {
+    margin: 0; padding: 2px 8px 10px 0; background: none; border: 0; border-radius: 0;
+  }
+  .m-edf .m-edf-b :is(.m-zon-k, .m-vt-k, .m-trf-k) { display: none; }
+  body.m-shell .m-edf .m-edf-b .m-rows { margin: 0; padding: 0 8px 0 0; background: none; border: 0; border-radius: 0; }
+  /* Las semanas, en su renglón: en la hoja iban junto al nombre. */
+  .m-edf .m-edf-sem:has(.m-fic-g:empty) { display: none; }
+  .m-edf .m-edf-sem .m-fic-g { flex: 0 0 calc(var(--m-base) * 7); align-self: center; }
   /* La hoja de proveedores: una fila por proveedor, su color y ✓. */
   #mSheet .m-vend-op {
     display: flex; align-items: center; gap: 12px; width: 100%; height: calc(var(--m-base) * 3.1); padding: 0 6px;
@@ -7317,10 +7334,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Inventory abre la ficha. */
   html.bs-sin-editar_productos #mScreens #miNuevo,
   html.bs-sin-editar_productos #mSheet #msIQ,
+  html.bs-sin-editar_productos #mScreens .m-edf #msIQ,
   /* Órdenes: Add to order y Received de la ficha; Orders › Open (Quick
    * order, revisar y mandar, añadir, devolver, quitar, deshacer, +/−);
    * Resend / Reopen de Sent. */
   html.bs-sin-ordenes #mSheet .m-ficha .m-acts,
+  html.bs-sin-ordenes #mScreens .m-edf .m-ed-acts,
   html.bs-sin-ordenes #mScreens :is(#moRun, #moSend, #moAdd, .m-ord-volver, .m-ord-x, .m-ord-undo, .m-ord-use),
   html.bs-sin-ordenes #mScreens .m-ord-q [data-q],
   html.bs-sin-ordenes #mScreens :is(.m-hacc, .m-hacc-conf),

@@ -137,7 +137,8 @@ grupo('en la lista, nada; en la ficha, las zonas y la grafica');
 
   host.querySelector('#msList .m-res').click();
   await esperar(30);
-  const hoja = w.document.querySelector('#mSheet');
+  // La ficha es una pantalla desde el 2026-12-09 (F1): .m-edf.
+  const hoja = w.document.querySelector('.m-edf');
   prueba('tocarla abre la ficha de ese producto', !!hoja && /Tequila Blanco 0/.test(hoja.textContent));
   prueba('la ficha pinta su grafica, como antes', w.__semanas.includes('Tequila Blanco 0') && !!hoja.querySelector('.m-fic-gb'));
   prueba('y sus zonas', /Closet/.test((hoja.querySelector('#msZonas') || {}).textContent || ''));

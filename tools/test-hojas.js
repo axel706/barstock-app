@@ -172,9 +172,11 @@ grupo('y con una hoja abierta, el armazón se aparta');
     cuerpo.indexOf('hayAlguna') + ' vs ' + cuerpo.indexOf('puedeTirar'));
 }
 
-grupo('lo enganchan las cuatro pantallas que abren hojas');
+grupo('lo enganchan las pantallas que abren hojas');
 {
-  for (const f of ['mobile-search', 'mobile-inventory', 'mobile-home', 'mobile-history']) {
+  // mobile-search ya no abre hojas: su ficha es una pantalla desde el
+  // 2026-12-09 (F1, test-ficha-unificada).
+  for (const f of ['mobile-inventory', 'mobile-home', 'mobile-history']) {
     const src = fs.readFileSync(path.join(RAIZ, 'src/' + f + '.js'), 'utf8');
     const n = (src.match(/BarStockSheet\.enganchar/g) || []).length;
     const hojas = (src.match(/document\.body\.appendChild\((?:h|hoja|hoja_)\)/g) || []).length;
