@@ -350,13 +350,16 @@
     // MISMOS datos y las mismas clases (.m-fic-n, .m-fic-big, .m-fic-x,
     // .m-fic-live): lo que cambia es el dibujo. El número va en una caja
     // con su rótulo cortando el borde ("On hand"), como los campos de
-    // debajo; "Out Fri" o el aviso, a su derecha.
+    // debajo; "Out Fri" o el aviso, a su derecha. `alSub` (HTML) va al
+    // final del renglón de debajo del nombre y `bajoSub` (HTML) justo
+    // después: la pantalla de editar pone ahí "Rename" y sus campos.
     if (o.grande) {
       return `
       <div class="m-fic m-fic-grande m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}" style="--nivel:${k.c}">
         <div class="m-fic-esc">${siluetaGrande(rv, k.c)}${v ? '<span class="m-live m-fic-live"><i></i>Live</span>' : ''}</div>
         <div class="m-fic-n">${esc(r.item)}</div>
-        <div class="m-fic-s">${esc(sub)}</div>
+        <div class="m-fic-s">${esc(sub)}${o.alSub || ''}</div>
+        ${o.bajoSub || ''}
         <fieldset class="m-fic-caja">
           <legend class="m-fic-rot">On hand</legend>
           <div class="m-fic-big">

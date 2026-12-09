@@ -6943,6 +6943,22 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     font-size: calc(var(--m-figure) * 1.5); color: #fff;
   }
   .m-ed .m-fic-grande .m-fic-s { margin-top: 4px; text-align: center; font-size: var(--m-body); color: #aab4c3; }
+  /* "Rename" junto al código (Axel, 2026-12-09, R2): una píldora azul
+   * en el mismo renglón. Con id-prefijo: app.css fuerza el radio y el
+   * desenfoque de todo <button>. Renombrando, el nombre y su renglón se
+   * esconden y en su sitio van Name y Code (#miRenCaja). */
+  #mScreens .m-ed .m-fic-ren {
+    display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 3px 10px; vertical-align: 1px;
+    border-radius: 999px !important; background: rgba(125,211,252,.14); border: 1px solid rgba(125,211,252,.45);
+    color: #7dd3fc; font-size: var(--m-small); font-weight: 800; box-shadow: none; cursor: pointer;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  #mScreens .m-ed .m-fic-ren i { font-size: 1.05em; }
+  .m-ed #miHero.m-ed-ren-on :is(.m-fic-n, .m-fic-s, .m-edit-n, .m-edit-s) { display: none; }
+  .m-ed #miRenCaja:empty { display: none; }
+  .m-ed #miRenCaja { margin-top: calc(var(--m-base) * .4); text-align: left; }
+  .m-ed #miRenCaja .m-ed-caja { border-color: rgba(255,255,255,.85); }
+  .m-ed-ren-n { margin-top: 8px; padding: 0 4px; font-size: var(--m-small); line-height: 1.4; color: #94a3b8; }
   /* La caja del número: el rótulo cortando el borde, como los campos.
    * Más marcada que ellos (borde blanco entero): es lo que se mira. */
   .m-ed .m-fic-caja {
@@ -6977,7 +6993,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     font-size: max(16px, var(--m-strong)); font-weight: 600; color: #f1f5f9;
   }
   .m-ed-k { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .m-ed-a { flex: none; font-size: var(--m-body); font-weight: 800; color: #7dd3fc; }
   .m-ed-dot { flex: none; width: 11px; height: 11px; border-radius: 50%; }
   /* El ⌄ en su círculo, como el de Starbucks. */
   .m-ed-chev {
@@ -6985,9 +7000,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     width: calc(var(--m-base) * 2.2); height: calc(var(--m-base) * 2.2); border-radius: 50%;
     border: 1.5px solid #fff; font-size: var(--m-body);
   }
-  .m-ed-dos { display: flex; gap: 10px; }
-  .m-ed-dos > * { flex: 1; min-width: 0; }
-  .m-ed-nom > :first-child { flex: 2; }
   /* Sin margen negativo: subir el campo 4 px sobre el rótulo le mordía
    * en el iPhone lo que baja de la línea (la p de "Unit price"; Axel,
    * 2026-12-09). Chromium no lo enseñaba. */
