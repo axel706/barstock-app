@@ -68,14 +68,22 @@
   // búsqueda. Si el módulo no estuviera cargado se cae a los dos
   // renglones de texto de antes: perder el adorno es molesto, quedarse
   // sin saber qué producto estás editando no es aceptable.
+  //
+  // "Rename" va junto al código, bajo el nombre grande (Axel, 2026-12-09,
+  // R2): abajo, en una caja que enseñaba el código, no se entendía que
+  // era renombrar el producto, y había que bajar a buscarlo. Sus campos
+  // salen en #miRenCaja, donde estaba el nombre.
+  const REN_BOTON = '<button type="button" class="m-fic-ren" id="miRen">' +
+    '<i class="ti ti-pencil" aria-hidden="true"></i>Rename</button>';
   function hero(r, p) {
     const H = window.BarStockProductHero;
     const sub = (r.code ? r.code + ' · ' : '') + String(r.vendor || '') +
                 (r.bottleSizeMl ? ' · ' + r.bottleSizeMl + ' ml' : '');
-    if (H && H.html) return H.html(r, { par: p, sub, grande: true });
+    const caja = '<div id="miRenCaja"></div>';
+    if (H && H.html) return H.html(r, { par: p, sub, grande: true, alSub: REN_BOTON, bajoSub: caja });
     return `<div class="m-edit-n">${esc(r.item)}</div>
             <div class="m-edit-s">${esc(sub)} · ${n2(r.onHand)} on hand${
-              num(r.suggested) > 0 ? ' of ' + n2(r.suggested) : ''}</div>`;
+              num(r.suggested) > 0 ? ' of ' + n2(r.suggested) : ''}${REN_BOTON}</div>${caja}`;
   }
 
   // ── La fila "Bottle" ───────────────────────────────────────────────
@@ -612,18 +620,6 @@
           <button type="button" class="m-botrow" id="miBottle">${filaBotella(r)}</button>
         </fieldset>
 
-        <!-- "Rename": la caja se vuelve los dos campos ahí mismo. Hasta
-             entonces el nombre sólo está arriba: una vez, no tres. -->
-        <div id="miRenCaja">
-          <fieldset class="m-ed-caja">
-            <legend class="m-ed-lab">Name &amp; code</legend>
-            <button type="button" class="m-ed-fila m-ed-ren" id="miRen">
-              <span class="m-ed-k">${esc(r.code || 'No code')}</span>
-              <span class="m-ed-a">Rename</span>
-            </button>
-          </fieldset>
-        </div>
-
         <!-- Las últimas semanas (Axel, 2026-11-13, opción C): para decidir
              el par. Se llena después, sin esperar a la consulta; lo que
              dice Pour·IQ va en su cabecera. Sin historia sale sólo con
@@ -660,7 +656,9 @@
       M.enBanda(r.item, [num1, t('#miHero .m-fic-x')].filter(Boolean).join(' · '));
     };
     const vigilarNombre = () => {
-      const n = ed.querySelector('#miHero .m-fic-n');
+      // Renombrando, el nombre grande se esconde y en su sitio están los
+      // campos: se vigilan ellos (uno escondido mide 0 y subiría a la banda).
+      const n = ed.querySelector('#miHero.m-ed-ren-on #miRenCaja') || ed.querySelector('#miHero .m-fic-n');
       if (!n || typeof window.IntersectionObserver !== 'function') return;
       if (ed._vig) ed._vig.disconnect();
       // 70 px: lo que tapa la banda (52) y su degradado.
@@ -679,20 +677,41 @@
     const err = (t) => { const e = q('#miErr'); if (e) e.textContent = t || ''; };
     const aviso = (t) => { const T = window.BarStockToast; if (T && T.show) try { T.show(t); } catch (e) {} };
 
-    // "Rename": la fila se vuelve los dos campos ahí mismo. Hasta
-    // entonces el nombre sólo está en la tarjeta: una vez, no tres.
-    q('#miRen').onclick = () => {
-      q('#miRenCaja').innerHTML = `
-        <div class="m-ed-dos m-ed-nom">
-          <fieldset class="m-ed-caja"><legend class="m-ed-lab">Name</legend>
-            <div class="m-ed-in1"><input id="miName" type="text" autocomplete="off" autocapitalize="words"
-              value="${esc(r.item)}" aria-label="Product name"></div></fieldset>
-          <fieldset class="m-ed-caja"><legend class="m-ed-lab">Code</legend>
-            <div class="m-ed-in1"><input id="miCode" type="text" autocomplete="off" autocapitalize="characters"
-              value="${esc(r.code || '')}" placeholder="—" aria-label="Vendor code"></div></fieldset>
-        </div>`;
-      const n = q('#miName'); if (n && n.focus) n.focus();
+    // "Rename": el nombre grande y su renglón se esconden y en su sitio
+    // salen nombre y código, con la línea que avisa de lo que cambia
+    // (Axel, 2026-12-09). Se guarda con Save. Lo escrito vive en `ren`:
+    // la cabecera se repinta (al cambiar la botella) y no puede perderlo.
+    let ren = null;
+    const abrirRen = (foco) => {
+      const hz = q('#miHero'), caja = q('#miRenCaja');
+      if (!hz || !caja) return;
+      if (!ren) ren = { nombre: String(r.item), codigo: String(r.code || '') };
+      hz.classList.add('m-ed-ren-on');
+      caja.innerHTML = `
+        <fieldset class="m-ed-caja"><legend class="m-ed-lab">Name</legend>
+          <div class="m-ed-in1"><input id="miName" type="text" autocomplete="off" autocapitalize="words"
+            value="${esc(ren.nombre)}" aria-label="Product name"></div></fieldset>
+        <fieldset class="m-ed-caja"><legend class="m-ed-lab">Code</legend>
+          <div class="m-ed-in1"><input id="miCode" type="text" autocomplete="off" autocapitalize="characters"
+            value="${esc(ren.codigo)}" placeholder="—" aria-label="Vendor code"></div></fieldset>
+        <div class="m-ed-ren-n">Renames it everywhere at this location: counts, orders, invoices, Toast and recipes. Save to apply.</div>`;
+      q('#miName').oninput = (e) => { ren.nombre = e.target.value; };
+      q('#miCode').oninput = (e) => { ren.codigo = e.target.value; };
+      vigilarNombre();
+      const n = q('#miName'); if (foco && n && n.focus) n.focus();
     };
+    const engancharRen = () => { const b = q('#miRen'); if (b) b.onclick = () => abrirRen(true); };
+    // La cabecera se repinta en dos sitios (la botella, tras guardar): uno.
+    const pintarHero = (par) => {
+      const hz = q('#miHero');
+      if (!hz) return;
+      hz.innerHTML = hero(r, par);
+      hz.classList.remove('m-ed-ren-on');
+      engancharRen();
+      if (ren) abrirRen(false);
+      vigilarNombre();
+    };
+    engancharRen();
 
     // Proveedor: la lista en una hoja, cada uno con su color y ✓ en el
     // actual. Tocar uno lo elige y cierra.
@@ -730,9 +749,7 @@
       BP.open(r, () => {
         const f = q('#miBottle');
         if (f) f.innerHTML = filaBotella(r);
-        const hz = q('#miHero');
-        if (hz) hz.innerHTML = hero(r, p);
-        vigilarNombre();
+        pintarHero(p);
       });
     };
 
@@ -800,9 +817,10 @@
       r = master()[idx] || r;
       // La caja #miHero y no .m-fic: sin el módulo de la tarjeta
       // (product-hero.js) la cabecera es otra, y se repinta igual.
-      const hz = q('#miHero');
-      if (hz) hz.innerHTML = hero(r, parDe(r));
-      vigilarNombre();
+      // Guardado, lo de renombrar se cierra (si cambió el nombre, la app
+      // ya está recargando).
+      ren = null;
+      pintarHero(parDe(r));
       aviso('Saved');
     }
 

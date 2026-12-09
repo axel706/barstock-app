@@ -204,7 +204,7 @@ function entorno(o) {
         !/mTabs|mFloor/.test(leer('src/mobile-inventory.js').replace(/\/\/.*$/gm, '')));
       prueba('Delete y Save flotan abajo, en su línea', /\.m-ed-acts \{\s*position: fixed;[^}]*bottom: max\(calc\(env\(safe-area-inset-bottom, 0px\) \+ 4px\), 12px\)/.test(css));
       prueba('los campos son cajas con el rótulo en el borde (fieldset y legend)',
-        hoja().querySelectorAll('fieldset.m-ed-caja > legend.m-ed-lab').length >= 5 && !hoja().querySelector('.m-ed-aire'));
+        hoja().querySelectorAll('fieldset.m-ed-caja > legend.m-ed-lab').length >= 4 && !hoja().querySelector('.m-ed-aire'));
       prueba('el par va − número +, de izquierda a derecha', (() => {
         const hs = [...hoja().querySelector('.m-ed-paso').children].map(e => e.id);
         return hs.join(',') === 'miLess,miPar,miMore';
@@ -231,10 +231,20 @@ function entorno(o) {
     prueba('Change abre la lista, cada uno con su color y ✓ en el actual', !!hv && hv.querySelectorAll('[data-nv]').length === 2 &&
       !!hv.querySelector('.m-vend-op.on .ti-check'));
 
-    prueba('el nombre, una vez: en la tarjeta; Rename abre nombre y código', !hoja().querySelector('#miName') && !!hoja().querySelector('#miRen'));
+    // Rename junto al código, bajo el nombre grande (Axel, 2026-12-09, R2):
+    // abajo, en una caja que enseñaba el código, no se entendía.
+    prueba('el nombre, una vez: en la tarjeta; Rename va en su renglón, bajo el nombre',
+      !hoja().querySelector('#miName') && !!hoja().querySelector('#miHero .m-fic-s #miRen'));
+    prueba('y abajo ya no hay caja de nombre y código', [...hoja().querySelectorAll('legend')].every(l => !/Name/.test(l.textContent)));
     hoja().querySelector('#miRen').click();
-    prueba('nombre y código, con lo de ahora, tras la botella (el orden de la lámina A)', hoja().querySelector('#miName').value === 'Triage House Vodka' && hoja().querySelector('#miCode').value === '' &&
-      hoja().innerHTML.indexOf('miName') > hoja().innerHTML.indexOf('miBottle'));
+    prueba('Rename pone nombre y código, con lo de ahora, donde estaba el nombre (antes que On hand y que la botella)',
+      hoja().querySelector('#miName').value === 'Triage House Vodka' && hoja().querySelector('#miCode').value === '' &&
+      !!hoja().querySelector('#miHero.m-ed-ren-on #miRenCaja #miName') &&
+      hoja().innerHTML.indexOf('miName') < hoja().innerHTML.indexOf('m-fic-caja') &&
+      hoja().innerHTML.indexOf('miName') < hoja().innerHTML.indexOf('miBottle'));
+    prueba('con la línea que avisa de lo que cambia', /Renames it everywhere at this location/.test(hoja().querySelector('#miRenCaja').textContent));
+    prueba('el CSS esconde el nombre grande mientras se renombra',
+      /#miHero\.m-ed-ren-on :is\(\.m-fic-n, \.m-fic-s/.test(leer('styles/mobile-app.css')));
     prueba('y Delete en la línea de Save', !!hoja().querySelector('.m-ed-acts #miDel') && !!hoja().querySelector('.m-ed-acts #miSave'));
 
     hv.querySelector('[data-nv="LOOP"]').click();
