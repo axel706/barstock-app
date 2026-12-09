@@ -46,6 +46,7 @@ const CSSH = leer('styles/desk-header.css');
 const MI = leer('src/mobile-inventory.js');
 const CSS = leer('styles/desk-inventory.css');
 const RT = leer('src/inventory-realtime.js');
+const FICHA = leer('styles/desk-ficha.css');
 
 const w = new JSDOM(`<!doctype html><body class="dk"><div class="wrap">
   <div class="bs-header card"><button id="dkMenu"></button><div id="dkSaludo" class="dk-saludo">Hi</div>
@@ -89,7 +90,7 @@ w.BarStockRunningOut = { lista: () => [{ r: w.state.master[0], item: "Tito's Vod
 const oyentes = {};
 w.BarStockEvents = { on: (n, f) => { (oyentes[n] = oyentes[n] || []).push(f); }, emit: (n, d) => (oyentes[n] || []).forEach(f => f(d)) };
 let oyenteLive = null;
-w.BarStockLiveCache = { cuanto: (r) => r.item === "Tito's Vodka" ? 2.4 : Number(r.onHand), vivo: (r) => r.item === "Tito's Vodka", agota: (r) => r.item === "Tito's Vodka" ? { txt: 'Out Sat', tono: 'a' } : null, alCambiar: (f) => { oyenteLive = f; } };
+w.BarStockLiveCache = { toastLoVende: () => true, etiquetaAgota: () => "", semana: () => null, cuanto: (r) => r.item === "Tito's Vodka" ? 2.4 : Number(r.onHand), vivo: (r) => r.item === "Tito's Vodka" ? { live: 2.4 } : null, agota: (r) => r.item === "Tito's Vodka" ? { txt: 'Out Sat', tono: 'a' } : null, alCambiar: (f) => { oyenteLive = f; } };
 w.BarStockMobileSearch = { llenarFicha: (caja, idx) => { llamadas.push('ficha:' + idx); caja.innerHTML = '<div class="m-fic">ficha</div><div class="m-iqb">Pour·IQ says the par should be 9<button id="msIQ">Apply → 9</button></div>'; } };
 w.BarStockGuest = { puede: () => true };
 w.BarStockMobile = { register: () => {} };
@@ -98,6 +99,8 @@ w.BarStockMobileHome = { estante: () => ({ live: true, total: 138, contado: 141,
 w.BarStockLiveCache.botellas = () => ({ total: 7.4, live: true });
 w.BarStockDeskShell = { activa: () => 'inventory', ir: (id) => llamadas.push('ir:' + id) };
 w.openSettingsModal = () => llamadas.push('ajustes');
+w.eval(leer('src/product-hero.js'));
+w.eval(leer('src/check-shelf.js'));
 w.eval(MI);
 w.eval(DH);
 w.eval(DI);
@@ -243,13 +246,15 @@ w.eval(DI);
   prueba('el nombre sale una vez: sin la cabecera de antes (lo dice la tarjeta)', !pan().querySelector('.dki-ph, h3'));
   prueba('la ✕ va en el panel, sin title', pan().querySelector('.dki-x[data-acc="cerrar"]') && !pan().querySelector('.dki-x').hasAttribute('title'));
   const CSSI4 = fs.readFileSync(path.join(__dirname, '..', 'styles', 'desk-inventory.css'), 'utf8');
-  prueba('la tarjeta de la botella va primero (order), lo repetido de la ficha se esconde', /#dkiPanel #dkiFicha \{[^}]*display: contents/.test(CSSI4) && /#dkiPanel #dkiFicha > \.m-fic \{[^}]*order: 1/.test(CSSI4) && /#dkiPanel :is\(\.m-acts, \.m-sheet-grip\) \{ display: none/.test(CSSI4));
+  prueba('la botella grande va primero (order) y la tarjeta de la ficha se esconde, lo repetido de la ficha se esconde', /#dkiPanel #dkiFicha \{[^}]*display: contents/.test(CSSI4) && /#dkiPanel #dkiFicha > \.m-fic \{ display: none/.test(CSSI4) && /#dkiPanel \.dki-hero \{[^}]*order: 1/.test(CSSI4) && /#dkiPanel :is\(\.m-acts, \.m-sheet-grip\) \{ display: none/.test(CSSI4));
   // Esconder .m-rows entero se llevó dos renglones que no se repiten en
   // ningún otro sitio: de qué factura vino el precio (#msPrecio) y "Lasts
   // about · needs N weeks". Se esconden sólo los renglones repetidos.
-  prueba('de la ficha se quitan sólo Uses / Par / Unit price: el origen del precio y "Lasts about" se quedan',
-    !/:is\(\.m-rows, \.m-acts/.test(CSSI4) && /#dkiPanel \.m-rows > \.m-row:not\(:has\(\.ti-hourglass\)\) \{ display: none/.test(CSSI4)
-    && /#dkiPanel \.m-rows:not\(:has\(\.m-fuente, \.ti-hourglass\)\) \{ display: none/.test(CSSI4)
+  // D1 quitó las tres cifras de arriba: Uses / week y Unit price vuelven a
+  // la ficha; sólo el Par se repite (la botella grande dice "of N par").
+  prueba('de la ficha se quita sólo el Par: Uses, Unit price, el origen del precio y "Lasts about" se quedan',
+    !/:is\(\.m-rows, \.m-acts/.test(CSSI4) && /#dkiPanel \.m-rows > \.m-row:has\(\.ti-brain\) \{ display: none/.test(CSSI4)
+    && !/#dkiPanel \.m-rows > \.m-row:not\(/.test(CSSI4)
     && /#dkiPanel #dkiFicha > \.m-rows \{ order: 5/.test(CSSI4));
   // Lámina "Product panel · full height", A (Axel, 2026-11-26): el panel
   // de la altura de la pantalla, desde el header, sin scroll dentro, y la
@@ -262,7 +267,9 @@ w.eval(DI);
   prueba('   sin medir la barra pegada para colocarlo', !/medirPega|--dki-pega/.test(DI + CSSI4));
   prueba('   los huecos vacíos de la ficha no suman aire', /#dkiPanel #dkiFicha > :empty \{ display: none/.test(CSSI4));
   prueba('   cada bloque de Overview, la misma tarjeta', /#dkiPanel :is\(\.m-rows, \.m-zon, \.m-trf, \.m-vt, \.m-iqb\) \{/.test(CSSI4));
-  prueba('   sin sitio, Toast se queda en su renglón (no rueda el panel)', /#dkiPanel\.apretado \.m-vt :is\(\.m-ts-g, \.m-ts-d\) \{ display: none/.test(CSSI4) && /classList\.add\('apretado'\)/.test(DI));
+  // D1 (Axel, 2026-12-09): con la botella grande arriba no cabe a 820 de
+  // alto; el panel rueda y apretar Toast se fue.
+  prueba('   el panel rueda: sin apretar Toast', !/apretado|_apretar|function apretar/.test(DI + CSSI4.replace(/\/\*[\s\S]*?\*\//g, '')));
   // Axel, 2026-11-26, en el iPad: con un producto abierto, las cuatro
   // cifras de arriba no se ven (la página no sube hasta ellas), y las
   // botellas de la lista más grandes y del color de su nivel, como el
@@ -271,7 +278,12 @@ w.eval(DI);
   prueba('   y la fila tocada no salta: la página compensa lo que se fue', /window\.scrollBy\(0, d\)/.test(DI));
   prueba('las botellas de la lista, más grandes', /#dkInv \.dki-silc svg \{[^}]*height: 56px/.test(CSSI4));
   prueba('   y del color de su nivel (el mismo que su número)', /--liq:\$\{color\(r\)\}/.test(DI) && /#dkInv \.dki-silc \.m-hc-liq \{ fill: var\(--liq/.test(CSSI4) && !/#dkInv \.m-hc-liq \{ fill: #fbbf24/.test(CSSI4));
-  prueba('tres cifras: Uses / week, Unit price, Runs out', /Uses \/ week/.test(txt(pan().querySelector('.dki-c3'))) && /Unit price/.test(txt(pan().querySelector('.dki-c3'))) && /Runs out/.test(txt(pan().querySelector('.dki-c3'))) && /\$25\.00/.test(txt(pan().querySelector('.dki-c3'))));
+  // Lámina "Product · desktop", D1 (Axel, 2026-12-09): el panel como la
+  // pantalla del teléfono: la botella grande de product-hero con su
+  // nombre, el lápiz de Check the shelf y "✎ Rename" junto al código.
+  const heroP = pan().querySelector('.dki-hero');
+  prueba('D1: la botella grande arriba (la de la pantalla del teléfono)', !!heroP && !!heroP.querySelector('.m-fic-grande') && /Tito's Vodka/.test(txt(heroP)) && !pan().querySelector('.dki-c3'));
+  prueba('   las reglas de la pantalla del teléfono, GENERADAS bajo #dkiPanel', /#dkiPanel \.m-fic-grande/.test(FICHA) && /#dkiPanel \.m-ed-caja/.test(FICHA) && /#dkiPanel \.m-ed-paso button/.test(FICHA));
   prueba('un solo Received', pan().querySelectorAll('[data-acc="recibido"]').length === 1);
   prueba('Add to order es el de la ficha (#msAdd)', /msAdd/.test(DI) && pan().querySelector('[data-acc="pedir"]'));
   prueba('los botones del panel, de cristal (la MISMA regla que el header)', /:is\(#dkInv, #dkOrd(, #dkTx)?(, #dkTrip)?(, #dkLoc)?\) :is\(\.dki-cr, \.dki-tabs(, [^)]*)?\)/.test(CSSH) && pan().querySelectorAll('.dki-cr').length >= 4 && pan().querySelector('.dki-tabs'));
@@ -284,35 +296,25 @@ w.eval(DI);
   pan().querySelector('.dki-tabs [data-tab="ed"]').click();
   // Axel, 2026-11-26: "Pour·IQ says the par should be…" va en Edit, junto
   // al par que cambia, no en Overview.
-  prueba('Pour·IQ va en Edit, justo debajo de Par / Price', (() => { const iq = pan().querySelector('.m-iqb'); return !!iq && !!iq.closest('.dki-ed') && iq.previousElementSibling && iq.previousElementSibling.classList.contains('dki-duo'); })());
-  prueba('   en un renglón, y en Edit sin las tres cifras (para que quepa sin rodar)', /#dkiPanel \.dki-ed \.m-iqb \{ display: flex/.test(CSSI4) && /#dkiPanel\[data-tab="ed"\] \.dki-c3 \{ display: none/.test(CSSI4));
-  // Apretar Toast no puede ir y venir (Axel, en el iPad: la gráfica "se
-  // glitchea"): se soltaba comparando con el alto de ANTES de que llegaran
-  // las ventas, que siempre cabía, y cualquier cambio después lo hacía
-  // soltar, no caber y volver a apretar, sin parar (20 veces en 1,5 s).
-  {
-    const pn0 = pan(), pnn = pn0.querySelector('.dki-pn');
-    let alto = 500;
-    Object.defineProperty(pn0, 'clientHeight', { configurable: true, get: () => 728 });
-    Object.defineProperty(pnn, 'scrollHeight', { configurable: true, get: () => alto });
-    const DIa = w.BarStockDeskInventory;
-    DIa._apretar();                                   // cabe
-    alto = 760; DIa._apretar();                       // llegan las ventas: no cabe → aprieta
-    const ap1 = pn0.classList.contains('apretado');
-    alto = 690; DIa._apretar();                       // apretado ya cabe: se queda apretado
-    alto = 700; DIa._apretar();                       // llega otra cosa: sigue apretado
-    prueba('apretar no va y viene: sólo suelta si cabe con su alto completo', ap1 && pn0.classList.contains('apretado'));
-    Object.defineProperty(pn0, 'clientHeight', { configurable: true, get: () => 900 });
-    DIa._apretar();                                   // la ventana creció: 760 cabe en 872
-    prueba('   y suelta cuando de verdad cabe (la ventana creció)', !pn0.classList.contains('apretado'));
-    delete pn0.clientHeight; delete pnn.scrollHeight;
-  }
+  prueba('Pour·IQ va en Edit, justo debajo de Par / Price', (() => { const iq = pan().querySelector('.m-iqb'); return !!iq && !!iq.closest('.dki-ed') && iq.previousElementSibling && iq.previousElementSibling.classList.contains('dki-par'); })());
+  prueba('   en un renglón', /#dkiPanel \.dki-ed \.m-iqb \{ display: flex/.test(CSSI4) );
   prueba('Edit cambia de pestaña sin repintar la ficha', pan().dataset.tab === 'ed' && llamadas.filter(x => /^ficha:/.test(x)).length === 1);
   prueba('sin On Hand editable', !pan().querySelector('input[id*="Hand"], input[id*="hand"]') && !/onHand:/.test(DI.slice(DI.indexOf('bsSaveItemFields(i2'), DI.indexOf('bsSaveItemFields(i2') + 200)));
   prueba('Save empieza apagado', pan().querySelector('.dki-guardar').disabled);
   pan().querySelector('[data-par="1"]').click();
   prueba('tocar el par lo cambia y enciende Save', pan().querySelector('#dkiPar').value === '7' && !pan().querySelector('.dki-guardar').disabled);
   prueba('   y la pestaña Edit lo marca', pan().querySelector('.dki-tabs [data-tab="ed"]').classList.contains('sucio'));
+  prueba('   Rename junto al código, y abre nombre y código con su aviso', (() => {
+    const b = pan().querySelector('.dki-hero').querySelector('[data-acc="renombrar"]'); if (!b) return false;
+    b.click();
+    const h2 = pan().querySelector('.dki-hero');
+    return h2.classList.contains('m-ed-ren-on') && !!h2.querySelector('#dkiNombre') && !!h2.querySelector('#dkiCodigo') && /Renames it everywhere/.test(txt(h2));
+  })());
+  prueba('   el lápiz abre Check the shelf', (() => {
+    let n = null; const prev = w.BarStockCheckShelf; w.BarStockCheckShelf = Object.assign({}, prev, { abrir: r => { n = r && r.item; } });
+    const l = pan().querySelector('.dki-hero [data-check]'); if (l) l.click();
+    w.BarStockCheckShelf = prev; return n === "Tito's Vodka";
+  })());
 
   grupo('5. EL TIEMPO REAL');
   // Llega un cambio de otro dispositivo: inventory-realtime REEMPLAZA la

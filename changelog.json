@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-141824",
+    "items": [
+      "New product screen: the big bottle, Rename by the name",
+      "Desktop product panel: the big bottle, like the phone"
+    ]
+  },
+  {
     "build": "20261208-091206",
     "items": [
       "House spirits: drinks Toast doesn't name count from them",
@@ -176,12 +183,6 @@
     "build": "20261202-215641",
     "items": [
       "Switching location opens at the top of Home"
-    ]
-  },
-  {
-    "build": "20261202-214416",
-    "items": [
-      "Sharper Will's & Bill's logo"
     ]
   }
 ]

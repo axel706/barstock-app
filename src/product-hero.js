@@ -365,9 +365,10 @@
           <div class="m-fic-big">
             <b style="color:${k.c}">${v ? '≈' + v.live.toFixed(1) : n2(r.onHand)}</b>
             <span>${Number(r.suggested) > 0 ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
-            ${out ? `<span class="m-fic-x">${out}</span>` : ''}
+            ${out ? `<span class="m-fic-x">${out}</span>` : ''}${lap}
           </div>
           ${av ? `<div class="m-fic-av" style="color:${k.c}">${esc(av)}</div>` : ''}
+          ${chk}
         </fieldset>
       </div>`;
     }

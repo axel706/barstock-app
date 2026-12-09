@@ -244,7 +244,7 @@ function entorno(o) {
       hoja().innerHTML.indexOf('miName') < hoja().innerHTML.indexOf('miBottle'));
     prueba('con la línea que avisa de lo que cambia', /Renames it everywhere at this location/.test(hoja().querySelector('#miRenCaja').textContent));
     prueba('el CSS esconde el nombre grande mientras se renombra',
-      /#miHero\.m-ed-ren-on :is\(\.m-fic-n, \.m-fic-s/.test(leer('styles/mobile-app.css')));
+      /\.m-ed-hero\.m-ed-ren-on :is\(\.m-fic-n, \.m-fic-s/.test(leer('styles/mobile-app.css')));
     prueba('y Delete en la línea de Save', !!hoja().querySelector('.m-ed-acts #miDel') && !!hoja().querySelector('.m-ed-acts #miSave'));
 
     hv.querySelector('[data-nv="LOOP"]').click();

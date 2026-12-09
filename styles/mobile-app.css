@@ -6942,10 +6942,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   #mScreens .m-ed .m-fic-ren i { font-size: 1.05em; }
-  .m-ed #miHero.m-ed-ren-on :is(.m-fic-n, .m-fic-s, .m-edit-n, .m-edit-s) { display: none; }
-  .m-ed #miRenCaja:empty { display: none; }
-  .m-ed #miRenCaja { margin-top: calc(var(--m-base) * .4); text-align: left; }
-  .m-ed #miRenCaja .m-ed-caja { border-color: rgba(255,255,255,.85); }
+  /* Con clases (no #miHero / #miRenCaja): el panel del escritorio usa
+   * las mismas reglas, generadas (compartir-ficha.js). */
+  .m-ed .m-ed-hero.m-ed-ren-on :is(.m-fic-n, .m-fic-s, .m-edit-n, .m-edit-s) { display: none; }
+  .m-ed .m-ed-rencaja:empty { display: none; }
+  .m-ed .m-ed-rencaja { margin-top: calc(var(--m-base) * .4); text-align: left; }
+  .m-ed .m-ed-rencaja .m-ed-caja { border-color: rgba(255,255,255,.85); }
   .m-ed-ren-n { margin-top: 8px; padding: 0 4px; font-size: var(--m-small); line-height: 1.4; color: #94a3b8; }
   /* La caja del número: el rótulo cortando el borde, como los campos.
    * Más marcada que ellos (borde blanco entero): es lo que se mira. */

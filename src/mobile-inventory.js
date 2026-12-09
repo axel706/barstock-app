@@ -79,7 +79,7 @@
     const H = window.BarStockProductHero;
     const sub = (r.code ? r.code + ' · ' : '') + String(r.vendor || '') +
                 (r.bottleSizeMl ? ' · ' + r.bottleSizeMl + ' ml' : '');
-    const caja = '<div id="miRenCaja"></div>';
+    const caja = '<div class="m-ed-rencaja" id="miRenCaja"></div>';
     if (H && H.html) return H.html(r, { par: p, sub, grande: true, alSub: REN_BOTON, bajoSub: caja });
     return `<div class="m-edit-n">${esc(r.item)}</div>
             <div class="m-edit-s">${esc(sub)} · ${n2(r.onHand)} on hand${
@@ -583,7 +583,7 @@
     // el gesto del borde, borrar— la devuelve.
     ed.innerHTML = `
       <div class="m-ed-in">
-        <div id="miHero">${hero(r, p)}</div>
+        <div class="m-ed-hero" id="miHero">${hero(r, p)}</div>
         <h2 class="m-ed-tit">Details</h2>
 
         <fieldset class="m-ed-caja">

@@ -979,6 +979,21 @@ sección de hoy vive tal cual dentro del armazón.
   (Price donde estaba On hand, On hand al final). Con el panel abierto se
   van Vendor, Avg/wk y To order. Prueba:
   `test-inventario-escritorio`.
+  **El panel, como la pantalla del teléfono** (Axel, 2026-12-09, lámina
+  "Product · desktop", D1): arriba la botella GRANDE de product-hero
+  (`grande`, con el lápiz de Check the shelf y "✎ Rename" junto al
+  código, que abre nombre y código con su aviso, la R2 del teléfono), en
+  `.dki-hero`; la tarjeta de la ficha se esconde y las tres cifras se
+  fueron (Uses / week y Unit price vuelven a la ficha; de `.m-rows` sólo
+  se esconde el Par). Edit, los recuadros del teléfono (Par con − a la
+  izquierda y + a la derecha, Vendor, Unit price, Category, Bottle, Order
+  override) y Pour·IQ bajo el Par. Las reglas de la pantalla del teléfono
+  (`.m-ed …`) se GENERAN bajo `#dkiPanel` (compartir-ficha.js, grupo
+  `ED`); el teléfono y el escritorio comparten las clases `.m-ed-hero` y
+  `.m-ed-rencaja`. **El panel RUEDA** (con la botella no cabe a 820 de
+  alto): `apretar()` y `.apretado` se quitaron; la botella va a 180 px y
+  la franja bajo el pie de cristal se tapa con el tono del panel
+  (`.dki-pie::after`), o lo que pasaba por debajo asomaba cortado.
 - **Orders en el escritorio** (Axel, 2026-11-26, lámina "Orders ·
   desktop", A): `src/desk-orders.js` y `styles/desk-orders.css`, dentro de
   `#vendorSection` (lo de antes se ESCONDE: Export, Quick order y Order

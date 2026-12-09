@@ -128,9 +128,11 @@
      de la sección, y SIN scroll dentro (Axel: "no me gusta"). Pegado bajo
      la barra de columnas dejaba encima una franja muerta. La lista y las
      cifras se apartan (margin-right de #dkiMain): 28 px son el padding de
-     la sección y 16 el aire hasta la lista. Si aun así no cabe, primero
-     se aprieta Toast (.apretado, desk-inventory.apretar); el scroll queda
-     sólo de último recurso. ── */
+     la sección y 16 el aire hasta la lista. Desde el 2026-12-09 (lámina
+     "Product · desktop", D1: el panel como la pantalla del teléfono, con
+     la botella grande arriba) el panel RUEDA: con la botella grande no
+     cabe a 820 de alto, y apretar Toast (lo de antes) ya no alcanzaba.
+     El pie de cristal (Delete / Save) sigue pegado abajo. ── */
   #dkInv { --dki-pw: 410px; }
   #dkInv.con-panel .dki-main { margin-right: calc(var(--dki-pw) - 28px + 16px); }
   /* Con un producto abierto, las cuatro cifras de arriba se van (Axel, en
@@ -193,8 +195,11 @@
   #dkiPanel #dkiFicha { display: contents; }
   #dkiPanel .dki-pn { position: relative; display: flex; flex-direction: column; gap: 10px; flex: 1 0 auto; }
   #dkiPanel #dkiFicha > * { order: 6; margin: 0; }
-  #dkiPanel #dkiFicha > .m-fic { order: 1; }
-  #dkiPanel .dki-c3 { order: 2; }
+  /* D1 (Axel, 2026-12-09): la cabecera es la grande de la pantalla de
+     producto del teléfono (.dki-hero); la tarjeta chica de la ficha, que
+     decía lo mismo, se esconde. */
+  #dkiPanel .dki-hero { order: 1; position: relative; }
+  #dkiPanel #dkiFicha > .m-fic { display: none; }
   #dkiPanel .dki-acts { order: 3; }
   #dkiPanel .dki-tabs { order: 4; }
   #dkiPanel .dki-ed { order: 7; }
@@ -212,10 +217,10 @@
     background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09); box-shadow: none;
   }
   #dkiPanel :is(.m-zon-k, .m-trf-k, .m-vt-k),
-  #dkiPanel .m-rows:has(.m-fuente)::before {
+  #dkiPanel .m-rows::before {
     display: block; margin: 0 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #94a3b8;
   }
-  #dkiPanel .m-rows:has(.m-fuente)::before { content: 'Price'; }
+  #dkiPanel .m-rows::before { content: 'This product'; }
   #dkiPanel .m-fuente { padding: 0; text-align: left; font-size: 13px; color: #cbd5e1; line-height: 1.4; }
   #dkiPanel .m-fuente b { font-weight: 800; }
   #dkiPanel .m-rows > .m-row { padding: 6px 0 0; border: 0; min-height: 0; }
@@ -234,30 +239,40 @@
   #dkiPanel .dki-ed .m-iqb { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
   #dkiPanel .dki-ed .m-iqb-t { flex: 1; min-width: 0; margin: 0; font-size: 13px; }
   #dkiPanel .dki-ed .m-iqb-b { flex: none; width: auto; margin: 0; height: 30px; padding: 0 12px; font-size: 13px; }
-  /* Sin sitio para todo: Toast deja sus barras y se queda en su renglón. */
-  #dkiPanel.apretado .m-vt :is(.m-ts-g, .m-ts-d) { display: none; }
-  /* De .m-rows sólo se van los renglones que repiten (Uses, Par, Unit
-     price). Esconderlo entero se llevó lo que no está en ningún otro
-     sitio: de qué factura vino el precio (#msPrecio, que llega después,
-     por eso el :has vigila .m-fuente) y "Lasts about · needs N weeks".
-     Sin ninguno de los dos, la caja no sale. Va primero en Overview. */
+  /* De .m-rows sólo se va el Par (ya está en la cabecera, "of 8 par").
+     Uses per week y Unit price vivían en las tres cifras de arriba, que
+     D1 quitó: vuelven aquí. Va primero en Overview. */
   #dkiPanel #dkiFicha > .m-rows { order: 5; }
-  #dkiPanel .m-rows > .m-row:not(:has(.ti-hourglass)) { display: none; }
-  #dkiPanel .m-rows:not(:has(.m-fuente, .ti-hourglass)) { display: none; }
+  #dkiPanel .m-rows > .m-row:has(.ti-brain) { display: none; }
   #dkiPanel[data-tab="ver"] :is(.dki-ed, .dki-pie) { display: none; }
   #dkiPanel[data-tab="ed"] #dkiFicha > :not(.m-fic) { display: none; }
-  /* En Edit tampoco van las tres cifras: el precio ya está en su campo y
-     lo demás es para mirar. Con ellas Edit no cabía en el iPad (820 de
-     alto) y Order override quedaba detrás de Save. */
-  #dkiPanel[data-tab="ed"] .dki-c3 { display: none; }
   /* La ✕ dentro de la tarjeta, arriba a la derecha (sobre el hueco de la
      gráfica, que va abajo); "Live" se corre a su izquierda. */
   #dkiPanel .dki-x { position: absolute; z-index: 2; top: 10px; right: 10px; width: 34px; height: 34px; padding: 0; }
-  #dkiPanel .m-fic .m-fic-live { right: 54px; top: 18px; }
-  #dkiPanel .dki-c3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  #dkiPanel .dki-c3 > div { padding: 9px 6px; border-radius: 14px; text-align: center; background: var(--tinta); border: 1px solid var(--tinta-borde); }
-  #dkiPanel .dki-c3 b { display: block; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  #dkiPanel .dki-c3 small { color: #a9bacd; font-size: 12px; }
+  /* "Live" sobre la botella, a la izquierda: a la derecha está la ✕. */
+  #dkiPanel .dki-hero .m-fic-live { right: auto; left: 4px; }
+  /* La botella del teléfono mide 230 px y, en un panel de 410 de ancho
+     con la pantalla de 820 de alto del iPad, dejaba sólo el par a la vista
+     al abrir Edit. Más chica y con menos aire bajo ella: el nombre sube. */
+  #dkiPanel .dki-hero .m-fic-esc { padding: 6px 0 10px; }
+  #dkiPanel .dki-hero .m-bot-grande svg { height: 180px; }
+  #dkiPanel .dki-hero .m-fic-esc::after { bottom: 4px; }
+  #dkiPanel .dki-hero .m-fic-grande .m-fic-n { margin-top: 2px; font-size: 32px; }
+  /* Edit: las cajas del teléfono, sin la caja de bloque de alrededor. */
+  #dkiPanel .dki-ed { display: flex; flex-direction: column; }
+  #dkiPanel .dki-ed > u { text-decoration: none; display: flex; justify-content: space-between; margin-top: 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #94a3b8; }
+  #dkiPanel .dki-ed > u span { color: #7dd3fc; letter-spacing: .04em; }
+  #dkiPanel .dki-ed .m-iqb { margin-top: 10px; }
+  #dkiPanel .dki-mut { color: #94a3b8; font-weight: 600; }
+  /* El proveedor es un <select> de verdad (en el teléfono, una hoja): sin
+     su dibujo, a lo ancho, y el ⌄ encima sin estorbar el clic. */
+  #dkiPanel .dki-vend { position: relative; }
+  #dkiPanel .dki-vend select {
+    flex: 1; min-width: 0; height: 100%; padding: 0 44px 0 0; margin: 0; border: 0; background: none; color: #f1f5f9;
+    font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; cursor: pointer; outline: none; box-shadow: none;
+  }
+  #dkiPanel .dki-vend select option { background: #0f172a; }
+  #dkiPanel .dki-vend .m-ed-chev { position: absolute; right: 6px; pointer-events: none; }
   #dkiPanel .dki-acts, #dkiPanel .dki-pie { display: flex; align-items: center; gap: 8px; }
   #dkiPanel .dki-esp { flex: 1; }
   #dkiPanel .dki-tabs { display: flex; gap: 2px; padding: 4px; border-radius: 999px; }
@@ -271,6 +286,15 @@
   /* La barra (cristal, sitio, alto) es LA regla de los pies, en
      desk-header.css. */
   #dkiPanel .dki-pie { margin-top: auto; }
+  /* El panel rueda desde D1 y el pie flota a 10 px del borde: lo que
+     pasaba por debajo asomaba en esa franja, cortado ("Vodka" a medias).
+     La franja se tapa con el tono del panel; sin máscara en el panel, que
+     se llevaría también su fondo y su vidrio. */
+  #dkiPanel .dki-pie::after {
+    content: ''; position: absolute; pointer-events: none;
+    left: -15px; right: -15px; top: calc(100% + 1px); height: 60px;
+    background: rgb(9, 14, 26);
+  }
 
   /* Poco sitio para la lista: Avg/wk y To order se van. */
   @container dkinv (max-width: 1000px) {
