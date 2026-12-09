@@ -3359,6 +3359,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     background: var(--tinta);
     border: 1px solid var(--tinta-borde);
   }
+  /* Lo que queda fuera de la pantalla no se dibuja hasta que llega
+   * (2026-12-09): con 250 filas, cada letra del filtro maquetaba todas.
+   * Sólo en la lista de Inventory: el conteo por nombre usa la misma fila
+   * dentro del escáner, con otro alto. */
+  #miList > .m-inv { content-visibility: auto; contain-intrinsic-size: auto calc(var(--m-base) * 5.2); }
   .m-inv-l { flex: 1; min-width: 0; }
   .m-inv-n {
     display: block; font-size: var(--m-strong); font-weight: 700; color: #f1f5f9;
