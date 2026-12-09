@@ -140,6 +140,70 @@
       </div>`;
   }
 
+  // ── La botella GRANDE, con su etiqueta (Axel, 2026-12-09) ────────────
+  //
+  // La pantalla de editar del teléfono, opción A de la lámina "the bottle
+  // in the middle" (inspirada en la página de producto de Starbucks): la
+  // botella en el centro, donde ellos ponen el vaso, con las marcas de la
+  // etiqueta que dibuja el panel de conteo (bottle-profiles.marcasFor).
+  //
+  // Es el MISMO medidor que silueta(), a otro tamaño: el par llega a la
+  // línea de llena y el on hand marca el nivel, lineal; el color, el del
+  // estado. No es el nivel de una botella abierta (el LIVE no lo sabe), y
+  // pintarlo así mentiría. Las marcas van dentro del vidrio, encima del
+  // líquido, y sólo las tiene una silueta propia: en una genérica
+  // mentirían, así que una genérica sale lisa.
+  const GRANDE = { h: 230, pad: 6 };
+  function siluetaGrande(r, color) {
+    const V = window.BarStockBottleProfiles;
+    if (!V || !V.pathFor) return '';
+    const key = (r.bottleShape && V.forSize)
+      ? V.forSize(r.bottleShape, r.bottleSizeMl) : 'generic';
+    const prof = V.get ? V.get(key) : null;
+    const asp = prof && Number(prof.asp) > 0 ? Number(prof.asp) : 3.4;
+    const H = GRANDE.h, P = GRANDE.pad;
+    // El ancho, del de la botella a ese alto, y el doble del pad de aire:
+    // un asa (Carlo Rossi) cabe porque boxFor encoge la botella si hace
+    // falta.
+    const W = Math.round(H / asp) + 4 * P + (V.asaFor && V.asaFor(key, 10, 10, 0) ? Math.round(H / asp * 0.5) : 0);
+    let d = '';
+    try { d = V.pathFor(key, W, H, P); } catch (e) { return ''; }
+    if (!d) return '';
+    let asa = '';
+    try { asa = V.asaFor ? V.asaFor(key, W, H, P) : ''; } catch (e) {}
+    let marcas = '';
+    try { marcas = V.marcasFor ? V.marcasFor(key, W, H, P) : ''; } catch (e) {}
+
+    const oh = Number(r.onHand) || 0;
+    const par = Number(r.suggested) || 0;
+    const ratio = par > 0 ? Math.max(0, Math.min(1, oh / par)) : 0;
+    const tope = prof && Number(prof.yFull) > 0 ? Number(prof.yFull) : 1;
+    let yPx = H;
+    if (ratio > 0) { try { yPx = V.yToPx(key, ratio * tope, W, H, P); } catch (e) {} }
+
+    const id = 'pg' + Math.random().toString(36).slice(2, 8);
+    return `
+      <div class="m-bot m-bot-grande">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+          <defs>
+            <clipPath id="${id}"><path d="${d}"/></clipPath>
+            <linearGradient id="${id}v" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+            <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${color}" stop-opacity=".3"/><stop offset=".5" stop-color="${color}" stop-opacity=".5"/><stop offset="1" stop-color="${color}" stop-opacity=".26"/></linearGradient>
+            <linearGradient id="${id}b" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path d="${d}" fill="url(#${id}v)"/>
+          <g clip-path="url(#${id})">
+            ${ratio > 0 ? `<rect x="0" y="${yPx.toFixed(1)}" width="${W}" height="${H}" fill="url(#${id}l)"/>
+            <line x1="0" x2="${W}" y1="${yPx.toFixed(1)}" y2="${yPx.toFixed(1)}" stroke="${color}" stroke-opacity=".9" stroke-width="1.4"/>` : ''}
+            <g class="m-bot-marcas">${marcas}</g>
+            <rect x="${(W * 0.3).toFixed(1)}" y="0" width="${(W * 0.07).toFixed(1)}" height="${H}" fill="url(#${id}b)"/>
+          </g>
+          <path d="${d}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
+          ${asa ? `<path class="m-bot-asa" d="${asa}" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linejoin="round"/>` : ''}
+        </svg>
+      </div>`;
+  }
+
   // "1 days" era un fallo que llevaba ahí desde el principio.
   const cuantos = (n, u) => n + ' ' + u + (n === 1 ? '' : 's');
 
@@ -282,6 +346,29 @@
     const lap = CS ? CS.lapiz(r, o.lapiz) : '';
     const chk = CS ? CS.linea(r, o.lapiz) : '';
 
+    // `grande`: la pantalla de editar (Axel, 2026-12-09, opción A). Los
+    // MISMOS datos y las mismas clases (.m-fic-n, .m-fic-big, .m-fic-x,
+    // .m-fic-live): lo que cambia es el dibujo. El número va en una caja
+    // con su rótulo cortando el borde ("On hand"), como los campos de
+    // debajo; "Out Fri" o el aviso, a su derecha.
+    if (o.grande) {
+      return `
+      <div class="m-fic m-fic-grande m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}">
+        <div class="m-fic-esc">${siluetaGrande(rv, k.c)}${v ? '<span class="m-live m-fic-live"><i></i>Live</span>' : ''}</div>
+        <div class="m-fic-n">${esc(r.item)}</div>
+        <div class="m-fic-s">${esc(sub)}</div>
+        <fieldset class="m-fic-caja">
+          <legend class="m-fic-rot">On hand</legend>
+          <div class="m-fic-big">
+            <b style="color:${k.c}">${v ? '≈' + v.live.toFixed(1) : n2(r.onHand)}</b>
+            <span>${Number(r.suggested) > 0 ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
+            ${out ? `<span class="m-fic-x">${out}</span>` : ''}
+          </div>
+          ${av ? `<div class="m-fic-av" style="color:${k.c}">${esc(av)}</div>` : ''}
+        </fieldset>
+      </div>`;
+    }
+
     return `
       <div class="m-fic m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}${sem ? ' m-fic-consem' : ''}${pie ? ' m-fic-conpie' : ''}${chk ? ' m-fic-conchk' : ''}">
         ${silueta(rv, k.c)}
@@ -304,7 +391,7 @@
   }
 
   window.BarStockProductHero = {
-    html, tono, silueta, parDe, diasQueAguanta, aviso, semana,
+    html, tono, silueta, siluetaGrande, parDe, diasQueAguanta, aviso, semana,
     SEMANAS_PARA_FIAR
   };
 })();

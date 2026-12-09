@@ -72,7 +72,7 @@
     const H = window.BarStockProductHero;
     const sub = (r.code ? r.code + ' · ' : '') + String(r.vendor || '') +
                 (r.bottleSizeMl ? ' · ' + r.bottleSizeMl + ' ml' : '');
-    if (H && H.html) return H.html(r, { par: p, sub });
+    if (H && H.html) return H.html(r, { par: p, sub, grande: true });
     return `<div class="m-edit-n">${esc(r.item)}</div>
             <div class="m-edit-s">${esc(sub)} · ${n2(r.onHand)} on hand${
               num(r.suggested) > 0 ? ' of ' + n2(r.suggested) : ''}</div>`;
@@ -531,6 +531,7 @@
 
   function cerrarEditor(host) {
     const ed = host && host.querySelector('.m-ed');
+    if (ed && ed._vig) ed._vig.disconnect();
     if (ed) ed.remove();
     const M = window.BarStockMobile;
     if (M && M.salirBanda) M.salirBanda();
@@ -554,65 +555,85 @@
     ed.className = 'm-ed';
     ed.setAttribute('role', 'dialog');
     ed.setAttribute('aria-label', 'Edit item');
+    // ── La pantalla, opción A (Axel, 2026-12-09) ─────────────────────
+    //
+    // Lámina "Product screen · the bottle in the middle", inspirada en la
+    // página de producto de Starbucks: la botella grande en el centro, con
+    // su etiqueta, el nombre y el número debajo, y los campos en cajas con
+    // el rótulo cortando el borde (<fieldset> y <legend>: el corte del
+    // borde lo hace el navegador, sin un fondo detrás del rótulo que
+    // tapara la foto de la app). Delete y Save flotan abajo, en cristal.
+    //
+    // Antes cabía sin rodar (2026-11-13) a costa de apretarlo todo; con la
+    // botella grande rueda, y Axel lo eligió sabiéndolo. Los separadores
+    // elásticos de entonces (.m-ed-aire) ya no hacen falta.
+    //
+    // Sin la barra de pestañas mientras está abierta (Axel, el mismo día:
+    // "la barra reaparece hasta que estás en la vista de lista"): no lo
+    // hace ningún botón, lo dice el CSS con :has (si .m-ed está en la
+    // pantalla encendida), así que cualquier forma de salir —el atrás,
+    // el gesto del borde, borrar— la devuelve.
     ed.innerHTML = `
       <div class="m-ed-in">
         <div id="miHero">${hero(r, p)}</div>
-        <i class="m-ed-aire" aria-hidden="true"></i>
-        <div id="miRenCaja">
-          <button type="button" class="m-ed-fila m-ed-ren" id="miRen">
-            <span class="m-ed-k">Name &amp; code <small>· ${esc(r.code || 'No code')}</small></span>
-            <span class="m-ed-a">Rename</span>
+        <h2 class="m-ed-tit">Details</h2>
+
+        <fieldset class="m-ed-caja">
+          <legend class="m-ed-lab">Par</legend>
+          <div class="m-ed-paso">
+            <input id="miPar" type="number" inputmode="decimal" step="1" min="0"
+                   value="${num(r.suggested)}" aria-label="Par">
+            <span class="m-ed-uni">bottles</span>
+            <button type="button" id="miLess" aria-label="Lower the par"><i class="ti ti-minus" aria-hidden="true"></i></button>
+            <button type="button" id="miMore" aria-label="Raise the par"><i class="ti ti-plus" aria-hidden="true"></i></button>
+          </div>
+        </fieldset>
+
+        <fieldset class="m-ed-caja">
+          <legend class="m-ed-lab">Vendor</legend>
+          <button type="button" class="m-ed-fila m-ed-vend" id="miVendBtn">
+            <span class="m-ed-dot" id="miVendDot" style="background:${colorProv(vend)}"></span>
+            <span class="m-ed-k" id="miVendN">${esc(vend)}</span>
+            <span class="m-ed-chev"><i class="ti ti-chevron-down" aria-hidden="true"></i></span>
           </button>
+        </fieldset>
+
+        <fieldset class="m-ed-caja">
+          <legend class="m-ed-lab">Unit price</legend>
+          <div class="m-ed-in1"><span>$</span>
+            <input id="miVal" type="number" inputmode="decimal" step="0.01" min="0"
+                   value="${num(r.value) || ''}" placeholder="0.00" aria-label="Unit price"></div>
+        </fieldset>
+
+        <fieldset class="m-ed-caja">
+          <legend class="m-ed-lab">Bottle</legend>
+          <button type="button" class="m-botrow" id="miBottle">${filaBotella(r)}</button>
+        </fieldset>
+
+        <!-- "Rename": la caja se vuelve los dos campos ahí mismo. Hasta
+             entonces el nombre sólo está arriba: una vez, no tres. -->
+        <div id="miRenCaja">
+          <fieldset class="m-ed-caja">
+            <legend class="m-ed-lab">Name &amp; code</legend>
+            <button type="button" class="m-ed-fila m-ed-ren" id="miRen">
+              <span class="m-ed-k">${esc(r.code || 'No code')}</span>
+              <span class="m-ed-a">Rename</span>
+            </button>
+          </fieldset>
         </div>
 
-        <i class="m-ed-aire" aria-hidden="true"></i>
-        <!-- "Vendor" va dentro de la fila y no encima: con la gráfica de
-             semanas, una etiqueta más dejaba Delete y Save fuera de la
-             pantalla en un iPhone (Axel: "que todo entre"). -->
-        <button type="button" class="m-ed-fila m-ed-vend" id="miVendBtn">
-          <span class="m-ed-pre">Vendor</span>
-          <span class="m-ed-dot" id="miVendDot" style="background:${colorProv(vend)}"></span>
-          <span class="m-ed-k" id="miVendN">${esc(vend)}</span>
-          <span class="m-ed-a m-ed-mut">Change <i class="ti ti-chevron-right" aria-hidden="true"></i></span>
-        </button>
-
-        <i class="m-ed-aire" aria-hidden="true"></i>
-        <div class="m-ed-dos">
-          <div>
-            <div class="m-ed-lab">Par</div>
-            <div class="m-ed-paso">
-              <button type="button" id="miLess" aria-label="Lower the par">−</button>
-              <input id="miPar" type="number" inputmode="decimal" step="1" min="0"
-                     value="${num(r.suggested)}" aria-label="Par">
-              <button type="button" id="miMore" aria-label="Raise the par">+</button>
-            </div>
-          </div>
-          <div>
-            <div class="m-ed-lab">Unit price</div>
-            <div class="m-ed-in1"><span>$</span>
-              <input id="miVal" type="number" inputmode="decimal" step="0.01" min="0"
-                     value="${num(r.value) || ''}" placeholder="0.00" aria-label="Unit price"></div>
-          </div>
-        </div>
-        <i class="m-ed-aire" aria-hidden="true"></i>
-        <!-- Las últimas semanas, junto al par (Axel, 2026-11-13, opción C):
-             es para lo que sirve la gráfica, decidir el par. Se llena
-             después, sin esperar a la consulta. Lo que dice Pour·IQ va en
-             su cabecera: fuera, como línea propia, no cabía todo. Sin
-             historia la tarjeta sale sólo con Pour·IQ, si tiene algo que
-             decir; si tampoco, no sale. -->
+        <!-- Las últimas semanas (Axel, 2026-11-13, opción C): para decidir
+             el par. Se llena después, sin esperar a la consulta; lo que
+             dice Pour·IQ va en su cabecera. Sin historia sale sólo con
+             Pour·IQ, si tiene algo que decir; si tampoco, no sale. -->
         <div class="m-ed-sem" id="miSem"${p && p.suggestedOptimal != null && Number(p.suggestedOptimal) !== num(r.suggested) ? '' : ' hidden'}>
           ${iqBoton(r, p)}
         </div>
 
-        <i class="m-ed-aire" aria-hidden="true"></i>
-        <div class="m-ed-lab">Bottle</div>
-        <button type="button" class="m-botrow" id="miBottle">${filaBotella(r)}</button>
-
-        <i class="m-ed-aire" aria-hidden="true"></i>
         <div class="m-nerr" id="miErr"></div>
-        <!-- Delete y Save en la misma línea (Axel). Delete pide dos
-             toques y toma antes un respaldo de Time Machine. -->
+        <!-- Delete y Save en la misma línea (Axel), fijos abajo y en
+             cristal. Delete pide dos toques y toma antes un respaldo de
+             Time Machine. -->
         <div class="m-ed-acts">
           <button type="button" class="m-ed-del" id="miDel">Delete</button>
           <button type="button" class="m-ed-save" id="miSave">Save</button>
@@ -622,7 +643,34 @@
 
     const M = window.BarStockMobile;
     const cerrar = () => cerrarEditor(host);
-    if (M && M.enBanda) M.enBanda('Edit item');
+    // La banda, sin título al abrir: el nombre ya está debajo, grande
+    // (opción A). Al bajar, cuando el nombre pasa por debajo de la banda,
+    // sube a ella con su número ("≈21.7 of 18 · Out Fri"), como el
+    // título de las demás pantallas; al volver arriba, se va. Lo decide
+    // un IntersectionObserver, no el scroll: durante el scroll no se mide
+    // (band-dock.js). Sin IntersectionObserver la banda se queda vacía:
+    // el nombre sigue en la página.
+    if (M && M.enBanda) M.enBanda('');
+    const bandaNombre = () => {
+      if (!M || !M.enBanda || !ed.isConnected) return;
+      const t = (sel) => { const e = ed.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      const num1 = [t('#miHero .m-fic-big b'), t('#miHero .m-fic-big > span:not(.m-fic-x)')].filter(Boolean).join(' ');
+      M.enBanda(r.item, [num1, t('#miHero .m-fic-x')].filter(Boolean).join(' · '));
+    };
+    const vigilarNombre = () => {
+      const n = ed.querySelector('#miHero .m-fic-n');
+      if (!n || typeof window.IntersectionObserver !== 'function') return;
+      if (ed._vig) ed._vig.disconnect();
+      // 70 px: lo que tapa la banda (52) y su degradado.
+      ed._vig = new window.IntersectionObserver((es) => {
+        const e = es[es.length - 1];
+        if (!ed.isConnected) { ed._vig.disconnect(); return; }
+        if (e.isIntersecting) { if (M && M.enBanda) M.enBanda(''); }
+        else if (e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0) + 70) bandaNombre();
+      }, { root: ed, rootMargin: '-70px 0px 0px 0px', threshold: 0 });
+      ed._vig.observe(n);
+    };
+    vigilarNombre();
     if (M && M.alVolverBanda) M.alVolverBanda(cerrar);
 
     const q = (s) => ed.querySelector(s);
@@ -634,12 +682,12 @@
     q('#miRen').onclick = () => {
       q('#miRenCaja').innerHTML = `
         <div class="m-ed-dos m-ed-nom">
-          <div><div class="m-ed-lab">Name</div>
+          <fieldset class="m-ed-caja"><legend class="m-ed-lab">Name</legend>
             <div class="m-ed-in1"><input id="miName" type="text" autocomplete="off" autocapitalize="words"
-              value="${esc(r.item)}" aria-label="Product name"></div></div>
-          <div><div class="m-ed-lab">Code</div>
+              value="${esc(r.item)}" aria-label="Product name"></div></fieldset>
+          <fieldset class="m-ed-caja"><legend class="m-ed-lab">Code</legend>
             <div class="m-ed-in1"><input id="miCode" type="text" autocomplete="off" autocapitalize="characters"
-              value="${esc(r.code || '')}" placeholder="—" aria-label="Vendor code"></div></div>
+              value="${esc(r.code || '')}" placeholder="—" aria-label="Vendor code"></div></fieldset>
         </div>`;
       const n = q('#miName'); if (n && n.focus) n.focus();
     };
@@ -682,6 +730,7 @@
         if (f) f.innerHTML = filaBotella(r);
         const hz = q('#miHero');
         if (hz) hz.innerHTML = hero(r, p);
+        vigilarNombre();
       });
     };
 
@@ -751,6 +800,7 @@
       // (product-hero.js) la cabecera es otra, y se repinta igual.
       const hz = q('#miHero');
       if (hz) hz.innerHTML = hero(r, parDe(r));
+      vigilarNombre();
       aviso('Saved');
     }
 
