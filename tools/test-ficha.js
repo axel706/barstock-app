@@ -86,11 +86,14 @@ function abrir(opts) {
   host.querySelector('#msInput').oninput();
   host.querySelector('.m-res').click();
 
-  // La ficha ya NO reemplaza la pantalla: sube como hoja y vive en
-  // <body>, igual que la de Inventory. Lo que se mira es la hoja; si
-  // no hubiera, se devuelve la pantalla y las comprobaciones fallan
-  // diciendo que falta, que es lo correcto.
-  const hoja = w.document.querySelector('#mSheet .m-sheet-box') || host;
+  // En el teléfono la ficha es una pantalla con la botella grande (F1,
+  // 2026-12-09; test-busqueda-tarjetas). Aquí se mira la ficha con la
+  // tarjeta de siempre, la que pinta el escritorio en su panel
+  // (llenarFicha sin `pantalla`): el medidor de la botella chica, el
+  // color y los avisos son los mismos.
+  const hoja = w.document.createElement('div');
+  w.document.body.appendChild(hoja);
+  w.BarStockMobileSearch.llenarFicha(hoja, 0, () => {}, true);
   return { w, host: hoja, pantalla: host };
 }
 

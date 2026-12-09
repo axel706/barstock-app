@@ -207,7 +207,7 @@ const ED = ['m-fic-grande', 'm-fic-esc', 'm-bot-grande', 'm-bot-marcas', 'm-fic-
   'm-ed-ren-n', 'm-fic-caja', 'm-fic-rot', 'm-ed-caja', 'm-ed-lab', 'm-ed-fila', 'm-ed-k', 'm-ed-dot', 'm-ed-chev',
   'm-ed-in1', 'm-ed-paso'];
 const reEd = new RegExp('\\.(' + ED.map(c => c.replace(/-/g, '\\-')).join('|') + ')(?![A-Za-z0-9_-])');
-const reEdFuera = /:has\(|m-ed-acts|m-ed-sem|#miDel|#miSave|m-ed-tit|m-ed-in(?![\w-])|m-iqline|m-txt-|bs-guest|bs-sin-|fondo-vivo/;
+const reEdFuera = /\.m-edf(?![\w-])|:has\(|m-ed-acts|m-ed-sem|#miDel|#miSave|m-ed-tit|m-ed-in(?![\w-])|m-iqline|m-txt-|bs-guest|bs-sin-|fondo-vivo/;
 function aEd(s) {
   if (!reEd.test(s) || reEdFuera.test(s)) return null;
   let t = s, q = true;
@@ -294,6 +294,9 @@ function generar() {
       // grande (product-hero, `grande`, 2026-12-09): es suya, no de la
       // ficha del escritorio.
       if (/\.m-ed(?![\w-])/.test(s)) continue;
+      // La ficha de "Do we have" como pantalla (.m-edf, F1) es sólo del
+      // teléfono: el escritorio sigue pintando la ficha en su panel.
+      if (/\.m-edf(?![\w-])/.test(s)) continue;
       let quitado = true;
       while (quitado) {
         quitado = false;

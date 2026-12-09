@@ -63,9 +63,18 @@
   function cerrarHoja() {
     const h = document.getElementById('mSheet');
     if (h) h.remove();
+    // La ficha es una PANTALLA desde el 2026-12-09 (F1, abajo): se quita
+    // con ella el atrás de la banda que puso al abrirse.
+    const ed = pantallaFicha();
+    if (ed) {
+      ed.remove();
+      const M = window.BarStockMobile;
+      if (M && M.salirBanda) M.salirBanda();
+    }
     _ficha = -1;
   }
-  const hojaAbierta = () => !!document.getElementById('mSheet');
+  const pantallaFicha = () => document.querySelector('.m-screen[data-screen="search"] > .m-ed');
+  const hojaAbierta = () => !!document.getElementById('mSheet') || !!pantallaFicha();
 
   function tono(r) {
     const H = HERO();
@@ -579,41 +588,43 @@
 
   function ficha(host, idx) {
     if (!master()[idx]) return;
-    // ── Una HOJA, no una pantalla ───────────────────────────────────
+    // ── Una PANTALLA, como la de producto de Inventory (F1) ─────────
     //
-    // Esto reemplazaba la lista de resultados y se salia con un
-    // chevron propio. Dos problemas: la app ya tiene una vuelta atras
-    // —la del armazon— y poner otra al lado confunde cual es cual; y
-    // al volver perdias de vista los resultados, que es justo lo que
-    // estabas mirando.
-    //
-    // Ahora sube desde abajo, igual que la hoja de producto de
-    // Inventory, y los resultados se quedan detras. Mirar una botella
-    // y volver a la lista deja de ser navegar.
+    // Axel, 2026-12-09, lámina "Do we have · the detail": la ficha deja
+    // de ser la hoja que subía desde abajo y es la pantalla de producto
+    // de Inventory (.m-ed): la botella grande, el nombre, On hand en su
+    // caja y cada bloque en su caja con el rótulo en el borde; Received
+    // y Add to order fijos abajo, donde Delete y Save. Sin la barra de
+    // pestañas (la regla de :has de .m-ed), y el atrás de la banda, el
+    // gesto del borde o tocar una pestaña vuelven a la lista, que sigue
+    // detrás tal cual.
     cerrarHoja();
     // DESPUÉS de cerrarHoja(), que lo pone a -1. Se apuntaba antes y la
-    // hoja abierta quedaba siempre en -1: refrescar() repintaba la lista
+    // ficha abierta quedaba siempre en -1: refrescar() repintaba la lista
     // en vez de la ficha, y el LIVE que llegaba no la encontraba.
     _ficha = idx;
-    const h = document.createElement('div');
-    h.className = 'm-sheet';
-    // El id no es decoracion: las reglas de esta hoja se apoyan en el
-    // para ganarle en especificidad al radio de app.css.
-    h.id = 'mSheet';
+    const ed = document.createElement('div');
+    ed.className = 'm-ed m-edf';
+    ed.setAttribute('role', 'dialog');
+    ed.setAttribute('aria-label', 'Product');
     const caja = document.createElement('div');
-    caja.className = 'm-sheet-box m-ficha';
-    caja.setAttribute('role', 'dialog');
-    caja.setAttribute('aria-label', 'Product');
-    const fondo = document.createElement('div');
-    fondo.className = 'm-sheet-bg';
-    h.appendChild(fondo); h.appendChild(caja);
-    document.body.appendChild(h);
-    // El asa de arriba dice "arrastrame para cerrar". Que lo diga
-    // de verdad, y que el fondo no se mueva mientras tanto.
-    if (window.BarStockSheet) window.BarStockSheet.enganchar(h, () => cerrarHoja());
-    fondo.onclick = () => cerrarHoja();
+    caja.className = 'm-ed-in m-ficha';
+    ed.appendChild(caja);
+    host.appendChild(ed);
+    const M = window.BarStockMobile;
+    // La banda sin título, como Inventory: el nombre ya va grande debajo.
+    if (M && M.enBanda) M.enBanda('');
+    if (M && M.alVolverBanda) M.alVolverBanda(() => cerrarHoja());
 
-    llenarFicha(caja, idx, () => ficha(host, idx), true);
+    llenarFicha(caja, idx, () => ficha(host, idx), false, { pantalla: true });
+  }
+
+  // La cabecera de la pantalla: la botella grande de product-hero, la
+  // misma de Inventory, con el lápiz de Check the shelf.
+  function heroPantalla(r, par) {
+    const H = HERO();
+    if (H && H.html) return H.html(r, { grande: true, par, lapiz: master().indexOf(r) });
+    return cabecera(r, par);
   }
 
   // ── Lo de dentro de la ficha, en cualquier caja ────────────────────
@@ -623,7 +634,8 @@
   // panel: una sola ficha, con sus zonas, sus ventas, sus semanas, su
   // Pour·IQ y sus botones. `rehacer` es cómo se vuelve a pintar quien la
   // tiene (tras aplicar el par o recibir); `asa`, la del teléfono.
-  function llenarFicha(caja, idx, rehacer, asa) {
+  function llenarFicha(caja, idx, rehacer, asa, o) {
+    o = o || {};
     const r = master()[idx];
     if (!r || !caja) return;
     // Abrir una ficha vuelve a poner "Sold in Toast" en ayer: el día que
@@ -660,7 +672,50 @@
       : Number(r.onHand) <= 0 ? 'Out of stock'
       : dias !== null ? 'Runs out in ' + cuantos(dias, 'day') : '';
 
-    caja.innerHTML = `
+    // Las filas del producto, las mismas en la hoja del escritorio y en
+    // la pantalla del teléfono.
+    const filas = `
+        <div class="m-row">
+          <span><i class="ti ti-trending-up" aria-hidden="true"></i> Uses per week</span>
+          <b>${avg !== null ? avg : '—'}</b></div>
+        <!-- El par, a secas. Lo que Pour·IQ opina tiene su propio bloque
+             y su botón, debajo: decirlo en los dos sitios era decirlo dos
+             veces. -->
+        <div class="m-row">
+          <span><i class="ti ti-brain" aria-hidden="true"></i> Par</span>
+          <b>${par18}</b></div>
+        <div class="m-row m-row-end">
+          <span><i class="ti ti-tag" aria-hidden="true"></i> Unit price</span>
+          <b>${Number(r.value) > 0 ? '$' + Number(r.value).toFixed(2) : '—'}</b></div>
+        <!-- De qué factura salió ese precio; se rellena después leyendo
+             el registro. Si nunca vino de una, no pone nada. -->
+        <div id="msPrecio"></div>
+        ${dias === null && !vende ? `<div class="m-row m-row-end">
+          <span><i class="ti ti-hourglass" aria-hidden="true"></i> Lasts about</span>
+          <b><span class="m-soft">needs ${SEMANAS_PARA_FIAR} weeks · has ${semanas}</span></b></div>` : ''}`;
+
+    // ── La pantalla del teléfono (F1, 2026-12-09) ──────────────────
+    // Cada bloque en su caja con el rótulo en el borde (<fieldset>, las
+    // cajas de la pantalla de producto): el rótulo de dentro de cada
+    // bloque se esconde (lo dice el legend) y una caja vacía no sale
+    // (zonas apagadas, sin transfers, lo que Toast no vende). Las
+    // semanas, que en la hoja iban junto al nombre, van en su renglón.
+    if (o.pantalla) {
+      const iq = bloqueIQ(r, par);
+      const b = (t, html) => `<fieldset class="m-ed-caja m-edf-b"><legend class="m-ed-lab">${t}</legend>${html}</fieldset>`;
+      caja.innerHTML = `
+      <div class="m-ed-hero">${heroPantalla(r, par)}</div>
+      ${b('Where it is', '<div class="m-edf-c" id="msZonas"></div>')}
+      ${b('Transfers', '<div class="m-edf-c" id="msTrfs"></div>')}
+      ${b('Sold in Toast · last 7 days', '<div class="m-edf-c" id="msVentas"></div>')}
+      ${b('This product', `<div class="m-rows">${filas}
+        <div class="m-row m-edf-sem"><span><i class="ti ti-chart-bar" aria-hidden="true"></i> Last weeks</span><div class="m-fic-g"></div></div></div>`)}
+      ${iq ? b('Pour·IQ', iq) : ''}
+      <div class="m-ed-acts">
+        <button type="button" id="msRecv">Received</button>
+        <button type="button" id="msAdd">Add to order</button>
+      </div>`;
+    } else caja.innerHTML = `
       ${asa ? '<div class="m-sheet-grip"></div>' : ''}
 
       <!-- La MISMA cabecera que usa la hoja de Inventory. Es un solo
@@ -672,27 +727,7 @@
       <div id="msTrfs"></div>
       <div id="msVentas"></div>
 
-      <div class="m-card m-rows">
-        <div class="m-row">
-          <span><i class="ti ti-trending-up" aria-hidden="true"></i> Uses per week</span>
-          <b>${avg !== null ? avg : '—'}</b></div>
-        <!-- El par, a secas. Lo que Pour·IQ opina ya no cabe de refilon
-             en este renglon: tiene su propio bloque y su boton, debajo.
-             Decirlo en los dos sitios era decirlo dos veces. -->
-        <div class="m-row">
-          <span><i class="ti ti-brain" aria-hidden="true"></i> Par</span>
-          <b>${par18}</b></div>
-        <div class="m-row m-row-end">
-          <span><i class="ti ti-tag" aria-hidden="true"></i> Unit price</span>
-          <b>${Number(r.value) > 0 ? '$' + Number(r.value).toFixed(2) : '—'}</b></div>
-        <!-- De dónde salió ese precio. Se rellena después, leyendo el
-             registro: un precio que cambia solo tiene que poder decir
-             de qué factura vino. Si nunca vino de una, no pone nada,
-             que también es información. -->
-        <div id="msPrecio"></div>
-        ${dias === null && !vende ? `<div class="m-row m-row-end">
-          <span><i class="ti ti-hourglass" aria-hidden="true"></i> Lasts about</span>
-          <b><span class="m-soft">needs ${SEMANAS_PARA_FIAR} weeks · has ${semanas}</span></b></div>` : ''}
+      <div class="m-card m-rows">${filas}
       </div>
 
       ${bloqueIQ(r, par)}
@@ -856,23 +891,22 @@
   // ── Cuando llega el LIVE (o se relee por una factura) ──────────────
   //
   // Se repintan los resultados y, con una ficha abierta, sólo su
-  // cabecera y "Where it is": rehacer la hoja entera la cerraría y
-  // abriría delante de quien la está leyendo. La gráfica de semanas del
-  // hueco se conserva tal cual; volver a pedirla sería otra consulta.
+  // cabecera y "Where it is": rehacer la pantalla entera la volvería a
+  // subir arriba delante de quien la está leyendo. La gráfica de semanas
+  // va en su renglón, fuera de la cabecera, y se queda tal cual.
   function alLive() {
     const host = document.querySelector('.m-screen[data-screen="search"]');
     if (!host || !host.classList.contains('on')) return;
     pintarLista(host);
-    const caja = document.querySelector('#mSheet .m-ficha');
-    const r = hojaAbierta() && _ficha >= 0 ? master()[_ficha] : null;
-    const viejo = caja && caja.querySelector('.m-fic');
+    const ed = pantallaFicha();
+    const caja = ed && ed.querySelector('.m-ficha');
+    const r = caja && _ficha >= 0 ? master()[_ficha] : null;
+    const viejo = caja && caja.querySelector('.m-ed-hero .m-fic');
     if (!r || !viejo) return;
     const t = document.createElement('div');
-    t.innerHTML = cabecera(r, parDe(r));
+    t.innerHTML = heroPantalla(r, parDe(r));
     const nuevo = t.querySelector('.m-fic');
     if (!nuevo) return;
-    const g = viejo.querySelector('.m-fic-g'), ng = nuevo.querySelector('.m-fic-g');
-    if (g && ng) ng.replaceWith(g);
     viejo.replaceWith(nuevo);
     pintarZonas(caja, r.item);
     // "Since the count" sale de lo vendido del LIVE, que acaba de llegar.

@@ -2048,7 +2048,17 @@ ancho, en su naranja (en la primera maqueta el botón iba fuera, "se ve
 como encimado"). `product-hero.html(r, { lista: true, … })`; las marcas
 de la etiqueta comparten la regla de `.m-ed`. El escritorio la pinta
 igual (sus estilos, generados). Prueba: el grupo L1 de
-`test-busqueda-tarjetas`.
+`test-busqueda-tarjetas`. **Tocar una abre una PANTALLA, F1** (el
+mismo día, lámina "Do we have · the detail"): la ficha ya no es la hoja
+que subía desde abajo sino la pantalla de producto de Inventory (`.m-ed
+.m-edf`, dentro de Buscar, sin la barra de pestañas): la botella grande,
+el nombre, On hand en su caja y cada bloque (Where it is, Transfers, Sold
+in Toast, This product con sus semanas, Pour·IQ) en su caja con el rótulo
+en el borde; una caja vacía no sale. Received y Add to order fijos abajo,
+donde Delete y Save. El atrás de la banda vuelve a la lista. Es
+`llenarFicha(…, { pantalla: true })`; el escritorio sigue con la ficha de
+su panel (sin `pantalla`). Prueba: "la de búsqueda es una PANTALLA" de
+`test-ficha-unificada`.
 
 **La semana en la tarjeta de "Do we have"** (Axel, 2026-11-13, opción
 A sobre lámina): lo que tiene "Live" lleva una línea con lo que quedaba
