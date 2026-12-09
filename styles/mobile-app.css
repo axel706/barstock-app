@@ -2861,6 +2861,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     display: block; margin: 12px 0 0; padding: 0; cursor: pointer;
     background: none; border: 0;
   }
+  /* Lo que no está en pantalla no se maqueta ni se pinta (2026-12-09):
+   * de las 40 tarjetas con su botella grande se ven dos o tres. El alto
+   * de reserva es el de una tarjeta con su botón; `auto` recuerda el de
+   * verdad una vez vista, así que la barra de scroll no salta. Donde el
+   * navegador no lo conoce (Safari anterior a 18), no hace nada. */
+  .m-res-fic { content-visibility: auto; contain-intrinsic-size: auto calc(var(--m-base) * 14.5); }
   .m-res-fic .m-fic-n {
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }

@@ -154,6 +154,7 @@
   // líquido, y sólo las tiene una silueta propia: en una genérica
   // mentirían, así que una genérica sale lisa.
   const GRANDE = { h: 230, pad: 6 };
+  const _grandes = new Map();
   function siluetaGrande(r, color) {
     const V = window.BarStockBottleProfiles;
     if (!V || !V.pathFor) return '';
@@ -162,17 +163,25 @@
     const prof = V.get ? V.get(key) : null;
     const asp = prof && Number(prof.asp) > 0 ? Number(prof.asp) : 3.4;
     const H = GRANDE.h, P = GRANDE.pad;
-    // El ancho, del de la botella a ese alto, y el doble del pad de aire:
-    // un asa (Carlo Rossi) cabe porque boxFor encoge la botella si hace
-    // falta.
-    const W = Math.round(H / asp) + 4 * P + (V.asaFor && V.asaFor(key, 10, 10, 0) ? Math.round(H / asp * 0.5) : 0);
-    let d = '';
-    try { d = V.pathFor(key, W, H, P); } catch (e) { return ''; }
-    if (!d) return '';
-    let asa = '';
-    try { asa = V.asaFor ? V.asaFor(key, W, H, P) : ''; } catch (e) {}
-    let marcas = '';
-    try { marcas = V.marcasFor ? V.marcasFor(key, W, H, P) : ''; } catch (e) {}
+    // El contorno, el asa y las marcas dependen SÓLO de la forma: se
+    // calculan una vez por forma y se recuerdan (2026-12-09). La lista de
+    // "Do we have" pinta hasta 40 botellas en cada letra, y rehacer las
+    // marcas de cada una costaba más que todo lo demás de la tarjeta. El
+    // nivel y el color, que sí cambian, se ponen después.
+    let g = _grandes.get(key);
+    if (!g) {
+      // El ancho, del de la botella a ese alto, y el doble del pad de
+      // aire: un asa (Carlo Rossi) cabe porque boxFor encoge la botella
+      // si hace falta.
+      const W0 = Math.round(H / asp) + 4 * P + (V.asaFor && V.asaFor(key, 10, 10, 0) ? Math.round(H / asp * 0.5) : 0);
+      g = { W: W0, d: '', asa: '', marcas: '' };
+      try { g.d = V.pathFor(key, W0, H, P); } catch (e) { return ''; }
+      if (!g.d) return '';
+      try { g.asa = V.asaFor ? V.asaFor(key, W0, H, P) : ''; } catch (e) {}
+      try { g.marcas = V.marcasFor ? V.marcasFor(key, W0, H, P) : ''; } catch (e) {}
+      _grandes.set(key, g);
+    }
+    const W = g.W, d = g.d, asa = g.asa, marcas = g.marcas;
 
     const oh = Number(r.onHand) || 0;
     const par = Number(r.suggested) || 0;
