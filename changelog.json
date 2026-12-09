@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-163910",
+    "items": [
+      "A product stays where you were reading when stock updates"
+    ]
+  },
+  {
     "build": "20261209-163710",
     "items": [
       "Do we have answers faster as you type"
@@ -179,12 +185,6 @@
     "build": "20261202-233746",
     "items": [
       "Counting marks for 8 more bottles, Tanqueray to Tamdhu"
-    ]
-  },
-  {
-    "build": "20261202-223637",
-    "items": [
-      "The location switch logo no longer jumps"
     ]
   }
 ]
