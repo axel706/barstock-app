@@ -6952,15 +6952,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * <fieldset> y <legend>: el navegador corta el borde donde va el
    * rótulo, sin fondo detrás que tape la foto. El aire va por arriba. */
   .m-ed-caja {
-    margin: calc(var(--m-base) * 1.2) 0 0; padding: 0 6px 0 14px; min-width: 0;
+    margin: calc(var(--m-base) * 1.2) 0 0; padding: 0 6px 4px 14px; min-width: 0;
     border: 1.5px solid rgba(255,255,255,.5); border-radius: 16px; background: rgba(15,23,42,.28);
   }
   .m-ed-lab {
-    padding: 0 6px; font-size: var(--m-small); font-weight: 600; color: #cbd5e1;
+    padding: 0 6px; font-size: var(--m-small); font-weight: 600; color: #cbd5e1; line-height: 1.35;
   }
   #mScreens .m-ed-fila {
     display: flex; align-items: center; gap: 10px; width: 100%; padding: 0 6px 0 0;
-    height: calc(var(--m-base) * 3.3); margin-top: -4px; cursor: pointer; box-shadow: none; text-align: left;
+    height: calc(var(--m-base) * 3.05); margin-top: 0; cursor: pointer; box-shadow: none; text-align: left;
     background: none; border: 0; border-radius: 0 !important;
     font-size: max(16px, var(--m-strong)); font-weight: 600; color: #f1f5f9;
   }
@@ -6976,18 +6976,21 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ed-dos { display: flex; gap: 10px; }
   .m-ed-dos > * { flex: 1; min-width: 0; }
   .m-ed-nom > :first-child { flex: 2; }
+  /* Sin margen negativo: subir el campo 4 px sobre el rótulo le mordía
+   * en el iPhone lo que baja de la línea (la p de "Unit price"; Axel,
+   * 2026-12-09). Chromium no lo enseñaba. */
   .m-ed-in1, .m-ed-paso {
-    display: flex; align-items: center; gap: 8px; height: calc(var(--m-base) * 3.3); margin-top: -4px;
+    display: flex; align-items: center; gap: 8px; height: calc(var(--m-base) * 3.05); margin-top: 0;
   }
   .m-ed-in1 > span { color: #cbd5e1; font-weight: 600; font-size: max(16px, var(--m-strong)); }
   .m-ed-in1 input, .m-ed-paso input {
     flex: 1; min-width: 0; height: 100%; padding: 0; background: none; border: 0; outline: none;
     color: #fff; font-weight: 600; font-size: max(16px, var(--m-strong)); -webkit-appearance: none; box-shadow: none;
   }
-  /* El par: el número a la izquierda y − + en círculos a la derecha,
-   * como "2 Shots ⊖ 2 ⊕" de la lámina, pero sin repetir el número. */
-  .m-ed-paso input { flex: 0 1 calc(var(--m-base) * 3.4); font-weight: 800; -moz-appearance: textfield; }
-  .m-ed-uni { flex: 1; color: #94a3b8; font-size: var(--m-body); }
+  /* El par: − pegado a la izquierda, el número en medio y + pegado a la
+   * derecha, como el −/+ de una orden. */
+  .m-ed-paso { padding-right: 8px; }
+  .m-ed-paso input { flex: 1; text-align: center; font-weight: 800; -moz-appearance: textfield; }
   .m-ed-paso input::-webkit-inner-spin-button, .m-ed-in1 input::-webkit-inner-spin-button { -webkit-appearance: none; }
   #mScreens .m-ed-paso button {
     flex: none; display: flex; align-items: center; justify-content: center;
