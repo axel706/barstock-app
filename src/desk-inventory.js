@@ -495,14 +495,13 @@
       const antes = r.orderOverride === '' || r.orderOverride == null ? '' : num(r.orderOverride);
       if (r2 && b.override !== antes && typeof window.updateFinalOrder === 'function') window.updateFinalOrder(i2, b.override === '' ? '' : String(b.override));
       _borrador = null;
-      if (cambiaNombre) {
-        // Como el teléfono y el modal de antes: un renombre se lee de nuevo
-        // entero, con todo lo que cuelga del nombre.
-        if (typeof window.setStatus === 'function') window.setStatus('Renamed everywhere. Reloading…');
-        setTimeout(() => location.reload(), 700);
-        return;
-      }
-      _sel = r2 ? r2.item : null;
+      // Un renombre ya no recarga la app (Axel, 2026-12-10): se tira lo
+      // que guardaba el nombre viejo y se relee (item-edit.ponerAlDia), y
+      // el panel se queda en el producto, que se sigue por su NOMBRE
+      // (la relectura cambia los objetos y su orden).
+      const nombreYa = r2 ? r2.item : null;
+      if (cambiaNombre && window.BarStockItemEdit.ponerAlDia) await window.BarStockItemEdit.ponerAlDia();
+      _sel = nombreYa;
       pintar({ panel: true });
     } catch (e) {
       fallo('Not saved: ' + (e && e.message || e));

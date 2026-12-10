@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-202743",
+    "items": [
+      "Renaming a product no longer reloads the app",
+      "You stay on the product, with its new name"
+    ]
+  },
+  {
     "build": "20261209-194317",
     "items": [
       "A rename that fails now says why, on screen"
@@ -182,12 +189,6 @@
   },
   {
     "build": "20261206-233509",
-    "items": [
-      "Export a count to PDF or Excel from Counts"
-    ]
-  },
-  {
-    "build": "20261206-232148",
     "items": [
       "Export a count to PDF or Excel from Counts"
     ]

@@ -84,7 +84,9 @@ w.setStatus = () => {};
 w.BarStockAutoCategory = { run: () => llamadas.push('autocat') };
 w.BarStockBottleAssign = { run: () => llamadas.push('autobot') };
 w.BarStockBottlePicker = { open: () => llamadas.push('botella') };
-w.BarStockItemEdit = { renombrar: async (r, o) => { llamadas.push('renombrar:' + o.nombre); if (w.renFalla) throw new Error(w.renFalla); r.item = o.nombre; return { inventory_items: 1, renamed: true, compartidas: false }; }, borrar: async (r) => { llamadas.push('borrar:' + r.item); w.state.master = w.state.master.filter(x => x !== r); return { ok: true }; } };
+w.BarStockItemEdit = { renombrar: async (r, o) => { llamadas.push('renombrar:' + o.nombre); if (w.renFalla) throw new Error(w.renFalla); r.item = o.nombre; return { inventory_items: 1, renamed: true, compartidas: false }; }, borrar: async (r) => { llamadas.push('borrar:' + r.item); w.state.master = w.state.master.filter(x => x !== r); return { ok: true }; },
+  // La relectura cambia los objetos del maestro, como la de verdad.
+  ponerAlDia: async () => { llamadas.push('alDia'); w.state.master = w.state.master.map(x => Object.assign({}, x)); } };
 w.BarStockInventoryValue = { compute: () => ({ total: 141, items: 3, uncategorized: 0, noPrice: 1, cats: [{ name: 'Vodka', value: 141, pct: 100 }], llegado: 0 }) };
 w.BarStockRunningOut = { lista: () => [{ r: w.state.master[0], item: "Tito's Vodka" }] };
 const oyentes = {};
@@ -371,7 +373,11 @@ w.eval(DI);
     await ren('Aperol Aperitivo');
     prueba('un renombre hecho NO sale como error', !/Not saved/.test(txt(pan().querySelector('#dkiErr'))), txt(pan().querySelector('#dkiErr')));
     prueba('   guarda lo demás sobre el nombre nuevo', llamadas.includes('renombrar:Aperol Aperitivo') && llamadas.some(x => /^guardar:/.test(x)), llamadas.join(','));
-    prueba('   y avisa de que recarga', estados.some(t => /Renamed everywhere/.test(t)), estados.join(' | '));
+    // 2026-12-10: ya no recarga la app; pone al día lo leído y el panel
+    // se queda en el producto, con su nombre nuevo.
+    prueba('   pone al día lo leído DESPUÉS de guardar, sin recargar', llamadas.indexOf('alDia') > llamadas.findIndex(x => /^guardar:/.test(x)) &&
+      !estados.some(t => /Reloading/.test(t)) && !/location\.reload/.test(DI), llamadas.join(','));
+    prueba('   y el panel sigue en el producto, con el nombre nuevo', !!pan() && /Aperol Aperitivo/.test(txt(pan().querySelector('.dki-hero'))), pan() && txt(pan().querySelector('.dki-hero')));
     w.setStatus = () => {};
   }
 

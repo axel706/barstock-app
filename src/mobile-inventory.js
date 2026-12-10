@@ -561,29 +561,6 @@
     pintar();
   }
 
-  // Tras renombrar se recarga la app (el nombre está en cachés de este
-  // teléfono); esto la vuelve a dejar en la pantalla de editar de ese
-  // producto, que es donde estaba quien guardó.
-  const REABRIR = 'barstock.editarTrasRecargar';
-  function reabrirTrasRecargar(intentos) {
-    let nombre = null;
-    try { nombre = sessionStorage.getItem(REABRIR); } catch (e) { return; }
-    if (!nombre) return;
-    const M = window.BarStockMobile;
-    const i = master().findIndex(x => x && x.item === nombre);
-    if (!M || !M.ir || i < 0) {
-      // El maestro puede tardar un momento en estar: unos intentos, y si
-      // no aparece, se olvida (mejor la lista que una pantalla vacía).
-      if ((intentos || 0) < 10) setTimeout(() => reabrirTrasRecargar((intentos || 0) + 1), 300);
-      else try { sessionStorage.removeItem(REABRIR); } catch (e) {}
-      return;
-    }
-    try { sessionStorage.removeItem(REABRIR); } catch (e) {}
-    M.ir('inventory');
-    const host = document.querySelector('.m-screen[data-screen="inventory"]');
-    if (host) hoja(host, i);
-  }
-
   function cerrarEditor(host) {
     const ed = host && host.querySelector('.m-ed');
     if (ed && ed._vig) ed._vig.disconnect();
@@ -817,10 +794,11 @@
     q('#miMore').onclick = () => mas(1);
     engancharIq();
 
-    let recargar = false;
+    let renombrado = false;
     async function guardar() {
       if (typeof window.bsSaveItemFields !== 'function') return false;
       err('');
+      renombrado = false;
       // Primero el nombre y el código (sólo si se abrió Rename): si la
       // base no puede renombrar, no se guarda nada más y se dice por qué.
       const nom = q('#miName'), cod = q('#miCode');
@@ -844,9 +822,9 @@
           return false;
         }
         if (res && res.renamed) {
-          // El nombre está en cachés de este teléfono (Toast, recetas, el
-          // LIVE): se recarga la app para que todas lo lean con el nuevo.
-          recargar = true;
+          // El nombre está en lo que este teléfono tiene leído (Toast,
+          // recetas, el LIVE): tras guardar lo demás, se pone al día.
+          renombrado = true;
           if (res.compartidas && window.BarStockDialog && window.BarStockDialog.avisar) {
             await window.BarStockDialog.avisar({ titulo: 'Renamed at this location.',
               cuerpo: 'Another location still has an item with the old name, so the barcode and bottle shape they share stay with that one. Set them again here if they differ.',
@@ -859,14 +837,20 @@
         suggested: Number(par.value) || 0,
         value: Number(q('#miVal').value) || 0
       });
-      if (ok) { pintarCabecera(host); pintarLista(host); }
-      if (ok && recargar) {
-        // Tras recargar se vuelve a ESTA pantalla, con el nombre nuevo:
-        // uno no sale de editar por guardar.
-        try { sessionStorage.setItem(REABRIR, master()[idx].item); } catch (e) {}
-        aviso('Renamed everywhere. Reloading…');
-        setTimeout(() => { try { location.reload(); } catch (e) {} }, 900);
+      if (ok && renombrado) {
+        // Sin recargar la app (Axel, 2026-12-10: tras renombrar, la
+        // pantalla quieta "casi 10 segundos", "un flashazo al home" y
+        // vuelta al producto; era la recarga entera). Se tira lo que
+        // guardaba el nombre viejo y se relee (item-edit.ponerAlDia), y
+        // uno se queda aquí. El inventario viene ordenado por nombre: el
+        // producto puede haber cambiado de sitio, así que se le busca
+        // por su nombre nuevo antes de seguir trabajando con `idx`.
+        const nombre = (master()[idx] || r).item;
+        if (E.ponerAlDia) await E.ponerAlDia();
+        const i = master().findIndex(x => x && x.item === nombre);
+        if (i >= 0) idx = i;
       }
+      if (ok) { pintarCabecera(host); pintarLista(host); }
       return ok;
     }
 
@@ -878,8 +862,7 @@
       r = master()[idx] || r;
       // La caja #miHero y no .m-fic: sin el módulo de la tarjeta
       // (product-hero.js) la cabecera es otra, y se repinta igual.
-      // Guardado, lo de renombrar se cierra (si cambió el nombre, la app
-      // ya está recargando).
+      // Guardado, lo de renombrar se cierra.
       ren = null;
       pintarHero(parDe(r));
       aviso('Saved');
@@ -890,7 +873,7 @@
       b.disabled = true;
       const ok = await guardar();
       b.disabled = false;
-      if (ok && !recargar) trasGuardar();
+      if (ok) trasGuardar();
     };
 
     const del = q('#miDel');
@@ -1191,7 +1174,7 @@
     if (window.BarStockMobile) window.BarStockMobile.ir('inventory');
   }
 
-  window.BarStockMobileInventory = { refresh, abrirCon, reabrirTrasRecargar, filtrar, faltas };
+  window.BarStockMobileInventory = { refresh, abrirCon, filtrar, faltas };
 
   function registrar() {
     if (!window.BarStockMobile) return;
@@ -1225,9 +1208,7 @@
     });
   }
 
-  // Lo de reabrir tras renombrar, cuando el armazón ya montó las
-  // pantallas (también arranca en DOMContentLoaded).
-  const arrancar = () => { registrar(); setTimeout(() => reabrirTrasRecargar(0), 800); };
+  const arrancar = () => { registrar(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();
 })();

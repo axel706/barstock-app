@@ -1427,7 +1427,19 @@ añada tiene que caber también. Sin "Save and next" ni Cancel. **Save no saca d
 (Axel, 2026-11-13): se queda con la fila nueva del maestro
 (bsSaveItemFields la cambia por un objeto nuevo; quedarse con la vieja
 hacía que un Delete posterior trabajara sobre una copia), y tras
-renombrar, la recarga vuelve a abrir ese producto (`sessionStorage`).
+renombrar ya NO se recarga la app (Axel, 2026-12-10: la pantalla
+quieta "casi 10 segundos", "un flashazo al home" y vuelta al producto):
+`BarStockItemEdit.ponerAlDia()` tira lo que cada pieza tenía leído con
+el nombre viejo (Wine y Liquor from Toast, las recetas, siluetas, "sin
+movimiento", los reportes por semana, transfers), relee el inventario y
+las órdenes y avisa (`toastSalesUpdated`, `transfersUpdated`,
+`inventoryUpdated`); la usan el teléfono, el panel del escritorio y el
+modal de antes. **Una memoria nueva que guarde nombres de producto se
+añade ahí.** El inventario viene ordenado por nombre, así que tras
+renombrar el producto se busca por su NOMBRE, no por su índice. Lo que
+NO sigue a un renombre, ni antes con la recarga: los licores de la casa
+(arriba), un conteo a medias en ese teléfono (`bs_count_…`), lo fijado
+en Running out (`bs_ro_fijados_…`) y un Quick order a medio hacer.
 Y el modal del escritorio
 (`saveEditedItem`) desde el mismo día: los dos pasan por
 `BarStockItemEdit.renombrar()`. Nada más renombra. Y borrar, en los dos,

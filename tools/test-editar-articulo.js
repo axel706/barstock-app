@@ -141,6 +141,40 @@ function entorno(o) {
     prueba('sin la función: dice que falta la 038, sólo entonces', /migration 038/.test(e2) && !/038/.test(e1));
   }
 
+  grupo('2b · tras renombrar, poner al día sin recargar');
+  {
+    // Axel, 2026-12-10: un renombre recargaba la app entera. Ahora se tira
+    // lo que cada pieza tenía leído con el nombre viejo y se relee.
+    const w = entorno();
+    const hecho = [];
+    const pieza = (n, f) => ({ [f]: () => hecho.push(n) });
+    w.BarStockToastWine = pieza('wine', '_reset');
+    w.BarStockToastLiquor = pieza('liquor', '_reset');
+    w.BarStockToastRecipes = pieza('recetas', '_reset');
+    w.BarStockItemShapes = pieza('siluetas', 'invalidate');
+    w.BarStockDormant = pieza('quietos', 'invalidate');
+    w.BarStockCountInsight = pieza('conteos', 'invalidate');
+    w.BarStockConsumptionMatch = { reset: () => { throw new Error('rota'); } };
+    w.BarStockTheoreticalUsage = pieza('teorico', 'olvidar');
+    w.BarStockTransfers = pieza('transfers', 'olvidar');
+    w.BarStockInventoryRealtime = { recargar: async () => { hecho.push('inventario'); } };
+    w.loadOrdersFromCloud = async () => { hecho.push('ordenes'); throw new Error('sin red'); };
+    w.BarStockEvents = { emit: (e) => hecho.push('aviso:' + e) };
+    prueba('item-edit lo ofrece', typeof w.BarStockItemEdit.ponerAlDia === 'function');
+    let lanzo = null;
+    try { await w.BarStockItemEdit.ponerAlDia(); } catch (e) { lanzo = e.message; }
+    prueba('una pieza rota o una lectura que falla no lo tumban', lanzo === null, String(lanzo));
+    const antes = ['wine', 'liquor', 'recetas', 'siluetas', 'quietos', 'conteos', 'teorico', 'transfers'];
+    prueba('tira lo que guardaba nombres: Toast, recetas, siluetas, reportes, transfers', antes.every(x => hecho.includes(x)), hecho.join(' '));
+    prueba('ANTES de releer el inventario (que las usa) y las órdenes', antes.every(x => hecho.indexOf(x) < hecho.indexOf('inventario')) && hecho.includes('ordenes'), hecho.join(' '));
+    prueba('y avisa al final, para que el LIVE y las pantallas se rehagan con lo nuevo',
+      ['toastSalesUpdated', 'transfersUpdated', 'inventoryUpdated'].every(e => hecho.indexOf('aviso:' + e) > hecho.indexOf('inventario')), hecho.join(' '));
+    const tu = leer('src/theoretical-usage.js');
+    prueba('Theoretical Usage sabe olvidar lo leído por nombre', /olvidar: \(\) => \{ _salesData = new Map\(\); _aliasWeek = null; _weeks = \[\]; \}/.test(tu));
+    prueba('ninguno de los tres que renombran recarga la app', !/location\.reload/.test(leer('src/mobile-inventory.js')) &&
+      !/location\.reload/.test(leer('src/desk-inventory.js')) && !/Reloading/.test(leer('src/item-save.js')));
+  }
+
   grupo('3 · borrar');
   {
     const w = entorno({ sinRespaldo: true });
@@ -168,7 +202,14 @@ function entorno(o) {
     let fallar = false;
     w.BarStockItemEdit = {
       renombrar: async (r, c) => { w.__orden.push('renombrar:' + c.nombre + '|' + c.codigo); if (fallar) throw new Error('There is already an item called "Kamora" at Crown.'); r.item = c.nombre.trim(); r.code = c.codigo.trim(); return { renamed: true }; },
-      borrar: async (r) => { w.__orden.push('borrar'); w.state.master.splice(w.state.master.indexOf(r), 1); return true; }
+      borrar: async (r) => { w.__orden.push('borrar'); w.state.master.splice(w.state.master.indexOf(r), 1); return true; },
+      // La relectura cambia los objetos y, como viene por nombre, el sitio
+      // del producto: aquí entra otro delante, como pasaría en la nube.
+      ponerAlDia: async () => {
+        w.__orden.push('alDia');
+        w.state.master = [{ item: 'Aardvark Gin', itemNorm: 'AARDVARK GIN', code: 'A0', vendor: 'UNKNOWN', onHand: 0, suggested: 1, value: 9, toOrder: 1 }]
+          .concat(w.state.master.map(x => Object.assign({}, x)));
+      }
     };
     w.BarStockToast = { show: (t) => w.__orden.push('aviso:' + t) };
     let def = null;
@@ -296,16 +337,26 @@ function entorno(o) {
     hoja().querySelector('#miCode').value = 'T1';
     hoja().querySelector('#miSave').click(); await esperar(20);
     prueba('renombrar va primero, y después lo demás', w.__orden[0] === 'renombrar:Triage House Vodka 1L|T1' && w.__orden[1] === 'campos', w.__orden.join(' / '));
-    prueba('tras renombrar, la recarga vuelve a ESTA pantalla', w.sessionStorage.getItem('barstock.editarTrasRecargar') === 'Triage House Vodka 1L');
-    prueba('y guarda el proveedor elegido', w.state.master[0].vendor === 'LOOP');
-    prueba('y avisa que recarga para que todo lea el nombre nuevo', w.__orden.some(x => /Renamed everywhere/.test(x)));
-
-    // Tras la recarga de un renombrar, la app vuelve a esta pantalla.
+    // 2026-12-10: renombrar ya NO recarga la app (la pantalla quieta casi
+    // diez segundos, un destello del Home y vuelta al producto). Se pone
+    // al día lo que guardaba el nombre viejo y uno se queda donde estaba.
+    prueba('tras renombrar y guardar lo demás, pone al día lo leído', w.__orden.indexOf('alDia') > w.__orden.indexOf('campos') && w.__orden.indexOf('campos') > 0, w.__orden.join(' / '));
+    prueba('sin recargar: ni lo anuncia ni deja nada para después de una recarga', !w.__orden.some(x => /Reloading/.test(x)) &&
+      !w.sessionStorage.getItem('barstock.editarTrasRecargar') && !/location\.reload|editarTrasRecargar/.test(leer('src/mobile-inventory.js')));
+    prueba('se queda en la pantalla, con el nombre nuevo y "Saved"', !!hoja() && /Triage House Vodka 1L/.test(hoja().querySelector('#miHero').textContent) &&
+      w.__orden.some(x => x === 'aviso:Saved'), hoja() && hoja().querySelector('#miHero').textContent);
+    prueba('y guarda el proveedor elegido', w.state.master[1].vendor === 'LOOP');
+    // El producto cambió de sitio en el maestro (ahora es el segundo): el
+    // siguiente Save tiene que ir sobre ÉL, no sobre el que ocupa su sitio.
+    let sobre = null;
+    const guardaDeAntes = w.bsSaveItemFields;
+    w.bsSaveItemFields = async (i, c) => { sobre = w.state.master[i].item; return guardaDeAntes(i, c); };
+    hoja().querySelector('#miSave').click(); await esperar(20);
+    prueba('lo que se guarde después va sobre el producto renombrado, esté donde esté', sobre === 'Triage House Vodka 1L', String(sobre));
+    w.bsSaveItemFields = guardaDeAntes;
+    w.state.master = w.state.master.filter(x => x.item !== 'Aardvark Gin');
     def.atras(host, true);
-    w.BarStockMobileInventory.reabrirTrasRecargar(0);
-    prueba('después de recargar, vuelve a editar ese producto', w.__ir === 'inventory' && !!hoja() &&
-      /Triage House Vodka 1L/.test(hoja().textContent) && !w.sessionStorage.getItem('barstock.editarTrasRecargar'));
-    def.atras(host, true);
+    def.refrescar(host);
 
     // Guardar sin renombrar: te quedas en la pantalla (Axel, 2026-11-13).
     host.querySelector('.m-inv').click();
@@ -354,7 +405,7 @@ function entorno(o) {
         w.__orden.push('renombrar:' + c.nombre + '|' + c.codigo);
         if (o.falla) throw new Error('There is already an item called "Kamora" at Crown.');
         r.item = c.nombre; r.itemNorm = c.nombre.toUpperCase(); r.code = c.codigo; return { renamed: c.nombre !== 'Triage House Vodka' };
-      } };
+      }, ponerAlDia: async () => { w.__orden.push('alDia'); } };
       // El alert de jsdom no se deja pisar con una declaración: se asigna.
       w.alert = (t) => w.__orden.push('alert:' + t);
       w.console.error = () => {};
@@ -372,7 +423,8 @@ function entorno(o) {
     prueba('lo demás va contra el nombre que ya tiene en la base', w.__orden.includes('patch:Triage House Vodka 1L>Triage House Vodka 1L|T1'));
     prueba('y la fila de memoria queda con el nuevo', w.state.master[0].item === 'Triage House Vodka 1L' && w.state.master[0].suggested === 14);
     prueba('los alias los pone renombrar(), no una segunda vez aquí', !w.__orden.includes('aliasDirecto'));
-    prueba('y recarga para que todo lea el nombre nuevo', w.__orden.some(x => /Renamed everywhere/.test(x)));
+    prueba('y pone al día lo leído, sin recargar la app', w.__orden.includes('alDia') && w.__orden.indexOf('alDia') > w.__orden.findIndex(x => /^patch:/.test(x)) &&
+      !w.__orden.some(x => /Reloading/.test(x)) && !/location\.reload/.test(fn), w.__orden.join(' / '));
     w = await modal({ nombre: 'Kamora', falla: true });
     prueba('si la base no renombra: lo dice y no guarda nada más', w.__orden.some(x => /alert:[\s\S]*already an item called/.test(x)) && !w.__orden.some(x => /^patch:/.test(x)) && !w.__orden.includes('cerrar'));
     w = await modal({});

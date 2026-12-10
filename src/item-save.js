@@ -269,15 +269,14 @@ async function saveEditedItem(){
     }
 
     // El nombre vive también en lo que esta pantalla tiene guardado
-    // (Toast, recetas, el LIVE): se recarga para que todo lo lea ya con
-    // el nuevo, como en el teléfono.
+    // (Toast, recetas, el LIVE): se tira y se relee, sin recargar la app
+    // (item-edit.ponerAlDia; hasta el 2026-12-10 se recargaba entera).
     if (renombrado && renombrado.renamed) {
       if (renombrado.compartidas) {
         alert('Renamed at this location. Another location still has an item with the old name, so the barcode and bottle shape they share stay with that one.');
       }
-      setStatus(`Renamed everywhere. Reloading…`);
-      setTimeout(() => { try { location.reload(); } catch (e) {} }, 700);
-      return;
+      if (window.BarStockItemEdit.ponerAlDia) await window.BarStockItemEdit.ponerAlDia();
+      setStatus(`Renamed everywhere.`);
     }
 
   } catch(err){

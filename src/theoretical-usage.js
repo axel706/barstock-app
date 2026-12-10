@@ -961,6 +961,11 @@
     // cambia qué semanas existen y cuáles tienen números.
     invalidateWeeks: () => { _weeks = []; },
 
+    // Tras renombrar un producto (item-edit.ponerAlDia): las ventas, los
+    // alias y las correcciones leídas van por NOMBRE y no se vuelven a
+    // pedir solas; con el viejo, el renombrado saldría sin ventas.
+    olvidar: () => { _salesData = new Map(); _aliasWeek = null; _weeks = []; },
+
     // ── Corregir las ventas de un artículo ──
     // Viven junto a la fórmula para que las pantallas que las usan no
     // puedan discrepar sobre qué gana a qué.
