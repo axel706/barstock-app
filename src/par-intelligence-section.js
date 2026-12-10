@@ -33,9 +33,41 @@
       return;
     }
     _items = buildItems(window.state.master);
-    render();
+    // La tabla sólo se rehace con la sección a la vista (2026-12-10). Se
+    // rehacía en cada aviso del inventario aunque estuviera escondida:
+    // ~3,300 nodos que nadie veía, en el teléfono también (allí la
+    // sección casi nunca se abre), y con el tiempo real cada cambio de
+    // otra persona lo repetía. Los datos (_items) y la insignia de la
+    // portada sí se ponen al día siempre; lo que queda pendiente es sólo
+    // el dibujo, y `vigilar` lo hace al abrirse la sección.
+    vigilar();
+    if (abierta()) { _pendiente = false; render(); }
+    else _pendiente = true;
     updateFocusGridBadge();
   }
+
+  let _pendiente = false;
+  function seccion() { return document.getElementById('pourIqSection'); }
+  // Sin la sección en la página (una prueba, otra pantalla que monte
+  // #pourIqRoot suelto) se pinta como siempre: no hay a quién esperar.
+  function abierta() {
+    const sec = seccion();
+    return !sec || sec.classList.contains('bs-active-section');
+  }
+  // La abre quien sea (la barra lateral, la portada, el modo focus):
+  // todos acaban poniendo .bs-active-section, así que se mira la clase
+  // en vez de envolver bsOpenSection.
+  let _vigia = null;
+  function vigilar() {
+    const sec = seccion();
+    if (_vigia || !sec || typeof MutationObserver !== 'function') return;
+    _vigia = new MutationObserver(() => {
+      if (_pendiente && abierta()) { _pendiente = false; render(); }
+    });
+    _vigia.observe(sec, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigilar);
+  else vigilar();
 
   function render() {
     const root = document.getElementById('pourIqRoot');
