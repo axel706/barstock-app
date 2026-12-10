@@ -79,6 +79,28 @@ function entorno(o) {
     prueba('un nombre que ya existe en la locación se niega', /There is already an item called/.test(cuerpo));
   }
 
+  grupo('1b · la migración 054: renombrar a un nombre que dejó restos');
+  {
+    // Axel, 2026-12-10: corregir "Casmigos" a "Casamigos" en Crown lo
+    // rechazaba el índice único de item_shapes, porque la cuenta ya tenía
+    // una silueta con el nombre bueno. Probada contra un Postgres 16 con
+    // ese caso; aquí se cuida que la función siga diciendo lo mismo.
+    const f = 'database/migrations/054_rename_con_restos.sql';
+    const c = (fs.existsSync(path.join(RAIZ, f)) ? leer(f) : '').replace(/^\s*--.*$/gm, '');
+    const c38 = leer('database/migrations/038_rename_inventory_item.sql').replace(/^\s*--.*$/gm, '');
+    prueba('vuelve a crear rename_inventory_item, con la misma firma', /create or replace function public\.rename_inventory_item\(\s*p_location text, p_old text, p_new text,\s*p_old_norm text, p_new_norm text, p_new_code text default null/.test(c));
+    prueba('una silueta que ya existe con el nombre nuevo no choca', /update public\.item_shapes[\s\S]{0,200}and not exists \(select 1 from public\.item_shapes x where x\.account_id::text = v_account and x\.item_name = p_new\)/.test(c));
+    prueba('ni una imagen (las dos veces)', (c.match(/not exists \(select 1 from public\.bottle_images x where x\.item_norm = p_new_norm\)/g) || []).length === 2);
+    prueba('las zonas que quedaron del nombre nuevo se quitan antes', c.indexOf('delete from public.count_zones where location_id::text = p_location and item_name = p_new') > 0 &&
+      c.indexOf('delete from public.count_zones') < c.indexOf("'inventory_snapshots', 'count_corrections', 'count_zones'"));
+    prueba('la misma semana con los dos nombres: se para y lo dice, sin borrar historial', /They cannot be joined, so nothing was renamed/.test(c) &&
+      /'inventory_snapshots', 'count_corrections', 'sales_overrides', 'theoretical_exclusions'\] loop/.test(c) && !/delete from public\.(inventory_snapshots|count_corrections|sales_overrides|theoretical_exclusions)/.test(c));
+    prueba('no borra nada más que esas zonas', (c.match(/delete from/g) || []).length === 1);
+    const tablas = (t) => (t.match(/public\.[a-z_]+|'[a-z_]+'/g) || []).map(x => x.replace(/public\.|'/g, '')).filter((x, i, a) => a.indexOf(x) === i).sort().join(' ');
+    prueba('y toca las mismas tablas que la 038', tablas(c).replace(' count_zones_viejas', '') === tablas(c38), tablas(c));
+    prueba('sigue negándose si ya hay un producto con ese nombre aquí', /There is already an item called/.test(c));
+  }
+
   grupo('2 · renombrar');
   {
     const w = entorno();

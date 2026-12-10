@@ -1392,7 +1392,18 @@ alias, códigos de barras, siluetas, imágenes… Renombrar NO es cambiar un
 campo: lo hace `rename_inventory_item` (migración 038) en una sola
 transacción, por locación, y lo compartido en la cuenta (códigos de
 barras, siluetas) sólo si ninguna otra locación usa el nombre viejo.
-Probada contra un Postgres 16 de verdad. La usa la pantalla de editar del
+Probada contra un Postgres 16 de verdad. **Renombrar a un nombre que
+dejó restos** (migración 054, 2026-12-10; la aplica quien Axel diga,
+no asumas que está corrida): corregir una errata ("Casmigos" →
+"Casamigos" en Crown) lo rechazaba el índice único de `item_shapes`,
+porque la cuenta ya tenía una silueta con el nombre bueno (la de otra
+locación). Ahora esa silueta y la imagen del nombre nuevo se quedan, las
+zonas viejas del nombre nuevo se quitan, y el historial por semana se
+UNE; sólo con la misma semana en los dos nombres se para y lo dice, sin
+borrar nada. Un renombre que falla sale en un aviso en el teléfono (el
+renglón `#miErr` queda fuera de la pantalla) y `renombrar()` LANZA o
+devuelve lo de la base, sin ningún `ok` (el escritorio lo miraba y daba
+por fallido lo hecho). La usa la pantalla de editar del
 teléfono (`src/item-edit.js`; nombre, código y Delete con respaldo de
 Time Machine antes). **Editar un producto en el teléfono es una
 PANTALLA, no una hoja** (Axel, 2026-11-13, sobre lámina): fija encima
