@@ -84,7 +84,7 @@ w.setStatus = () => {};
 w.BarStockAutoCategory = { run: () => llamadas.push('autocat') };
 w.BarStockBottleAssign = { run: () => llamadas.push('autobot') };
 w.BarStockBottlePicker = { open: () => llamadas.push('botella') };
-w.BarStockItemEdit = { renombrar: async (r, o) => { llamadas.push('renombrar:' + o.nombre); return { ok: true }; }, borrar: async (r) => { llamadas.push('borrar:' + r.item); w.state.master = w.state.master.filter(x => x !== r); return { ok: true }; } };
+w.BarStockItemEdit = { renombrar: async (r, o) => { llamadas.push('renombrar:' + o.nombre); if (w.renFalla) throw new Error(w.renFalla); r.item = o.nombre; return { inventory_items: 1, renamed: true, compartidas: false }; }, borrar: async (r) => { llamadas.push('borrar:' + r.item); w.state.master = w.state.master.filter(x => x !== r); return { ok: true }; } };
 w.BarStockInventoryValue = { compute: () => ({ total: 141, items: 3, uncategorized: 0, noPrice: 1, cats: [{ name: 'Vodka', value: 141, pct: 100 }], llegado: 0 }) };
 w.BarStockRunningOut = { lista: () => [{ r: w.state.master[0], item: "Tito's Vodka" }] };
 const oyentes = {};
@@ -348,6 +348,32 @@ w.eval(DI);
   prueba('el segundo borra con BarStockItemEdit.borrar (respaldo primero)', llamadas.includes("borrar:Tito's Vodka") && !filas().includes("Tito's Vodka"));
   prueba('y el panel se cierra', !caja.querySelector('#dkiPanel .dki-pn'));
   prueba('Rename por BarStockItemEdit.renombrar', /E\.renombrar\(r, \{ nombre:/.test(DI));
+
+  grupo('6b. Renombrar de verdad (2026-12-10)');
+  // El panel miraba `res.ok`, y renombrar() no devuelve ningún `ok`:
+  // contesta lo de la base ({ renamed, compartidas, … }) o LANZA. Un
+  // renombre hecho salía como "Not saved: unknown error". El doble de
+  // esta prueba contestaba { ok: true } y por eso no se veía.
+  {
+    const estados = []; w.setStatus = (t) => estados.push(t);
+    caja.querySelector('.dki-fila[data-item="Aperol"]').click(); await esperar(10);
+    const ren = async (nombre) => {
+      pan().querySelector('.dki-hero [data-acc="renombrar"]').click();
+      const n = pan().querySelector('#dkiNombre'); n.value = nombre; n.dispatchEvent(new w.Event('input', { bubbles: true }));
+      llamadas.length = 0;
+      pan().querySelector('[data-acc="guardar"]').click(); await esperar(30);
+    };
+    w.renFalla = 'duplicate key value violates unique constraint "item_shapes_account_item_idx"';
+    await ren('Aperol Spritz');
+    prueba('si la base no puede, dice lo que contestó', /Not saved: duplicate key value/.test(txt(pan().querySelector('#dkiErr'))), txt(pan().querySelector('#dkiErr')));
+    prueba('   y no guarda nada más', !llamadas.some(x => /^guardar:/.test(x)), llamadas.join(','));
+    w.renFalla = null;
+    await ren('Aperol Aperitivo');
+    prueba('un renombre hecho NO sale como error', !/Not saved/.test(txt(pan().querySelector('#dkiErr'))), txt(pan().querySelector('#dkiErr')));
+    prueba('   guarda lo demás sobre el nombre nuevo', llamadas.includes('renombrar:Aperol Aperitivo') && llamadas.some(x => /^guardar:/.test(x)), llamadas.join(','));
+    prueba('   y avisa de que recarga', estados.some(t => /Renamed everywhere/.test(t)), estados.join(' | '));
+    w.setStatus = () => {};
+  }
 
   grupo('7. Carga y versiones');
   const pos = (f) => INDEX.indexOf(f);

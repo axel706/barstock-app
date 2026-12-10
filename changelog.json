@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-194231",
+    "items": [
+      "Renaming a product on the computer no longer shows a false error"
+    ]
+  },
+  {
     "build": "20261209-192507",
     "items": [
       "Behind-the-scenes fixes"
@@ -182,12 +188,6 @@
   },
   {
     "build": "20261206-084750",
-    "items": [
-      "iPhone autofill fills the email again at login"
-    ]
-  },
-  {
-    "build": "20261206-082741",
     "items": [
       "iPhone autofill fills the email again at login"
     ]

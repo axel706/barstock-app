@@ -475,9 +475,16 @@
       if (cambiaNombre) {
         if (!b.nombre.trim()) return fallo('Give it a name.');
         const E = window.BarStockItemEdit;
-        const res = E && E.renombrar ? await E.renombrar(r, { nombre: b.nombre.trim(), codigo: b.codigo.trim() }) : { ok: false, error: 'Not loaded.' };
-        if (!res || !res.ok) return fallo('Not saved: ' + ((res && res.error) || 'unknown error'));
-        if (res.compartidas) alert('Renamed at this location. Another location still has an item with the old name, so the shared barcode and bottle shape stay with it.');
+        if (!E || !E.renombrar) return fallo('Not saved: the rename module is not loaded.');
+        // renombrar() LANZA si la base no pudo (lo recoge el catch de
+        // abajo, con lo que dijo) y devuelve lo que contestó la función:
+        // cuántas filas de cada tabla, `renamed` y `compartidas`; no hay
+        // ningún `ok`. Hasta el 2026-12-10 aquí se miraba `res.ok`, que no
+        // existe: un renombre que SÍ se había hecho en la base salía como
+        // "Not saved: unknown error" y no se recargaba. La prueba no lo
+        // veía porque su doble contestaba { ok: true }.
+        const res = await E.renombrar(r, { nombre: b.nombre.trim(), codigo: b.codigo.trim() });
+        if (res && res.compartidas) alert('Renamed at this location. Another location still has an item with the old name, so the shared barcode and bottle shape stay with it.');
       }
       const i2 = idxDe(cambiaNombre ? b.nombre.trim() : r.item);
       const ok = typeof window.bsSaveItemFields === 'function'
