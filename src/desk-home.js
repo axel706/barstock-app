@@ -37,10 +37,21 @@
   function MH() { return window.BarStockMobileHome; }
 
   // Se ve sólo en el armazón del escritorio y sin sección abierta.
+  //
+  // El ancho se pregunta con matchMedia, no con window.innerWidth
+  // (2026-12-10): innerWidth obliga al navegador a calcular la página
+  // entera si hay algo pendiente de maquetar, y esto se llama en el
+  // TELÉFONO en cada cambio del Home y en cada cambio de pestaña (el
+  // armazón del escritorio también vive ahí, escondido). Medido con el
+  // procesador frenado 4×: ~200 ms al arrancar y 13–50 ms por toque, para
+  // contestar "no". La consulta de medios sólo mira el tamaño de la
+  // ventana. Y va PRIMERO: en el teléfono no hace falta mirar nada más.
+  const ANCHO = window.matchMedia ? window.matchMedia('(min-width: 641px)') : null;
   function visible() {
+    if (ANCHO ? !ANCHO.matches : !(window.innerWidth > 640)) return false;
     const wrap = document.querySelector('.wrap');
     return !!(_host && document.body.classList.contains('dk') && wrap &&
-      !wrap.classList.contains('bs-focus-mode') && window.innerWidth > 640);
+      !wrap.classList.contains('bs-focus-mode'));
   }
 
   // ── Live vs count: el último ciclo cerrado ──────────────────────────

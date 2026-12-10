@@ -685,6 +685,32 @@ const H = () => D.getElementById('dkHome');
   prueba('y después de desk-shell.js', i('src/desk-home.js') > i('src/desk-shell.js'));
   prueba('desk-home.css después de mobile-app.css (sus variables)', i('styles/desk-home.css') > i('styles/mobile-app.css'));
 
+  // ── En el teléfono no obliga a maquetar (2026-12-10) ──────────────
+  // El armazón del escritorio vive también en el teléfono, y su Home se
+  // preguntaba "¿se me ve?" leyendo window.innerWidth en cada cambio: el
+  // navegador calculaba la página entera para contestar que no.
+  console.log('\n9. En el teléfono, el Home del escritorio no mide la ventana');
+  {
+    const d2 = new JSDOM('<!doctype html><body class="dk"><div class="bs-header card"><div class="bs-header-line3"><div class="bs-toolbar-group"><button id="importMenuBtn"></button></div></div></div><div class="wrap"><div id="bsFocusGrid"></div></div></body>',
+      { url: 'https://x.test/', runScripts: 'outside-only', pretendToBeVisual: true });
+    const w2 = d2.window;
+    let lecturas = 0, consultas = [];
+    Object.defineProperty(w2, 'innerWidth', { get() { lecturas++; return 390; }, configurable: true });
+    w2.matchMedia = (q) => { consultas.push(q); return { matches: !/min-width: 641px/.test(q), addEventListener() {}, removeEventListener() {} }; };
+    let alCambiar = null;
+    w2.BarStockMobileHome = { datos: () => ({ tarjetas: [], cifras: [] }), alCambiar: (f) => { alCambiar = f; }, alSync() {}, saludo: () => '' };
+    w2.eval(leer('src/desk-home.js'));
+    w2.document.dispatchEvent(new w2.Event('DOMContentLoaded'));
+    await new Promise(r => setTimeout(r, 30));
+    const antes = w2.document.body.innerHTML.length;
+    if (alCambiar) for (let i = 0; i < 5; i++) alCambiar();
+    w2.document.querySelector('.wrap').classList.add('bs-focus-mode');
+    await new Promise(r => setTimeout(r, 30));
+    prueba('pregunta el ancho con una consulta de medios', consultas.some(q => /min-width: 641px/.test(q)), consultas.join(' | '));
+    prueba('y no lee window.innerWidth ni una vez', lecturas === 0, lecturas + ' lecturas');
+    prueba('en el teléfono no pinta nada', !w2.document.querySelector('.dkh-cifras, .dkh-libre') && w2.document.body.innerHTML.length <= antes + 400);
+  }
+
   console.log(`\n${ok} ok, ${mal} mal`);
   process.exit(mal ? 1 : 0);
 })();
