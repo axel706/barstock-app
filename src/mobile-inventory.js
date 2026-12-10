@@ -828,7 +828,21 @@
       if (E && nom && cod && (nom.value.trim() !== String(r.item) || cod.value.trim() !== String(r.code || '').trim())) {
         let res;
         try { res = await E.renombrar(r, { nombre: nom.value, codigo: cod.value }); }
-        catch (e) { err('Not saved: ' + ((e && e.message) || e)); return false; }
+        catch (e) {
+          const m = String((e && e.message) || e);
+          err('Not saved: ' + m);
+          // El renglón de error (#miErr) va al final de la pantalla, y con
+          // Rename abierto la pantalla rueda: quedaba 400 px por debajo de
+          // lo que se ve. Axel, 2026-12-10, al renombrar un producto que
+          // la base rechazó: "le doy guardar y no pasa nada". Un fallo al
+          // renombrar se dice además en un aviso, que no se puede no ver.
+          const D = window.BarStockDialog;
+          if (D && D.avisar) {
+            try { await D.avisar({ titulo: 'Not renamed', icono: 'ti-alert-triangle',
+              cuerpo: 'Nothing was changed. The database said: ' + m, ok: 'Got it', soloAviso: true }); } catch (e2) {}
+          }
+          return false;
+        }
         if (res && res.renamed) {
           // El nombre está en cachés de este teléfono (Toast, recetas, el
           // LIVE): se recarga la app para que todas lo lean con el nuevo.

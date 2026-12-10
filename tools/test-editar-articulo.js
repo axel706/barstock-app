@@ -250,8 +250,14 @@ function entorno(o) {
     hv.querySelector('[data-nv="LOOP"]').click();
     prueba('elegir uno lo pone en la fila y cierra la lista', /LOOP/.test(hoja().querySelector('#miVendN').textContent) && !w.document.querySelector('#mSheet'));
     fallar = true;
+    const avisos = []; w.BarStockDialog = { avisar: async (o) => { avisos.push(o); } };
     hoja().querySelector('#miName').value = 'Kamora';
     hoja().querySelector('#miSave').click(); await esperar(20);
+    // 2026-12-10: #miErr queda fuera de la pantalla con Rename abierto, y
+    // a Axel le parecía que Save no hacía nada.
+    prueba('un renombre rechazado sale en un aviso, con lo que dijo la base', avisos.length === 1 && /Not renamed/.test(avisos[0].titulo) &&
+      /Nothing was changed/.test(avisos[0].cuerpo) && /There is already an item called "Kamora"/.test(avisos[0].cuerpo), JSON.stringify(avisos));
+    delete w.BarStockDialog;
     prueba('si la base no renombra: lo dice y no guarda lo demás', /Not saved: There is already an item called/.test(hoja().querySelector('#miErr').textContent) &&
       !w.__orden.includes('campos'));
     fallar = false; w.__orden.length = 0;

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-194317",
+    "items": [
+      "A rename that fails now says why, on screen"
+    ]
+  },
+  {
     "build": "20261209-194231",
     "items": [
       "Renaming a product on the computer no longer shows a false error"
@@ -184,12 +190,6 @@
     "build": "20261206-232148",
     "items": [
       "Export a count to PDF or Excel from Counts"
-    ]
-  },
-  {
-    "build": "20261206-084750",
-    "items": [
-      "iPhone autofill fills the email again at login"
     ]
   }
 ]
