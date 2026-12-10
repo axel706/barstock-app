@@ -733,8 +733,8 @@
     const fin = HCc && HO && HO.finCicloAhora ? HO.finCicloAhora() : null;
     if (fin) {
       const finMs = Date.parse(fin + 'T00:00:00Z');
-      const hoyK = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-      const fmtU = (ms, o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(ms));
+      const hoyK = fechaFmt('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+      const fmtU = (ms, o) => fechaFmt('en-US', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(ms));
       const diasP = [];
       for (let k = 6; k >= 0; k--) {
         const ms2 = finMs - k * 864e5;
@@ -756,7 +756,7 @@
         : colocados().length ? 'all orders sent' : '';
       vsCiclo = [iHoy >= 0 ? 'Day ' + (iHoy + 1) + ' of 7' : '', ords].filter(Boolean).join(' · ');
     }
-    const desdeK = inicio ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' })
+    const desdeK = inicio ? fechaFmt('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' })
       .format(new Date(inicio)).replace(',', '') : '';
 
     // ── Skip this week (Axel, 2026-11-23, lámina, opción A) ────────────
@@ -775,7 +775,7 @@
     const cuenta = !G || !G.puede || G.puede('contar');
     const conSalto = {};
     if (salto) {
-      const antes = salto.prev_reset_at ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
+      const antes = salto.prev_reset_at ? fechaFmt('en-US', { timeZone: 'America/New_York',
         weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(salto.prev_reset_at)).replace(',', '') : '';
       conSalto.k = 'Count skipped';
       if (antes) conSalto.kr = 'on hand from ' + antes;
@@ -788,7 +788,7 @@
 
     // La semana día por día, para el escritorio (diasDelCiclo, abajo).
     const tituloSem = libreCiclo ? (viejo ? 'Open ' + dias + ' days'
-      : (() => { const hoyK = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+      : (() => { const hoyK = fechaFmt('en-CA', { timeZone: 'America/New_York' }).format(new Date());
           const f = fin ? Math.round((Date.parse(fin + 'T00:00:00Z') - Date.parse(hoyK + 'T00:00:00Z')) / 864e5) : null;
           return f === null ? '' : f <= 0 ? 'Count today' : f === 1 ? 'Count tomorrow' : 'Count Sunday'; })()) : '';
     const semanaDias = diasDelCiclo(inicio, fin, {
@@ -842,20 +842,20 @@
   // conteo. Un día sin nada no se rellena. El teléfono sigue con su pista.
   function diasDelCiclo(inicio, fin, o) {
     if (!inicio || !fin) return null;
-    const enNY = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms));
+    const enNY = (ms) => fechaFmt('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms));
     const k0 = enNY(Date.parse(inicio));
     if (!k0 || !/^\d{4}-\d{2}-\d{2}$/.test(fin) || k0 > fin) return null;
     const hoyK = enNY(Date.now());
     const ahora = Date.now();
     const cap = (v) => String(v || '').toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
-    const horaDe = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
+    const horaDe = (ms) => fechaFmt('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
       .format(new Date(ms)).replace(':00', '');
     const hist = (window.state && Array.isArray(window.state.orderHistory)) ? window.state.orderHistory : [];
     const dias = [];
     for (let ms = Date.parse(k0 + 'T12:00:00Z'); dias.length < 15; ms += 864e5) {
       const k = new Date(ms).toISOString().slice(0, 10);
       if (k > fin) break;
-      const u = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(new Date(ms)) + ' ' + Number(k.slice(8));
+      const u = fechaFmt('en-US', { timeZone: 'UTC', weekday: 'short' }).format(new Date(ms)) + ' ' + Number(k.slice(8));
       const ev = [];
       if (k === k0) ev.push(o.salto ? 'Count <em>skipped</em>' : '<em>' + o.contados + ' items</em> counted');
       const ent = o.entregas && o.entregas[k];
@@ -888,10 +888,10 @@
   // Count now, que es el mismo Restart de siempre (el paso 1 del domingo:
   // on hand a cero, con sus dos preguntas) y luego el escáner, y Skip week.
   function atrasoDe(atr, inicio, cuenta, SK) {
-    const fU = (k, o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(k + 'T12:00:00Z'));
+    const fU = (k, o) => fechaFmt('en-US', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(k + 'T12:00:00Z'));
     const debia = fU(atr.debia, { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
     const domingo = fU(atr.debia, { weekday: 'short' }) + ' ' + Number(atr.debia.slice(8));
-    const desde = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date(inicio));
+    const desde = fechaFmt('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date(inicio));
     const junto = [];
     if (_entregas && _entregas.n) junto.push('<em>' + _entregas.n + (_entregas.n === 1 ? ' delivery' : ' deliveries') + '</em> in');
     const LC = window.BarStockLiveCache;
@@ -949,7 +949,7 @@
   async function deshacerSalto() {
     const SK = window.BarStockCountSkip;
     const s = SK && SK.actualYa ? SK.actualYa() : null;
-    const antes = s && s.prev_reset_at ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
+    const antes = s && s.prev_reset_at ? fechaFmt('en-US', { timeZone: 'America/New_York',
       weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(s.prev_reset_at)).replace(',', '') : '';
     const ok = await preguntar({
       titulo: 'Undo the skip?',
@@ -1074,8 +1074,8 @@
     const hist = (window.state && Array.isArray(window.state.orderHistory)) ? window.state.orderHistory : [];
     if (!HC) return null;
     const ahora = ahoraMs || Date.now();
-    const clave = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms));
-    const corto = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date(ms));
+    const clave = (ms) => fechaFmt('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms));
+    const corto = (ms) => fechaFmt('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date(ms));
     const dias = [];
     for (let k = 0; k < 7; k++) {
       const ms = ahora + k * 864e5;
@@ -1096,7 +1096,7 @@
     if (!dias.some(d => d.provs.length)) return null;
     proximas.sort((a, b) => a.t - b.t);
     const p = proximas[0];
-    const hora = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short',
+    const hora = (ms) => fechaFmt('en-US', { timeZone: 'America/New_York', weekday: 'short',
       hour: 'numeric', minute: '2-digit' }).format(new Date(ms)).replace(',', '').replace(':00', '');
     return HC.llegadas({
       dias,
@@ -1124,9 +1124,9 @@
     const ini = W && W.resetAt ? Date.parse(W.resetAt()) : NaN;
     if (!isFinite(ini)) return null;
     const ahora = ahoraMs || Date.now();
-    const clave = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms));
-    const corto = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date(ms));
-    const hora = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short',
+    const clave = (ms) => fechaFmt('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms));
+    const corto = (ms) => fechaFmt('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date(ms));
+    const hora = (ms) => fechaFmt('en-US', { timeZone: 'America/New_York', weekday: 'short',
       hour: 'numeric', minute: '2-digit' }).format(new Date(ms)).replace(',', '').replace(':00', '');
     const ordenes = [];
     for (const o of hist) {
@@ -1681,7 +1681,7 @@
       const CUANTAS = 3;
       const resto = pronto.length - Math.min(CUANTAS, pronto.length);
       // El día de la semana dentro de k días, en Nueva York.
-      const dia = (k) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' })
+      const dia = (k) => fechaFmt('en-US', { timeZone: 'America/New_York', weekday: 'short' })
         .format(new Date(Date.now() + k * 864e5));
       const urgentes = pronto.filter(x => x.dias <= 2).length;
       const ultimo = Math.max(...pronto.map(x => x.dias));
@@ -2232,6 +2232,24 @@
 
   // ── Pintar ───────────────────────────────────────────────────────────
 
+  // ── Un formateador de fechas por forma, no uno por llamada ──────────
+  //
+  // 2026-12-10. Construir un Intl.DateTimeFormat con zona horaria es de
+  // lo más caro que hace el Home, y se construía uno NUEVO en cada
+  // llamada: la tarjeta del ciclo pregunta "¿qué día es esto en Nueva
+  // York?" por cada orden y cada día. Medido: 429 al arrancar y 188 por
+  // cada aviso del inventario (154 y 62 ms con la CPU del teléfono). El
+  // formateador no guarda nada de la fecha: se hace una vez por
+  // combinación de idioma y opciones y se reutiliza. Lo que devuelve
+  // .format() es lo mismo de antes.
+  const _fmts = new Map();
+  function fechaFmt(loc, o) {
+    const k = loc + '|' + JSON.stringify(o || {});
+    let f = _fmts.get(k);
+    if (!f) { f = new Intl.DateTimeFormat(loc, o); _fmts.set(k, f); }
+    return f;
+  }
+
   function render(host) {
     if (!host) return;
     // El LIVE lo lee live-cache una vez para toda la app; si nadie lo
@@ -2539,7 +2557,7 @@
   const _evSem = new Map(), _evSemPidiendo = new Set();
   const TS_SEMANAS = 4;
   const LOGO_TS = '<img class="m-ts-logo m-tj-tslogo" data-logo="tripleseat" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat">';
-  const fechaNY = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  const fechaNY = (ms) => fechaFmt('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
   const masDiasF = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
   const DSEM = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -3609,7 +3627,7 @@
       });
       return;
     }
-    const cuando = e.conteo ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
+    const cuando = e.conteo ? fechaFmt('en-US', { timeZone: 'America/New_York',
       weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(e.conteo)).replace(',', '') : '';
     D.avisar({
       titulo: 'On the shelf · ' + money(e.total),

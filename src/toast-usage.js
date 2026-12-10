@@ -51,10 +51,15 @@
   const bajo = (t) => String(t || '').trim().toLowerCase();
 
   // El día de negocio de un instante, en Nueva York.
+  let _fmtDia = null;
   function diaDeNegocio(instante) {
     const t = new Date(instante).getTime() - CORTE_H * 3600e3;
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
-      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    // Uno para todas las llamadas (2026-12-10): el LIVE pregunta el día
+    // de cada venta y de cada llegada, y construir el formateador con
+    // zona horaria en cada una es lo caro.
+    if (!_fmtDia) _fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit' });
+    return _fmtDia.format(new Date(t));
   }
 
   // ── Qué parte de un día se había vendido a una hora ──────────────────

@@ -29,12 +29,18 @@
   const HORA = 16;
 
   // Las piezas de una fecha en Nueva York.
+  let _fmt = null;
   function partes(ms) {
     const p = {};
-    for (const x of new Intl.DateTimeFormat('en-US', {
+    // El formateador se hace UNA vez (2026-12-10): se construía en cada
+    // llamada, y partes() se llama varias veces por cada pregunta sobre
+    // el ciclo (finCiclo, corte, nyAUtc, atraso): ~150 construcciones al
+    // arrancar la app, y construirlo con zona horaria es lo caro.
+    if (!_fmt) _fmt = new Intl.DateTimeFormat('en-US', {
       timeZone: ZONA, hourCycle: 'h23', weekday: 'short',
       year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
-    }).formatToParts(new Date(ms))) p[x.type] = x.value;
+    });
+    for (const x of _fmt.formatToParts(new Date(ms))) p[x.type] = x.value;
     const dias = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, min: +p.minute, s: +p.second, dow: dias[p.weekday] };
   }

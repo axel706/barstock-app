@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-192507",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261209-191548",
     "items": [
       "Home opens faster and keeps your place in the cards"
@@ -184,12 +190,6 @@
     "build": "20261206-082741",
     "items": [
       "iPhone autofill fills the email again at login"
-    ]
-  },
-  {
-    "build": "20261205-214026",
-    "items": [
-      "The app opens at the top again"
     ]
   }
 ]

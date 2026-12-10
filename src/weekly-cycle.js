@@ -289,9 +289,17 @@
       ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
   }
 
+  // toLocaleDateString construye un formateador por dentro en cada
+  // llamada; el Home llama a esto en cada repintado. Se hace uno y se
+  // reutiliza (2026-12-10); da el mismo texto. Una fecha que no se
+  // entiende sigue saliendo "Invalid Date", como con toLocaleDateString.
+  let _fmtDia = null;
   function fmtDate(iso) {
     try {
-      return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      const d = new Date(iso);
+      if (isNaN(d)) return 'Invalid Date';
+      if (!_fmtDia) _fmtDia = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+      return _fmtDia.format(d);
     } catch (e) { return ''; }
   }
 
