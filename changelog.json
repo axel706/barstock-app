@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-223920",
+    "items": [
+      "Count panel: own bottle shapes for 8 more bottles",
+      "Glenlivet, Beefeater, Hendrick's, Lunazul and more"
+    ]
+  },
+  {
     "build": "20261209-213715",
     "items": [
       "Count panel: own bottle shapes for 8 more bottles",
@@ -185,13 +192,6 @@
     "build": "20261207-094547",
     "items": [
       "Mimosa Open Bar is recognized in TripleSeat events"
-    ]
-  },
-  {
-    "build": "20261207-012703",
-    "items": [
-      "Written recipes no longer say \"Recipe missing\"",
-      "Their drinks now count in Live"
     ]
   }
 ]

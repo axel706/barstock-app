@@ -51,7 +51,9 @@
     // (2026-12-03). El Maker's 46 va en la misma botella; el Tanqueray No.
     // Ten, no (es alta y estriada): sigue con la de antes.
     [/\bmaker['’]?s\s*mark\b/i,                    'makers_mark'],
-    [/\bhendrick'?s\b/i,                          'apothecary_squat'],
+    // Hendrick's tiene su silueta desde la tanda 13 (2026-12-10), de la foto
+    // de 1 L: la de 750 es la misma botella, más chica.
+    [/\bhendrick['’]?s\b/i,                        'hendricks'],
     // Absolut tiene su silueta desde la tanda 8 (2026-12-02): la botella es
     // la misma en todos los sabores.
     [/\babsolut\b/i,                              'absolut'],
@@ -236,6 +238,20 @@
     [/\bpadd(y|y['’]?s)\b(?=[\s\S]*\b(irish|whiske?y)\b)/i, 'paddys'],
     [/\b(suntory\s*)?toki\b/i,                     'toki'],
     [/\bsouthern\s*comfort\b/i,                   'southern_comfort'],
+    // Tanda 13 (2026-12-10). Cada una sólo en la botella de su foto: de
+    // Glenlivet, el 12 (el 18 y el Founder's Reserve van en otras); de
+    // Nolet's, el Silver (el Reserve es otra botella); de Courvoisier, el VS
+    // (el VSOP y el XO, otras); de Beefeater, el London Dry (el 24 y los de
+    // sabor llevan otra etiqueta); de Meiomi, el Pinot Noir (va ANTES que la
+    // regla de "pinot noir", que lo mandaba a wine_burgundy); de Lunazul, el
+    // Blanco (el Reposado y el Añejo llevan otros colores).
+    [/\bglenlivet\b(?=[\s\S]*12)/i,                 'glenlivet'],
+    [/\bnolet['’]?s\b(?![\s\S]*\breserve\b)/i,      'nolets'],
+    [/\bcourvoisier\b(?=[\s\S]*\bvs\b)/i,           'courvoisier'],
+    [/\bmontenegro\b/i,                            'montenegro'],
+    [/\bbeefeater\b(?![\s\S]*\b(24|pink|blood|peach|zesty)\b)/i, 'beefeater'],
+    [/\bmeiomi\b(?=[\s\S]*\bpinot\s*noir\b)/i,      'meiomi'],
+    [/\blunazul\b(?=[\s\S]*\bblanco\b)/i,           'lunazul'],
     [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
     [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
     [/\bcaravella\b/i,                             'caravella'],

@@ -1661,6 +1661,34 @@ por su rojo y cortada por los lados de su etiqueta (girada como
 rectángulo, sus puntas se salían). Prueba: el grupo de la tanda 12 de
 `test-silueta-marcas`, con lo corregido.
 
+**La tanda 13** (aprobada y en main el 2026-12-10; las formas guardadas las
+cambia Axel a mano): de ocho fotos suyas, todas siluetas NUEVAS y
+suavizadas como la 9, cada una sólo en la botella de su foto. The
+Glenlivet 12 (`glenlivet`, la Double Oak; el 18 y el Founder's Reserve,
+fuera), Nolet's Silver (`nolets`; el Reserve, fuera), Courvoisier VS
+(`courvoisier`, foto de 1 L; el VSOP y el XO, fuera), Amaro Montenegro
+(`montenegro`), Beefeater London Dry (`beefeater`, foto de 1 L; el 24 y
+los de sabor, fuera; el texto del medallón con `circulo`, como Paddy's),
+Meiomi Pinot Noir (`meiomi`, ANTES que la regla de "pinot noir"; el oso
+CALCADO), Lunazul Blanco (`lunazul`; el lobo, los aros del medallón y el
+agave del sello, CALCADOS) y Hendrick's (`hendricks`, antes
+`apothecary_squat`; foto de 1 L, la 750 es la misma botella más chica; el
+ramo de enebro y las rúbricas de GIN, CALCADOS). **Un texto que se lee de
+abajo arriba** (100% DE AGAVE en la tira del cuello de Lunazul) es una
+barra con `rot: 90`: se mide acostada (su largo es lo que sube, su grueso
+lo ancho de las letras) y se gira. Lo diagonal de la cápsula de
+Hendrick's, igual, a 59.5° y 65°, medido por sus píxeles dorados; los
+textos de sus cintas (SMALL BATCH sube, HANDCRAFTED baja), con `rot` y
+`arco`. No van: la filigrana gris de Hendrick's, el relieve del hombro, el
+1823 / HECHO EN MEXICO de Lunazul, sus firmas, y las letras del aro del
+sello de Lunazul (no se leen en la foto). Las herramientas, en el
+scratchpad (`bin13/`): `caja.py` (lo que cumple un color en una caja y sus
+palabras), `trazo.py` (calcar con una máscara escrita a mano),
+`arcotxt.py` (un renglón curvo: cuerda, grueso y flecha), `gen.js` (de lo
+medido a las marcas, con `vertical`) y `detalle.js` (la foto y el dibujo
+encima, por franjas). Prueba: el grupo de la tanda 13 de
+`test-silueta-marcas`.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

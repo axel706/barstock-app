@@ -638,5 +638,56 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     cinta[0].puntos.every(([x]) => x >= -0.671 && x <= 0.769) && !Mk('paddys').some(m => m.rot && m.y && m.y[1] < 0.18), cinta.length);
 }
 
+// ── Tanda 13 (2026-12-10): The Glenlivet 12, Nolet's Silver, Courvoisier
+// VS, Amaro Montenegro, Beefeater, Meiomi Pinot Noir, Lunazul Blanco y
+// Hendrick's ────────────────────────────────────────────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['glenlivet', 'nolets', 'courvoisier', 'montenegro', 'beefeater', 'meiomi', 'lunazul', 'hendricks'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'forma', 'ovalo', 'roto', 'pend', 'dibujo', 'puntos', 'justo', 'true', 'circulo'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de las locaciones.
+  const casos = [['Glenlivet 12yr Scotch', 'glenlivet'], ["Nolet's Silver Gin", 'nolets'], ['Courvoisier Cognac VS', 'courvoisier'],
+    ['Montenegro Amaro', 'montenegro'], ['Beefeater London Dry Gin', 'beefeater'], ['Meiomi Pinot Noir', 'meiomi'],
+    ['Lunazul Blanco Tequila', 'lunazul'], ["Hendrick's Gin", 'hendricks'], ['Hendricks Gin 1L', 'hendricks']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Lo que va en otra botella (o no se ha comparado) no se lleva ésta; y
+  // un pinot noir cualquiera sigue en wine_burgundy.
+  for (const [n, k] of [['Courvoisier VSOP', 'courvoisier'], ["Nolet's Reserve Dry Gin", 'nolets'], ['Glenlivet 18', 'glenlivet'],
+    ['Beefeater 24', 'beefeater'], ['Lunazul Reposado', 'lunazul'], ['Meiomi Chardonnay', 'meiomi']])
+    prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
+  prueba('un pinot noir que no es Meiomi sigue en wine_burgundy', A.byRules({ item: 'La Crema Pinot Noir' }).shape === 'wine_burgundy');
+
+  const Mk = (k) => B.PROFILES[k].marcas;
+  // 100% DE AGAVE de la tira del cuello de Lunazul se lee de abajo arriba:
+  // una barra girada 90°, dibujada girada.
+  const vert = Mk('lunazul').filter(m => m.tipo === 'texto' && m.rot === 90);
+  prueba('Lunazul: 100% DE AGAVE va girado 90° en el cuello, con sus tres palabras',
+    vert.length === 1 && vert[0].y[0] > 0.85 && JSON.stringify(vert[0].renglones[0].palabras) === '[4,2,5]', JSON.stringify(vert));
+  prueba('Lunazul: y se dibuja girado', /<g transform="rotate\(-90(\.0+)? /.test(B.marcasFor('lunazul', W, H, PAD)));
+  // HENDRICK'S dorado de la cápsula va en diagonal (sube unos 60°).
+  const cap = Mk('hendricks').filter(m => m.tipo === 'texto' && m.y[0] > 0.85);
+  prueba("Hendrick's: los HENDRICK'S de la cápsula van en diagonal (55°–70°)",
+    cap.length === 2 && cap.every(m => m.rot >= 55 && m.rot <= 70), JSON.stringify(cap.map(m => m.rot)));
+  // SMALL BATCH y HANDCRAFTED siguen su cinta: uno sube, el otro baja, en arco.
+  const cintas = Mk('hendricks').filter(m => m.tipo === 'texto' && m.y[0] > 0.49 && m.y[1] < 0.53);
+  prueba("Hendrick's: SMALL BATCH sube y HANDCRAFTED baja, los dos en arco",
+    cintas.length === 2 && cintas.some(m => m.rot > 10 && m.arco > 0) && cintas.some(m => m.rot < -10 && m.arco > 0), JSON.stringify(cintas.map(m => [m.rot, m.arco])));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
