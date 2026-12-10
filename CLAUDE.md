@@ -1393,8 +1393,8 @@ campo: lo hace `rename_inventory_item` (migración 038) en una sola
 transacción, por locación, y lo compartido en la cuenta (códigos de
 barras, siluetas) sólo si ninguna otra locación usa el nombre viejo.
 Probada contra un Postgres 16 de verdad. **Renombrar a un nombre que
-dejó restos** (migración 054, 2026-12-10; la aplica quien Axel diga,
-no asumas que está corrida): corregir una errata ("Casmigos" →
+dejó restos** (migración 054, corrida el 2026-12-10 por una sesión en
+la nube con permiso de Axel y comprobada: una sola función, la nueva): corregir una errata ("Casmigos" →
 "Casamigos" en Crown) lo rechazaba el índice único de `item_shapes`,
 porque la cuenta ya tenía una silueta con el nombre bueno (la de otra
 locación). Ahora esa silueta y la imagen del nombre nuevo se quedan, las
