@@ -98,6 +98,15 @@ function entorno(o) {
     prueba('no borra nada más que esas zonas', (c.match(/delete from/g) || []).length === 1);
     const tablas = (t) => (t.match(/public\.[a-z_]+|'[a-z_]+'/g) || []).map(x => x.replace(/public\.|'/g, '')).filter((x, i, a) => a.indexOf(x) === i).sort().join(' ');
     prueba('y toca las mismas tablas que la 038', tablas(c).replace(' count_zones_viejas', '') === tablas(c38), tablas(c));
+
+    // La 055, el mismo día: item_activity es una VISTA agrupada sobre
+    // inventory_snapshots, y un update sobre ella falla siempre ("cannot
+    // update view"). Con ella en la lista, renombrar no funcionó nunca.
+    const f55 = 'database/migrations/055_rename_sin_la_vista.sql';
+    const c55 = (fs.existsSync(path.join(RAIZ, f55)) ? leer(f55) : '').replace(/^\s*--.*$/gm, '');
+    prueba('055: la función ya no intenta actualizar item_activity', /create or replace function public\.rename_inventory_item\(/.test(c55) && !/item_activity/.test(c55));
+    prueba('055: y es la 054 en todo lo demás', c55.replace(/\s+/g, ' ') === c.replace(" 'item_activity',", '').replace(/\s+/g, ' '));
+    prueba('055: sí renombra inventory_snapshots, de donde sale la vista', /'inventory_snapshots', 'count_corrections', 'count_zones',\s*'marginedge_links'/.test(c55));
     prueba('sigue negándose si ya hay un producto con ese nombre aquí', /There is already an item called/.test(c));
   }
 

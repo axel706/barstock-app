@@ -1394,7 +1394,14 @@ transacción, por locación, y lo compartido en la cuenta (códigos de
 barras, siluetas) sólo si ninguna otra locación usa el nombre viejo.
 Probada contra un Postgres 16 de verdad. **Renombrar a un nombre que
 dejó restos** (migración 054, corrida el 2026-12-10 por una sesión en
-la nube con permiso de Axel y comprobada: una sola función, la nueva): corregir una errata ("Casmigos" →
+la nube con permiso de Axel y comprobada: una sola función, la nueva; y la 055, el mismo día, SIN
+CORRER hasta que Axel diga: `item_activity` es una VISTA agrupada sobre
+`inventory_snapshots` y la 038 la tenía en su lista de tablas, así que
+el update fallaba siempre con "cannot update view" y renombrar no
+funcionó nunca; la 054 se probó en un Postgres local donde se había
+creado como tabla y por eso pasó. **Antes de dar por buena una función
+de la base, pedir en la base de verdad el plan (EXPLAIN, sin ejecutar)
+de cada sentencia con el rol `authenticated`**): corregir una errata ("Casmigos" →
 "Casamigos" en Crown) lo rechazaba el índice único de `item_shapes`,
 porque la cuenta ya tenía una silueta con el nombre bueno (la de otra
 locación). Ahora esa silueta y la imagen del nombre nuevo se quedan, las
