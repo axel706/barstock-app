@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-234024",
+    "items": [
+      "Count panel: own bottle shapes for 8 wines",
+      "Whitehaven, DAOU, Belle Glos, J. Lohr and more"
+    ]
+  },
+  {
     "build": "20261209-223920",
     "items": [
       "Count panel: own bottle shapes for 8 more bottles",
@@ -186,12 +193,6 @@
     "build": "20261207-105638",
     "items": [
       "Mimosa Open Bar events now suggest how much prosecco to add"
-    ]
-  },
-  {
-    "build": "20261207-094547",
-    "items": [
-      "Mimosa Open Bar is recognized in TripleSeat events"
     ]
   }
 ]

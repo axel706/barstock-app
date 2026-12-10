@@ -65,11 +65,13 @@ console.log('\nRiesling y Gewurztraminer la reciben; los demas blancos no');
 {
   new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-assign.js'), 'utf8'))();
   const A = window.BarStockBottleAssign;
-  for (const n of ['J. Lohr Bay Mist White Riesling', 'Chateau Ste Michelle Riesling', 'Trimbach Gewurztraminer', 'Hugel Gewürztraminer']) {
+  // J. Lohr y White Haven ya tienen silueta propia (tanda 14, 2026-12-10):
+  // la regla de la uva se prueba con otros nombres.
+  for (const n of ['Dr. Loosen Riesling', 'Chateau Ste Michelle Riesling', 'Trimbach Gewurztraminer', 'Hugel Gewürztraminer']) {
     const a = A.byRules({ item: n, category: 'Wine' });
     prueba(n, a.shape === K, a.shape);
   }
-  for (const n of ['White Haven Sauvignon Blanc', 'Paul Hobbs Chardonnay', 'Santa Margherita Pinot Grigio']) {
+  for (const n of ['Kim Crawford Sauvignon Blanc', 'Paul Hobbs Chardonnay', 'Santa Margherita Pinot Grigio']) {
     const a = A.byRules({ item: n, category: 'Wine' });
     prueba(n + ' sigue en Burgundy', a.shape === 'wine_burgundy', a.shape);
   }

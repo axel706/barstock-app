@@ -252,6 +252,23 @@
     [/\bbeefeater\b(?![\s\S]*\b(24|pink|blood|peach|zesty)\b)/i, 'beefeater'],
     [/\bmeiomi\b(?=[\s\S]*\bpinot\s*noir\b)/i,      'meiomi'],
     [/\blunazul\b(?=[\s\S]*\bblanco\b)/i,           'lunazul'],
+    // Tanda 14 (2026-12-10), ocho vinos. Van ANTES que las reglas de la uva
+    // (riesling, pinot noir, chardonnay, sauvignon blanc, cabernet), que los
+    // mandaban a las genéricas. Cada una sólo en la botella de su foto: de
+    // Smith & Hook, el Reserve (el Cabernet a secas no se ha visto); de DAOU,
+    // el Cabernet de Paso Robles (el Reserve y Soul of a Lion son otras);
+    // de Browne, el Cabernet (en el inventario sólo está el Pinot, que es
+    // otra botella y se queda en wine_burgundy). White Haven se escribe con
+    // espacio en el inventario. Belle Glos lleva la cera y la etiqueta
+    // octagonal en todos sus viñedos: la foto es Las Alturas.
+    [/\bsmith\s*(&|and)?\s*hook\b(?=[\s\S]*\breserve\b)/i, 'smith_hook'],
+    [/\bwhite\s*haven\b(?=[\s\S]*\bsauvignon\s*blanc\b)/i, 'whitehaven'],
+    [/\bdaou\b(?=[\s\S]*\bcabernet\b)(?![\s\S]*\b(reserve|soul|patrimony)\b)/i, 'daou'],
+    [/\bbrowne\b(?=[\s\S]*\bcabernet\b)/i,          'browne'],
+    [/\bjasci\b(?=[\s\S]*\bmontepulciano\b)/i,      'jasci'],
+    [/\bwilliam\s*hill\b(?=[\s\S]*\bchardonnay\b)/i, 'william_hill'],
+    [/\bj\.?\s*lohr\b(?=[\s\S]*\briesling\b)/i,     'jlohr'],
+    [/\bbelle\s*glos\b(?=[\s\S]*\bpinot\s*noir\b)/i, 'belle_glos'],
     [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
     [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
     [/\bcaravella\b/i,                             'caravella'],

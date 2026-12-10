@@ -1689,6 +1689,33 @@ medido a las marcas, con `vertical`) y `detalle.js` (la foto y el dibujo
 encima, por franjas). Prueba: el grupo de la tanda 13 de
 `test-silueta-marcas`.
 
+**La tanda 14** (en develop, esperando la lámina; las formas guardadas las
+cambia Axel a mano): ocho VINOS de fotos suyas, todas siluetas NUEVAS, con
+sus reglas ANTES que las de la uva (riesling, pinot noir, chardonnay,
+sauvignon blanc, cabernet), que los mandaban a las genéricas. Smith & Hook
+Reserve (`smith_hook`; sólo con "Reserve": el Cabernet a secas de Crown no
+se ha comparado; sin etiqueta de papel, lo impreso en el vidrio con SMITH
+en ∩ y HOOK en ∪), Whitehaven Sauvignon Blanc (`whitehaven`; en el
+inventario "White Haven", con espacio; el ancla CALCADA), DAOU Cabernet
+(`daou`; el Reserve y Soul of a Lion, fuera; la villa CALCADA), Browne
+Cabernet (`browne`; en el inventario sólo está el Pinot Noir de Browne,
+que es OTRA botella y sigue en wine_burgundy; la etiqueta es un panel al
+frente, con los costados a la vista, y sus letras chicas, borrosas en la
+foto, se midieron con el contraste subido), Jasci Montepulciano (`jasci`;
+los trazos de la cápsula, cada uno con su `rot`; la mano y la rama
+CALCADAS), William Hill Chardonnay (`william_hill`; la piedra gris
+CALCADA), J. Lohr Riesling (`jlohr`; nubes, olas y rocas CALCADAS) y Belle
+Glos (`belle_glos`, de la foto de Las Alturas: la cera y la etiqueta
+octagonal son de todos sus viñedos, pero los tres renglones de abajo son
+del largo de Las Alturas). **Una palabra mucho más ancha o más angosta que
+las demás va en su propia marca** (WILLIAM y HILL, J. y LOHR): las
+palabras de un renglón se reparten por su número de letras. Las
+herramientas, en el scratchpad (`bin14/`): `bordes.py` (los bordes de
+arriba y de abajo de una etiqueta por columna), `ren.py` (las palabras de
+un renglón por una máscara), `seg.py` (la altura del centro por tramos) y
+`arcoclaro.py` (el arco de un texto claro). Prueba: el grupo de la tanda
+14 de `test-silueta-marcas`.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

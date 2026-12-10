@@ -689,5 +689,66 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     cintas.length === 2 && cintas.some(m => m.rot > 10 && m.arco > 0) && cintas.some(m => m.rot < -10 && m.arco > 0), JSON.stringify(cintas.map(m => [m.rot, m.arco])));
 }
 
+// ── Tanda 14 (2026-12-10): ocho vinos. Smith & Hook Reserve, Whitehaven
+// Sauvignon Blanc, DAOU Cabernet, Browne Cabernet, Jasci Montepulciano,
+// William Hill Chardonnay, J. Lohr Riesling y Belle Glos ──────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['smith_hook', 'whitehaven', 'daou', 'browne', 'jasci', 'william_hill', 'jlohr', 'belle_glos'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 7 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'forma', 'ovalo', 'roto', 'pend', 'dibujo', 'puntos', 'justo', 'true', 'circulo'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario (White Haven con espacio).
+  const casos = [['Smith & Hook Reserve Cabernet Sauvignon', 'smith_hook'], ['White Haven Sauvignon Blanc', 'whitehaven'],
+    ['Daou Cabernet Sauvignon', 'daou'], ['Daou Paso Robles Cabernet Sauvignon', 'daou'], ['Jasci Montepulciano 2017', 'jasci'],
+    ['William Hill Chardonnay', 'william_hill'], ['J Lohr Riesling', 'jlohr'], ['J. Lohr Bay Mist Riesling', 'jlohr'],
+    ['Belle Glos Clark & Telephone Vineyard Pinot Noir 2023', 'belle_glos'], ['Browne Family Cabernet Sauvignon', 'browne']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Lo que no es la botella de la foto no se la lleva: el Pinot de Browne
+  // (la foto es el Cabernet), el Smith & Hook sin Reserve (no se ha visto),
+  // el Reserve de DAOU, el Chardonnay de J. Lohr. Y las uvas a secas siguen
+  // en sus genéricas.
+  for (const [n, k] of [['Browne Family Vineyards Pinot Noir Heritage Willamette 2015', 'browne'], ['Smith Hook Cabernet Sauvignon', 'smith_hook'],
+    ['Daou Reserve Cabernet Sauvignon', 'daou'], ['J Lohr Chardonnay', 'jlohr'], ['William Hill Cabernet Sauvignon', 'william_hill']])
+    prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
+  prueba('el Pinot de Browne sigue en wine_burgundy', A.byRules({ item: 'Browne Family Vineyards Pinot Noir Heritage Willamette 2015' }).shape === 'wine_burgundy');
+  prueba('un riesling cualquiera sigue en wine_flute', A.byRules({ item: 'Chateau Ste Michelle Riesling' }).shape === 'wine_flute');
+  prueba('un cabernet cualquiera sigue en bordeaux', A.byRules({ item: 'Caymus Cabernet Sauvignon' }).shape === 'bordeaux');
+
+  const Mk = (k) => B.PROFILES[k].marcas;
+  const textos = (k) => Mk(k).filter(m => m.tipo === 'texto');
+  // Smith & Hook no tiene etiqueta de papel: lo impreso en el vidrio va en
+  // un círculo, SMITH por arriba (∩) y HOOK por abajo (∪).
+  const smith = textos('smith_hook').find(m => m.y[0] > 0.53 && m.y[1] < 0.57);
+  const hook = textos('smith_hook').find(m => m.y[0] > 0.46 && m.y[1] < 0.5);
+  prueba('Smith & Hook: SMITH en arco hacia arriba y HOOK hacia abajo', !!smith && !!hook && smith.arco > 0 && hook.arco < 0,
+    JSON.stringify([smith && smith.arco, hook && hook.arco]));
+  // WILLIAM y HILL se miden aparte (anchos de letra muy distintos) en el
+  // MISMO renglón.
+  const wh = textos('william_hill').filter(m => m.y[0] === 0.339);
+  prueba('William Hill: WILLIAM y HILL, dos marcas en el mismo renglón', wh.length === 2, wh.length);
+  // La etiqueta de Browne es un panel al frente: sus costados se ven, no
+  // da la vuelta (nada pasa de ±0.9).
+  const br = Mk('browne').find(m => m.tipo === 'dibujo' && m.puntos.some(q => q[1] > 0.53 && q[1] < 0.55));
+  prueba('Browne: la etiqueta no da la vuelta (sus costados, dentro de ±0.9)',
+    !!br && br.puntos.every(q => Math.abs(q[0]) <= 0.9), br ? JSON.stringify(br.puntos.map(q => q[0])) : 'no está');
+  // Jasci: las letras sueltas de la cápsula van giradas, cada una a su ángulo.
+  const gir = textos('jasci').filter(m => m.y[0] > 0.8 && m.rot);
+  prueba('Jasci: los trazos de la cápsula van girados (al menos tres)', gir.length >= 3, JSON.stringify(gir.map(m => m.rot)));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

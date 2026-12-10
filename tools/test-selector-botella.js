@@ -97,7 +97,9 @@ grupo('3 · en el telefono es una hoja');
   prueba('y la de su categoria', sug.some(x => x.endsWith('Its category')), sug.join(' '));
   prueba('la actual sale marcada', !!d.querySelector('#bpRej .bp-c.on[data-k="grey_goose"]'));
   const q = d.getElementById('bpQ');
-  q.value = 'don'; q.dispatchEvent(new w.Event('input'));
+  // "julio" y no "don": desde la tanda 14, "William Hill Chardonnay"
+  // también lleva "don" (charDONnay), y es correcto que salga.
+  q.value = 'julio'; q.dispatchEvent(new w.Event('input'));
   const tras = [...d.querySelectorAll('#bpRej .bp-c')].map(c => c.dataset.k);
   prueba('escribir filtra', tras.length === 3 && tras.every(k => /don_julio/.test(k)), tras.join(' '));
   prueba('y quita las sugeridas', !/Suggested/.test(d.getElementById('bpRej').textContent));
