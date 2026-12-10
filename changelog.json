@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-191548",
+    "items": [
+      "Home opens faster and keeps your place in the cards"
+    ]
+  },
+  {
     "build": "20261209-190621",
     "items": [
       "Behind-the-scenes fixes"
@@ -184,12 +190,6 @@
     "build": "20261205-214026",
     "items": [
       "The app opens at the top again"
-    ]
-  },
-  {
-    "build": "20261205-144220",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]

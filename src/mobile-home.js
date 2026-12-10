@@ -2241,15 +2241,7 @@
 
     const cards = tarjetas();
 
-    // Las cifras y la tarjeta de Toast se CONSERVAN entre repintados: el
-    // Home se rehace entero cada vez que llega algo (el LIVE, Toast, la
-    // lista…), y rehacerlas creaba sus logos de nuevo: en el iPhone
-    // parpadeaban y la tarjeta saltaba al entrar a la app (Axel,
-    // 2026-11-18, en vídeo). Se apartan antes y vuelven a su sitio
-    // después; sus pintar*() sólo reescriben si algo cambió.
-    const guardadas = ['mhCifras', 'mhVentas', 'mhTrip', 'mhMe'].map(id => host.querySelector('#' + id)).filter(Boolean);
-
-    host.innerHTML = `
+    const html = `
       <div class="m-body">
         <div class="m-daterow">
           <span class="m-day">${esc(saludo())}</span>
@@ -2295,6 +2287,34 @@
           <div id="mhCamb" hidden></div>
         </div>
       </div>`;
+
+    // Si el armazón sale IGUAL que el que ya está puesto, no se toca la
+    // página (2026-12-10). refresh() llega por muchos caminos (el LIVE,
+    // Toast, las entregas, los eventos, la firma de vigilar…) y cada uno
+    // rehacía el Home entero: medido al arrancar, 16 veces en dos
+    // segundos, 10 de ellas con el mismo HTML letra por letra. Reponerlo
+    // tiraba el carrusel a su primera tarjeta, y band-dock volvía a medir
+    // la pantalla cada vez (25–45 ms con la CPU del teléfono). Los
+    // botones de las tarjetas sí se vuelven a atar: llaman a funciones de
+    // `cards`, que es una lista nueva en cada vuelta. Y lo que tiene su
+    // propio pintado (las cifras, Toast, las pestañas) sigue abajo como
+    // siempre: cada uno sabe si cambió.
+    if (host._mhHtml === html && host.querySelector('#mhRail') && host.querySelector('#mhSearch')) {
+      atarTarjetas(host, cards);
+      pintarCifras(host);
+      pintarVentas(host);
+      pintarSecciones(host);
+      return;
+    }
+    // Las cifras y la tarjeta de Toast se CONSERVAN entre repintados: el
+    // Home se rehace entero cada vez que llega algo (el LIVE, Toast, la
+    // lista…), y rehacerlas creaba sus logos de nuevo: en el iPhone
+    // parpadeaban y la tarjeta saltaba al entrar a la app (Axel,
+    // 2026-11-18, en vídeo). Se apartan antes y vuelven a su sitio
+    // después; sus pintar*() sólo reescriben si algo cambió.
+    const guardadas = ['mhCifras', 'mhVentas', 'mhTrip', 'mhMe'].map(id => host.querySelector('#' + id)).filter(Boolean);
+    host.innerHTML = html;
+    host._mhHtml = html;
 
     guardadas.forEach(viejo => {
       const nuevo = host.querySelector('#' + viejo.id);
@@ -3523,6 +3543,15 @@
     const D = window.BarStockBandDock;
     if (bus && D) D.enganchar({ pantalla: host, barra: bus, desvanecer: [host.querySelector('.m-daterow')] });
 
+    atarTarjetas(host, cards);
+    puntos(host);
+  }
+
+  // Los botones de las tarjetas, aparte: render los vuelve a atar cuando
+  // el armazón no cambió (las funciones son de la lista nueva de
+  // tarjetas). Todo con `onclick =`, que sustituye: atar dos veces no
+  // dobla nada.
+  function atarTarjetas(host, cards) {
     host.querySelectorAll('[data-go]').forEach(b => {
       const c = cards[Number(b.dataset.go)];
       if (c && c.go) b.onclick = (ev) => { ev.stopPropagation(); c.go(); };
@@ -3551,8 +3580,6 @@
       const p = cards[ci] && cards[ci].prov && cards[ci].prov[pi];
       if (p && p.go) b.onclick = (ev) => { ev.stopPropagation(); p.go(); };
     });
-
-    puntos(host);
   }
 
   // ── La cuenta de "On the shelf" ──────────────────────────────────
