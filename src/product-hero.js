@@ -157,6 +157,10 @@
   const _grandes = new Map();
   // La botella B: lo mismo que siluetaGrande (contorno, nivel, marcas y
   // asa), pintado con volumen. `y` es la línea del líquido (null, vacía).
+  // El orden es color → bordes oscuros → marcas (Axel, 2026-12-10, lámina
+  // "dark edges and label order", C): con las marcas debajo, el degradado
+  // velaba las de las orillas. Y los bordes, un 35 % más claros (.45 en
+  // vez de .7) y más angostos (21 % del ancho en vez de 26 %).
   function profunda(id, W, H, d, asa, marcas, chispa, y, color) {
     const yy = y == null ? null : y.toFixed(1);
     return `
@@ -174,9 +178,9 @@
             ${yy != null ? `<rect x="0" y="${yy}" width="${W}" height="${H}" fill="url(#${id}l)"/>
             <rect x="0" y="${yy}" width="${W}" height="${H}" fill="url(#${id}g)"/>
             <rect x="0" y="${(y - 1).toFixed(1)}" width="${W}" height="3" fill="#fff" fill-opacity=".45" filter="url(#${id}f2)"/>` : ''}
-            <g class="m-bot-marcas">${marcas}</g>
-            <path d="${d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="${(W * 0.26).toFixed(1)}" filter="url(#${id}f6)"/>
+            <path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${(W * 0.21).toFixed(1)}" filter="url(#${id}f6)"/>
             <path d="${d}" fill="none" stroke="${color}" stroke-opacity=".9" stroke-width="3" filter="url(#${id}f2)"/>
+            <g class="m-bot-marcas">${marcas}</g>
             ${chispa ? `<circle cx="${chispa.x.toFixed(1)}" cy="${chispa.y.toFixed(1)}" r="6" fill="#fff" fill-opacity=".25" filter="url(#${id}f2)"/>
             <circle cx="${chispa.x.toFixed(1)}" cy="${chispa.y.toFixed(1)}" r="2.2" fill="#fff"/>` : ''}
           </g>

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261210-082625",
+    "items": [
+      "Product screen: lighter bottle edges, labels on top"
+    ]
+  },
+  {
     "build": "20261210-002030",
     "items": [
       "Product screen: the bottle has depth and a sparkle"
@@ -186,12 +192,6 @@
     "build": "20261207-111107",
     "items": [
       "Mimosa Open Bar events suggest how much prosecco to add",
-      "Event suggestions use the new six-month measurement"
-    ]
-  },
-  {
-    "build": "20261207-110719",
-    "items": [
       "Event suggestions use the new six-month measurement"
     ]
   }

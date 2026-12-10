@@ -15,6 +15,7 @@
  *   4. El destello cae DENTRO del vidrio, en cualquier forma: sale del
  *      hombro de cada silueta, no de una altura fija.
  *   5. El nivel y las marcas siguen ahí: es el mismo medidor.
+ *   6. Las marcas van ENCIMA de los bordes oscuros (lámina C).
  *
  *   node tools/test-botella-profunda.js
  */
@@ -70,6 +71,13 @@ const yDe = (o) => +(o.match(/<rect x="0" y="([\d.]+)"/) || [])[1];
 prueba('más botellas, el líquido más arriba', yDe(lleno) < yDe(mitad), yDe(lleno) + ' / ' + yDe(mitad));
 prueba('vacía, sin líquido', !/<rect x="0" y=/.test(PH.siluetaGrande(Object.assign({}, r, { onHand: 0 }), '#fff', true)));
 prueba('con sus marcas', /class="m-bot-marcas"><[^>]+cp-/.test(s));
+
+console.log('\n6 · las marcas, encima de los bordes oscuros (lámina C)');
+// Con las marcas debajo, el degradado velaba las de las orillas.
+const iMarcas = s.indexOf('class="m-bot-marcas"'), iBorde = s.indexOf('stroke="#000"');
+prueba('las marcas van después (encima) de los bordes oscuros', iMarcas > iBorde && iBorde > 0, iMarcas + ' / ' + iBorde);
+const op = +(s.match(/stroke="#000" stroke-opacity="([\d.]+)"/) || [])[1];
+prueba('los bordes, más claros que la primera versión (.7)', op > 0 && op <= 0.5, op);
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

@@ -1458,7 +1458,11 @@ SIGUIENDO el contorno (un trazo grueso desenfocado y recortado por la
 silueta: un degradado de lado a lado no oscurece el cuello), el borde
 encendido en el color del nivel y un destello en el hombro, que sale de
 la forma (justo encima de donde el cuerpo llega al 80 % de su ancho), no
-de una altura fija. Es el MISMO medidor: nivel, marcas y asa no cambian.
+de una altura fija. **El orden es color → bordes oscuros → marcas**
+(Axel, el mismo día, lámina "dark edges and label order", C): con las
+marcas debajo, el degradado velaba las de las orillas; y los bordes, un
+35 % más claros (.45) y más angostos (21 % del ancho). Es el MISMO
+medidor: nivel, marcas y asa no cambian.
 **La lista de "Do we have" NO lo lleva**: pinta hasta 40 botellas y cada
 desenfoque cuesta; se mide primero en la grande. Prueba:
 `test-botella-profunda`.
