@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 223 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 224 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1447,6 +1447,22 @@ por `BarStockItemEdit.borrar()`: respaldo de Time Machine antes, y sin
 respaldo no borra (el `Delete` del escritorio borraba sin rastro hasta
 el 2026-11-13).
 
+**La botella con volumen** (Axel, 2026-12-10, lámina "Bottles with
+depth", B sin la raya de reflejo: "no me encanta la línea blanca […] el
+destello sí"): la botella GRANDE de la pantalla de producto
+(`product-hero.html(r, { grande: true })`, teléfono y panel del
+escritorio) se pinta con `siluetaGrande(r, color, true)` → `profunda`: el
+vidrio vacío oscuro, el líquido saturado que se oscurece hacia el fondo
+con una luz dentro, su superficie que brilla, los bordes oscuros
+SIGUIENDO el contorno (un trazo grueso desenfocado y recortado por la
+silueta: un degradado de lado a lado no oscurece el cuello), el borde
+encendido en el color del nivel y un destello en el hombro, que sale de
+la forma (justo encima de donde el cuerpo llega al 80 % de su ancho), no
+de una altura fija. Es el MISMO medidor: nivel, marcas y asa no cambian.
+**La lista de "Do we have" NO lo lleva**: pinta hasta 40 botellas y cada
+desenfoque cuesta; se mide primero en la grande. Prueba:
+`test-botella-profunda`.
+
 **Las marcas de la botella** (Axel, 2026-11-21, lámina A2·7): una
 silueta puede llevar `marcas` (etiquetas, sello, renglones de texto, a
 su altura), y el panel de conteo las pinta sobre el líquido para contar
@@ -1911,7 +1927,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 223 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 224 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

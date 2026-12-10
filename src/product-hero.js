@@ -155,7 +155,47 @@
   // mentirían, así que una genérica sale lisa.
   const GRANDE = { h: 230, pad: 6 };
   const _grandes = new Map();
-  function siluetaGrande(r, color) {
+  // La botella B: lo mismo que siluetaGrande (contorno, nivel, marcas y
+  // asa), pintado con volumen. `y` es la línea del líquido (null, vacía).
+  function profunda(id, W, H, d, asa, marcas, chispa, y, color) {
+    const yy = y == null ? null : y.toFixed(1);
+    return `
+      <div class="m-bot m-bot-grande m-bot-prof">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+          <defs>
+            <clipPath id="${id}"><path d="${d}"/></clipPath>
+            <filter id="${id}f6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="${id}f2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+            <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".95"/><stop offset="1" stop-color="${color}" stop-opacity=".55"/></linearGradient>
+            <radialGradient id="${id}g" cx=".35" cy=".45" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          </defs>
+          <path d="${d}" fill="#05080d" fill-opacity=".55"/>
+          <g clip-path="url(#${id})">
+            ${yy != null ? `<rect x="0" y="${yy}" width="${W}" height="${H}" fill="url(#${id}l)"/>
+            <rect x="0" y="${yy}" width="${W}" height="${H}" fill="url(#${id}g)"/>
+            <rect x="0" y="${(y - 1).toFixed(1)}" width="${W}" height="3" fill="#fff" fill-opacity=".45" filter="url(#${id}f2)"/>` : ''}
+            <g class="m-bot-marcas">${marcas}</g>
+            <path d="${d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="${(W * 0.26).toFixed(1)}" filter="url(#${id}f6)"/>
+            <path d="${d}" fill="none" stroke="${color}" stroke-opacity=".9" stroke-width="3" filter="url(#${id}f2)"/>
+            ${chispa ? `<circle cx="${chispa.x.toFixed(1)}" cy="${chispa.y.toFixed(1)}" r="6" fill="#fff" fill-opacity=".25" filter="url(#${id}f2)"/>
+            <circle cx="${chispa.x.toFixed(1)}" cy="${chispa.y.toFixed(1)}" r="2.2" fill="#fff"/>` : ''}
+          </g>
+          <path d="${d}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+          ${asa ? `<path class="m-bot-asa" d="${asa}" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linejoin="round"/>` : ''}
+        </svg>
+      </div>`;
+  }
+
+  // `vol` (Axel, 2026-12-10, lámina "Bottles with depth", B sin la raya
+  // de reflejo, con el destello): la botella con volumen. El vidrio vacío
+  // oscuro, el líquido saturado que se oscurece hacia el fondo con una luz
+  // dentro, su superficie que brilla, los bordes oscuros SIGUIENDO el
+  // contorno (un trazo grueso desenfocado y recortado por la silueta: un
+  // degradado de lado a lado no oscurecía el cuello), el borde encendido
+  // en el color del nivel y un destello en el hombro. Sólo la botella
+  // grande de la pantalla de producto: la lista de "Do we have" pinta hasta
+  // 40 y cada desenfoque cuesta; primero se mide aquí.
+  function siluetaGrande(r, color, vol) {
     const V = window.BarStockBottleProfiles;
     if (!V || !V.pathFor) return '';
     const key = (r.bottleShape && V.forSize)
@@ -179,6 +219,17 @@
       if (!g.d) return '';
       try { g.asa = V.asaFor ? V.asaFor(key, W0, H, P) : ''; } catch (e) {}
       try { g.marcas = V.marcasFor ? V.marcasFor(key, W0, H, P) : ''; } catch (e) {}
+      // El destello: en el hombro, del lado izquierdo, justo encima de
+      // donde el cuerpo llega a su ancho (bajando desde la tapa). Sale de
+      // la forma, no de una altura fija: en una botella chata o en una
+      // alta, una altura fija caía en el cuello o fuera del vidrio.
+      try {
+        const b = V.boxFor(key, W0, H, P);
+        let y = 0.5;
+        for (let i = 100; i >= 0; i--) if (V.radiusAt(key, i / 100) >= 0.8) { y = i / 100; break; }
+        y = Math.max(0.05, y - 0.04);
+        g.chispa = { x: b.cx - 0.55 * V.radiusAt(key, y) * b.maxR, y: b.base - y * b.usable };
+      } catch (e) {}
       _grandes.set(key, g);
     }
     const W = g.W, d = g.d, asa = g.asa, marcas = g.marcas;
@@ -191,6 +242,7 @@
     if (ratio > 0) { try { yPx = V.yToPx(key, ratio * tope, W, H, P); } catch (e) {} }
 
     const id = 'pg' + Math.random().toString(36).slice(2, 8);
+    if (vol) return profunda(id, W, H, d, asa, marcas, g.chispa, ratio > 0 ? yPx : null, color);
     return `
       <div class="m-bot m-bot-grande">
         <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
@@ -365,7 +417,7 @@
     if (o.grande) {
       return `
       <div class="m-fic m-fic-grande m-fic-${clase(k)}${v ? ' m-fic-conlive' : ''}" style="--nivel:${k.c}">
-        <div class="m-fic-esc">${siluetaGrande(rv, k.c)}${v ? '<span class="m-live m-fic-live"><i></i>Live</span>' : ''}</div>
+        <div class="m-fic-esc">${siluetaGrande(rv, k.c, true)}${v ? '<span class="m-live m-fic-live"><i></i>Live</span>' : ''}</div>
         <div class="m-fic-n">${esc(r.item)}</div>
         <div class="m-fic-s">${esc(sub)}${o.alSub || ''}</div>
         ${o.bajoSub || ''}

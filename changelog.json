@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261210-002030",
+    "items": [
+      "Product screen: the bottle has depth and a sparkle"
+    ]
+  },
+  {
     "build": "20261209-234024",
     "items": [
       "Count panel: own bottle shapes for 8 wines",
@@ -187,12 +193,6 @@
     "build": "20261207-110719",
     "items": [
       "Event suggestions use the new six-month measurement"
-    ]
-  },
-  {
-    "build": "20261207-105638",
-    "items": [
-      "Mimosa Open Bar events now suggest how much prosecco to add"
     ]
   }
 ]
