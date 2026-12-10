@@ -57,6 +57,9 @@
     [/\babsolut\b/i,                              'absolut'],
     [/\btanqueray\b(?![\s\S]*\b(ten|10)\b)/i,        'tanqueray'],
     [/\btanqueray\b/i,                            'shaker_faceted'],
+    // Jose Cuervo Especial (Gold y Silver) tiene su silueta desde la tanda
+    // 12 (2026-12-10); el Tradicional y la Reserva van en otras botellas.
+    [/\b(jose\s*cuervo|cuervo)\b(?![\s\S]*\b(tradicional|reserva|platino)\b)/i, 'jose_cuervo'],
     [/\b(jose\s*cuervo|cuervo)\b/i,               'tequila_tall'],
     // Baileys tiene su forma medida, y va ANTES que la regla de "cream
     // liqueur": "Baileys Irish Cream Liqueur" lleva esas dos palabras y,
@@ -64,6 +67,8 @@
     // apostrofo puede ser el tipografico (asi lo trae el escaner, ver
     // test-escaner-huerfano).
     [/\bbailey['’]?s\b/i,                            'baileys'],
+    // RumChata tiene su silueta desde la tanda 12 (2026-12-10).
+    [/\brum\s*chata\b/i,                          'rumchata'],
     [/\b(rumchata|cream liqueur)\b/i,             'liqueur_cream'],
     // Cointreau salio de esta lista: tiene su forma medida, mas abajo. Si
     // se quedaba aqui, esta regla, que va antes, le ganaba siempre.
@@ -222,6 +227,15 @@
     [/\btamdhu\b/i,                                'tamdhu'],
     // "Stateside Vodka Soda Orange" es una lata: sin forma, como siempre.
     [/\bstateside\b(?![\s\S]*\b(soda|seltzer|can)\b)/i, 'stateside'],
+    // Tanda 12 (2026-12-10). Revivalist: sólo el Jalapeño, el de la foto
+    // (el Garden Gin no se ha comparado). Southern Comfort: la foto es del
+    // 100 Proof, la misma botella que el de siempre.
+    [/\bkentucky\s*tavern\b/i,                    'kentucky_tavern'],
+    [/\bpimm['’]?s\b/i,                            'pimms'],
+    [/\brevivalist\b(?=[\s\S]*\bjalape(n|ñ)o\b)/i,  'revivalist'],
+    [/\bpadd(y|y['’]?s)\b(?=[\s\S]*\b(irish|whiske?y)\b)/i, 'paddys'],
+    [/\b(suntory\s*)?toki\b/i,                     'toki'],
+    [/\bsouthern\s*comfort\b/i,                   'southern_comfort'],
     [/\bangel'?s\s*envy\b/i,                       'angels_envy'],
     [/\bbombay\s*sap+h?ire\b/i,                    'bombay'],
     [/\bcaravella\b/i,                             'caravella'],

@@ -560,5 +560,83 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
 }
 
+// ── Tanda 12 (2026-12-10): Kentucky Tavern, Jose Cuervo Especial, Pimm's,
+// RumChata, Revivalist, Paddy's, Suntory Toki y Southern Comfort ────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['kentucky_tavern', 'jose_cuervo', 'pimms', 'rumchata', 'revivalist', 'paddys', 'toki', 'southern_comfort'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de las locaciones.
+  const casos = [['Kentucky Tavern Bourbon', 'kentucky_tavern'], ['Jose Cuervo Gold Tequila', 'jose_cuervo'], ["Pimm's Cup", 'pimms'],
+    ['Rumchata Cream', 'rumchata'], ['Revivalist Jalapeno Gin 750mL', 'revivalist'], ['Paddy Irish Whiskey', 'paddys'],
+    ['Suntory Toki Japanese Whiskey', 'toki'], ['Southern Comfort New Orleans Whiskey', 'southern_comfort']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Lo que va en otra botella (o no se ha comparado) no se lleva ésta.
+  for (const [n, k] of [['Jose Cuervo Tradicional Silver', 'jose_cuervo'], ['Revivalist Garden Gin 1L', 'revivalist'],
+    ['Baileys Irish Cream Liqueur', 'rumchata']])
+    prueba('"' + n + '" no se lleva ' + k, A.byRules({ item: n }).shape !== k, A.byRules({ item: n }).shape);
+
+  // Ni en la tanda 12 hay palabras, sólo cuántas letras (`circulo` y sus
+  // ángulos, `de` y `a`, son claves).
+  const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'forma', 'ovalo', 'roto', 'pend', 'dibujo', 'puntos', 'justo', 'true', 'circulo'];
+  for (const k of NUEVAS) {
+    const j = JSON.stringify((B.PROFILES[k] || {}).marcas || []);
+    const raras = (j.match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+  }
+
+  // Lo que Axel señaló en la primera lámina (2026-12-10).
+  const Mk = (k) => B.PROFILES[k].marcas;
+  // Kentucky Tavern: "el texto no seguía la inclinación real". KENTUCKY
+  // sube 9° y TAVERN 7°, medidos letra por letra; iban a 3° y planos.
+  const kt = Mk('kentucky_tavern').filter(m => m.tipo === 'texto' && m.y[0] > 0.27 && m.y[1] < 0.35 && m.renglones[0].palabras[0] > 1);
+  prueba('Kentucky Tavern: KENTUCKY y TAVERN suben como en la etiqueta (6°–11°, sin arco)',
+    kt.length === 2 && kt.every(m => m.rot >= 6 && m.rot <= 11 && !m.arco), JSON.stringify(kt.map(m => [m.rot, m.arco])));
+  // Pimm's: "por encima de lo dorado a la izquierda, por debajo y chueco a
+  // la derecha". Fuera de la cúpula, el borde de arriba es UNO y recto.
+  const pim = Mk('pimms')[0].puntos.filter(([x, y]) => y > 0.4 && Math.abs(x) >= 0.33).map(([, y]) => y);
+  prueba("Pimm's: el borde de arriba, fuera de la cúpula, va recto y a la misma altura en los dos lados",
+    pim.length >= 4 && Math.max(...pim) - Math.min(...pim) < 0.0005, JSON.stringify(pim));
+  const cup = Mk('pimms')[0].puntos.filter(([x, y]) => y > 0.4 && Math.abs(x) < 0.33);
+  prueba("Pimm's: la cúpula es simétrica", cup.length >= 5 && cup.every(([x, y]) => cup.some(([x2, y2]) => Math.abs(x2 + x) < 1e-9 && Math.abs(y2 - y) < 1e-9)));
+  // Paddy's: "el texto del círculo no seguía la orientación". Cada palabra
+  // del círculo es un trazo cuyos puntos caen TODOS en su círculo.
+  const circ = Mk('paddys').filter(m => m.tipo === 'texto' && m.circulo);
+  prueba("Paddy's: las palabras del círculo van con `circulo` (8 renglones)", circ.length === 8, circ.length);
+  {
+    const { maxR, usable, cx, base } = B.boxFor('paddys', W, H, PAD);
+    const s = B.marcasFor('paddys', W, H, PAD);
+    const trazos = (s.match(/<path class="cp-barra-arco" d="[^"]*"/g) || []).map((d) => {
+      const n = d.match(/-?\d+\.?\d*/g).map(Number); const pts = [];
+      for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+      return pts;
+    });
+    const enSuCirculo = (pts) => circ.some(m => {
+      const C = m.circulo, ccx = cx + C.x * maxR, ccy = base - C.y * usable, rr = C.r * maxR;
+      return pts.every(([x, y]) => Math.abs(Math.hypot(x - ccx, y - ccy) - rr) < 0.05);
+    });
+    const palabras = circ.reduce((t, m) => t + m.renglones[0].palabras.length, 0);
+    const buenos = trazos.filter(enSuCirculo).length;
+    prueba("Paddy's: cada palabra del círculo se dibuja sobre su círculo", buenos === palabras, buenos + ' de ' + palabras);
+  }
+  // La cinta roja, cortada por los lados de su etiqueta (girada como
+  // rectángulo, sus puntas se salían).
+  const cinta = Mk('paddys').filter(m => m.tipo === 'dibujo' && m.puntos.every(([, y]) => y > 0.11 && y < 0.18));
+  prueba("Paddy's: la cinta roja no se sale de su etiqueta", cinta.length === 1 &&
+    cinta[0].puntos.every(([x]) => x >= -0.671 && x <= 0.769) && !Mk('paddys').some(m => m.rot && m.y && m.y[1] < 0.18), cinta.length);
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

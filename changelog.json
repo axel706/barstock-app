@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261209-213715",
+    "items": [
+      "Count panel: own bottle shapes for 8 more bottles",
+      "Kentucky Tavern, Cuervo, Pimm's, RumChata, Toki and more"
+    ]
+  },
+  {
     "build": "20261209-203816",
     "items": [
       "Running out: rarely sold items now show Add to list"
@@ -185,12 +192,6 @@
     "items": [
       "Written recipes no longer say \"Recipe missing\"",
       "Their drinks now count in Live"
-    ]
-  },
-  {
-    "build": "20261207-005549",
-    "items": [
-      "The cycle card says when a count is overdue"
     ]
   }
 ]

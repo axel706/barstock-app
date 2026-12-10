@@ -1628,6 +1628,39 @@ escudo de Smirnoff. El relieve GRANDE de Stateside (STATESIDE y FEDERAL
 DISTILLING) va. Las firmas, no. Prueba: el grupo de la tanda 11 de
 `test-silueta-marcas` y el No. 21 en `test-silueta-smirnoff`.
 
+**La tanda 12** (aprobada y en main el 2026-12-10, tras corregir tres etiquetas; las
+formas guardadas las cambia Axel a mano): de ocho fotos suyas, todas
+siluetas NUEVAS y suavizadas como la 9. Kentucky Tavern
+(`kentucky_tavern`, foto de 750; Crown tiene la de 1 L), Jose Cuervo
+Especial (`jose_cuervo`, antes `tequila_tall`; foto de 1 L; el
+Tradicional y la Reserva siguen en la de antes; el sello va a la
+IZQUIERDA del eje, medido), Pimm's (`pimms`), RumChata (`rumchata`, antes
+`liqueur_cream`; foto de 1 L; blanca sobre blanco: el contorno por lo que
+se aleja del fondo y el borde de fuera de cada fila), Revivalist
+(`revivalist`, sólo el Jalapeño: el Garden Gin de W&B no se ha
+comparado; foto de 475 px de vidrio transparente, el contorno escrito
+recto: un cilindro con su anillo), Paddy's (`paddys`), Suntory Toki (`toki`, el kanji de pincel
+CALCADO) y Southern Comfort (`southern_comfort`, de una foto del 100
+Proof: la placa del 100 NO va, la del inventario es la New Orleans
+Whiskey). Las herramientas de esta tanda, en el scratchpad: `sil12.py`
+(la silueta), `fila.py` (los cortes a lo ancho de una fila), `tinta.py`
+(dónde cae la tinta por tramos, para la inclinación) y `tope.py` (el
+borde de arriba de una etiqueta columna por columna). **Corregida sobre la
+primera lámina** (Axel, 2026-12-10, tres etiquetas): en Kentucky Tavern
+"el texto no seguía la inclinación real": KENTUCKY sube 9° y TAVERN 7°,
+medidos letra por letra contra una rejilla (iban a 3° y en arco), con la K
+y la T grandes aparte, `justo`; en Pimm's el borde de arriba iba por
+encima del dorado a un lado y por debajo y chueco al otro: ahora es el de
+la franja dorada, recto a la misma altura de canto a canto, con la cúpula
+medida por su blanco y simétrica; y en Paddy's el texto del círculo "no
+seguía la orientación": cada palabra iba girada como una barra recta, y
+ahora un texto puede llevar `circulo` (`{ x, y, r, de, a }`, el centro y
+el radio medidos en la foto y los ángulos de cada renglón): sus palabras
+son trazos sobre ese círculo. La cinta roja de abajo, de bordes medidos
+por su rojo y cortada por los lados de su etiqueta (girada como
+rectángulo, sus puntas se salían). Prueba: el grupo de la tanda 12 de
+`test-silueta-marcas`, con lo corregido.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,

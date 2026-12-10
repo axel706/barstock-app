@@ -19,7 +19,8 @@
  *   4. Baileys gana a la regla de "cream liqueur": "Baileys Irish Cream
  *      Liqueur" lleva esas dos palabras, y con esa regla primero se
  *      quedaba en liqueur_cream. Y acepta el apóstrofo tipográfico, que es
- *      como lo trae el escáner. RumChata sigue en liqueur_cream.
+ *      como lo trae el escáner. Otra crema sigue en liqueur_cream
+ *      (RumChata tiene su silueta desde la tanda 12).
  *
  *   node tools/test-silueta-cuatro-h.js
  */
@@ -76,7 +77,7 @@ console.log('\npor nombre');
                            ['Baileys Irish Cream Liqueur', 'Liqueur', 'baileys'],
                            ["Bailey's Original", 'Liqueur', 'baileys'],
                            ['Bailey’s Irish Cream', 'Liqueur', 'baileys'],
-                           ['RumChata', 'Liqueur', 'liqueur_cream'],
+                           ['Carolans Irish Cream Liqueur', 'Liqueur', 'liqueur_cream'],
                            ['Blade and Bow Bourbon', 'Whiskey & Bourbon', 'blade_and_bow']]) {
     const s = A.byRules({ item: n, category: c }).shape;
     prueba(n + ' → ' + k, s === k, s);
