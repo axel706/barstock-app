@@ -255,9 +255,16 @@
   // línea de la lista sale con ese número, sin esperar a que el LIVE se
   // rehaga con la verificación. Sin margen: un número contado no es un
   // estimado (el mismo criterio de run-out.margenDe tras verificar).
+  //
+  // Con TODAS las medianas en 0 no hay cuenta (null), no un "pide 0"
+  // (Axel, 2026-12-10: Smith Hook en Crown, vendido 14 días de 90, salía
+  // en Running out por Pour·IQ con "Out now", "Covered to Sun" y sin "Add
+  // to list"). Es la misma regla de toastLoVende: lo que Toast no vende
+  // en un día típico se pide como lo que no vende (shopping-list.sugerido,
+  // el par menos lo que hay).
   function pedir(r, quedan) {
     const a = agotaDe(r), R = window.BarStockRunOut;
-    if (!a || !a.med || !_hoy || !R || !R.cuantoPedir) return null;
+    if (!a || !a.med || !a.med.some(x => x > 0) || !_hoy || !R || !R.cuantoPedir) return null;
     const contado = quedan != null && isFinite(Number(quedan));
     return R.cuantoPedir({ stock: contado ? Number(quedan) : a.live, med: a.med, dem: a.dem, viene: a.viene, hoy: _hoy,
       hoyVendido: a.hoyVendido, hoyFrac: a.hoyFrac, margen: contado ? 0 : a.margen }).pedir;

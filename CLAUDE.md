@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 222 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 223 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1822,7 +1822,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 222 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 223 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3174,6 +3174,12 @@ que llega EN el momento del cruce o después (`>=`): `recorrido` mira
 justo antes de sumar cada llegada y el cruce suele caer en su hora (el
 Nino, 7.1 con 48 a las 4 PM, decía "Out Thu" y "Covered to Sun"). Prueba: el grupo "Order N" de
 `test-run-out`.
+**Con todas las medianas de Toast en 0 no hay "Order 0"** (Axel,
+2026-12-10: Smith Hook en Crown, vendido 14 días de 90, entraba en
+Running out por Pour·IQ y salía "Out now", "Covered to Sun" y sin "Add
+to list"): `live-cache.pedir` da null, como `toastLoVende`, y
+`shopping-list.sugerido` pide el par menos lo que hay. El Home del
+escritorio usa también `sugerido`. Prueba: `test-pedir-sin-mediana`.
 **Fase 2 hecha (2026-11-18):** `run-out.proyectar` es `pedido.seAcaba`
 (una sola cuenta), con la demanda de `pedido.demanda` en `ahora()` para
 lo que Toast vende, el ritmo de hoy (`hoyResta`) y el margen de antes;

@@ -578,7 +578,11 @@
       const par = Number(x.r && x.r.suggested) || 0;
       const hay = LC && LC.cuanto ? LC.cuanto(x.r) : (Number(x.r && x.r.onHand) || 0);
       const lleno = par > 0 ? Math.max(0, Math.min(1, hay / par)) : 0;
-      const n = LC && LC.pedir ? LC.pedir(x.r) : null;
+      // El número de la pantalla Running out del teléfono (con la vuelta
+      // al par de lo que Toast no vende en un día típico), no la cuenta
+      // de Toast a secas: ésa daba "Covered" a Smith Hook sin una botella.
+      const SL = window.BarStockShoppingList;
+      const n = SL && SL.sugerido ? SL.sugerido(x.r) : null;
       // El color del líquido dice lo mismo que el número: vacía (borde
       // rojo), poca (roja, menos de un tercio del par) o lo demás (ámbar).
       const tono = hay <= 0 ? 'cero' : lleno < 1 / 3 ? 'bajo' : 'medio';

@@ -126,6 +126,9 @@ w.showSettingsPanel = (p) => ajustes.push(p);
 w.BarStockLiveDiag = { semana: () => diag instanceof Error ? Promise.reject(diag) : Promise.resolve(diag) };
 w.BarStockRunningOut = { lista: () => [{ r: { item: 'Cointreau', suggested: 2 }, item: 'Cointreau', vivo: true, out: { txt: 'Out Thu', tono: 'r' } }] };
 w.BarStockLiveCache = { cuanto: () => 0.8, pedir: () => 2 };
+// Cuánto pedir sale de la lista de compras (shopping-list.sugerido), el
+// mismo número de la pantalla Running out del teléfono.
+w.BarStockShoppingList = { sugerido: () => 2 };
 // La silueta es la de home-cartas (la del conteo); aquí se ve con quién y
 // con qué se llamó.
 const siluetas = [];

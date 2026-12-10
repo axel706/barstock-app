@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261209-203816",
+    "items": [
+      "Running out: rarely sold items now show Add to list"
+    ]
+  },
+  {
     "build": "20261209-202743",
     "items": [
       "Renaming a product no longer reloads the app",
@@ -185,12 +191,6 @@
     "build": "20261207-005549",
     "items": [
       "The cycle card says when a count is overdue"
-    ]
-  },
-  {
-    "build": "20261206-233509",
-    "items": [
-      "Export a count to PDF or Excel from Counts"
     ]
   }
 ]
