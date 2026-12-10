@@ -1689,8 +1689,9 @@ medido a las marcas, con `vertical`) y `detalle.js` (la foto y el dibujo
 encima, por franjas). Prueba: el grupo de la tanda 13 de
 `test-silueta-marcas`.
 
-**La tanda 14** (en develop, esperando la lámina; las formas guardadas las
-cambia Axel a mano): ocho VINOS de fotos suyas, todas siluetas NUEVAS, con
+**La tanda 14** (aprobada y en main el 2026-12-10; las formas guardadas las
+cambia Axel a mano, y las de Browne Pinot, el Smith Hook de Crown y Belle
+Glos Clark & Telephone se dejaron como estaban): ocho VINOS de fotos suyas, todas siluetas NUEVAS, con
 sus reglas ANTES que las de la uva (riesling, pinot noir, chardonnay,
 sauvignon blanc, cabernet), que los mandaban a las genéricas. Smith & Hook
 Reserve (`smith_hook`; sólo con "Reserve": el Cabernet a secas de Crown no
