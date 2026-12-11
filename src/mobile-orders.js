@@ -1928,7 +1928,10 @@
       inv: (I() && I().resumen && (I().resumen() || {}).sueltas) || 0,
       buy: hayToBuy() ? (TB().cuantos() || 0) : 0
     }),
-    hayToBuy: () => hayToBuy()
+    hayToBuy: () => hayToBuy(),
+    // El buscador que sale del + (lo usa también el + de To buy): UNA
+    // animación, no dos copias.
+    salirDelBoton
   };
 
   function registrar() {

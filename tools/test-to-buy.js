@@ -17,6 +17,8 @@
  *   6. La lista: cambiar la cantidad y cuánto pedir de un producto.
  *   7. El teclado: el número de partida se sustituye al primer toque; una
  *      cantidad no admite 0 ni decimales (sin la tecla del punto).
+ *   8. El + (2026-12-11): cualquier producto del inventario, con par − lo
+ *      que hay de partida; lo que ya está lleva a su línea.
  *
  *   node tools/test-to-buy.js
  */
@@ -220,7 +222,7 @@ grupo('"Order N items" en el cristal azul de los botones de abajo');
   // y al final de la pestaña, con su hueco delante para que la última
   // línea no quede tapada.
   const fijos = lista(/#mScreens :is\(([^)]*)\) \{\s*position: fixed; z-index: 50;/);
-  prueba('fijo abajo, en la regla de Done y Quick order', /#tbGo/.test(fijos) && /#moRun/.test(fijos), fijos);
+  prueba('fijo abajo, en la regla de Done y Quick order (con el +, su barra #tbAcc)', /#tbAcc/.test(fijos) && /#moRun/.test(fijos), fijos);
   prueba('al final de la pestaña, tras su hueco', /\$\{ir \? '<div class="m-tx-hueco"><\/div>' \+ ir : ''\}`;/.test(js) ||
     /<div class="m-tx-hueco"><\/div>\$\{ir\}/.test(js));
 }
@@ -237,6 +239,82 @@ grupo('sin "Orders and invoices": sólo lo que viene (2026-12-03, lámina B)');
   v.def.show(v.host);
   await esperar(20);
   prueba('pedir Invoices (la campana) lleva a Open', !v.host.querySelector('.inv') && v.host.querySelector('[data-sec="open"]').classList.contains('on'));
+}
+
+grupo('8 · el + verde: cualquier producto, de cualquier vendor (2026-12-11, lámina A con 2)');
+{
+  // Axel: "Necesito una opción para agregar productos que no están en
+  // running out, de cualquier vendor". El + junto a "Order N items" abre
+  // el buscador de la app con TODO el inventario; lo elegido pide cuántas
+  // (par − lo que hay, o 1) y entra como línea de persona.
+  const { w, host } = montar();
+  w.state.master = [
+    { item: "Dad's Hat Rye", vendor: 'SOUTHERN', suggested: 3, onHand: 1 },
+    { item: 'Aperol', vendor: 'BREAKTHRU', suggested: 4, onHand: 1.5 },
+    { item: 'Campari', vendor: 'SOUTHERN', suggested: 2, onHand: 5 }
+  ];
+  w.BarStockLiveCache = { cuanto: (r) => r.item === 'Aperol' ? 0.6 : r.onHand };
+  w.eval(leer('src/bottle-search.js'));
+  await esperar(20);
+  host.querySelector('[data-sec="buy"]').click(); await esperar(20);
+  const add = host.querySelector('#tbAcc #tbAdd');
+  prueba('el + va junto a "Order N items", en la misma barra', !!add && !!host.querySelector('#tbAcc #tbGo'), txt(host.querySelector('#tbAcc')));
+  add.click(); await esperar(450);
+  const bus = w.document.querySelector('#mSheet.m-bus');
+  // Sin escribir, "Type to search": con todo el inventario, los primeros
+  // por la A no le sirven a nadie.
+  const escribir = (q) => { const i = w.document.querySelector('.m-bus-in'); i.value = q; i.dispatchEvent(new w.Event('input')); };
+  prueba('abre el buscador de la app', !!bus && /Search 3 products/.test(bus.querySelector('.m-bus-in').placeholder), bus && bus.querySelector('.m-bus-in').placeholder);
+  escribir('a');
+  const filas = bus ? Array.from(bus.querySelectorAll('[data-p]')).map(b => b.dataset.p) : [];
+  prueba('con TODO el inventario, de cualquier vendor', filas.length === 3 && filas.indexOf('Campari') >= 0, JSON.stringify(filas));
+  const det = (p) => txt(bus.querySelector('[data-p="' + p + '"] .m-bus-det'));
+  prueba('lo ya en la lista lo dice', /Already on the list · 2/.test(det("Dad's Hat Rye")), det("Dad's Hat Rye"));
+  prueba('lo demás, su vendor y lo que hay contra su par (el LIVE)', /BREAKTHRU · 0\.6 of 4 par/.test(det('Aperol')), det('Aperol'));
+  bus.querySelector('[data-p="Aperol"]').click(); await esperar(20);
+  const kp = w.document.querySelector('#mSheet:not(.m-bus)');
+  prueba('elegir cierra el buscador y abre el teclado', !w.document.querySelector('.m-bus') && !!kp);
+  prueba('empieza en par − lo que hay, hacia arriba', txt(kp.querySelector('.m-kp-n')) === '4', txt(kp.querySelector('.m-kp-n')));
+  prueba('sin punto ni cero', !kp.querySelector('[data-k="."]') && !kp.querySelector('[data-k=".5"]'));
+  const n0 = w.__pet.length;
+  kp.querySelector('#mKpSave').click(); await esperar(30);
+  const p = w.__pet.slice(n0).find(x => x.metodo === 'POST');
+  prueba('entra como línea de persona, con su nota y quién', p && /shopping_list/.test(p.url) && p.cuerpo.item_name === 'Aperol' &&
+    p.cuerpo.qty === 4 && p.cuerpo.reason === 'person' && p.cuerpo.note === 'Added' && p.cuerpo.added_by === 'Ana', JSON.stringify(p && p.cuerpo));
+
+  // En su par (o por encima): 1, no 0 ni negativo.
+  host.querySelector('#tbAdd').click(); await esperar(450);
+  escribir('campari');
+  w.document.querySelector('.m-bus [data-p="Campari"]').click(); await esperar(20);
+  prueba('en su par, empieza en 1', txt(w.document.querySelector('#mSheet .m-kp-n')) === '1', txt(w.document.querySelector('#mSheet .m-kp-n')));
+  w.document.querySelector('#mSheet').remove();
+
+  // Lo que ya está no se añade dos veces: lleva a su línea.
+  host.querySelector('#tbAdd').click(); await esperar(450);
+  const n1 = w.__pet.length;
+  escribir('dad');
+  w.document.querySelector(".m-bus [data-p=\"Dad's Hat Rye\"]").click(); await esperar(20);
+  prueba('lo ya en la lista no se vuelve a añadir', w.__pet.length === n1 && !w.document.getElementById('mSheet'));
+  const l = linea(host, "Dad's Hat Rye");
+  prueba('y marca su línea', !!l && l.classList.contains('m-tb-nuevo'));
+
+  // Sin "Make and send orders": no hay +.
+  const s = montar({ sin: ['ordenes'] });
+  await esperar(20);
+  s.host.querySelector('[data-sec="buy"]').click(); await esperar(20);
+  prueba('sin permiso de pedir, no hay +', !s.host.querySelector('#tbAdd'));
+}
+
+grupo('9 · el + es del cristal verde, en las mismas reglas que el de Open');
+{
+  const css = leer('styles/mobile-app.css');
+  const conMoAdd = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').filter(r => /#moAdd\b/.test(r) && /\{/.test(r) && /:is\(/.test(r.split('{')[0]));
+  const sinTb = conMoAdd.filter(r => !/#tbAdd\b/.test(r.split('{')[0]));
+  prueba('cada regla de cristal del + de Open lleva también #tbAdd', conMoAdd.length >= 4 && sinTb.length === 0,
+    sinTb.map(r => r.split('{')[0].trim().slice(0, 90)).join(' | '));
+  prueba('la barra va fija donde Done', /#tbAcc/.test((/#mScreens :is\(([^)]*)\) \{\s*position: fixed; z-index: 50;/.exec(css) || [])[1] || ''));
+  const ord = leer('src/mobile-orders.js');
+  prueba('el buscador sale del botón con LA animación de Open, exportada', /salirDelBoton/.test((/window\.BarStockMobileOrders = \{([\s\S]*?)\};/.exec(ord) || [])[1] || ''));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

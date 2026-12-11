@@ -18,6 +18,7 @@
   // orders". Sin él, la lista se lee igual, sin botones.
 
   let _lista = [], _cargada = false, _cargando = null, _host = null;
+  let _recien = null;   // el producto recién añadido con el +, para marcar su línea
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -145,11 +146,89 @@
     // Abajo, fijo donde Done, en el cristal azul (Axel, 2026-11-22: "debe
     // ir abajo como Done"), como Quick order de Open: va al FINAL, tras su
     // hueco, para que la última línea se pueda leer por encima de él.
+    // Y a su derecha el + verde (Axel, 2026-12-11, lámina "To buy · add any
+    // product", A con la 2): cualquier producto del inventario, de
+    // cualquier proveedor, con el buscador a pantalla completa, que sale
+    // del botón como el + de Open. Va sólo aquí: con la lista vacía la
+    // pestaña no sale (opción 2), y lo primero se añade desde Running out
+    // o Running low, como antes.
     const ir = a.length && puede('ordenes')
-      ? `<button type="button" class="m-tb-go" id="tbGo" data-tb-go>Order ${a.length} item${a.length === 1 ? '' : 's'}</button>` : '';
+      ? `<div id="tbAcc">
+          <button type="button" class="m-tb-go" id="tbGo" data-tb-go>Order ${a.length} item${a.length === 1 ? '' : 's'}</button>
+          <button type="button" id="tbAdd" data-tb-add aria-label="Add a product"><i class="ti ti-plus" aria-hidden="true"></i></button>
+        </div>` : '';
     host.innerHTML = `${a.length ? `<div class="m-tb-k">To buy · ${a.length}</div>${a.map(x => linea(x, false)).join('')}` : ''}
       ${b.length ? `<div class="m-tb-k">Ordered · ${b.length}</div>${b.map(x => linea(x, true)).join('')}` : ''}
       ${ir ? '<div class="m-tx-hueco"></div>' + ir : ''}`;
+    // La línea recién añadida (o la que ya estaba y se eligió otra vez),
+    // marcada un momento y a la vista. Va al final: la lista sigue el
+    // orden en que se añadió cada cosa.
+    if (_recien) {
+      const l = [...host.querySelectorAll('[data-tb]')].find(e => {
+        const x = _lista.find(y => String(y.id) === e.dataset.tb);
+        return x && x.item_name === _recien && x.status === 'to_buy';
+      });
+      if (l) {
+        _recien = null;
+        l.classList.add('m-tb-nuevo');
+        setTimeout(() => l.classList.remove('m-tb-nuevo'), 2400);
+        if (l.scrollIntoView) l.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+  }
+
+  // ── Añadir cualquier producto (lámina "To buy · add any product", A) ──
+  // El buscador de la app (BarStockBottleSearch, a pantalla completa) con
+  // TODO el inventario; lo que ya está en la lista lo dice y sólo lleva a
+  // su línea. Lo nuevo pide cuántas con el teclado de la lista, empezando
+  // en par − lo que hay (el LIVE si se movió, como en todas partes), o 1
+  // si está en su par. Se guarda como línea de persona con la nota
+  // "Added": no hace falta migración (reason sólo es 'app' o 'person').
+  function anadirOtro(btn) {
+    const B = window.BarStockBottleSearch;
+    if (!B || !B.abrir) { aviso('The search is not ready yet. Try again in a moment.'); return; }
+    const master = ((window.state && window.state.master) || []).filter(r => r && r.item);
+    const porNombre = new Map(master.map(r => [r.item, r]));
+    const enLista = new Map(porComprar().map(x => [x.item_name, x]));
+    const LC = window.BarStockLiveCache;
+    const hay = (r) => (LC && LC.cuanto ? Number(LC.cuanto(r)) || 0 : Number(r.onHand) || 0);
+    const abrir = () => B.abrir({
+      pantalla: true,
+      titulo: 'To buy',
+      sub: 'Add to To buy',
+      que: 'products',
+      productos: master.map(r => r.item).sort((x, y) => x.localeCompare(y)),
+      detalle: (p) => {
+        const x = enLista.get(p);
+        if (x) return 'Already on the list · ' + num(x.qty);
+        const r = porNombre.get(p);
+        if (!r) return '';
+        const par = Number(r.suggested) || 0;
+        return [r.vendor, num(hay(r)) + (par > 0 ? ' of ' + num(par) + ' par' : ' on hand')].filter(Boolean).join(' · ');
+      },
+      alElegir: (p) => {
+        if (B.cerrar) B.cerrar();
+        if (enLista.has(p)) { _recien = p; pintar(); return; }
+        const r = porNombre.get(p);
+        if (!r) return;
+        const par = Number(r.suggested) || 0, h = hay(r);
+        const falta = Math.ceil(par - h);
+        window.BarStockNumPad.abrir({
+          titulo: p,
+          sub: 'How many? · ' + (h !== Number(r.onHand) ? '≈' : '') + num(h) + ' on the shelf' + (par > 0 ? ', par ' + num(par) : ''),
+          inicial: String(falta >= 1 ? falta : 1),
+          medias: false, cero: false,
+          boton: (v) => 'Add ' + v + ' to To buy',
+          guardar: async (n) => {
+            const res = await SL().anadir({ item: p, qty: n, motivo: 'person', nota: 'Added', por: quien() });
+            if (res && res.ok) _recien = p;
+            return res;
+          }
+        });
+      }
+    });
+    const O = window.BarStockMobileOrders;
+    if (btn && O && O.salirDelBoton) O.salirDelBoton(btn, abrir); else abrir();
   }
 
   async function guardarQty(x, q) {
@@ -172,6 +251,7 @@
   function alTocar(ev) {
     const b = ev.target.closest && ev.target.closest('button');
     if (b && b.hasAttribute('data-tb-go')) { if (puede('ordenes')) pedirTodo(); return; }
+    if (b && b.hasAttribute('data-tb-add')) { if (puede('ordenes')) anadirOtro(b); return; }
     const l = ev.target.closest && ev.target.closest('[data-tb]');
     if (!b || !l || !puede('ordenes')) return;
     const x = _lista.find(y => String(y.id) === l.dataset.tb);

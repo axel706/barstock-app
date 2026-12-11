@@ -432,7 +432,7 @@ grupo('2c · el detalle como una subsección de Settings (Axel, 2026-11-20)');
   prueba('el bloque va fijo donde Done (y no el + suelto)', /#moAcc/.test(fijos) && !/#moAdd/.test(fijos), fijos);
   const azul = (/body\.m-shell #mScreens :is\(#mRoDone([^)]*)\),\s*body\.m-shell #mTabs \.m-tab\.on \{/.exec(css) || [])[1] || '';
   prueba('Review and send con el cristal azul de Done', /#moSend/.test(azul) && !/#moAdd/.test(azul), azul);
-  prueba('el + con el cristal verde de Quick order', /body\.m-shell #mScreens :is\(#moRun, #moAdd\) \{/.test(css));
+  prueba('el + con el cristal verde de Quick order', /body\.m-shell #mScreens :is\(#moRun, #moAdd(?:, #tbAdd)?\) \{/.test(css));
 }
 {
   // Sin el armazón (escritorio, pruebas viejas), la cabecera de antes.

@@ -3448,6 +3448,23 @@ sin "Add" para siempre (2026-11-17). Pedido sin llegar: "Ordered", sin
 Undo. La firma es el nombre de la
 sesión: cada quien usa su teléfono (Axel). Prueba: `test-pedir-lista`.
 
+**Añadir cualquier producto a To buy** (Axel, 2026-12-11, lámina "To buy
+· add any product", A con 2: "agregar productos que no están en running
+out, de cualquier vendor"). Un + verde redondo a la derecha de "Order N
+items" (`#tbAdd` en `#tbAcc`, la barra fija donde Done; el MISMO cristal
+y las mismas reglas que el + de Open, `:is(#moAcc …, #tbAcc …)`). Abre
+el buscador de la app a pantalla completa con TODO el inventario, saliendo
+del botón con la animación de Open (`mobile-orders.salirDelBoton`,
+exportada, no copiada); cada producto con su vendor y lo que hay contra su
+par, o "Already on the list · N", que sólo lleva a su línea. Lo nuevo pide
+cuántas con el teclado de la lista, de partida par − lo que hay (el LIVE
+si se movió) hacia arriba, o 1 en su par, y entra como línea de persona
+con la nota "Added" (sin migración). Con la lista vacía la pestaña sigue
+escondida (opción 2): lo primero entra por Running out o "Tell the team
+it's low". La línea nueva va al final (la lista va por cuándo se añadió):
+se rueda hasta ella y se marca en verde un momento. Sólo en el teléfono;
+sólo con "Make and send orders". Prueba: grupos 8 y 9 de `test-to-buy`.
+
 **Check the shelf: el lápiz junto al número (2026-11-18, lámina C).**
 Un transfer de Will's & Bill's contado el domingo en Crown, con su
 factura de "Internal Transfers" del lunes, dejó Triage Vodka con 12 de

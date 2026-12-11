@@ -163,8 +163,11 @@ grupo('6 · To buy: el botón, y lo pedido hasta que llega');
   const b = host.querySelector('[data-tb-go]');
   // Abajo, fijo donde Done (Axel, 2026-11-22: "debe ir abajo como
   // Done"): el último de la pestaña, tras su hueco. Antes iba arriba.
-  prueba('"Order 1 item", al final, tras su hueco', !!b && txt(b) === 'Order 1 item' && host.lastElementChild === b &&
-    !!b.previousElementSibling && b.previousElementSibling.classList.contains('m-tx-hueco'), b ? txt(b) : 'sin botón');
+  // Desde el 2026-12-11 va en su barra (#tbAcc) con el + de añadir
+  // cualquier producto, como Review and send y el + de Open.
+  const acc = b && b.closest('#tbAcc');
+  prueba('"Order 1 item", al final, tras su hueco', !!b && txt(b) === 'Order 1 item' && !!acc && host.lastElementChild === acc &&
+    !!acc.previousElementSibling && acc.previousElementSibling.classList.contains('m-tx-hueco'), b ? txt(b) : 'sin botón');
   b.click();
   prueba('abre Quick order con lo que hay por comprar', w.__pre && w.__pre.length === 1 && w.__pre[0].id === 1 && w.__pre[0].qty === 2, JSON.stringify(w.__pre));
   const pedidas = Array.from(host.querySelectorAll('.es-pedida'));

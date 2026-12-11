@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261210-235126",
+    "items": [
+      "To buy: a + to add any product, from any vendor"
+    ]
+  },
+  {
     "build": "20261210-082625",
     "items": [
       "Product screen: lighter bottle edges, labels on top"
@@ -186,13 +192,6 @@
     "items": [
       "House spirits: drinks Toast doesn't name count from them",
       "Recipes: each customer's choice says its spirit"
-    ]
-  },
-  {
-    "build": "20261207-111107",
-    "items": [
-      "Mimosa Open Bar events suggest how much prosecco to add",
-      "Event suggestions use the new six-month measurement"
     ]
   }
 ]
