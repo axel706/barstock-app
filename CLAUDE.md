@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 224 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 225 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1381,6 +1381,17 @@ recetas). `tools/test-toast-no-toca-conteo.js` revisa toda pieza con
 los conteos o `locations`. Axel lo pidió así antes de la prueba y error:
 "el conteo, los datos actuales es lo que me preocupa".
 
+**Los días cerrados de Toast se guardan en el teléfono.** `ventasDesde`
+(`src/toast-usage.js`) guarda en IndexedDB (`barstock-toast-ventas`) cada
+día cerrado y completo, con el `fetched_at` de `toast_sales_days`, y a
+Supabase sólo le pide hoy y los días que el sync volvió a escribir. Se hizo
+porque bajar 90 días enteros en cada carga pasó de los 5 GB de
+transferencia del plan gratis (aviso de Supabase del 4 de dic. de 2026).
+Si se corrige una venta a mano en la base sin pasar por el sync, el
+`fetched_at` no cambia y el teléfono no se entera: sube `ALMACEN_VERSION`.
+Cualquier fallo del almacén vuelve a la lectura entera de siempre.
+Prueba: `tools/test-toast-ventas-almacen.js`.
+
 **`replaceInventoryMaster()` borra la tabla entera y reinserta** desde
 `state.master`. Cinco sitios la llaman. Lleva guardas de merma; no las
 quites.
@@ -1931,7 +1942,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 224 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 225 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
