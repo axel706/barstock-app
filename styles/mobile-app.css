@@ -4907,6 +4907,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     border: 1px solid rgba(255,255,255,.08);
   }
 
+  /* Ajustes → Sales on this phone (2026-12-11): filas que sólo
+     informan, no botones. Sin pulsar, y el texto de debajo entero: "91
+     days · Sep 11 to Dec 10 · 2.4 MB" no cabe cortado en un iPhone. */
+  .m-item.m-set-ps-fila { cursor: default; }
+  .m-screen[data-screen="settings"] .m-set-ps-fila .m-item-t small { white-space: normal; }
+  .m-item.m-set-ps-fila > i.m-set-ps-ok { color: #34d399; }
+  .m-set-ps-nota { margin-top: 14px; }
+
   .m-set-f { margin-bottom: 15px; }
   .m-set-f label {
     display: block; font-size: var(--m-small); font-weight: 700;

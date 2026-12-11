@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261211-103701",
+    "items": [
+      "Settings: see or clear the sales saved on your phone"
+    ]
+  },
+  {
     "build": "20261211-093315",
     "items": [
       "Running out and Sales load faster on your phone"
@@ -184,13 +190,6 @@
     "items": [
       "Product screen: the bottle in the middle, with its label",
       "No tab bar while a product is open"
-    ]
-  },
-  {
-    "build": "20261208-091206",
-    "items": [
-      "House spirits: drinks Toast doesn't name count from them",
-      "Recipes: each customer's choice says its spirit"
     ]
   }
 ]

@@ -18,7 +18,7 @@
   // precios, MarginEdge— son tablas anchas. Se declara que son de
   // escritorio en vez de llevar a algo inservible.
 
-  let _panel = null;      // null | 'sender' | 'emails' | 'delivery' | 'zones' | 'look' | 'size' | 'fondo'
+  let _panel = null;      // null | 'sender' | 'emails' | 'delivery' | 'zones' | 'look' | 'size' | 'fondo' | 'phonesales'
   let _vendor = null;     // proveedor abierto dentro de delivery
   let _valores = {};      // lo que se enseña bajo cada entrada del menú
 
@@ -53,7 +53,11 @@
       { id: 'toasthouse', perm: 'toast', ico: 'ti-home', n: 'House spirits', d: 'When Toast doesn\'t say which bottle' },
       { id: 'toastrecipes', perm: 'recetas', ico: 'ti-glass-cocktail', n: 'Recipes', d: 'Each ingredient to its bottle' },
       // El correo de la mañana, para probarlo a mano (src/morning-report.js).
-      { id: 'morning', perm: 'ver_ajustes', ico: 'ti-mail-forward', n: 'Morning email', d: 'Preview it, send a test or send it to others' }
+      { id: 'morning', perm: 'ver_ajustes', ico: 'ti-mail-forward', n: 'Morning email', d: 'Preview it, send a test or send it to others' },
+      // Las ventas de los días cerrados guardadas en ESTE teléfono
+      // (toast-usage.js; Axel, 2026-12-11). Sin permiso, como la letra y
+      // el tamaño: sólo toca este teléfono.
+      { id: 'phonesales', ico: 'ti-device-mobile', n: 'Sales on this phone', d: 'Saved so Sales opens faster' }
     ]},
     // Los bartenders invitados (mobile-bartenders.js): sólo para Axel,
     // como el Admin del escritorio. Esconderlo es comodidad; quien decide
@@ -574,6 +578,127 @@
   // con el tamaño de fábrica y daría un salto al entrar aquí.
   aplicarTamano(tamanoActual());
 
+  // ── Sales on this phone ──────────────────────────────────────────────
+  //
+  // Lo que toast-usage.js guarda de los días cerrados de Toast para que
+  // "cuándo se acaba" y Sales no los vuelvan a bajar (Supabase avisó de
+  // la cuota de tráfico, 2026-12-11). Aquí sólo se enseña y se borra; no
+  // se escribe nada en Supabase. Borrar es por si algo se ve raro: la
+  // próxima lectura trae lo mismo de la base.
+
+  const NY = 'America/New_York';
+  const fechaCorta = (f) => new Date(Date.parse(f + 'T12:00:00Z'))
+    .toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const diaNY = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: NY });
+  const horaNY = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: NY });
+  function megas(b) {
+    if (!b) return '0 KB';
+    if (b < 100000) return Math.max(1, Math.round(b / 1000)) + ' KB';
+    return (b / 1e6).toFixed(1) + ' MB';
+  }
+  function cuandoRevisado(ms) {
+    if (!ms) return '';
+    if (diaNY(ms) === diaNY(Date.now())) return 'today at ' + horaNY(ms);
+    return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: NY }) + ' at ' + horaNY(ms);
+  }
+  const hoyRevisado = (ms) => !!ms && diaNY(ms) === diaNY(Date.now());
+
+  // Lo de debajo de la entrada del menú: la locación de ahora si está,
+  // si no la que más días tenga.
+  function textoMenuVentas(r) {
+    if (!r || !r.disponible) return 'Not saved on this browser';
+    const nombre = (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
+    const l = r.locaciones.find(x => x.nombre && x.nombre === nombre) ||
+      r.locaciones.slice().sort((a, b) => b.dias - a.dias)[0];
+    if (!l) return 'Nothing saved yet';
+    return l.dias + ' day' + (l.dias === 1 ? '' : 's') + ' saved' + (hoyRevisado(r.revisado) ? ' · Up to date' : '');
+  }
+
+  let _psOcupado = false;
+
+  async function pintarVentasTelefono(host) {
+    const U = window.BarStockToastUsage;
+    const intro = 'Kept here so Running out and Sales open without downloading them again.';
+    // El título ya, y lo guardado cuando conteste IndexedDB (poco).
+    host.innerHTML = cabecera(host, 'Sales on this phone', intro);
+    volver(host);
+    let r = null;
+    try { r = U && U.almacenResumen ? await U.almacenResumen() : null; } catch (e) { r = null; }
+    // Mientras se leía, quien sea pudo salir del panel.
+    if (_panel !== 'phonesales' || !host.isConnected) return;
+
+    const dias = (U && U.DIAS_ALMACEN) || 92;
+    if (!r || !r.disponible) {
+      host.innerHTML = cabecera(host, 'Sales on this phone', intro) +
+        '<div class="m-set-off">This browser doesn\'t keep sales, so Running out and Sales ' +
+        'download them each time they open. Everything still works the same.</div>';
+      volver(host);
+      return;
+    }
+
+    const actual = (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
+    const locs = r.locaciones.slice().sort((a, b) =>
+      (b.nombre === actual) - (a.nombre === actual) || String(a.nombre).localeCompare(String(b.nombre)));
+    const filas = locs.length ? locs.map(l =>
+      '<div class="m-item m-set-ps-fila"><i class="ti ti-building-store" aria-hidden="true"></i>' +
+        '<span class="m-item-t">' + esc(l.nombre || 'Another restaurant') +
+          '<small>' + l.dias + ' day' + (l.dias === 1 ? '' : 's') + ' · ' + esc(fechaCorta(l.desde)) +
+            ' to ' + esc(fechaCorta(l.hasta)) + ' · ' + esc(megas(l.bytes)) + '</small>' +
+        '</span></div>').join('')
+      : '<div class="m-set-off">Nothing saved yet. It fills up the next time Running out or Sales opens.</div>';
+
+    const hoy = hoyRevisado(r.revisado);
+    const revision = r.revisado
+      ? '<div class="m-item m-set-ps-fila"><i class="ti ' + (hoy ? 'ti-circle-check m-set-ps-ok' : 'ti-clock') + '" aria-hidden="true"></i>' +
+          '<span class="m-item-t">' + (hoy ? 'Up to date with Supabase' : 'Last check with Supabase') +
+            '<small>Checked ' + esc(cuandoRevisado(r.revisado)) + '. Today\'s sales always come fresh.</small>' +
+          '</span></div>'
+      : '<div class="m-set-off">Not checked yet. Today\'s sales always come fresh.</div>';
+
+    const conDatos = locs.filter(l => l.dias);
+    const media = conDatos.length ? conDatos.reduce((s, l) => s + l.bytes, 0) / conDatos.length : 0;
+    const nota = 'Only clears this phone. The next time Running out or Sales opens, it downloads the ' +
+      dias + ' days again' + (media ? ', about ' + megas(media) + ' per restaurant.' : '.');
+
+    host.innerHTML = cabecera(host, 'Sales on this phone', intro) +
+      '<div class="m-lab">SAVED ON THIS PHONE</div>' + filas +
+      '<div class="m-lab">LAST CHECK</div>' + revision +
+      '<div class="m-set-off m-set-ps-nota">' + esc(nota) + '</div>' +
+      '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="msSave"' +
+        (_psOcupado ? ' disabled' : '') + '>' + (_psOcupado ? 'Downloading…' : 'Clear and re-download') + '</button>';
+
+    volver(host);
+    const b = host.querySelector('#msSave');
+    if (b) b.onclick = () => borrarYBajar(host);
+  }
+
+  // Borra lo guardado y baja ya los días de la locación de ahora, para
+  // que la próxima vez que se abra Running out no espere. Las otras
+  // locaciones se bajan cuando se usen.
+  async function borrarYBajar(host) {
+    const U = window.BarStockToastUsage;
+    if (_psOcupado || !U || !U.borrarAlmacen) return;
+    _psOcupado = true;
+    const b = host.querySelector('#msSave');
+    if (b) { b.disabled = true; b.textContent = 'Clearing…'; }
+    let ok = false;
+    try {
+      await U.borrarAlmacen();
+      if (b) b.textContent = 'Downloading…';
+      // La misma ventana que la tarjeta y la pantalla Sales (92 días).
+      const hoy = U.diaDeNegocio(Date.now());
+      const desde = new Date(Date.parse(hoy + 'T12:00:00Z') - ((U.DIAS_ALMACEN || 92) * 864e5)).toISOString().slice(0, 10);
+      await U.ventasDesde(desde);
+      ok = true;
+    } catch (e) {
+      console.warn('[settings] sales on this phone:', e && e.message || e);
+    }
+    _psOcupado = false;
+    aviso(ok ? 'Sales downloaded again.' : 'Could not download them now. They load the next time Sales opens.');
+    try { _valores.phonesales = textoMenuVentas(await U.almacenResumen()); } catch (e) {}
+    if (_panel === 'phonesales' && host.isConnected) pintarVentasTelefono(host);
+  }
+
   // ── El fondo del teléfono ────────────────────────────────────────────
   //
   // Al revés que el tipo de letra y el tamaño, éste NO es de este
@@ -632,6 +757,10 @@
         // verán, y eso es lo que hay que saber.
         _errFondo = r && r.ok ? '' : ((r && r.error) || 'Unknown error.');
         _valores.fondo = nombreFondo();
+    try {
+      const U = window.BarStockToastUsage;
+      if (U && U.almacenResumen) _valores.phonesales = textoMenuVentas(await U.almacenResumen());
+    } catch (e) {}
         pintarFondo(host);
       };
     });
@@ -649,6 +778,7 @@
     if (_panel === 'look')     return pintarLook(host);
     if (_panel === 'size')     return pintarTamano(host);
     if (_panel === 'fondo')    { _errFondo = ''; return pintarFondo(host); }
+    if (_panel === 'phonesales') { pintarVentasTelefono(host); return; }
     if (_panel === 'toastwine' && window.BarStockMobileToastWine) {
       window.BarStockMobileToastWine.montar(host, () => cabecera(host, 'Wine from Toast'), () => volver(host));
       return;
@@ -716,6 +846,10 @@
     if (n) _valores.delivery = n + ' vendor' + (n === 1 ? '' : 's') + ', each its own';
     _valores.size = (TAMANOS.find(t => t.id === tamanoActual()) || {}).n || '';
     _valores.fondo = nombreFondo();
+    try {
+      const U = window.BarStockToastUsage;
+      if (U && U.almacenResumen) _valores.phonesales = textoMenuVentas(await U.almacenResumen());
+    } catch (e) {}
 
     if (_panel === null) pintarMenu(host);
   }

@@ -157,7 +157,13 @@ grupo('con almacén: la misma lista, y la segunda vez sólo lo abierto');
   prueba('sin la columna id', r1.ventas.every(v => !('id' in v)));
   prueba('guarda sólo los cerrados y completos (3 días, no hoy)', A.guardados === 3 && !A.m.has('loc|2026-12-04'), A.guardados);
   prueba('un día cerrado sin ventas se guarda vacío', A.m.has('loc|2026-12-03') && A.m.get('loc|2026-12-03').filas.length === 0);
-  prueba('poda lo de hace más de 120 días', /^\d{4}-\d{2}-\d{2}$/.test(A.limite || ''), A.limite);
+  {
+    // 92 días: lo que mira la tarjeta y la pantalla Sales, lo más que se
+    // lee (Axel, 2026-12-11). Antes eran 120.
+    const hoy = w.BarStockToastUsage.diaDeNegocio(Date.now());
+    const esperado = new Date(Date.parse(hoy + 'T12:00:00Z') - 92 * 864e5).toISOString().slice(0, 10);
+    prueba('poda lo de hace más de 92 días', A.limite === esperado && w.BarStockToastUsage.DIAS_ALMACEN === 92, A.limite + ' vs ' + esperado);
+  }
 
   w.__pet = [];
   const r2 = await w.BarStockToastUsage.ventasDesde('2026-11-30');

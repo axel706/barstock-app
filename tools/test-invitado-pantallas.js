@@ -9,7 +9,8 @@
  *   1. La píldora sale en la banda para un invitado, con su nombre, y
  *      para nadie más.
  *   2. Settings le enseña sólo lo de Toast (con Recipes, que sí edita) y
- *      lo de su teléfono (letra y tamaño); People, a nadie más que Axel.
+ *      lo de su teléfono (letra, tamaño y las ventas guardadas en él);
+ *      People, a nadie más que Axel.
  *   3. Los dos toques que mezclaban mirar y editar: la fila de Inventory
  *      abre la ficha, y la tarjeta del ciclo del Home va marcada.
  *   4. El CSS esconde cada control que edita, y nada de Recipes.
@@ -98,7 +99,7 @@ function ventana(rol, nombre) {
       return [...host.querySelectorAll('.m-item-t')].map(e => e.firstChild.textContent.trim()).join(',');
     }
     const inv = await menu(ventana('bartender', 'Billie'));
-    prueba('el invitado ve lo de Toast y lo de su teléfono', inv === 'Wine from Toast,Liquor from Toast,Recipes,Morning email,Typeface,Text size', inv);
+    prueba('el invitado ve lo de Toast y lo de su teléfono', inv === 'Wine from Toast,Liquor from Toast,Recipes,Morning email,Sales on this phone,Typeface,Text size', inv);
     const w = ventana(); w.__bsUserEmail = 'axel@x.com';
     const ax = await menu(w);
     prueba('Axel ve todo, con People', /Sender/.test(ax) && /People/.test(ax) && /Background/.test(ax), ax);
