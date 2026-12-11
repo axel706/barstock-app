@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261211-105920",
+    "items": [
+      "Delivery: how often each vendor is ordered, 1 to 6 weeks",
+      "Suggestions cover until the next order",
+      "Store runs count as usage in Pour·IQ"
+    ]
+  },
+  {
     "build": "20261211-103701",
     "items": [
       "Settings: see or clear the sales saved on your phone"
@@ -183,13 +191,6 @@
       "Product screen scrolls again",
       "Delete and Save sit lower, where the tabs were",
       "Centered name, glow in the bottle's level color"
-    ]
-  },
-  {
-    "build": "20261209-114732",
-    "items": [
-      "Product screen: the bottle in the middle, with its label",
-      "No tab bar while a product is open"
     ]
   }
 ]

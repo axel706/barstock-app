@@ -101,10 +101,23 @@
   // Devuelve { ok, error } con lo que dijo Supabase tal cual: si la 032
   // no está corrida, el error lo dice ("column ... does not exist"), y
   // adivinarlo aquí ya mandó una vez a correr una migración ya corrida.
-  async function saveDelivery(vendor, day, time) {
+  //
+  // `ciclo` (opcional): cada cuántas semanas se le pide, 1 a 6 (migración
+  // 056, order_cycle_weeks). Sin pasarlo no se toca. Si la 056 no está
+  // corrida y el ciclo es 1 (lo de siempre), se guarda sin él: el día y
+  // la hora no tienen por qué esperar a la migración. Con un ciclo de 2
+  // o más, el error de Supabase se dice tal cual.
+  async function saveDelivery(vendor, day, time, ciclo) {
     const { url, key } = getConfig();
-    try {
+    const manda = async (conCiclo) => {
       const locationId = await fetchLocationId();
+      const fila = {
+        location_id: locationId, vendor,
+        delivery_day: day == null ? null : Number(day),
+        delivery_time: time || null,
+        updated_at: new Date().toISOString()
+      };
+      if (conCiclo) fila.order_cycle_weeks = Number(ciclo) > 1 ? Number(ciclo) : null;
       const res = await fetch(
         `${url}/rest/v1/vendor_defaults?on_conflict=location_id,vendor`,
         {
@@ -115,16 +128,17 @@
             Authorization: `Bearer ${key}`,
             Prefer: 'resolution=merge-duplicates,return=minimal'
           },
-          body: JSON.stringify({
-            location_id: locationId, vendor,
-            delivery_day: day == null ? null : Number(day),
-            delivery_time: time || null,
-            updated_at: new Date().toISOString()
-          })
+          body: JSON.stringify(fila)
         }
       );
       if (!res.ok) return { ok: false, error: 'Supabase answered ' + res.status + ': ' + (await res.text()).slice(0, 200) };
       return { ok: true };
+    };
+    try {
+      const conCiclo = ciclo != null;
+      const r = await manda(conCiclo);
+      if (!r.ok && conCiclo && !(Number(ciclo) > 1) && /order_cycle_weeks/.test(r.error)) return await manda(false);
+      return r;
     } catch (err) {
       return { ok: false, error: String((err && err.message) || err) };
     }

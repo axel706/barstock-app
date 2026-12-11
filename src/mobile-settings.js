@@ -282,7 +282,10 @@
     const linea = (v) => {
       if (!_horarios) return '<small>Loading…</small>';
       const t = VD() ? VD().texto(_horarios[v]) : '';
-      return t ? '<small class="m-ent-on">Arrives ' + esc(t) + '</small>'
+      // "Arrives Wed · 4:00 PM · every 2 weeks": el ciclo sólo se dice si
+      // no es semanal (Axel, 2026-12-11).
+      const n = t && VD().ciclo ? VD().ciclo(_horarios[v]) : 1;
+      return t ? '<small class="m-ent-on">Arrives ' + esc(t) + (n > 1 ? ' \u00b7 every ' + n + ' weeks' : '') + '</small>'
         : '<small class="m-ent-no">No delivery day yet</small>';
     };
     host.innerHTML = cabecera(host, 'Delivery',
@@ -323,6 +326,7 @@
     const f = (_horarios && _horarios[v]) || {};
     const dia = f.delivery_day == null ? '' : String(f.delivery_day);
     const hora = D.corta(f.delivery_time);
+    const cada = D.ciclo ? D.ciclo(f) : 1;
     const h = document.createElement('div');
     h.className = 'm-sheet';
     // El id de todas las hojas del teléfono: las reglas que ganan el
@@ -342,7 +346,19 @@
             D.HORAS.map(t => '<option value="' + t + '"' + (t === (hora || '16:00') ? ' selected' : '') + '>' + D.hora(t) + '</option>').join('') +
           '</select>' +
         '</div>' +
-        '<div class="m-ent-nota">Orders to this vendor count in Live from this moment, until the invoice says what arrived.</div>' +
+        // Cada cuántas semanas se le pide (Axel, 2026-12-11: "1, 2, 3, 4
+        // semanas, 5 semanas, 6 semanas […] para que se ajuste a cada
+        // usuario"). La sugerencia de cuánto pedir cubre hasta la orden
+        // siguiente, no sólo hasta la semana que viene.
+        (D.CICLOS
+          ? '<div class="m-ent-cada">Ordered</div>' +
+            '<div class="m-ent-ruedas m-ent-uno">' +
+              '<select id="msEntCiclo" aria-label="How often it is ordered">' +
+                D.CICLOS.map(n => '<option value="' + n + '"' + (n === cada ? ' selected' : '') + '>' + D.cicloTexto(n) + '</option>').join('') +
+              '</select>' +
+            '</div>'
+          : '') +
+        '<div class="m-ent-nota">Orders to this vendor count in Live from this moment, until the invoice says what arrived. Suggestions cover until the next order.</div>' +
         '<div class="m-ent-err" hidden></div>' +
         '<button type="button" class="m-set-save" id="msEntOk">Save</button>' +
         '<button type="button" class="m-tw-b2 m-ent-ficha" id="msEntFicha">Vendor details</button>' +
@@ -356,11 +372,13 @@
     ok.onclick = async () => {
       const d = h.querySelector('#msEntDia').value;
       const t = h.querySelector('#msEntHora').value;
+      const selCiclo = h.querySelector('#msEntCiclo');
+      const n = selCiclo ? Number(selCiclo.value) : undefined;
       ok.disabled = true;
       const antes = ok.textContent;
       ok.textContent = 'Saving…';
       // "No day" borra el horario entero: una hora sin día no dice nada.
-      const r = await window.BarStockVendorDefaults.saveDelivery(v, d === '' ? null : Number(d), d === '' ? null : t);
+      const r = await window.BarStockVendorDefaults.saveDelivery(v, d === '' ? null : Number(d), d === '' ? null : t, n);
       ok.disabled = false;
       ok.textContent = antes;
       if (!r.ok) {
@@ -371,9 +389,13 @@
         e.hidden = false;
         return;
       }
+      // La sugerencia de cuánto pedir guarda el horario de cada proveedor:
+      // que tome el nuevo (y su ciclo) ya, sin recargar la app.
+      if (window.BarStockSugerencia && window.BarStockSugerencia.olvidar) window.BarStockSugerencia.olvidar();
       _horarios = _horarios || {};
       _horarios[v] = Object.assign({}, _horarios[v] || {}, { vendor: v,
-        delivery_day: d === '' ? null : Number(d), delivery_time: d === '' ? null : t });
+        delivery_day: d === '' ? null : Number(d), delivery_time: d === '' ? null : t },
+        n === undefined ? {} : { order_cycle_weeks: n > 1 ? n : null });
       // Lo que ya está en camino de este proveedor pasa al horario nuevo
       // (Axel, 2026-11-25: cambiarlo "no lo cambia en la tarjeta running
       // out ni en la de pedidos"). Sin día no se mueve nada. Si falla, el
@@ -387,7 +409,8 @@
       cerrarHorario();
       const enCamino = mov.error ? ' · orders on the way not updated: ' + mov.error
         : mov.movidos ? ' · ' + mov.movidos + ' order' + (mov.movidos === 1 ? '' : 's') + ' on the way updated' : '';
-      aviso((d === '' ? v + ': no delivery day' : v + ' arrives ' + VD().texto(_horarios[v])) + enCamino);
+      const cadaTexto = n > 1 ? ', every ' + n + ' weeks' : '';
+      aviso((d === '' ? v + ': no delivery day' : v + ' arrives ' + VD().texto(_horarios[v]) + cadaTexto) + enCamino);
       pintarDeliveryLista(host);
     };
   }

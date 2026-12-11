@@ -359,21 +359,51 @@
     const h = { headers: { apikey: key, Authorization: `Bearer ${key}` } };
     let base = `${url}/rest/v1/inventory_snapshots?location_id=eq.${locationId}&item_name=eq.${encodeURIComponent(itemName)}`;
     if (code) base += `&code=eq.${encodeURIComponent(code)}`;
-    const suya = await (await fetch(`${base}&week_start=eq.${weekStart}&select=id,ordered`, h)).json();
+    const suya = await (await fetch(`${base}&week_start=eq.${weekStart}&select=id,ordered,used,on_hand_end`, h)).json();
     if (Array.isArray(suya) && suya.length) return suya[0];
     const abierta = await (await fetch(
-      `${base}&week_start=lt.${weekStart}&on_hand_end=is.null&order=week_start.desc&limit=1&select=id,ordered`, h)).json();
+      `${base}&week_start=lt.${weekStart}&on_hand_end=is.null&order=week_start.desc&limit=1&select=id,ordered,used,on_hand_end`, h)).json();
     return Array.isArray(abierta) && abierta.length ? abierta[0] : null;
   }
 
 
+  // ─── Lo comprado en la tienda (Axel, 2026-12-11) ──────────────────
+  //
+  // Una orden rápida (lo que se compra en LOOP o en otra tienda) antes NO
+  // sumaba a lo pedido de su semana, y used = inicio + pedido − final le
+  // quitaba justo eso al consumo: en Crown, el Woodford salía a 0.35–0.95
+  // a la semana cuando se iban 1.3–2.9, y el Blanton's llegó a −1. Ahora
+  // suma como cualquier pedido, a la semana en que se compró (la fecha de
+  // la orden rápida, que puede ser de días antes).
+  //
+  // Si esa semana ya está cerrada (se compró el sábado y se registra el
+  // martes, después del conteo), su used también sube lo mismo: es lo que
+  // hace un traspaso (transfers.js, ajustarSemana) y lo que habría dado
+  // la resta con la compra dentro.
+  //
+  // Los traspasos (vendor 'TRANSFER') no pasan por aquí: ellos mismos
+  // ajustan su semana. Y una orden rápida de antes de este cambio nunca
+  // sumó, así que al borrarla tampoco se resta (antes se restaba de más).
+  const redondo = (n) => Math.round(n * 100) / 100;
+  const TIENDA_DESDE = Date.parse('2026-12-11T17:00:00Z');
+  const esDeTienda = (o) => !!(o && (o.quickOrder || o.is_quick)) && String(o.vendor || '').toUpperCase() !== 'TRANSFER';
+  function sumaTienda(o) {
+    if (!esDeTienda(o)) return null;                 // no es de tienda: lo de siempre
+    const t = Date.parse(o.createdAt || o.date || '');
+    return isNaN(t) || t >= TIENDA_DESDE;            // ¿sumó al crearla?
+  }
+
   // ─── updateSnapshotOrdered ────────────────────────────────────────
-  // Called after a vendor order is placed — adds ordered qty to snapshot
-  async function updateSnapshotOrdered(rows) {
+  // Called after a vendor order is placed — adds ordered qty to snapshot.
+  // opts.tienda: una compra en la tienda, a la semana de opts.cuando.
+  async function updateSnapshotOrdered(rows, opts) {
+    const tienda = !!(opts && opts.tienda);
     try {
       const { url, key } = getConfig();
       const locationId = await fetchLocationId();
-      const weekStart = getEffectiveWeekStart();
+      const cuando = tienda && opts.cuando ? new Date(opts.cuando) : null;
+      const weekStart = cuando && !isNaN(cuando) && window.BarStockWeek
+        ? window.BarStockWeek.cycleWeekKey(cuando) : getEffectiveWeekStart();
 
       for (const row of rows || []) {
         const itemName = (row.item || '').trim();
@@ -385,6 +415,8 @@
         if (!snap) continue;
         const currentOrdered = Number(snap.ordered || 0);
         const newOrdered = currentOrdered + qty;
+        const cambio = { ordered: newOrdered };
+        if (tienda && snap.on_hand_end != null && snap.used != null) cambio.used = redondo(Number(snap.used) + qty);
 
         await fetch(`${url}/rest/v1/inventory_snapshots?id=eq.${snap.id}`, {
           method: 'PATCH',
@@ -394,10 +426,10 @@
             Authorization: `Bearer ${key}`,
             Prefer: 'return=minimal'
           },
-          body: JSON.stringify({ ordered: newOrdered })
+          body: JSON.stringify(cambio)
         });
       }
-      console.log('[ParIntelligence] ordered updated for', rows?.length, 'items');
+      console.log('[ParIntelligence] ordered updated for', rows?.length, 'items' + (tienda ? ' (store run)' : ''));
     } catch (err) {
       console.warn('[ParIntelligence] updateSnapshotOrdered failed:', err);
     }
@@ -407,6 +439,9 @@
   // ─── reverseSnapshotOrdered ───────────────────────────────────────
   // Called when an order is deleted or reopened — subtracts ordered qty
   async function reverseSnapshotOrdered(order) {
+    // Una compra de tienda de antes de que sumaran: no hay nada que restar.
+    const tienda = sumaTienda(order);
+    if (tienda === false) return;
     try {
       const { url, key } = getConfig();
       const locationId = await fetchLocationId();
@@ -431,6 +466,10 @@
         if (!snap) continue;
         const currentOrdered = Number(snap.ordered || 0);
         const newOrdered = Math.max(0, currentOrdered - qty);
+        const cambio = { ordered: newOrdered };
+        // Lo mismo que hizo al sumar, al revés: en una semana ya cerrada
+        // la compra de tienda también había subido el used.
+        if (tienda && snap.on_hand_end != null && snap.used != null) cambio.used = redondo(Number(snap.used) - (currentOrdered - newOrdered));
 
         await fetch(`${url}/rest/v1/inventory_snapshots?id=eq.${snap.id}`, {
           method: 'PATCH',
@@ -440,7 +479,7 @@
             Authorization: `Bearer ${key}`,
             Prefer: 'return=minimal'
           },
-          body: JSON.stringify({ ordered: newOrdered })
+          body: JSON.stringify(cambio)
         });
       }
       console.log('[ParIntelligence] ordered reversed for order:', order.id);

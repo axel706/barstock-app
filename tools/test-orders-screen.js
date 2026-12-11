@@ -144,7 +144,7 @@ function pantalla(extra) {
   // semana, y una carrera a la tienda es justo lo que no se repite.
   w.__snapshot = [];
   w.BarStockParIntelligence = {
-    updateSnapshotOrdered: async (items) => { w.__snapshot.push((items || []).length); }
+    updateSnapshotOrdered: async (items, opts) => { w.__snapshot.push((items || []).length); (w.__snapOpts = w.__snapOpts || []).push(opts); }
   };
 
   // ── El correo ─────────────────────────────────────────────────────
@@ -1119,12 +1119,14 @@ console.log('\nun borrador de Quick order usa ESTA revision, no otra');
   ok('con su nota', !!o && o.note === 'Store run', o && o.note);
   ok('y el correo salio igual que en cualquier otra',
      b.w.__enviados.length === 1 && b.w.__pdfPedidos.length === 1);
-  // El historico de pares NO se toca: una carrera a la tienda es
-  // justo lo que no se repite cada semana, y el escritorio tampoco lo
-  // apunta. Si aqui si, las dos mitades entrenarian la prediccion con
-  // datos distintos.
-  ok('sin ensuciar la prediccion de pares', (b.w.__snapshot || []).length === 0,
-     JSON.stringify(b.w.__snapshot || []));
+  // Lo comprado en la tienda suma a lo pedido de su semana (Axel,
+  // 2026-12-11): lo que entra se consume, y sin sumarlo Pour·IQ contaba
+  // de menos justo eso. Antes no se apuntaba; ahora sí, aquí y en el
+  // escritorio, marcado como compra de tienda y con su fecha.
+  const op = (b.w.__snapOpts || [])[0];
+  ok('cuenta como consumo, a la semana en que se compro',
+     (b.w.__snapshot || []).length === 1 && !!op && op.tienda === true && !!op.cuando,
+     JSON.stringify([b.w.__snapshot, b.w.__snapOpts]));
 }
 
 // Sin el permiso "Money" (Axel, 2026-12-03, lámina A: "solo botellas en la

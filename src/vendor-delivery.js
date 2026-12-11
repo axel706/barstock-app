@@ -134,5 +134,39 @@
     return salen;
   }
 
-  window.BarStockVendorDelivery = { DIAS, HORAS, hora, corta, texto, siguienteEntrega, llegadaDe, fecha, ZONA, reprogramar };
+  // ── Cada cuántas semanas se le pide (Axel, 2026-12-11) ───────────────
+  //
+  // "Southern, por el momento solamente para Crown […] una opción donde
+  // decidas qué tan frecuente es el ciclo, 1, 2, 3, 4, 5, 6 semanas […]
+  // para que se ajuste a cada usuario y no haya que ajustar el código".
+  // Crown pide Southern cada dos lunes (2, 16 y 30 de noviembre) y la
+  // sugerencia contaba sólo hasta la entrega de la semana siguiente: el
+  // Kamora (8 a 9 a la semana) venía de 12 en 12 cada dos semanas y se
+  // acabó (LOOP, 9 de diciembre).
+  //
+  // vendor_defaults.order_cycle_weeks (migración 056), 1 a 6. Vacío o
+  // fuera de rango = 1, lo de siempre: sin la columna (056 sin correr)
+  // todo sigue igual. Sólo cambia HASTA DÓNDE cubre una orden; la
+  // llegada de cada pedido (siguienteEntrega) no se toca.
+  const CICLOS = [1, 2, 3, 4, 5, 6];
+  function ciclo(fila) {
+    const n = Math.round(Number(fila && fila.order_cycle_weeks));
+    return n >= 1 && n <= 6 ? n : 1;
+  }
+  // "Every week", "Every 2 weeks"…
+  const cicloTexto = (n) => (n > 1 ? 'Every ' + n + ' weeks' : 'Every week');
+
+  // La entrega de la SIGUIENTE orden a este proveedor, si la de esta llega
+  // en `llegada` (ISO): una semana después con ciclo 1 (lo de siempre),
+  // dos con ciclo 2… Siempre a su día y su hora: se busca la siguiente
+  // entrega desde (ciclo − 1) semanas después de esta, así que el cambio
+  // de horario no la mueve. → ISO, o null sin horario.
+  function entregaTrasCiclo(fila, llegada) {
+    const a = Date.parse(llegada);
+    if (isNaN(a)) return null;
+    return siguienteEntrega(fila, a + (ciclo(fila) - 1) * 7 * 864e5 + 60000);
+  }
+
+  window.BarStockVendorDelivery = { DIAS, HORAS, hora, corta, texto, siguienteEntrega, llegadaDe, fecha, ZONA, reprogramar,
+    CICLOS, ciclo, cicloTexto, entregaTrasCiclo };
 })();
