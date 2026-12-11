@@ -385,7 +385,7 @@
   // ajustan su semana. Y una orden rápida de antes de este cambio nunca
   // sumó, así que al borrarla tampoco se resta (antes se restaba de más).
   const redondo = (n) => Math.round(n * 100) / 100;
-  const TIENDA_DESDE = Date.parse('2026-12-11T17:00:00Z');
+  const TIENDA_DESDE = Date.parse('2026-12-11T16:51:00Z');   // cuando se publicó (2026-12-11)
   const esDeTienda = (o) => !!(o && (o.quickOrder || o.is_quick)) && String(o.vendor || '').toUpperCase() !== 'TRANSFER';
   function sumaTienda(o) {
     if (!esDeTienda(o)) return null;                 // no es de tienda: lo de siempre
