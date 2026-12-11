@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 226 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 227 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1948,7 +1948,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 226 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 227 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3342,7 +3342,32 @@ nada, y el par no se toca. La cuenta vive en `src/sugerencia.js`
 entrega del proveedor a la de después (Settings › Delivery), con la
 demanda, `viene` y `vino` de la fila de run-out (`live-cache.fila`) y
 lo que hay de `live-cache.cuanto`; lo que Toast no vende, con Pour·IQ
-solo. Sin horario (Triage, UNKNOWN), nada. `.m-ord-use` está en el
+solo. Sin horario (Triage, UNKNOWN), nada.
+**El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
+no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
+el día y la hora, una rueda "Ordered": Every week … Every 6 weeks
+(`vendor_defaults.order_cycle_weeks`, migración 056; vacío = cada
+semana, y sin la 056 todo sigue semanal y el día y la hora se guardan
+sin ella). `vendor-delivery.entregaTrasCiclo(fila, llegada)` da la
+entrega de la orden siguiente (N semanas después, a su día y su hora) y
+la usan `sugerencia.para` y `sugerencia.ventana`: con ciclo 2 la cuenta
+cubre dos semanas y dice "to last 2 weeks, until Wed Dec 30 4 PM: …";
+con ciclo 1, el texto de siempre. La llegada de cada pedido
+(`siguienteEntrega`, `arrives_at`) no cambia, ni "se acaba antes de que
+llegue" (`antes`). Crown: Southern cada 2 semanas (lo pone la 056).
+Prueba: `test-ciclo-tienda`.
+**Lo comprado en la tienda es consumo (Axel, 2026-12-11).** Una orden
+rápida (LOOP u otra tienda) ahora suma a `ordered` de la fila de
+inventory_snapshots de la semana en que se compró (su fecha, que puede
+ser de días antes): `updateSnapshotOrdered(items, { tienda: true,
+cuando })`, desde `BarStockQuickOrder.save` y el camino rápido de
+`mobile-orders`. Si esa semana ya está cerrada, su `used` sube lo mismo,
+como en un traspaso. Antes no sumaba y el used salía de menos justo eso
+(Woodford 0.35–0.95/sem en vez de 1.3–2.9; Blanton's −1). Los traspasos
+(vendor TRANSFER) no pasan por ahí: `transfers.ajustarSemana` ajusta su
+semana. Borrar una compra de tienda resta lo mismo; una de antes de
+`TIENDA_DESDE` (par-intelligence) nunca sumó y no resta. Lo de antes no
+se reescribe. `.m-ord-use` está en el
 bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
 par no sale en Open, así que su "Not on this order" tampoco. Prueba:
 `test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista

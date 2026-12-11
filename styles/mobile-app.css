@@ -5266,6 +5266,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
     border-radius: 12px !important; box-shadow: none;
   }
+  /* Cada cuántas semanas se le pide (Axel, 2026-12-11): una rueda sola,
+   * bajo el día y la hora, con su rótulo. */
+  #mSheet .m-ent-cada { margin-top: 14px; font-size: var(--m-small); color: #94a3b8; }
+  #mSheet .m-ent-ruedas.m-ent-uno { margin-top: 6px; }
   #mSheet .m-ent-nota { margin-top: 10px; font-size: var(--m-meta); line-height: 1.45; color: #94a3b8; }
   #mSheet .m-ent-err { margin-top: 10px; font-size: var(--m-small); font-weight: 700; color: #fca5a5; word-break: break-word; }
   #mSheet .m-ent-ficha {

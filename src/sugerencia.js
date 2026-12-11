@@ -56,6 +56,15 @@
     return d && d.semanal > 0 ? d : null;
   }
 
+  // La entrega de la orden que sigue a la que llega en `a`: la de la
+  // semana siguiente, o la de dentro de N semanas si el proveedor se pide
+  // cada N (Settings › Delivery, vendor-delivery.entregaTrasCiclo). Sin
+  // esa función (una vendor-delivery vieja en caché), lo de siempre.
+  function siguienteOrden(vd, horario, a) {
+    return vd.entregaTrasCiclo ? vd.entregaTrasCiclo(horario, a) : vd.siguienteEntrega(horario, Date.parse(a) + 60000);
+  }
+  const mesDia = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date(ms));
+
   const uno = (n) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
   function cuando(ms) {
     const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })
@@ -72,7 +81,7 @@
     if (!horario) return null;
     const t = ahora == null ? Date.now() : ahora;
     const a = vd.siguienteEntrega(horario, t);
-    const b = a ? vd.siguienteEntrega(horario, Date.parse(a) + 60000) : null;
+    const b = a ? siguienteOrden(vd, horario, a) : null;
     if (!a || !b) return null;
     const fila = lc && lc.fila ? lc.fila(r) : null;
     const dem = demandaDe(r, fila);
@@ -82,12 +91,18 @@
     const c = p.cuantoPedir(Object.assign({ dem, stock, viene, ahora: t, llegada: Date.parse(a), siguiente: Date.parse(b) },
       p.redondeoPara({ vendor: r.vendor, vino: !!(fila && fila.vino) })));
     const sig = cuando(Date.parse(b)), lleg = cuando(Date.parse(a));
+    const semanas = vd.ciclo ? vd.ciclo(horario) : 1;
     // Si esta vuelta se queda corta (se acaba antes de que llegue esta
     // orden), la sugerencia lo dice: es POR ESO que pide más que el par.
     const corto = antes(r, t);
-    const texto = (corto ? 'short this week · ' : '') + 'to last until next ' + sig.dia + ' ' + sig.hora + ': uses ' + uno(c.uso) +
+    // Con un ciclo de más de una semana, "next Wed" engañaría: dice
+    // cuántas semanas y la fecha ("to last 2 weeks, until Wed Dec 23 4 PM").
+    const hasta = semanas > 1
+      ? 'to last ' + semanas + ' weeks, until ' + sig.dia + ' ' + mesDia(Date.parse(b)) + ' ' + sig.hora
+      : 'to last until next ' + sig.dia + ' ' + sig.hora;
+    const texto = (corto ? 'short this week · ' : '') + hasta + ': uses ' + uno(c.uso) +
       ' + cushion ' + uno(c.colchon) + ', ' + uno(c.queda) + ' left ' + lleg.dia;
-    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, texto };
+    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto };
   }
 
   // ── Se acaba antes de que llegue esta orden (Axel, 2026-11-19, C) ──
@@ -132,7 +147,8 @@
   }
 
   // Los días que cubre la orden de este proveedor: desde que llega hasta
-  // que llega la siguiente (Settings › Delivery), la misma ventana de la
+  // que llega la siguiente (Settings › Delivery, con su ciclo de 1 a 6
+  // semanas), la misma ventana de la
   // sugerencia de cada línea. desde y hasta son días de Nueva York
   // ('AAAA-MM-DD'; hasta no se incluye). Para los eventos que tiene que
   // cubrir esta orden (eventos-pedido.js): uno ANTES de que llegue ya no
@@ -143,7 +159,7 @@
     const vd = VD(), horario = _horario.get(vendor);
     if (!vd || !horario) return null;
     const a = vd.siguienteEntrega(horario, ahora == null ? Date.now() : ahora);
-    const b = a ? vd.siguienteEntrega(horario, Date.parse(a) + 60000) : null;
+    const b = a ? siguienteOrden(vd, horario, a) : null;
     if (!a || !b) return null;
     const ca = cuando(Date.parse(a)), cb = cuando(Date.parse(b));
     return { desde: diaNY(Date.parse(a)), hasta: diaNY(Date.parse(b)), llegada: a, siguiente: b,
