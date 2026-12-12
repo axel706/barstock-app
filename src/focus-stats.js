@@ -278,6 +278,11 @@
     reloadCosts: () => { _costsCache = null; _costsAsked = false; costs(); },
     // Abre Costs con la semana pasada ya seleccionada
     startLastWeek: (from, to) => {
+      // En el escritorio nuevo, Costs con el diseño nuevo abre la semana en
+      // revisión (y, si no se llenó sola, el Cost Report de siempre con la
+      // semana elegida: desk-costs.js abrirRevision).
+      const DC = window.BarStockDeskCosts;
+      if (DC && DC.abrirRevision && document.body.classList.contains('dk')) { DC.abrirRevision(from, to); return; }
       if (typeof bsOpenSection === 'function') bsOpenSection('costReport');
       setTimeout(() => {
         if (window.BarStockCostSteps?.pickPeriod) window.BarStockCostSteps.pickPeriod(from, to);

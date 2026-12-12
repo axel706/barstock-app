@@ -118,7 +118,8 @@
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
   <link rel="stylesheet" href="styles/desk-counts.css?v=dkn6">
-  <link rel="stylesheet" href="styles/desk-header.css?v=dkc23">
+  <link rel="stylesheet" href="styles/desk-costs.css?v=dkx1">
+  <link rel="stylesheet" href="styles/desk-header.css?v=dkc24">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -467,7 +468,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261212-131617</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261212-132748</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -544,7 +545,7 @@
 <!-- Saltar la semana sin contar: antes que toast-usage (el LIVE sigue el
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
-<script src="src/focus-stats.js?v=cm5"></script>
+<script src="src/focus-stats.js?v=cm6"></script>
 <script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
@@ -668,7 +669,7 @@
 <!-- Costs se llena solo (Axel, 2026-12-12): la semana de MarginEdge y
      Toast, y su pantalla en More y su pestaña en el Home. -->
 <script src="src/cost-autofill.js?v=caf1"></script>
-<script src="src/mobile-costs.js?v=mco2"></script>
+<script src="src/mobile-costs.js?v=mco3"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
@@ -738,7 +739,7 @@
 <script src="src/place-order.js?v=po2"></script>
 <script src="src/quick-order.js?v=qo4"></script>
 <script src="src/cost-report-cloud.js"></script>
-<script src="src/cost-report.js?v=4"></script>
+<script src="src/cost-report.js?v=5"></script>
 <script src="src/cost-report-steps.js?v=snap2"></script>
 
 <!-- BARSTOCK ORDERS REALTIME CLEAN START -->
@@ -826,6 +827,11 @@
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
 <script src="src/desk-counts.js?v=dkn9"></script>
+<!-- Reports › Costs del escritorio, con el diseño nuevo: dentro de
+     #costReportSection (el Cost Report de siempre sigue ahí, en ⋯ ›
+     Classic report). Los datos y el aprobar, de mobile-costs.js (más
+     arriba). Antes de desk-shell.js. -->
+<script src="src/desk-costs.js?v=dkx1"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

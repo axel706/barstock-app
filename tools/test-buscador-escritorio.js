@@ -154,7 +154,7 @@ w.eval(DS);
       fi.querySelector('#msRecv').classList.contains('dki-cr') && fi.querySelector('#msAdd').className === 'dki-cr azul');
     const CAB = leer('styles/desk-header.css'), DSC = leer('styles/desk-search.css');
     prueba('y esa clase tiene sus reglas en el buscador (forma y cristal)',
-      /:is\([^)]*#dkBuscar\) :is\(\.dki-cr/.test(CAB) && /:is\(#dkInv, #dkOrd, #dkBuscar\) \.dki-cr \{/.test(leer('styles/desk-inventory.css')));
+      /:is\([^)]*#dkBuscar[^)]*\) :is\(\.dki-cr/.test(CAB) && /:is\(#dkInv, #dkOrd, #dkBuscar\) \.dki-cr \{/.test(leer('styles/desk-inventory.css')));
     prueba('los botones van en LA barra de cristal de los pies, no en una copia',
       /#dkbFicha \.m-ed-acts\) \{\s*position: sticky/.test(CAB) && !/#dkbFicha \.m-ed-acts \{[^}]*backdrop-filter/.test(DSC));
     prueba('las reglas de la pantalla del teléfono, GENERADAS bajo #dkbFicha',

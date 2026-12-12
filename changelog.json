@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261212-132748",
+    "items": [
+      "Desktop Costs: the new design, same weeks as the phone",
+      "Desktop Costs: approve the week above the bottom bar",
+      "Classic cost report kept in Costs ⋯"
+    ]
+  },
+  {
     "build": "20261212-131617",
     "items": [
       "Variance removed from the desktop",
@@ -185,12 +193,6 @@
   },
   {
     "build": "20261209-190621",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261209-190539",
     "items": [
       "Behind-the-scenes fixes"
     ]
