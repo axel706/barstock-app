@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261212-111527",
+    "items": [
+      "TripleSeat recognizes Jockey's bar packages"
+    ]
+  },
+  {
     "build": "20261210-235126",
     "items": [
       "To buy: a + to add any product, from any vendor"
@@ -182,13 +188,6 @@
   },
   {
     "build": "20261208-091206",
-    "items": [
-      "House spirits: drinks Toast doesn't name count from them",
-      "Recipes: each customer's choice says its spirit"
-    ]
-  },
-  {
-    "build": "20261208-090242",
     "items": [
       "House spirits: drinks Toast doesn't name count from them",
       "Recipes: each customer's choice says its spirit"

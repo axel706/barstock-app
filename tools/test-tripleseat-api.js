@@ -576,11 +576,13 @@ grupo('el paquete de bar de cada linea, reconocido con la lista de Crown (Axel, 
 }
 {
   entorno();
-  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: { id: 58038602, location_id: 15362,
+  // Jockey (15362) tiene su hoja desde el 2026-12-12: una locación
+  // inventada hace de "sin lista".
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/58038602.json': { status: 200, body: { event: { id: 58038602, location_id: 99999,
     documents: [{ id: 1, line_items: [{ display_name: 'Silver Open Bar', category: 'Beverage', quantity: 10, price: '26.0' }] }] } } } };
   const r = await llamar({ accion: 'detalle', params: { event_id: 58038602 } });
   const it = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || [])[0] || {};
-  prueba("una locacion sin su lista (Jockey): lo dice, no adivina con la de Crown", it.paquete && it.paquete.sinLista === true && !it.paquete.clave, JSON.stringify(it.paquete));
+  prueba("una locacion sin su lista: lo dice, no adivina con la de Crown", it.paquete && it.paquete.sinLista === true && !it.paquete.clave, JSON.stringify(it.paquete));
 }
 
 grupo("los paquetes de Will's & Bill's, de su hoja \"Beverage Packages\" (Axel, 2026-12-01)");
@@ -614,6 +616,41 @@ grupo("los paquetes de Will's & Bill's, de su hoja \"Beverage Packages\" (Axel, 
   prueba('y las marcas de cada nivel (Gold y Silver de su hoja)', (nv.gold || []).includes('Woodford Reserve Bourbon') && (nv.silver || []).includes('Jose Cuervo Tequila') &&
     (nv.vinoPremium || []).includes('Riesling'));
   prueba('Crown no cambia', (BP.NIVELES_POR || {})[15361] === BP.NIVELES && (BP.POR_LOCACION[15361] || []).length === 8);
+}
+grupo('los paquetes de Jockey, de su hoja "Beverage Packages" (Axel, 2026-12-12)');
+{
+  entorno();
+  respuestas = { '/oauth2/token': LOGIN_OK, '/v1/events/7101.json': { status: 200, body: { event: { id: 7101, location_id: 15362,
+    documents: [{ id: 1, line_items: [
+      { display_name: '', category: 'Beverage', quantity: 40, price: '26.0', description: 'Pimlico Open Barcraft draught & bottled beers, house wines' },
+      { display_name: 'Jockey Tavern Open Bar', category: 'Beverage', quantity: 30, price: '30.0' },
+      { display_name: 'Belmont Park Open Bar', category: 'Beverage', quantity: 50, price: '32.0' },
+      { display_name: 'Churchill Downs Open Bar · 4 hours', category: 'Beverage', quantity: 80, price: '70.0' },
+      { display_name: 'Luxe Brunch Open Bar', category: 'Beverage', quantity: 25, price: '30.0' },
+      { display_name: 'Consumption Bar (after 9pm)', category: 'Beverage', quantity: 1, price: '0.0' },
+      { display_name: 'Cash Bar', category: 'Beverage', quantity: 1, price: '0.0' },
+      { display_name: 'Silver Open Bar', category: 'Beverage', quantity: 10, price: '26.0' },
+      { display_name: 'Main Line Open Bar', category: 'Beverage', quantity: 10, price: '30.0' }] }] } } } };
+  const r = await llamar({ accion: 'detalle', params: { event_id: 7101 } });
+  const its = (((r.body.lineas || []).find(x => x.categoria === 'Beverage') || {}).items || []).map(i => i.paquete || {});
+  prueba('cada paquete de su hoja, reconocido aunque venga pegado a su texto', its.map(p => p.clave || '·').join(',') === 'pimlico,jtavern,belmont,churchill,brunch,consumo,cash,·,·',
+    its.map(p => p.clave || JSON.stringify(p)).join(','));
+  prueba('   con las horas por el precio o por el texto (Pimlico $26 a $13 = 2; Churchill "4 hours")',
+    [0, 1, 2, 3, 4].map(i => its[i].horas).join(',') === '2,3,2,4,2', its.map(p => p.horas).join(','));
+  prueba('   los de Crown (Silver) y Will\'s & Bill\'s (Main Line) no son de aquí', its[7].reconocido === false && its[8].reconocido === false && !its[7].sinLista);
+  const BP = require(path.join(__dirname, '..', 'src/bar-packages.js'));
+  const jk = BP.POR_LOCACION[15362] || [];
+  const de = (k) => jk.find(p => p.clave === k) || {};
+  prueba('las tarifas de la hoja: Jockey Tavern 10, Pimlico 13, Luxe Brunch 15, Belmont Park 16, Churchill Downs 18',
+    ['jtavern', 'pimlico', 'brunch', 'belmont', 'churchill'].map(k => de(k).porHora).join(',') === '10,13,15,16,18');
+  prueba('lo que incluye cada uno: todos con draught y cerveza embotellada', ['jtavern', 'pimlico', 'belmont', 'churchill', 'brunch'].every(k => de(k).incluye.includes('draught') && de(k).incluye.includes('botella')));
+  prueba('Churchill Downs: Grand Prix y el bar de Mint Julep; Brunch: los Espresso Martinis',
+    de('churchill').incluye.includes('licorGrandPrix') && de('churchill').incluye.includes('mintJulep') && de('brunch').incluye.includes('espresso') &&
+    de('pimlico').incluye.includes('licorCasa') && de('belmont').incluye.includes('licorPremium') && !de('jtavern').incluye.some(k => /^licor/.test(k)));
+  const nv = (BP.NIVELES_POR || {})[15362] || {};
+  prueba('las marcas: Grand Prix y Premium de su hoja (Premium con Jose Cuervo)', (nv.grandPrix || []).includes('Knob Creek Rye') && (nv.premium || []).includes('Jose Cuervo Tequila') &&
+    !(BP.NIVELES.premium || []).includes('Jose Cuervo Tequila') && (nv.vinoPremium || []).includes('Malbec'));
+  prueba('sin consumo medido todavía: no se inventa', !(BP.CONSUMO || {})[15362]);
 }
 grupo('Crown: Mimosa Open Bar (Axel, 2026-12-07: el Baby Shower del sábado 12 salía "Bar ?")');
 {

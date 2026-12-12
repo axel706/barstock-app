@@ -2433,28 +2433,36 @@
   #dkHome .m-hc-pk-silver,
   #dkTrip .m-hc-pk-silver,
   #dkHome .m-hc-pk-uptown,
-  #dkTrip .m-hc-pk-uptown {
+  #dkTrip .m-hc-pk-uptown,
+  #dkHome .m-hc-pk-pimlico,
+  #dkTrip .m-hc-pk-pimlico {
     background: #cbd5e1;
     color: #0f172a;
   }
   #dkHome .m-hc-pk-gold,
   #dkTrip .m-hc-pk-gold,
   #dkHome .m-hc-pk-mainline,
-  #dkTrip .m-hc-pk-mainline {
+  #dkTrip .m-hc-pk-mainline,
+  #dkHome .m-hc-pk-belmont,
+  #dkTrip .m-hc-pk-belmont {
     background: #fbbf24;
     color: #3b2600;
   }
   #dkHome .m-hc-pk-platinum,
   #dkTrip .m-hc-pk-platinum,
   #dkHome .m-hc-pk-cosmo,
-  #dkTrip .m-hc-pk-cosmo {
+  #dkTrip .m-hc-pk-cosmo,
+  #dkHome .m-hc-pk-churchill,
+  #dkTrip .m-hc-pk-churchill {
     background: #e2e8f0;
     color: #1e1b4b;
   }
   #dkHome .m-hc-pk-tavern,
   #dkTrip .m-hc-pk-tavern,
   #dkHome .m-hc-pk-seasonal,
-  #dkTrip .m-hc-pk-seasonal {
+  #dkTrip .m-hc-pk-seasonal,
+  #dkHome .m-hc-pk-jtavern,
+  #dkTrip .m-hc-pk-jtavern {
     background: #fda4af;
     color: #4c0519;
   }

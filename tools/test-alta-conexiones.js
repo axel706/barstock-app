@@ -89,6 +89,9 @@ function montar(o) {
   w.showSettingsPanel = (p) => ajustes.push(p);
   w.localStorage.setItem('bs-alta-paso:' + w.BARSTOCK_CONFIG.LOCATION_NAME, '5');
   w.eval(leer('src/bar-packages.js'));
+  // Jockey tiene su hoja desde el 2026-12-12: el caso "sin hoja" se
+  // prueba quitándosela.
+  if (o && o.sinHoja) delete w.BarStockBarPackages.POR_LOCACION[15362];
   w.eval(leer('src/alta-locacion.js'));
   w.eval(leer('src/desk-alta.js'));
   // El alta ya empezado (hay productos o códigos): aquí se prueban los
@@ -112,10 +115,18 @@ const con = (D, n) => [...D.querySelectorAll('#alWz .alz-con')].find(c => txt(c.
     const m = (id) => con(D, 'MarginEdge').querySelector(`[data-t5m="${id}"]`);
     prueba('MarginEdge: sin conectar, pide su restaurante aquí', /Not connected/.test(txt(con(D, 'MarginEdge'))) && /Pick Jockey's restaurant/.test(txt(con(D, 'MarginEdge'))), txt(con(D, 'MarginEdge')));
     prueba('…el que se llama como la locación, propuesto; el de Crown, "In use" sin botón', !!m('u-jk') && txt(m('u-jk')) === 'Connect' && !m('u-cr') && /In use · Crown/.test(txt(con(D, 'MarginEdge'))));
-    prueba('TripleSeat: Jockey es la 15362, sin hoja de paquetes todavía', /Location 15362/.test(txt(con(D, 'TripleSeat'))) && /No bar packages sheet yet/.test(txt(con(D, 'TripleSeat'))), txt(con(D, 'TripleSeat')));
-    prueba('…y sin hoja no dice "Connected" (no reconoce ningún paquete)', /Needs its sheet/.test(txt(con(D, 'TripleSeat'))) && !/● Connected/.test(txt(con(D, 'TripleSeat'))));
-    prueba('el pie: 0 of 2 y TripleSeat esperando su hoja; Next sigue', /0 of 2 connected · TripleSeat waiting for its sheet/.test(txt(Z.querySelector('.alz-pie'))) && !!Z.querySelector('[data-ir="sig"]'), txt(Z.querySelector('.alz-pie')));
+    prueba('TripleSeat: Jockey es la 15362, con su hoja (2026-12-12) y sin medir', /Location 15362/.test(txt(con(D, 'TripleSeat'))) && /● Connected/.test(txt(con(D, 'TripleSeat'))) &&
+      /bar packages are known; what each package uses is not measured yet/.test(txt(con(D, 'TripleSeat'))), txt(con(D, 'TripleSeat')));
+    prueba('el pie: 0 of 2 y TripleSeat listo; Next sigue', /0 of 2 connected · TripleSeat ready/.test(txt(Z.querySelector('.alz-pie'))) && !!Z.querySelector('[data-ir="sig"]'), txt(Z.querySelector('.alz-pie')));
     prueba('no escribe nada en la base', escrituras.length === 0, escrituras.join(','));
+  }
+  {
+    const { w, D } = montar({ sinHoja: true });
+    await listo(w);
+    const Z = D.getElementById('alWz');
+    prueba('sin hoja de paquetes: lo dice', /Location 15362/.test(txt(con(D, 'TripleSeat'))) && /No bar packages sheet yet/.test(txt(con(D, 'TripleSeat'))), txt(con(D, 'TripleSeat')));
+    prueba('…y sin hoja no dice "Connected" (no reconoce ningún paquete)', /Needs its sheet/.test(txt(con(D, 'TripleSeat'))) && !/● Connected/.test(txt(con(D, 'TripleSeat'))));
+    prueba('el pie: TripleSeat esperando su hoja', /0 of 2 connected · TripleSeat waiting for its sheet/.test(txt(Z.querySelector('.alz-pie'))), txt(Z.querySelector('.alz-pie')));
   }
 
   grupo('1b. Conectar MarginEdge desde el paso 5');

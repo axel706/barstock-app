@@ -193,7 +193,9 @@
   // Lo que trae cada paquete, con las palabras de la hoja de su locación.
   const PALABRAS = { draught: 'draught', vinoCasa: 'house wine', vinoPremium: 'premium wine', licorCasa: 'house liquor',
     licorPremium: 'premium liquor', licorPlatino: 'platinum liquor', licorSilver: 'silver liquor', licorGold: 'gold top-shelf liquor',
-    upCocktails: 'up cocktails', botella: 'bottled beer', mimosas: 'mimosas', bloody: 'bloody marys' };
+    upCocktails: 'up cocktails', botella: 'bottled beer', mimosas: 'mimosas', bloody: 'bloody marys',
+    // Los de Jockey (2026-12-12).
+    licorGrandPrix: 'Grand Prix top-shelf liquor', mintJulep: 'mint julep bar', espresso: 'espresso martinis' };
   function incluye(locacion, clave) {
     const p = ((B().POR_LOCACION || {})[Number(locacion)] || []).find(x => x.clave === clave);
     if (!p) return '';

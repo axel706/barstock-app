@@ -113,6 +113,9 @@ function montar(o) {
   w.BarStockEvents = { on: (e, f) => oyentes.push([e, f]) };
   w.eval(leer('src/vendor-delivery.js'));
   w.eval(leer('src/bar-packages.js'));
+  // Jockey tiene su hoja desde el 2026-12-12: el caso "sin hoja" se
+  // prueba quitándosela.
+  if (o && o.sinHoja) delete w.BarStockBarPackages.POR_LOCACION[15362];
   w.eval(leer('src/alta-locacion.js'));
   w.eval(leer('src/mobile-alta.js'));
   // El alta ya empezado (hay productos o códigos): aquí se prueban los
@@ -153,7 +156,7 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('1 Vendors: 1 of 1 ready', /1 of 1 ready/.test(txt(fila(D, 1))));
     prueba('2 Products: lo que falta, en ámbar', /2 · 1 missing something/.test(txt(fila(D, 2))) && !!fila(D, 2).querySelector('.am'));
     prueba('3 Emails: Ready (la regla del escritorio)', /Ready/.test(txt(fila(D, 3))));
-    prueba('5 Connections: 1 of 2, TripleSeat sin hoja', /1 of 2 connected · TripleSeat needs its sheet/.test(txt(fila(D, 5))), txt(fila(D, 5)));
+    prueba('5 Connections: 1 of 2, TripleSeat listo (Jockey ya tiene su hoja)', /1 of 2 connected · TripleSeat ready/.test(txt(fila(D, 5))), txt(fila(D, 5)));
     prueba('6 People: 1 at Jockey', /1 at Jockey/.test(txt(fila(D, 6))));
     prueba('nada queda en "Computer": los siete pasos son botones con ›', [1, 2, 3, 4, 5, 6, 7].every(n => !/Computer/.test(txt(fila(D, n)))) && [1, 2, 3, 4, 5, 6, 7].every(n => fila(D, n).tagName === 'BUTTON' && fila(D, n).querySelector('.ti-chevron-right')));
     fila(D, 4).click();
@@ -316,7 +319,7 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('lo de otra locación, sin botón: "In use · Crown"', !r(CR) && /In use · Crown/.test(txt(car('Toast'))));
     prueba('lo que el login no abre, sin botón y con su código', !r(HV) && /Can't open it \(403\)/.test(txt(car('Toast'))));
     prueba('MarginEdge también se elige aquí, con su lista', /Pick Jockey's restaurant/.test(txt(car('MarginEdge'))) && !!car('MarginEdge').querySelector('[data-xm]'));
-    prueba('TripleSeat: 15362, sin hoja', /Location 15362/.test(txt(car('TripleSeat'))) && /Needs its sheet/.test(txt(car('TripleSeat'))));
+    prueba('TripleSeat: 15362, con su hoja y sin medir', /Location 15362/.test(txt(car('TripleSeat'))) && /bar packages are known; what each package uses is not measured yet/.test(txt(car('TripleSeat'))), txt(car('TripleSeat')));
     r(JK).click();
     await espera(300);
     prueba('Connect va al servidor con ese restaurante', llamadas.includes('vincular:' + JK), llamadas.join(','));

@@ -2779,7 +2779,7 @@ cada paquete suele consumir. Para (2), primero se MIDE: la acción
 el detalle de cada evento que no es LOST ni borrado, 4 a la vez:
 `{ id, dia, invitados, estado, paquetes, sinReconocer, sinLista }`, sin
 nombres ni textos) y `tools/eventos.js` (`bsEventos`). Falta: lo que
-salga de la medición, las hojas de Will's & Bill's y Jockey, y las
+salga de la medición, las hojas de Will's & Bill's y Jockey (ya están), y las
 láminas del resumen y de la sugerencia (`docs/plan-pedido.md` § 6).
 **La hoja de Will's & Bill's (2026-12-01)**, en `bar-packages.js`
 (`POR_LOCACION[22225]`, `NIVELES_POR[22225]`): Seasonal $10 (draught, vino
@@ -2799,8 +2799,22 @@ DEFINITE pero sólo 109 días de Toast cargados. Botellas de más por cada
 Apple, "de fiar" en 3 días en un paquete sin licor) y Cash 1.4 (5,
 primera lectura: su total salió −1.6, ruido). Cosmopolitan (2 días),
 Uptown y Luxe Brunch, sin medir: salen sin botellas. 7 eventos con
-bebida no se reconocieron (nombres fuera de la hoja). Jockey sigue sin
-hoja.
+bebida no se reconocieron (nombres fuera de la hoja).
+**La hoja de Jockey (2026-12-12)**, `POR_LOCACION[15362]` y
+`NIVELES_POR[15362]`, con nombres de carreras: Jockey Tavern $10 (cerveza
+y vino de la casa; clave `jtavern`), Pimlico $13 (más licor de la casa),
+Luxe Brunch $15 (vino, cerveza, mimosas, bloody marys y Espresso
+Martinis), Belmont Park $16 (vino y licor premium), Churchill Downs $18
+(vino premium, bar de Mint Julep y licor Grand Prix), Consumption y Cash.
+"Craft Draught & Bottled Beers" va en todos (`draught` y `botella`). Sus
+niveles: Grand Prix (las marcas del Platino de Crown) y Premium (las de
+Crown más Jose Cuervo). Las píldoras, por lo que incluyen: Pimlico =
+Silver, Belmont = Gold, Churchill = Platinum, Jockey Tavern = Tavern.
+**Sin medir** (sin `CONSUMO[15362]`): sus eventos se reconocen, pero no
+dicen botellas; medirlo es `bsEventos({ dias: 183 })` con Jockey abierta,
+y necesita las ventas de Toast de Jockey cargadas. La carga diaria de
+TripleSeat vuelve a pedir el detalle de los eventos al cambiar las hojas
+(`paquetes_v`). Prueba: su grupo en `test-tripleseat-api`.
 **Medido en Crown (rehecho el 2026-12-07 con el Mimosa Open Bar ya
 reconocido: seis meses, 205 eventos DEFINITE, ninguno sin detalle)**,
 botellas de más por cada 100 invitados, sólo lo de fiar: Silver 23.2,
@@ -3592,7 +3606,7 @@ números de LOOP) y la entrega de cada uno; (2) los productos; (3)
 correos; (4) zonas, opcional; (5) conexiones (Toast se conecta en el
 mismo paso, abajo;
 MarginEdge tiene su propio asistente en `settings-integrations.js`;
-TripleSeat, Jockey es 15362 sin hoja de paquetes); (6) gente, opcional;
+TripleSeat, Jockey es 15362, con su hoja desde el 2026-12-12); (6) gente, opcional;
 (7) el primer conteo, que lo termina.
 
 **Las cuentas ya están**, sin pantalla: `src/alta-locacion.js`

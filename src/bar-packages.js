@@ -14,9 +14,9 @@
 //
 // Por locación de TripleSeat: Crown 15361 y, desde el 2026-12-01 con su
 // propia hoja, Will's & Bill's 22225 (otros nombres y otras tarifas: un
-// "Silver Open Bar" allí NO es un paquete suyo). Jockey (15362) aún no
-// tiene su hoja: sin lista, nada se reconoce y se dice que falta la
-// lista, no que la línea sea rara.
+// "Silver Open Bar" allí NO es un paquete suyo) y, desde el 2026-12-12,
+// Jockey 15362. Una locación sin su hoja no reconoce nada y dice que falta
+// la lista, no que la línea sea rara.
 (function (raiz) {
   // Lo que puede llevar un paquete. Las marcas de cada nivel, de la hoja;
   // el licor de la casa no viene en ella (son los "well" de la barra).
@@ -60,7 +60,24 @@
     { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo', porHora: null, incluye: [] },
     { clave: 'cash', nombre: 'Cash Bar', tipo: 'cash', porHora: null, incluye: [] }
   ];
-  const POR_LOCACION = { 15361: CROWN, 22225: WILLS };
+  // Jockey Tavern (Axel, 2026-12-12, su hoja "Beverage Packages"): con
+  // nombres de carreras de caballos. "Craft Draught & Bottled Beers" va en
+  // todos, así que todos llevan draught y botella. Sus niveles de licor son
+  // Grand Prix (las marcas del Platino de Crown) y Premium (las de Crown
+  // más Jose Cuervo). Churchill Downs lleva además un bar de Mint Julep, y
+  // el Luxe Brunch los Espresso Martinis.
+  const JOCKEY = [
+    { clave: 'jtavern', nombre: 'Jockey Tavern Open Bar', tipo: 'open', porHora: 10, incluye: ['draught', 'botella', 'vinoCasa'] },
+    { clave: 'pimlico', nombre: 'Pimlico Open Bar', tipo: 'open', porHora: 13, incluye: ['draught', 'botella', 'vinoCasa', 'licorCasa'] },
+    { clave: 'belmont', nombre: 'Belmont Park Open Bar', tipo: 'open', porHora: 16, incluye: ['draught', 'botella', 'vinoPremium', 'licorPremium'] },
+    { clave: 'churchill', nombre: 'Churchill Downs Open Bar', tipo: 'open', porHora: 18,
+      incluye: ['draught', 'botella', 'vinoPremium', 'mintJulep', 'licorGrandPrix'] },
+    { clave: 'brunch', nombre: 'Luxe Brunch Open Bar', tipo: 'open', porHora: 15,
+      incluye: ['vinoCasa', 'draught', 'botella', 'mimosas', 'bloody', 'espresso'] },
+    { clave: 'consumo', nombre: 'Consumption Bar', tipo: 'consumo', porHora: null, incluye: [] },
+    { clave: 'cash', nombre: 'Cash Bar', tipo: 'cash', porHora: null, incluye: [] }
+  ];
+  const POR_LOCACION = { 15361: CROWN, 22225: WILLS, 15362: JOCKEY };
   // Las marcas de cada nivel, por locación (las de Crown siguen en NIVELES).
   const NIVELES_POR = {
     15361: NIVELES,
@@ -71,6 +88,12 @@
         "Dewar's Scotch", 'Jose Cuervo Tequila', 'Wild Turkey Bourbon'],
       vinoCasa: ['Pinot Grigio', 'Chardonnay', 'Merlot', 'Cabernet Sauvignon'],
       vinoPremium: ['Dry Rose', 'Prosecco', 'Pinot Noir', 'Sauvignon Blanc', 'Cabernet Sauvignon', 'Riesling', 'Malbec']
+    },
+    15362: {
+      grandPrix: NIVELES.platino.slice(),
+      premium: NIVELES.premium.concat(['Jose Cuervo Tequila']),
+      vinoCasa: NIVELES.vinoCasa.slice(),
+      vinoPremium: NIVELES.vinoPremium.slice()
     }
   };
 
