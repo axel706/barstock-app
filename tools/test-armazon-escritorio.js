@@ -315,6 +315,16 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
   // horizontal) Settings quedaba cortado. Con poco alto se compacta.
   prueba('con poco alto la barra lateral se compacta (Settings y Admin en círculos junto a Count)',
     /@media \(min-width: 1101px\) and \(max-height: 960px\) \{[\s\S]*?#dkLado \.dk-nav \{ padding-top: 5px; padding-bottom: 5px; \}[\s\S]*?#dkLado \.dk-nav\.dk-chico \.dk-lbl \{ display: none; \}/.test(CSS));
+  // Con Locations son tres círculos: Count se salía de su píldora (Axel,
+  // 2026-12-12, foto). Count lleva su ancho; los círculos, lo que queda.
+  {
+    const compacto = (CSS.match(/@media \(min-width: 1101px\) and \(max-height: 960px\) \{[\s\S]*?\n\}/) || [''])[0];
+    prueba('con poco alto, Count mide lo que su icono y su nombre, y no se corta',
+      /#dkLado \.dk-pie \{ grid-template-columns: max-content minmax\(0, 1fr\);/.test(compacto) && /#dkLado \.dk-contar \.dk-lbl \{ white-space: nowrap; \}/.test(CSS));
+    prueba('   y los círculos se achican para caber (hasta 42 px, siempre redondos)',
+      /#dkLado \.dk-nav\.dk-chico \{ flex: 0 1 42px; min-width: 0; width: auto; height: auto; aspect-ratio: 1;/.test(compacto));
+    prueba('con mucho alto, el chico que no cabe baja de renglón', /#dkLado \.dk-chicos \{ display: flex; flex-wrap: wrap; gap: 8px; \}/.test(CSS));
+  }
   prueba('CLAUDE.md lo dice como el estándar', /EL ESTÁNDAR DE LAS SECCIONES DEL ESCRITORIO/.test(leer('CLAUDE.md')));
 
   grupo('8i. Sin el renglón de estado de antes');

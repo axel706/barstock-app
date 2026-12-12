@@ -82,16 +82,16 @@
   #dkCnt .dkn-tb { border-radius: 18px; background: var(--tinta); border: 1px solid var(--tinta-borde); overflow: hidden; }
   #dkCnt .dkn-sc { max-height: min(560px, calc(100dvh - var(--dk-alto) - 190px)); overflow-y: auto; overscroll-behavior: contain; isolation: isolate; }
   #dkCnt .dkn-tr {
-    display: grid; grid-template-columns: minmax(0, 1.7fr) 56px 56px 60px 76px 72px 104px 76px 170px;
+    display: grid; grid-template-columns: minmax(0, 1.7fr) 56px 56px 60px 76px 96px 104px 76px 170px;
     gap: 10px; padding: 0 16px; min-height: 40px; align-items: center; font-size: 13.5px; border-top: 1px solid rgba(255, 255, 255, .07);
   }
-  #dkCnt .dkn-tr > span:not(.nm):not(.dkn-wy) { text-align: right; }
+  #dkCnt .dkn-tr > span:not(.nm):not(.dkn-wy):not(.dkn-fx) { text-align: right; }
   #dkCnt .dkn-th > span:first-child { text-align: left !important; }
   #dkCnt .dkn-tr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #dkCnt .dkn-tr .c { font-weight: 800; }
   #dkCnt .dkn-tr .usd { font-weight: 700; }
   /* Sin "Money" (lámina A, 2026-12-03), la tabla va sin la columna $. */
-  #dkCnt .dkn-tb.sin-din .dkn-tr { grid-template-columns: minmax(0, 1.7fr) 56px 56px 60px 76px 72px 104px 170px; }
+  #dkCnt .dkn-tb.sin-din .dkn-tr { grid-template-columns: minmax(0, 1.7fr) 56px 56px 60px 76px 96px 104px 170px; }
   #dkCnt .dkn-tr.cw { padding-top: 9px; padding-bottom: 10px; }
   /* Los títulos, OPACOS y en su propia capa (Axel, 2026-11-29, en el
      iPad: bajo "PRODUCT … HAD" se leía la fila que pasaba por debajo).
@@ -105,6 +105,26 @@
     background: #0f172a; border-bottom: 1px solid rgba(255, 255, 255, .12);
     -webkit-transform: translateZ(0); transform: translateZ(0);
   }
+  /* Arreglar lo contado (Axel, 2026-12-12, lámina "Fix the count"): el
+   * lápiz en COUNTED (la columna creció para él) y, guardado, la línea
+   * "✎ Fixed …" bajo la fila, en el verde de las verificaciones. */
+  #dkCnt .dkn-fix { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 6px; padding: 0;
+    vertical-align: middle; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: #cbd5e1;
+    font-size: 13px; cursor: pointer; box-shadow: none; }
+  #dkCnt .dkn-fix:hover { border-color: #7dd3fc; color: #7dd3fc; }
+  #dkCnt .dkn-fx { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 7px;
+    font-size: 12.5px; border-radius: 10px; padding: 5px 10px; text-align: left; color: #6ee7b7; background: rgba(52, 211, 153, .12); }
+  #dkCnt .dkn-fx .dkn-lk { flex: 0 0 auto; }
+  body.dk #mSheet .m-cnt-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 10px; }
+  body.dk #mSheet .m-cnt-mini div { border-radius: 12px; background: rgba(255, 255, 255, .05); padding: 7px 9px; min-width: 0; }
+  body.dk #mSheet .m-cnt-mini b { display: block; font-size: 15px; font-weight: 850; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.dk #mSheet .m-cnt-mini b.ok { color: #6ee7b7; }
+  body.dk #mSheet .m-cnt-mini b.am { color: #fcd34d; }
+  body.dk #mSheet .m-cnt-mini span { font-size: 11.5px; color: #a9bacd; }
+  body.dk #mSheet .m-cnt-fx-why { display: flex; padding: 3px; margin: 0 0 10px; border-radius: 999px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .12); }
+  body.dk #mSheet .m-cnt-fx-why button { flex: 1; padding: 8px 0; border-radius: 999px !important; cursor: pointer; font-size: 13px; font-weight: 700; color: #a9bacd; }
+  body.dk #mSheet .m-cnt-fx-why button.on { background: #7dd3fc; color: #04283d; }
+  body.dk #mSheet .m-cnt-fx-av { margin: 0 0 10px; font-size: 12.5px; color: #fde68a; }
   #dkCnt .dkn-wy { grid-column: 1 / -1; margin-top: 7px; font-size: 12.5px; border-radius: 10px; padding: 5px 10px; text-align: left; }
   #dkCnt .dkn-wy.a { color: #fde68a; background: rgba(251, 191, 36, .1); }
   #dkCnt .dkn-wy.v { color: #a7f3d0; background: rgba(110, 231, 183, .08); }
@@ -158,8 +178,8 @@
    en una columna. */
 #countsSection { container: dkcnt / inline-size; }
 @container dkcnt (max-width: 1100px) {
-  #dkCnt .dkn-tr { grid-template-columns: minmax(0, 1.3fr) 40px 46px 52px 66px 64px 92px 60px 128px; gap: 8px; font-size: 13px; padding: 0 12px; }
-  #dkCnt .dkn-tb.sin-din .dkn-tr { grid-template-columns: minmax(0, 1.3fr) 40px 46px 52px 66px 64px 92px 128px; }
+  #dkCnt .dkn-tr { grid-template-columns: minmax(0, 1.3fr) 40px 46px 52px 66px 86px 92px 60px 128px; gap: 8px; font-size: 13px; padding: 0 12px; }
+  #dkCnt .dkn-tb.sin-din .dkn-tr { grid-template-columns: minmax(0, 1.3fr) 40px 46px 52px 66px 86px 92px 128px; }
   #dkCnt .dkn-th { font-size: 9.5px; letter-spacing: .05em; }
   #dkCnt .dkn-ck .ckx { display: none; }
   #dkCnt .dkn-lc { grid-template-columns: minmax(0, 1fr) 90px 80px 90px 150px 170px; }

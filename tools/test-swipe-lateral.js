@@ -44,7 +44,12 @@ prueba('sólo con una pantalla propia delante',
   !/body\.m-shell\s*\{[^}]*touch-action:\s*pan-y/.test(css));
 
 console.log('\nel carril de tarjetas es la excepción');
-prueba('ahí el gesto lateral sigue vivo', carril.trim() === 'pan-x', carril.trim());
+prueba('ahí el gesto lateral sigue vivo', /\bpan-x\b/.test(carril), carril.trim());
+// Y el vertical también: con `pan-x` solo, un dedo que empezaba en una
+// tarjeta no movía la página (Axel, 2026-12-12: el Home sólo rodaba si
+// se empezaba debajo del carrusel).
+prueba('y desde el carril la página sigue rodando', /\bpan-y\b/.test(carril), carril.trim());
+prueba('el carril tampoco pellizca', !/pinch|auto|manipulation/.test(carril), carril.trim());
 
 console.log('\ny no se toca nada de lo que ya rompimos');
 // La franja negra bajo la barra la causó el contenedor fijo. Está

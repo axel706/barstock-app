@@ -20,9 +20,12 @@
   //     dentro de otro);
   //   · las pestañas, del cristal de las demás (#mcTabs en la MISMA regla
   //     de #mhTabs en mobile-app.css), la elegida en cristal azul.
-  // Nada escribe.
+  //   · el lápiz de lo contado (Axel, 2026-12-12, lámina "Fix the
+  //     count"): junto a "counted N", abre el teclado de count-arreglo.js;
+  //     guardado, la tarjeta dice "✎ Fixed …". Es lo único que escribe.
 
   const CR = () => window.BarStockCountReport;
+  const A = () => window.BarStockCountArreglo;
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,6 +69,25 @@
     catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
     _cargando = false; pintar();
     if (_el) _el.scrollTop = 0;
+  }
+  // Tras arreglar un producto: el mismo conteo, leído otra vez (lo contado
+  // vive en live_expected y en las fotos), sin perder la pestaña, el
+  // filtro ni dónde estaba.
+  async function recargar() {
+    if (!_sel) return;
+    const g = ++_gen, sem = _sel, top = _el ? _el.scrollTop : 0;
+    try {
+      const b = await CR().lista();
+      const r = await CR().reporte(sem, b);
+      if (g !== _gen) return;
+      _base = b; _rep = r;
+    } catch (e) {
+      if (g !== _gen) return;
+      if (window.BarStockToast) window.BarStockToast.show('Fixed, but could not reload the count: ' + ((e && e.message) || e));
+      return;
+    }
+    pintar();
+    if (_el) _el.scrollTop = top;
   }
   function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; pintar(); if (_el) _el.scrollTop = 0; if (!_base) cargarLista(); }
 
@@ -184,11 +206,15 @@
   }
   function tarjeta(x) {
     const ck = x.check ? `<span class="m-cnt-ck">✓ ${esc(n1(x.check.n))} · ${esc(hora(x.check.at))}${x.check.by ? ' · ' + esc(x.check.by) : ''}</span>` : '';
+    const lapiz = A() && A().tieneLapiz(x);
+    const lp = lapiz ? ` <button type="button" class="m-fic-lapiz m-cnt-fix" data-fix="${esc(x.item)}" aria-label="Fix this count"><i class="ti ti-pencil" aria-hidden="true"></i></button>` : '';
+    const fx = A() ? A().texto(x) : '';
     return `<div class="m-cnt-pr${x.msg && x.msg.tono === 'ro' ? ' ro' : ''}">
       <div class="m-cnt-t1"><b>${esc(x.item)}</b>${difHtml(x)}</div>
-      <div class="m-cnt-fl"><span>${esc(semanaDe(x))}</span>${x.dinero && din() ? `<span class="usd ${x.dinero < 0 ? 'am' : 'ok'}">${esc(usdF(x.dinero))}</span>` : ''}</div>
+      <div class="m-cnt-fl"><span>${esc(semanaDe(x))}${lp}</span>${x.dinero && din() ? `<span class="usd ${x.dinero < 0 ? 'am' : 'ok'}">${esc(usdF(x.dinero))}</span>` : ''}</div>
       ${ck}
       ${x.msg ? `<div class="m-cnt-wy ${esc(x.msg.tono)}">${esc(x.msg.txt)}</div>` : ''}
+      ${fx ? `<div class="m-fic-chk m-cnt-fixed"><span>${esc(fx)}</span>${lapiz ? `<button type="button" class="m-fic-chk-x" data-fix="${esc(x.item)}">Change</button>` : ''}</div>` : ''}
     </div>`;
   }
 
@@ -273,6 +299,8 @@
   }
 
   function alTocar(ev) {
+    const fx = ev.target.closest('[data-fix]');
+    if (fx) { if (_rep && A()) A().abrir(_rep, fx.dataset.fix, recargar); return; }
     const f = ev.target.closest('[data-cnt]');
     if (f) return abrirConteo(f.dataset.cnt);
     const t = ev.target.closest('[data-tab]');
@@ -327,5 +355,5 @@
   }
 
   window.BarStockMobileCounts = { abrir, cerrar, alternar, abierta: () => !!_el, abrirConteo, aLista,
-    _estado: () => ({ sel: _sel, tab: _tab, rep: _rep, base: _base }) };
+    _estado: () => ({ sel: _sel, tab: _tab, rep: _rep, base: _base }), _recargar: recargar };
 })();

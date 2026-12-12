@@ -22,7 +22,15 @@
   //     unidad,                      'bottles' por defecto
   //     boton: (v) => 'Save · 6 on the shelf',   el texto del botón con v
   //     nota,                        la línea de abajo (opcional)
+  //     extra,                       HTML bajo el número (opcional; lo
+  //                                  pone quien llama, ya escapado)
+  //     alCambiar: (n|null, hoja) =>  a cada tecla, con el número limpio
+  //                                  (null si no vale); opcional
   //     guardar: async (n) => ({ ok, error })    cierra si ok
+  //     enteros, decimales           cuántas cifras antes y después del
+  //                                  punto (3 y 1 por defecto: botellas).
+  //                                  Costs (2026-12-12) teclea ventas de
+  //                                  una semana: $18,284.22 son 5 y 2.
   //   })
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -33,6 +41,7 @@
     const vieja = document.getElementById('mSheet');
     if (vieja) vieja.remove();
     const medias = o.medias !== false;
+    const ENTEROS = o.enteros > 0 ? o.enteros : 3, DECIMALES = o.decimales > 0 ? o.decimales : 1;
     let v = o.inicial != null && o.inicial !== '' ? String(o.inicial) : '';
     // Lo de abrir con un número puesto: el primer toque lo sustituye en
     // vez de añadirle cifras (abrir con 4 y tocar 6 es 6, no 46).
@@ -47,6 +56,7 @@
         <div class="m-kp-t">${esc(o.titulo || '')}</div>
         ${o.sub ? `<div class="m-kp-s">${o.sub}</div>` : ''}
         <div class="m-kp-d"><span class="m-kp-n"></span><small>${esc(o.unidad || 'bottles')}</small></div>
+        ${o.extra || ''}
         <div class="m-kp">
           ${teclas.map(k => k
             ? `<button type="button" class="m-kp-k" data-k="${k}" aria-label="${k === 'del' ? 'Delete' : k}">${k === 'del' ? '&#9003;' : k}</button>`
@@ -71,6 +81,7 @@
       save.disabled = !valido();
       // El botón dice el número limpio: "6." a medio escribir es 6.
       save.textContent = valido() ? etiqueta(String(Number(v))) : 'Save';
+      if (o.alCambiar) { try { o.alCambiar(valido() ? Number(v) : null, h); } catch (e) { console.warn('[num-pad]', e); } }
     };
     h.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => {
       const k = b.dataset.k;
@@ -80,9 +91,10 @@
       if (k === 'del') v = v.slice(0, -1);
       // Un solo punto; sin nada delante, "0." (".2" es 0.2).
       else if (k === '.') { if (punto < 0) v = (v || '0') + '.'; }
-      // Tras el punto, un decimal y nada más; antes, tres cifras.
-      else if (punto >= 0) { if (v.length - punto - 1 < 1) v = v + k; }
-      else if (v.length < 3) v = v === '0' ? k : v + k;
+      // Tras el punto, un decimal y nada más; antes, tres cifras (o los
+      // que pida quien llama).
+      else if (punto >= 0) { if (v.length - punto - 1 < DECIMALES) v = v + k; }
+      else if (v.length < ENTEROS) v = v === '0' ? k : v + k;
       pinta();
     }; });
     save.onclick = async () => {
@@ -97,7 +109,7 @@
       cerrar();
     };
     pinta();
-    return { cerrar };
+    return { cerrar, hoja: h };
   }
 
   window.BarStockNumPad = { abrir };

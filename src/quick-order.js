@@ -292,6 +292,14 @@
 
       await window.persistOrderToSupabase(entry);
 
+      // Lo comprado en la tienda suma a lo pedido de su semana (Axel,
+      // 2026-12-11): sin eso Pour·IQ lo contaba como si no se hubiera
+      // consumido. Un traspaso no: transfers.js ajusta su semana él.
+      if (window.BarStockParIntelligence && String(entry.vendor || '').toUpperCase() !== 'TRANSFER') {
+        window.BarStockParIntelligence.updateSnapshotOrdered(entry.items, { tienda: true, cuando: entry.createdAt || entry.date })
+          .catch(e => console.warn('[ParIntelligence] updateSnapshotOrdered', e));
+      }
+
       if (typeof window.loadOrdersFromCloud === 'function') {
         await window.loadOrdersFromCloud();
       } else {

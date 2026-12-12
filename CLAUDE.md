@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~214 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~218 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 45 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 224 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 230 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -553,7 +553,11 @@ sección de hoy vive tal cual dentro del armazón.
   glass para distinguirlo más"), teñido del color de su paso: el rojo
   sigue siendo el que borra. Con poco alto (≤ 960, el iPad horizontal
   mide 820) se compacta sin quitar nada: medía 885 y Settings quedaba
-  cortado. Entre 641 y 1100 px, sólo iconos. **Las reglas de
+  cortado. Ahí Count mide lo que su icono y su nombre (`max-content`) y
+  los círculos se achican al hueco que queda (hasta 42 px): con Locations
+  eran tres y Count se salía de su píldora (Axel, 2026-12-12, foto). Con
+  mucho alto, el chico que no cabe con su nombre baja de renglón.
+  Entre 641 y 1100 px, sólo iconos. **Las reglas de
   ancho de las secciones miran la VENTANA**, no lo que queda junto a la
   barra: la de 980 de Inventory se repite con el ancho de la barra
   sumado; las demás (~18) se arreglan al rehacer cada sección. Prueba:
@@ -1256,6 +1260,39 @@ sección de hoy vive tal cual dentro del armazón.
   dos. La hoja de Time Machine (`mobile-time-machine.js`) se quitó; "Time
   Machine" queda para los respaldos de antes de borrar. Pruebas:
   `test-count-report`, `test-counts-escritorio` y `test-counts-telefono`.
+  **Arreglar lo contado desde Counts** (Axel, 2026-12-12, lámina "Fix the
+  count", aprobada: "Ok, me parece bien"; PR para revisar, sin merge):
+  el "Fix the count" de Variance (la pantalla de antes, que sigue igual)
+  ahora también en Counts. En el reporte de un conteo, cada producto
+  CONTADO cuya semana de antes tiene fila (`x.corregible`; ni lo
+  nuevo, ni el primer conteo; lo no contado, sí: ver abajo) lleva un lápiz: en el
+  teléfono junto a "counted N", en el escritorio en COUNTED (la columna
+  creció). Permiso "Count" (`contar`). Abre el teclado de botellas
+  (`num-pad.js`, que ganó `extra` y `alCambiar`, opcionales) desde
+  `src/count-arreglo.js` (UNO para las dos pantallas): la pregunta con lo
+  contado, lo que cambia (poured de esa semana, inicio de la siguiente,
+  la estantería en $ o en botellas sin "Money"), el motivo obligatorio
+  (Missed it, Other shelf, Other) y, si ya hay un conteo después, el
+  aviso de que su Live vs count se queda como estaba. Guarda
+  `count-report.arreglar`: el MISMO `savePourFix` (en la semana que el
+  conteo CERRÓ, `rep.anterior`: on_hand_end_adjusted y used, el
+  on_hand_start de la semana del conteo, el on-hand de hoy si esa semana
+  es la abierta, count_corrections con motivo y `created_by`, que
+  savePourFix escribe sólo si se lo pasan), lo lee de vuelta, y arregla
+  `live_expected.counted` de la fila del ciclo de ESTE conteo (la
+  diferencia la calcula Postgres: `expected` y `difference` son columnas
+  generadas). La tarjeta dice "✎ Fixed 5.55 → 11.5 · cuándo · quién ·
+  motivo · Change" (lo lee `reporte()` de count_corrections). Sin
+  migración (las políticas ya dejan actualizar). Prueba:
+  `test-arreglar-conteo`.
+  **Lo no contado también lleva lápiz** (Axel, 2026-12-12, con la
+  captura del conteo del Sun Dec 6: "los ítems que dicen not counted son
+  en especial los que deberían tener la opción"): `x.corregible` vale
+  también para `sinContar` (su semana de antes se cerró en 0). La hoja
+  dice "It wasn't counted, so it was saved as 0" y empieza vacía; guarda
+  igual (savePourFix en `rep.anterior`), sin tocar Live vs count (no
+  tiene fila). Ya arreglado, sigue "not counted" con "✎ Fixed 0 → N", y
+  su frase deja de pedir que se mire (tono `gx`). Misma prueba.
   **Exportar un conteo, PDF y Excel** (Axel, 2026-12-07, lámina "Count
   export"; en develop y en main a la vez, sólo este cambio):
   `src/count-export.js`, del MISMO reporte de la pantalla (no calcula
@@ -1380,6 +1417,23 @@ recetas). `tools/test-toast-no-toca-conteo.js` revisa toda pieza con
 "toast" en el nombre y falla si escribe en el inventario, los snapshots,
 los conteos o `locations`. Axel lo pidió así antes de la prueba y error:
 "el conteo, los datos actuales es lo que me preocupa".
+
+**Los días cerrados de Toast se guardan en el teléfono.** `ventasDesde`
+(`src/toast-usage.js`) guarda en IndexedDB (`barstock-toast-ventas`) cada
+día cerrado y completo, con el `fetched_at` de `toast_sales_days`, y a
+Supabase sólo le pide hoy y los días que el sync volvió a escribir. Se hizo
+porque bajar 90 días enteros en cada carga pasó de los 5 GB de
+transferencia del plan gratis (aviso de Supabase del 4 de dic. de 2026).
+Si se corrige una venta a mano en la base sin pasar por el sync, el
+`fetched_at` no cambia y el teléfono no se entera: sube `ALMACEN_VERSION`.
+Cualquier fallo del almacén vuelve a la lectura entera de siempre.
+Guarda 92 días (`DIAS_ALMACEN`), lo más que lee la app (la tarjeta y la
+pantalla Sales); lo de antes se borra al guardar. En el teléfono se ve y
+se borra en Settings → Toast → Sales on this phone (sin permiso: sólo
+toca ese teléfono); "Clear and re-download" borra y vuelve a bajar los 92
+días de la locación de ahora. El nombre de cada locación y la hora de la
+última lectura van en `localStorage` (`barstock-toast-ventas-info`).
+Pruebas: `tools/test-toast-ventas-almacen.js` y `tools/test-ventas-telefono.js`.
 
 **`replaceInventoryMaster()` borra la tabla entera y reinserta** desde
 `state.master`. Cinco sitios la llaman. Lleva guardas de merma; no las
@@ -1931,7 +1985,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 224 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 230 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3344,6 +3398,49 @@ bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
 par no sale en Open, así que su "Not on this order" tampoco. Prueba:
 `test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista
 de paquetes de bar.
+**El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
+no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
+el día y la hora, una rueda "Ordered": Every week … Every 6 weeks
+(`vendor_defaults.order_cycle_weeks`, migración 056; vacío = cada
+semana, y sin la 056 todo sigue semanal y el día y la hora se guardan
+sin ella). `vendor-delivery.entregaTrasCiclo(fila, llegada)` da la
+entrega de la orden siguiente (N semanas después, a su día y su hora) y
+la usan `sugerencia.para` y `sugerencia.ventana`: con ciclo 2 la cuenta
+cubre dos semanas y dice "to last 2 weeks, until Wed Dec 30 4 PM: …";
+con ciclo 1, el texto de siempre. La llegada de cada pedido
+(`siguienteEntrega`, `arrives_at`) no cambia, ni "se acaba antes de que
+llegue" (`antes`). Crown: Southern cada 2 semanas (lo pone la 056).
+Prueba: `test-ciclo-tienda`.
+**Lo comprado en la tienda es consumo (Axel, 2026-12-11).** Una orden
+rápida (LOOP u otra tienda) ahora suma a `ordered` de la fila de
+inventory_snapshots de la semana en que se compró (su fecha, que puede
+ser de días antes): `updateSnapshotOrdered(items, { tienda: true,
+cuando })`, desde `BarStockQuickOrder.save` y el camino rápido de
+`mobile-orders`. Si esa semana ya está cerrada, su `used` sube lo mismo,
+como en un traspaso. Antes no sumaba y el used salía de menos justo eso
+(Woodford 0.35–0.95/sem en vez de 1.3–2.9; Blanton's −1). Los traspasos
+(vendor TRANSFER) no pasan por ahí: `transfers.ajustarSemana` ajusta su
+semana. Borrar una compra de tienda resta lo mismo; una de antes de
+`TIENDA_DESDE` (par-intelligence) nunca sumó y no resta. Lo de antes no
+se reescribe. Prueba: `test-ciclo-tienda`.
+**El perfil de cada restaurante (fase 2 del plan de aprendizaje, Axel
+2026-12-12).** Cada noche (vercel.json, 07:00 UTC,
+`/api/integrations?provider=profile&cron=nightly`, con CRON_SECRET)
+`lib/perfil-cron.js` sólo llama a `refresh_restaurant_profiles()` (migración
+057): el cálculo pasa DENTRO de Supabase y las 8 semanas de órdenes no
+salen. Deja en `restaurant_profiles` una fila por locación (~10 KB en
+Crown): por proveedor, el día en que se pide, cada cuántas semanas (la
+mediana entre órdenes regulares, con 3 o más) contra el ciclo de
+Settings › Delivery, y cuándo llega; y cada compra fuera del ciclo
+(quick y tienda, no traspasos) con su proveedor de siempre (el de más
+órdenes regulares de ese producto, por nombre), los días que faltaban
+para su siguiente entrega, lo que se calcula que había (conteo del
+lunes + lo que entró − uso por día) y si se quedó corto: `no_alcanzaba`
+si al llegar el camión quedaba menos de una botella. `src/perfil.js`
+(`BarStockPerfil`) lo lee una vez al día y lo guarda en localStorage.
+NADIE lo usa todavía: la sugerencia no cambia hasta la fase 3. Sin la
+057 el cron contesta "skipped" y el teléfono no vuelve a preguntar ese
+día. No está en Realtime. Prueba: `test-perfil`.
 **El open bar, medido (2026-11-19):** los tragos se timbran uno por uno
 y el cheque se DESCUENTA; Toast cobra el paquete como "Banquet Beverage"
 (`quantity` = invitados). Lo descontado entra en `toast_sales` y el LIVE
@@ -3708,7 +3805,9 @@ el único libre que se llama como la locación (`alta.nucleo`: sin "the",
 "tavern", y "+" = "&"); "Not listed? Paste its GUID" como salida. Connect
 va al SERVIDOR, `vincular` de lib/toast.js (con "Location settings",
 lib/integracion.js): lo guarda sólo si el login lo abre (se lee con SU
-GUID), ninguna otra locación lo tiene y ésta no tiene ya otro (cambiarlo
+GUID; la llave de WJM no tiene "Restaurants: read" y esa lectura da 403 /
+10010, así que entonces se piden las órdenes de ayer, UNA, con su GUID, lo
+mismo que Sales (Jockey, 2026-12-12), ninguna otra locación lo tiene y ésta no tiene ya otro (cambiarlo
 no se hace desde aquí), y escribe esa sola columna. Es la ÚNICA escritura
 de Toast en `locations` que deja `test-toast-no-toca-conteo`: un cuerpo
 con `toast_restaurant_guid` y nada más (otra columna sigue fallando; el
@@ -4074,6 +4173,45 @@ desk-cambiar-locacion.css. Un clic que repinta la ventana para su
 propagación: lo tocado dejaba de estar dentro y el clic de fuera la
 cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 `test-cambiar-locacion`, y el final del grupo 7 (el escritorio).
+
+### Costs se llena solo (2026-12-12, lámina v9 "check only")
+
+Axel: "que se llene solo, yo lo reviso antes de aprobarlo". El Cost
+Report de escritorio no se toca (una locación sin integraciones lo
+llena a mano igual); el teléfono tiene ahora More › Costs y una cuarta
+pestaña Costs en el Home (opción A).
+
+- **`src/cost-autofill.js`** arma la semana (lunes a domingo, NY) y no
+  escribe nada. `calcular` es pura; `leer(desde, hasta)` lee con
+  `BarStockRest.leerTodo`. Sus decisiones, en sus palabras: el proveedor
+  es el de la ORDEN de BarStock con la que casa la factura
+  (`invoice_order_links`, si no el producto de la línea en una orden de
+  los 10 días antes; lo que no casa en una factura que sí casó hereda su
+  proveedor); sin orden, cuenta sólo si el proveedor de MarginEdge es de
+  bebida por su historial de 90 días (≥ 50 % vino+licor; así quedan fuera
+  las fresas de Whole Foods marcadas LIQUOR); el transfer de McKenzie va
+  con su signo en la fila TRANSFERS (compra de quien recibe, se resta a
+  quien manda); ventas de vino y licor ANTES del descuento, sin Banquet
+  Beverage. LOOP se guarda como "LOOP / PLCB", el nombre del Cost Report.
+- **`gross`** en `toast_sales_days.totals` (lib/toast.js,
+  `totalesDelDia`): preDiscountPrice por categoría y del día. Sin
+  migración (jsonb). Los días guardados antes sólo tienen `net`: Costs
+  usa el neto y lo dice ("N days are after discounts") hasta que se
+  vuelvan a cargar de Toast.
+- **`src/mobile-costs.js`**: lista (la semana pendiente en ámbar, 4
+  semanas en barras, las aprobadas con la palomita verde), historial
+  (3/6/12 meses, huecos sin reporte, por mes), una semana guardada y la
+  revisión (metas, año pasado y ventas a mano con el num-pad de dinero:
+  `enteros`/`decimales`). Aprobar = `BarStockCostReportCloud.saveReport`,
+  la misma tabla y forma que el escritorio; antes relee la lista para no
+  guardar dos veces. Todo es dinero: sin `ver_dinero` no sale en More y
+  la pestaña del Home va con el candado. La pestaña lee sólo al abrirse.
+- El botón Approve & save week lleva `id="msSave"`, el de los Save de
+  Settings, para entrar en las reglas de `mobile-app.css` que lo dejan
+  fijo encima del menú y en Liquid Glass (Axel, 2026-12-12). Un botón
+  de abajo con id nuevo tiene que entrar en esas listas o reusar un id
+  que ya esté; si no, rueda con la página.
+- Pruebas: `test-costs-automatico` y el grupo 049 de `test-toast-api`.
 
 ## Pendientes conocidos
 

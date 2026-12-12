@@ -1297,13 +1297,17 @@
       try {
         await alMenos(PASO_MS, window.persistOrderToSupabase(orden));
 
-        // Una orden rápida NO toca el histórico de pares. El ciclo
-        // predice con lo que se pide cada semana, y una carrera a la
-        // tienda es justo lo que no se repite. El escritorio tampoco
-        // lo hace: si aquí sí, las dos mitades de la app entrenarían
-        // la predicción con datos distintos.
-        if (window.BarStockParIntelligence && !(_extra && _extra.quickOrder)) {
-          window.BarStockParIntelligence.updateSnapshotOrdered(orden.items)
+        // Una orden rápida (una compra en la tienda) también suma a lo
+        // pedido, a la semana en que se compró (Axel, 2026-12-11): lo
+        // que entra se consume, y sin sumarlo el used salía de menos
+        // justo eso. Antes no sumaba. El escritorio hace lo mismo, en
+        // BarStockQuickOrder.save. Un traspaso no: ajusta su semana él.
+        const PI = window.BarStockParIntelligence;
+        if (PI && !(_extra && _extra.quickOrder)) {
+          PI.updateSnapshotOrdered(orden.items)
+            .catch(e => console.warn('[ParIntelligence] updateSnapshotOrdered', e));
+        } else if (PI && String(orden.vendor || '').toUpperCase() !== 'TRANSFER') {
+          PI.updateSnapshotOrdered(orden.items, { tienda: true, cuando: orden.createdAt || orden.date })
             .catch(e => console.warn('[ParIntelligence] updateSnapshotOrdered', e));
         }
         if (window.BarStockLogger) {

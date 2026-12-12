@@ -349,8 +349,29 @@ grupo('vincular: enlazar el restaurante de una locación nueva');
   filas = [{ id: LOC, name: 'The Jockey Tavern', toast_restaurant_guid: null }];
   respuestas = base();
   respuestas['/restaurants/v1/restaurants/'] = { status: 403, body: { message: 'Access denied' } };
+  respuestas['/orders/v2/ordersBulk'] = { status: 403, body: { message: 'Access denied' } };
   r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
   prueba('si el login no lo abre, no guarda y dice lo que contestó Toast', r.body.ok === false && r.body.status === 403 && !peticiones.some(p => p.metodo === 'PATCH'), JSON.stringify(r.body));
+
+  // Jockey, de verdad (Axel, 2026-12-12): la llave no tiene "Restaurants:
+  // read" y Toast contesta 10010 al leer el restaurante, aunque las
+  // ventas de Jockey sí salen con su GUID (Developer tools › Sales: 266
+  // órdenes el 12/11). Pegar el GUID en Setup daba 403. Ahora, si esa
+  // lectura no pasa, se prueba con lo que Sales usa: las órdenes de un
+  // día, UNA, con SU GUID. Si salen, el login lo abre y se enlaza.
+  respuestas = base();
+  respuestas['/restaurants/v1/restaurants/'] = { status: 403, body: { status: 403, code: 10010, message: 'You are not permitted to access this resource' } };
+  respuestas['/orders/v2/ordersBulk'] = { status: 200, body: [] };
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  const w2 = peticiones.filter(p => p.metodo === 'PATCH');
+  const ord = peticiones.filter(p => p.url.includes('/orders/v2/ordersBulk'));
+  prueba('sin "Restaurants: read": si las órdenes salen con SU GUID, lo enlaza', r.body.ok === true && r.body.guid === JK && w2.length === 1, JSON.stringify(r.body));
+  prueba('…sin nombre, que no lo dio Toast', r.body.nombre === null, JSON.stringify(r.body));
+  prueba('…con una sola orden pedida, con SU GUID en la cabecera', ord.length === 1 && /pageSize=1(&|$)/.test(ord[0].url) && ord[0].cabeceras['Toast-Restaurant-External-ID'] === JK, ord.map(p => p.url).join(' '));
+  prueba('…y la misma escritura de siempre', w2[0] && JSON.stringify(JSON.parse(w2[0].cuerpo)) === JSON.stringify({ toast_restaurant_guid: JK }));
+  respuestas = base();
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  prueba('si el restaurante se lee, no pide órdenes', !peticiones.some(p => p.url.includes('ordersBulk')));
 
   respuestas = base();
   r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC }, token: 'Bearer sesion-bartender' });
@@ -852,7 +873,7 @@ grupo('sync: guarda lo vendido por hora (el ritmo del día)');
   const ordenes = [
     { openedDate: '2026-11-05T23:10:00.000+0000', checks: [
       { openedDate: '2026-11-05T22:05:00.000+0000', selections: [
-        sel('l-tito', 'c-liq', 2, { price: 20, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM
+        sel('l-tito', 'c-liq', 2, { price: 20, preDiscountPrice: 26, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM, con $6 de descuento
         sel('w-sb', 'c-wine', 1, { price: 12, createdDate: '2026-11-05T19:59:59.000+0000' }),    // 2 PM
         sel('l-tito', 'c-liq', 3, { price: 30 }),                                                // su cuenta: 5 PM
         sel('p-silver', 'c-ban', 31, { price: 806, createdDate: '2026-11-05T19:00:00.000+0000' }),
@@ -931,7 +952,7 @@ grupo('sync: guarda el total de la locación, comida incluida (049)');
   const ordenes = [
     { openedDate: '2026-11-05T23:10:00.000+0000', checks: [
       { openedDate: '2026-11-05T22:05:00.000+0000', selections: [
-        sel('l-tito', 'c-liq', 2, { price: 20, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM
+        sel('l-tito', 'c-liq', 2, { price: 20, preDiscountPrice: 26, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM, con $6 de descuento
         sel('l-tito', 'c-liq', 3, { price: 30 }),                                                // su cuenta: 5 PM
         sel('p-silver', 'c-ban', 31, { price: 806, createdDate: '2026-11-05T19:00:00.000+0000' }),
         sel('f-burger', 'c-food', 4, { price: 60.5, createdDate: '2026-11-05T19:00:00.000+0000' }),
@@ -972,6 +993,11 @@ grupo('sync: guarda el total de la locación, comida incluida (049)');
   prueba('el licor, sin lo anulado', C.Liquor && C.Liquor.net === 50, JSON.stringify(C.Liquor));
   prueba('cada categoría por hora: el licor a las 2 PM y a las 5 PM',
     C.Liquor && C.Liquor.hours.length === 24 && C.Liquor.hours[14] === 20 && C.Liquor.hours[17] === 30, JSON.stringify(C.Liquor && C.Liquor.hours));
+  // Costs se llena solo con las ventas ANTES del descuento (Axel,
+  // 2026-12-12): el bruto es preDiscountPrice; sin él, el neto.
+  prueba('el licor antes del descuento: 26 + 30', C.Liquor && C.Liquor.gross === 56 && C.Liquor.net === 50, JSON.stringify(C.Liquor));
+  prueba('sin preDiscountPrice el bruto es el neto', C.Wine && C.Wine.gross === 12 && C.Food && C.Food.gross === 60.5, JSON.stringify(C.Wine));
+  prueba('y el día entero, antes del descuento', T.gross === 934.5, JSON.stringify(T).slice(0, 300));
   prueba('lo que no tiene hora va aparte, sin inventarle una', T.no_hour === 12 && C.Wine && C.Wine.net === 12 && C.Wine.hours.every(x => x === 0), JSON.stringify(T));
   prueba('una línea sin precio no es $0: se cuenta', T.no_price === 1 && T.lines === 6, JSON.stringify(T).slice(0, 200));
   prueba('ni artículos ni texto: sólo categorías e importes',

@@ -99,16 +99,16 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp349">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp355">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
-  <link rel="stylesheet" href="styles/desk-shell.css?v=dk22">
+  <link rel="stylesheet" href="styles/desk-shell.css?v=dk23">
   <link rel="stylesheet" href="styles/desk-home.css?v=dkh24">
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal11">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf10">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf11">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl4">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -118,7 +118,7 @@
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
-  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn5">
+  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn6">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc23">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -468,7 +468,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261212-111527</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261212-112516</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -552,7 +552,7 @@
 <script src="src/inventory-row.js?v=ir1"></script>
 <script src="src/inventory-realtime.js?v=rt8"></script>
 <script src="src/inventory-cloud.js?v=account-wjm-5"></script>
-<script src="src/par-intelligence.js?v=salto1"></script>
+<script src="src/par-intelligence.js?v=tienda2"></script>
 <script src="src/par-intelligence-section.js?v=2"></script>
 <script src="src/consumption-match.js?v=cm13"></script>
 <!-- El logo dibujado, para PDF y canvas. Va antes que los tres que lo
@@ -561,7 +561,7 @@
 <script src="src/consumption-report.js?v=rep9"></script>
 <script src="src/sales-fix.js?v=sf2"></script>
 <script src="src/count-fix.js?v=cf1"></script>
-<script src="src/theoretical-usage.js?v=fix6"></script>
+<script src="src/theoretical-usage.js?v=fix7"></script>
 <script src="src/chip-glow.js"></script>
 <script src="src/no-match-cloud.js"></script>
 <script src="src/typeface.js?v=tf1"></script>
@@ -618,7 +618,7 @@
      Las pantallas se REGISTRAN en el armazon; no hay ninguna lista
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
-<script src="src/toast-usage.js?v=tu10"></script>
+<script src="src/toast-usage.js?v=tu12"></script>
 <script src="src/mobile-shell.js?v=msh39"></script>
 <!-- El gesto de las hojas: arrastrar para cerrar, y que el fondo no se
      mueva. Lo piden CUATRO pantallas (home, search, inventory, history),
@@ -629,8 +629,8 @@
 <!-- El LIVE y lo que lo alimenta: horarios de entrega, el reparto de
      facturas, el cálculo y "cuándo se acaba". Va ANTES que la cabecera
      de producto, que lo enseña, y que las pantallas que lo piden. -->
-<script src="src/vendor-defaults-cloud.js?v=vd3"></script>
-<script src="src/vendor-delivery.js?v=vdl3"></script>
+<script src="src/vendor-defaults-cloud.js?v=vd4"></script>
+<script src="src/vendor-delivery.js?v=vdl4"></script>
 <!-- El alta de una locación nueva: las cuentas (alta-locacion.js), después
      de lo que usa (inventory-cloud, vendor-mapping-cloud, vendor-defaults);
      el asistente (desk-alta.js) va con el escritorio, más abajo. -->
@@ -638,7 +638,7 @@
 <script src="src/order-receipts.js?v=or7g"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
-<script src="src/num-pad.js?v=np2"></script>
+<script src="src/num-pad.js?v=np4"></script>
 <script src="src/mobile-to-buy.js?v=tb10"></script>
 <script src="src/transfers.js?v=tr3"></script>
 <script src="src/live-stock.js?v=ls11g"></script>
@@ -646,11 +646,14 @@
 <script src="src/run-out.js?v=ro14"></script>
 <script src="src/home-orden.js?v=ho4"></script>
 <script src="src/live-cache.js?v=lc15"></script>
-<script src="src/sugerencia.js?v=sg6"></script>
+<script src="src/sugerencia.js?v=sg7"></script>
+<script src="src/perfil.js?v=pf1"></script>
 <script src="src/live-diagnostico.js?v=ld4"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
-<script src="src/count-report.js?v=cr7"></script>
+<script src="src/count-report.js?v=cr9"></script>
+<!-- Arreglar lo contado desde Counts (el lápiz; teléfono y escritorio). -->
+<script src="src/count-arreglo.js?v=ca2"></script>
 <script src="src/pdf-cabecera.js?v=1"></script>
 <script src="src/count-export.js?v=1"></script>
 <script src="src/live-expected.js?v=le4"></script>
@@ -668,6 +671,10 @@
 <script src="src/home-cartas.js?v=hc5"></script>
 <script src="src/transfer-confirm.js?v=tc8"></script>
 <script src="src/mobile-transfers.js?v=mtx5"></script>
+<!-- Costs se llena solo (Axel, 2026-12-12): la semana de MarginEdge y
+     Toast, y su pantalla en More y su pestaña en el Home. -->
+<script src="src/cost-autofill.js?v=caf1"></script>
+<script src="src/mobile-costs.js?v=mco2"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
@@ -680,16 +687,16 @@
      tarjeta del Home): antes de mobile-home, que la usa. -->
 <script src="src/mobile-tripleseat.js?v=mt5"></script>
 <script src="src/mobile-locations.js?v=mlc5"></script>
-<script src="src/mobile-home.js?v=mh109"></script>
+<script src="src/mobile-home.js?v=mh110"></script>
 <script src="src/mobile-search.js?v=m38"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
 <script src="src/mobile-inventory.js?v=m30"></script>
-<script src="src/mobile-orders.js?v=m50"></script>
+<script src="src/mobile-orders.js?v=m51"></script>
 <script src="src/mobile-quick.js?v=mqk8"></script>
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
 <script src="src/version-center.js?v=vc6"></script>
-<script src="src/mobile-tabs.js?v=m15"></script>
+<script src="src/mobile-tabs.js?v=m16"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa4"></script>
@@ -704,7 +711,7 @@
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt13"></script>
 <script src="src/mobile-cambiar-locacion.js?v=mcl6"></script>
-<script src="src/mobile-settings.js?v=mset24"></script>
+<script src="src/mobile-settings.js?v=mset26"></script>
 <script src="src/mobile-notif.js?v=mnf12"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
 <script src="src/count-insight.js?v=cnt13"></script>
@@ -712,7 +719,7 @@
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
-<script src="src/mobile-counts.js?v=mc4"></script>
+<script src="src/mobile-counts.js?v=mc5"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal8"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
@@ -735,7 +742,7 @@
 <script src="src/settings-order-defaults.js"></script>
 
 <script src="src/place-order.js?v=po2"></script>
-<script src="src/quick-order.js?v=qo3"></script>
+<script src="src/quick-order.js?v=qo4"></script>
 <script src="src/cost-report-cloud.js"></script>
 <script src="src/cost-report.js?v=4"></script>
 <script src="src/cost-report-steps.js?v=snap2"></script>
@@ -824,7 +831,7 @@
 <script src="src/desk-tripleseat.js?v=dktr6"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn8"></script>
+<script src="src/desk-counts.js?v=dkn9"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

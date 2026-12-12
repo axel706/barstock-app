@@ -235,6 +235,214 @@
     return t || null;
   }
 
+  // ── Los días cerrados se guardan en el teléfono (2026-12-11) ─────────
+  //
+  // Supabase avisó el 4 de diciembre: la organización (plan Free) pasó
+  // su cuota de tráfico de salida, 5 GB al mes, y desde el 4 de enero
+  // aplica límites. Casi todo ese tráfico era esta lectura: "cuándo se
+  // acaba" (run-out.js) y la tarjeta Toast Sales (toast-sales.js) leen
+  // los últimos ~90 días de toast_sales, unos 2.5 MB por locación, cada
+  // vez que se abre la app. 126 veces en un día. La sincronización de
+  // Toast no es el problema: sólo reescribe un día. Es la app releyendo
+  // de Supabase días que ya no cambian.
+  //
+  // Un día cerrado (`complete` y `closed` en toast_sales_days) no cambia
+  // salvo que se vuelva a sincronizar, y toda sincronización le pone un
+  // fetched_at nuevo (lib/toast.js, en las dos marcas: la de incompleto
+  // y la de completo). Así que se guarda aquí con el fetched_at con que
+  // se leyó, y la próxima vez sólo se piden a Supabase:
+  //   · los días abiertos (hoy, o el que la carga de la madrugada no
+  //     cerró),
+  //   · los cerrados cuyo fetched_at ya no es el guardado (se
+  //     resincronizaron),
+  //   · y cualquier venta de un día sin fila en toast_sales_days: la
+  //     petición excluye los días que se tienen (`not.in`), no pide los
+  //     que faltan, así que nada que esté en la base se queda fuera.
+  // Si se resincroniza un día justo mientras se lee, lo leído queda con
+  // el fetched_at viejo y la siguiente vez no coincide: se relee solo.
+  //
+  // El resultado es la MISMA lista de antes, en el mismo orden (por id,
+  // como `order=id.asc`; por eso se pide `id` y se quita al devolver).
+  // Lo que se guarda son las filas de la base, no lo calculado: las
+  // botellas se siguen calculando con los emparejamientos, pours y
+  // recetas de ahora, que es lo que pidió Axel ("cambiar una medida
+  // recalcula también lo ya emparejado").
+  //
+  // Sin almacén (un navegador sin IndexedDB, jsdom en las pruebas) o con
+  // cualquier fallo al leerlo o escribirlo, se lee todo de Supabase como
+  // antes. El almacén es un ahorro, nunca la fuente: la base sigue
+  // siendo el original, y si el teléfono borra lo guardado se vuelve a
+  // bajar. Se escribe sólo aquí: nada de esto toca la base ni el
+  // inventario.
+  const COLUMNAS_VENTA = 'business_date,toast_item_guid,toast_item_name,toast_group,mods,quantity,net,sales_category';
+  // Subir este número tira todo lo guardado en todos los teléfonos (si
+  // un día hiciera falta cambiar filas de toast_sales a mano sin
+  // resincronizar, o las columnas de COLUMNAS_VENTA).
+  const ALMACEN_VERSION = 1;
+  // Lo guardado de más de 92 días se borra al guardar: "cuándo se acaba"
+  // mira 91 y la tarjeta y la pantalla Sales 92, y nada lee más atrás
+  // (Axel, 2026-12-11: "solamente necesitamos 90 días"). Si un día algo
+  // pide más, lo de antes simplemente se lee de Supabase.
+  const DIAS_ALMACEN = 92;
+  // IndexedDB en Safari a veces no contesta (modo privado, poco espacio).
+  // Esperar más que esto sería peor que leer de Supabase.
+  const ALMACEN_MS = 2500;
+
+  const conTiempo = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('almacén lento')), ALMACEN_MS))]);
+  const esperar = (req) => new Promise((si, no) => { req.onsuccess = () => si(req.result); req.onerror = () => no(req.error); });
+
+  let _db = null;
+  function abrirDB() {
+    if (_db) return _db;
+    _db = conTiempo(new Promise((si, no) => {
+      const req = window.indexedDB.open('barstock-toast-ventas', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('dias')) req.result.createObjectStore('dias', { keyPath: 'k' });
+      };
+      req.onsuccess = () => si(req.result);
+      req.onerror = () => no(req.error);
+      req.onblocked = () => no(new Error('almacén bloqueado'));
+    }));
+    // Si no abrió, la siguiente vez se intenta otra vez en vez de quedarse
+    // con el fallo para siempre.
+    _db.catch(() => { _db = null; });
+    return _db;
+  }
+
+  const almacenIDB = {
+    // Map de fecha → { fetched_at, filas } de lo guardado para esas fechas.
+    leer: (loc, fechas) => conTiempo(abrirDB().then(db => {
+      const tx = db.transaction('dias', 'readonly');
+      const st = tx.objectStore('dias');
+      return Promise.all(fechas.map(f => esperar(st.get(loc + '|' + f)))).then(xs => {
+        const m = new Map();
+        xs.forEach((x, i) => { if (x && x.v === ALMACEN_VERSION) m.set(fechas[i], { fetched_at: x.fetched_at, filas: x.filas }); });
+        return m;
+      });
+    })),
+    // Guarda los días leídos y borra lo de esa locación de antes de `limite`.
+    guardar: (loc, entradas, limite) => conTiempo(abrirDB().then(db => new Promise((si, no) => {
+      const tx = db.transaction('dias', 'readwrite');
+      const st = tx.objectStore('dias');
+      for (const e of entradas) st.put({ k: loc + '|' + e.fecha, v: ALMACEN_VERSION, loc, fecha: e.fecha, fetched_at: e.fetched_at, filas: e.filas });
+      const cur = st.openCursor();
+      cur.onsuccess = () => {
+        const c = cur.result;
+        if (!c) return;
+        const x = c.value;
+        if (x && x.loc === loc && (x.fecha < limite || x.v !== ALMACEN_VERSION)) c.delete();
+        c.continue();
+      };
+      tx.oncomplete = () => si();
+      tx.onerror = () => no(tx.error);
+      tx.onabort = () => no(tx.error || new Error('almacén abortado'));
+    }))),
+    // Lo que hay guardado, por locación, sin las filas: para Ajustes.
+    resumen: () => conTiempo(abrirDB().then(db => new Promise((si, no) => {
+      const tx = db.transaction('dias', 'readonly');
+      const cur = tx.objectStore('dias').openCursor();
+      const por = new Map();
+      cur.onsuccess = () => {
+        const c = cur.result;
+        if (!c) return si(Array.from(por.values()));
+        const x = c.value;
+        if (x && x.v === ALMACEN_VERSION && x.loc) {
+          const r = por.get(x.loc) || { loc: x.loc, dias: 0, desde: x.fecha, hasta: x.fecha, bytes: 0 };
+          r.dias++;
+          if (x.fecha < r.desde) r.desde = x.fecha;
+          if (x.fecha > r.hasta) r.hasta = x.fecha;
+          r.bytes += tamanoDe(x.filas);
+          por.set(x.loc, r);
+        }
+        c.continue();
+      };
+      cur.onerror = () => no(cur.error);
+    }))),
+    borrar: () => conTiempo(abrirDB().then(db => new Promise((si, no) => {
+      const tx = db.transaction('dias', 'readwrite');
+      tx.objectStore('dias').clear();
+      tx.oncomplete = () => si();
+      tx.onerror = () => no(tx.error);
+      tx.onabort = () => no(tx.error || new Error('almacén abortado'));
+    })))
+  };
+
+  // Lo que ocupa un día, más o menos: el texto de sus filas. IndexedDB
+  // no dice cuánto ocupa cada cosa, y para "2.4 MB" basta.
+  function tamanoDe(filas) {
+    try { return JSON.stringify(filas || []).length; } catch (e) { return 0; }
+  }
+
+  // Cuándo se habló con Supabase por última vez y cómo se llama cada
+  // locación guardada: el almacén se guarda por location_id, y Ajustes
+  // enseña el nombre. Sólo en este teléfono, como lo guardado.
+  const INFO_LS = 'barstock-toast-ventas-info';
+  function infoLeer() {
+    try { const x = JSON.parse(window.localStorage.getItem(INFO_LS) || '{}'); return x && typeof x === 'object' ? x : {}; }
+    catch (e) { return {}; }
+  }
+  function infoAnotar(loc) {
+    try {
+      const x = infoLeer();
+      x[loc] = { nombre: String(cfg().LOCATION_NAME || (x[loc] && x[loc].nombre) || ''), revisado: Date.now() };
+      window.localStorage.setItem(INFO_LS, JSON.stringify(x));
+    } catch (e) { /* sin localStorage: Ajustes sólo no enseña la hora */ }
+  }
+
+  // undefined: el de verdad. Las pruebas ponen uno de mentira (o null).
+  let _almacenPrueba;
+  function almacen() {
+    if (_almacenPrueba !== undefined) return _almacenPrueba;
+    try { return window.indexedDB ? almacenIDB : null; } catch (e) { return null; }
+  }
+
+  // Una lectura a la vez por locación. Al abrir la app, "cuándo se acaba"
+  // y la tarjeta Toast Sales piden casi a la vez y con el almacén vacío
+  // las dos bajarían los 90 días. En fila, la segunda ya los encuentra
+  // guardados y sólo pide lo abierto.
+  const _fila = new Map();
+  function enFila(loc, fn) {
+    const antes = _fila.get(loc) || Promise.resolve();
+    const p = antes.then(fn, fn);
+    _fila.set(loc, p.then(() => {}, () => {}));
+    return p;
+  }
+
+  function ventasConGuardadas(A, loc, desde, dias) {
+    return enFila(loc, async () => {
+      const cerrados = (dias || []).filter(d => d && d.complete && d.closed && d.fetched_at && d.business_date > desde);
+      let guardadas = new Map();
+      try { guardadas = await A.leer(loc, cerrados.map(d => d.business_date)); }
+      catch (e) { console.warn('[toast-usage] almacén (leer):', e && e.message || e); guardadas = new Map(); }
+      const usar = cerrados.filter(d => {
+        const g = guardadas.get(d.business_date);
+        return g && g.fetched_at === d.fetched_at && Array.isArray(g.filas);
+      }).map(d => d.business_date);
+      const nuevas = await R().leerTodo('toast_sales?location_id=eq.' + loc + '&business_date=gt.' + desde +
+        (usar.length ? '&business_date=not.in.(' + usar.join(',') + ')' : '') +
+        '&select=id,' + COLUMNAS_VENTA + '&order=id.asc');
+      infoAnotar(loc);
+      const porDia = new Map();
+      for (const f of nuevas) {
+        if (!porDia.has(f.business_date)) porDia.set(f.business_date, []);
+        porDia.get(f.business_date).push(f);
+      }
+      const usados = new Set(usar);
+      const aGuardar = cerrados.filter(d => !usados.has(d.business_date))
+        .map(d => ({ fecha: d.business_date, fetched_at: d.fetched_at, filas: porDia.get(d.business_date) || [] }));
+      if (aGuardar.length) {
+        const hoy = diaDeNegocio(Date.now());
+        const limite = new Date(Date.parse(hoy + 'T12:00:00Z') - DIAS_ALMACEN * 864e5).toISOString().slice(0, 10);
+        try { await A.guardar(loc, aGuardar, limite); }
+        catch (e) { console.warn('[toast-usage] almacén (guardar):', e && e.message || e); }
+      }
+      const todas = nuevas.slice();
+      for (const f of usar) for (const x of guardadas.get(f).filas) todas.push(x);
+      todas.sort((a, b) => Number(a.id) - Number(b.id));
+      return todas.map(({ id, ...resto }) => resto);
+    });
+  }
+
   // ── Lo vendido en botellas, por producto y por día, desde un día ─────
   //
   // `desde` es un día de negocio 'AAAA-MM-DD' y NO entra (gt): así lo
@@ -244,16 +452,20 @@
   // un día sin fila no es un día sin ventas, es un día que no se sabe.
   async function ventasDesde(desde) {
     const loc = await window.BarStockInventoryCloud.fetchLocationId();
-    const [ventas, enlaces, dias] = await Promise.all([
+    const A = almacen();
+    const [leidas, enlaces, dias] = await Promise.all([
       // net y sales_category los usa la tarjeta Toast Sales del Home
       // (toast-sales.js): la misma lectura, para no pedir dos veces lo
       // mismo. net es el Net sales de Toast (migración 034).
-      R().leerTodo('toast_sales?location_id=eq.' + loc + '&business_date=gt.' + desde +
-        '&select=business_date,toast_item_guid,toast_item_name,toast_group,mods,quantity,net,sales_category&order=id.asc'),
+      // Con almacén en el teléfono, las ventas van DESPUÉS de los días:
+      // hacen falta sus fetched_at para saber cuáles ya se tienen.
+      A ? null : R().leerTodo('toast_sales?location_id=eq.' + loc + '&business_date=gt.' + desde +
+        '&select=' + COLUMNAS_VENTA + '&order=id.asc'),
       R().leerTodo('toast_item_links?location_id=eq.' + loc + '&select=toast_item_guid,item_name,pour_oz,status,kind,toast_group&order=id.asc'),
       R().leerTodo('toast_sales_days?location_id=eq.' + loc + '&business_date=gt.' + desde +
         '&select=business_date,complete,closed,fetched_at,hours&order=business_date.asc')
     ]);
+    const ventas = A ? await ventasConGuardadas(A, loc, desde, dias) : leidas;
     const TR = window.BarStockToastRecipes;
     if (TR && (!TR.datos() || TR.datos().estado !== 'listo')) await TR.cargar();
     const recetas = TR ? TR.recetas() : [];
@@ -335,6 +547,35 @@
     return Object.assign({}, r, { desde: dDesde, productos });
   }
 
+  // ── Lo guardado, para Ajustes → Sales on this phone ──────────────────
+  //
+  // `disponible` es false sin almacén (Safari privado, sin IndexedDB):
+  // entonces todo se lee de Supabase, como antes, y no hay nada que borrar.
+  async function almacenResumen() {
+    const A = almacen();
+    if (!A || !A.resumen) return { disponible: false, locaciones: [] };
+    const info = infoLeer();
+    const filas = await A.resumen();
+    const locaciones = (filas || []).map(r => Object.assign({}, r, {
+      nombre: (info[r.loc] && info[r.loc].nombre) || '',
+      revisado: (info[r.loc] && info[r.loc].revisado) || 0
+    }));
+    let revisado = 0;
+    for (const k of Object.keys(info)) revisado = Math.max(revisado, Number(info[k] && info[k].revisado) || 0);
+    return { disponible: true, locaciones, revisado };
+  }
+
+  // Borra lo guardado en ESTE teléfono (todas las locaciones). No toca
+  // Supabase: la próxima lectura vuelve a bajar los días cerrados. Espera
+  // a que termine lo que se esté leyendo, para que no lo guarde detrás.
+  async function borrarAlmacen() {
+    const A = almacen();
+    if (!A || !A.borrar) return false;
+    await Promise.all(Array.from(_fila.values()));
+    await A.borrar();
+    return true;
+  }
+
   async function desdeElConteo() {
     const W = window.BarStockWeeklyCycle;
     if (W && W.estado && W.estado() === 'counting') return { estado: 'contando' };
@@ -344,5 +585,9 @@
     return Object.assign({ estado: 'listo', conteo: conteo.toISOString() }, r);
   }
 
-  window.BarStockToastUsage = { calcular, casa, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H };
+  window.BarStockToastUsage = { calcular, casa, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
+    almacenResumen, borrarAlmacen, DIAS_ALMACEN,
+    // Para las pruebas: un almacén de mentira (o null, ninguno) en vez de
+    // IndexedDB. tools/test-toast-ventas-almacen.js.
+    _usarAlmacen: (a) => { _almacenPrueba = a; } };
 })();

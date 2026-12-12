@@ -16,6 +16,9 @@
 
   // ── Lo que NO está aquí, y por qué ───────────────────────────────────
   //
+  // Costs volvió el 2026-12-12 con su pantalla (mobile-costs.js), y va
+  // aparte de MAS como Transfers.
+  //
   // Unmatched, Costs, Variance y Pour·IQ abren la sección del
   // escritorio tal cual: tablas de ocho columnas dentro de un teléfono.
   // Se podía entrar, pero no se podía usar.
@@ -60,6 +63,14 @@
           <i class="ti ti-arrows-exchange" aria-hidden="true"></i>
           <span class="m-item-t">Transfers</span>
           <span class="m-item-n" id="mMoreTrfN"></span>
+          <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
+        </button>` : ''}
+        <!-- Costs (Axel, 2026-12-12): ya tiene pantalla propia
+             (mobile-costs.js). Es todo dinero: sin "Money", no sale. -->
+        ${window.BarStockMobileCosts && window.BarStockMobileCosts.puede() ? `
+        <button type="button" class="m-item" id="mMoreCost">
+          <i class="ti ti-receipt-2" aria-hidden="true"></i>
+          <span class="m-item-t">Costs</span>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>` : ''}
         <button type="button" class="m-item" id="mMoreSet">
@@ -108,6 +119,9 @@
       if (TC && TC.cargar) Promise.resolve(TC.cargar()).then(num);
       if (TC && TC.alCambiar && !montarMas._oyente) { montarMas._oyente = true; TC.alCambiar(() => { const h = document.querySelector('.m-screen[data-screen="more"]'); if (h && h.querySelector('#mMoreTrfN')) { const k = window.BarStockMobileTransfers.pendientes(); const el = h.querySelector('#mMoreTrfN'); el.textContent = k ? String(k) : ''; el.hidden = !k; } }); }
     }
+
+    const cost = host.querySelector('#mMoreCost');
+    if (cost) cost.onclick = () => { if (window.BarStockMobile) window.BarStockMobile.ir('costs'); };
 
     const set = host.querySelector('#mMoreSet');
     if (set) set.onclick = () => {

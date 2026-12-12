@@ -209,8 +209,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell.m-on { touch-action: pan-y; }
 
   /* Y el carril de tarjetas es la excepción: ahí el gesto lateral es
-   * el que sirve para algo. */
-  body.m-shell.m-on .m-rail { touch-action: pan-x; }
+   * el que sirve para algo.
+   *
+   * `pan-x pan-y` y no `pan-x` solo. Con `pan-x` el carril le prohibía
+   * al navegador el gesto vertical, y un dedo que caía en una tarjeta y
+   * subía no movía la página: el Home sólo rodaba si el dedo empezaba
+   * debajo del carrusel (Axel, 2026-12-12, en el iPhone). Con los dos,
+   * de lado mueve el carril y de arriba abajo la página; el navegador
+   * elige por el primer movimiento. Sigue sin pellizco, como el body. */
+  body.m-shell.m-on .m-rail { touch-action: pan-x pan-y; }
   :where(body.m-shell) :where(.m-screens, .m-tabs, .m-sheet) :where(button, .m-tab, .m-fab, .m-pill, .m-dot) {
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
@@ -4910,6 +4917,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     border: 1px solid rgba(255,255,255,.08);
   }
 
+  /* Ajustes → Sales on this phone (2026-12-11): filas que sólo
+     informan, no botones. Sin pulsar, y el texto de debajo entero: "91
+     days · Sep 11 to Dec 10 · 2.4 MB" no cabe cortado en un iPhone. */
+  .m-item.m-set-ps-fila { cursor: default; }
+  .m-screen[data-screen="settings"] .m-set-ps-fila .m-item-t small { white-space: normal; }
+  .m-item.m-set-ps-fila > i.m-set-ps-ok { color: #34d399; }
+  .m-set-ps-nota { margin-top: 14px; }
+
   .m-set-f { margin-bottom: 15px; }
   .m-set-f label {
     display: block; font-size: var(--m-small); font-weight: 700;
@@ -5261,6 +5276,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
     border-radius: 12px !important; box-shadow: none;
   }
+  /* Cada cuántas semanas se le pide (Axel, 2026-12-11): una rueda sola,
+   * bajo el día y la hora, con su rótulo. */
+  #mSheet .m-ent-cada { margin-top: 14px; font-size: var(--m-small); color: #94a3b8; }
+  #mSheet .m-ent-ruedas.m-ent-uno { margin-top: 6px; }
   #mSheet .m-ent-nota { margin-top: 10px; font-size: var(--m-meta); line-height: 1.45; color: #94a3b8; }
   #mSheet .m-ent-err { margin-top: 10px; font-size: var(--m-small); font-weight: 700; color: #fca5a5; word-break: break-word; }
   #mSheet .m-ent-ficha {
@@ -6151,6 +6170,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cnt-vs { margin-top: 4px; font-size: var(--m-small); font-weight: 800; }
   .m-cnt-p { margin: 8px 0 0; font-size: var(--m-small); line-height: 1.45; color: #e2e8f0; }
   .m-cnt-p b { color: #fff; }
+  /* Arreglar lo contado (Axel, 2026-12-12, lámina "Fix the count"): el
+   * lápiz junto a "counted N", lo que cambia y el motivo en la hoja del
+   * teclado, y la línea "✎ Fixed …" en la tarjeta. */
+  :is(#mScreens, #mSheet) .m-cnt-fl .m-cnt-fix { width: 26px; height: 26px; min-width: 26px; margin-left: 6px; vertical-align: middle; }
+  .m-cnt-pr .m-cnt-fixed { margin-top: 8px; }
+  #mSheet .m-cnt-fx-prev { margin: 6px 0 10px; }
+  #mSheet .m-cnt-fx-prev b.ok { color: #6ee7b7; }
+  #mSheet .m-cnt-fx-prev b.am { color: #fcd34d; }
+  #mSheet .m-cnt-fx-why { margin: 0 0 10px; }
+  #mSheet .m-cnt-fx-av { margin: 0 0 10px; font-size: var(--m-small); color: #fde68a; }
   .m-cnt-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .m-cnt-mini div { border-radius: 12px; background: rgba(255,255,255,.05); padding: 7px 9px; min-width: 0; }
   .m-cnt-mini b { display: block; font-size: var(--m-strong); font-weight: 850; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -7397,4 +7426,43 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   html.bs-sin-toast #mScreens .m-tl .m-tl-fila {
     pointer-events: none;
   }
+}
+
+@media (max-width: 640px) {
+  /* ── Costs (Axel, 2026-12-12, lámina v9 "check only") ─────────────────
+   * More › Costs y la pestaña Costs del Home (mobile-costs.js). Las
+   * piezas son las de la app (m-cnt-car, m-hcard, m-ordv, m-item, m-ts);
+   * esto es sólo lo que la lámina añadió: Wine cost y Liquor cost
+   * partidos por una raya, la palomita verde de las semanas aprobadas,
+   * las barras y el hueco entre semanas sin reporte. */
+  .mk-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .mk-duo > div { min-width: 0; }
+  .mk-duo > div:first-child { padding-right: 14px; }
+  .mk-duo > div + div { border-left: 1px solid rgba(255,255,255,.16); padding-left: 14px; }
+  .mk-duo .m-cnt-big { font-size: calc(var(--m-figure) * 1.6); margin-top: 2px; }
+  .mk-duo .m-cnt-big.ok { color: #6ee7b7; }
+  .mk-duo .m-cnt-big.am { color: #fcd34d; }
+  .mk-duo small { display: block; margin-top: 2px; font-size: var(--m-meta); color: #a9bacd; }
+  .mk-duo small.am { color: #fcd34d; }
+  .m-ts .mk-duo { border-bottom: 0; padding-bottom: 0; margin-top: 6px; }
+  .m-ts .mk-duo .m-cnt-big { font-size: calc(var(--m-figure) * 1.35); }
+  .m-cnt-mini.mk-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-cnt-mini b.am { color: #fcd34d; }
+  .m-cnt-mini b.ok { color: #6ee7b7; }
+  .m-hcard-m .am { color: #fcd34d; }
+  .m-hcard-m .ok { color: #6ee7b7; }
+  body.m-shell #mScreens .m-hcard.mk-pend { border-color: rgba(251,191,36,.5); }
+  .mk-chart { display: block; width: 100%; height: auto; margin-top: 10px; }
+  .mk-gap { display: block; padding: 10px 4px; font-size: var(--m-meta); color: #93a5b8; }
+  .mk-ok {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(16,185,129,.22); border: 1.5px solid #34d399;
+    display: inline-flex; align-items: center; justify-content: center; color: #6ee7b7; font-size: var(--m-body);
+  }
+  .mk-ok.s { width: 18px; height: 18px; font-size: var(--m-meta); border-width: 1.2px; vertical-align: -4px; margin-right: 6px; }
+  .mk-ti { font-size: var(--m-strong); font-weight: 850; color: #fff; letter-spacing: -.2px; }
+  .m-ts-pie.mk-pie { justify-content: space-between; align-items: center; }
+  .m-ts-pie .mk-pill { margin: 0; }
+  .mk-hecho { font-size: var(--m-meta); font-weight: 800; color: #6ee7b7; }
+  .m-ipie.mk-aviso { color: #fcd34d; }
 }
