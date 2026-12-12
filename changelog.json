@@ -1,8 +1,9 @@
 [
   {
-    "build": "20261212-141831",
+    "build": "20261212-144204",
     "items": [
       "Greeting uses your own name in every location",
+      "People: give email sign-in accounts a name",
       "Desktop: opening a sidebar section no longer freezes the app"
     ]
   },

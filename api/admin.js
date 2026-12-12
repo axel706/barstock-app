@@ -360,6 +360,7 @@ module.exports = async function handler(req, res) {
         id: user.id,
         email: user.email,
         name: [meta.first_name, meta.last_name].filter(Boolean).join(' ') || '',
+        firstName: String(meta.first_name || '').trim(),
         createdAt: user.created_at,
         lastSignIn: user.last_sign_in_at || null,
         access: (access || []).map(a => ({
@@ -586,7 +587,7 @@ module.exports = async function handler(req, res) {
       const quitados = P.limpia(off), mas = P.limpia(on);
       return { role: rolKey, off: quitados, on: mas, perms: P.efectivos(rolKey, roles, quitados, mas) };
     }
-    async function todasLasPersonas() {
+    async function todosLosUsuarios() {
       const todos = [];
       // Supabase no filtra por app_metadata: se pagina la lista entera,
       // con el mismo tope que findUserByEmail.
@@ -594,10 +595,40 @@ module.exports = async function handler(req, res) {
         const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 50 });
         if (error) throw error;
         const users = (data && data.users) || [];
-        todos.push(...users.filter(esPersona));
+        todos.push(...users);
         if (users.length < 50) break;
       }
       return todos;
+    }
+    async function todasLasPersonas() {
+      return (await todosLosUsuarios()).filter(esPersona);
+    }
+    // ── Las cuentas de correo, en People (Axel, 2026-12-12) ────────────
+    //
+    // "no puedo ver los perfiles originales que se crearon con correo
+    // electrónico… y tener la opción de agregarles un nombre… para no
+    // perder el perfil original". El saludo del Home sale del nombre de
+    // la cuenta (user_metadata.first_name), y las cuentas de antes de
+    // los roles no lo tienen: la de Axel, la de iCloud, tampoco.
+    //
+    // Sólo se enseñan las que son de correo de verdad (con @): Supabase
+    // guarda también usuarios sin correo que no son de nadie de aquí. Y
+    // sólo a Axel, como el resto de los usuarios de correo (el panel de
+    // Admin): quien tiene "People and roles" ve a la gente de PIN.
+    const CON_ARROBA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const esCuentaDeCorreo = (u) => !!u && !esPersona(u) && CON_ARROBA.test(String(u.email || ''));
+    function publicaCuenta(u, access, locs) {
+      const um = u.user_metadata || {};
+      const byId = new Map((locs || []).map(l => [l.id, l.name]));
+      return {
+        id: u.id,
+        email: u.email,
+        name: String(um.first_name || '').trim(),
+        lastSignIn: u.last_sign_in_at || null,
+        locations: (access || []).map(a => byId.get(a.location_id)).filter(Boolean).sort(),
+        admin: String(u.email || '').toLowerCase() === String(ADMIN_EMAIL).toLowerCase(),
+        tu: u.id === yo.id
+      };
     }
     function publicaPersona(u, access, locs) {
       const m = u.app_metadata || {};
@@ -627,8 +658,11 @@ module.exports = async function handler(req, res) {
     const soloBartenders = !!ALIAS[action];
 
     if (accion === 'listPeople') {
-      const todos = await todasLasPersonas();
-      const ids = todos.map(u => u.id);
+      const usuarios = await todosLosUsuarios();
+      const todos = usuarios.filter(esPersona);
+      // Las de correo, sólo para Axel (ver publicaCuenta).
+      const deCorreo = esAxel ? usuarios.filter(esCuentaDeCorreo) : [];
+      const ids = todos.concat(deCorreo).map(u => u.id);
       let rolesLeidos = true;
       const [{ data: access, error: aErr }, { data: locs, error: lErr }, roles] = await Promise.all([
         ids.length ? supabase.from('user_location_access').select('user_id, location_id, role').in('user_id', ids) : Promise.resolve({ data: [] }),
@@ -666,7 +700,34 @@ module.exports = async function handler(req, res) {
         .filter(u => !soloBartenders || u.app_metadata.role === BID.ROL)
         .map(u => publicaPersona(u, (access || []).filter(a => a.user_id === u.id), locs))
         .sort((a, b) => a.name.localeCompare(b.name));
-      return res.status(200).json({ ok: true, people, bartenders: people, roles: listaRoles(roles) });
+      const salida = { ok: true, people, bartenders: people, roles: listaRoles(roles) };
+      if (esAxel) {
+        salida.cuentas = deCorreo
+          .map(u => publicaCuenta(u, (access || []).filter(a => a.user_id === u.id), locs))
+          .sort((a, b) => (b.tu - a.tu) || (a.name || a.email).localeCompare(b.name || b.email));
+      }
+      return res.status(200).json(salida);
+    }
+
+    // Ponerle nombre a una cuenta de correo. Sólo el nombre: la
+    // contraseña, el Admin (que va por el correo) y sus locaciones se
+    // quedan como están; app_metadata ni se toca. Fuera de DE_PERSONAS:
+    // arriba ya se exige que sea Axel.
+    if (accion === 'setAccountName') {
+      const userId = String((req.body || {}).userId || '');
+      const nombre = String((req.body || {}).name || '').trim().replace(/\s+/g, ' ');
+      if (!nombre) return res.status(400).json({ ok: false, error: 'Enter a name.' });
+      if (nombre.length > 40) return res.status(400).json({ ok: false, error: 'Keep the name under 40 characters.' });
+      if (!userId) return res.status(400).json({ ok: false, error: 'Which account?' });
+      const { data, error } = await supabase.auth.admin.getUserById(userId);
+      const u = !error && data && data.user;
+      if (!u) return res.status(404).json({ ok: false, error: 'That account was not found.' });
+      // Una persona de PIN no: su nombre es con lo que entra.
+      if (!esCuentaDeCorreo(u)) return res.status(400).json({ ok: false, error: 'That is not an email account.' });
+      const um = Object.assign({}, u.user_metadata || {}, { first_name: nombre });
+      const { error: eU } = await supabase.auth.admin.updateUserById(u.id, { user_metadata: um });
+      if (eU) throw eU;
+      return res.status(200).json({ ok: true, account: { id: u.id, email: u.email, name: nombre } });
     }
 
     if (accion === 'createPerson') {

@@ -48,6 +48,13 @@
 
   function root() { return document.getElementById('adminRoot'); }
 
+  // Las personas de PIN entran con su nombre: ése no se cambia aquí.
+  // Las de correo sí llevan nombre (Axel, 2026-12-12), el del saludo.
+  function esDePin(u) {
+    const D = (window.BarStockBartenderId || {}).DOMINIO || 'bartenders.barstockpro.com';
+    return String((u && u.email) || '').toLowerCase().endsWith('@' + D);
+  }
+
   // ── Barra de pestanas ────────────────────────────────────────────────
   function tabBar() {
     return `<div class="adm-tabs">${TABS.map(t => `
@@ -258,6 +265,16 @@
           ${_editUser.lastSignIn ? 'Last sign in ' + new Date(_editUser.lastSignIn).toLocaleDateString() : 'Never signed in'}
         </div>
       </div>
+      ${esDePin(_editUser) ? '' : `
+      <div class="adm-block">
+        <div class="adm-label">Name</div>
+        <div class="adm-row">
+          <input id="admEditName" class="adm-input" type="text" maxlength="40" autocomplete="off" placeholder="Name for the greeting" value="${esc(_editUser.firstName || '')}">
+          <button class="adm-btn" id="admSaveName">Save name</button>
+        </div>
+        <div class="adm-dim">The Home screen greets them with it. Their password, admin and locations stay as they are.</div>
+        <div id="admNameMsg" class="adm-msg"></div>
+      </div>`}
       <div class="adm-block">
         <div class="adm-label">Locations</div>
         ${locGrid(_editSel, 'edit')}
@@ -268,6 +285,26 @@
       </div>
       <button class="adm-btn ok wide" id="admSaveAccess"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save access</button>
       <div id="admSaveMsg" class="adm-msg"></div>`;
+
+    const bn = document.getElementById('admSaveName');
+    if (bn) bn.onclick = async () => {
+      const nombre = document.getElementById('admEditName').value.trim().replace(/\s+/g, ' ');
+      if (!nombre) return msg('admNameMsg', 'Enter a name.', 'error');
+      bn.disabled = true; msg('admNameMsg', 'Saving…', 'info');
+      const r = await callAdmin('setAccountName', { userId: _editUser.id, name: nombre });
+      bn.disabled = false;
+      if (!r.ok) return msg('admNameMsg', r.error || 'Could not save.', 'error');
+      _editUser.firstName = nombre;
+      _editUser.name = nombre;
+      const t = document.querySelector('#admEditBody .adm-user-name');
+      if (t) t.textContent = nombre;
+      // La cuenta propia: la sesión otra vez, de donde sale el saludo.
+      if (String(_editUser.email || '').toLowerCase() === String(window.__bsUserEmail || '').toLowerCase()) {
+        const sb = window.supabaseAuth;
+        try { if (sb && sb.auth && sb.auth.refreshSession) await sb.auth.refreshSession(); } catch (e) {}
+      }
+      msg('admNameMsg', 'Saved: ' + nombre, 'success');
+    };
 
     document.getElementById('admSaveAccess').onclick = async () => {
       const btn = document.getElementById('admSaveAccess');
