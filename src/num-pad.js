@@ -27,6 +27,10 @@
   //     alCambiar: (n|null, hoja) =>  a cada tecla, con el número limpio
   //                                  (null si no vale); opcional
   //     guardar: async (n) => ({ ok, error })    cierra si ok
+  //     enteros, decimales           cuántas cifras antes y después del
+  //                                  punto (3 y 1 por defecto: botellas).
+  //                                  Costs (2026-12-12) teclea ventas de
+  //                                  una semana: $18,284.22 son 5 y 2.
   //   })
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -37,6 +41,7 @@
     const vieja = document.getElementById('mSheet');
     if (vieja) vieja.remove();
     const medias = o.medias !== false;
+    const ENTEROS = o.enteros > 0 ? o.enteros : 3, DECIMALES = o.decimales > 0 ? o.decimales : 1;
     let v = o.inicial != null && o.inicial !== '' ? String(o.inicial) : '';
     // Lo de abrir con un número puesto: el primer toque lo sustituye en
     // vez de añadirle cifras (abrir con 4 y tocar 6 es 6, no 46).
@@ -86,9 +91,10 @@
       if (k === 'del') v = v.slice(0, -1);
       // Un solo punto; sin nada delante, "0." (".2" es 0.2).
       else if (k === '.') { if (punto < 0) v = (v || '0') + '.'; }
-      // Tras el punto, un decimal y nada más; antes, tres cifras.
-      else if (punto >= 0) { if (v.length - punto - 1 < 1) v = v + k; }
-      else if (v.length < 3) v = v === '0' ? k : v + k;
+      // Tras el punto, un decimal y nada más; antes, tres cifras (o los
+      // que pida quien llama).
+      else if (punto >= 0) { if (v.length - punto - 1 < DECIMALES) v = v + k; }
+      else if (v.length < ENTEROS) v = v === '0' ? k : v + k;
       pinta();
     }; });
     save.onclick = async () => {

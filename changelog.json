@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261212-004956",
+    "items": [
+      "Costs: each week fills itself from your invoices",
+      "Review it and tap Approve & save week",
+      "Home: a Costs tab next to MarginEdge"
+    ]
+  },
+  {
     "build": "20261211-232527",
     "items": [
       "Desktop: the Count button fits its icon and name again"
@@ -186,13 +194,6 @@
     "items": [
       "Do we have: each product with its big bottle",
       "Tell the team it's low stays inside the card"
-    ]
-  },
-  {
-    "build": "20261209-141824",
-    "items": [
-      "New product screen: the big bottle, Rename by the name",
-      "Desktop product panel: the big bottle, like the phone"
     ]
   }
 ]

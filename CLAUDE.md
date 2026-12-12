@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~214 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~218 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 45 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 229 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 230 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1985,7 +1985,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 229 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 230 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -4157,6 +4157,40 @@ desk-cambiar-locacion.css. Un clic que repinta la ventana para su
 propagación: lo tocado dejaba de estar dentro y el clic de fuera la
 cerraba. Pruebas: grupo 8 de `test-locaciones-hoy` y de
 `test-cambiar-locacion`, y el final del grupo 7 (el escritorio).
+
+### Costs se llena solo (2026-12-12, lámina v9 "check only")
+
+Axel: "que se llene solo, yo lo reviso antes de aprobarlo". El Cost
+Report de escritorio no se toca (una locación sin integraciones lo
+llena a mano igual); el teléfono tiene ahora More › Costs y una cuarta
+pestaña Costs en el Home (opción A).
+
+- **`src/cost-autofill.js`** arma la semana (lunes a domingo, NY) y no
+  escribe nada. `calcular` es pura; `leer(desde, hasta)` lee con
+  `BarStockRest.leerTodo`. Sus decisiones, en sus palabras: el proveedor
+  es el de la ORDEN de BarStock con la que casa la factura
+  (`invoice_order_links`, si no el producto de la línea en una orden de
+  los 10 días antes; lo que no casa en una factura que sí casó hereda su
+  proveedor); sin orden, cuenta sólo si el proveedor de MarginEdge es de
+  bebida por su historial de 90 días (≥ 50 % vino+licor; así quedan fuera
+  las fresas de Whole Foods marcadas LIQUOR); el transfer de McKenzie va
+  con su signo en la fila TRANSFERS (compra de quien recibe, se resta a
+  quien manda); ventas de vino y licor ANTES del descuento, sin Banquet
+  Beverage. LOOP se guarda como "LOOP / PLCB", el nombre del Cost Report.
+- **`gross`** en `toast_sales_days.totals` (lib/toast.js,
+  `totalesDelDia`): preDiscountPrice por categoría y del día. Sin
+  migración (jsonb). Los días guardados antes sólo tienen `net`: Costs
+  usa el neto y lo dice ("N days are after discounts") hasta que se
+  vuelvan a cargar de Toast.
+- **`src/mobile-costs.js`**: lista (la semana pendiente en ámbar, 4
+  semanas en barras, las aprobadas con la palomita verde), historial
+  (3/6/12 meses, huecos sin reporte, por mes), una semana guardada y la
+  revisión (metas, año pasado y ventas a mano con el num-pad de dinero:
+  `enteros`/`decimales`). Aprobar = `BarStockCostReportCloud.saveReport`,
+  la misma tabla y forma que el escritorio; antes relee la lista para no
+  guardar dos veces. Todo es dinero: sin `ver_dinero` no sale en More y
+  la pestaña del Home va con el candado. La pestaña lee sólo al abrirse.
+- Pruebas: `test-costs-automatico` y el grupo 049 de `test-toast-api`.
 
 ## Pendientes conocidos
 

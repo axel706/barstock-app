@@ -1166,6 +1166,35 @@
     stroke-opacity: .7;
     stroke-linecap: round;
   }
+  #dkBuscar .mk-duo .m-cnt-big,
+  #dkiPanel .mk-duo .m-cnt-big {
+    font-size: calc(var(--m-figure) * 1.6);
+    margin-top: 2px;
+  }
+  #dkBuscar .mk-duo .m-cnt-big.ok,
+  #dkiPanel .mk-duo .m-cnt-big.ok {
+    color: #6ee7b7;
+  }
+  #dkBuscar .mk-duo .m-cnt-big.am,
+  #dkiPanel .mk-duo .m-cnt-big.am {
+    color: #fcd34d;
+  }
+  #dkBuscar .m-ts .mk-duo .m-cnt-big,
+  #dkiPanel .m-ts .mk-duo .m-cnt-big {
+    font-size: calc(var(--m-figure) * 1.35);
+  }
+  #dkBuscar .m-cnt-mini.mk-2,
+  #dkiPanel .m-cnt-mini.mk-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #dkBuscar .m-cnt-mini b.am,
+  #dkiPanel .m-cnt-mini b.am {
+    color: #fcd34d;
+  }
+  #dkBuscar .m-cnt-mini b.ok,
+  #dkiPanel .m-cnt-mini b.ok {
+    color: #6ee7b7;
+  }
 
   /* La pantalla de producto del teléfono (.m-ed), en el panel del producto
      de Inventory: DESPUÉS de la ficha, para ganarle a la tarjeta chica. */
@@ -2414,6 +2443,21 @@
   }
   #dkVentas .m-vt .m-ts-b {
     cursor: default;
+  }
+  #dkVentas .m-ts .mk-duo {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-top: 6px;
+  }
+  #dkVentas .m-ts .mk-duo .m-cnt-big {
+    font-size: calc(var(--m-figure) * 1.35);
+  }
+  #dkVentas .m-ts-pie.mk-pie {
+    justify-content: space-between;
+    align-items: center;
+  }
+  #dkVentas .m-ts-pie .mk-pill {
+    margin: 0;
   }
 
   /* Las pastillas de los paquetes de TripleSeat, en el Home y en su sección. */
@@ -3695,6 +3739,15 @@
   #dkOrd[data-vista="sent"] .m-hmes {
     border-radius: 0 !important;
   }
+  #dkOrd[data-vista="sent"] .m-hcard-m .am {
+    color: #fcd34d;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-m .ok {
+    color: #6ee7b7;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard.mk-pend {
+    border-color: rgba(251,191,36,.5);
+  }
   #dkOrd[data-vista="sent"] .m-hcard {
     width: 100%;
     display: flex;
@@ -3992,6 +4045,18 @@
   }
   #dkOrd[data-vista="inv"] .m-hcard {
     border-radius: 15px !important;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-m .am {
+    color: #fcd34d;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-m .ok {
+    color: #6ee7b7;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard.mk-pend {
+    border-color: rgba(251,191,36,.5);
+  }
+  #dkOrd[data-vista="inv"] .m-ipie.mk-aviso {
+    color: #fcd34d;
   }
   #dkOrd[data-vista="inv"] .m-hcard {
     width: 100%;
