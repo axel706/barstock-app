@@ -852,7 +852,7 @@ grupo('sync: guarda lo vendido por hora (el ritmo del día)');
   const ordenes = [
     { openedDate: '2026-11-05T23:10:00.000+0000', checks: [
       { openedDate: '2026-11-05T22:05:00.000+0000', selections: [
-        sel('l-tito', 'c-liq', 2, { price: 20, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM
+        sel('l-tito', 'c-liq', 2, { price: 20, preDiscountPrice: 26, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM, con $6 de descuento
         sel('w-sb', 'c-wine', 1, { price: 12, createdDate: '2026-11-05T19:59:59.000+0000' }),    // 2 PM
         sel('l-tito', 'c-liq', 3, { price: 30 }),                                                // su cuenta: 5 PM
         sel('p-silver', 'c-ban', 31, { price: 806, createdDate: '2026-11-05T19:00:00.000+0000' }),
@@ -931,7 +931,7 @@ grupo('sync: guarda el total de la locación, comida incluida (049)');
   const ordenes = [
     { openedDate: '2026-11-05T23:10:00.000+0000', checks: [
       { openedDate: '2026-11-05T22:05:00.000+0000', selections: [
-        sel('l-tito', 'c-liq', 2, { price: 20, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM
+        sel('l-tito', 'c-liq', 2, { price: 20, preDiscountPrice: 26, createdDate: '2026-11-05T19:30:00.000+0000' }),   // 2 PM, con $6 de descuento
         sel('l-tito', 'c-liq', 3, { price: 30 }),                                                // su cuenta: 5 PM
         sel('p-silver', 'c-ban', 31, { price: 806, createdDate: '2026-11-05T19:00:00.000+0000' }),
         sel('f-burger', 'c-food', 4, { price: 60.5, createdDate: '2026-11-05T19:00:00.000+0000' }),
@@ -972,6 +972,11 @@ grupo('sync: guarda el total de la locación, comida incluida (049)');
   prueba('el licor, sin lo anulado', C.Liquor && C.Liquor.net === 50, JSON.stringify(C.Liquor));
   prueba('cada categoría por hora: el licor a las 2 PM y a las 5 PM',
     C.Liquor && C.Liquor.hours.length === 24 && C.Liquor.hours[14] === 20 && C.Liquor.hours[17] === 30, JSON.stringify(C.Liquor && C.Liquor.hours));
+  // Costs se llena solo con las ventas ANTES del descuento (Axel,
+  // 2026-12-12): el bruto es preDiscountPrice; sin él, el neto.
+  prueba('el licor antes del descuento: 26 + 30', C.Liquor && C.Liquor.gross === 56 && C.Liquor.net === 50, JSON.stringify(C.Liquor));
+  prueba('sin preDiscountPrice el bruto es el neto', C.Wine && C.Wine.gross === 12 && C.Food && C.Food.gross === 60.5, JSON.stringify(C.Wine));
+  prueba('y el día entero, antes del descuento', T.gross === 934.5, JSON.stringify(T).slice(0, 300));
   prueba('lo que no tiene hora va aparte, sin inventarle una', T.no_hour === 12 && C.Wine && C.Wine.net === 12 && C.Wine.hours.every(x => x === 0), JSON.stringify(T));
   prueba('una línea sin precio no es $0: se cuenta', T.no_price === 1 && T.lines === 6, JSON.stringify(T).slice(0, 200));
   prueba('ni artículos ni texto: sólo categorías e importes',

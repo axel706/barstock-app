@@ -99,7 +99,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp351">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp353">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -108,7 +108,7 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal11">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf9z">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf10">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl4">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -468,7 +468,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261211-232527</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261212-004956</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -638,7 +638,7 @@
 <script src="src/order-receipts.js?v=or7g"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
-<script src="src/num-pad.js?v=np3"></script>
+<script src="src/num-pad.js?v=np4"></script>
 <script src="src/mobile-to-buy.js?v=tb10"></script>
 <script src="src/transfers.js?v=tr3"></script>
 <script src="src/live-stock.js?v=ls11g"></script>
@@ -671,6 +671,10 @@
 <script src="src/home-cartas.js?v=hc5"></script>
 <script src="src/transfer-confirm.js?v=tc8"></script>
 <script src="src/mobile-transfers.js?v=mtx5"></script>
+<!-- Costs se llena solo (Axel, 2026-12-12): la semana de MarginEdge y
+     Toast, y su pantalla en More y su pestaña en el Home. -->
+<script src="src/cost-autofill.js?v=caf1"></script>
+<script src="src/mobile-costs.js?v=mco1"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
@@ -683,7 +687,7 @@
      tarjeta del Home): antes de mobile-home, que la usa. -->
 <script src="src/mobile-tripleseat.js?v=mt5"></script>
 <script src="src/mobile-locations.js?v=mlc5"></script>
-<script src="src/mobile-home.js?v=mh109"></script>
+<script src="src/mobile-home.js?v=mh110"></script>
 <script src="src/mobile-search.js?v=m38"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
 <script src="src/mobile-inventory.js?v=m30"></script>
@@ -692,7 +696,7 @@
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
 <script src="src/version-center.js?v=vc6"></script>
-<script src="src/mobile-tabs.js?v=m15"></script>
+<script src="src/mobile-tabs.js?v=m16"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa4"></script>

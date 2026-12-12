@@ -2301,6 +2301,9 @@
           <div id="mhVentas"></div>
           <div id="mhTrip" hidden></div>
           <div id="mhMe" hidden></div>
+          <!-- Costs (Axel, 2026-12-12, opción A): la cuarta pestaña; la
+               pinta mobile-costs.js. -->
+          <div id="mhCosts" hidden></div>
           <div id="mhMov" hidden></div>
           <div id="mhCamb" hidden></div>
         </div>
@@ -2330,7 +2333,7 @@
     // parpadeaban y la tarjeta saltaba al entrar a la app (Axel,
     // 2026-11-18, en vídeo). Se apartan antes y vuelven a su sitio
     // después; sus pintar*() sólo reescriben si algo cambió.
-    const guardadas = ['mhCifras', 'mhVentas', 'mhTrip', 'mhMe'].map(id => host.querySelector('#' + id)).filter(Boolean);
+    const guardadas = ['mhCifras', 'mhVentas', 'mhTrip', 'mhMe', 'mhCosts'].map(id => host.querySelector('#' + id)).filter(Boolean);
     host.innerHTML = html;
     host._mhHtml = html;
 
@@ -2356,7 +2359,11 @@
   // se recuerda mientras la app está abierta: al volver al Home sigues
   // donde estabas.
   let _pestana = 'toast', _vistaMov = 'botellas', _vistaCamb = 'arriba';
-  const PESTANAS = { toast: ['Toast', '#mhVentas'], tripleseat: ['TripleSeat', '#mhTrip'], marginedge: ['MarginEdge', '#mhMe'] };
+  // Costs (Axel, 2026-12-12, "agrega una pestaña al lado de Toast,
+  // TripleSeat y MarginEdge"): la última semana con sus dos porcentajes y
+  // lo que va de esta en dinero. Su tarjeta vive en mobile-costs.js; aquí
+  // sólo el sitio. Sin "Money" sale con el candado, como MarginEdge.
+  const PESTANAS = { toast: ['Toast', '#mhVentas'], tripleseat: ['TripleSeat', '#mhTrip'], marginedge: ['MarginEdge', '#mhMe'], costs: ['Costs', '#mhCosts'] };
   const VIEJAS = { movement: ['Movement', '#mhMov'], changes: ['Changes', '#mhCamb'] };
 
   function pintarSecciones(host) {
@@ -2371,6 +2378,7 @@
     };
     // MarginEdge son las facturas: sin "Orders and invoices", fuera.
     const lista = Object.keys(PESTANAS).filter(k => k !== 'marginedge' || veOrdenes())
+      .filter(k => k !== 'costs' || !!window.BarStockMobileCosts)
       .concat(Object.keys(VIEJAS).filter(k => hay[k]));
     if (!lista.includes(_pestana)) _pestana = 'toast';
     tabs.innerHTML = lista.map(k => `
@@ -2383,6 +2391,8 @@
     if (viejas) { pintarMovement(host); pintarChanges(host, ch); }
     pintarTrip(host);
     pintarMe(host);
+    const MC = window.BarStockMobileCosts;
+    if (MC) MC.pintarHome(host.querySelector('#mhCosts'), { activa: _pestana === 'costs', tapa: rotuloTapa() });
   }
 
   // ── MarginEdge: la tarjeta estándar (2026-12-01) ──────────────────────

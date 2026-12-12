@@ -7417,3 +7417,42 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     pointer-events: none;
   }
 }
+
+@media (max-width: 640px) {
+  /* ── Costs (Axel, 2026-12-12, lámina v9 "check only") ─────────────────
+   * More › Costs y la pestaña Costs del Home (mobile-costs.js). Las
+   * piezas son las de la app (m-cnt-car, m-hcard, m-ordv, m-item, m-ts);
+   * esto es sólo lo que la lámina añadió: Wine cost y Liquor cost
+   * partidos por una raya, la palomita verde de las semanas aprobadas,
+   * las barras y el hueco entre semanas sin reporte. */
+  .mk-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .mk-duo > div { min-width: 0; }
+  .mk-duo > div:first-child { padding-right: 14px; }
+  .mk-duo > div + div { border-left: 1px solid rgba(255,255,255,.16); padding-left: 14px; }
+  .mk-duo .m-cnt-big { font-size: calc(var(--m-figure) * 1.6); margin-top: 2px; }
+  .mk-duo .m-cnt-big.ok { color: #6ee7b7; }
+  .mk-duo .m-cnt-big.am { color: #fcd34d; }
+  .mk-duo small { display: block; margin-top: 2px; font-size: var(--m-meta); color: #a9bacd; }
+  .mk-duo small.am { color: #fcd34d; }
+  .m-ts .mk-duo { border-bottom: 0; padding-bottom: 0; margin-top: 6px; }
+  .m-ts .mk-duo .m-cnt-big { font-size: calc(var(--m-figure) * 1.35); }
+  .m-cnt-mini.mk-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-cnt-mini b.am { color: #fcd34d; }
+  .m-cnt-mini b.ok { color: #6ee7b7; }
+  .m-hcard-m .am { color: #fcd34d; }
+  .m-hcard-m .ok { color: #6ee7b7; }
+  body.m-shell #mScreens .m-hcard.mk-pend { border-color: rgba(251,191,36,.5); }
+  .mk-chart { display: block; width: 100%; height: auto; margin-top: 10px; }
+  .mk-gap { display: block; padding: 10px 4px; font-size: var(--m-meta); color: #93a5b8; }
+  .mk-ok {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(16,185,129,.22); border: 1.5px solid #34d399;
+    display: inline-flex; align-items: center; justify-content: center; color: #6ee7b7; font-size: var(--m-body);
+  }
+  .mk-ok.s { width: 18px; height: 18px; font-size: var(--m-meta); border-width: 1.2px; vertical-align: -4px; margin-right: 6px; }
+  .mk-ti { font-size: var(--m-strong); font-weight: 850; color: #fff; letter-spacing: -.2px; }
+  .m-ts-pie.mk-pie { justify-content: space-between; align-items: center; }
+  .m-ts-pie .mk-pill { margin: 0; }
+  .mk-hecho { font-size: var(--m-meta); font-weight: 800; color: #6ee7b7; }
+  .m-ipie.mk-aviso { color: #fcd34d; }
+}
