@@ -167,6 +167,9 @@
     const lado = corto ? 'short' : 'more';
     const tono = corto ? 'a' : 'v';
     if (x.estado === 'sinContar') {
+      // Ya arreglado con el lápiz (Axel, 2026-12-12): deja de pedir que se
+      // mire; queda dicho cuánto había de verdad.
+      if (x.arreglo) return { tono: 'gx', txt: `Not counted this time: fixed after the count to ${n1(x.arreglo.ahora)}.` };
       return { tono: 'ro', txt: `Not counted this time: it had ${n1(x.tenia)} on ${ctx.fechaPrevia}. A bottle or a shelf skipped?` };
     }
     if (x.esperado != null && x.contado === 0 && x.esperado >= 1 && x.vendido > 0) {
@@ -255,10 +258,12 @@
         x.entro = a && a.ordered != null ? num(a.ordered) : null; x.vendido = null; x.esperado = null;
         x.contado = w ? num(w.on_hand_start) : 0; x.dif = null; x.dinero = null; x.estado = 'sinLive';
       }
-      // Arreglar lo contado (Axel, 2026-12-12): se puede si se contó y
-      // la semana de antes tiene su fila, que es la que este conteo cerró
-      // (on_hand_end). enCiclo: tiene fila en Live vs count que arreglar.
-      x.corregible = !!(d.previa && a && x.contado != null);
+      // Arreglar lo contado (Axel, 2026-12-12): se puede si la semana de
+      // antes tiene su fila, que es la que este conteo cerró (on_hand_end).
+      // También lo NO contado ("los not counted son en especial los que
+      // deberían tener la opción"): se cerró en 0 y el lápiz dice cuánto
+      // había. enCiclo: tiene fila en Live vs count que arreglar.
+      x.corregible = !!(d.previa && a && (x.contado != null || x.estado === 'sinContar'));
       x.enCiclo = !!f;
       const z = arreglos.get(item);
       if (z) x.arreglo = { antes: z.counted != null ? num(z.counted) : null, ahora: num(z.actual), motivo: z.reason || '', cuando: z.updated_at || null, por: z.created_by || '' };
@@ -481,7 +486,12 @@
     if (!TU || !TU.previewPourFix) throw new Error('The fix module did not load. Reload the app.');
     if (!rep || !rep.anterior) throw new Error('This count has no week before it.');
     const p = await TU.previewPourFix(rep.anterior, item, 0);
-    if (!p || p.counted == null) throw new Error('This count has no closing row for ' + item + '.');
+    const x = (rep.filas || []).find(f => f.item === item);
+    const sinContar = !!(x && x.estado === 'sinContar');
+    if (!p || (p.counted == null && !sinContar)) throw new Error('This count has no closing row for ' + item + '.');
+    // Lo no contado se cerró en 0: la hoja lo dice así.
+    if (p.counted == null) p.counted = 0;
+    p.sinContar = sinContar;
     return p;
   }
 

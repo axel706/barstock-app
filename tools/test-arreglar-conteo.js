@@ -6,9 +6,10 @@
  * antes. Ahora va en Counts, en el teléfono y en el escritorio. Lo que no
  * puede volver a pasar:
  *
- *   1. Un lápiz donde no se puede arreglar (lo no contado, un producto
- *      sin la semana de antes, el primer conteo) o para quien no puede
- *      contar.
+ *   1. Un lápiz donde no se puede arreglar (un producto sin la semana
+ *      de antes, el primer conteo) o para quien no puede contar. Lo NO
+ *      contado sí lo lleva (Axel, 2026-12-12: "los not counted son en
+ *      especial los que deberían tener la opción").
  *   2. Otra cuenta: escribe el MISMO savePourFix de Variance, en la
  *      semana que el conteo cerró (la de antes), con el motivo y quién.
  *   3. Que Live vs count siga diciendo lo contado: su fila se arregla
@@ -17,6 +18,8 @@
  *   5. Sin motivo: Missed it, Other shelf u Other, obligatorio.
  *   6. Guardado, la tarjeta no lo dice: "✎ Fixed 8 → 11.5 · … · Change".
  *   7. Variance cambia: sigue llamando como siempre.
+ *   8. Lo no contado: se cerró en 0, la hoja lo dice, se arregla sin
+ *      tocar Live vs count (no tiene fila) y deja de pedir que se mire.
  *
  *   node tools/test-arreglar-conteo.js
  */
@@ -73,12 +76,14 @@ function entorno(o) {
   w.BarStockLiveCache = { caducar: () => { E.caducado++; } };
   w.state = { master: [{ item: 'Cinzano', code: 'CIN1', value: 10.6 }, { item: 'Aperol', code: 'APE', value: 20 }, { item: 'Pedro', value: 14 }, { item: 'Nuevo Gin', value: 30 }] };
   w.BarStockTheoreticalUsage = {
-    previewPourFix: async (sem, item) => ({ counted: 5.55, curEnd: E.contado[item] != null ? E.contado[item] : 5.55, start: 6, ordered: 12, curUsed: 18 - (E.contado[item] || 5.55), closedAfter: 0, touchesLive: true }),
+    previewPourFix: async (sem, item) => item === 'Pedro'
+      ? ({ counted: o.pedroNulo ? null : '0', curEnd: E.contado.Pedro != null ? E.contado.Pedro : 0, start: 5, ordered: 0, curUsed: 5 - (E.contado.Pedro || 0), closedAfter: 0, touchesLive: true })
+      : ({ counted: 5.55, curEnd: E.contado[item] != null ? E.contado[item] : 5.55, start: 6, ordered: 12, curUsed: 18 - (E.contado[item] || 5.55), closedAfter: 0, touchesLive: true }),
     savePourFix: async (...a) => {
       E.llamadas.push(a);
       if (!o.noGuarda) E.guardado[a[1]] = a[3];
       E.contado[a[1]] = a[3];
-      E.arreglos = [{ item_name: a[1], counted: 5.55, actual: a[3], reason: a[4], updated_at: '2026-11-28T03:20:00Z', created_by: a[5] }];
+      E.arreglos = [{ item_name: a[1], counted: a[1] === 'Pedro' ? 0 : 5.55, actual: a[3], reason: a[4], updated_at: '2026-11-28T03:20:00Z', created_by: a[5] }];
       return { live: true };
     },
     invalidateWeeks() {}
@@ -109,7 +114,7 @@ function entorno(o) {
     const de = (n) => r.filas.find(x => x.item === n) || {};
     prueba('Cinzano (contado, con su semana de antes): sí', de('Cinzano').corregible === true);
     prueba('Nuevo Gin (sin la semana de antes): no', de('Nuevo Gin').corregible === false);
-    prueba('Pedro (no se contó): no', de('Pedro').estado === 'sinContar' && de('Pedro').corregible === false);
+    prueba('Pedro (no se contó, con su semana de antes): sí', de('Pedro').estado === 'sinContar' && de('Pedro').corregible === true && de('Pedro').enCiclo === false);
     prueba('el reporte sabe su ciclo y la semana que cerró', r.ciclo === 'c1' && r.anterior === '2026-11-16');
     prueba('lee los arreglos de ESA semana', w.__estado.rutas.some(x => /^count_corrections\?location_id=eq\.L1&week_start=eq\.2026-11-16/.test(x)), w.__estado.rutas.join(' | '));
     const r0 = await CR.reporte('2026-11-16', b);
@@ -204,7 +209,9 @@ function entorno(o) {
     const cin = tarjeta('Cinzano');
     const lp = cin && cin.querySelector('.m-cnt-fl span .m-cnt-fix[data-fix="Cinzano"]');
     prueba('Cinzano lleva el lápiz, dentro de la línea de la semana', !!lp && /counted 5\.[56]/.test(cin.querySelector('.m-cnt-fl span').textContent) && lp.getAttribute('aria-label') === 'Fix this count');
-    prueba('Nuevo Gin y Pedro, no', !tarjeta('Nuevo Gin').querySelector('.m-cnt-fix') && !tarjeta('Pedro').querySelector('.m-cnt-fix'));
+    prueba('Nuevo Gin, no', !tarjeta('Nuevo Gin').querySelector('.m-cnt-fix'));
+    const pe = tarjeta('Pedro'), lpPe = pe && pe.querySelector('.m-cnt-fl span .m-cnt-fix[data-fix="Pedro"]');
+    prueba('Pedro (not counted), sí: junto a "not counted this time"', !!lpPe && /had 5 · not counted this time/.test(pe.querySelector('.m-cnt-fl span').textContent), pe && pe.textContent.replace(/\s+/g, ' '));
     const fx = tarjeta('Aperol').querySelector('.m-cnt-fixed');
     prueba('lo ya arreglado lo dice, con Change', !!fx && /✎ Fixed 4 → 4\.9 · Fri 10:20 PM · Axel · Missed it/.test(fx.textContent) && !!fx.querySelector('.m-fic-chk-x[data-fix="Aperol"]'), fx && fx.textContent);
     let abierto = null;
@@ -248,6 +255,7 @@ function entorno(o) {
     await w.BarStockDeskCounts.abrirConteo('2026-11-23'); await esperar(20);
     const fila = (n) => [...w.document.querySelectorAll('#dkCnt .dkn-tr')].find(r => r.querySelector('.nm b') && r.querySelector('.nm b').textContent === n);
     prueba('pintado: Cinzano con su lápiz, Nuevo Gin sin él', !!fila('Cinzano').querySelector('.c .dkn-fix[data-fix="Cinzano"]') && !fila('Nuevo Gin').querySelector('.dkn-fix'));
+    prueba('y Pedro (not counted) con el suyo en COUNTED', !!fila('Pedro') && !!fila('Pedro').querySelector('.c .dkn-fix[data-fix="Pedro"]'));
     const fx = fila('Aperol').querySelector('.dkn-fx');
     prueba('y Aperol con "✎ Fixed 4 → 4.9 · … · Mia · Other" y Change', !!fx && /✎ Fixed 4 → 4\.9 · Fri 10:20 PM · Mia · Other/.test(fx.textContent) && !!fx.querySelector('[data-fix="Aperol"]'), fx && fx.textContent);
     let abierto = null;
@@ -273,6 +281,39 @@ function entorno(o) {
     prueba('el teclado: extra y alCambiar, opcionales', /\$\{o\.extra \|\| ''\}/.test(NP) && /if \(o\.alCambiar\)/.test(NP));
     const SRC = ['src/count-arreglo.js', 'src/count-report.js', 'src/mobile-counts.js', 'src/desk-counts.js'].map(f => existe(f) ? leer(f) : '').join('\n');
     prueba('nada de Realtime', !/realtime|\.channel\(|postgres_changes/i.test(SRC));
+  }
+
+  grupo('8. Lo no contado (Axel: "los not counted son en especial los que deberían tener la opción")');
+  {
+    const w = entorno();
+    const A = w.BarStockCountArreglo, CR = w.BarStockCountReport, E = w.__estado, D = w.document;
+    const r = await CR.reporte('2026-11-23', await CR.lista());
+    const pe0 = r.filas.find(x => x.item === 'Pedro');
+    prueba('antes de arreglarlo: pide que se mire', pe0.msg.tono === 'ro' && /A bottle or a shelf skipped\?/.test(pe0.msg.txt));
+    await A.abrir(r, 'Pedro');
+    const h = D.getElementById('mSheet');
+    const sub = h ? h.querySelector('.m-kp-s').innerHTML : '';
+    prueba('la hoja: no se contó, quedó en 0', /Fix the count of Mon Nov 23\. It wasn't counted, so it was saved as <b>0<\/b>\. How many were really there\?/.test(sub), sub);
+    prueba('empieza vacía', h && !h.querySelector('#mKpSave').textContent.match(/\d/), h && h.querySelector('#mKpSave').textContent);
+    for (const k of ['4']) h.querySelector('[data-k="' + k + '"]').click();
+    const t = [...h.querySelectorAll('.m-cnt-fx-prev > div')].map(d => d.querySelector('b').textContent + ' ' + d.querySelector('span').textContent).join(' | ');
+    prueba('con 4: poured 5 → 1, la semana empieza en 4, +$56', /5 → 1 poured that week \| 0 → 4 start of this week \| \+\$56 on the shelf/.test(t), t);
+    h.querySelector('#mKpSave').click();
+    await esperar(20);
+    const l = E.llamadas[0] || [];
+    prueba('guarda con el mismo savePourFix, en la semana que se cerró', l[0] === '2026-11-16' && l[1] === 'Pedro' && l[3] === 4 && l[4] === 'Missed it' && l[5] === 'Axel', JSON.stringify(l));
+    prueba('no toca Live vs count (no tiene fila allí)', E.patches.length === 0, JSON.stringify(E.patches));
+    const r2 = await CR.reporte('2026-11-23', await CR.lista());
+    const pe = r2.filas.find(x => x.item === 'Pedro');
+    prueba('releído: sigue "not counted", con su arreglo de 0 a 4', pe.estado === 'sinContar' && pe.arreglo && pe.arreglo.antes === 0 && pe.arreglo.ahora === 4 && A.texto(pe).startsWith('✎ Fixed 0 → 4'), A.texto(pe));
+    prueba('y ya no pide que se mire', pe.msg.tono === 'gx' && /fixed after the count to 4/.test(pe.msg.txt), JSON.stringify(pe.msg));
+  }
+  {
+    const w = entorno({ pedroNulo: true });
+    const CR = w.BarStockCountReport;
+    const r = await CR.reporte('2026-11-23', await CR.lista());
+    const p = await CR.antesDeArreglar(r, 'Pedro');
+    prueba('si la semana se cerró sin número, la hoja parte de 0', p.counted === 0 && p.sinContar === true);
   }
 
   console.log('\n' + (mal ? mal + ' MAL de ' + (ok + mal) : 'todo bien   ·   ' + ok + ' comprobaciones'));
