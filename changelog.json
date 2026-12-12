@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261211-230703",
+    "items": [
+      "Counts: the pencil also fixes what wasn't counted",
+      "It shows it was saved as 0; you type what was there",
+      "Once fixed, it stops asking to be checked"
+    ]
+  },
+  {
     "build": "20261211-222851",
     "items": [
       "Counts: a pencil fixes what was counted",
@@ -186,12 +194,6 @@
     "items": [
       "Desktop product panel: the big bottle, like the phone",
       "Rename it right under its name"
-    ]
-  },
-  {
-    "build": "20261209-125525",
-    "items": [
-      "Rename a product right under its name"
     ]
   }
 ]

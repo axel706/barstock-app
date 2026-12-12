@@ -87,7 +87,7 @@
       ? '<div class="m-cnt-fx-av">A later count is already closed: its Live vs count keeps the number it had.</div>' : '';
     const pad = window.BarStockNumPad.abrir({
       titulo: item,
-      sub: `Fix the count of ${esc(dia(rep.fecha))}. It was counted <b>${esc(n2(p.counted))}</b>${ya ? `, fixed to <b>${esc(n2(p.curEnd))}</b>` : ''}. How many were really there?`,
+      sub: `Fix the count of ${esc(dia(rep.fecha))}. ${p.sinContar ? `It wasn't counted, so it was saved as <b>0</b>` : `It was counted <b>${esc(n2(p.counted))}</b>`}${ya ? `, fixed to <b>${esc(n2(p.curEnd))}</b>` : ''}. How many were really there?`,
       inicial: ya ? n2(p.curEnd) : '',
       boton: (v) => 'Fix · ' + v + ' were there',
       nota: 'The count keeps what was counted. Pour·IQ and the nightly profile learn from the fixed number.',

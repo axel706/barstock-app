@@ -1260,8 +1260,8 @@ sección de hoy vive tal cual dentro del armazón.
   count", aprobada: "Ok, me parece bien"; PR para revisar, sin merge):
   el "Fix the count" de Variance (la pantalla de antes, que sigue igual)
   ahora también en Counts. En el reporte de un conteo, cada producto
-  CONTADO cuya semana de antes tiene fila (`x.corregible`; no lo no
-  contado, ni lo nuevo, ni el primer conteo) lleva un lápiz: en el
+  CONTADO cuya semana de antes tiene fila (`x.corregible`; ni lo
+  nuevo, ni el primer conteo; lo no contado, sí: ver abajo) lleva un lápiz: en el
   teléfono junto a "counted N", en el escritorio en COUNTED (la columna
   creció). Permiso "Count" (`contar`). Abre el teclado de botellas
   (`num-pad.js`, que ganó `extra` y `alCambiar`, opcionales) desde
@@ -1281,6 +1281,14 @@ sección de hoy vive tal cual dentro del armazón.
   motivo · Change" (lo lee `reporte()` de count_corrections). Sin
   migración (las políticas ya dejan actualizar). Prueba:
   `test-arreglar-conteo`.
+  **Lo no contado también lleva lápiz** (Axel, 2026-12-12, con la
+  captura del conteo del Sun Dec 6: "los ítems que dicen not counted son
+  en especial los que deberían tener la opción"): `x.corregible` vale
+  también para `sinContar` (su semana de antes se cerró en 0). La hoja
+  dice "It wasn't counted, so it was saved as 0" y empieza vacía; guarda
+  igual (savePourFix en `rep.anterior`), sin tocar Live vs count (no
+  tiene fila). Ya arreglado, sigue "not counted" con "✎ Fixed 0 → N", y
+  su frase deja de pedir que se mire (tono `gx`). Misma prueba.
   **Exportar un conteo, PDF y Excel** (Axel, 2026-12-07, lámina "Count
   export"; en develop y en main a la vez, sólo este cambio):
   `src/count-export.js`, del MISMO reporte de la pantalla (no calcula
