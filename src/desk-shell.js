@@ -56,7 +56,7 @@
     { grupo: 'Reports' },
     { id: 'sales', label: 'Sales', icon: 'ti-chart-line', sec: 'sales' },
     { id: 'pourIq', label: 'Pour·IQ', icon: 'ti-brain', sec: 'pourIq' },
-    { id: 'consumption', label: 'Variance', icon: 'ti-chart-histogram', sec: 'consumption' },
+    // Variance se fue (2026-12-12): Counts enseña la diferencia y Fix the count.
     { id: 'costReport', label: 'Costs', icon: 'ti-chart-bar', sec: 'costReport' },
     // Counts, en Reports (desk-counts.js, 2026-11-27): los conteos y el reporte de
     // cada uno. Ya no queda nada en "Soon".

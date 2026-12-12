@@ -51,14 +51,6 @@
       <div class="bs-focus-sub" id="fgSub-costReport">Track COGS vs benchmarks</div>
       <div class="bs-focus-stats" id="fgStats-costReport"></div>
     </div>
-    <div class="bs-focus-card card" onclick="bsOpenSection('consumption'); if (window.BarStockConsumptionMatch) BarStockConsumptionMatch.render();">
-      <div class="bs-focus-head">
-        <i class="ti ti-chart-histogram bs-focus-icon" aria-hidden="true"></i>
-        <div class="bs-focus-title">Variance</div>
-      </div>
-      <div class="bs-focus-sub" id="fgSub-consumption">Loss by category</div>
-      <div class="bs-focus-stats" id="fgStats-consumption"></div>
-    </div>
     <div class="bs-focus-card card" onclick="bsOpenSection('pourIq')">
       <div class="bs-focus-head">
         <i class="ti ti-brain bs-focus-icon" aria-hidden="true"></i>

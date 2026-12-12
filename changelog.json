@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261212-131617",
+    "items": [
+      "Variance removed from the desktop",
+      "Count close: Variance step removed"
+    ]
+  },
+  {
     "build": "20261212-125243",
     "items": [
       "Setup Products: Previous goes back a product",
@@ -186,12 +193,6 @@
     "build": "20261209-190539",
     "items": [
       "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261209-185217",
-    "items": [
-      "Behind-the-scenes fixes: Live updates faster"
     ]
   }
 ]

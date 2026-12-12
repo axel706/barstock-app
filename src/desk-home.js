@@ -641,7 +641,6 @@
   const REPORTES = [
     { sec: 'pourIq', t: 'Pour·IQ' },
     { sec: 'costReport', t: 'Costs' },
-    { sec: 'consumption', t: 'Variance' },
     { sec: 'noMatch', t: 'Unmatched' }
   ];
   function reporte(x) {
@@ -678,7 +677,9 @@
   // El orden de siempre: el de los sitios fijos de antes. 'otras' es el
   // sitio de cualquier tarjeta que no tenga uno propio.
   const DEFECTO = ['ro', 'ciclo', 'tripleseat', 'ordenes', 'puestas', 'otras', 'toast', 'transfer',
-    'rep-pourIq', 'rep-costReport', 'rep-consumption', 'rep-noMatch'];
+    'rep-pourIq', 'rep-costReport', 'rep-noMatch'];
+  // 'rep-consumption' (Variance) se fue el 2026-12-12. Si un ordenador lo
+  // tiene guardado en su orden, ordenar() lo ignora: no hay tarjeta.
   const lista = (v) => Array.isArray(v) ? v.filter(k => typeof k === 'string') : [];
   function leerPref() {
     try {

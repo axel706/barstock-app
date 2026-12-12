@@ -458,7 +458,12 @@ body.light .cp-sheet-x{ border-color: rgba(15,23,42,.16); color: #0f172a; }
   text-align: center;
 }
 
+/* display, gap, align-items y margin-top venían de consumption-match.css
+   (cargaba antes y se sumaba a esta regla). Ese archivo se fue con
+   Variance el 2026-12-12; se copian aquí para que el aviso de "Could not
+   close the count" se vea igual que ayer. */
 .cf-warn{
+  display: flex; gap: 8px; align-items: flex-start; margin-top: 10px;
   background: rgba(245,158,11,.14);
   border: 1px solid rgba(245,158,11,.40);
   color: #fbbf24;
@@ -1518,7 +1523,11 @@ body.light .cp-read .cp-down { color: #b91c1c; }
 
 /* Vistas de detalle */
 .cf-sub{ font-size:var(--m-small); color:#9fb0c4; line-height:1.45; margin:2px 2px 14px; }
+/* margin-bottom venía de consumption-match.css (ver .cf-warn). También
+   ponía font-size:13px, que no se copia: cada texto de la fila ya lleva
+   su tamaño de la escala, y aquí no van tamaños sueltos. */
 .cf-row{ display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  margin-bottom:6px;
   padding:12px 2px; border-bottom:1px solid rgba(255,255,255,.07);
   background:none; border-left:none; border-right:none; border-top:none;
   font-family:inherit; color:#e8eef7; }

@@ -320,8 +320,9 @@ grupo('el logo dibujado vive en un solo sitio');
   prueba('y el punto es un círculo, no un punto tipográfico',
     /arc\(/.test(mod) && !/fillText\('\.'/.test(mod));
 
-  const usuarios = ['src/email-order.js', 'src/consumption-report.js',
-                    'src/email-cost-report.js'];
+  // consumption-report.js (el PDF de Variance) se fue con Variance el
+  // 2026-12-12: quedan dos.
+  const usuarios = ['src/email-order.js', 'src/email-cost-report.js'];
   for (const f of usuarios) {
     const t = raiz(f);
     prueba(f.replace('src/', '') + ' lo usa',
@@ -332,12 +333,11 @@ grupo('el logo dibujado vive en un solo sitio');
       (/(text|fillText)\(\s*'BarStock'[^)]*\)/.exec(t) || [''])[0]);
   }
 
-  // El orden de carga: el módulo antes que los tres.
+  // El orden de carga: el módulo antes que los dos.
   const idx = raiz('index.html');
   const iMod = idx.indexOf('src/brand-logo.js');
   prueba('se carga antes que quien lo usa',
     iMod > 0 &&
-    iMod < idx.indexOf('src/consumption-report.js') &&
     iMod < idx.indexOf('src/email-order.js') &&
     iMod < idx.indexOf('src/email-cost-report.js'));
 }

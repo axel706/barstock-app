@@ -1,8 +1,8 @@
-// ── Pour·IQ, Admin y Variance del escritorio, su HTML ────────────────────
+// ── Pour·IQ y Admin del escritorio, su HTML ──────────────────────────────
 //
-// Las secciones #pourIqSection, #adminSection y #consumptionSection de la
-// barra lateral (Pour·IQ, Admin y Variance). Las llenan
-// par-intelligence-section.js, admin-panel.js y consumption-match.js.
+// Las secciones #pourIqSection y #adminSection de la barra lateral. Las
+// llenan par-intelligence-section.js y admin-panel.js. #consumptionSection
+// (Variance) se fue el 2026-12-12.
 //
 // Salió TAL CUAL de index.html (fase 4 de docs/plan-index.md). Este
 // <script> va en el index justo donde estaba el HTML: el navegador lo corre
@@ -41,24 +41,6 @@
     </div>
     <div class="section-body" id="adminSectionBody">
       <div id="adminRoot"></div>
-    </div>
-  </div>
-
-  <div class="card section-card" id="consumptionSection">
-    <div class="section-header-row">
-      <div style="flex:1 1 auto">
-        <div class="sectionhead">
-          <div>
-            <strong><span class="section-title">Variance</span></strong>
-            <div class="small muted">What was sold against what was actually poured, by category.</div>
-          </div>
-        </div>
-      </div>
-      <button onclick="BarStockConsumptionMatch && BarStockConsumptionMatch.render()" class="section-toggle" title="Refresh"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-      <button onclick="toggleFocusMode('consumptionSection','Variance')" class="section-toggle focus-max-btn" data-label="Variance" title="Focus mode"><i class="ti ti-viewport-wide" aria-hidden="true"></i></button>
-    </div>
-    <div class="section-body" id="consumptionSectionBody">
-      <div id="cmBody"></div>
     </div>
   </div>`;
   var aqui = document.currentScript;

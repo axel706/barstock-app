@@ -882,11 +882,10 @@
           await marcarCicloAbierto();
         }
         // runCycle acaba de CERRAR la semana anterior y abrir una nueva,
-        // asi que la lista de semanas que tenga cargada Consumption Match
+        // asi que la lista de semanas que tenga guardada TheoreticalUsage
         // ya no dice la verdad. Sin esto, el ciclo que se acaba de cerrar
         // no aparece hasta recargar la pagina entera.
         window.BarStockTheoreticalUsage?.invalidateWeeks?.();
-        window.BarStockConsumptionMatch?.reset?.();
       } catch (e) {
         console.warn('conteo: el ciclo de Par Intelligence fallo', e);
       }
@@ -936,8 +935,8 @@
       //
       // Contar no es el final de nada: se cuenta para decidir qué pedir.
       // Antes esta pantalla decía "listo" y te devolvía a donde estabas,
-      // y los dos pasos siguientes —revisar la orden y subir las ventas
-      // de la semana— había que ir a buscarlos a dos sitios distintos.
+      // y el paso siguiente —revisar la orden— había que ir a buscarlo
+      // a otro sitio.
       //
       // El aviso de la primera semana está porque sin historial no hay
       // par, no hay sugerido y mis dos avisos se callan por diseño. Sin
@@ -1062,8 +1061,13 @@
 
              Si no hay nada que pedir NO se enseña "0 items · ~$0": un
              cero grande en una tarjeta destacada se lee como un fallo
-             de carga. Se dice que no hay nada, y el paso que manda
-             pasa a ser subir las ventas. -->
+             de carga. Se dice que no hay nada y ya.
+
+             Antes aquí iba un segundo paso, el de subir las ventas,
+             que abría Variance. Variance se quitó el 12 de diciembre
+             (Axel: "para el estado actual de la aplicación tiene cero
+             utilidad"); las ventas llegan solas de Toast, así que el
+             paso ya no lleva a ninguna parte. -->
         ${pedir.n ? `
           <div class="cf-next-card">
             <div class="cf-next-k">Next</div>
@@ -1076,21 +1080,14 @@
             <div class="cf-next-s">${pedir.vendors} ${
               pedir.vendors === 1 ? 'vendor' : 'vendors'}${veDinero() ? ' · at your catalogue prices' : ''}</div>
             <button class="cf-cta" id="cfGoOrder" type="button">Open Ordering</button>
-          </div>
-          <button class="cf-next" id="cfGoSales" type="button">
-            <i class="ti ti-file-upload" aria-hidden="true"></i>
-            <span><b>Upload this week's sales</b><small>Needed for Variance to compare</small></span>
-            <i class="ti ti-chevron-right" aria-hidden="true"></i>
-          </button>`
+          </div>`
         : `
           <div class="cf-next-card">
             <div class="cf-next-k">Next</div>
-            <div class="cf-next-h">Upload this week's sales</div>
-            <div class="cf-next-s" style="margin-top:6px">Nothing to order right now · Variance needs the sales to compare</div>
-            <button class="cf-cta" id="cfGoSales" type="button">Open Variance</button>
+            <div class="cf-next-h">Nothing to order right now</div>
           </div>`}
 
-        <button class="cf-ghost" id="cfEnd" type="button">Not now</button>`;
+        <button class="cf-ghost" id="cfEnd" type="button">${pedir.n ? 'Not now' : 'Done'}</button>`;
 
       // bsOpenSection es la misma función que usan las pastillas del
       // encabezado: una sola forma de navegar, no una segunda inventada
@@ -1122,7 +1119,6 @@
       });
       al('cfEnd', () => close(false));
       al('cfGoOrder', () => { close(false); irA('vendor'); });
-      al('cfGoSales', () => { close(false); irA('consumption'); });
 
       if (typeof setStatus === 'function') setStatus(`Count closed · ${s.counted} items updated.`);
 

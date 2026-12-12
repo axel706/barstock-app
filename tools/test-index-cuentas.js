@@ -468,8 +468,9 @@ grupo('6b. No Match: crear, enlazar, ignorar');
   r.toggleFocusMode('noMatchSection', 'Unmatched');
   eq('entrar: la sección a pantalla completa, lo demás escondido',
      [sec.style.position, d.body.style.overflow, d.querySelector('.bs-header').style.display, d.querySelectorAll('.wrap > [data-fh]').length, leer(r, '_focusSectionId'), d.getElementById('focusModeLabel').textContent, sec.querySelector('.focus-max-btn').title],
-     // 9 hermanos escondidos: eran 10 hasta que se quitó History de antes (2026-12-05).
-     ['fixed', 'hidden', 'none', 9, 'noMatchSection', 'Unmatched', 'Exit focus mode']);
+     // 8 hermanos escondidos: eran 10 hasta que se quitó History de antes
+     // (2026-12-05) y 9 hasta que se quitó Variance (2026-12-12).
+     ['fixed', 'hidden', 'none', 8, 'noMatchSection', 'Unmatched', 'Exit focus mode']);
   r.toggleFocusMode('noMatchSection', 'Unmatched');
   eq('otro toque antes de 300 ms no hace nada', leer(r, '_focusSectionId'), 'noMatchSection');
   r.exitFocusMode();

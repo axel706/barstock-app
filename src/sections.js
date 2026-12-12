@@ -54,13 +54,6 @@
       target.appendChild(bsMiniNav);
     }
 
-    // Consumption Match nace vacio y se pinta al entrar. Estaba escrito
-    // en el onclick de su tarjeta de portada, asi que llegar por la
-    // pastilla del header abria una seccion en blanco.
-    if (name === 'consumption' && window.BarStockConsumptionMatch) {
-      window.BarStockConsumptionMatch.render();
-    }
-
     updateActiveTab();
     const backBtn = document.getElementById('bsNavBackBtn');
     if (backBtn) { backBtn.style.display = 'inline-flex'; backBtn.onclick = bsCloseSection; }
@@ -72,7 +65,6 @@
         'inventory': 'inventorySection', 'vendor': 'vendorSection',
         'noMatch': 'noMatchSection',
         'costReport': 'costReportSection',
-          'consumption': 'consumptionSection',
         'pourIq': 'pourIqSection'
       };
       const newId = nameToId[name];
@@ -108,7 +100,8 @@
     // abrirla dejaba la pantalla vacía. Sent la sustituye.
     {id:'noMatch', icon:'ti-alert-circle', label:'Unmatched'},
     {id:'costReport', icon:'ti-chart-bar', label:'Costs'},
-    {id:'consumption', icon:'ti-chart-histogram', label:'Variance'},
+    // Variance se fue (2026-12-12, Axel: "tiene cero utilidad"): Counts
+    // ya enseña la diferencia y Fix the count vive allí.
     {id:'pourIq', icon:'ti-brain', label:'Pour-IQ™'},
     // Admin lleva id de elemento para que auth.js pueda mostrarlo. Nace
     // oculto: si no, aparece un instante antes de que se resuelva quien
@@ -121,16 +114,7 @@
     if (s.el) el.id = s.el;
     if (s.hidden) el.style.display = 'none';
     el.innerHTML = `<i class="ti ${s.icon}" aria-hidden="true"></i><span class="bs-focus-minicard-title">${s.label}</span>`;
-    el.onclick = () => {
-      bsOpenSection(s.id);
-      // Se dibuja al entrar, y de forma explicita. Envolver bsOpenSection
-      // habria sido mas corto, pero este proyecto ya tuvo cuatro modulos
-      // peleandose por sobrescribir una funcion compartida, y ganaba el
-      // ultimo en cargar.
-      if (s.id === 'consumption' && window.BarStockConsumptionMatch) {
-        window.BarStockConsumptionMatch.render();
-      }
-    };
+    el.onclick = () => { bsOpenSection(s.id); };
     bsMiniNav.appendChild(el);
   });
 

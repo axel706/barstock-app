@@ -14,7 +14,7 @@
   //   · el motivo, obligatorio: Missed it (puesto), Other shelf, Other.
   // Guardado, la tarjeta dice "✎ Fixed 5.55 → 11.5 · cuándo · quién ·
   // motivo · Change". Lo que escribe es count-report.arreglar (el mismo
-  // savePourFix de Variance, sin copia). Las dos pantallas llaman aquí:
+  // savePourFix que usaba Variance, sin copia). Las dos pantallas llaman aquí:
   // un solo teclado, una sola cuenta.
   //
   // Permiso "Count" (`contar`), como "I have enough".

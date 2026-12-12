@@ -260,8 +260,12 @@ grupo('la pantalla de cierre dice que cambio, y que toca');
   // Un cero grande en una tarjeta destacada se lee como un fallo de
   // carga, no como "estas al dia".
   prueba('sin nada que pedir, no se enseña un cero', /pedir\.n \?/.test(src));
-  prueba('y el paso que manda pasa a ser las ventas',
+  prueba('y dice que no hay nada que pedir',
     /Nothing to order right now/.test(src));
+  // Variance se fue el 2026-12-12: el paso de subir ventas abría una
+  // pantalla que ya no existe.
+  prueba('ni "Upload this week\'s sales" ni Open Variance',
+    !/Upload this week|Open Variance|cfGoSales|irA\('consumption'\)/.test(src));
   // Y entonces no existe el boton de ordenar: engancharlo a ciegas
   // reventaba la pantalla de un bar al dia con sus pedidos.
   prueba('los botones se enganchan solo si existen',

@@ -61,7 +61,7 @@ const html = `<!doctype html><body>
     <div class="bs-header-line4"><button id="bsAdminNavTab" style="display:none" data-section="admin"></button></div>
   </div>
   <button id="takeInventoryBtn"></button>
-  ${['inventory', 'vendor', 'history', 'noMatch', 'costReport', 'consumption', 'pourIq', 'admin', 'counts']
+  ${['inventory', 'vendor', 'history', 'noMatch', 'costReport', 'pourIq', 'admin', 'counts']
     .map(s => `<div class="card section-card" id="${s}Section"></div>`).join('')}
 </div></body>`;
 
@@ -100,9 +100,12 @@ const item = id => lado && lado.querySelector(`[data-dk="${id}"]`);
   prueba('la barra lateral se monta', !!lado);
   prueba('el body lleva la marca dk', D.body.classList.contains('dk'));
   const S = w.BarStockDeskShell;
-  for (const id of ['home', 'inventory', 'noMatch', 'vendor', 'ordOpen', 'ordSent', 'ordInv', 'pourIq', 'consumption', 'costReport', 'settings', 'admin']) {
+  for (const id of ['home', 'inventory', 'noMatch', 'vendor', 'ordOpen', 'ordSent', 'ordInv', 'pourIq', 'costReport', 'settings', 'admin']) {
     prueba('lleva ' + id, !!item(id));
   }
+  // Variance se fue (Axel, 2026-12-12: "para el estado actual de la
+  // aplicación tiene cero utilidad").
+  prueba('Variance ya no está', !item('consumption') && !/>Variance</.test(lado.innerHTML));
   // Lámina "Desktop sidebar · restructure", A (Axel, 2026-11-26: "history?
   // ya no tenemos una sección con ese nombre").
   prueba('History ya no está: es Orders › Sent', !item('history') && !/>History</.test(lado.innerHTML));
