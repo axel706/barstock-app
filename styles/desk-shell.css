@@ -201,10 +201,13 @@ body.dk .bs-header #dkMenu { display: none; }
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   #dkLado .dk-contar i { font-size: 17px; }
-  /* Settings y Admin, chicos junto a Count (lámina "Desktop sidebar", A). */
-  #dkLado .dk-chicos { display: flex; gap: 8px; }
+  #dkLado .dk-contar .dk-lbl { white-space: nowrap; }
+  /* Settings y Admin, chicos junto a Count (lámina "Desktop sidebar", A).
+     Con Locations son tres y no caben en un renglón con su nombre: el que
+     no cabe baja, en vez de salirse de la barra (Axel, 2026-12-12). */
+  #dkLado .dk-chicos { display: flex; flex-wrap: wrap; gap: 8px; }
   #dkLado .dk-nav.dk-chico {
-    flex: 1; justify-content: center; gap: 7px; padding: 9px 8px; font-size: 13px;
+    flex: 1 1 auto; justify-content: center; gap: 7px; padding: 9px 8px; font-size: 13px;
     border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06);
   }
   #dkLado .dk-nav.dk-chico i { font-size: 16px; }
@@ -478,10 +481,17 @@ body.dk .bs-header #dkMenu { display: none; }
   #dkLado .dk-ciclo { margin-bottom: 10px; }
   #dkLado .dk-nav { padding-top: 5px; padding-bottom: 5px; }
   #dkLado .dk-grupo { margin: 9px 12px 2px; }
-  #dkLado .dk-pie { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: 10px; gap: 8px; }
+  /* Count lleva el ancho de su icono y su nombre, y los círculos el que
+     queda (Axel, 2026-12-12, foto: "el contenido se sale del botón").
+     Con Settings, Locations y Admin eran 138 px de círculos y a Count le
+     quedaban 62 de los 90 que mide: el icono y "Count" se salían. Ahora
+     los círculos se achican (hasta ~37 px con tres; 42 con dos). */
+  #dkLado .dk-pie { grid-template-columns: max-content minmax(0, 1fr); align-items: center; padding-top: 10px; gap: 6px; }
   #dkLado .dk-pie > .dk-estado { grid-column: 1 / -1; }
-  #dkLado .dk-chicos { gap: 6px; }
-  #dkLado .dk-nav.dk-chico { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50% !important; }
+  #dkLado .dk-contar { height: 40px; padding: 0 10px; gap: 5px; }
+  #dkLado .dk-contar i { font-size: 16px; }
+  #dkLado .dk-chicos { gap: 4px; flex-wrap: nowrap; justify-content: flex-end; }
+  #dkLado .dk-nav.dk-chico { flex: 0 1 42px; min-width: 0; width: auto; height: auto; aspect-ratio: 1; padding: 0; border-radius: 50% !important; }
   #dkLado .dk-nav.dk-chico .dk-lbl { display: none; }
   #dkLado #bsStatusRow { flex-direction: row; flex-wrap: wrap; }
 }

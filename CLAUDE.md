@@ -553,7 +553,11 @@ sección de hoy vive tal cual dentro del armazón.
   glass para distinguirlo más"), teñido del color de su paso: el rojo
   sigue siendo el que borra. Con poco alto (≤ 960, el iPad horizontal
   mide 820) se compacta sin quitar nada: medía 885 y Settings quedaba
-  cortado. Entre 641 y 1100 px, sólo iconos. **Las reglas de
+  cortado. Ahí Count mide lo que su icono y su nombre (`max-content`) y
+  los círculos se achican al hueco que queda (hasta 42 px): con Locations
+  eran tres y Count se salía de su píldora (Axel, 2026-12-12, foto). Con
+  mucho alto, el chico que no cabe con su nombre baja de renglón.
+  Entre 641 y 1100 px, sólo iconos. **Las reglas de
   ancho de las secciones miran la VENTANA**, no lo que queda junto a la
   barra: la de 980 de Inventory se repite con el ancho de la barra
   sumado; las demás (~18) se arreglan al rehacer cada sección. Prueba:

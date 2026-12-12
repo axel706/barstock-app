@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261211-232527",
+    "items": [
+      "Desktop: the Count button fits its icon and name again"
+    ]
+  },
+  {
     "build": "20261211-230703",
     "items": [
       "Counts: the pencil also fixes what wasn't counted",
@@ -187,13 +193,6 @@
     "items": [
       "New product screen: the big bottle, Rename by the name",
       "Desktop product panel: the big bottle, like the phone"
-    ]
-  },
-  {
-    "build": "20261209-135116",
-    "items": [
-      "Desktop product panel: the big bottle, like the phone",
-      "Rename it right under its name"
     ]
   }
 ]
