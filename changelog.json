@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261211-214439",
+    "items": [
+      "Each night BarStock learns each vendor's order rhythm",
+      "It also notes store runs made because something ran short",
+      "Nothing changes in suggestions yet"
+    ]
+  },
+  {
     "build": "20261211-105920",
     "items": [
       "Delivery: how often each vendor is ordered, 1 to 6 weeks",
@@ -183,14 +191,6 @@
     "items": [
       "Product screen: − and + on each side of the par",
       "Unit price label no longer cut off"
-    ]
-  },
-  {
-    "build": "20261209-121437",
-    "items": [
-      "Product screen scrolls again",
-      "Delete and Save sit lower, where the tabs were",
-      "Centered name, glow in the bottle's level color"
     ]
   }
 ]

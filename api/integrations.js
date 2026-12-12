@@ -31,6 +31,7 @@ const report = require('../lib/morning-report');
 const { cronToast } = require('../lib/toast-cron');
 const { cronManana } = require('../lib/morning-cron');
 const { cronTripleseat } = require('../lib/tripleseat-cron');
+const { cronPerfil } = require('../lib/perfil-cron');
 
 const PROVEEDORES = { toast, tripleseat, report };
 
@@ -41,6 +42,13 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const p = String((req.query && req.query.provider) || (req.body && req.body.provider) || '').toLowerCase();
+  // El perfil de cada restaurante, una vez por la noche (lib/perfil-cron.js,
+  // fase 2 del plan de aprendizaje). No es una integración: sólo le pide a
+  // Supabase que lo calcule. Lo llama Vercel, sin sesión: exige CRON_SECRET.
+  if (req.method === 'GET' && p === 'profile' && req.query && req.query.cron === 'nightly') {
+    try { return await cronPerfil(req, res); }
+    catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
+  }
   const h = Object.prototype.hasOwnProperty.call(PROVEEDORES, p) ? PROVEEDORES[p] : null;
   if (!h) {
     return res.status(404).json({ ok: false, error: 'Unknown integration. Use: ' + Object.keys(PROVEEDORES).join(', ') });
@@ -48,8 +56,9 @@ module.exports = async function handler(req, res) {
   // La carga diaria de Toast (lib/toast-cron.js). La llama Vercel con un
   // GET, sin sesión de la app: en su lugar exige el CRON_SECRET, que
   // comprueba toast-cron.js, y sólo hace la acción `sync` del día que
-  // falte. Las puertas sin sesión son ésta, el correo y la de TripleSeat
-  // (abajo), todas con CRON_SECRET; cualquier otro GET sigue en 405.
+  // falte. Las puertas sin sesión son ésta, el correo, la de TripleSeat
+  // (abajo) y la del perfil (arriba), todas con CRON_SECRET; cualquier
+  // otro GET sigue en 405.
   if (req.method === 'GET' && p === 'toast' && req.query && req.query.cron === 'sync') {
     try { return await cronToast(req, res, h); }
     catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
