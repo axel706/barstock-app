@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 227 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 228 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1948,7 +1948,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 227 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 228 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3342,7 +3342,11 @@ nada, y el par no se toca. La cuenta vive en `src/sugerencia.js`
 entrega del proveedor a la de después (Settings › Delivery), con la
 demanda, `viene` y `vino` de la fila de run-out (`live-cache.fila`) y
 lo que hay de `live-cache.cuanto`; lo que Toast no vende, con Pour·IQ
-solo. Sin horario (Triage, UNKNOWN), nada.
+solo. Sin horario (Triage, UNKNOWN), nada. `.m-ord-use` está en el
+bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
+par no sale en Open, así que su "Not on this order" tampoco. Prueba:
+`test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista
+de paquetes de bar.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks
@@ -3367,11 +3371,25 @@ como en un traspaso. Antes no sumaba y el used salía de menos justo eso
 (vendor TRANSFER) no pasan por ahí: `transfers.ajustarSemana` ajusta su
 semana. Borrar una compra de tienda resta lo mismo; una de antes de
 `TIENDA_DESDE` (par-intelligence) nunca sumó y no resta. Lo de antes no
-se reescribe. `.m-ord-use` está en el
-bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
-par no sale en Open, así que su "Not on this order" tampoco. Prueba:
-`test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista
-de paquetes de bar.
+se reescribe. Prueba: `test-ciclo-tienda`.
+**El perfil de cada restaurante (fase 2 del plan de aprendizaje, Axel
+2026-12-12).** Cada noche (vercel.json, 07:00 UTC,
+`/api/integrations?provider=profile&cron=nightly`, con CRON_SECRET)
+`lib/perfil-cron.js` sólo llama a `refresh_restaurant_profiles()` (migración
+057): el cálculo pasa DENTRO de Supabase y las 8 semanas de órdenes no
+salen. Deja en `restaurant_profiles` una fila por locación (~10 KB en
+Crown): por proveedor, el día en que se pide, cada cuántas semanas (la
+mediana entre órdenes regulares, con 3 o más) contra el ciclo de
+Settings › Delivery, y cuándo llega; y cada compra fuera del ciclo
+(quick y tienda, no traspasos) con su proveedor de siempre (el de más
+órdenes regulares de ese producto, por nombre), los días que faltaban
+para su siguiente entrega, lo que se calcula que había (conteo del
+lunes + lo que entró − uso por día) y si se quedó corto: `no_alcanzaba`
+si al llegar el camión quedaba menos de una botella. `src/perfil.js`
+(`BarStockPerfil`) lo lee una vez al día y lo guarda en localStorage.
+NADIE lo usa todavía: la sugerencia no cambia hasta la fase 3. Sin la
+057 el cron contesta "skipped" y el teléfono no vuelve a preguntar ese
+día. No está en Realtime. Prueba: `test-perfil`.
 **El open bar, medido (2026-11-19):** los tragos se timbran uno por uno
 y el cheque se DESCUENTA; Toast cobra el paquete como "Banquet Beverage"
 (`quantity` = invitados). Lo descontado entra en `toast_sales` y el LIVE
