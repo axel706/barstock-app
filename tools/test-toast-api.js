@@ -349,8 +349,29 @@ grupo('vincular: enlazar el restaurante de una locación nueva');
   filas = [{ id: LOC, name: 'The Jockey Tavern', toast_restaurant_guid: null }];
   respuestas = base();
   respuestas['/restaurants/v1/restaurants/'] = { status: 403, body: { message: 'Access denied' } };
+  respuestas['/orders/v2/ordersBulk'] = { status: 403, body: { message: 'Access denied' } };
   r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
   prueba('si el login no lo abre, no guarda y dice lo que contestó Toast', r.body.ok === false && r.body.status === 403 && !peticiones.some(p => p.metodo === 'PATCH'), JSON.stringify(r.body));
+
+  // Jockey, de verdad (Axel, 2026-12-12): la llave no tiene "Restaurants:
+  // read" y Toast contesta 10010 al leer el restaurante, aunque las
+  // ventas de Jockey sí salen con su GUID (Developer tools › Sales: 266
+  // órdenes el 12/11). Pegar el GUID en Setup daba 403. Ahora, si esa
+  // lectura no pasa, se prueba con lo que Sales usa: las órdenes de un
+  // día, UNA, con SU GUID. Si salen, el login lo abre y se enlaza.
+  respuestas = base();
+  respuestas['/restaurants/v1/restaurants/'] = { status: 403, body: { status: 403, code: 10010, message: 'You are not permitted to access this resource' } };
+  respuestas['/orders/v2/ordersBulk'] = { status: 200, body: [] };
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  const w2 = peticiones.filter(p => p.metodo === 'PATCH');
+  const ord = peticiones.filter(p => p.url.includes('/orders/v2/ordersBulk'));
+  prueba('sin "Restaurants: read": si las órdenes salen con SU GUID, lo enlaza', r.body.ok === true && r.body.guid === JK && w2.length === 1, JSON.stringify(r.body));
+  prueba('…sin nombre, que no lo dio Toast', r.body.nombre === null, JSON.stringify(r.body));
+  prueba('…con una sola orden pedida, con SU GUID en la cabecera', ord.length === 1 && /pageSize=1(&|$)/.test(ord[0].url) && ord[0].cabeceras['Toast-Restaurant-External-ID'] === JK, ord.map(p => p.url).join(' '));
+  prueba('…y la misma escritura de siempre', w2[0] && JSON.stringify(JSON.parse(w2[0].cuerpo)) === JSON.stringify({ toast_restaurant_guid: JK }));
+  respuestas = base();
+  r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC } });
+  prueba('si el restaurante se lee, no pide órdenes', !peticiones.some(p => p.url.includes('ordersBulk')));
 
   respuestas = base();
   r = await llamar({ accion: 'vincular', params: { restaurante: JK, locationId: LOC }, token: 'Bearer sesion-bartender' });
