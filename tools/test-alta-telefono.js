@@ -211,6 +211,38 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     await listo();
     prueba('Back to Setup vuelve a la lista de pasos', !!fila(D, 1) && banda.at(-1).startsWith('Setup Jockey'));
   }
+  grupo('3b. Previous y quitar el vendor (Axel, 2026-12-12: "botón previous por si cometimos un error en el anterior" y dejar un producto sin proveedor)');
+  {
+    const { w, D, guardados } = montar({ master: [P("Tito's"), P('Aperol', { value: 0, category: '', bottleSizeMl: null }), P('Jameson', { code: '' })] });
+    await listo();
+    fila(D, 2).click();
+    await listo();
+    const Z = () => D.querySelector('.m-alta');
+    const ant = () => D.getElementById('maAnt');
+    prueba('en el primero no hay Previous: Next sigue solo', !ant() && !!D.getElementById('maGo') && !D.getElementById('maAcc'));
+    D.getElementById('maGo').click();
+    await listo();
+    prueba('en el segundo, Previous junto a Next, en el mismo bloque de abajo', !!ant() && !!D.getElementById('maAcc') && ant().parentNode === D.getElementById('maGo').parentNode
+      && /Previous/.test(ant().getAttribute('aria-label') || '') && !!ant().querySelector('.ti-chevron-left'));
+    ant().click();
+    await listo();
+    prueba('Previous vuelve al anterior, aunque ya esté listo', txt(Z().querySelector('.m-altp-nm')) === 'Aperol' && /1 of 2 missing something/.test(txt(Z())) && !ant());
+    prueba('el vendor puesto se ve elegido', !!Z().querySelector('[data-pv="SOUTHERN"].on'));
+    Z().querySelector('[data-pv="SOUTHERN"]').click();
+    await listo();
+    prueba('tocar otra vez el vendor elegido lo quita (se guarda sin vendor)', JSON.stringify(guardados.at(-1)) === JSON.stringify(['campos', 'Aperol', '{"vendor":"UNKNOWN"}']), JSON.stringify(guardados.at(-1)));
+    prueba('…ningún vendor queda elegido y VENDOR sale como lo que falta', !Z().querySelector('[data-pv].on') && [...Z().querySelectorAll('.m-altp-lb.am')].map(txt).includes('VENDOR'));
+    prueba('…y SOUTHERN sigue en la lista para volver a elegirlo', !!Z().querySelector('[data-pv="SOUTHERN"]'));
+    Z().querySelector('[data-pv="SOUTHERN"]').click();
+    await listo();
+    prueba('elegirlo otra vez lo guarda', JSON.stringify(guardados.at(-1)) === JSON.stringify(['campos', 'Aperol', '{"vendor":"SOUTHERN"}']) && !!Z().querySelector('[data-pv="SOUTHERN"].on'));
+    D.getElementById('maGo').click(); await listo();
+    D.getElementById('maGo').click(); await listo();
+    prueba('al final también hay Previous, para volver al último', /ready/.test(txt(Z())) && !!ant() && txt(D.getElementById('maGo')) === 'Back to Setup');
+    ant().click();
+    await listo();
+    prueba('…y vuelve al último producto', txt(Z().querySelector('.m-altp-nm')) === 'Jameson');
+  }
   grupo('3p. El par, grande y el primero (Axel, 2026-12-12, lámina "Setup · the Par", A)');
   {
     const { w, D, guardados } = montar({ master: [P('Aperol', { suggested: 0 })] });
