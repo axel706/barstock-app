@@ -46,30 +46,64 @@
 
   // ── El saludo ────────────────────────────────────────────────────────
   //
-  // El nombre sale del perfil de remitente de Ajustes, que es el único
-  // sitio donde esta app sabe cómo se llama quien la usa. Vive en la
-  // nube, así que se pide una vez y se guarda: el Home se repinta
-  // muchas veces y no va a consultar la base de datos en cada una.
+  // Se saluda a QUIEN ENTRÓ, nunca a la locación. Antes el nombre salía
+  // sólo del perfil de remitente de Ajustes, y ese perfil es de la
+  // locación (el encargado que firma los pedidos): quien tiene acceso a
+  // varias locaciones veía "Hello, Axel" en Crown y, al pasar a Will's &
+  // Bill's, el nombre del encargado de allí (Axel, 2026-12-12: "debería
+  // detectar qué usuario soy … no con el usuario dueño del restaurante").
   //
-  // Mientras no se sabe —o si no hay nombre puesto— se enseña el día
-  // de la semana, que es lo que había. Un "Hello" a secas o un
-  // "Hello undefined" es peor que una fecha.
+  // Por orden:
+  //   1. Su nombre de la cuenta (user_metadata.first_name), el que se pone
+  //      al darle de alta. Viene en la sesión: no se pide nada.
+  //   2. El perfil de remitente, SÓLO si su correo es el de quien entró:
+  //      entonces ese perfil es suyo. Las cuentas viejas no llevan nombre
+  //      en la sesión y así siguen saludando en su propia locación.
+  //   3. Nada: el día de la semana, que es lo que había. Un "Hello" a
+  //      secas o un "Hello undefined" es peor que una fecha. El nombre de
+  //      otra persona es peor todavía.
+  //
+  // El perfil vive en la nube, así que se pide una vez por locación y se
+  // guarda: el Home se repinta muchas veces y no va a consultar la base de
+  // datos en cada una. Cambiar de locación recarga la página, pero se
+  // guarda con la locación por si algún día deja de hacerlo.
   let _nombre = null;        // null = sin saber; '' = no hay
+  let _nombreDe = null;      // la locación con la que se pidió
   let _pidiendoNombre = false;
 
   function soloNombre(n) {
     return String(n || '').trim().split(/\s+/)[0] || '';
   }
 
+  // Su nombre de la cuenta viene en la sesión, que guest.js ya lee del
+  // almacén (y guarda mientras no cambie): no se le pregunta a Supabase.
+  function nombreDeCuenta() {
+    const G = window.BarStockGuest;
+    try { return soloNombre(G && G.nombre ? G.nombre() : ''); } catch (e) { return ''; }
+  }
+
+  // El correo de quien entró lo publica auth.js al comprobar la sesión.
+  function correoSesion() {
+    return String(window.__bsUserEmail || '').trim().toLowerCase();
+  }
+
   function cargarNombre() {
+    const loc = cfgNombre();
+    if (_nombreDe !== loc) { _nombre = null; _nombreDe = loc; }
     if (_nombre !== null || _pidiendoNombre) return;
+    // Sin saber todavía quién entró no se puede saber si el perfil es
+    // suyo: no se decide nada y se vuelve a mirar en el siguiente repintado.
+    if (!correoSesion()) return;
     const S = window.BarStockSenderProfile;
     if (!S || !S.getProfile) { _nombre = ''; return; }
     _pidiendoNombre = true;
     Promise.resolve()
       .then(() => S.getProfile())
       .then(p => {
-        _nombre = soloNombre(p && p.name);
+        if (_nombreDe !== loc) return;          // cambió de locación mientras tanto
+        const suyo = p && correoSesion() &&
+          String(p.email || '').trim().toLowerCase() === correoSesion();
+        _nombre = suyo ? soloNombre(p.name) : '';
         if (_nombre) refresh();
       })
       .catch(() => { _nombre = ''; })
@@ -86,6 +120,8 @@
       const n = soloNombre(G.nombre());
       return n ? 'Hello, ' + n : hoy();
     }
+    const propio = nombreDeCuenta();
+    if (propio) return 'Hello, ' + propio;
     cargarNombre();
     return _nombre ? 'Hello, ' + _nombre : hoy();
   }

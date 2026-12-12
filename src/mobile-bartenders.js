@@ -58,6 +58,10 @@
   let _creado = null;      // { nombre, pin, locs:[nombres] } — se enseña una vez
   let _ficha = null;       // { id, nombre, rol, off:Set, on:Set, locs:Set, pin:null|string, borrar }
   let _rol = null;         // { key|null, nombre, perms:Set, fijo, borrar }
+  // Las cuentas de correo (Axel, 2026-12-12): sólo llegan si quien mira
+  // es Axel. [] = no hay o no le tocan; la pantalla entonces no cambia.
+  let _cuentas = [];
+  let _cuenta = null;      // { id, email, nombre, locations:[], admin, tu }
 
   // Seis dígitos al azar, del generador del navegador y no de Math.random.
   function generar() {
@@ -108,6 +112,7 @@
       if (!l || !l.ok) throw new Error((l && l.error) || 'no answer');
       _lista = b.people || [];
       _roles = b.roles || [];
+      _cuentas = Array.isArray(b.cuentas) ? b.cuentas : [];
       _locs = l.locations || [];
     } catch (e) {
       _lista = _lista || [];
@@ -143,6 +148,7 @@
     if (_vista === 'nuevo') return 'Add person';
     if (_vista === 'ficha') return _ficha.nombre;
     if (_vista === 'rol') return _rol.key ? _rol.nombre : 'New role';
+    if (_vista === 'cuenta') return _cuenta.nombre || 'Email account';
     return 'People';
   }
   function pintar() {
@@ -153,6 +159,7 @@
     if (_vista === 'nuevo') cuerpo = vistaNuevo(err);
     else if (_vista === 'ficha') cuerpo = vistaFicha(err);
     else if (_vista === 'rol') cuerpo = vistaRol(err);
+    else if (_vista === 'cuenta') cuerpo = vistaCuenta(err);
     else cuerpo = vistaLista(err);
     host.innerHTML = (_cab ? _cab(titulo()) : '') + '<div class="m-bt">' + cuerpo + '</div>';
     if (_volver) _volver();
@@ -196,9 +203,60 @@
     return tabs + err + creado +
       (filas || (!_creado ? '<div class="m-bt-p">No one yet.</div>' : '')) +
       '<div class="m-bt-p">Everyone here signs in with their name and PIN. "off" counts what was taken away from that person, "added" what they got beyond their role.</div>' +
+      grupoCuentas() +
       // Abajo, fijo donde Done, con su cristal (Axel, 2026-11-21, como
       // los Save de Settings): al final, tras su hueco.
       '<div class="m-tx-hueco"></div><button type="button" class="m-bt-nueva" id="btNuevo">+ Add person</button>';
+  }
+
+  // ── Las cuentas de correo (Axel, 2026-12-12) ─────────────────────────
+  //
+  // Su propio grupo, debajo de la gente de PIN: entran con correo y
+  // contraseña, y aquí sólo se les pone un nombre, el del saludo del
+  // Home. Sin rol, sin PIN, sin interruptores: "para no perder el perfil
+  // original y simplemente agregar los datos que necesitamos para el
+  // saludo". Sus locaciones se leen, no se tocan (eso sigue en Admin).
+  function grupoCuentas() {
+    if (!_cuentas.length) return '';
+    const filas = _cuentas.map(c => '<button type="button" class="m-item m-bt-fila" data-cuenta="' + esc(c.id) + '">' +
+        '<span class="m-bt-ini m-bt-ini-correo">' + (c.name ? esc(c.name.charAt(0).toUpperCase()) : '<i class="ti ti-mail" aria-hidden="true"></i>') + '</span>' +
+        '<span class="m-item-t">' + esc(c.name || c.email) +
+          '<small>' + (c.name ? esc(c.email) : '<b class="m-bt-espera">No name yet</b>') +
+            (c.tu ? ' · You' : '') + '</small>' +
+        '</span><span class="m-pp-rol ' + (c.admin ? 'm-pp-rol-owner' : 'm-pp-rol-correo') + '">' + (c.admin ? 'Admin' : 'Email') + '</span></button>').join('');
+    return '<div class="m-lab m-bt-lab">EMAIL SIGN-IN</div>' + filas +
+      '<div class="m-bt-p">These sign in with their email and password. Give them a name for the greeting; their password, admin and locations stay as they are.</div>';
+  }
+
+  function vistaCuenta(err) {
+    const c = _cuenta;
+    return '<div class="m-set-f"><label for="ctNom">Name</label>' +
+        '<input id="ctNom" type="text" autocomplete="off" autocapitalize="words" maxlength="40" value="' + esc(c.nombre) + '" placeholder="Axel">' +
+        '<small>The Home screen greets them with it.</small></div>' +
+      '<div class="m-set-f"><label>Email</label><div class="m-bt-dato">' + esc(c.email) + '</div>' +
+        '<small>They sign in with it and their password. Nothing here changes either.</small></div>' +
+      '<div class="m-set-f"><label>Locations</label><div class="m-bt-dato">' + esc(c.locations.length ? c.locations.join(', ') : 'None') + '</div>' +
+        (c.admin ? '<small>Admin, by this email. That stays as it is.</small>' : '') + '</div>' +
+      err +
+      '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="ctGuardar">Save</button>';
+  }
+
+  async function guardarCuenta() {
+    const c = _cuenta, b = _host.querySelector('#ctGuardar');
+    const nombre = String(c.nombre || '').trim().replace(/\s+/g, ' ');
+    if (!nombre) { _error = 'Enter a name.'; return pintar(); }
+    if (b) { b.disabled = true; b.textContent = 'Saving…'; }
+    const x = await A().llamar('setAccountName', { userId: c.id, name: nombre }).catch(fallo);
+    if (!x || !x.ok) { _error = 'Not saved: ' + ((x && x.error) || 'no answer'); return pintar(); }
+    // La cuenta propia: se pide la sesión otra vez, que es de donde el
+    // Home lee el nombre, y el saludo cambia ya y no a la hora.
+    if (c.tu) {
+      const sb = window.supabaseAuth;
+      try { if (sb && sb.auth && sb.auth.refreshSession) await sb.auth.refreshSession(); } catch (e) {}
+    }
+    aviso('Saved: ' + nombre);
+    _cuenta = null;
+    await aLista();
   }
 
   function vistaRoles() {
@@ -413,6 +471,15 @@
       const s = _rol.perms; s.has(b.dataset.rp) ? s.delete(b.dataset.rp) : s.add(b.dataset.rp); pintar();
     }; });
     if (q('#ppRolGuardar')) q('#ppRolGuardar').onclick = guardarRol;
+    host.querySelectorAll('[data-cuenta]').forEach(b => { b.onclick = () => {
+      const c = _cuentas.find(y => y.id === b.dataset.cuenta);
+      if (!c) return;
+      _cuenta = { id: c.id, email: c.email, nombre: c.name || '', locations: c.locations || [], admin: !!c.admin, tu: !!c.tu };
+      _creado = null; _error = ''; _vista = 'cuenta'; pintar();
+    }; });
+    const cn = q('#ctNom');
+    if (cn) cn.oninput = () => { _cuenta.nombre = cn.value; };
+    if (q('#ctGuardar')) q('#ctGuardar').onclick = guardarCuenta;
     if (q('#ppRolBorrar')) q('#ppRolBorrar').onclick = borrarRol;
   }
 
@@ -634,14 +701,14 @@
   // antes, y parecía que no se había guardado (Axel, 2026-11-13). Se
   // pinta ya con lo que había y se repinta al llegar lo del servidor.
   async function aLista() {
-    _vista = 'lista'; _nuevo = null; _ficha = null; _rol = null; _error = ''; pintar();
+    _vista = 'lista'; _nuevo = null; _ficha = null; _rol = null; _cuenta = null; _error = ''; pintar();
     await cargar();
     if (_vista === 'lista') pintar();
   }
 
   async function montar(host, cab, volver) {
     _host = host; _cab = cab; _volver = volver;
-    _vista = 'lista'; _tab = 'people'; _nuevo = null; _ficha = null; _rol = null; _creado = null; _lista = null; _error = '';
+    _vista = 'lista'; _tab = 'people'; _nuevo = null; _ficha = null; _rol = null; _cuenta = null; _creado = null; _lista = null; _error = '';
     pintar();
     await cargar();
     pintar();
