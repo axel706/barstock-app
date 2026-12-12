@@ -385,6 +385,25 @@ const clicHeader = (w, acc, extra) => {
     prueba('no inventa una semana y dice dónde se escribe a mano', /No weeks yet/.test(texto(w)) && /Classic report/.test(texto(w)) && !caja(w).querySelector('[data-rev]'));
   }
 
+  grupo('abrir otra sección no congela la app (Axel, 2026-12-12: Sales se congelaba)');
+  {
+    const w = await escritorio({});
+    await abrir(w);
+    // Lo que hace bsOpenSection: quita la marca de TODAS las secciones y
+    // la pone en la nueva. Costs se cierra; luego se vuelve a "cerrar"
+    // estando ya cerrada, que es lo que pasa al ir de Sales a Inventory.
+    let cambios = 0;
+    new w.MutationObserver((rs) => { cambios += rs.length; }).observe(sec(w), { attributes: true, attributeFilter: ['class'] });
+    sec(w).classList.remove('bs-active-section');
+    await esperar(30);
+    sec(w).classList.remove('bs-active-section');
+    await esperar(30);
+    prueba('cerrada, su clase deja de cambiar (sin bucle)', cambios <= 4, cambios + ' cambios');
+    prueba('y sin la forma nueva', !sec(w).classList.contains('dk-pantalla') && !sec(w).classList.contains('dkx-clasico'));
+    await abrir(w);
+    prueba('al volver, se pinta igual', sec(w).classList.contains('dk-pantalla') && /WEEK/.test(texto(w)));
+  }
+
   grupo('los archivos');
   {
     const js = leer('src/desk-costs.js'), idx = leer('index.html'), hdr = leer('styles/desk-header.css'), fs2 = leer('src/focus-stats.js');

@@ -411,7 +411,14 @@
   // abierta se queda abierta si se vuelve a la sección.
   function alAbrirCerrar() {
     if (!abierta()) {
-      _sec.classList.remove('dk-pantalla', 'dkx-clasico');
+      // Con toggle(…, false) y no con remove: remove reescribe la clase
+      // AUNQUE no tenga nada que quitar, y eso es otro cambio de clase
+      // para este mismo vigilante, que vuelve a entrar aquí, sin fin. Con
+      // la sección cerrada, abrir cualquier otra (Sales, Inventory…)
+      // dejaba la app congelada (Axel, 2026-12-12). toggle con false no
+      // toca nada si la clase no está.
+      _sec.classList.toggle('dk-pantalla', false);
+      _sec.classList.toggle('dkx-clasico', false);
       return;
     }
     pintar();
