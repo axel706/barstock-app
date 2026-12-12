@@ -3932,6 +3932,19 @@ servidor y su avance) y TripleSeat, si tiene su hoja. "Next: People ›" abre su
 de Setup dice cuántos pasos de los que cuentan están listos ("2 of 4
 steps ready").
 
+**Previous y quitar el vendor en Setup › Products** (Axel, 2026-12-12,
+con captura: "necesito botón previous por si cometimos un error en el
+anterior" y "no te da la opción de dejarlo sin proveedor"). Desde el
+segundo producto, ‹ redondo (`#maAnt`, `data-p="ant"`) a la izquierda de
+Next en un bloque fijo encima del menú (`#maAcc`, como `#tbAcc`/`#mhAcc`;
+dentro, `#maGo` deja de ir fixed por su cuenta). También en la pantalla
+final, para volver al último. Vuelve aunque el anterior ya esté listo: la
+cola guarda los nombres con los que se abrió. **Tocar el vendor elegido
+lo quita**: se guarda vacío, que `guardarCampos` vuelve UNKNOWN, y el
+producto cuenta otra vez como "missing something" (VENDOR en ámbar).
+`desk-ficha.css` regenerado (lleva `#maAnt` en la lista del cristal).
+Prueba: 3b de `test-alta-telefono`.
+
 **El par en Setup** (Axel, 2026-12-12, lámina "Setup · the Par", A: al
 cargar sólo los nombres, el paso 2 pedía código, vendor, precio, categoría
 y botella, pero no el par; "entre las principales, fácil de poner y grande

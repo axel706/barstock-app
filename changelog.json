@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261212-125243",
+    "items": [
+      "Setup Products: Previous goes back a product",
+      "Setup Products: tap the vendor again to clear it"
+    ]
+  },
+  {
     "build": "20261212-122414",
     "items": [
       "TripleSeat card: Refresh reads events again"
@@ -185,12 +192,6 @@
     "build": "20261209-185217",
     "items": [
       "Behind-the-scenes fixes: Live updates faster"
-    ]
-  },
-  {
-    "build": "20261209-184903",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]

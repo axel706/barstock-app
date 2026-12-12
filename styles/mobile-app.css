@@ -694,7 +694,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -712,7 +712,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -877,7 +877,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
@@ -6774,7 +6774,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
@@ -6803,6 +6803,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   #mScreens :is(#moAcc #moAdd, #tbAcc #tbAdd) i { display: block; transition: transform .45s cubic-bezier(.4,0,.2,1), opacity .45s; }
   #mScreens :is(#moAcc #moAdd, #tbAcc #tbAdd).gira i { transform: rotate(135deg) scale(.8); opacity: .2; }
   @media (prefers-reduced-motion: reduce) { #mScreens :is(#moAcc #moAdd, #tbAcc #tbAdd) i { transition: none; } }
+  /* Previous de Setup › Products (#maAcc, Axel 2026-12-12): el mismo
+   * bloque, el ‹ redondo a la IZQUIERDA y Next a lo ancho. Next deja de
+   * ir fixed por su cuenta (lo lleva el bloque); con tres ids le gana a
+   * la regla de #maGo de arriba. */
+  #mScreens #maAcc { display: flex; gap: 10px; min-height: 0; }
+  #mScreens #maAcc #maGo { position: static; flex: 1; }
+  #mScreens #maAcc :is(#maGo, #maAnt) {
+    height: calc(var(--m-base) * 3.4); margin: 0; cursor: pointer;
+    font-family: inherit; font-size: var(--m-strong); font-weight: 800;
+  }
+  #mScreens #maAcc #maAnt { position: relative; isolation: isolate; flex: 0 0 calc(var(--m-base) * 3.4); padding: 0; font-size: var(--m-title); }
   #mScreens #mhAcc :is(#mhRe, #mhSi, #mhNo) { flex: 1; }
   #mScreens #mhAcc :is(#mhRe, #mhAbrir, #mhSi, #mhNo) {
     height: calc(var(--m-base) * 3.4); margin: 0; cursor: pointer;

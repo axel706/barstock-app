@@ -656,6 +656,16 @@
     pintar();
     return enFilaP(() => A().guardarUno(r, 'suggested', v).catch(e => { r.suggested = antes; throw e; }));
   }
+  // Previous (Axel, 2026-12-12: "necesito botón previous por si cometimos
+  // un error en el anterior"): redondo, a la IZQUIERDA de Next y en el
+  // mismo bloque fijo encima del menú, como el + de To buy y Reopen de
+  // Sent (#tbAcc, #mhAcc). Sin él en el primero: Next queda solo y a lo
+  // ancho, como siempre. Vuelve aunque el anterior ya esté listo: la
+  // cola guarda los nombres con los que se abrió y no se encoge.
+  function abajoP(i, go) {
+    if (!(i > 0)) return go;
+    return `<div id="maAcc"><button type="button" id="maAnt" data-p="ant" aria-label="Previous product"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>${go}</div>`;
+  }
   function pintarP() {
     const p = _p, m = master();
     const listos = m.filter(r => !A().faltan(r).length).length;
@@ -685,7 +695,7 @@
         ${err}
         <button type="button" class="m-alta-link" data-p="mas">+ Add more names</button>
         <div class="m-tx-hueco"></div>
-        <button type="button" id="maGo" data-p="fin">Back to Setup</button>`;
+        ${abajoP(cola.length, '<button type="button" id="maGo" data-p="fin">Back to Setup</button>')}`;
       return;
     }
     const r = filaDe(cola[p.i]);
@@ -695,7 +705,7 @@
       ${tarjetaP(r)}
       <button type="button" class="m-alta-link" data-p="mas">+ Add more names</button>
       <div class="m-tx-hueco"></div>
-      <button type="button" id="maGo" data-p="sig">${p.i + 1 < cola.length ? 'Next ›' : 'Done'}</button>`;
+      ${abajoP(p.i, `<button type="button" id="maGo" data-p="sig">${p.i + 1 < cola.length ? 'Next ›' : 'Done'}</button>`)}`;
     const code = _el.querySelector('#mapCode'), precio = _el.querySelector('#mapPrecio');
     const enter = (i) => { i.onkeydown = (ev) => { if (ev.key === 'Enter') i.blur(); }; };
     if (code) { code.onchange = () => { const v = code.value; enFilaP(() => A().guardarUno(filaDe(r.item), 'code', v)); }; enter(code); }
@@ -714,6 +724,7 @@
     const r = cola[p.i] ? filaDe(cola[p.i]) : null;
     const d = b.dataset;
     if (d.p === 'sig') { p.i++; pintar(); if (_el) _el.scrollTop = 0; return; }
+    if (d.p === 'ant') { p.i = Math.max(0, Math.min(p.i, cola.length) - 1); pintar(); if (_el) _el.scrollTop = 0; return; }
     if (d.p === 'fin') return volverDeP();
     if (d.p === 'mas') { p.pegar = true; p.texto = ''; p.res = null; return pintar(); }
     if (d.p === 'cancelar') { p.pegar = false; return pintar(); }
@@ -721,7 +732,11 @@
     if (!r) return;
     if (d.p === 'usar') { const { sug } = A().sugerencias(r, p.idx); return enFilaP(() => A().guardarCampos(r, sug)); }
     if (d.pusa) { const { sug } = A().sugerencias(r, p.idx); return enFilaP(() => A().guardarCampos(r, { [d.pusa]: sug[d.pusa] })); }
-    if (d.pv) return enFilaP(() => A().guardarUno(r, 'vendor', d.pv));
+    // Tocar otra vez el vendor elegido lo quita (Axel, 2026-12-12: si se
+    // marca LOOP por error, sólo se podía cambiar por otro, nunca dejarlo
+    // sin vendor). Sin vendor se guarda como siempre: UNKNOWN, y el
+    // producto vuelve a contar como "missing something".
+    if (d.pv) return enFilaP(() => A().guardarUno(r, 'vendor', d.pv === r.vendor ? '' : d.pv));
     if (d.pc) return enFilaP(() => A().guardarUno(r, 'category', d.pc));
     if (d.pb) return enFilaP(() => A().guardarUno(r, 'bottleSizeMl', d.pb));
     if (d.ppar) return guardarPar(r, (Number(r.suggested) || 0) + Number(d.ppar));
