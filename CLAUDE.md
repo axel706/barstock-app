@@ -3791,7 +3791,9 @@ el único libre que se llama como la locación (`alta.nucleo`: sin "the",
 "tavern", y "+" = "&"); "Not listed? Paste its GUID" como salida. Connect
 va al SERVIDOR, `vincular` de lib/toast.js (con "Location settings",
 lib/integracion.js): lo guarda sólo si el login lo abre (se lee con SU
-GUID), ninguna otra locación lo tiene y ésta no tiene ya otro (cambiarlo
+GUID; la llave de WJM no tiene "Restaurants: read" y esa lectura da 403 /
+10010, así que entonces se piden las órdenes de ayer, UNA, con su GUID, lo
+mismo que Sales (Jockey, 2026-12-12), ninguna otra locación lo tiene y ésta no tiene ya otro (cambiarlo
 no se hace desde aquí), y escribe esa sola columna. Es la ÚNICA escritura
 de Toast en `locations` que deja `test-toast-no-toca-conteo`: un cuerpo
 con `toast_restaurant_guid` y nada más (otra columna sigue fallando; el
