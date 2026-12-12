@@ -6160,6 +6160,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cnt-vs { margin-top: 4px; font-size: var(--m-small); font-weight: 800; }
   .m-cnt-p { margin: 8px 0 0; font-size: var(--m-small); line-height: 1.45; color: #e2e8f0; }
   .m-cnt-p b { color: #fff; }
+  /* Arreglar lo contado (Axel, 2026-12-12, lámina "Fix the count"): el
+   * lápiz junto a "counted N", lo que cambia y el motivo en la hoja del
+   * teclado, y la línea "✎ Fixed …" en la tarjeta. */
+  :is(#mScreens, #mSheet) .m-cnt-fl .m-cnt-fix { width: 26px; height: 26px; min-width: 26px; margin-left: 6px; vertical-align: middle; }
+  .m-cnt-pr .m-cnt-fixed { margin-top: 8px; }
+  #mSheet .m-cnt-fx-prev { margin: 6px 0 10px; }
+  #mSheet .m-cnt-fx-prev b.ok { color: #6ee7b7; }
+  #mSheet .m-cnt-fx-prev b.am { color: #fcd34d; }
+  #mSheet .m-cnt-fx-why { margin: 0 0 10px; }
+  #mSheet .m-cnt-fx-av { margin: 0 0 10px; font-size: var(--m-small); color: #fde68a; }
   .m-cnt-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .m-cnt-mini div { border-radius: 12px; background: rgba(255,255,255,.05); padding: 7px 9px; min-width: 0; }
   .m-cnt-mini b { display: block; font-size: var(--m-strong); font-weight: 850; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

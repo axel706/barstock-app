@@ -132,7 +132,7 @@ integración vive en `lib/`, y esa función comprueba la sesión una vez y
 reparte. Antes de
 crear una nueva, mira si cabe en una que ya existe.
 
-Las pruebas son 228 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 229 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1256,6 +1256,31 @@ sección de hoy vive tal cual dentro del armazón.
   dos. La hoja de Time Machine (`mobile-time-machine.js`) se quitó; "Time
   Machine" queda para los respaldos de antes de borrar. Pruebas:
   `test-count-report`, `test-counts-escritorio` y `test-counts-telefono`.
+  **Arreglar lo contado desde Counts** (Axel, 2026-12-12, lámina "Fix the
+  count", aprobada: "Ok, me parece bien"; PR para revisar, sin merge):
+  el "Fix the count" de Variance (la pantalla de antes, que sigue igual)
+  ahora también en Counts. En el reporte de un conteo, cada producto
+  CONTADO cuya semana de antes tiene fila (`x.corregible`; no lo no
+  contado, ni lo nuevo, ni el primer conteo) lleva un lápiz: en el
+  teléfono junto a "counted N", en el escritorio en COUNTED (la columna
+  creció). Permiso "Count" (`contar`). Abre el teclado de botellas
+  (`num-pad.js`, que ganó `extra` y `alCambiar`, opcionales) desde
+  `src/count-arreglo.js` (UNO para las dos pantallas): la pregunta con lo
+  contado, lo que cambia (poured de esa semana, inicio de la siguiente,
+  la estantería en $ o en botellas sin "Money"), el motivo obligatorio
+  (Missed it, Other shelf, Other) y, si ya hay un conteo después, el
+  aviso de que su Live vs count se queda como estaba. Guarda
+  `count-report.arreglar`: el MISMO `savePourFix` (en la semana que el
+  conteo CERRÓ, `rep.anterior`: on_hand_end_adjusted y used, el
+  on_hand_start de la semana del conteo, el on-hand de hoy si esa semana
+  es la abierta, count_corrections con motivo y `created_by`, que
+  savePourFix escribe sólo si se lo pasan), lo lee de vuelta, y arregla
+  `live_expected.counted` de la fila del ciclo de ESTE conteo (la
+  diferencia la calcula Postgres: `expected` y `difference` son columnas
+  generadas). La tarjeta dice "✎ Fixed 5.55 → 11.5 · cuándo · quién ·
+  motivo · Change" (lo lee `reporte()` de count_corrections). Sin
+  migración (las políticas ya dejan actualizar). Prueba:
+  `test-arreglar-conteo`.
   **Exportar un conteo, PDF y Excel** (Axel, 2026-12-07, lámina "Count
   export"; en develop y en main a la vez, sólo este cambio):
   `src/count-export.js`, del MISMO reporte de la pantalla (no calcula
@@ -1948,7 +1973,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 228 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 229 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

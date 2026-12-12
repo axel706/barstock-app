@@ -99,7 +99,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp350">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp351">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -118,7 +118,7 @@
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
-  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn5">
+  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn6">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc23">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -468,7 +468,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261211-214439</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261211-222851</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -561,7 +561,7 @@
 <script src="src/consumption-report.js?v=rep9"></script>
 <script src="src/sales-fix.js?v=sf2"></script>
 <script src="src/count-fix.js?v=cf1"></script>
-<script src="src/theoretical-usage.js?v=fix6"></script>
+<script src="src/theoretical-usage.js?v=fix7"></script>
 <script src="src/chip-glow.js"></script>
 <script src="src/no-match-cloud.js"></script>
 <script src="src/typeface.js?v=tf1"></script>
@@ -638,7 +638,7 @@
 <script src="src/order-receipts.js?v=or7g"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
-<script src="src/num-pad.js?v=np2"></script>
+<script src="src/num-pad.js?v=np3"></script>
 <script src="src/mobile-to-buy.js?v=tb10"></script>
 <script src="src/transfers.js?v=tr3"></script>
 <script src="src/live-stock.js?v=ls11g"></script>
@@ -651,7 +651,9 @@
 <script src="src/live-diagnostico.js?v=ld4"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
-<script src="src/count-report.js?v=cr7"></script>
+<script src="src/count-report.js?v=cr8"></script>
+<!-- Arreglar lo contado desde Counts (el lápiz; teléfono y escritorio). -->
+<script src="src/count-arreglo.js?v=ca1"></script>
 <script src="src/pdf-cabecera.js?v=1"></script>
 <script src="src/count-export.js?v=1"></script>
 <script src="src/live-expected.js?v=le4"></script>
@@ -713,7 +715,7 @@
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
-<script src="src/mobile-counts.js?v=mc4"></script>
+<script src="src/mobile-counts.js?v=mc5"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal8"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
@@ -825,7 +827,7 @@
 <script src="src/desk-tripleseat.js?v=dktr6"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn8"></script>
+<script src="src/desk-counts.js?v=dkn9"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

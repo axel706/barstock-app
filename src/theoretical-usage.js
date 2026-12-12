@@ -426,7 +426,9 @@
   //
   // `on_hand_end` NO se toca: guarda lo que dijo el conteo. La diferencia
   // entre las dos columnas es la medida de cuánto fiarse de esa semana.
-  async function savePourFix(weekStart, itemName, code, actualEnd, reason) {
+  // `by`, opcional: quién lo arregló (Counts lo manda; Variance no, y su
+  // fila guarda lo que ya tenía).
+  async function savePourFix(weekStart, itemName, code, actualEnd, reason, by) {
     const { url, key } = getConfig();
     const locationId = await fetchLocationId();
     const val = Number(actualEnd);
@@ -504,7 +506,8 @@
       body: JSON.stringify({
         location_id: locationId, week_start: weekStart, item_name: itemName,
         counted: s.on_hand_end, actual: val, reason: reason || '',
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
+        ...(by ? { created_by: by } : {})
       })
     });
 
