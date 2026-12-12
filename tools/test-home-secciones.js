@@ -203,6 +203,41 @@ grupo('TripleSeat: la tarjeta estándar');
   await esperar(30);
   prueba('› la semana siguiente: se lee desde ese día', w.__lecturasEv.some(op => op.hoy === sumar(hoy, 7)) &&
     /1 event\b/.test(txt(host.querySelector('#mhTrip [data-tsemt]'))), txt(host.querySelector('#mhTrip .m-ts-sem')));
+  // Refresh (Axel, 2026-12-12: la hoja de Jockey llegó a las 11:28 y los
+  // eventos se habían leído a las 8:11; sin botón había que esperar a la
+  // carga de la mañana siguiente). Al pie, como Sync en MarginEdge.
+  host.querySelector('#mhTrip [data-tsem="-1"]').click();
+  await esperar(10);
+  const rb = () => host.querySelector('#mhTrip .m-ts-pie [data-tsync]');
+  prueba('Refresh al pie, con el icono de refrescar', !!rb() && !!rb().querySelector('.ti-refresh') && /TripleSeat/.test(rb().getAttribute('aria-label') || ''), txt(host.querySelector('#mhTrip .m-ts-pie')));
+  // Con "Order N extra" el pie no cabe con la palabra: sólo el ícono.
+  const conExtra = !!host.querySelector('#mhTrip .m-ts-pie [data-textra]');
+  prueba('con "Order N extra", Refresh es sólo el ícono; sin él, dice Refresh', conExtra ? !/Refresh/.test(txt(rb())) : /Refresh/.test(txt(rb())), txt(host.querySelector('#mhTrip .m-ts-pie')));
+  w.__toasts = []; w.BarStockToast = { show: (m) => w.__toasts.push(m) };
+  let soltar, respuesta = { ok: true, eventos: 205, detalles: 40, pendientes: 0 };
+  w.__refrescos = 0;
+  w.BarStockEventosPedido.refrescar = () => { w.__refrescos++; return new Promise(res => { soltar = () => res(respuesta); }); };
+  const antes = w.__lecturasEv.length;
+  if (rb()) rb().click();
+  await esperar(5);
+  prueba('tocarlo le pide al servidor que relea TripleSeat, y gira mientras', w.__refrescos === 1 && !!rb() && rb().classList.contains('girando') && rb().disabled,
+    JSON.stringify({ n: w.__refrescos, c: rb() && rb().className }));
+  if (rb()) rb().click();
+  prueba('   otro toque mientras gira no pide otra vez', w.__refrescos === 1, String(w.__refrescos));
+  if (soltar) soltar();
+  await esperar(30);
+  prueba('   al acabar deja de girar, lo dice y vuelve a leer los eventos', !!rb() && !rb().classList.contains('girando') && !rb().disabled &&
+    /TripleSeat/.test(w.__toasts.join(' ')) && w.__lecturasEv.length > antes, JSON.stringify({ t: w.__toasts, n: w.__lecturasEv.length - antes }));
+  respuesta = { ok: true, eventos: 205, detalles: 40, pendientes: 120 };
+  w.__toasts = [];
+  if (rb()) rb().click();
+  await esperar(5); if (soltar) soltar(); await esperar(30);
+  prueba('si quedan eventos por leer, dice cuántos y que se toque otra vez', /120/.test(w.__toasts.join(' ')) && /again/i.test(w.__toasts.join(' ')), JSON.stringify(w.__toasts));
+  respuesta = { ok: false, error: 'TripleSeat did not accept the login (401).' };
+  w.__toasts = [];
+  if (rb()) rb().click();
+  await esperar(5); if (soltar) soltar(); await esperar(30);
+  prueba('si falla, lo que contestó', /401/.test(w.__toasts.join(' ')) && !!rb() && !rb().classList.contains('girando'), JSON.stringify(w.__toasts));
 }
 {
   const { host } = await entorno({ eventos: 'sinLocacion' });

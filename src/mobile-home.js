@@ -2563,7 +2563,7 @@
   // tarjeta del carrusel y la pantalla: eventos-pedido (extra, delEvento).
   // La semana de hoy es _evHome (la del carrusel); las siguientes se leen
   // al ir a ellas, una vez cada una.
-  let _tsSem = 0, _tsDia = null, _tsVista = 'eventos';
+  let _tsSem = 0, _tsDia = null, _tsVista = 'eventos', _tsRefrescando = false;
   const _evSem = new Map(), _evSemPidiendo = new Set();
   const TS_SEMANAS = 4;
   const LOGO_TS = '<img class="m-ts-logo m-tj-tslogo" data-logo="tripleseat" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat">';
@@ -2591,6 +2591,44 @@
         });
     }
     return { estado: 'cargando' };
+  }
+
+  // ── Refresh: volver a leer TripleSeat sin esperar a la mañana ─────
+  //
+  // Axel, 2026-12-12: la hoja de paquetes de Jockey llegó a las 11:28 y
+  // sus eventos se habían leído a las 8:11, así que salían "Bar ?" hasta
+  // la carga del día siguiente. El paquete se reconoce en el servidor al
+  // leer el detalle de cada evento; esto le pide que relea
+  // (eventos-pedido.refrescar → lib/tripleseat-cron.js refrescar, que no
+  // le pregunta a TripleSeat si la última carga es de hace menos de 10
+  // minutos y no dejó eventos pendientes). Una carga sólo lee los que
+  // caben en su tiempo: si quedan, se dice cuántos y que se toque otra
+  // vez. Al acabar se vuelven a leer los eventos de la tabla.
+  async function refrescarTrip(host) {
+    const EP = window.BarStockEventosPedido;
+    if (_tsRefrescando || !EP || !EP.refrescar) return;
+    _tsRefrescando = true;
+    const girar = (si) => {
+      const b = host && host.querySelector('#mhTrip [data-tsync]');
+      if (b) { b.classList.toggle('girando', si); b.disabled = si; }
+    };
+    girar(true);
+    let r;
+    try { r = await EP.refrescar(); }
+    catch (e) { r = { ok: false, error: String((e && e.message) || e) }; }
+    _tsRefrescando = false;
+    girar(false);
+    r = r || {};
+    const n = Number(r.pendientes) || 0;
+    const aviso = !r.ok ? "Couldn't read TripleSeat · " + (r.error || 'it did not answer.')
+      : r.reciente ? 'TripleSeat was read a few minutes ago · this is the latest'
+      : n ? 'Read TripleSeat · ' + n + ' event' + (n === 1 ? '' : 's') + ' still to read, tap Refresh again'
+      : 'Read TripleSeat · events up to date';
+    if (window.BarStockToast) window.BarStockToast.show(aviso);
+    // Lo leído en este teléfono se olvida y se vuelve a leer la tabla.
+    _evHomeT = 0; _evSem.clear();
+    cargarEventosHome();
+    pintarTrip(host);
   }
 
   function pintarTrip(host) {
@@ -2683,6 +2721,8 @@
         </div>
         <div class="m-ts-pie">
           ${mas ? `<span class="m-tj-mas">+${mas} more</span>` : ''}
+          ${/* Con "Order N extra" el pie no cabe en el teléfono (cuatro piezas en
+             ~330 px): Refresh queda en el ícono solo, el mismo botón. */ ''}<button type="button" class="m-ts-mas m-tj-sync" data-tsync aria-label="Read TripleSeat again"><i class="ti ti-refresh" aria-hidden="true"></i>${nExtra ? '' : ' Refresh'}</button>
           <button type="button" class="m-ts-mas" data-tall>All events <i class="ti ti-chevron-right" aria-hidden="true"></i></button>
           ${nExtra ? `<button type="button" class="m-ts-mas m-tj-blanco" data-textra>Order ${nExtra} extra</button>` : ''}
         </div>
@@ -2706,6 +2746,12 @@
     });
     const all = caja.querySelector('[data-tall]');
     if (all) all.onclick = () => { const T = window.BarStockMobileTripleSeat; if (T && T.abrir) T.abrir(); };
+    const rf = caja.querySelector('[data-tsync]');
+    if (rf) {
+      // La tarjeta se repinta mientras lee: el botón nuevo sigue girando.
+      if (_tsRefrescando) { rf.classList.add('girando'); rf.disabled = true; }
+      rf.onclick = () => refrescarTrip(host);
+    }
     const ex = caja.querySelector('[data-textra]');
     if (ex) ex.onclick = () => { if (window.BarStockMobile) window.BarStockMobile.ir('orders'); };
   }

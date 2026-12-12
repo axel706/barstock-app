@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261212-122414",
+    "items": [
+      "TripleSeat card: Refresh reads events again"
+    ]
+  },
+  {
     "build": "20261212-120732",
     "items": [
       "Setup asks the par, big, as the first field"
@@ -185,13 +191,6 @@
     "build": "20261209-184903",
     "items": [
       "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261209-170632",
-    "items": [
-      "Do we have on desktop: the product looks like the phone",
-      "Received and Add to order stay at the bottom"
     ]
   }
 ]
