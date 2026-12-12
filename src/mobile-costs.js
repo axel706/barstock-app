@@ -450,7 +450,24 @@
 
   // Aprobar = guardar en cost_reports, como el Cost Report de siempre.
   // Antes se vuelve a leer la lista: si otro teléfono (o el escritorio)
-  // ya guardó esa semana, no se guarda dos veces.
+  // ya guardó esa semana, no se guarda dos veces. Lo usan el teléfono y
+  // Costs del escritorio (desk-costs.js): UNA forma de aprobar.
+  //   donde: 'phone' | 'desktop' (sólo para la nota del reporte)
+  //   → { ya: reporte }  si ya estaba guardada
+  //   → { guardado }     el que se acaba de guardar
+  async function aprobarSemana(donde) {
+    const p = _d && _d.pend;
+    if (!p) throw new Error('No week waiting for review');
+    const todos = await C().listReports();
+    const ya = (todos || []).find(r => A().esSemanal(r) && dia(r.period_from) === p.desde);
+    if (ya) { await cargar(true); return { ya }; }
+    const v = revDe(p), x = numerosPend(p);
+    const guardado = await C().saveReport(armarReporte(p, v, x, donde));
+    _rev = null;
+    A().olvidar();
+    await cargar(true);
+    return { guardado };
+  }
   async function aprobar(boton) {
     const p = _d && _d.pend;
     if (!p || boton.dataset.ocupado) return;
@@ -459,21 +476,14 @@
     const antes = boton.textContent;
     boton.textContent = 'Saving…';
     try {
-      const todos = await C().listReports();
-      const ya = (todos || []).find(r => A().esSemanal(r) && dia(r.period_from) === p.desde);
-      if (ya) {
+      const res = await aprobarSemana('phone');
+      if (res.ya) {
         toast('This week was already saved');
-        await cargar(true);
-        _vista = 'semana'; _sel = String(ya.id); pintar();
+        _vista = 'semana'; _sel = String(res.ya.id); pintar();
         return;
       }
-      const v = revDe(p), x = numerosPend(p);
-      const guardado = await C().saveReport(armarReporte(p, v, x));
-      _rev = null;
-      A().olvidar();
-      await cargar(true);
       toast('Week approved and saved');
-      if (guardado && guardado.id) { _vista = 'semana'; _sel = String(guardado.id); } else _vista = 'lista';
+      if (res.guardado && res.guardado.id) { _vista = 'semana'; _sel = String(res.guardado.id); } else _vista = 'lista';
       pintar();
     } catch (e) {
       toast('Not saved: ' + (e && e.message || e));
@@ -487,10 +497,13 @@
   // Lo que se guarda: la forma de siempre ({ name, wine, liquor } por
   // proveedor, metas en texto), y de más, de dónde salió cada fila. El
   // escritorio lee sólo name, wine y liquor; lo demás no le estorba.
-  function armarReporte(p, v, x) {
+  // Las notas que él escriba (el escritorio tiene su campo) van delante de
+  // la de dónde salió la semana.
+  function armarReporte(p, v, x, donde) {
     const r = p.r;
+    const en = donde === 'desktop' ? 'desktop' : 'phone';
     const fuentes = ['MarginEdge invoices'];
-    fuentes.push(v.wineSales != null || v.liquorSales != null ? 'sales typed on the phone' : 'Toast sales before discounts');
+    fuentes.push(v.wineSales != null || v.liquorSales != null ? 'sales typed on the ' + en : 'Toast sales before discounts');
     return {
       periodFrom: p.desde, periodTo: p.hasta,
       vendors: r.vendors.map(f => ({
@@ -502,7 +515,8 @@
       wineTarget: v.wineTarget != null ? String(v.wineTarget) : '',
       liquorTarget: v.liquorTarget != null ? String(v.liquorTarget) : '',
       wineSalesLY: v.wineSalesLY || 0, liquorSalesLY: v.liquorSalesLY || 0,
-      notes: 'Filled from ' + fuentes.join(' and ') + ', approved on the phone.' +
+      notes: (v.notas && String(v.notas).trim() ? String(v.notas).trim() + '\n' : '') +
+        'Filled from ' + fuentes.join(' and ') + ', approved on the ' + en + '.' +
         (r.netos.length && v.wineSales == null && v.liquorSales == null ? ' ' + r.netos.length + ' day(s) of sales after discounts.' : '')
     };
   }
@@ -606,8 +620,21 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);
   else registrar();
 
+  // Lo que lee Costs del escritorio (desk-costs.js): los mismos datos, la
+  // misma semana en revisión (_rev: lo que él cambie en un sitio se ve en
+  // el otro) y la misma forma de aprobar. El escritorio no calcula nada.
+  function fijar(campo, valor) {
+    if (!_d || !_d.pend) return;
+    revDe(_d.pend)[campo] = valor;
+    avisar();
+  }
+  function alCambiar(fn) { _oyentes.add(fn); return () => _oyentes.delete(fn); }
+
   window.BarStockMobileCosts = {
     puede, cargar, montar, abrir, pintarHome, barras, duo, armarReporte,
+    datos: () => _d, revision: () => (_d && _d.pend ? revDe(_d.pend) : null),
+    numerosPend, deReporte, barraDe, ultimas4, metasVista, metasUltimas, leyenda,
+    aprobarSemana, fijar, alCambiar, pct, rango, fd,
     _estado: () => ({ vista: _vista, sel: _sel, rev: _rev, datos: _d }),
     _olvidar: () => { _d = null; _leyendo = null; _leidoEn = 0; _rev = null; _homeVista = 'pasada'; }
   };

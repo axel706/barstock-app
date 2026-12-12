@@ -1455,6 +1455,10 @@
     _addInvoice: addInvoice,
     _removeInvoice: removeInvoice,
     _loadReport: loadReport,
+    // Costs del escritorio (desk-costs.js) la llama cuando la semana que
+    // quiere cargar se aprobó después de pintar la lista (loadReport busca
+    // en ella).
+    _renderHistory: renderHistory,
     _deleteReport: deleteReport,
     _showPopover: showPopover,
     _switchYear: switchYear

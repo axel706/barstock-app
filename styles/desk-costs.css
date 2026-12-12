@@ -1,0 +1,144 @@
+/* ── Reports › Costs en el escritorio (desk-costs.js; Axel 2026-12-12:
+   "primero deberías empezar por el cost de escritorio con el diseño
+   nuevo") ──
+   Costs del teléfono (lámina v9) con la forma de los reportes del
+   escritorio (la de Counts: dkn-*). Las clases dkn-* se repiten aquí con
+   el prefijo #dkCost porque desk-counts.css las ata a #dkCnt; las propias
+   de Costs son dkx-*. Tarjetas en Tinta (las variables). Todo con el
+   prefijo de id: app.css fuerza el radio de los botones.
+   El Cost Report de siempre vive en la misma sección: con la vista nueva
+   se esconde; en ⋯ › Classic report (.dkx-clasico) vuelve, y lo nuevo se
+   esconde. */
+#dkCost { display: none; }
+@media (min-width: 641px) {
+  body.dk #costReportSection.dk-pantalla { padding: 18px 28px 28px !important; }
+  body.dk #costReportSection.bs-active-section:not(.dkx-clasico) > #dkCost { display: block; }
+  body.dk #costReportSection.bs-active-section:not(.dkx-clasico) > :not(#dkCost) { display: none !important; }
+
+  #dkCost { color: #f8fafc; }
+  #dkCost .am { color: #fcd34d; } #dkCost .ok { color: #6ee7b7; }
+  #dkCost .dkn-k { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; display: flex; align-items: center; gap: 8px; }
+  #dkCost .dkn-sk { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; margin: 22px 2px 8px; }
+  #dkCost .dkn-car { border-radius: 18px; background: var(--tinta); border: 1px solid var(--tinta-borde); padding: 14px 18px; min-width: 0; }
+  #dkCost .dkn-car.am2, #dkCost .dkn-car.dkx-am { border-color: rgba(251, 191, 36, .45); }
+  #dkCost .dkn-p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: #e2e8f0; }
+  #dkCost .dkn-nd { margin: 10px 2px 0; color: #a9bacd; font-size: 13.5px; }
+  #dkCost .dkn-nada {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px;
+    min-height: calc(100dvh - var(--dk-alto) - 120px); color: #a9bacd;
+  }
+  #dkCost .dkn-nada i { font-size: 46px; color: #9fb0c4; }
+  #dkCost .dkn-nada b { font-size: 26px; color: #fff; }
+  #dkCost .dkn-nada small { font-size: 15px; max-width: 460px; line-height: 1.5; }
+  #dkCost .dkn-nada.mal i { color: #fca5a5; }
+  #dkCost .dkn-big { font-size: 40px; font-weight: 850; line-height: 1.05; margin-top: 6px; letter-spacing: -.5px; }
+
+  /* Wine cost | Liquor cost, partidos por la raya (la de la lámina). */
+  #dkCost .dkx-duo { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  #dkCost .dkx-duo > div { min-width: 0; }
+  #dkCost .dkx-duo > div + div { border-left: 1px solid rgba(255, 255, 255, .14); padding-left: 20px; }
+  #dkCost .dkx-duo small { display: block; margin-top: 4px; font-size: 12.5px; color: #a9bacd; }
+  #dkCost .dkx-duo small.am { color: #fcd34d; }
+  #dkCost .dkn-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  #dkCost .dkn-mini div { border-radius: 12px; background: rgba(255, 255, 255, .05); padding: 8px 10px; min-width: 0; }
+  #dkCost .dkn-mini b { display: block; font-size: 19px; font-weight: 850; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkCost .dkn-mini span { font-size: 11.5px; color: #a9bacd; }
+
+  /* La palomita verde de una semana aprobada (la del teléfono). */
+  #dkCost .dkx-ok {
+    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+    background: rgba(16, 185, 129, .22); border: 1.4px solid #34d399; color: #6ee7b7; font-size: 14px; flex: none;
+  }
+  #dkCost .dkn-k .dkx-ok { width: 18px; height: 18px; font-size: 11px; }
+  #dkCost .dkx-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(251, 191, 36, .18); color: #fcd34d; white-space: nowrap; }
+
+  /* La lista: el resumen y las barras, luego las semanas. */
+  #dkCost .dkx-cab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: stretch; margin: 4px 2px 18px; }
+  #dkCost .dkx-cab-l { min-width: 0; }
+  #dkCost .dkx-graf { border-radius: 18px; background: var(--tinta); border: 1px solid var(--tinta-borde); padding: 12px 16px 10px; min-width: 0; }
+  #dkCost .mk-chart { display: block; width: 100%; height: auto; max-height: 230px; }
+  #dkCost .m-ts-ley { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 12px; color: #c3d2e2; }
+  #dkCost .m-ts-ley i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #dkCost .m-ts-ley i.vino { background: #c084fc; }
+  #dkCost .m-ts-ley i.licor { background: #38bdf8; }
+
+  #dkCost .dkx-lc { display: grid; grid-template-columns: minmax(0, 1.4fr) 120px 120px 120px 120px 140px; gap: 14px; align-items: center; }
+  #dkCost .dkn-cols { padding: 6px 16px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #8ea0bd; }
+  #dkCost .dkn-cols span:not(:first-child), #dkCost .dkn-fila .n { text-align: right; }
+  #dkCost .dkn-fila {
+    width: 100%; margin: 7px 0 0; padding: 12px 16px; border-radius: 16px !important; text-align: left; font: inherit; color: inherit; font-size: 14.5px;
+    background: var(--tinta); border: 1px solid var(--tinta-borde); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; height: auto; box-sizing: border-box;
+  }
+  #dkCost button.dkn-fila { cursor: pointer; }
+  #dkCost button.dkn-fila:hover { border-color: rgba(125, 211, 252, .45); }
+  #dkCost .dkn-fila.dkx-pend { border-color: rgba(251, 191, 36, .5); background: rgba(251, 191, 36, .07); }
+  #dkCost .dkn-fila .n { font-weight: 800; display: flex; justify-content: flex-end; align-items: center; }
+  #dkCost .dkn-fila > span:first-child { min-width: 0; }
+  #dkCost .dkn-fila > span:first-child b { white-space: nowrap; }
+  #dkCost .dkn-fila small { margin-left: 8px; color: #94a3b8; font-size: 12px; }
+  #dkCost .dkn-fila .ti-chevron-right { color: #7b8a9e; }
+
+  /* Una semana: el resumen y Wine & liquor, luego las compras. */
+  #dkCost .dkx-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
+  #dkCost .dkx-tb { border-radius: 18px; background: var(--tinta); border: 1px solid var(--tinta-borde); overflow: hidden; }
+  #dkCost .dkx-cat { background: none; border: 0; border-radius: 0; margin-top: 8px; }
+  #dkCost .dkx-tr {
+    display: grid; grid-template-columns: minmax(0, .9fr) minmax(96px, 1.1fr) 96px 64px 76px minmax(96px, 1.1fr) 82px;
+    gap: 10px; padding: 0 16px; min-height: 42px; align-items: center; font-size: 13.5px; border-top: 1px solid rgba(255, 255, 255, .07);
+  }
+  #dkCost .dkx-cat .dkx-tr { padding: 0 2px; }
+  #dkCost .dkx-tr > span:not(.nm) { text-align: right; min-width: 0; }
+  #dkCost .dkx-tr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dkCost .dkx-tr .nm small { display: block; color: #94a3b8; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  #dkCost .dkx-tr .c { font-weight: 800; }
+  #dkCost .dkx-th { border-top: 0; min-height: 32px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #8ea0bd; }
+  #dkCost .dkx-th > span:first-child { text-align: left !important; }
+  #dkCost .dkx-tv { grid-template-columns: minmax(0, 2fr) 110px 110px 120px 150px; min-height: 48px; }
+  #dkCost .dkx-tv.am .nm small { color: #fcd34d; }
+  #dkCost .dkx-tot { font-weight: 800; background: rgba(255, 255, 255, .04); }
+  #dkCost .dkx-sh { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  #dkCost .dkx-sh i { display: block; height: 6px; border-radius: 3px; background: rgba(125, 211, 252, .6); max-width: 90px; flex: none; }
+  #dkCost .dkx-sh em { font-style: normal; color: #a9bacd; font-size: 12.5px; width: 34px; text-align: right; }
+  #dkCost .dkx-notas { white-space: normal; border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 10px; color: #cbd5e1; font-size: 13px; }
+
+  /* La revisión: lo que es suyo se escribe aquí. */
+  #dkCost .dkx-edit .dkx-tr { min-height: 54px; }
+  #dkCost .dkx-in {
+    display: inline-flex; align-items: center; gap: 2px; padding: 0 8px; height: 32px; border-radius: 10px;
+    background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); max-width: 100%; box-sizing: border-box;
+  }
+  #dkCost .dkx-in:focus-within { border-color: #7dd3fc; }
+  #dkCost .dkx-in span { color: #94a3b8; font-size: 12.5px; }
+  #dkCost .dkx-in input {
+    width: 100%; min-width: 0; background: none !important; border: 0 !important; box-shadow: none !important; outline: none; padding: 0; height: 30px;
+    color: #fff; font: inherit; font-size: 16px; font-weight: 700; text-align: right; -moz-appearance: textfield;
+  }
+  #dkCost .dkx-in input::-webkit-outer-spin-button, #dkCost .dkx-in input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #dkCost .dkx-src { display: block; margin-top: 3px; font-size: 11px; color: #94a3b8; text-align: right; }
+  #dkCost .dkx-notas-in { display: block; margin-top: 12px; }
+  #dkCost .dkx-notas-in textarea {
+    display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border-radius: 12px; resize: vertical; min-height: 54px;
+    background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); color: #fff; font: inherit; font-size: 16px;
+  }
+  #dkCost .dkx-notas-in textarea:focus { outline: none; border-color: #7dd3fc; }
+  #dkCost .dkx-avisos { margin-top: 16px; }
+  #dkCost .dkx-avisos p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #fde68a; }
+  #dkCost .dkx-avisos p + p { margin-top: 6px; }
+
+  /* La barra de cristal del pie (la de todos, desk-header.css): Approve &
+     save week, como Approve en el teléfono. */
+  #dkCost .dkx-pie { margin-top: 18px; }
+  #dkCost .dkx-pie-t { flex: 1; min-width: 0; }
+  #dkCost .dkx-pie-t b { display: block; font-size: 15px; }
+  #dkCost .dkx-pie-t small { display: block; color: #a9bacd; font-size: 12.5px; margin-top: 2px; }
+  #dkCost .dkx-go {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 999px !important;
+    font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; white-space: nowrap;
+  }
+  #dkCost .dkx-go:disabled { opacity: .6; cursor: default; }
+
+}
+@media (min-width: 641px) and (max-width: 1180px) {
+  #dkCost .dkx-cab, #dkCost .dkx-top { grid-template-columns: minmax(0, 1fr); }
+  #dkCost .dkx-lc { grid-template-columns: minmax(0, 1.4fr) 92px 92px 100px 100px 120px; gap: 10px; }
+}

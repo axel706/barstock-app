@@ -119,7 +119,7 @@ partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
 (la cortina, el logo, lo que corre antes que nada). Hay ~214 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 44 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 45 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 230 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 231 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1995,7 +1995,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 230 suites · ~2470 comprobaciones. Tienen que pasar enteras.
+`npm test` · 231 suites · ~2470 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -4251,6 +4251,41 @@ pestaña Costs en el Home (opción A).
   de abajo con id nuevo tiene que entrar en esas listas o reusar un id
   que ya esté; si no, rueda con la página.
 - Pruebas: `test-costs-automatico` y el grupo 049 de `test-toast-api`.
+
+### Costs del escritorio, con el diseño nuevo (2026-12-12)
+
+Axel: "primero deberías empezar por el cost de escritorio con el diseño
+nuevo". Reports › Costs del escritorio es Costs del teléfono con la forma
+de los reportes del escritorio (la de Counts).
+
+- **`src/desk-costs.js`** monta `#dkCost` DENTRO de `#costReportSection`
+  (las entradas siguen: la barra, la tarjeta del Home, el mini menú) y
+  registra `costReport` en el header. Vistas: Weeks (la pendiente en
+  ámbar, barras de 12 semanas con `MC.barras`, aprobadas por mes con la
+  palomita), Months (sumas de las semanas y los periodos de 4 semanas
+  guardados a mano, que en el teléfono no salen), una semana (resumen,
+  Wine & liquor contra meta y año pasado, compras con su parte; ‹ › entre
+  semanas; Export PDF/Email; ⋯ Edit/Delete) y la revisión (ventas, metas,
+  año pasado y notas en campos; Approve & save week en la barra de
+  cristal del pie).
+- **No calcula ni guarda nada suyo.** Lee `BarStockMobileCosts.datos()`,
+  escribe en la misma revisión con `fijar` (lo escrito en un sitio se ve
+  en el otro) y aprueba con `aprobarSemana('desktop')`, que es la del
+  teléfono (relee la lista antes; la nota dice "approved on the desktop"
+  y lleva delante las notas que él escriba). Borrar usa
+  `BarStockCostReportCloud.deleteReport`, con confirmación.
+- **El Cost Report de siempre se queda** en la misma sección: ⋯ › Classic
+  report (`.dkx-clasico`) lo enseña con todo (una semana a mano para una
+  locación sin MarginEdge ni Toast, el mensual, Compare, Import/Export).
+  Export de una semana carga la semana en su formulario (`_loadReport`;
+  si se aprobó después de pintar su lista, primero `_renderHistory`) y
+  llama a su `generatePdf` u `openEmailCostReportModal`.
+- "Report last week" del Home (`focus-stats.startLastWeek`) abre la
+  revisión; si esa semana no se llenó sola, lo de antes (el Cost Report
+  con la semana elegida).
+- Sin `.dk` no se ve nada nuevo (`#dkCost { display: none }` fuera del
+  escritorio nuevo). Campos a 16 px (test-zoom-ios).
+- Pruebas: `test-costs-escritorio`.
 
 ### Variance y el marcador de semana de eventos, fuera (2026-12-12)
 
