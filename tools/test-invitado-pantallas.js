@@ -70,6 +70,9 @@ function ventana(rol, nombre) {
     const sn = /function soloNombre\(n\) \{[\s\S]*?\n  \}/.exec(home)[0];
     const sa = /function saludo\(\) \{[\s\S]*?\n  \}/.exec(home)[0];
     const hola = (w) => { w.eval('window.__s = (function(){ const hoy = () => "Thursday"; let _nombre = "Axel"; const cargarNombre = () => {}; ' +
+      // Sin nombre en la cuenta: así el "de siempre" sale del perfil de
+      // remitente (que desde 2026-12-12 sólo vale si es el de quien entró).
+      'const nombreDeCuenta = () => ""; ' +
       sn + sa + ' return saludo(); })();'); return w.__s; };
     prueba('Billie: "Hello, Billie", no el remitente de la locación', hola(ventana('bartender', 'Billie Jean')) === 'Hello, Billie');
     prueba('los demás: el de siempre', hola(ventana('staff')) === 'Hello, Axel');

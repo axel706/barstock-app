@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261212-141831",
+    "items": [
+      "Greeting uses your own name in every location",
+      "Desktop: opening a sidebar section no longer freezes the app"
+    ]
+  },
+  {
     "build": "20261212-132748",
     "items": [
       "Desktop Costs: the new design, same weeks as the phone",
@@ -189,12 +196,6 @@
     "build": "20261209-191548",
     "items": [
       "Home opens faster and keeps your place in the cards"
-    ]
-  },
-  {
-    "build": "20261209-190621",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]
