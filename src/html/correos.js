@@ -1,8 +1,9 @@
 // ── Las ventanas de correo y sus avisos, su HTML ─────────────────────────
 //
-// El correo del reporte de costos, las ventanas de Count fix y Sales fix,
-// el correo de Variance, el correo de una orden y los dos avisos de
-// "enviado" (#emailCostReportSuccessOverlay, #emailOrderSuccessOverlay).
+// El correo del reporte de costos, el correo de una orden y los dos avisos
+// de "enviado" (#emailCostReportSuccessOverlay, #emailOrderSuccessOverlay).
+// Las ventanas de Count fix y Sales fix y el correo de Variance se fueron
+// con Variance el 2026-12-12; Fix the count de Counts trae la suya.
 //
 // Salió TAL CUAL de index.html (fase 4 de docs/plan-index.md). Este
 // <script> va en el index justo donde estaba el HTML: el navegador lo corre
@@ -28,104 +29,6 @@
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button class="ui-control" onclick="closeEmailCostReportModal()">Cancel</button>
       <button class="ui-control primary" id="emailCostReportSendBtn" onclick="sendEmailCostReport()">Send Email</button>
-    </div>
-  </div>
-</div>
-
-<!-- Envio del reporte de Consumption Match. Mismo esqueleto que el de
-     Theoretical Usage, con ids propios: compartirlos habria hecho que
-     abrir uno rellenara los campos del otro. -->
-<!-- Corregir las ventas de un articulo. Compartido por Theoretical
-     Usage y Consumption Match: dos dialogos distintos para lo mismo
-     habrian sido la via mas rapida a que las dos pantallas dejaran de
-     coincidir. -->
-<!-- Corregir el conteo de cierre. Separado del de ventas a proposito:
-     este toca el INVENTARIO, y mezclar las dos correcciones en un mismo
-     dialogo haria facil aplicar la mecanica equivocada. -->
-<div id="cfModalBg" class="modalbg hidden">
-  <div class="modal" style="width:min(560px,96vw);max-height:92vh;overflow-y:auto">
-    <h3 style="margin-top:0">Fix the count</h3>
-    <div class="sf-head">
-      <div class="sf-item" id="cfItem"></div>
-      <div class="sf-origin" id="cfWeek"></div>
-    </div>
-
-    <div class="sf-section">
-      <div class="sf-label">What was really on the shelf</div>
-      <div class="sf-help">
-        The count said <b id="cfCounted">&mdash;</b>. Enter what was actually
-        there and the poured figure works itself out &mdash; it is a
-        subtraction, not a number you can type.
-      </div>
-      <div class="sf-numrow">
-        <input id="cfActual" type="number" step="0.1" min="0" placeholder="Bottles"
-               oninput="window.BarStockCountFix.preview()">
-        <input id="cfReason" type="text" placeholder="Why (kept with the figure)">
-      </div>
-    </div>
-
-    <div class="cf-preview" id="cfPreview"></div>
-
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
-      <button class="ui-control" onclick="window.BarStockCountFix.close()">Cancel</button>
-      <button class="ui-control primary" id="cfSaveBtn" onclick="window.BarStockCountFix.save()">Apply</button>
-    </div>
-  </div>
-</div>
-
-<div id="sfModalBg" class="modalbg hidden">
-  <div class="modal" style="width:min(620px,96vw);max-height:92vh;overflow-y:auto">
-    <h3 style="margin-top:0">Fix sales</h3>
-    <div class="sf-head">
-      <div class="sf-item" id="sfItem"></div>
-      <div class="sf-origin" id="sfOrigin"></div>
-    </div>
-
-    <div class="sf-section">
-      <div class="sf-label">1 &middot; Link the POS line</div>
-      <div class="sf-help">
-        The permanent fix. Pick the line from the sales file that is really
-        this product and it stays linked every cycle. Pick several if it
-        sells by the glass and by the bottle &mdash; they add up.
-      </div>
-      <input id="sfSearch" type="text" placeholder="Search the sales file&hellip;"
-             oninput="window.BarStockSalesFix.setFilter(this.value)"
-             style="width:100%;margin-bottom:8px">
-      <div class="sf-lines" id="sfLines"></div>
-    </div>
-
-    <div class="sf-section">
-      <div class="sf-label">2 &middot; Or type the number</div>
-      <div class="sf-help">
-        For this cycle only, when there is no line to link: the sale was
-        never rung in, or it happened outside the system.
-      </div>
-      <div class="sf-numrow">
-        <input id="sfNumber" type="number" step="0.1" min="0" placeholder="Units sold">
-        <input id="sfReason" type="text" placeholder="Why (kept with the figure)">
-      </div>
-    </div>
-
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
-      <button class="ui-control" id="sfClearBtn" onclick="window.BarStockSalesFix.clearNumber()">Remove number</button>
-      <button class="ui-control" onclick="window.BarStockSalesFix.close()">Done</button>
-      <button class="ui-control primary" id="sfSaveBtn" onclick="window.BarStockSalesFix.saveNumber()">Save number</button>
-    </div>
-  </div>
-</div>
-
-<div id="cmEmailModalBg" class="modalbg hidden">
-  <div class="modal" style="width:min(560px,96vw);max-height:92vh;overflow-y:auto;position:relative;">
-    <h3 style="margin-top:0">Email Variance Report</h3>
-    <div class="small muted" style="margin-bottom:16px">Selected items only, at cost</div>
-    <div id="cmEmailSummary" class="small" style="margin-bottom:16px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05)"></div>
-    <label style="display:block;margin-bottom:6px;font-weight:600">To <span class="muted small">(separate multiple with commas)</span></label>
-    <input id="cmEmailTo" type="text" placeholder="manager@example.com, owner@example.com" style="width:100%;margin-bottom:12px">
-    <label style="display:block;margin-bottom:6px;font-weight:600">CC <span class="muted small">(optional)</span></label>
-    <input id="cmEmailCc" type="text" placeholder="accountant@example.com" style="width:100%;margin-bottom:18px">
-    <div style="display:flex;gap:10px;justify-content:flex-end">
-      <button class="ui-control" onclick="window.BarStockConsumptionReport.closeEmail()">Cancel</button>
-      <button class="ui-control primary" id="cmEmailSendBtn" onclick="window.BarStockConsumptionReport.sendEmail()">Send</button>
     </div>
   </div>
 </div>

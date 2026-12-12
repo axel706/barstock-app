@@ -273,8 +273,12 @@ function entorno(o) {
     prueba('count-arreglo carga tras count-report y num-pad, antes de las pantallas',
       i('src/count-arreglo.js') > i('src/count-report.js') && i('src/count-arreglo.js') > i('src/num-pad.js') &&
       i('src/count-arreglo.js') < i('src/mobile-counts.js') && i('src/count-arreglo.js') < i('src/desk-counts.js'));
-    const CM = leer('src/consumption-match.js') + (existe('src/count-fix.js') ? leer('src/count-fix.js') : '');
-    prueba('Variance sigue con su Fix the count', /savePourFix\(/.test(CM));
+    // Variance y su Fix the count se fueron el 2026-12-12 (Axel: "tiene
+    // cero utilidad"). Fix the count vive sólo en Counts.
+    prueba('Variance ya no está, y Counts sigue arreglando con savePourFix',
+      !existe('src/consumption-match.js') && !existe('src/count-fix.js') &&
+      !/consumption-match|count-fix\.js/.test(INDEX) &&
+      /TU\.savePourFix\(/.test(leer('src/count-report.js')));
     const TU = leer('src/theoretical-usage.js');
     prueba('savePourFix: quién, sólo si se manda', /\.\.\.\(by \? \{ created_by: by \} : \{\}\)/.test(TU));
     const NP = leer('src/num-pad.js');

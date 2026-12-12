@@ -68,7 +68,6 @@ const PANTALLAS = {
     // Las secciones de la barra lateral cuyo HTML salió a src/html/.
     { n: 'costs', ir: DK('costReport') },
     { n: 'pouriq', ir: DK('pourIq') },
-    { n: 'variance', ir: DK('consumption') },
     { n: 'unmatched', ir: DK('noMatch') },
     { n: 'settings', ir: 'window.openSettingsModal()' },
     { n: 'settings-integrations', ir: "window.openSettingsModal(); window.showSettingsPanel('integrations')" }

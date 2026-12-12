@@ -117,20 +117,21 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~218 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~214 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 45 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 44 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
 <carpeta> --base HEAD` (fuera de `npm test`, ~5 min) compara 19
 pantallas contra el commit de antes con un Supabase de mentira.
 
-12 funciones en `api/` sobre Vercel. **El tope del plan son 12, y está lleno**
-desde `api/integrations.js`, que es la de Toast y TripleSeat: cada
+11 funciones en `api/` sobre Vercel. **El tope del plan son 12.** Estuvo
+lleno desde `api/integrations.js` (la de Toast y TripleSeat: cada
 integración vive en `lib/`, y esa función comprueba la sesión una vez y
-reparte. Antes de
-crear una nueva, mira si cabe en una que ya existe.
+reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
+fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
+en una que ya existe.
 
 Las pruebas son 230 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
@@ -1271,7 +1272,7 @@ sección de hoy vive tal cual dentro del armazón.
   `test-count-report`, `test-counts-escritorio` y `test-counts-telefono`.
   **Arreglar lo contado desde Counts** (Axel, 2026-12-12, lámina "Fix the
   count", aprobada: "Ok, me parece bien"; PR para revisar, sin merge):
-  el "Fix the count" de Variance (la pantalla de antes, que sigue igual)
+  el "Fix the count" de Variance (la pantalla de antes, quitada el 2026-12-12)
   ahora también en Counts. En el reporte de un conteo, cada producto
   CONTADO cuya semana de antes tiene fila (`x.corregible`; ni lo
   nuevo, ni el primer conteo; lo no contado, sí: ver abajo) lleva un lápiz: en el
@@ -4250,6 +4251,42 @@ pestaña Costs en el Home (opción A).
   de abajo con id nuevo tiene que entrar en esas listas o reusar un id
   que ya esté; si no, rueda con la página.
 - Pruebas: `test-costs-automatico` y el grupo 049 de `test-toast-api`.
+
+### Variance y el marcador de semana de eventos, fuera (2026-12-12)
+
+Axel: "se pueden ir los dos. Si en algún momento necesitamos un marcador
+de ese tipo, lo diseñamos de nuevo y adaptado a la necesidad de ese
+momento. … para el estado actual de la aplicación tiene cero utilidad".
+Antes de borrar pidió comprobar que nada encadenado se cayera; el mapa:
+
+- **Se fue** (sólo lo usaba Variance, sólo escritorio): `consumption-match`
+  (.js y .css, con el interruptor Event week, la subida de ventas en Excel
+  y Exclude), `consumption-report.js` (PDF y correo), `sales-fix.js`,
+  `count-fix.js`, `api/send-theoretical-report.js` (deja una ranura de
+  Vercel), las ventanas `#cfModalBg`, `#sfModalBg`, `#cmEmailModalBg`,
+  `#consumptionSection`, la pastilla, la entrada de la barra, la tarjeta
+  de la portada y del Home (`rep-consumption`, un orden guardado que la
+  tenga se ignora solo) y el paso "Upload this week's sales · Open
+  Variance" del cierre de conteo (sin nada que pedir dice "Nothing to
+  order right now" y el botón es Done).
+- **Se queda igual**: `theoretical-usage.js` entero (lo usan count-finish,
+  count-report, focus-stats, item-edit), Fix the count de Counts
+  (`count-arreglo` → `count-report.arreglar` → `savePourFix`), y la
+  exclusión de semanas de evento en Pour·IQ y los pares
+  (`par-intelligence`, que además sigue marcando sola una semana cuando
+  un conteo salta), `product-weeks`, `item-info`, `count-insight`.
+- **Supabase sin tocar**: ninguna vista, trigger ni función lee
+  `is_event_week` (el perfil de las 2 AM tampoco); ninguna de esas tablas
+  está en Realtime. Quedan los datos: la semana del 16 de noviembre de
+  Will's sigue marcada, y las ventas subidas a mano (hasta la semana del
+  31 de agosto), 12 exclusiones, 4 overrides y 5 aliases siguen
+  aplicándose donde se aplicaban.
+- `count-panel.css` hereda lo que `consumption-match.css` le sumaba sin
+  querer a `.cf-warn` y `.cf-row` (cargaba antes), para que el cierre de
+  conteo se vea igual.
+- Pruebas: `test-arreglar-conteo` (grupo 6), `test-armazon-escritorio`,
+  `test-home-escritorio`, `test-index-cuentas` (6j: 8 hermanos),
+  `test-logo`.
 
 ## Pendientes conocidos
 

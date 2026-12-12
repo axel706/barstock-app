@@ -109,7 +109,6 @@
     tira(() => w.BarStockDormant && w.BarStockDormant.invalidate && w.BarStockDormant.invalidate());
     tira(() => w.BarStockCountInsight && w.BarStockCountInsight.invalidate && w.BarStockCountInsight.invalidate());
     // Los reportes del escritorio que guardan semanas por nombre.
-    tira(() => w.BarStockConsumptionMatch && w.BarStockConsumptionMatch.reset && w.BarStockConsumptionMatch.reset());
     tira(() => w.BarStockTheoreticalUsage && w.BarStockTheoreticalUsage.olvidar && w.BarStockTheoreticalUsage.olvidar());
     tira(() => w.BarStockTransfers && w.BarStockTransfers.olvidar && w.BarStockTransfers.olvidar());
 

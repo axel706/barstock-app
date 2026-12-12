@@ -62,7 +62,6 @@ const dom = new JSDOM(`<!doctype html><body class="dk">
   <div id="bsFocusGrid">
     <div id="fgSub-pourIq">6 adjustments ready</div><div id="fgStats-pourIq">PI</div>
     <div id="fgSub-costReport">No report for last week</div><div id="fgStats-costReport"><button id="cta">Report last week</button></div>
-    <div id="fgSub-consumption">x</div><div id="fgStats-consumption">CM</div>
     <div id="fgSub-noMatch">y</div><div id="fgStats-noMatch">NM</div>
   </div>
   <div class="card section-card" id="vendorSection"></div>
@@ -397,7 +396,7 @@ const H = () => D.getElementById('dkHome');
     w.BarStockDeskHome.pintar();
     prueba('las cifras siguen arriba, fuera de lo que se mueve', H().firstElementChild.classList.contains('dkh-cifras') && !L().querySelector('.dkh-cf'));
     prueba('todas las demás tarjetas en UNA lista, en el orden de siempre',
-      JSON.stringify(orden()) === JSON.stringify(['ro', 'ciclo', 'tripleseat', 'ordenes', 'toast', 'transfer', 'rep-pourIq', 'rep-costReport', 'rep-consumption', 'rep-noMatch']), JSON.stringify(orden()));
+      JSON.stringify(orden()) === JSON.stringify(['ro', 'ciclo', 'tripleseat', 'ordenes', 'toast', 'transfer', 'rep-pourIq', 'rep-costReport', 'rep-noMatch']), JSON.stringify(orden()));
     prueba('en una rejilla de cuatro columnas que rellena los huecos (dense)',
       /\.dkh-libre \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); grid-auto-flow: row dense; gap: 14px; \}/.test(CSS_DH));
     prueba('Running out y Toast, de dos columnas', L().querySelector('[data-dkh="ro"]').classList.contains('dkh-ancha') &&
@@ -440,15 +439,15 @@ const H = () => D.getElementById('dkHome');
     const band = () => H().querySelector('.dkh-bandeja');
     prueba('y espera en la bandeja, para traerla de vuelta', !!band() && /\+ TripleSeat/.test(band().textContent), band() && band().textContent);
     prueba('escondida también al guardar', (guardado().ocultas || []).includes('tripleseat'));
-    L().querySelector('[data-dkh="rep-consumption"] [data-dkh-esc]').click();
-    prueba('un reporte escondido no pierde sus cifras (las escribe focus-stats)', !!D.getElementById('fgStats-consumption') && !!D.getElementById('fgSub-consumption') &&
-      H().contains(D.getElementById('fgStats-consumption')));
+    L().querySelector('[data-dkh="rep-noMatch"] [data-dkh-esc]').click();
+    prueba('un reporte escondido no pierde sus cifras (las escribe focus-stats)', !!D.getElementById('fgStats-noMatch') && !!D.getElementById('fgSub-noMatch') &&
+      H().contains(D.getElementById('fgStats-noMatch')));
     band().querySelector('[data-dkh-ver="tripleseat"]').click();
     prueba('de vuelta, en SU sitio (antes de Toast)', orden()[orden().indexOf('toast') - 1] === 'tripleseat', JSON.stringify(orden()));
 
     btnTxt('Done').click();
     prueba('Done sale del modo edición', !H().classList.contains('dkh-editando') && !H().querySelector('.dkh-ed') && !band());
-    prueba('el orden se queda', orden()[0] === 'transfer' && !L().querySelector('[data-dkh="rep-consumption"]'), JSON.stringify(orden()));
+    prueba('el orden se queda', orden()[0] === 'transfer' && !L().querySelector('[data-dkh="rep-noMatch"]'), JSON.stringify(orden()));
     llamadas.length = 0;
     btnTxt('Restart').click();
     prueba('y los botones vuelven a funcionar', llamadas.includes('go:Cycle open'), llamadas.join(','));
@@ -465,7 +464,7 @@ const H = () => D.getElementById('dkHome');
     bEd.click();
     H().querySelector('[data-dkh-ed="reset"]').click();
     prueba('Reset vuelve al orden de siempre, sin nada escondido',
-      JSON.stringify(orden()) === JSON.stringify(['ro', 'ciclo', 'tripleseat', 'ordenes', 'toast', 'transfer', 'rep-pourIq', 'rep-costReport', 'rep-consumption', 'rep-noMatch']), JSON.stringify(orden()));
+      JSON.stringify(orden()) === JSON.stringify(['ro', 'ciclo', 'tripleseat', 'ordenes', 'toast', 'transfer', 'rep-pourIq', 'rep-costReport', 'rep-noMatch']), JSON.stringify(orden()));
     prueba('…y borra lo guardado', guardado() === null);
     D.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
     prueba('Esc sale del modo edición', !H().classList.contains('dkh-editando'));
@@ -510,13 +509,15 @@ const H = () => D.getElementById('dkHome');
   prueba('un proveedor → su orden', llamadas.includes('prov:Southern'));
 
   grupo('6. Los reportes de la portada, movidos con su id');
+  // Variance se fue el 2026-12-12: ni tarjeta ni cifras.
+  prueba('Variance ya no está en el Home', !H().querySelector('[data-sec="consumption"]') && !D.getElementById('fgStats-consumption'));
   const enHome = (id) => !!H().querySelector('#' + id);
-  for (const s of ['pourIq', 'costReport', 'consumption', 'noMatch']) {
+  for (const s of ['pourIq', 'costReport', 'noMatch']) {
     prueba(s + ': su cifra vive en el Home', enHome('fgStats-' + s) && enHome('fgSub-' + s));
   }
   w.BarStockDeskHome.pintar();
   w.BarStockDeskHome.pintar();
-  prueba('tras repintar siguen ahí, uno de cada', ['pourIq', 'costReport', 'consumption', 'noMatch']
+  prueba('tras repintar siguen ahí, uno de cada', ['pourIq', 'costReport', 'noMatch']
     .every(s => D.querySelectorAll('#fgStats-' + s).length === 1 && enHome('fgStats-' + s)));
   llamadas.length = 0;
   D.getElementById('cta').click();

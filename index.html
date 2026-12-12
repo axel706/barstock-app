@@ -70,7 +70,6 @@
   <link rel="stylesheet" href="styles/tables.css">
   <link rel="stylesheet" href="styles/buttons.css">
   <link rel="stylesheet" href="styles/app.css?v=sil24">
-  <link rel="stylesheet" href="styles/consumption-match.css?v=cm14">
   <link rel="stylesheet" href="styles/order-history.css">
 
   <link rel="stylesheet" href="styles/fixes.css">
@@ -86,7 +85,7 @@
   <link rel="stylesheet" href="styles/admin.css?v=adm3">
   <link rel="stylesheet" href="styles/weekly-cycle.css?v=cyc5">
   <link rel="stylesheet" href="styles/scan-count.css?v=scan19">
-  <link rel="stylesheet" href="styles/count-panel.css?v=cnt39">
+  <link rel="stylesheet" href="styles/count-panel.css?v=cnt40">
   <link rel="stylesheet" href="styles/stock-in.css?v=si2">
   <link rel="stylesheet" href="styles/dialog.css?v=dlg4">
   <link rel="stylesheet" href="styles/toolbar-pills.css?v=pill5">
@@ -468,7 +467,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261212-125243</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261212-131617</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -492,13 +491,12 @@
       <button class="bs-nav-tab" data-section="history">History</button>
       <button class="bs-nav-tab" data-section="noMatch">Unmatched</button>
       <button class="bs-nav-tab" data-section="costReport">Costs</button>
-      <button class="bs-nav-tab" data-section="consumption">Variance</button>
       <button class="bs-nav-tab" data-section="pourIq">Pour-IQ</button>
       <button class="bs-nav-tab" id="bsAdminNavTab" style="display:none;" data-section="admin">Admin</button>
     </div>
   </div>
 
-<script src="src/html/portada.js?v=1"></script>
+<script src="src/html/portada.js?v=2"></script>
 
 <script src="src/html/secciones.js?v=3"></script>
 
@@ -506,7 +504,7 @@
 
 
 
-<script src="src/html/herramientas.js?v=1"></script>
+<script src="src/html/herramientas.js?v=2"></script>
 
     <div class="status" id="statusBar">Ready.</div>
 </div>
@@ -546,7 +544,7 @@
 <!-- Saltar la semana sin contar: antes que toast-usage (el LIVE sigue el
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
-<script src="src/focus-stats.js?v=cm4"></script>
+<script src="src/focus-stats.js?v=cm5"></script>
 <script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
@@ -554,13 +552,9 @@
 <script src="src/inventory-cloud.js?v=account-wjm-5"></script>
 <script src="src/par-intelligence.js?v=tienda2"></script>
 <script src="src/par-intelligence-section.js?v=2"></script>
-<script src="src/consumption-match.js?v=cm13"></script>
-<!-- El logo dibujado, para PDF y canvas. Va antes que los tres que lo
-     usan: email-order, consumption-report y email-cost-report. -->
+<!-- El logo dibujado, para PDF y canvas. Va antes que los dos que lo
+     usan: email-order y email-cost-report. -->
 <script src="src/brand-logo.js?v=bl1"></script>
-<script src="src/consumption-report.js?v=rep9"></script>
-<script src="src/sales-fix.js?v=sf2"></script>
-<script src="src/count-fix.js?v=cf1"></script>
 <script src="src/theoretical-usage.js?v=fix7"></script>
 <script src="src/chip-glow.js"></script>
 <script src="src/no-match-cloud.js"></script>
@@ -574,7 +568,7 @@
 <script src="src/spend-by-category.js?v=sp6"></script>
 <script src="src/settings-home.js?v=sh3"></script>
 <script src="src/inventory-backup.js?v=bk1"></script>
-<script src="src/item-edit.js?v=ie2"></script>
+<script src="src/item-edit.js?v=ie3"></script>
 <script src="src/weekly-cycle.js?v=wc14"></script>
 <script src="src/count-session.js?v=cnt22"></script>
 <script src="src/count-panel.js?v=cp17"></script>
@@ -653,7 +647,7 @@
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
 <script src="src/count-report.js?v=cr9"></script>
 <!-- Arreglar lo contado desde Counts (el lápiz; teléfono y escritorio). -->
-<script src="src/count-arreglo.js?v=ca2"></script>
+<script src="src/count-arreglo.js?v=ca3"></script>
 <script src="src/pdf-cabecera.js?v=1"></script>
 <script src="src/count-export.js?v=1"></script>
 <script src="src/live-expected.js?v=le4"></script>
@@ -715,7 +709,7 @@
 <script src="src/mobile-notif.js?v=mnf12"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
 <script src="src/count-insight.js?v=cnt13"></script>
-<script src="src/count-finish.js?v=cnt27"></script>
+<script src="src/count-finish.js?v=cnt28"></script>
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
@@ -806,7 +800,7 @@
 <script src="src/pin-login.js?v=pin7"></script>
 <script src="src/wipe-location.js?v=wipe2"></script>
 <script src="src/admin-panel.js?v=adm5"></script>
-<script src="src/sections.js?v=5"></script>
+<script src="src/sections.js?v=6"></script>
 <!-- Running out del escritorio: la pantalla de mobile-running-out.js
      (más arriba) en su .section-card. Antes que desk-shell.js, que vigila
      las secciones que encuentra al montar. -->
@@ -860,10 +854,10 @@
 <script src="src/desk-tobuy.js?v=dkt1"></script>
 <script src="src/desk-orders.js?v=dko18"></script>
 <!-- Después de bsOpenSection/bsCloseSection, que son lo que llama. -->
-<script src="src/desk-shell.js?v=dk20"></script>
+<script src="src/desk-shell.js?v=dk21"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh25"></script>
+<script src="src/desk-home.js?v=dkh26"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
 <script src="src/desk-alta.js?v=dal16"></script>
@@ -878,7 +872,7 @@
 
 
 
-<script src="src/html/correos.js?v=1"></script>
+<script src="src/html/correos.js?v=2"></script>
 
 
 <script src="src/html/carga-conteo.js?v=1"></script>
