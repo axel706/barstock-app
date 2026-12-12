@@ -390,7 +390,10 @@
       item('ti-calendar-repeat', 'Wine sales last year', v.wineSalesLY != null ? d2(v.wineSalesLY) : 'Tap to type it', ' data-ly="wineSalesLY"') +
       item('ti-calendar-repeat', 'Liquor sales last year', v.liquorSalesLY != null ? d2(v.liquorSalesLY) : 'Tap to type it', ' data-ly="liquorSalesLY"') +
       (avisos.length ? '<div class="m-ipie mk-aviso">' + avisos.map(esc).join('<br>') + '</div>' : '') +
-      '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="msCostSave">Approve &amp; save week</button>';
+      // id="msSave", el de los Save de Settings: así entra en las reglas de
+      // mobile-app.css que lo dejan fijo encima del menú y en Liquid Glass
+      // (Axel, 2026-12-12). Con un id propio rodaba con la página.
+      '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="msSave">Approve &amp; save week</button>';
 
     h.querySelectorAll('[data-meta]').forEach(b => { b.onclick = () => teclear(b.dataset.meta, {
       titulo: b.dataset.meta === 'wineTarget' ? 'Wine target' : 'Liquor target', sub: 'Cost as a % of sales', unidad: '%', enteros: 2, decimales: 1 }); });
@@ -401,7 +404,7 @@
       sub: rango(p.desde, p.hasta) + ' · Toast says ' + d2(b.dataset.venta === 'wineSales' ? r.wineSales : r.liquorSales),
       unidad: 'dollars', enteros: 6, decimales: 2, inicial: v[b.dataset.venta] != null ? v[b.dataset.venta] : (b.dataset.venta === 'wineSales' ? r.wineSales : r.liquorSales) }); });
     h.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => detalleVendor(r.vendors[Number(b.dataset.v)]); });
-    const save = h.querySelector('#msCostSave');
+    const save = h.querySelector('#msSave');
     if (save) save.onclick = () => aprobar(save);
   }
 
