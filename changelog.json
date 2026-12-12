@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261211-222851",
+    "items": [
+      "Counts: a pencil fixes what was counted",
+      "Pick why: missed it, other shelf or other",
+      "The card shows the fix, who and when"
+    ]
+  },
+  {
     "build": "20261211-214439",
     "items": [
       "Each night BarStock learns each vendor's order rhythm",
@@ -184,13 +192,6 @@
     "build": "20261209-125525",
     "items": [
       "Rename a product right under its name"
-    ]
-  },
-  {
-    "build": "20261209-123527",
-    "items": [
-      "Product screen: − and + on each side of the par",
-      "Unit price label no longer cut off"
     ]
   }
 ]

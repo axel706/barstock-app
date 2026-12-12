@@ -175,8 +175,14 @@ prueba('sin esperado ni diferencia', viejo.sinCiclo && viejo.filas.every(x => x.
 prueba('sin "not counted" (sólo el ciclo sabe qué se contó)', !viejo.filas.some(x => x.estado === 'sinContar'));
 prueba('sin cascada', viejo.cascada === null && viejo.resumen.live === null);
 
-grupo('6. Sólo lee');
-prueba('ni POST, ni PATCH, ni DELETE', !/method:\s*'(POST|PATCH|DELETE)'/.test(SRC) && !/fetch\(/.test(SRC));
+grupo('6. Sólo lee (salvo el lápiz de lo contado, 2026-12-12)');
+// Lo único que escribe es arreglar(), en su bloque (test-arreglar-conteo
+// lo prueba); fuera de él, ni una escritura.
+const iA = SRC.indexOf('// ── Arreglar lo contado'), iF = SRC.indexOf('// ── Las frases');
+const RESTO = iA > 0 && iF > iA ? SRC.slice(0, iA) + SRC.slice(iF) : SRC;
+prueba('fuera de arreglar(): ni POST, ni PATCH, ni DELETE', iA > 0 && !/method:\s*'(POST|PATCH|DELETE)'/.test(RESTO) && !/fetch\(/.test(RESTO));
+const BLOQUE = iA > 0 ? SRC.slice(iA, iF) : '';
+prueba('y dentro, sólo un PATCH a live_expected (lo demás es savePourFix)', (BLOQUE.match(/method:\s*'(POST|PATCH|DELETE)'/g) || []).length === 1 && /live_expected\?cycle_id/.test(BLOQUE));
 const IDX = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 prueba('carga después de live-diagnostico (lo usa)', IDX.indexOf('src/count-report.js') > IDX.indexOf('src/live-diagnostico.js') && IDX.indexOf('src/live-diagnostico.js') > 0);
 

@@ -17,13 +17,16 @@
   //      repite, lado a lado;
   //   4. semana tras semana.
   // Las cuentas y la lectura son de count-report.js (las usará también el
-  // teléfono). Nada escribe.
+  // teléfono). Sólo escribe el lápiz de lo
+  // contado (Axel, 2026-12-12, lámina "Fix the count"): en COUNTED, abre
+  // el teclado de count-arreglo.js, el mismo del teléfono.
   //
   // Sin "Recount": no hay forma de abrir el panel de una botella fuera de
   // un conteo activo (CLAUDE.md, pendientes); un botón que no lo hace
   // sería una afordancia que miente.
 
   const CR = () => window.BarStockCountReport;
+  const A = () => window.BarStockCountArreglo;
   const DH = () => window.BarStockDeskHeader;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,6 +76,27 @@
     catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
     _cargando = false; pintar();
     const c = caja(); if (c && window.scrollTo) window.scrollTo(0, 0);
+  }
+  // Tras arreglar un producto: el mismo conteo, leído otra vez, sin
+  // perder el filtro, el orden ni dónde estaba.
+  async function recargar() {
+    if (!_sel) return;
+    const g = ++_gen, sem = _sel, top = window.scrollY || 0;
+    const t0 = caja() && caja().querySelector('.dkn-sc'), tTop = t0 ? t0.scrollTop : 0;
+    try {
+      const b = await CR().lista();
+      const r = await CR().reporte(sem, b);
+      if (g !== _gen) return;
+      _base = b; _rep = r;
+    } catch (e) {
+      if (g !== _gen) return;
+      avisar('Fixed, but could not reload the count: ' + ((e && e.message) || e));
+      return;
+    }
+    pintar();
+    const t1 = caja() && caja().querySelector('.dkn-sc');
+    if (t1) t1.scrollTop = tTop;
+    if (window.scrollTo) window.scrollTo(0, top);
   }
   function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; pintar(); if (!_base) cargarLista(); }
 
@@ -136,12 +160,15 @@
   }
   const filaHtml = (x) => {
     const d = (v) => (v == null ? '<span class="gr">—</span>' : esc(n1(v)));
+    const lapiz = A() && A().tieneLapiz(x);
+    const fx = A() ? A().texto(x) : '';
     const ck = x.check ? `<span class="dkn-ck"><i class="ti ti-check" aria-hidden="true"></i> ${esc(n1(x.check.n))} · ${esc(hora(x.check.at).split(' ')[0])}<span class="ckx"> ${esc(hora(x.check.at).split(' ').slice(1).join(' '))}${x.check.by ? ' · ' + esc(x.check.by) : ''}</span></span>` : '<span class="gr">—</span>';
-    return `<div class="dkn-tr${x.msg ? ' cw' : ''}" role="row">
+    return `<div class="dkn-tr${x.msg || fx ? ' cw' : ''}" role="row">
       <span class="nm"><b>${esc(x.item)}</b></span><span>${d(x.tenia)}</span><span>${x.entro == null ? '<span class="gr">—</span>' : (x.entro > 0 ? '+' : '') + esc(n1(x.entro))}</span>
-      <span>${x.vendido == null ? '<span class="gr">—</span>' : (x.vendido > 0 ? '−' : '') + esc(n1(x.vendido))}</span><span>${d(x.esperado)}</span><span class="c">${d(x.contado)}</span>
+      <span>${x.vendido == null ? '<span class="gr">—</span>' : (x.vendido > 0 ? '−' : '') + esc(n1(x.vendido))}</span><span>${d(x.esperado)}</span><span class="c">${d(x.contado)}${lapiz ? `<button type="button" class="dkn-fix" data-fix="${esc(x.item)}" aria-label="Fix this count" title="Fix this count"><i class="ti ti-pencil" aria-hidden="true"></i></button>` : ''}</span>
       <span>${difHtml(x)}</span>${din() ? `<span class="usd ${x.dinero < 0 ? 'am' : x.dinero > 0 ? 'ok' : ''}">${x.dinero ? esc(usdF(x.dinero)) : '<span class="gr">—</span>'}</span>` : ''}<span>${ck}</span>
-      ${x.msg ? `<span class="dkn-wy ${esc(x.msg.tono)}">${esc(x.msg.txt)}</span>` : ''}</div>`;
+      ${x.msg ? `<span class="dkn-wy ${esc(x.msg.tono)}">${esc(x.msg.txt)}</span>` : ''}
+      ${fx ? `<span class="dkn-fx"><span>${esc(fx)}</span>${lapiz ? `<button type="button" class="dkn-lk" data-fix="${esc(x.item)}">Change</button>` : ''}</span>` : ''}</div>`;
   };
 
   function filasVistas(r) {
@@ -240,6 +267,8 @@
   }
 
   function alClic(ev) {
+    const fx = ev.target.closest('[data-fix]');
+    if (fx) { if (_rep && A()) A().abrir(_rep, fx.dataset.fix, recargar); return; }
     const f = ev.target.closest('[data-cnt]');
     if (f) return abrirConteo(f.dataset.cnt);
     const a = ev.target.closest('[data-cnt-acc]');
@@ -329,5 +358,5 @@
   if (document.querySelector('.wrap')) montar();
   else document.addEventListener('DOMContentLoaded', montar);
 
-  window.BarStockDeskCounts = { montar, abierta, abrirConteo, aLista, _estado: () => ({ sel: _sel, rep: _rep, base: _base, error: _error }) };
+  window.BarStockDeskCounts = { montar, abierta, abrirConteo, aLista, _estado: () => ({ sel: _sel, rep: _rep, base: _base, error: _error }), _recargar: recargar };
 })();

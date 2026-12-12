@@ -15,7 +15,8 @@
   // tras semana.
   //
   // Aquí sólo las cuentas y la lectura: lo pintan el escritorio
-  // (desk-counts.js) y, después, el teléfono. Nada escribe.
+  // (desk-counts.js) y, después, el teléfono. Sólo escribe arreglar()
+  // (abajo), el lápiz de lo contado.
   //
   // De dónde sale cada cosa (todo ya se guarda; sin migraciones):
   //   · cada conteo: count_sessions (cuándo, tiempo activo, productos);
@@ -217,6 +218,7 @@
     if (H) for (const [item, fs] of H.porItem) if (H.orden.get(fs[0].cycle_id) === 0) fila.set(item, fs);
     const fechaPrevia = d.sesionPrevia ? fechaCorta(d.sesionPrevia.finished_at) : 'the count before';
 
+    const arreglos = new Map((d.arreglos || []).filter(z => z && z.item_name).map(z => [z.item_name, z]));
     const nombres = new Set([...ahora.keys(), ...fila.keys()]);
     // Lo que se contó la vez pasada y no esta: sólo se sabe con el ciclo,
     // que guarda una fila por producto CONTADO (live-expected.armar).
@@ -253,6 +255,13 @@
         x.entro = a && a.ordered != null ? num(a.ordered) : null; x.vendido = null; x.esperado = null;
         x.contado = w ? num(w.on_hand_start) : 0; x.dif = null; x.dinero = null; x.estado = 'sinLive';
       }
+      // Arreglar lo contado (Axel, 2026-12-12): se puede si se contó y
+      // la semana de antes tiene su fila, que es la que este conteo cerró
+      // (on_hand_end). enCiclo: tiene fila en Live vs count que arreglar.
+      x.corregible = !!(d.previa && a && x.contado != null);
+      x.enCiclo = !!f;
+      const z = arreglos.get(item);
+      if (z) x.arreglo = { antes: z.counted != null ? num(z.counted) : null, ahora: num(z.actual), motivo: z.reason || '', cuando: z.updated_at || null, por: z.created_by || '' };
       x.msg = mensaje(x, { fechaPrevia });
       filas.push(x);
     }
@@ -340,6 +349,7 @@
     const s = d.sesion || {};
     return {
       semana: d.semana, fecha: s.finished_at || null, sinCiclo: !ciclo, cicloCorto: !!(d.ciclo && !ciclo),
+      ciclo: d.ciclo ? d.ciclo.id : null,
       resumen: {
         botellas: botellas(ahora), botellasAntes: d.previa ? botellas(antes) : null,
         valor: valor(ahora), valorAntes: d.previa ? valor(antes) : null,
@@ -382,7 +392,7 @@
     });
   }
 
-  // ── Leer (sólo lee) ──────────────────────────────────────────────────
+  // ── Leer ──────────────────────────────────────────────────
   const R = () => window.BarStockRest;
   const loc = () => window.BarStockInventoryCloud && window.BarStockInventoryCloud.fetchLocationId
     ? window.BarStockInventoryCloud.fetchLocationId() : Promise.resolve(null);
@@ -426,11 +436,15 @@
     const semanasLeer = [semana].concat(previa ? [previa.semana] : []);
     const fotos = await R().leerTodo('inventory_snapshots?location_id=eq.' + encodeURIComponent(l) +
       '&week_start=in.(' + semanasLeer.join(',') + ')&select=week_start,item_name,on_hand_start,ordered&order=id.asc');
+    // Lo que ya se arregló de este conteo: count_corrections guarda la
+    // semana que el conteo CERRÓ, la de antes (savePourFix).
+    const arreglos = previa ? await R().leerTodo('count_corrections?location_id=eq.' + encodeURIComponent(l) +
+      '&week_start=eq.' + previa.semana + '&select=item_name,counted,actual,reason,updated_at,created_by&order=item_name.asc') : [];
     const ciclo = cicloDe(ss[i].sesion, b.ciclos);
     const ciclos = ciclo ? b.ciclos.filter(c => String(c.cycle_end) <= String(ciclo.cycle_end)).slice(0, SEMANAS + 1) : [];
     const master = (window.state && Array.isArray(window.state.master)) ? window.state.master : [];
     const rep = armarReporte({ semana, previa: previa && previa.semana, sesion: ss[i].sesion, sesionPrevia: previa && previa.sesion,
-      fotos, ciclo, ciclos, filas: b.filas, master });
+      fotos, ciclo, ciclos, filas: b.filas, master, arreglos });
     rep.semanas = armarSemanas(b.ciclos, b.filas, rep.sinCiclo ? null : ciclo);
     rep.anterior = previa ? previa.semana : null;
     // La fecha del conteo de antes: el archivo exportado dice "Since the
@@ -439,6 +453,67 @@
     rep.siguiente = i > 0 ? ss[i - 1].semana : null;
     rep.reconteos = ss[i].reconteos;
     return rep;
+  }
+
+  // ── Arreglar lo contado (Axel, 2026-12-12, lámina "Fix the count") ──
+  //
+  // Lo ÚNICO de Counts que escribe. Es el "Fix the count" de Variance
+  // (theoretical-usage.savePourFix, el mismo, sin copia): guarda el número
+  // real en la semana que el conteo cerró (on_hand_end_adjusted y su
+  // poured; on_hand_end se queda con lo contado), lo pone de inicio de la
+  // semana siguiente, sube el on-hand de hoy si esa semana es la abierta
+  // y lo apunta en count_corrections con el motivo y quién. Aquí, además,
+  // lo contado de la fila de Live vs count de ESTE conteo, para que su
+  // diferencia (la calcula Postgres) diga la verdad.
+  const MOTIVOS = ['Missed it', 'Other shelf', 'Other'];
+  const quien = () => { const g = window.BarStockGuest; return (g && g.nombre && g.nombre()) || ''; };
+
+  async function leerFila(ruta) {
+    const c = cfg();
+    const r = await fetch(c.SUPABASE_URL + '/rest/v1/' + ruta, { headers: { apikey: c.SUPABASE_KEY, Authorization: 'Bearer ' + c.SUPABASE_KEY } });
+    if (!r.ok) throw new Error((await r.text()) || ('HTTP ' + r.status));
+    return r.json();
+  }
+
+  // Lo que pinta la hoja antes de guardar: la semana que se arregla.
+  async function antesDeArreglar(rep, item) {
+    const TU = window.BarStockTheoreticalUsage;
+    if (!TU || !TU.previewPourFix) throw new Error('The fix module did not load. Reload the app.');
+    if (!rep || !rep.anterior) throw new Error('This count has no week before it.');
+    const p = await TU.previewPourFix(rep.anterior, item, 0);
+    if (!p || p.counted == null) throw new Error('This count has no closing row for ' + item + '.');
+    return p;
+  }
+
+  async function arreglar(rep, item, val, motivo) {
+    const TU = window.BarStockTheoreticalUsage;
+    if (!TU || !TU.savePourFix) throw new Error('The fix module did not load. Reload the app.');
+    const x = rep && (rep.filas || []).find(f => f.item === item);
+    if (!x || !x.corregible) throw new Error('This product cannot be fixed from this count.');
+    if (MOTIVOS.indexOf(motivo) < 0) throw new Error('Pick a reason.');
+    const v = r2(Number(val));
+    if (!(v >= 0)) throw new Error('That number is not valid.');
+    const master = (window.state && Array.isArray(window.state.master)) ? window.state.master : [];
+    const m = master.find(r => r && r.item === item);
+    const out = await TU.savePourFix(rep.anterior, item, m ? m.code : '', v, motivo, quien());
+    // savePourFix no mira las respuestas: se lee de vuelta lo guardado.
+    const l = await loc();
+    const vuelta = await leerFila('inventory_snapshots?location_id=eq.' + encodeURIComponent(l) + '&week_start=eq.' + rep.anterior +
+      '&item_name=eq.' + encodeURIComponent(item) + '&select=on_hand_end_adjusted');
+    if (!vuelta.length || Math.abs(num(vuelta[0].on_hand_end_adjusted) - v) > 0.001) throw new Error('The fix did not save. Try again.');
+    if (rep.ciclo && x.enCiclo) {
+      const c = cfg();
+      const r = await fetch(c.SUPABASE_URL + '/rest/v1/live_expected?cycle_id=eq.' + encodeURIComponent(rep.ciclo) +
+        '&item_name=eq.' + encodeURIComponent(item), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', apikey: c.SUPABASE_KEY, Authorization: 'Bearer ' + c.SUPABASE_KEY, Prefer: 'return=minimal' },
+        body: JSON.stringify({ counted: v })
+      });
+      if (!r.ok) throw new Error('Saved the count, but not Live vs count: ' + ((await r.text()) || r.status));
+    }
+    if (out && out.live && window.BarStockLiveCache && window.BarStockLiveCache.caducar) window.BarStockLiveCache.caducar();
+    if (TU.invalidateWeeks) TU.invalidateWeeks();
+    return out;
   }
 
   // ── Las frases (el escritorio y el teléfono dicen lo mismo) ───────────
@@ -480,5 +555,5 @@
     return `${c.antesTodo != null ? `The whole count: ${u(c.antesTodo)} last time, ${u(c.contadoTodo)} now. ` : ''}Of what Toast sells: ${u(c.antes)} at the last count, ${u(c.entro)} came in, Toast sold ${u(c.vendido)} → Live expected ${u(c.esperado)}; counted ${u(c.contado)}, ${u(c.contado - c.esperado)} ${c.contado - c.esperado < 0 ? 'less' : 'more'} than expected (short and more together).${(c.contadoResto || 0) > 0 ? ` The other ${u(c.contadoResto)} has no Live to compare.` : ''}`;
   }
 
-  window.BarStockCountReport = { frase, fraseCascada, usd, veDinero, btl, val, cant, semanas, cicloDe, armarLista, armarReporte, armarSemanas, mensaje, lista, reporte, fechaCorta, SEMANAS, SEGUIDAS };
+  window.BarStockCountReport = { arreglar, antesDeArreglar, MOTIVOS, frase, fraseCascada, usd, veDinero, btl, val, cant, semanas, cicloDe, armarLista, armarReporte, armarSemanas, mensaje, lista, reporte, fechaCorta, SEMANAS, SEGUIDAS };
 })();

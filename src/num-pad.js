@@ -22,6 +22,10 @@
   //     unidad,                      'bottles' por defecto
   //     boton: (v) => 'Save · 6 on the shelf',   el texto del botón con v
   //     nota,                        la línea de abajo (opcional)
+  //     extra,                       HTML bajo el número (opcional; lo
+  //                                  pone quien llama, ya escapado)
+  //     alCambiar: (n|null, hoja) =>  a cada tecla, con el número limpio
+  //                                  (null si no vale); opcional
   //     guardar: async (n) => ({ ok, error })    cierra si ok
   //   })
 
@@ -47,6 +51,7 @@
         <div class="m-kp-t">${esc(o.titulo || '')}</div>
         ${o.sub ? `<div class="m-kp-s">${o.sub}</div>` : ''}
         <div class="m-kp-d"><span class="m-kp-n"></span><small>${esc(o.unidad || 'bottles')}</small></div>
+        ${o.extra || ''}
         <div class="m-kp">
           ${teclas.map(k => k
             ? `<button type="button" class="m-kp-k" data-k="${k}" aria-label="${k === 'del' ? 'Delete' : k}">${k === 'del' ? '&#9003;' : k}</button>`
@@ -71,6 +76,7 @@
       save.disabled = !valido();
       // El botón dice el número limpio: "6." a medio escribir es 6.
       save.textContent = valido() ? etiqueta(String(Number(v))) : 'Save';
+      if (o.alCambiar) { try { o.alCambiar(valido() ? Number(v) : null, h); } catch (e) { console.warn('[num-pad]', e); } }
     };
     h.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => {
       const k = b.dataset.k;
@@ -97,7 +103,7 @@
       cerrar();
     };
     pinta();
-    return { cerrar };
+    return { cerrar, hoja: h };
   }
 
   window.BarStockNumPad = { abrir };
