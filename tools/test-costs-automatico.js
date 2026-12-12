@@ -38,6 +38,28 @@ const esperar = (ms) => new Promise(r => setTimeout(r, ms || 0));
 
 const LOC = '11111111-1111-1111-1111-111111111111';
 
+// El botón Approve & save week, fijo encima del menú y en Liquid Glass
+// como los Save de Settings (Axel, 2026-12-12, captura: "El boton deberia
+// estar fijo encima del menu, ya sabes como, liquid glass"). Salió con un
+// id propio (#msSave) que no estaba en las listas de mobile-app.css,
+// así que rodaba con la página y sin vidrio. Se mira en el CSS de verdad:
+// el id del botón tiene que estar en la regla fixed, en la del vidrio y
+// en la del relleno azul.
+function botonFijo() {
+  grupo('el botón Approve & save week, fijo y en Liquid Glass');
+  const js = leer('src/mobile-costs.js'), css = leer('styles/mobile-app.css');
+  const m = js.match(/<button type="button" class="m-set-save" id="(\w+)">Approve &amp; save week<\/button>/);
+  const id = m && m[1];
+  prueba('el botón tiene id y va después del hueco', !!id && /m-tx-hueco"><\/div><button type="button" class="m-set-save" id="/.test(js), id);
+  const listas = (re) => [...css.matchAll(re)].map(x => x[1].split(',').map(t => t.trim()));
+  const fijo = listas(/#mScreens :is\(([^)]*)\) \{\s*position: fixed;/g);
+  const vidrio = listas(/body\.m-shell #mScreens :is\(\.m-cf-b, ([^)]*)\),/g);
+  const azul = listas(/body\.m-shell #mScreens :is\(([^)]*)\),\s*body\.m-shell #mTabs \.m-tab\.on \{\s*color: #f0f9ff;/g);
+  prueba('fijo encima del menú (position: fixed)', !!id && fijo.some(l => l.includes('#' + id)), id);
+  prueba('con el vidrio de los botones de abajo', !!id && vidrio.some(l => l.includes('#' + id)), id);
+  prueba('y el relleno azul del botón principal', !!id && azul.some(l => l.includes('#' + id)), id);
+}
+
 // ── Una semana de Crown en pequeño: Nov 30 – Dec 6 ──────────────────────
 const TIPOS = { P1: 'LIQUOR', P2: 'WINE', P3: 'LIQUOR', P4: 'LIQUOR' };   // P5 es comida: no viene
 const ENLACES = [{ product_id: 'P1', item_name: "Tito's Vodka" }, { product_id: 'P2', item_name: 'Cab Sauv' }, { product_id: 'P3', item_name: 'Jameson' }];
@@ -224,6 +246,7 @@ async function abrirCosts(w) {
 }
 
 (async () => {
+  botonFijo();
   grupo('More › Costs: la semana que espera, las barras y las aprobadas');
   {
     const w = await pantalla();
@@ -251,7 +274,7 @@ async function abrirCosts(w) {
     prueba('Banquet Beverage no se enseña', !/Banquet/i.test(tr));
     prueba('dice el día sin Toast y el día después del descuento', /No Toast sales for Sun Dec 6/.test(tr) && /1 day is after discounts/.test(tr), tr.slice(-700));
     prueba('dice lo que quedó fuera', /Left out: Whole Foods · Strawberries, Fresh \$32\.97/.test(tr));
-    const save = r.querySelector('#msCostSave');
+    const save = r.querySelector('#msSave');
     prueba('el botón Approve & save week, encima del menú', !!save && /Approve & save week/.test(save.textContent) && !!r.querySelector('.m-tx-hueco'));
 
     // Teclear el licor del año pasado con el teclado de dinero.
@@ -263,7 +286,7 @@ async function abrirCosts(w) {
     prueba('lo tecleado sale en la revisión', /\$123,456\.55/.test(pantallaDe(w, 'costs').textContent));
 
     // Aprobar.
-    pantallaDe(w, 'costs').querySelector('#msCostSave').click();
+    pantallaDe(w, 'costs').querySelector('#msSave').click();
     for (let i = 0; i < 40; i++) { await esperar(5); if (w.__pet.some(p => p.metodo === 'POST')) break; }
     await esperar(20);
     const posts = w.__pet.filter(p => p.metodo === 'POST' && /cost_reports/.test(p.url));
@@ -277,7 +300,7 @@ async function abrirCosts(w) {
       c && c.vendors.some(v => v.name === 'LOOP / PLCB' && v.liquor === 100 && v.wine === 0) && c.vendors.some(v => v.name === 'TRANSFERS' && v.liquor === -60), JSON.stringify(c && c.vendors));
     prueba('y una nota de dónde salió', c && /MarginEdge/.test(c.notes) && /approved on the phone/.test(c.notes), c && c.notes);
     const tras = pantallaDe(w, 'costs').textContent.replace(/\s+/g, ' ');
-    prueba('después, la semana aprobada con su palomita', /Approved/.test(tras) && !!pantallaDe(w, 'costs').querySelector('.mk-ok') && !pantallaDe(w, 'costs').querySelector('#msCostSave'), tras.slice(0, 300));
+    prueba('después, la semana aprobada con su palomita', /Approved/.test(tras) && !!pantallaDe(w, 'costs').querySelector('.mk-ok') && !pantallaDe(w, 'costs').querySelector('#msSave'), tras.slice(0, 300));
     prueba('y ya no espera revisión', !(w.BarStockMobileCosts._estado().datos || {}).pend);
   }
 
@@ -288,7 +311,7 @@ async function abrirCosts(w) {
     h.querySelector('[data-rev]').click(); await esperar(5);
     // Mientras tanto, el escritorio la guardó.
     w.__reportes.push({ id: 'escritorio', period_from: '2026-11-30', period_to: '2026-12-06', total_wine: 1, total_liquor: 1, wine_sales: 1, liquor_sales: 1, wine_target: '24', liquor_target: '15', vendors: [], created_at: '2026-12-12T14:00:00Z' });
-    pantallaDe(w, 'costs').querySelector('#msCostSave').click();
+    pantallaDe(w, 'costs').querySelector('#msSave').click();
     for (let i = 0; i < 40; i++) { await esperar(5); if (w.__toasts.length) break; }
     prueba('no hay POST', !w.__pet.some(p => p.metodo === 'POST'));
     prueba('lo dice y abre la guardada', /already saved/.test(w.__toasts.join()) && w.BarStockMobileCosts._estado().sel === 'escritorio', w.__toasts.join());

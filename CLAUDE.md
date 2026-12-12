@@ -4190,6 +4190,11 @@ pestaña Costs en el Home (opción A).
   la misma tabla y forma que el escritorio; antes relee la lista para no
   guardar dos veces. Todo es dinero: sin `ver_dinero` no sale en More y
   la pestaña del Home va con el candado. La pestaña lee sólo al abrirse.
+- El botón Approve & save week lleva `id="msSave"`, el de los Save de
+  Settings, para entrar en las reglas de `mobile-app.css` que lo dejan
+  fijo encima del menú y en Liquid Glass (Axel, 2026-12-12). Un botón
+  de abajo con id nuevo tiene que entrar en esas listas o reusar un id
+  que ya esté; si no, rueda con la página.
 - Pruebas: `test-costs-automatico` y el grupo 049 de `test-toast-api`.
 
 ## Pendientes conocidos
