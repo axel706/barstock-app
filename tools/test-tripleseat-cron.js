@@ -158,6 +158,32 @@ const res = { code: 0, body: null, setHeader() {}, status(c) { this.code = c; re
 await handler({ method: 'POST', headers: {}, query: {}, body: { action: 'refrescar' } }, res);
 prueba('la acción `refrescar` de TripleSeat lo hace', res.code === 200 && res.body && res.body.ok, JSON.stringify(res.body));
 
+grupo('6b. Refresh sigue si la última carga dejó eventos sin leer con la hoja de hoy');
+// Axel, 2026-12-12: la hoja de Jockey llegó después de la carga de la
+// mañana. Todos los eventos quedan con la versión vieja de las hojas, y
+// una carga sólo lee los que caben en PRESUPUESTO_MS: Refresh tiene que
+// poder seguir aunque la última carga sea de hace un minuto.
+detalles[4] = det(4, 15361, 'Silver Open Bar', 300);
+const T6 = AHORA + 5 * 3600000;
+r = await cargar({ ahora: T6 });
+prueba('una carga completa dice que no queda ninguno', r.ok && r.pendientes === 0, JSON.stringify(r));
+const f3 = tabla.get(3);
+tabla.set(3, Object.assign({}, f3, { paquetes_v: 'hojavieja' }));
+pedidos = []; buscadas = 0;
+r = await C.refrescar({ ahora: T6 + 60000, hoy: HOY });
+prueba('con un evento leído con otra hoja, al minuto Refresh sí lo relee', r.ok && !r.reciente && pedidos.includes(3) && (tabla.get(3) || {}).paquetes_v === C.VERSION,
+  JSON.stringify({ r, pedidos, f: tabla.get(3) }));
+busqueda.push(ev(7, 15361, '2026-12-09', 70));
+detalles[7] = det(7, 15361, 'Gold Open Bar', 900);
+r = await cargar({ ahora: T6 + 2 * 60000, presupuestoMs: -1 });
+prueba('sin tiempo para todos, la carga dice cuántos quedan', r.ok && r.pendientes === 1, JSON.stringify(r));
+pedidos = []; buscadas = 0;
+r = await C.refrescar({ ahora: T6 + 3 * 60000, hoy: HOY });
+prueba('   y Refresh sigue con ellos aunque la carga sea de hace un minuto', r.ok && !r.reciente && pedidos.includes(7) && r.pendientes === 0, JSON.stringify({ r, pedidos }));
+pedidos = []; buscadas = 0;
+r = await C.refrescar({ ahora: T6 + 4 * 60000, hoy: HOY });
+prueba('   con todo leído, a los pocos minutos no le pregunta a TripleSeat', r.ok && r.reciente && buscadas === 0, JSON.stringify({ r, buscadas }));
+
 grupo('7. el cron');
 const fs = require('fs');
 const { cronTripleseat } = C;

@@ -346,7 +346,16 @@ deciden las pestañas. All products abre en Products y Full report en
 Money, en la misma semana y día. Prueba: `test-ventas-lista`. TripleSeat (`pintarTrip`): Events |
 Bottles, la semana desde hoy y las tres siguientes (cada una se lee al ir
 a ella), invitados con ≈ botellas y lo de más (eventos-pedido), All
-events (la pantalla) y "Order N extra". MarginEdge (`pintarMe`): Invoices
+events (la pantalla) y "Order N extra". **Refresh al pie** (Axel,
+2026-12-12: subió la hoja de Jockey y los eventos seguían "Bar ?" hasta la
+carga de la mañana): llama `eventos-pedido.refrescar` (el `refrescar` de
+lib/tripleseat-cron), gira mientras lee, dice en un toast qué pasó y relee
+la semana. Con "Order N extra" va sólo el ícono (no cabe). El servidor no
+salta la lectura "reciente" (10 min) si la última carga dejó eventos
+PENDIENTES (`pendiente`: sin leer por tiempo o leídos con otra `VERSION`
+de las hojas; un 429/404 no cuenta) y `cargar` dice cuántos quedan
+(`pendientes`): el toast pide tocar otra vez. Prueba: 6b de
+`test-tripleseat-cron` y el de Refresh de `test-home-secciones`. MarginEdge (`pintarMe`): Invoices
 | Vendors ("Vendors" y no "Categories" de la lámina: casi nada tiene
 categoría), todo de UNA lectura, la de Spent this cycle
 (`mobile-invoices.resumen`, que da también cada factura), el estado de
