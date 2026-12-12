@@ -78,7 +78,12 @@ const A = w.BarStockAlta;
   A.aceptar(x);
   prueba('aceptar rellena lo vacío', x.vendor === 'SOUTHERN' && x.category === 'Whiskey' && x.bottleSizeMl === 1000);
   prueba('…y no pisa lo puesto a mano', x.value === 30);
-  prueba('lo que falta: el código (el par no cuenta)', JSON.stringify(A.faltan(x)) === '["code"]', JSON.stringify(A.faltan(x)));
+  // El par cuenta como lo que falta (Axel, 2026-12-12): es de cada
+  // restaurante, se pide en Setup y nunca se propone de otra locación.
+  prueba('lo que falta: el código y el par', JSON.stringify(A.faltan(x)) === '["code","suggested"]', JSON.stringify(A.faltan(x)));
+  prueba('el par nunca se propone de otra locación', !('suggested' in x.sug) && !('suggested' in A.fila({ item: 'Jameson Irish Whiskey', code: '' }, idx).sug));
+  x.suggested = 4;
+  prueba('con el par puesto, sólo el código', JSON.stringify(A.faltan(x)) === '["code"]', JSON.stringify(A.faltan(x)));
   prueba('UNKNOWN cuenta como sin vendor', A.faltan(A.fila({ item: 'Nuevo' }, idx)).includes('vendor'));
 
   grupo('4. Las otras locaciones, paginadas y completas');

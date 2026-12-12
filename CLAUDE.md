@@ -3744,8 +3744,8 @@ contestó Supabase. Prueba: `test-alta-asistente`.
 (pegados, uno por renglón o dos columnas de Excel con el código; o el
 master con `parseFile`), "Add N products" con `alta.anadir` (sólo lo que
 no está) y relee el inventario (`inventory-realtime.recargar`). Luego una
-fila por producto: código, vendor, precio, categoría y botella; el par,
-"—" (empieza sin pares). Lo propuesto de otras locaciones (`alta.indice`
+fila por producto: código, vendor, precio, categoría, botella y el par
+(desde el 2026-12-12, abajo "El par en Setup"; antes "—"). Lo propuesto de otras locaciones (`alta.indice`
 de `leerOtras`) va en azul y cursiva, sólo en lo vacío, con "like Crown
 Tavern" o "new to the account"; "Use" por fila y "Accept N suggestions"
 (de cuatro en cuatro, con su avance). **Cada campo se guarda solo**:
@@ -3922,6 +3922,22 @@ MarginEdge igual que en el escritorio (la lista, Connect por el
 servidor y su avance) y TripleSeat, si tiene su hoja. "Next: People ›" abre su panel. La banda
 de Setup dice cuántos pasos de los que cuentan están listos ("2 of 4
 steps ready").
+
+**El par en Setup** (Axel, 2026-12-12, lámina "Setup · the Par", A: al
+cargar sólo los nombres, el paso 2 pedía código, vendor, precio, categoría
+y botella, pero no el par; "entre las principales, fácil de poner y grande
+y visualmente accesible"). En el teléfono es el PRIMER campo de la
+tarjeta: − / el número / +, grandes (`.m-altp-par`), y tocar el número
+abre el teclado de la app (`BarStockNumPad`, sin `<input>`: nada de zoom
+de iOS); en el escritorio, una columna de la tabla (`.alt-par`, también
+con menos de 1100 px). **El par cuenta como lo que falta** (`CAMPOS` de
+alta-locacion lleva `suggested`): lo que sólo tenía el par vacío vuelve a
+la cola de uno en uno. **Y nunca se propone de otra locación** (Axel: "el
+par es adaptado a cada restaurante"): `indice` no lo lee y no hay "Use" ni
+azul para él; lo demás sí se sigue proponiendo. Se guarda como cualquier
+campo (`guardarUno` → un PATCH de `suggested`, en botellas enteras).
+Prueba: 3p de `test-alta-telefono` y los del par de `test-alta-tabla` y
+`test-alta-locacion`.
 
 **La bienvenida** (Axel, 2026-12-02, lámina "the welcome (W2)", A: "el
 logo de BarStock en lugar del emoji y una descripción breve de todo lo

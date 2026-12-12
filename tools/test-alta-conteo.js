@@ -56,7 +56,7 @@ function montar(o) {
   return { w, D: w.document, hecho, oyentes, cerrar: () => { cerrado = true; } };
 }
 const listo = async () => { await espera(40); };
-const P = (n, x) => Object.assign({ name: n, code: 'STN1', vendor: 'SOUTHERN', value: 20, category: 'Vodka', bottleSizeMl: 750 }, x || {});
+const P = (n, x) => Object.assign({ name: n, code: 'STN1', vendor: 'SOUTHERN', value: 20, category: 'Vodka', bottleSizeMl: 750, suggested: 4 }, x || {});
 
 (async () => {
   grupo('1. Los productos, sin bloquear');

@@ -623,12 +623,38 @@
         <h3 class="m-altp-nm">${esc(r.item)}</h3>
         ${de.length ? `<div class="gr">like ${esc(de.map(x => corto(x)).join(', '))}</div>` : ''}
         ${hay > 1 ? '<button type="button" class="m-altp-todo" data-p="usar">Use the suggestions</button>' : ''}
+        ${lb('suggested', 'PAR')}${parP(r)}
         ${lb('code', 'CODE')}<input class="m-altp-in" id="mapCode" value="${esc(r.code || '')}" placeholder="Code" autocomplete="off" autocapitalize="characters">
         ${lb('vendor', 'VENDOR')}<div class="m-altp-chs">${vs.map(v => chip('data-pv', v, v, v === r.vendor)).join('')}${usa('vendor', sug.vendor)}</div>
         ${lb('value', 'PRICE')}<input class="m-altp-in" id="mapPrecio" inputmode="decimal" value="${r.value ? esc(r.value) : ''}" placeholder="$0.00" autocomplete="off"><div class="m-altp-chs">${usa('value', '$' + Number(sug.value || 0).toFixed(2))}</div>
         ${lb('category', 'CATEGORY')}<div class="m-altp-chs">${cats.map(c => chip('data-pc', c, c, c === r.category)).join('')}${usa('category', sug.category)}</div>
         ${lb('bottleSizeMl', 'BOTTLE')}<div class="m-altp-chs">${A().BOTELLAS.map(b => chip('data-pb', b[0], b[1], Number(r.bottleSizeMl) === b[0])).join('')}${usa('bottleSizeMl', A().botella(sug.bottleSizeMl))}</div>
       </div>`;
+  }
+  // El par, lo primero y grande (Axel, 2026-12-12, lámina "Setup · the Par",
+  // A: "entre las principales, fácil de poner y grande"): − y + del tamaño
+  // de un dedo y el número en medio, que abre el teclado de la app (sin
+  // <input>: nada de zoom de iOS). Sin "Use … like Crown": el par es de cada
+  // restaurante. El − y el + van en texto, no con iconos: del tamaño de la
+  // cifra y sin esperar a la fuente de iconos.
+  function parP(r) {
+    const n = Math.max(0, Math.round(Number(r.suggested) || 0));
+    return `
+      <div class="m-altp-par">
+        <button type="button" data-ppar="-1" aria-label="Lower the par"${n > 0 ? '' : ' disabled'}>−</button>
+        <button type="button" class="m-altp-parn${n > 0 ? '' : ' vacio'}" data-p="parnum" aria-label="Par ${n > 0 ? n : 'not set'}: type it">${n > 0 ? `<b>${n}</b><small>bottle${n === 1 ? '' : 's'}</small>` : '<b>—</b><small>Set the par</small>'}</button>
+        <button type="button" data-ppar="1" aria-label="Raise the par">+</button>
+      </div>`;
+  }
+  // Se ve al momento y se guarda en la fila de siempre: dos toques seguidos
+  // no se pisan (cada guardado lleva el número de ese momento). Si falla,
+  // vuelve el de antes y se dice.
+  function guardarPar(r, n) {
+    const antes = r.suggested;
+    r.suggested = Math.max(0, Math.round(n));
+    const v = r.suggested;
+    pintar();
+    return enFilaP(() => A().guardarUno(r, 'suggested', v).catch(e => { r.suggested = antes; throw e; }));
   }
   function pintarP() {
     const p = _p, m = master();
@@ -642,7 +668,7 @@
     if (!m.length || p.pegar) {
       const res = p.res;
       _el.innerHTML = `
-        <p class="m-alta-exp">Paste the names, one per line (a list copied from Excel works). Only the name is needed: code, vendor, price, category and bottle come next, one product at a time.</p>
+        <p class="m-alta-exp">Paste the names, one per line (a list copied from Excel works). Only the name is needed: par, code, vendor, price, category and bottle come next, one product at a time.</p>
         ${err}
         <textarea class="m-altp-in m-altp-ta" id="mapNombres" rows="8" placeholder="Tito's Handmade&#10;Aperol&#10;Jameson">${esc(p.texto || '')}</textarea>
         <p class="m-alta-exp" id="mapCuenta">${res ? `${res.total} names · <b>${res.nuevos.length} new</b>${res.yaEstan.length ? ` · ${res.yaEstan.length} already here` : ''}` : ''}</p>
@@ -655,7 +681,7 @@
     if (p.i >= cola.length) {
       _el.innerHTML = `
         <div class="m-alta-car m-altp"><h3 class="m-altp-nm">${listos === m.length ? `All ${m.length} products are ready` : `${listos} of ${m.length} ready`}</h3>
-        <div class="gr">${listos === m.length ? 'Code, vendor, price, category and bottle for every product.' : 'What is still missing can be finished later: the count works without a price.'}</div></div>
+        <div class="gr">${listos === m.length ? 'Par, code, vendor, price, category and bottle for every product.' : 'What is still missing can be finished later: the count works without a price.'}</div></div>
         ${err}
         <button type="button" class="m-alta-link" data-p="mas">+ Add more names</button>
         <div class="m-tx-hueco"></div>
@@ -682,7 +708,7 @@
   }
   function alTocarP(ev) {
     const p = _p;
-    const b = ev.target.closest('[data-p], [data-pv], [data-pc], [data-pb], [data-pusa]');
+    const b = ev.target.closest('[data-p], [data-pv], [data-pc], [data-pb], [data-pusa], [data-ppar]');
     if (!b || b.disabled) return;
     const cola = p.cola.filter(filaDe);
     const r = cola[p.i] ? filaDe(cola[p.i]) : null;
@@ -698,6 +724,18 @@
     if (d.pv) return enFilaP(() => A().guardarUno(r, 'vendor', d.pv));
     if (d.pc) return enFilaP(() => A().guardarUno(r, 'category', d.pc));
     if (d.pb) return enFilaP(() => A().guardarUno(r, 'bottleSizeMl', d.pb));
+    if (d.ppar) return guardarPar(r, (Number(r.suggested) || 0) + Number(d.ppar));
+    if (d.p === 'parnum') {
+      const K = window.BarStockNumPad;
+      if (!K || !K.abrir) return;
+      const n = Math.round(Number(r.suggested) || 0);
+      K.abrir({
+        titulo: r.item, sub: 'Par · how many bottles this restaurant keeps',
+        inicial: n > 0 ? String(n) : '', medias: false, cero: false,
+        boton: (v) => 'Par ' + v,
+        guardar: async (v) => { await guardarPar(r, v); return p.error ? { ok: false, error: p.error } : { ok: true }; }
+      });
+    }
   }
   function anadirP() {
     const p = _p, res = p.res;

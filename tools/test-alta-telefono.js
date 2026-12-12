@@ -43,7 +43,7 @@ const grupo = t => console.log('\n' + t);
 const espera = (ms) => new Promise(r => setTimeout(r, ms || 0));
 const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 
-const P = (n, x) => Object.assign({ item: n, name: n, code: 'STN1', vendor: 'SOUTHERN', value: 20, category: 'Vodka', bottleSizeMl: 750 }, x || {});
+const P = (n, x) => Object.assign({ item: n, name: n, code: 'STN1', vendor: 'SOUTHERN', value: 20, category: 'Vodka', bottleSizeMl: 750, suggested: 4 }, x || {});
 function montar(o) {
   o = o || {};
   const dom = new JSDOM(`<!doctype html><html><body class="m-shell"><div id="mScreens"></div><button id="mMoreAlta" hidden></button></body></html>`,
@@ -210,6 +210,30 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     D.getElementById('maGo').click();
     await listo();
     prueba('Back to Setup vuelve a la lista de pasos', !!fila(D, 1) && banda.at(-1).startsWith('Setup Jockey'));
+  }
+  grupo('3p. El par, grande y el primero (Axel, 2026-12-12, lámina "Setup · the Par", A)');
+  {
+    const { w, D, guardados } = montar({ master: [P('Aperol', { suggested: 0 })] });
+    await listo();
+    fila(D, 2).click();
+    await listo();
+    const Z = () => D.querySelector('.m-alta');
+    const lbs = [...Z().querySelectorAll('.m-altp-lb')].map(txt);
+    prueba('PAR es el primer campo, antes del código', lbs[0] === 'PAR' && lbs[1] === 'CODE', lbs.join(','));
+    prueba('sin par, en ámbar y "Set the par"', [...Z().querySelectorAll('.m-altp-lb.am')].map(txt).join(',') === 'PAR' && /Set the par/.test(txt(Z().querySelector('.m-altp-par'))));
+    prueba('el − no baja de 0', Z().querySelector('[data-ppar="-1"]').disabled);
+    prueba('el par nunca se propone (ni su "Use")', !Z().querySelector('[data-pusa="suggested"]'));
+    Z().querySelector('[data-ppar="1"]').click();
+    await listo();
+    prueba('+ guarda el par: un PATCH sólo de suggested', JSON.stringify(guardados.at(-1)) === JSON.stringify(['campos', 'Aperol', '{"suggested":1}']), JSON.stringify(guardados.at(-1)));
+    prueba('…y se ve: 1 bottle, sin ámbar', /^1\s*bottle$/.test(txt(Z().querySelector('.m-altp-parn'))) && !Z().querySelector('.m-altp-lb.am'));
+    let pad = null;
+    w.BarStockNumPad = { abrir: (o) => { pad = o; } };
+    Z().querySelector('[data-p="parnum"]').click();
+    prueba('tocar el número abre el teclado, sin medias', !!pad && pad.medias === false && pad.inicial === '1');
+    const res = await pad.guardar(12);
+    await listo();
+    prueba('el teclado guarda el par escrito', res.ok === true && JSON.stringify(guardados.at(-1)) === JSON.stringify(['campos', 'Aperol', '{"suggested":12}']) && /^12\s*bottles$/.test(txt(Z().querySelector('.m-altp-parn'))), JSON.stringify(guardados.at(-1)));
   }
   {
     const { w, D, guardados } = montar({ master: [] });

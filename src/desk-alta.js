@@ -180,7 +180,7 @@
         <input class="alz-in${am('value')}${sug.value ? ' sug' : ''}" data-c="value" inputmode="decimal" value="${r.value ? esc(r.value) : ''}" placeholder="${sug.value ? '$' + esc(Number(sug.value).toFixed(2)) : 'Price'}" aria-label="Price">
         <select class="alz-in${am('category')}${sug.category ? ' sug' : ''}" data-c="category" aria-label="Category">${cOps}</select>
         <select class="alz-in${am('bottleSizeMl')}${sug.bottleSizeMl ? ' sug' : ''}" data-c="bottleSizeMl" aria-label="Bottle">${bOps}</select>
-        <span class="alt-par" title="Par starts empty: Pour·IQ suggests it after the counts">—</span>
+        <input class="alz-in alt-par${am('suggested')}" data-c="suggested" inputmode="numeric" value="${Number(r.suggested) > 0 ? esc(Math.round(Number(r.suggested))) : ''}" placeholder="Par" aria-label="Par">
         ${hay ? '<button type="button" class="alz-chip alt-usar" data-usar title="Use the suggestions of this row">Use</button>' : falta.length ? '<span></span>' : '<span class="alt-ok">✓</span>'}
       </div>`;
   }
@@ -215,7 +215,7 @@
     const conSug = m.filter(r => Object.keys(sugDe(r).sug).length).length;
     const ap = A().aprender(m, _descartados)[0];
     const head = `
-      <p class="alz-exp">${m.length ? '' : 'First the names: paste them, or upload the master (the name column is enough). Then fill the table below. '}<b>Vendor comes from the code</b> with ${esc(l)}'s rules from step 1; price, category and bottle are <span class="alt-sugtxt">suggested</span> from the same name in your other locations. Par starts empty: Pour·IQ suggests it after the counts. Each change is saved as you go.</p>`;
+      <p class="alz-exp">${m.length ? '' : 'First the names: paste them, or upload the master (the name column is enough). Then fill the table below. '}<b>Vendor comes from the code</b> with ${esc(l)}'s rules from step 1; price, category and bottle are <span class="alt-sugtxt">suggested</span> from the same name in your other locations. <b>Par is this restaurant's own</b>: write it here, it is never suggested. Each change is saved as you go.</p>`;
     if (!m.length) return head + cajaAnadir() + `<div class="alz-pie"><span class="alz-est">No products yet</span>${pieBotones()}</div>`;
     const sel = _sel.size;
     return head + `

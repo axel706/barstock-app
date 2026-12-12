@@ -151,7 +151,11 @@
 
   // Lo que le falta a una fila para estar lista. El par no: Jockey empieza
   // sin pares (Axel, 2026-12-02); Pour·IQ los propone con los conteos.
-  const CAMPOS = ['code', 'vendor', 'value', 'category', 'bottleSizeMl'];
+  // El par también (Axel, 2026-12-12, lámina "Setup · the Par", A): la
+  // tarjeta de uno a uno no lo pedía y un producto con todo lo demás no
+  // volvía a salir. Es de cada restaurante y NO se propone de otra locación
+  // ("el par es adaptado a cada restaurante"): `indice` no lo lee.
+  const CAMPOS = ['code', 'vendor', 'value', 'category', 'bottleSizeMl', 'suggested'];
   function faltan(f) {
     return CAMPOS.filter(k => {
       const v = f[k];
@@ -345,7 +349,7 @@
   // propuestas eran 150 repintados. El CÓDIGO no va por aquí: es parte de
   // la identidad del producto y lo cambia rename_inventory_item
   // (BarStockItemEdit.renombrar), lo único que renombra.
-  const COLUMNA = { vendor: 'vendor', value: 'value', category: 'category', bottleSizeMl: 'bottle_size_ml', bottleShape: 'bottle_shape' };
+  const COLUMNA = { vendor: 'vendor', value: 'value', category: 'category', bottleSizeMl: 'bottle_size_ml', bottleShape: 'bottle_shape', suggested: 'suggested' };
   async function guardarCampos(row, campos) {
     const { url, key } = cfg();
     const C = window.BarStockInventoryCloud;
@@ -357,6 +361,8 @@
       if (k === 'vendor') v = String(v || 'UNKNOWN').trim().toUpperCase() || 'UNKNOWN';
       else if (k === 'value') v = Math.max(0, num(v));
       else if (k === 'bottleSizeMl') v = v ? num(v) : null;
+      // El par, en botellas enteras: lo que pide el conteo y la orden.
+      else if (k === 'suggested') v = Math.max(0, Math.round(num(v)));
       else v = v || null;
       cuerpo[COLUMNA[k]] = v;
     });
@@ -373,7 +379,7 @@
     Object.keys(campos).forEach(k => {
       if (!COLUMNA[k]) return;
       const col = COLUMNA[k];
-      row[k] = k === 'vendor' ? cuerpo[col] : cuerpo[col] == null ? (k === 'value' ? 0 : null) : cuerpo[col];
+      row[k] = k === 'vendor' ? cuerpo[col] : cuerpo[col] == null ? (k === 'value' || k === 'suggested' ? 0 : null) : cuerpo[col];
     });
     return true;
   }
@@ -572,6 +578,7 @@
     if (c === 'code') return guardarCodigo(r, valor);
     let v = valor;
     if (c === 'value') { v = String(v).replace(/[$,\s]/g, ''); if (v !== '' && !isFinite(Number(v))) throw new Error(`"${valor}" is not a price`); }
+    if (c === 'suggested') { v = String(v).trim(); if (v !== '' && !(isFinite(Number(v)) && Number(v) >= 0)) throw new Error(`"${valor}" is not a par`); }
     return guardarCampos(r, { [c]: v });
   }
 

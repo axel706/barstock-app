@@ -6123,6 +6123,26 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     display: block; width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 12px !important;
     border: 1px solid rgba(147,197,253,.5); background: rgba(37,99,235,.28); color: #fff; font-size: var(--m-base); font-weight: 800;
   }
+  /* El par (2026-12-12, lámina "Setup · the Par", A): − y + de un dedo
+   * grande y el número en medio, con el borde ámbar mientras falta. Con
+   * id delante: app.css redondea todo <button> a 999px. */
+  .m-altp-par { display: flex; align-items: stretch; gap: 10px; margin-top: 6px; }
+  #mScreens .m-altp-par button {
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; cursor: pointer; font: inherit;
+    height: calc(var(--m-base) * 4.6); border-radius: 18px; color: #fff;
+  }
+  #mScreens .m-altp-par [data-ppar] {
+    flex: 0 0 calc(var(--m-base) * 4.6); padding: 0; font-size: var(--m-figure);
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.1);
+  }
+  #mScreens .m-altp-par [data-ppar]:disabled { opacity: .35; }
+  #mScreens .m-altp-parn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px;
+    border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06);
+  }
+  #mScreens .m-altp-parn.vacio { border-color: #fcd34d; background: rgba(252,211,77,.08); }
+  .m-altp-parn b { font-size: calc(var(--m-figure) * 1.25); font-weight: 800; line-height: 1; }
+  .m-altp-parn small { font-size: var(--m-small); color: #cbd5e1; font-weight: 600; }
   .m-altv-nota { margin-top: 6px; font-size: var(--m-small); }
   .m-altx-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--m-small); }
   .m-altx-t b { font-size: var(--m-strong); }

@@ -134,7 +134,7 @@ body.alz-abierto { overflow: hidden; }
 #alWz .alt-ensena { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(37, 99, 235, .18); border: 1px solid rgba(147, 197, 253, .4); }
 #alWz .alt-ensena > span:nth-child(2) { flex: 1; }
 #alWz .alt-f {
-  display: grid; grid-template-columns: 22px minmax(170px, 1.4fr) 110px 160px 96px 170px 90px 34px 54px;
+  display: grid; grid-template-columns: 22px minmax(170px, 1.4fr) 110px 160px 96px 170px 90px 64px 54px;
   gap: 8px; align-items: center; margin-top: 5px; padding: 7px 10px; border-radius: 12px;
   background: var(--tinta, rgba(15, 23, 42, .62)); border: 1px solid var(--tinta-borde, rgba(255, 255, 255, .12));
 }
@@ -149,7 +149,9 @@ body.alz-abierto { overflow: hidden; }
 #alWz input.alz-in.sug::placeholder { color: #93c5fd; }
 /* Una opción elegida ya no es propuesta: el texto vuelve a blanco. */
 #alWz select.alz-in.sug:has(option:checked:not([value=""])) { color: #fff; font-style: normal; }
-#alWz .alt-par { text-align: center; color: #94a3b8; }
+/* El par se escribe aquí (2026-12-12, lámina "Setup · the Par"): era un "—"
+   de 34 px, "empieza vacío"; ahora es de cada restaurante y se pide. */
+#alWz .alt-par { text-align: center; font-weight: 700; }
 #alWz .alt-ok { text-align: center; color: #4ade80; font-weight: 900; }
 #alWz .alt-usar { height: 28px; padding: 0 10px; font-size: 12px; }
 #alWz .alt-listos {
@@ -157,11 +159,24 @@ body.alz-abierto { overflow: hidden; }
   font: inherit; font-weight: 800; color: #86efac; border-radius: 0 !important;
   backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
 }
+/* Con poco ancho (el iPad), dos renglones con su sitio fijo: arriba la
+   casilla, el nombre y el código; abajo vendor, precio, categoría, botella,
+   par y Use. Repartidas solas, el código quedaba en 54 px ("LP101") y el
+   vendor en la columna de 22 px de la casilla, sólo con su flecha. El par
+   ya no se esconde aquí (2026-12-12): se pide, y sin él la fila no está
+   lista. */
 @media (max-width: 1100px) {
-  #alWz .alt-f { grid-template-columns: 22px 1fr 1fr 1fr 54px; }
+  #alWz .alt-f { grid-template-columns: 22px 1fr 1fr 1fr 1fr 64px 54px; }
   #alWz .alt-cab { display: none; }
-  #alWz .alt-nm { grid-column: 2 / 5; }
-  #alWz .alt-par { display: none; }
+  #alWz .alt-sel { grid-row: 1; grid-column: 1; }
+  #alWz .alt-nm { grid-row: 1; grid-column: 2 / 5; }
+  #alWz .alt-f > [data-c="code"] { grid-row: 1; grid-column: 5 / 8; }
+  #alWz .alt-f > [data-c="vendor"] { grid-row: 2; grid-column: 2; }
+  #alWz .alt-f > [data-c="value"] { grid-row: 2; grid-column: 3; }
+  #alWz .alt-f > [data-c="category"] { grid-row: 2; grid-column: 4; }
+  #alWz .alt-f > [data-c="bottleSizeMl"] { grid-row: 2; grid-column: 5; }
+  #alWz .alt-f > [data-c="suggested"] { grid-row: 2; grid-column: 6; }
+  #alWz .alt-f > :last-child { grid-row: 2; grid-column: 7; }
 }
 
 /* ── Paso 3 · quién firma y los correos ── */

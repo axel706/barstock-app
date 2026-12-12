@@ -109,11 +109,11 @@ const listo = async (w) => { await espera(30); await w.BarStockDeskAlta._cola();
 
   grupo('2. Lo propuesto, en azul y sólo en lo vacío');
   const M = [
-    { item: 'Jameson Irish Whiskey', code: 'STN4410', vendor: 'SOUTHERN' },
+    { item: 'Jameson Irish Whiskey', code: 'STN4410', vendor: 'SOUTHERN', suggested: 3 },
     { item: 'Fireball', code: 'BTJ0091' },
     { item: 'Casamigos Blanco' },
     { item: "Tito's Handmade Vodka", code: '10031', vendor: 'LOOP', value: 22.5 },
-    { item: 'Aperol', code: 'STN1', vendor: 'SOUTHERN', value: 21, category: 'Liqueur', bottleSizeMl: 750 }
+    { item: 'Aperol', code: 'STN1', vendor: 'SOUTHERN', value: 21, category: 'Liqueur', bottleSizeMl: 750, suggested: 6 }
   ];
   const { w, D, ll } = montar({ master: M });
   await listo(w);
@@ -128,7 +128,11 @@ const listo = async (w) => { await espera(30); await w.BarStockDeskAlta._cola();
   prueba('dice de dónde sale ("like Crown Tavern") o que es nuevo en la cuenta', /like Crown Tavern/.test(txt(j)) && /new to the account/.test(txt(fila('Casamigos Blanco'))));
   prueba('lo puesto no se propone (el precio de Tito\'s)', !fila("Tito's Handmade Vodka").querySelector('[data-c="value"]').classList.contains('sug') && fila("Tito's Handmade Vodka").querySelector('[data-c="value"]').value === '22.5');
   prueba('el vendor sí se propone sin código que lo diga (Fireball → BREAKTHRU)', fila('Fireball').querySelector('[data-c="vendor"]').classList.contains('sug') && fila('Fireball').querySelector('[data-c="vendor"] option').textContent === 'BREAKTHRU');
-  prueba('el par, sin campo: "—" (Jockey empieza sin pares)', txt(j.querySelector('.alt-par')) === '—' && !j.querySelector('[data-c="suggested"]'));
+  // El par se escribe en la tabla (2026-12-12): es de cada restaurante,
+  // falta en ámbar y nunca va en azul.
+  const pf = fila('Fireball').querySelector('[data-c="suggested"]');
+  prueba('el par es un campo: vacío y en ámbar si falta (Fireball)', !!pf && pf.value === '' && pf.classList.contains('alz-vac'));
+  prueba('…con el suyo puesto (Jameson, 3) y nunca propuesto en azul', j.querySelector('[data-c="suggested"]').value === '3' && !Z().querySelector('[data-c="suggested"].sug'));
 
   Z().querySelector('[data-alt="aceptar"]').click();
   await listo(w);
@@ -156,6 +160,15 @@ const listo = async (w) => { await espera(30); await w.BarStockDeskAlta._cola();
   pr2.value = 'abc'; pr2.dispatchEvent(new w.Event('change'));
   await listo(w);
   prueba('un precio que no es número no se guarda y se dice', /"abc" is not a price/.test(txt(Z())));
+  ll.patch.length = 0;
+  const pa = fila('Casamigos Blanco').querySelector('[data-c="suggested"]');
+  pa.value = '6.4'; pa.dispatchEvent(new w.Event('change'));
+  await listo(w);
+  prueba('el par: un PATCH sólo de suggested, en botellas enteras', ll.patch.some(p => /Casamigos/.test(p.u) && p.b.suggested === 6 && Object.keys(p.b).length === 1), JSON.stringify(ll.patch));
+  const pa2 = fila('Casamigos Blanco').querySelector('[data-c="suggested"]');
+  pa2.value = 'lots'; pa2.dispatchEvent(new w.Event('change'));
+  await listo(w);
+  prueba('un par que no es número no se guarda y se dice', /"lots" is not a par/.test(txt(Z())) && !ll.patch.some(p => p.b.suggested !== 6 && 'suggested' in p.b));
 
   grupo('4. Pegar una columna y Enter');
   ll.patch.length = 0;
