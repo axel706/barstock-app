@@ -246,16 +246,39 @@
         '<span class="mpq-sgs">' + senales(it, 'mpq-sig') + '</span></span>' +
         '<span class="m-hcard-r">' + der + (puedeCambiar() ? '<button type="button" class="mpq-ap' + (sube(it) ? '' : ' dn') + '" data-ap="' + k + '">' + verbo(it) + '</button>' : '') + '</span></div>';
     };
-    h.innerHTML = cab +
+    // ── Las pestañas y los proveedores, pegados bajo el header ──
+    //
+    // Axel (2026-12-13, sobre su captura): "esta parte debería ser
+    // sticky como en inventory u orders, lo que está debajo hace
+    // scroll". Es lo mismo que Inventory y Orders: la lista lleva su
+    // propio scroll (#mpqScroll) y el bloque (#mpqPeg) se pega con
+    // position: sticky DENTRO de ella, con el desenfoque detrás. Lo hace
+    // band-dock.js; el nombre ya está en la banda (enBanda), así que va
+    // sin nombre, como el bloque de un detalle de Orders.
+    //
+    // El marco se arma una vez y se queda mientras se esté en la lista:
+    // así Apply en una fila de abajo no te devuelve arriba. Cambiar de
+    // pestaña o de proveedor sí vuelve arriba: es otra lista.
+    let sc = h.querySelector(':scope > #mpqScroll');
+    if (!sc) {
+      h.innerHTML = '<div id="mpqScroll">' + cab + '<div id="mpqPeg"></div><div id="mpqCuerpo"></div></div>';
+      sc = h.querySelector('#mpqScroll');
+    }
+    const peg = sc.querySelector('#mpqPeg'), cuerpo = sc.querySelector('#mpqCuerpo');
+    peg.innerHTML =
       '<div class="m-sx-tabs mpq-tabs" role="tablist"><button type="button" role="tab" data-dir="under" class="' + (_dir === 'under' ? 'on' : '') + '">To raise<em>' + sub.length + '</em></button>' +
-        '<button type="button" role="tab" data-dir="over" class="' + (_dir === 'over' ? 'on' : '') + '">To lower<em>' + baja.length + '</em></button></div>' + chips +
+        '<button type="button" role="tab" data-dir="over" class="' + (_dir === 'over' ? 'on' : '') + '">To lower<em>' + baja.length + '</em></button></div>' + chips;
+    cuerpo.innerHTML =
       (lista.length
         ? '<div class="m-lab">' + (_dir === 'under' ? 'Runs out first at the top' : 'Most money freed at the top') + '</div>' + lista.map(fila).join('')
         : '<div class="m-ipie">Nothing ' + (_dir === 'under' ? 'to raise' : 'to lower') + (_vendor === 'ALL' ? '' : ' for ' + esc(vend(_vendor))) + ' this week.</div>') +
       (lista.length && puedeCambiar()
         ? '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="msSave"><i class="ti ti-cards" aria-hidden="true"></i>Review these one by one<em>' + lista.length + '</em></button>' : '');
-    h.querySelectorAll('[data-dir]').forEach(b => { b.onclick = () => { _dir = b.dataset.dir; pintar(); }; });
-    h.querySelectorAll('#mpqVend [data-v]').forEach(b => { b.onclick = () => { _vendor = b.dataset.v; _hechosAqui = 0; pintar(); }; });
+    const D = window.BarStockBandDock;
+    if (D && D.enganchar) D.enganchar({ pantalla: h, scroll: sc, pegado: peg, siempre: true });
+    const arriba = () => { const s2 = h.querySelector('#mpqScroll'); if (s2) s2.scrollTop = 0; };
+    h.querySelectorAll('[data-dir]').forEach(b => { b.onclick = () => { _dir = b.dataset.dir; pintar(); arriba(); }; });
+    h.querySelectorAll('#mpqVend [data-v]').forEach(b => { b.onclick = () => { _vendor = b.dataset.v; _hechosAqui = 0; pintar(); arriba(); }; });
     h.querySelectorAll('.mpq-fila').forEach(r => {
       r.onclick = (ev) => { if (ev.target.closest('[data-ap]')) return; abrirPantalla(r.dataset.fs, _dir); };
       r.onkeydown = (ev) => { if (ev.key === 'Enter' && ev.target === r) abrirPantalla(r.dataset.fs, _dir); };

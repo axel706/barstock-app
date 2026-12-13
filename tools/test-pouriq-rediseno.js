@@ -15,6 +15,8 @@
 //      desde el producto tocado, Apply en la fila aplica, ⋯ › Classic view
 //      vuelve a la tabla con todas sus funciones.
 //   4. La tarjeta de revisión rediseñada sigue aplicando y saltando.
+//   8. Full list: pestañas y proveedores pegados bajo el header y la
+//      lista con su propio scroll, como Inventory y Orders.
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -283,6 +285,49 @@ function montar(o) {
     const css = leer('styles/mobile-app.css');
     prueba('el número ámbar tiene su estilo', /\.m-ico-n\.m-ico-n-am\s*\{[^}]*#f59e0b/.test(css));
     prueba('el escritorio no cambia: sin cabecera nueva allí', !/mPiqHdr/.test(leer('src/desk-pouriq.js')));
+  }
+
+  console.log('\n8. Full list: pestañas y proveedores pegados, la lista rueda (2026-12-13)');
+  {
+    const w = montar({ telefono: true });
+    await espera(20);
+    w.enganches = [];
+    w.BarStockBandDock = { enganchar: (o) => { w.enganches.push(o); } };
+    const host = w.document.getElementById('piqHost');
+    w.pantallas.pouriq.mount(host);
+    host.querySelector('[data-ir="lista"]').click();
+    const sc = host.querySelector(':scope > #mpqScroll');
+    const peg = sc && sc.querySelector(':scope > #mpqPeg');
+    prueba('la lista lleva su propio scroll, como Inventory y Orders', !!sc);
+    prueba('To raise / To lower y los proveedores van en el bloque pegado', !!peg && !!peg.querySelector('[data-dir="under"]') && !!peg.querySelector('[data-dir="over"]') && !!peg.querySelector('#mpqVend'));
+    prueba('las filas no: ellas son lo que rueda', !!peg && !peg.querySelector('.mpq-fila') && sc.querySelectorAll('#mpqCuerpo .mpq-fila').length === 4);
+    const ult = w.enganches[w.enganches.length - 1];
+    prueba('se engancha a band-dock como Inventory: acoplado desde el principio', !!ult && ult.pantalla === host && ult.scroll === sc && ult.pegado === peg && ult.siempre === true);
+    prueba('sin nombre: el de la banda ya lo pone enBanda', !!ult && !ult.nombre);
+    prueba('Review these one by one sigue ahí', !!host.querySelector('#msSave.m-set-save'));
+    sc.scrollTop = 120;
+    host.querySelector('.mpq-fila [data-ap]').click();
+    await espera(30);
+    prueba('Apply en una fila no rehace el marco (no te devuelve arriba)', host.querySelector('#mpqScroll') === sc && sc.scrollTop === 120 && host.querySelectorAll('.mpq-fila').length === 3, sc.scrollTop);
+    host.querySelector('[data-dir="over"]').click();
+    prueba('cambiar de pestaña sí vuelve arriba', host.querySelector('#mpqScroll') === sc && sc.scrollTop === 0 && host.querySelectorAll('.mpq-fila').length === 4);
+    sc.scrollTop = 80;
+    host.querySelector('#mpqVend [data-v="SOUTHERN"]').click();
+    prueba('y cambiar de proveedor también', sc.scrollTop === 0 && [...host.querySelectorAll('.mpq-fila')].every(r => /Southern/.test(r.textContent)));
+    w.pantallas.pouriq.atras(host, true);
+    prueba('al volver al mazo, el marco de la lista se va', !host.querySelector('#mpqScroll') && !!host.querySelector('#mpqStack'));
+    // Con el band-dock de verdad: las mismas clases que Inventory.
+    const w3 = montar({ telefono: true });
+    await espera(20);
+    w3.eval(leer('src/band-dock.js'));
+    const h3 = w3.document.getElementById('piqHost');
+    w3.pantallas.pouriq.mount(h3);
+    h3.querySelector('[data-ir="lista"]').click();
+    const sc3 = h3.querySelector('#mpqScroll'), peg3 = h3.querySelector('#mpqPeg');
+    prueba('con band-dock: la lista rueda sola y el bloque se pega', sc3.classList.contains('m-dock-scroll') && sc3.classList.contains('m-dock-siempre') && peg3.classList.contains('m-dock-pegado'));
+    prueba('con el desenfoque detrás, una sola vez aunque se repinte', (() => { h3.querySelector('[data-dir="over"]').click(); return peg3.querySelectorAll(':scope > .m-dock-velo').length === 1; })());
+    const pq = leer('src/mobile-pouriq.js');
+    prueba('no toca Realtime', !/realtime|channel\(/i.test(pq));
   }
 
   console.log(`\n${ok} ok, ${mal} mal`);
