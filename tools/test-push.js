@@ -56,21 +56,32 @@ grupo('2. las frases de la lámina');
 {
   const hoy = '2026-12-14';
   const loc = { id: 'L1', name: 'The Crown Tavern' };
-  const a = push.avisoA({ producto: 'Casa Noble Blanco', agota: '2026-12-15', queda: 0.6, porque: 'Selling 1.5× its usual.' }, hoy, loc, false);
-  prueba('A: "X runs out tomorrow" y cuánto queda', a.title === 'Casa Noble Blanco runs out tomorrow' && /0\.6 bottle left/.test(a.body), a.title + ' / ' + a.body);
+  // La redacción que eligió Axel el 2026-12-13 (lámina "Clearer alerts").
+  const a = push.avisoA({ producto: 'Browne Family Vineyards Pinot Noir Heritage Willamette 2015', agota: '2026-12-15', queda: 1.8, llega: 0 }, hoy, loc, false);
+  prueba('A: título "Browne Pinot Noir: 1.8 left"', a.title === 'Browne Pinot Noir: 1.8 left', a.title);
+  prueba('A: cuándo, nada en camino y qué hacer', a.body === 'Runs out tomorrow. Nothing on the way. Add it to today’s order.', a.body);
+  prueba('A: con algo en camino lo dice', /2 on the way, not enough\./.test(push.avisoA({ producto: 'X', agota: '2026-12-17', queda: 1, llega: 2 }, hoy, loc, false).body));
   prueba('A: con una sola locación no la nombra', a.body.indexOf('The Crown Tavern') < 0);
   prueba('A: con varias, la nombra', push.avisoA({ producto: 'X', agota: hoy, queda: 1 }, hoy, loc, true).body.indexOf('The Crown Tavern · ') === 0);
-  prueba('A: el toque abre Running out en ese producto', /alert=runout/.test(a.url) && /item=Casa%20Noble%20Blanco/.test(a.url), a.url);
-  const b = push.avisoB([{ producto: 'A1', agota: '2026-12-15' }, { producto: 'B2', agota: '2026-12-16' }], hoy, loc);
-  prueba('B: "N run out this week"', /2 run out this week/.test(b.title) && /Tap to review/.test(b.body), b.title + ' / ' + b.body);
+  prueba('A: el toque abre Running out en ese producto (nombre completo)', /alert=runout/.test(a.url) && /item=Browne%20Family%20Vineyards/.test(a.url), a.url);
+  prueba('A: sin nada, "none left"', push.avisoA({ producto: 'X', agota: hoy, queda: 0 }, hoy, loc, false).title === 'X: none left');
+  const b = push.avisoB([{ producto: 'Browne Family Vineyards Pinot Noir Heritage Willamette 2015', agota: '2026-12-15' }, { producto: 'J Lohr Riesling', agota: '2026-12-16' }], hoy, loc, false);
+  prueba('B: título "Morning Stock Check"', b.title === 'Morning Stock Check', b.title);
+  prueba('B: cuántos, los nombres cortos y Tap to review', b.body === '2 run out this week: Browne Pinot Noir tomorrow and J Lohr Riesling Wed. Tap to review.', b.body);
+  prueba('B: con varias locaciones, la nombra', push.avisoB([{ producto: 'X', agota: hoy }], hoy, loc, true).title === 'Morning Stock Check · The Crown Tavern');
   prueba('B: sin nada que se acabe, no hay aviso', push.avisoB([], hoy, loc) === null);
   const c = push.avisoC('BREAKTHRU', '2026-12-15T21:00:00Z', ['J Lohr Riesling', 'Luccio Moscato'], loc, false);
-  prueba('C: "Breakthru order goes out today" y la llegada', c.title === 'Breakthru order goes out today' && /Arrives Tue after 4 PM/.test(c.body) && /run out before the next one/.test(c.body), c.title + ' / ' + c.body);
+  prueba('C: "Breakthru order day · 2 needed"', c.title === 'Breakthru order day · 2 needed', c.title);
+  prueba('C: "Add … Tap to open the order."', c.body === 'Add J Lohr Riesling and Luccio Moscato. Tap to open the order.', c.body);
   prueba('C: el toque abre Orders de ese proveedor', /alert=order/.test(c.url) && /vendor=BREAKTHRU/.test(c.url));
   prueba('C: sin productos que se acaben, no hay aviso', push.avisoC('LOOP', null, [], loc, false) === null);
-  const d = push.avisoD('Casa Noble Blanco', '1.4 sold today by 8:40 PM. A Saturday usually sells 0.5.', 0.6, loc, false);
-  prueba('D: "is selling fast tonight", botellas y que no llega al cierre',
-    d.title === 'Casa Noble Blanco is selling fast tonight' && /^1\.4 bottles sold by 8:40 PM\. A Saturday usually sells 0\.5\./.test(d.body) && /may not last to close/.test(d.body) && d.urgente === true, d.body);
+  const d = push.avisoD('Casa Noble Crystal Organic Tequila Blanco', '1.4 sold today by 8:40 PM. A Saturday usually sells 0.5.', 0.6, loc, false);
+  prueba('D: título con el nombre corto y lo que queda', d.title === 'Casa Noble Crystal: 0.6 left', d.title);
+  prueba('D: cuántas veces lo de siempre y que no llega al cierre, sin "86"',
+    d.body === 'Selling 2.8× its usual tonight, so it may not last to close.' && d.urgente === true && !/86/.test(d.body), d.body);
+  prueba('D: sin lo de siempre, lo vendido', /^1\.4 sold tonight, more than a usual Saturday/.test(push.avisoD('X', '1.4 sold today by 8:40 PM. A Saturday usually sells 0.', 1, loc, false).body));
+  prueba('nombre corto: tope de 22 y sin palabra suelta al final', push.nombreCorto('Belle Glos Clark & Telephone Vineyard Pinot Noir 2023') === 'Belle Glos Clark' && push.nombreCorto('Macallan 12yr Single Malt Scotch') === 'Macallan 12yr Scotch' && push.nombreCorto('Tito') === 'Tito');
+  prueba('nombre corto: nunca vacío', push.nombreCorto('Vineyards 2020') === 'Vineyards 2020');
 }
 
 grupo('3. A no repite');
@@ -191,12 +202,13 @@ grupo('10. la pantalla');
 {
   const src = fs.readFileSync(path.join(RAIZ, 'lib/push.js'), 'utf8');
   const bloque = src.slice(src.indexOf("b.action === 'prueba'"), src.indexOf("b.action === 'quien'"));
-  prueba('prueba: A o B con los números del correo (datosDe)', /datosDe\(/.test(bloque) && /avisoA\(ag\[0\]/.test(bloque) && /avisoB\(ag, hoy, loc\)/.test(bloque));
+  prueba('prueba: A o B con los números del correo (datosDe)', /datosDe\(/.test(bloque) && /avisoA\(ag\[0\]/.test(bloque) && /avisoB\(ag, hoy, loc, varias\)/.test(bloque));
+  prueba('prueba: C con el próximo día de pedido y D con lo de hoy', /proximoC\(/.test(bloque) && /pruebaD\(/.test(bloque) && /This test shows how the alert looks/.test(bloque));
   prueba('prueba: sólo a ESTE teléfono (su endpoint y su usuario)', /endpoint=eq\.' \+ encodeURIComponent\(ep\) \+ '&user_id=eq\.'/.test(bloque) && !/suscritos\(/.test(bloque));
   prueba('prueba: se apunta como T, no como A o B', /kind: 'T'/.test(bloque) && !/kind: tipo/.test(bloque));
   prueba('prueba: sólo una locación de ese teléfono', /suyas\.indexOf\(/.test(bloque));
   const ui = fs.readFileSync(path.join(RAIZ, 'src/mobile-alerts.js'), 'utf8');
-  prueba('pantalla: elige A product / Summary / Simple y lo manda', /\['A', 'A product'\]/.test(ui) && /kind: _prueba/.test(ui));
+  prueba('pantalla: elige A product / Summary / Order day / Selling fast / Simple y lo manda', /\['C', 'Order day'\]/.test(ui) && /\['D', 'Selling fast'\]/.test(ui) && /kind: _prueba/.test(ui));
 }
 
 console.log('\n' + ok + ' ok, ' + mal + ' mal');

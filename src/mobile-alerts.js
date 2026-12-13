@@ -32,7 +32,8 @@
     { k: 'D', n: 'Selling fast tonight', s: 'During service, when a product sells far above usual' }
   ];
   const QUIEN = [['admins', 'Admins'], ['orders', 'Anyone who orders'], ['everyone', 'Everyone']];
-  const PRUEBAS = [['A', 'A product'], ['B', 'Summary'], ['T', 'Simple']];
+  // Una prueba de cada tipo (Axel, 2026-12-13), más la simple.
+  const PRUEBAS = [['A', 'A product'], ['B', 'Summary'], ['C', 'Order day'], ['D', 'Selling fast'], ['T', 'Simple']];
   // Los de fábrica (lámina): A y C encendidos; B y D, apagados.
   const DE_FABRICA = ['A', 'C'];
   const SILENCIO = { start: '01:00', end: '07:30' };
@@ -166,7 +167,7 @@
     // Qué manda "Send a test alert": un producto real o el resumen real de
     // hoy (como llegarían a las 8 AM), o la prueba simple.
     if (on) {
-      h += '<div class="m-lab">TEST ALERT</div><div class="m-seg m-al-seg">' + PRUEBAS.map(([k, n]) =>
+      h += '<div class="m-lab">TEST ALERT</div><div class="m-seg m-al-seg m-al-pr">' + PRUEBAS.map(([k, n]) =>
         '<button type="button" class="' + (_prueba === k ? 'on' : '') + '" data-t="' + k + '"' + (_ocupado ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') +
         '</div>';
     }
@@ -253,7 +254,7 @@
     if (_ocupado || !_sub) return;
     _ocupado = true; pintar();
     const r = await api('prueba', { endpoint: _sub.endpoint, kind: _prueba, locationId: await locacionActual() });
-    toast(r.ok ? (_prueba === 'T' ? 'Test alert sent. It should arrive in a few seconds.' : 'Sent: ' + (r.title || 'alert') + '.') : (r.error || 'Could not send the test.'));
+    toast(r.ok ? (_prueba === 'T' ? 'Test alert sent. It should arrive in a few seconds.' : 'Sent: ' + (r.title || 'alert') + (r.nota ? ' (' + r.nota + ')' : '') + '.') : (r.error || 'Could not send the test.'));
     _ocupado = false; pintar();
   }
 
