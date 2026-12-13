@@ -394,3 +394,83 @@ body.light .piq-intro-num{ color: #0284c7; }
   .piq-queue-overlay,
   .piq-queue-card{ animation: none; }
 }
+
+/* ---------- La tarjeta de la cola, rediseñada (Axel, 2026-12-13) ----------
+   Lámina aprobada "Review one by one" del escritorio: la botella a la
+   izquierda (la de product-hero), el producto a la derecha, el paso de
+   esta semana grande, las tres cifras, lo que hace el paso, el porqué y
+   Skip / Raise. Cristal oscuro, como las tarjetas nuevas. Los botones
+   llevan el prefijo de id porque app.css fuerza su radio. */
+#piqQueueOverlay .piq-qc{
+  width: min(740px, 100%);
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 24px;
+  padding: 26px 28px 20px;
+  text-align: left;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, .78);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  color: #e2e8f0;
+}
+#piqQueueOverlay .piq-qc-bt{ display: flex; flex-direction: column; align-items: center; padding-top: 8px; }
+#piqQueueOverlay .piq-qc-bt svg{ height: 250px; width: auto; max-width: 100%; }
+#piqQueueOverlay .piq-qc-oh{ margin-top: 12px; text-align: center; font-size: 12px; color: #93a5b8; }
+#piqQueueOverlay .piq-qc-oh b{ display: block; font-size: 24px; font-weight: 850; color: #fff; }
+#piqQueueOverlay .piq-qc-oh b.rd{ color: #f87171; }
+#piqQueueOverlay .piq-qc-tx{ min-width: 0; }
+#piqQueueOverlay .piq-qc-pg{ display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #93a5b8; padding-right: 34px; }
+#piqQueueOverlay .piq-qc-pg i{ flex: 1; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+#piqQueueOverlay .piq-qc-pg i b{ display: block; height: 100%; background: #38bdf8; border-radius: 5px; }
+#piqQueueOverlay .piq-qc .piq-queue-item{ margin-top: 10px; font-size: 24px; font-weight: 850; color: #fff; }
+#piqQueueOverlay .piq-qc .piq-queue-vendor{ margin: 2px 0 0; font-size: 13px; color: #a9bacd; }
+#piqQueueOverlay .piq-qc-go{ display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 34px; font-weight: 850; color: #fff; }
+#piqQueueOverlay .piq-qc-go i{ font-size: 22px; color: #7b8a9e; }
+#piqQueueOverlay .piq-qc-go .to{ color: #7dd3fc; }
+#piqQueueOverlay .piq-qc-go small{ font-size: 13px; font-weight: 700; color: #a9bacd; }
+#piqQueueOverlay .piq-qc .piq-queue-stats,
+#piqQueueOverlay .piq-qc-q3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 18px 0 6px; text-align: center; }
+#piqQueueOverlay .piq-qc .piq-queue-stats > div + div,
+#piqQueueOverlay .piq-qc-q3 > div + div{ border-left: 1px solid rgba(255, 255, 255, .14); }
+#piqQueueOverlay .piq-qc .piq-queue-sl,
+#piqQueueOverlay .piq-qc-q3 span{ display: block; font-size: 12px; color: #93a5b8; text-transform: none; letter-spacing: 0; }
+#piqQueueOverlay .piq-qc .piq-queue-sv,
+#piqQueueOverlay .piq-qc-q3 b{ display: block; font-size: 30px; font-weight: 850; color: #fff; margin-top: 2px; }
+#piqQueueOverlay .piq-qc .piq-queue-target{ color: #fcd34d; }
+#piqQueueOverlay .piq-qc-q3 b.am{ color: #fcd34d; }
+#piqQueueOverlay .piq-qc-q3 b.ok{ color: #6ee7b7; }
+#piqQueueOverlay .piq-qc .piq-queue-impact{ margin-top: 10px; font-size: 16px; font-weight: 850; color: #6ee7b7; }
+#piqQueueOverlay .piq-qc .piq-queue-impact.piq-queue-warn{ color: #fca5a5; }
+#piqQueueOverlay .piq-qc .piq-queue-impact small{ display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #a9bacd; }
+#piqQueueOverlay .piq-qc .piq-qreasons{ margin-top: 14px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .1); gap: 0; }
+#piqQueueOverlay .piq-qc .piq-qr{ background: none; padding: 6px 0; font-size: 13px; color: #dbe7f3; border-radius: 0; }
+#piqQueueOverlay .piq-qc .piq-qr i{ font-size: 16px; color: #7dd3fc; }
+#piqQueueOverlay .piq-qc .piq-qr-out i,
+#piqQueueOverlay .piq-qc .piq-qr-shrink i{ color: #fcd34d; }
+#piqQueueOverlay :is(.piq-qc, .piq-qc-fin) .piq-queue-btns{ margin-top: 18px; }
+#piqQueueOverlay :is(.piq-qc, .piq-qc-fin) :is(.piq-queue-skip, .piq-queue-primary){
+  height: 46px; padding: 0 18px; border-radius: 999px !important; font-size: 15px; font-weight: 800; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22);
+}
+#piqQueueOverlay :is(.piq-qc, .piq-qc-fin) .piq-queue-skip{ flex: 0 0 36%; }
+#piqQueueOverlay :is(.piq-qc, .piq-qc-fin) .piq-queue-primary{
+  background: rgba(56, 189, 248, .42); border-color: rgba(186, 230, 253, .62);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 0 14px rgba(56, 189, 248, .45), 0 6px 18px rgba(0, 0, 0, .28);
+}
+#piqQueueOverlay .piq-qc .piq-queue-primary.piq-dn{
+  background: rgba(52, 211, 153, .4); border-color: rgba(167, 243, 208, .62);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 0 14px rgba(52, 211, 153, .45), 0 6px 18px rgba(0, 0, 0, .28);
+}
+#piqQueueOverlay .piq-qc .piq-queue-hint{ font-size: 11.5px; color: #7b8a9e; text-align: left; }
+#piqQueueOverlay .piq-qc .piq-queue-close{ border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: #cbd5e1; width: 30px; height: 30px; top: 14px; right: 14px; }
+#piqQueueOverlay .piq-qc-fin{ width: min(460px, 100%); background: rgba(15, 23, 42, .78); border-color: rgba(255, 255, 255, .16); color: #e2e8f0; backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
+#piqQueueOverlay .piq-qc-fin .piq-queue-title{ color: #fff; font-size: 22px; font-weight: 850; }
+#piqQueueOverlay .piq-qc-imp{ margin-top: 8px; font-size: 16px; font-weight: 850; }
+#piqQueueOverlay .piq-qc-imp.ok{ color: #6ee7b7; }
+@media (max-width: 760px){
+  #piqQueueOverlay .piq-qc{ grid-template-columns: 1fr; }
+  #piqQueueOverlay .piq-qc-bt svg{ height: 150px; }
+}
