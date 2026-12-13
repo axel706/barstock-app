@@ -5,7 +5,8 @@
 // función que atiende a las integraciones externas. Cada una vive en
 // lib/ (que no cuenta) y aquí se reparte por `provider`.
 //
-// Hoy: Toast (lib/toast.js) y TripleSeat (lib/tripleseat.js). Si un día
+// Hoy: Toast (lib/toast.js) y TripleSeat (lib/tripleseat.js); además el
+// correo de la mañana y los avisos al teléfono (lib/push.js). Si un día
 // una integración pide su propio api/*.js, la trece no despliega: tiene
 // que entrar aquí.
 //
@@ -32,8 +33,13 @@ const { cronToast } = require('../lib/toast-cron');
 const { cronManana } = require('../lib/morning-cron');
 const { cronTripleseat } = require('../lib/tripleseat-cron');
 const { cronPerfil } = require('../lib/perfil-cron');
+// Los avisos al teléfono (lib/push.js): encender, apagar y probar desde
+// More › Notifications › Alerts, con la sesión de la app como todo lo
+// demás. Tampoco es una integración; vive aquí por el tope de funciones.
+const push = require('../lib/push');
+const { cronServicio } = require('../lib/push-cron');
 
-const PROVEEDORES = { toast, tripleseat, report };
+const PROVEEDORES = { toast, tripleseat, report, push: push.handler };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -74,6 +80,13 @@ module.exports = async function handler(req, res) {
   // suficiente"). Lo llama Vercel, sin sesión: exige CRON_SECRET.
   if (req.method === 'GET' && p === 'tripleseat' && req.query && req.query.cron === 'sync') {
     try { return await cronTripleseat(req, res); }
+    catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
+  }
+  // Lo que se vende muy rápido esta noche (aviso D, lib/push-cron.js): una
+  // vez por hora durante el servicio (vercel.json). Lo llama Vercel, sin
+  // sesión: exige CRON_SECRET. Sin teléfonos que lo quieran, no hace nada.
+  if (req.method === 'GET' && p === 'push' && req.query && req.query.cron === 'service') {
+    try { return await cronServicio(req, res, toast); }
     catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
   }
   if (req.method !== 'POST') {

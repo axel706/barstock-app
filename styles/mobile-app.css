@@ -694,7 +694,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -712,7 +712,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -868,7 +868,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
   body.m-shell #mBand #mcExp,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -877,13 +877,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
   body.m-shell #mBand #mcExp:active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* Exportar un conteo (Axel, 2026-12-07, lámina "Count export", T2 en
@@ -6790,13 +6790,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
     font-size: var(--m-strong); font-weight: 800; cursor: pointer;
   }
-  #mScreens :is(#mTxGo, #mqMain, #msSave, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
+  #mScreens :is(#mTxGo, #mqMain, #msSave, #alGo, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
   /* Resend / Reopen de Sent van juntos en un bloque (#mhAcc), fijo con
    * la regla de arriba: el bloque reparte, los botones llevan el alto
    * de Done. Reopen, redondo: tan ancho como alto. Confirmando, el
@@ -7695,4 +7695,42 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     .mpq-beat { animation: none !important; }
     .mpq-beat.b3 { opacity: 1; }
   }
+
+  /* ── More › Notifications › Alerts (mobile-alerts.js, 2026-12-13) ──
+   * Los avisos al teléfono, como la lámina: las listas con interruptores
+   * de People (.m-pp-lista, .m-pp-perm, .m-pp-sw), el .m-seg de siempre
+   * para quién los enciende y el botón de cristal fijo (#alGo, en las
+   * listas de arriba). */
+  .m-al-est {
+    flex: none; font-style: normal; font-size: var(--m-meta); font-weight: 800;
+    border-radius: 999px; padding: 4px 10px; text-transform: none !important; margin: 0 !important;
+    color: #c3d2e2 !important; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06);
+  }
+  .m-al-est.on { color: #a7f3d0 !important; border-color: rgba(167,243,208,.5); background: rgba(52,211,153,.14); }
+  .m-al-q { flex: none; font-size: var(--m-small); font-weight: 700; color: #e5edf6; }
+  .m-al-nota {
+    margin-top: 10px; padding: 10px 12px; border-radius: 14px; line-height: 1.45;
+    font-size: var(--m-small); color: #fde68a;
+    background: rgba(252,211,77,.08); border: 1px solid rgba(252,211,77,.3);
+  }
+  .m-al-loc { margin: 4px 2px 6px; font-size: var(--m-meta); color: #9fb0c4; }
+  body.m-shell #mScreens .m-al-seg button { line-height: 1.2; }
+  body.m-shell #mScreens .m-al-seg button.on { background: rgba(56,189,248,.30); color: #f0f9ff; }
+  body.m-shell #mScreens .m-al-off {
+    display: block; margin: 14px auto 0; padding: 8px 12px; cursor: pointer;
+    font-size: var(--m-small); color: #fca5a5; background: transparent; border: 0;
+  }
+  /* El producto del aviso, al abrir Running out desde él. */
+  .m-ro .m-al-marca { box-shadow: 0 0 0 2px rgba(125,211,252,.85); transition: box-shadow .3s; }
+  /* La fila de Alerts en el panel de Notifications. */
+  body.m-shell .m-nf-al {
+    display: flex; align-items: center; gap: 10px; width: calc(100% - 26px);
+    margin: 10px 13px 0; padding: 10px 12px; text-align: left; cursor: pointer;
+    border-radius: 13px; color: #f1f5f9; background: var(--tinta); border: 1px solid var(--tinta-borde);
+  }
+  .m-nf-al > i:first-child { font-size: var(--m-strong); color: #7dd3fc; }
+  .m-nf-al > span { flex: 1; min-width: 0; }
+  .m-nf-al b { display: block; font-size: var(--m-body); font-weight: 700; }
+  .m-nf-al small { display: block; margin-top: 2px; font-size: var(--m-meta); color: #93a5b8; }
+  .m-nf-al > i:last-child { color: #7f93a8; }
 }

@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261213-124219",
+    "items": [
+      "Low-stock alerts on your phone (More › Notifications)",
+      "Pick runs out, summary, order day or selling fast"
+    ]
+  },
+  {
     "build": "20261213-122146",
     "items": [
       "White background on the desktop too"
@@ -191,13 +198,6 @@
     "items": [
       "Count panel: own bottle shapes for 8 wines",
       "Whitehaven, DAOU, Belle Glos, J. Lohr and more"
-    ]
-  },
-  {
-    "build": "20261209-223920",
-    "items": [
-      "Count panel: own bottle shapes for 8 more bottles",
-      "Glenlivet, Beefeater, Hendrick's, Lunazul and more"
     ]
   }
 ]
