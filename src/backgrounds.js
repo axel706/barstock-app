@@ -66,7 +66,13 @@
     { id: 'movil-red-shelf',    label: 'Red Shelf',    src: 'assets/backgrounds/movil-red-shelf.jpg' },
     { id: 'movil-bar-cart',     label: 'Bar Cart',     src: 'assets/backgrounds/movil-bar-cart.jpg' },
     { id: 'movil-wood-bar',     label: 'Wood Bar',     src: 'assets/backgrounds/movil-wood-bar.jpg' },
-    { id: 'movil-spritz',       label: 'Spritz',       src: 'assets/backgrounds/movil-spritz.jpg' }
+    { id: 'movil-spritz',       label: 'Spritz',       src: 'assets/backgrounds/movil-spritz.jpg' },
+    // Blanco liso (Axel, 2026-12-13: "una completamente blanca"). Es un SVG
+    // de un solo color y no un valor aparte para que fondo.js lo pinte por
+    // el mismo camino que las fotos, sin tocar cómo aplica ni guarda. El
+    // velo oscuro del teléfono (body.m-shell::after) sigue encima, igual
+    // que con cualquier foto: es el que hace legible el texto blanco.
+    { id: 'movil-white',        label: 'White',        src: 'assets/backgrounds/movil-white.svg' }
   ];
 
   // ── Los animados (Axel, 2026-11-22, sobre lámina: los tres) ─────────
