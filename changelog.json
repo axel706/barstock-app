@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261213-111932",
+    "items": [
+      "Pour·IQ Full list: tabs and vendors stay put"
+    ]
+  },
+  {
     "build": "20261213-105108",
     "items": [
       "Pour·IQ button in the header, with what to review",
@@ -194,12 +200,6 @@
     "build": "20261209-194317",
     "items": [
       "A rename that fails now says why, on screen"
-    ]
-  },
-  {
-    "build": "20261209-194231",
-    "items": [
-      "Renaming on the computer no longer shows a false error"
     ]
   }
 ]
