@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261213-133807",
+    "items": [
+      "Clearer alerts: short product name and what is left up top",
+      "Alerts: a test for each type, order day and selling fast too"
+    ]
+  },
+  {
     "build": "20261213-131243",
     "items": [
       "Alerts: test with a real product or this morning's summary"
@@ -191,12 +198,6 @@
     "build": "20261210-082625",
     "items": [
       "Product screen: lighter bottle edges, labels on top"
-    ]
-  },
-  {
-    "build": "20261210-002030",
-    "items": [
-      "Product screen: the bottle has depth and a sparkle"
     ]
   }
 ]

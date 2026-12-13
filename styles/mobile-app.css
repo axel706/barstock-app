@@ -7716,6 +7716,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-al-loc { margin: 4px 2px 6px; font-size: var(--m-meta); color: #9fb0c4; }
   body.m-shell #mScreens .m-al-seg button { line-height: 1.2; }
   body.m-shell #mScreens .m-al-seg button.on { background: rgba(56,189,248,.30); color: #f0f9ff; }
+  /* La prueba: cinco botones en dos columnas; la simple, a lo ancho. */
+  body.m-shell #mScreens .m-al-pr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  body.m-shell #mScreens .m-al-pr button:last-child { grid-column: 1 / -1; }
   body.m-shell #mScreens .m-al-off {
     display: block; margin: 14px auto 0; padding: 8px 12px; cursor: pointer;
     font-size: var(--m-small); color: #fca5a5; background: transparent; border: 0;
