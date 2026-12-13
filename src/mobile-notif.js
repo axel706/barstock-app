@@ -3,10 +3,10 @@
 
   // ── Centro de notificaciones ─────────────────────────────────────────
   //
-  // Una campana a la izquierda de la banda, del mismo tamaño que el
-  // engranaje, con un punto rojo cuando hay algo sin leer. Al pulsarla
-  // se abre un panel flotante sobre la app con el fondo desenfocado —
-  // no una pantalla nueva: esto se mira de paso, no se visita.
+  // Una fila en More (antes, una campana en la banda), con el número de
+  // lo que hay sin leer. Al pulsarla se abre un panel flotante sobre la
+  // app con el fondo desenfocado — no una pantalla nueva: esto se mira
+  // de paso, no se visita.
   //
   // ── No guarda avisos, los deriva ───────────────────────────────────
   //
@@ -245,55 +245,30 @@
     }
     _avisos = _avisos.filter(a => a.clave !== aviso.clave);
     pintarPanel();
-    pintarCampana();
+    pintarNumero();
   }
 
-  // ── La campana ───────────────────────────────────────────────────────
-
-  function hueco() {
-    const banda = document.getElementById('mBand');
-    if (!banda) return null;
-    let el = banda.querySelector('.m-band-note');
-    if (!el) {
-      el = document.createElement('span');
-      el.className = 'm-band-note';
-
-      // ── La campana va con el otro icono, a la DERECHA ─────────────
-      //
-      // Antes colgaba del <header> y la CSS la clavaba a la izquierda
-      // con `position:absolute`, o sea que los dos botones de la banda
-      // vivían en esquinas opuestas con el logo flotando en medio.
-      //
-      // Ahora entra DENTRO del grupo de la derecha y como primer hijo:
-      // campana y luego perfil, el mismo orden de la maqueta. Al ser
-      // los dos hijos de un flex, el hueco entre ellos lo pone el
-      // `gap` del padre y no hace falta posicionar nada.
-      //
-      // Si el grupo todavía no existe —esto corre antes que la banda
-      // en algún arranque— se cuelga del header y la CSS la deja
-      // pasable igual.
-      const grupo = banda.querySelector('.m-band-ico');
-      if (grupo) grupo.insertBefore(el, grupo.firstChild);
-      else banda.appendChild(el);
-    }
-    return el;
-  }
-
-  function pintarCampana() {
-    const nota = hueco();
-    if (!nota) return;
-    // El punto ROJO: hay algo sin leer. Hubo también uno AZUL para la
-    // versión nueva de la app; ahora eso lo dice la tarjeta del Home y la
-    // campana ya no la lleva (Axel, 2026-11-09).
+  // ── El número en More (Axel, 2026-12-13) ─────────────────────────────
+  //
+  // Hubo una campana arriba a la derecha de la banda, con un punto rojo
+  // cuando había algo sin leer. Axel, 2026-12-13 (llamada): ese botón
+  // pasa a ser el de Pour·IQ (mobile-pouriq.js), "no elimines las
+  // notificaciones… mételas en el menú More". Ahora viven en More, en
+  // su propia fila (mobile-tabs.js, #mMoreNotif), y el punto rojo es el
+  // número de esa fila, del mismo rojo que el de Transfers. El panel es
+  // el mismo de siempre: la fila lo abre con `abrir`.
+  //
+  // More se monta una vez y los avisos llegan después: por eso el
+  // número se pinta desde aquí, cada vez que la lista cambia, y la
+  // fila lee `cuantos()` al montarse.
+  function pintarNumero() {
+    const el = document.getElementById('mMoreNotifN');
     const n = _avisos.length;
-    nota.innerHTML =
-      '<button type="button" class="m-ico m-ico-bell" id="mNotif" ' +
-        'aria-label="' + (n ? n + ' notifications' : 'Notifications') + '">' +
-        '<i class="ti ti-bell" aria-hidden="true"></i>' +
-        (n ? '<span class="m-pip"></span>' : '') +
-      '</button>';
-    const b = nota.querySelector('#mNotif');
-    if (b) b.onclick = abrir;
+    const fila = document.getElementById('mMoreNotif');
+    if (fila) fila.setAttribute('aria-label', n ? n + ' notifications' : 'Notifications');
+    if (!el) return;
+    el.textContent = n ? String(n) : '';
+    el.hidden = !n;
   }
 
   // ── El panel ─────────────────────────────────────────────────────────
@@ -470,7 +445,7 @@
         // bien. Acabar un trabajo y volver a la lista sin una palabra
         // se lee como que no pasó nada.
         try { await cargar(); } catch (e2) {}
-        pintarCampana();
+        pintarNumero();
       } catch (e) {
         go.disabled = false;
         go.textContent = 'Update ' + cambios.length + ' prices';
@@ -589,7 +564,7 @@
 
     await cargar();
     pintarPanel();
-    pintarCampana();
+    pintarNumero();
   }
 
   function escTecla(e) { if (e.key === 'Escape') cerrar(); }
@@ -614,7 +589,7 @@
 
   async function refrescar() {
     try { await cargar(); } catch (e) {}
-    pintarCampana();
+    pintarNumero();
     if (_abierto) pintarPanel();
   }
 
@@ -622,19 +597,14 @@
     return window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
   }
 
-  let _esperas = 0;
+  // Ya no espera a la banda: no pinta nada en ella. Lee la lista una vez
+  // al arrancar, para que el número de More esté listo cuando se abra.
   function arrancar() {
     if (!esMovil()) return;
-    if (!document.getElementById('mBand')) {
-      if (_esperas++ > 40) return;
-      setTimeout(arrancar, 300);
-      return;
-    }
-    pintarCampana();
     refrescar();
   }
 
-  window.BarStockMobileNotif = { refrescar, abrir, cerrar, _cargar: cargar, UMBRAL };
+  window.BarStockMobileNotif = { refrescar, abrir, cerrar, cuantos: () => _avisos.length, _cargar: cargar, UMBRAL };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();

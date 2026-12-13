@@ -83,10 +83,20 @@ function entorno(descartadas, guardado) {
     avisos.find(a => /went up/.test(a.t)).tono === 'up' &&
     avisos.find(a => /dropped/.test(a.t)).tono === 'dn');
 
-  grupo('la campana');
-  const b = w.document.querySelector('#mBand .m-ico-bell');
-  prueba('existe', !!b);
-  prueba('con punto rojo cuando hay algo', !!w.document.querySelector('.m-pip'));
+  grupo('el número en More (la campana se fue de la banda, 2026-12-13)');
+  // La banda ya no lleva campana: ese sitio es de Pour·IQ. El número
+  // de lo que hay sin leer vive en la fila de More.
+  prueba('ya no hay campana en la banda', !w.document.querySelector('#mBand .m-ico-bell, #mNotif'));
+  prueba('cuenta lo que hay', w.BarStockMobileNotif.cuantos() === 2, String(w.BarStockMobileNotif.cuantos()));
+  {
+    const fila = w.document.createElement('div');
+    fila.innerHTML = '<button id="mMoreNotif"></button><span id="mMoreNotifN" hidden></span>';
+    w.document.body.appendChild(fila);
+    await w.BarStockMobileNotif.refrescar();
+    const n = w.document.getElementById('mMoreNotifN');
+    prueba('y pinta el número de la fila de More', !!n && !n.hidden && n.textContent === '2', n && n.textContent);
+    fila.remove();
+  }
 
   grupo('el panel');
   await w.BarStockMobileNotif.abrir();
@@ -136,26 +146,22 @@ function entorno(descartadas, guardado) {
     a2.map(a => a.t).join(' | '));
   prueba('pero los demás siguen', a2.some(a => /Pedro Morales/.test(a.t)));
 
-  grupo('la campana vive a la derecha de la banda');
+  grupo('el botón de la derecha de la banda (ahora Pour·IQ)');
   {
     const fs2 = require('fs'), path2 = require('path');
     const RAIZ2 = path2.join(__dirname, '..');
-    const nf = fs2.readFileSync(path2.join(RAIZ2, 'src/mobile-notif.js'), 'utf8');
+    const pq = fs2.readFileSync(path2.join(RAIZ2, 'src/mobile-pouriq.js'), 'utf8');
     const sh = fs2.readFileSync(path2.join(RAIZ2, 'src/mobile-shell.js'), 'utf8');
     const cs = fs2.readFileSync(path2.join(RAIZ2, 'styles/mobile-app.css'), 'utf8');
 
     // La campana colgaba del <header> y la CSS la clavaba a la
-    // izquierda, así que los dos botones quedaban en esquinas
-    // opuestas con el logo flotando en medio.
-    prueba('la campana entra en el grupo de la derecha',
-      /querySelector\('\.m-band-ico'\)/.test(nf) &&
-      /insertBefore\(el,\s*grupo\.firstChild\)/.test(nf));
-    // Primera del grupo: si un día vuelve a haber otro botón a la
-    // derecha, la campana queda delante, como en la maqueta.
-    prueba('y va la primera del grupo', /insertBefore\(el,\s*grupo\.firstChild\)/.test(nf));
-    // Si la banda aún no existe no puede quedarse sin sitio.
+    // izquierda; luego entró en el grupo de la derecha. Desde
+    // 2026-12-13 ese sitio es el botón de Pour·IQ, con la misma regla.
+    prueba('entra en el grupo de la derecha',
+      /querySelector\('\.m-band-ico'\)/.test(pq) &&
+      /insertBefore\(el,\s*grupo\.firstChild\)/.test(pq));
     prueba('con salida si la banda no está lista',
-      /else banda\.appendChild\(el\)/.test(nf));
+      /else banda\.appendChild\(el\)/.test(pq));
 
     const note = /\.m-band-note\s*\{([^}]*)\}/.exec(cs);
     prueba('ya no se clava a la izquierda',
@@ -168,10 +174,9 @@ function entorno(descartadas, guardado) {
     prueba('y separa sus hijos',
       !!grupoCss && /gap:\s*\d+px/.test(grupoCss[1]));
 
-    // El perfil que llevaba a Ajustes se quitó: la campana ocupa su
-    // esquina y Ajustes se abre desde More → Settings.
     prueba('ya no hay boton de Ajustes en la banda', !/id="mSet"/.test(sh));
-    prueba('y la campana se queda sola a la derecha', /'<span class="m-band-ico"><\/span>'/.test(sh));
+    prueba('y el grupo de la derecha nace vacío', /'<span class="m-band-ico"><\/span>'/.test(sh));
+    prueba('la campana ya no se pinta', !/m-ico-bell/.test(SRC));
   }
 
   console.log('\n' + (mal ? mal + ' fallos' : 'todo bien') +

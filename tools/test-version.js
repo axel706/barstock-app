@@ -133,9 +133,10 @@ grupo('la campana ya no lleva la versión nueva');
     const avisos = N ? await N._cargar() : [];
     prueba('ningún aviso de versión en la lista', !avisos.some(a => a && (a.clave === 'version' || /New version/.test(a.t || ''))), JSON.stringify(avisos));
     await N.refrescar();
-    const b = w.document.getElementById('mNotif');
-    prueba('la campana sin punto azul', !!b && !b.querySelector('.m-pip-ver'));
-    prueba('ni rojo: no hay otras notificaciones', !!b && !b.querySelector('.m-pip'));
+    // La campana se mudó a More (2026-12-13): lo que se comprueba es
+    // que la versión no cuenta como notificación.
+    prueba('la versión no cuenta como notificación', N.cuantos() === 0, String(N.cuantos()));
+    prueba('ni hay campana en la banda', !w.document.getElementById('mNotif'));
     await N.abrir();
     await esperar(20);
     prueba('ni dentro del panel', !w.document.querySelector('.m-nf[data-k="version"]'));
