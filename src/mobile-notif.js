@@ -518,6 +518,15 @@
         '<button type="button" class="m-nf-cerrar" id="mNotifX" aria-label="Close">' +
           '<i class="ti ti-x" aria-hidden="true"></i></button>' +
       '</div>' +
+      // Los avisos al teléfono (mobile-alerts.js, Axel 2026-12-13): la
+      // lámina los pone aquí, More › Notifications › Alerts. Una fila que
+      // lleva a su pantalla; On u Off es lo que dice este teléfono.
+      (window.BarStockMobileAlerts
+        ? '<button type="button" class="m-nf-al" id="mnfAl">' +
+            '<i class="ti ti-bell-ringing" aria-hidden="true"></i>' +
+            '<span><b>Alerts</b><small id="mnfAlE">Low-stock alerts on this phone</small></span>' +
+            '<i class="ti ti-chevron-right" aria-hidden="true"></i></button>'
+        : '') +
       '<div id="mNotifBody" class="m-nf-body">' +
         '<div class="m-nf-vacio">Looking…</div></div>';
 
@@ -525,6 +534,15 @@
     document.body.appendChild(panel);
     const x = panel.querySelector('#mNotifX');
     if (x) x.onclick = cerrar;
+    const al = panel.querySelector('#mnfAl');
+    if (al) {
+      al.onclick = () => { cerrar(); window.BarStockMobileAlerts.abrir(); };
+      const A = window.BarStockMobileAlerts;
+      if (A.encendidas) A.encendidas().then(on => {
+        const e = panel.querySelector('#mnfAlE');
+        if (e) e.textContent = on ? 'On for this phone' : 'Off · tap to turn on for this phone';
+      }).catch(() => {});
+    }
 
     // ── El gesto, bien hecho ───────────────────────────────────────
     //

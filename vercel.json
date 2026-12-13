@@ -30,6 +30,26 @@
     {
       "path": "/api/integrations?provider=profile&cron=nightly",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/integrations?provider=push&cron=service&run=1",
+      "schedule": "0 23 * * *"
+    },
+    {
+      "path": "/api/integrations?provider=push&cron=service&run=2",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/integrations?provider=push&cron=service&run=3",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/integrations?provider=push&cron=service&run=4",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/integrations?provider=push&cron=service&run=5",
+      "schedule": "0 3 * * *"
     }
   ],
   "functions": {
