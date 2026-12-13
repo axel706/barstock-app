@@ -327,11 +327,29 @@
       return '<div class="m-hcard mpq-wat"><span class="m-hcard-l"><span class="m-hcard-v">' + esc(it.item) + '</span><span class="m-hcard-m">' + esc(vend(it.vendor)) + ' · ' + m + '</span></span>' +
         (der ? '<span class="m-hcard-r">' + der + '</span>' : '') + '</div>';
     };
-    h.innerHTML = cab +
+    // ── Las pestañas y su explicación, pegadas bajo el header ──
+    //
+    // Axel (2026-12-13, sobre su captura de esta pantalla): "lo mismo con
+    // este", después de pegar las de Full list. El mismo patrón: la lista
+    // con su propio scroll (#mpqgScroll) y el bloque (#mpqgPeg) pegado
+    // con position: sticky dentro de ella, por band-dock.js, sin nombre
+    // porque el título ya está en la banda. La línea que explica la
+    // pestaña va con ellas: dice qué es lo que estás viendo debajo.
+    // Ids propios y no los de Full list: cada vista arma su marco.
+    let sc = h.querySelector(':scope > #mpqgScroll');
+    if (!sc) {
+      h.innerHTML = '<div id="mpqgScroll">' + cab + '<div id="mpqgPeg"></div><div id="mpqgCuerpo"></div></div>';
+      sc = h.querySelector('#mpqgScroll');
+    }
+    const peg = sc.querySelector('#mpqgPeg'), cuerpo = sc.querySelector('#mpqgCuerpo');
+    peg.innerHTML =
       '<div class="m-sx-tabs mpq-tabs" role="tablist">' + GRUPOS.map(x => '<button type="button" role="tab" data-g="' + x[0] + '" class="' + (x[0] === g[0] ? 'on' : '') + '">' + x[1] + '<em>' + (d.counts[x[0]] || 0) + '</em></button>').join('') + '</div>' +
-      '<div class="m-ipie mpq-expl">' + esc(g[2]) + '</div>' +
-      (lista.length ? lista.map(fila).join('') : '<div class="m-ipie">None right now.</div>');
-    h.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { _grupo = b.dataset.g; pintar(); }; });
+      '<div class="m-ipie mpq-expl">' + esc(g[2]) + '</div>';
+    cuerpo.innerHTML = lista.length ? lista.map(fila).join('') : '<div class="m-ipie">None right now.</div>';
+    const D = window.BarStockBandDock;
+    if (D && D.enganchar) D.enganchar({ pantalla: h, scroll: sc, pegado: peg, siempre: true });
+    // Otra pestaña es otra lista: vuelve arriba.
+    h.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { _grupo = b.dataset.g; pintar(); const s2 = h.querySelector('#mpqgScroll'); if (s2) s2.scrollTop = 0; }; });
   }
 
   // ── Apply all: pregunta en una hoja, como la lámina ──

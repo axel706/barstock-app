@@ -17,6 +17,7 @@
 //   4. La tarjeta de revisión rediseñada sigue aplicando y saltando.
 //   8. Full list: pestañas y proveedores pegados bajo el header y la
 //      lista con su propio scroll, como Inventory y Orders.
+//   9. Not changing this week: lo mismo con sus pestañas.
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -328,6 +329,28 @@ function montar(o) {
     prueba('con el desenfoque detrás, una sola vez aunque se repinte', (() => { h3.querySelector('[data-dir="over"]').click(); return peg3.querySelectorAll(':scope > .m-dock-velo').length === 1; })());
     const pq = leer('src/mobile-pouriq.js');
     prueba('no toca Realtime', !/realtime|channel\(/i.test(pq));
+  }
+
+  console.log('\n9. Not changing this week: pestañas pegadas, la lista rueda (2026-12-13)');
+  {
+    const w = montar({ telefono: true });
+    await espera(20);
+    w.eval(leer('src/band-dock.js'));
+    const host = w.document.getElementById('piqHost');
+    w.pantallas.pouriq.mount(host);
+    host.querySelector('[data-grupo="on"]').click();
+    const sc = host.querySelector(':scope > #mpqgScroll');
+    const peg = sc && sc.querySelector(':scope > #mpqgPeg');
+    prueba('la lista lleva su propio scroll', !!sc && sc.classList.contains('m-dock-scroll') && sc.classList.contains('m-dock-siempre'));
+    prueba('On par / Done / Learning / Never y su explicación van pegados', !!peg && peg.classList.contains('m-dock-pegado') && peg.querySelectorAll('[data-g]').length === 4 && !!peg.querySelector('.mpq-expl'));
+    prueba('las filas ruedan debajo', !peg.querySelector('.mpq-wat') && sc.querySelectorAll('#mpqgCuerpo .mpq-wat').length === 1);
+    sc.scrollTop = 60;
+    host.querySelector('[data-g="observing"]').click();
+    prueba('otra pestaña: mismo marco, arriba, y su explicación', host.querySelector('#mpqgScroll') === sc && sc.scrollTop === 0 && /4 normal weeks/.test(peg.textContent) && /Producto 9/.test(sc.textContent));
+    prueba('el desenfoque una sola vez', peg.querySelectorAll(':scope > .m-dock-velo').length === 1);
+    w.pantallas.pouriq.atras(host, true);
+    host.querySelector('[data-ir="lista"]').click();
+    prueba('Full list arma su propio marco, no el de esta', !!host.querySelector('#mpqScroll #mpqPeg') && !host.querySelector('#mpqgScroll'));
   }
 
   console.log(`\n${ok} ok, ${mal} mal`);
