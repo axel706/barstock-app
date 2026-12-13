@@ -200,12 +200,5 @@
     "items": [
       "Running out: rarely sold items now show Add to list"
     ]
-  },
-  {
-    "build": "20261209-202743",
-    "items": [
-      "Renaming a product no longer reloads the app",
-      "You stay on the product, with its new name"
-    ]
   }
 ]
