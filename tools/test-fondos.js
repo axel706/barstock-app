@@ -83,6 +83,16 @@ console.log('\nlos del telefono');
   // El escritorio y la pantalla de entrada leen `lista()`: verticales en
   // un monitor apaisado se recortarían por la mitad.
   ok('no salen en el escritorio ni en la entrada', !lista.some(b => /^movil-/.test(b.id)));
+  // Salvo White en el selector del escritorio (Axel, 2026-12-13: "Sí,
+  // agrégalo"): un color liso no se recorta. Es la MISMA entrada (mismo
+  // src) que la del teléfono, y la pantalla de entrada (`lista()`) sigue
+  // sin ella.
+  const esc = w.BarStockBackgrounds.listaEscritorio();
+  const blancoEsc = esc.filter(b => b.label === 'White');
+  ok('White sale en el escritorio, una vez', blancoEsc.length === 1, esc.map(b => b.id).join(','));
+  ok('con el mismo src que el del telefono',
+    blancoEsc.length === 1 && blancoEsc[0].src === (movil.find(b => b.label === 'White') || {}).src);
+  ok('ninguna otra del telefono en el escritorio', esc.filter(b => /^movil-/.test(b.id)).length === 1);
   // Las apaisadas del patrón, recortadas en vertical, se ven como "Neon".
   ok('sin las apaisadas del patron', !movil.some(b => ['neon-wide', 'neon-plum', 'neon-fade'].includes(b.id)));
   ok('pero si las fotos de las locaciones y Neon',

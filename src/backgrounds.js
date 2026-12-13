@@ -107,7 +107,13 @@
     // Appearance): las fotos y, desde el 2026-11-26, los mismos animados del
     // teléfono. `lista()` sigue sin ellos: la usa también la pantalla de
     // entrada, que pinta una imagen.
-    listaEscritorio: () => IMAGENES.concat(ANIMADOS).map(x => Object.assign({}, x)),
+    // Y al final White (Axel, 2026-12-13: "Sí, agrégalo"), la MISMA entrada
+    // del teléfono: un color liso no se recorta en un monitor apaisado como
+    // las otras verticales. Aquí no lleva velo encima (app.css quita el de
+    // body.has-custom-bg), así que se ve blanco de verdad; lo legible lo dan
+    // los vidrios del escritorio (#dkMarco, #dkVidrio).
+    listaEscritorio: () => IMAGENES.concat(ANIMADOS, SOLO_MOVIL.filter(x => x.id === 'movil-white'))
+      .map(x => Object.assign({}, x)),
     tiene: (src) => IMAGENES.some(x => x.src === src)
   };
 })();

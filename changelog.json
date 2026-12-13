@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261213-122146",
+    "items": [
+      "White background on the desktop too"
+    ]
+  },
+  {
     "build": "20261213-121110",
     "items": [
       "New icons in the bottom menu"
@@ -192,13 +198,6 @@
     "items": [
       "Count panel: own bottle shapes for 8 more bottles",
       "Glenlivet, Beefeater, Hendrick's, Lunazul and more"
-    ]
-  },
-  {
-    "build": "20261209-213715",
-    "items": [
-      "Count panel: own bottle shapes for 8 more bottles",
-      "Kentucky Tavern, Cuervo, Pimm's, RumChata, Toki and more"
     ]
   }
 ]
