@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261213-131243",
+    "items": [
+      "Alerts: test with a real product or this morning's summary"
+    ]
+  },
+  {
     "build": "20261213-124219",
     "items": [
       "Low-stock alerts on your phone (More › Notifications)",
@@ -191,13 +197,6 @@
     "build": "20261210-002030",
     "items": [
       "Product screen: the bottle has depth and a sparkle"
-    ]
-  },
-  {
-    "build": "20261209-234024",
-    "items": [
-      "Count panel: own bottle shapes for 8 wines",
-      "Whitehaven, DAOU, Belle Glos, J. Lohr and more"
     ]
   }
 ]

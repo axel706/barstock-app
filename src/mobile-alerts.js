@@ -32,6 +32,7 @@
     { k: 'D', n: 'Selling fast tonight', s: 'During service, when a product sells far above usual' }
   ];
   const QUIEN = [['admins', 'Admins'], ['orders', 'Anyone who orders'], ['everyone', 'Everyone']];
+  const PRUEBAS = [['A', 'A product'], ['B', 'Summary'], ['T', 'Simple']];
   // Los de fábrica (lámina): A y C encendidos; B y D, apagados.
   const DE_FABRICA = ['A', 'C'];
   const SILENCIO = { start: '01:00', end: '07:30' };
@@ -41,7 +42,7 @@
   let _sub = null;          // PushSubscription de este teléfono, o null
   let _kinds = DE_FABRICA.slice();
   let _locs = null;         // Set de location_id elegidas
-  let _ocupado = false, _error = '';
+  let _ocupado = false, _error = '', _prueba = 'A';
   let _guardar = null;      // temporizador del guardado al tocar
 
   // ── ¿Este teléfono puede? ────────────────────────────────────────
@@ -162,6 +163,14 @@
           '</div>').join('');
     }
 
+    // Qué manda "Send a test alert": un producto real o el resumen real de
+    // hoy (como llegarían a las 8 AM), o la prueba simple.
+    if (on) {
+      h += '<div class="m-lab">TEST ALERT</div><div class="m-seg m-al-seg">' + PRUEBAS.map(([k, n]) =>
+        '<button type="button" class="' + (_prueba === k ? 'on' : '') + '" data-t="' + k + '"' + (_ocupado ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') +
+        '</div>';
+    }
+
     if (on) h += '<button type="button" class="m-al-off" id="alOff"' + (_ocupado ? ' disabled' : '') + '>Turn off on this phone</button>';
 
     const bloqueado = _ocupado || !!falta || !_est || (!on && !!no);
@@ -181,6 +190,7 @@
     caja.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => alternar(_kinds, b.dataset.k); });
     caja.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => alternarLoc(b.dataset.l); });
     caja.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => quien(b.dataset.wl, b.dataset.w); });
+    caja.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { _prueba = b.dataset.t; pintar(); }; });
     const go = caja.querySelector('#alGo');
     if (go) go.onclick = () => (_sub ? probar() : encender());
     const off = caja.querySelector('#alOff');
@@ -242,8 +252,8 @@
   async function probar() {
     if (_ocupado || !_sub) return;
     _ocupado = true; pintar();
-    const r = await api('prueba', { endpoint: _sub.endpoint });
-    toast(r.ok ? 'Test alert sent. It should arrive in a few seconds.' : (r.error || 'Could not send the test.'));
+    const r = await api('prueba', { endpoint: _sub.endpoint, kind: _prueba, locationId: await locacionActual() });
+    toast(r.ok ? (_prueba === 'T' ? 'Test alert sent. It should arrive in a few seconds.' : 'Sent: ' + (r.title || 'alert') + '.') : (r.error || 'Could not send the test.'));
     _ocupado = false; pintar();
   }
 
