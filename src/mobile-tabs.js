@@ -50,6 +50,17 @@
             <span class="m-item-t">${esc(m.label)}</span>
             <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
           </button>`).join('')}
+        <!-- Notifications (Axel, 2026-12-13): la campana de la banda pasó
+             a ser el botón de Pour·IQ, y las notificaciones viven aquí,
+             las primeras, con el número de lo que hay sin leer (lo pinta
+             mobile-notif.js). Abre el mismo panel de siempre. -->
+        ${window.BarStockMobileNotif ? `
+        <button type="button" class="m-item" id="mMoreNotif">
+          <i class="ti ti-bell" aria-hidden="true"></i>
+          <span class="m-item-t">Notifications</span>
+          <span class="m-item-n" id="mMoreNotifN" hidden></span>
+          <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
+        </button>` : ''}
         <!-- Setup de una locación nueva (mobile-alta.js): sólo mientras no
              haya un conteo cerrado. Se monta siempre y se enseña o esconde
              desde allí, porque More se monta una vez y el "¿es nueva?" llega
@@ -113,6 +124,16 @@
     // porque no abre una sección, abre una pantalla del armazón.
     const vc = host.querySelector('#mVerCenter');
     if (vc && window.BarStockVersionCenter) window.BarStockVersionCenter.montar(vc);
+
+    const notif = host.querySelector('#mMoreNotif');
+    if (notif) {
+      notif.onclick = () => { if (window.BarStockMobileNotif) window.BarStockMobileNotif.abrir(); };
+      // La lista puede haber llegado antes que More: el número de ahora.
+      const N = window.BarStockMobileNotif;
+      const el = host.querySelector('#mMoreNotifN');
+      const k = N && N.cuantos ? N.cuantos() : 0;
+      if (el) { el.textContent = k ? String(k) : ''; el.hidden = !k; }
+    }
 
     const alta = host.querySelector('#mMoreAlta');
     if (alta) alta.onclick = () => { if (window.BarStockMobileAlta) window.BarStockMobileAlta.abrir(); };

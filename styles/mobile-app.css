@@ -5404,15 +5404,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * de paso. El fondo se desenfoca para que quede claro que la app
    * sigue detrás y que esto se cierra, no se navega.
    */
-  .m-ico-bell { position: relative; }
-  .m-pip {
-    position: absolute; top: -1px; right: -1px;
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #ef4444;
-    /* El borde del color del fondo despega el punto del icono; sin él
-     * se lee como parte de la campana. */
-    border: 2px solid #0b1220;
-  }
+  /* La campana de la banda se fue (Axel, 2026-12-13): las
+   * notificaciones abren desde More, y su punto rojo es el número de
+   * esa fila (.m-item-n). Su sitio en la banda es ahora el botón de
+   * Pour·IQ, con el número de lo que espera revisión en ámbar: el mismo
+   * globo que el aviso (.m-ico-n), en el color de "subir" de Pour·IQ. */
+  .m-ico-piq { position: relative; }
+  body.m-shell #mBand .m-ico-piq > .m-ico-n { z-index: 2; top: -4px; right: -5px; }
+  .m-ico-n.m-ico-n-am { background: #f59e0b; color: #1a1204; }
+  .m-ico-n[hidden] { display: none; }
 
   /* La tarjeta de versión nueva del carrusel se quitó (Axel,
    * 2026-11-17): la versión vive en More, abajo. */
@@ -5731,7 +5731,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   .m-nf-vacio > i { display: block; font-size: var(--m-screen); margin-bottom: 10px; }
 
-  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-ico-bell { border-radius: 50% !important; }
+  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-ico-piq { border-radius: 50% !important; }
 
   /* ── Las facturas de MarginEdge ────────────────────────────────────
    *

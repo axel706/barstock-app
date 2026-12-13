@@ -534,6 +534,86 @@
     _quitar = P().alCambiar(() => { if (_host && _host.classList.contains('on')) pintar(); });
   }
 
+  // ── El botón de la cabecera (Axel, 2026-12-13) ───────────────────────
+  //
+  // Por teléfono, en la llamada: la campana de arriba a la derecha pasa
+  // a ser Pour·IQ, con el cerebro ("yo creo que sí, el cerebro"), el
+  // mismo icono de Pour·IQ en la barra del escritorio y en More. Las
+  // notificaciones no se quitan: se mudan a More (mobile-notif.js,
+  // mobile-tabs.js). Y Pour·IQ se QUEDA también en More: "eso no
+  // significa que vas a eliminar la sección… simplemente ahora vas a
+  // agregar la de notificaciones también".
+  //
+  // El número, en ámbar, es lo que espera revisión esta semana (lo
+  // mismo que el número de la fila de More); sin nada, no hay número.
+  // Ocupa el sitio de la campana: el primer hijo del grupo de la
+  // derecha (.m-band-ico), dentro de su propio .m-band-note. Así el
+  // botón de exportar de Counts lo esconde igual que escondía la
+  // campana (#mBand.m-con-exp .m-band-ico > :not(#mcExp)).
+  function huecoCabecera() {
+    const banda = document.getElementById('mBand');
+    if (!banda) return null;
+    let el = banda.querySelector('.m-band-note');
+    if (!el) {
+      el = document.createElement('span');
+      el.className = 'm-band-note';
+      // Si el grupo de la derecha aún no existe, se cuelga del header y
+      // la CSS lo deja pasable igual.
+      const grupo = banda.querySelector('.m-band-ico');
+      if (grupo) grupo.insertBefore(el, grupo.firstChild);
+      else banda.appendChild(el);
+    }
+    return el;
+  }
+
+  function aRevisar() {
+    const p = P();
+    if (!p || !p.datos) return 0;
+    try {
+      const c = p.datos().counts || {};
+      return (c.over || 0) + (c.under || 0);
+    } catch (e) { return 0; }
+  }
+
+  function pintarCabecera() {
+    const nota = huecoCabecera();
+    if (!nota) return;
+    const k = aRevisar();
+    const etiqueta = k ? 'Pour·IQ, ' + k + ' to review' : 'Pour·IQ';
+    let b = nota.querySelector('#mPiqHdr');
+    if (!b) {
+      nota.innerHTML =
+        '<button type="button" class="m-ico m-ico-piq" id="mPiqHdr">' +
+          '<i class="ti ti-brain" aria-hidden="true"></i>' +
+          '<i class="m-ico-n m-ico-n-am" hidden></i>' +
+        '</button>';
+      b = nota.querySelector('#mPiqHdr');
+      b.onclick = () => { if (window.BarStockMobile) window.BarStockMobile.ir('pouriq'); };
+    }
+    b.setAttribute('aria-label', etiqueta);
+    const n = b.querySelector('.m-ico-n');
+    n.textContent = k ? String(k) : '';
+    n.hidden = !k;
+  }
+
+  function esMovil() {
+    return window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  }
+
+  // La banda la arma mobile-shell.js al arrancar; si aún no está, se
+  // espera un poco, como hacía la campana.
+  let _esperas = 0, _oyeCab = false;
+  function arrancarCabecera() {
+    if (!esMovil() || !P() || !P().datos) return;
+    if (!document.getElementById('mBand')) {
+      if (_esperas++ > 40) return;
+      setTimeout(arrancarCabecera, 300);
+      return;
+    }
+    pintarCabecera();
+    if (!_oyeCab && P().alCambiar) { _oyeCab = true; P().alCambiar(pintarCabecera); }
+  }
+
   function registrar() {
     if (!window.BarStockMobile) return;
     oir();
@@ -551,12 +631,14 @@
       }
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);
-  else registrar();
+  function arrancar() { registrar(); arrancarCabecera(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
 
   window.BarStockMobilePourIq = {
     puede: () => !!(P() && P().datos),
     montar,
+    cabecera: pintarCabecera,
     _estado: () => ({ vista: _vista, vendor: _vendor, dir: _dir, grupo: _grupo, saltados: [..._saltados], sesion: Object.assign({}, _sesion), pantalla: _fs ? _fs.key : null, ocupado: _ocupado })
   };
 })();

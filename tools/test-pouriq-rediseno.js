@@ -249,6 +249,42 @@ function montar(o) {
     prueba('saltar pasa al siguiente sin guardar', w.parches.length === 1 && /3 OF 8/i.test(ov.textContent.replace(/\s+/g, ' ')));
   }
 
+  console.log('\n7. La cabecera del teléfono: Pour·IQ donde estaba la campana (2026-12-13)');
+  {
+    const w = montar({ telefono: true });
+    await espera(20);
+    const banda = w.document.createElement('header');
+    banda.id = 'mBand';
+    banda.innerHTML = '<span class="m-band-izq"></span><span class="m-band-ico"></span>';
+    w.document.body.insertBefore(banda, w.document.body.firstChild);
+    w.BarStockMobilePourIq.cabecera();
+    const b = w.document.querySelector('#mBand .m-band-ico #mPiqHdr');
+    prueba('el botón entra en el grupo de la derecha, el primero', !!b && w.document.querySelector('#mBand .m-band-ico').firstElementChild.contains(b));
+    prueba('con el cerebro', !!b && !!b.querySelector('.ti.ti-brain'));
+    const n = b && b.querySelector('.m-ico-n');
+    prueba('y el número de lo que espera revisión, en ámbar', !!n && !n.hidden && n.textContent === '8' && n.classList.contains('m-ico-n-am'), n && n.textContent);
+    prueba('lo dice en voz alta', /8 to review/.test(b.getAttribute('aria-label')));
+    b.click();
+    prueba('al tocarlo abre Pour·IQ', w.fue === 'pouriq');
+    // Con nada que revisar, el número se va (y el botón se queda).
+    const P = w.PourIqSection;
+    const orig = P.datos;
+    P.datos = () => { const d = orig(); d.counts.over = 0; d.counts.under = 0; return d; };
+    w.BarStockMobilePourIq.cabecera();
+    const b2 = w.document.getElementById('mPiqHdr');
+    prueba('sin nada que revisar, sin número', !!b2 && b2.querySelector('.m-ico-n').hidden && b2.getAttribute('aria-label') === 'Pour·IQ');
+    prueba('y un solo botón, no uno por cada repintado', w.document.querySelectorAll('#mPiqHdr').length === 1);
+    P.datos = orig;
+
+    const tabs = leer('src/mobile-tabs.js');
+    prueba('More: Notifications la primera fila', tabs.indexOf('id="mMoreNotif"') > 0 && tabs.indexOf('id="mMoreNotif"') < tabs.indexOf('id="mMoreAlta"'));
+    prueba('con su número y abriendo el panel de siempre', /id="mMoreNotifN"/.test(tabs) && /BarStockMobileNotif\.abrir\(\)/.test(tabs));
+    prueba('y Pour·IQ se queda en More', /id="mMorePiq"/.test(tabs));
+    const css = leer('styles/mobile-app.css');
+    prueba('el número ámbar tiene su estilo', /\.m-ico-n\.m-ico-n-am\s*\{[^}]*#f59e0b/.test(css));
+    prueba('el escritorio no cambia: sin cabecera nueva allí', !/mPiqHdr/.test(leer('src/desk-pouriq.js')));
+  }
+
   console.log(`\n${ok} ok, ${mal} mal`);
   process.exit(mal ? 1 : 0);
 })();

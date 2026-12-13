@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261213-105108",
+    "items": [
+      "Pour·IQ button in the header, with what to review",
+      "Notifications moved to More"
+    ]
+  },
+  {
     "build": "20261213-103340",
     "items": [
       "Pour·IQ on the phone: More › Pour·IQ",
@@ -193,12 +200,6 @@
     "build": "20261209-194231",
     "items": [
       "Renaming on the computer no longer shows a false error"
-    ]
-  },
-  {
-    "build": "20261209-192507",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]
