@@ -2686,6 +2686,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * .7px es el techo útil. Más que eso cierra los huecos interiores
    * (la puerta de la casa, el asa del carrito) y a 21px se empasta. */
   body.m-shell .m-tab.on .ti { -webkit-text-stroke: .7px currentColor; }
+  /* Los iconos dibujados de la barra (mobile-shell.js, ICONOS; Axel,
+   * 2026-12-13). En `em` para que sigan el tamaño de la pestaña como el
+   * glifo: 1.1em es lo que ocupaba el glifo de Tabler a la vista. Aquí
+   * SÍ es SVG, así que el engrosado de la activa es `stroke-width`, y va
+   * en el <svg> para que los puntos del Home, que llevan el suyo, no
+   * cambien. 2.4 es el mismo salto que hacía el text-stroke de .7px. */
+  body.m-shell .m-tab .m-ico-svg { width: 1.1em; height: 1.1em; flex: none; }
+  body.m-shell .m-tab.on .m-ico-svg { stroke-width: 2.4; }
+  body.m-shell .m-fab > .m-ico-svg { width: 1.05em; height: 1.05em; position: relative; z-index: 1; }
   .m-dot-badge, .m-tab .m-dot {
     position: absolute; top: 5px; right: 22%;
     width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; box-shadow: none;

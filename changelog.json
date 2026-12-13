@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261213-121110",
+    "items": [
+      "New icons in the bottom menu"
+    ]
+  },
+  {
     "build": "20261213-113648",
     "items": [
       "White background for the phone"
@@ -193,12 +199,6 @@
     "items": [
       "Count panel: own bottle shapes for 8 more bottles",
       "Kentucky Tavern, Cuervo, Pimm's, RumChata, Toki and more"
-    ]
-  },
-  {
-    "build": "20261209-203816",
-    "items": [
-      "Running out: rarely sold items now show Add to list"
     ]
   }
 ]

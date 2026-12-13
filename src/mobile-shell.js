@@ -291,6 +291,55 @@
 
   // ── La barra ─────────────────────────────────────────────────────────
 
+  // ── Los iconos de la barra ───────────────────────────────────────────
+  //
+  // Axel, 2026-12-13, lámina "Bottom menu icons": eligió una mezcla y la
+  // mandó en captura. Home es la tarjeta de arriba del Home con su
+  // gráfica y los puntos del carrusel (una casa se confundía con More),
+  // Inventory una botella con una copa de cóctel, el escáner un código de
+  // barras, Orders un camión y More tres rayas, todo con el mismo grosor
+  // de línea (eligió "Even").
+  //
+  // Van dibujados aquí y no como glifos de Tabler porque la botella con
+  // copa y la tarjeta no existen en la fuente, y el código de barras de
+  // Tabler no es el de la lámina (lleva cuadritos, no cuatro barras).
+  // Con los cinco iguales se ven del mismo grosor; mezclar glifos y SVG
+  // los dejaba desparejos.
+  //
+  // Una pestaña que no esté aquí sigue con su `icon` de Tabler, así que
+  // registrar una nueva no obliga a dibujarla.
+  //
+  // Los puntos del Home van más gruesos (2.8): un punto es un trazo de
+  // largo casi cero y a 2 se pierde. Lleva su propio stroke-width para
+  // que el engrosado de la pestaña activa (en el <svg>, por CSS) no lo
+  // toque.
+  const ICONOS = {
+    home:
+      '<path d="M5.5 3.5h13a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1 -2.5 2.5h-13a2.5 2.5 0 0 1 -2.5 -2.5v-8a2.5 2.5 0 0 1 2.5 -2.5z"/>' +
+      '<path d="M7 12.5l3 -3l2.5 2l4.5 -4.5"/>' +
+      '<path d="M7.5 20.5h.01M16.5 20.5h.01M10.5 20.5h3" stroke-width="2.8"/>',
+    inventory:
+      '<path d="M6.2 3h2.6M6.5 3v3.2c0 .7 -.4 1.3 -1.1 2.2c-.7 .9 -1.4 2 -1.4 3.6v7.5a1.5 1.5 0 0 0 1.5 1.5h3a1.5 1.5 0 0 0 1.5 -1.5v-7.5c0 -1.6 -.7 -2.7 -1.4 -3.6c-.7 -.9 -1.1 -1.5 -1.1 -2.2v-3.2M4 14.5h6"/>' +
+      '<path d="M13.2 9h7.6l-3.8 4.8zM17 13.8v6.5M14.5 20.5h5"/>',
+    orders:
+      '<path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>' +
+      '<path d="M5 17h-2v-11a1 1 0 0 1 1 -1h9v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5"/>',
+    more:
+      '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    scan:
+      '<path d="M4 7v-1a2 2 0 0 1 2 -2h2M4 17v1a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v1M16 20h2a2 2 0 0 0 2 -2v-1"/>' +
+      '<path d="M8 9v6M11 9v6M14 9v6M16.5 9v6"/>'
+  };
+
+  function iconoSvg(id) {
+    const d = Object.prototype.hasOwnProperty.call(ICONOS, id) ? ICONOS[id] : '';
+    if (!d) return '';
+    return '<svg class="m-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
+      ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      d + '</svg>';
+  }
+
+
   function pintarBarra() {
     if (!_barra) return;
     const lista = tabs();
@@ -309,7 +358,7 @@
       return `<button type="button" class="m-tab${on ? ' on' : ''}"
                       data-m="${esc(p.id)}" role="tab"
                       aria-selected="${on}" aria-label="${esc(etiqueta)}">
-                <i class="ti ${esc(p.icon || 'ti-point')}" aria-hidden="true"></i>
+                ${iconoSvg(p.id) || `<i class="ti ${esc(p.icon || 'ti-point')}" aria-hidden="true"></i>`}
                 <span class="m-tab-lab">${esc(etiqueta)}</span>
                 ${n ? '<span class="m-dot"></span>' : ''}
               </button>`;
@@ -349,7 +398,7 @@
       '<button type="button" class="m-fab' + (escaneo().activo ? '' : ' off') +
               (hayConteo() ? ' pulsa' : '') + '"' +
               ' id="mFab" aria-label="Scan and count">' +
-        '<i class="ti ti-scan" aria-hidden="true"></i>' +
+        (iconoSvg('scan') || '<i class="ti ti-scan" aria-hidden="true"></i>') +
       '</button>';
 
     _barra.querySelectorAll('.m-tab').forEach(b => {
