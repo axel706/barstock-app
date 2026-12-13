@@ -81,7 +81,7 @@
   <link rel="stylesheet" href="styles/marginedge-match.css?v=mem9">
   <link rel="stylesheet" href="styles/marginedge-connections.css?v=mecss8">
   <link rel="stylesheet" href="styles/empty-state.css?v=empty2">
-  <link rel="stylesheet" href="styles/pour-iq.css?v=piq1">
+  <link rel="stylesheet" href="styles/pour-iq.css?v=piq2">
   <link rel="stylesheet" href="styles/admin.css?v=adm3">
   <link rel="stylesheet" href="styles/weekly-cycle.css?v=cyc5">
   <link rel="stylesheet" href="styles/scan-count.css?v=scan19">
@@ -98,7 +98,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp358">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp359">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -119,6 +119,7 @@
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
   <link rel="stylesheet" href="styles/desk-counts.css?v=dkn6">
   <link rel="stylesheet" href="styles/desk-costs.css?v=dkx1">
+  <link rel="stylesheet" href="styles/desk-pouriq.css?v=dkq1">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc24">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -468,7 +469,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261212-144204</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261213-103340</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -552,7 +553,7 @@
 <script src="src/inventory-realtime.js?v=rt8"></script>
 <script src="src/inventory-cloud.js?v=account-wjm-5"></script>
 <script src="src/par-intelligence.js?v=tienda2"></script>
-<script src="src/par-intelligence-section.js?v=2"></script>
+<script src="src/par-intelligence-section.js?v=3"></script>
 <!-- El logo dibujado, para PDF y canvas. Va antes que los dos que lo
      usan: email-order y email-cost-report. -->
 <script src="src/brand-logo.js?v=bl1"></script>
@@ -670,6 +671,9 @@
      Toast, y su pantalla en More y su pestaña en el Home. -->
 <script src="src/cost-autofill.js?v=caf1"></script>
 <script src="src/mobile-costs.js?v=mco3"></script>
+<!-- Pour·IQ en el teléfono (Axel, 2026-12-13): More › Pour·IQ, con la
+     revisión una por una al frente. Lee y aplica con PourIqSection. -->
+<script src="src/mobile-pouriq.js?v=mpq1"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
@@ -691,7 +695,7 @@
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
 <script src="src/version-center.js?v=vc6"></script>
-<script src="src/mobile-tabs.js?v=m16"></script>
+<script src="src/mobile-tabs.js?v=m17"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa4"></script>
@@ -832,6 +836,11 @@
      Classic report). Los datos y el aprobar, de mobile-costs.js (más
      arriba). Antes de desk-shell.js. -->
 <script src="src/desk-costs.js?v=dkx2"></script>
+<!-- Pour·IQ del escritorio, con el diseño nuevo: dentro de
+     #pourIqSection (la tabla de siempre sigue ahí, en ⋯ › Classic
+     view). Los datos y el aplicar, de par-intelligence-section.js.
+     Antes de desk-shell.js. -->
+<script src="src/desk-pouriq.js?v=dkq1"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

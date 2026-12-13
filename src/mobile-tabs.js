@@ -19,8 +19,11 @@
   // Costs volvió el 2026-12-12 con su pantalla (mobile-costs.js), y va
   // aparte de MAS como Transfers.
   //
-  // Unmatched, Costs, Variance y Pour·IQ abren la sección del
-  // escritorio tal cual: tablas de ocho columnas dentro de un teléfono.
+  // Pour·IQ volvió el 2026-12-13 con su pantalla (mobile-pouriq.js):
+  // la revisión una por una al frente.
+  //
+  // Unmatched y Variance abrían la sección del escritorio tal cual:
+  // tablas de ocho columnas dentro de un teléfono.
   // Se podía entrar, pero no se podía usar.
   //
   // Una entrada que lleva a algo inservible es peor que no tenerla: la
@@ -73,6 +76,15 @@
           <span class="m-item-t">Costs</span>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>` : ''}
+        <!-- Pour·IQ (Axel, 2026-12-13): pantalla propia, con lo que
+             espera revisión al lado, como Transfers. -->
+        ${window.BarStockMobilePourIq && window.BarStockMobilePourIq.puede() ? `
+        <button type="button" class="m-item" id="mMorePiq">
+          <i class="ti ti-brain" aria-hidden="true"></i>
+          <span class="m-item-t">Pour·IQ</span>
+          <span class="m-item-n" id="mMorePiqN" hidden></span>
+          <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
+        </button>` : ''}
         <button type="button" class="m-item" id="mMoreSet">
           <i class="ti ti-settings" aria-hidden="true"></i>
           <span class="m-item-t">Settings</span>
@@ -122,6 +134,25 @@
 
     const cost = host.querySelector('#mMoreCost');
     if (cost) cost.onclick = () => { if (window.BarStockMobile) window.BarStockMobile.ir('costs'); };
+
+    const piq = host.querySelector('#mMorePiq');
+    if (piq) {
+      piq.onclick = () => { if (window.BarStockMobile) window.BarStockMobile.ir('pouriq'); };
+      // Cuántos esperan revisión esta semana; el inventario puede llegar
+      // después que esta hoja, por eso también al cambiar.
+      const numP = () => {
+        const h = document.querySelector('.m-screen[data-screen="more"]') || host;
+        const el = h.querySelector('#mMorePiqN');
+        const P = window.PourIqSection;
+        if (!el || !P || !P.datos) return;
+        const c = P.datos().counts;
+        const k = (c.over || 0) + (c.under || 0);
+        el.textContent = k ? String(k) : ''; el.hidden = !k;
+      };
+      numP();
+      const P = window.PourIqSection;
+      if (P && P.alCambiar && !montarMas._oyentePiq) { montarMas._oyentePiq = true; P.alCambiar(numP); }
+    }
 
     const set = host.querySelector('#mMoreSet');
     if (set) set.onclick = () => {

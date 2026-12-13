@@ -41,9 +41,19 @@
     // portada sí se ponen al día siempre; lo que queda pendiente es sólo
     // el dibujo, y `vigilar` lo hace al abrirse la sección.
     vigilar();
-    if (abierta()) { _pendiente = false; render(); }
+    if (abierta() && !vistaNueva()) { _pendiente = false; render(); }
     else _pendiente = true;
     updateFocusGridBadge();
+    avisar();
+  }
+
+  // La vista nueva del escritorio (desk-pouriq.js, 2026-12-13) tapa la
+  // tabla de siempre: mientras se ve, la tabla no se dibuja (serían otra
+  // vez los ~3,300 nodos que nadie ve). Se dibuja cuando él pide la
+  // vista de siempre (⋯ › Classic view), que llama a render().
+  function vistaNueva() {
+    const D = window.BarStockDeskPourIq;
+    return !!(D && D.tapa && D.tapa());
   }
 
   let _pendiente = false;
@@ -62,7 +72,7 @@
     const sec = seccion();
     if (_vigia || !sec || typeof MutationObserver !== 'function') return;
     _vigia = new MutationObserver(() => {
-      if (_pendiente && abierta()) { _pendiente = false; render(); }
+      if (_pendiente && abierta() && !vistaNueva()) { _pendiente = false; render(); }
     });
     _vigia.observe(sec, { attributes: true, attributeFilter: ['class'] });
   }
@@ -555,7 +565,7 @@
     try {
       await applyAdjustment(item);
       if (typeof saveState === 'function') saveState();
-      if (typeof render === 'function') render();
+      if (typeof render === 'function' && !vistaNueva()) render();
       if (typeof setStatus === 'function') {
         setStatus(`Par updated for '${item.item}' → ${item._piq.currentSuggested}`);
       }
@@ -596,7 +606,7 @@
     }
 
     if (typeof saveState === 'function') saveState();
-    if (typeof render === 'function') render();
+    if (typeof render === 'function' && !vistaNueva()) render();
 
     if (typeof setStatus === 'function') {
       setStatus(failed.length
@@ -724,25 +734,37 @@
   let _queue = [];
   let _queueIdx = 0;
 
-  function queueCandidates() {
+  function queueCandidates(vendor) {
+    const v = vendor || _activeVendor;
+    asegurar();
     return sortItems(_items.filter(it =>
       (it._piq.status === 'over' || it._piq.status === 'under') &&
-      (_activeVendor === 'ALL' || it.vendor === _activeVendor)
+      (v === 'ALL' || it.vendor === v)
     ));
   }
 
   let _introTimer = null;
   let _introPlaying = false;
 
-  window.PourIqSection._openQueue = function() {
-    _queue = queueCandidates();
+  // `o` (opcional, lo usa la vista nueva del escritorio): { vendor, desde
+  // (la clave item||code que va primero: la fila que se tocó), intro
+  // (false: sin los martinis) }. Sin `o`, lo de siempre.
+  window.PourIqSection._openQueue = function(o) {
+    o = o || {};
+    _queue = queueCandidates(o.vendor);
+    if (o.desde) {
+      const i = _queue.findIndex(it => claveDe(it) === o.desde);
+      if (i > 0) _queue.unshift(_queue.splice(i, 1)[0]);
+    }
     _queueIdx = 0;
+    _hechos = { up: 0, dn: 0, sk: 0, libera: 0 };
     if (!_queue.length) {
       if (typeof setStatus === 'function') setStatus('Nothing pending to review.');
       return;
     }
     document.addEventListener('keydown', queueKeys);
-    renderQueueIntro();
+    if (o.intro === false) renderQueue();
+    else renderQueueIntro();
   };
 
   // ── Intro ──────────────────────────────────────────────────────────
@@ -871,6 +893,7 @@
   };
 
   window.PourIqSection._queueSkip = function() {
+    if (_queue[_queueIdx]) _hechos.sk++;
     _queueIdx++;
     renderQueue();
   };
@@ -878,17 +901,32 @@
   window.PourIqSection._queueApply = async function() {
     const item = _queue[_queueIdx];
     if (!item) return;
+    // Dos Enter seguidos no aplican dos veces el mismo: el segundo
+    // espera a que el primero termine.
+    if (_aplicandoCola) return;
+    _aplicandoCola = true;
     try {
+      const sube = item._piq.adjustment > 0;
+      const libera = sube ? 0 : weeklyImpact(item);
       await applyAdjustment(item);
+      if (sube) _hechos.up++; else { _hechos.dn++; _hechos.libera += libera; }
       if (typeof saveState === 'function') saveState();
-      if (typeof render === 'function') render();
+      if (typeof render === 'function' && !vistaNueva()) render();
+      // La vista nueva del escritorio (debajo de la tarjeta) y el teléfono
+      // se ponen al día: al cerrar la revisión, la lista ya está bien.
+      updateFocusGridBadge();
+      avisar();
     } catch (err) {
       console.error('[PourIqSection] queue apply error', err);
       if (typeof setStatus === 'function') setStatus(`Could not update par for '${item.item}'.`);
+    } finally {
+      _aplicandoCola = false;
     }
     _queueIdx++;
     renderQueue();
   };
+  let _aplicandoCola = false;
+  let _hechos = { up: 0, dn: 0, sk: 0, libera: 0 };
 
   // En la cola si hay espacio para explicar POR QUE, no solo el numero.
   // Es la diferencia entre obedecer y entender.
@@ -917,6 +955,12 @@
     else if (e.key === 'Enter')  { e.preventDefault(); window.PourIqSection._queueApply(); }
   }
 
+  // La tarjeta de la cola, rediseñada (Axel, 2026-12-13, lámina
+  // aprobada "Review one by one"): la botella a la izquierda, a la
+  // derecha el producto, el paso de esta semana (2 → 3) grande, Par now ·
+  // Uses / wk · Target, lo que hace el paso (días que quedan o lo que
+  // libera), el porqué y Skip / Raise to N. Las teclas, las de siempre.
+  // La usan las dos vistas del escritorio (la nueva y la de siempre).
   function renderQueue() {
     let el = document.getElementById('piqQueueOverlay');
     if (!el) {
@@ -931,11 +975,19 @@
     // Se acabaron
     if (!item) {
       const done = _queueIdx;
+      const h = _hechos;
       el.innerHTML = `
-        <div class="piq-queue-card">
+        <div class="piq-queue-card piq-qc-fin">
           <i class="ti ti-circle-check piq-queue-done" aria-hidden="true"></i>
           <div class="piq-queue-title">Review complete</div>
-          <div class="piq-queue-sub">${done} item${done === 1 ? '' : 's'} reviewed</div>
+          <div class="piq-queue-sub">${done} product${done === 1 ? '' : 's'} reviewed</div>
+          <div class="piq-qc-q3">
+            <div><span>Raised</span><b class="am">${h.up}</b></div>
+            <div><span>Lowered</span><b class="ok">${h.dn}</b></div>
+            <div><span>Skipped</span><b>${h.sk}</b></div>
+          </div>
+          ${h.libera > 0 ? `<div class="piq-qc-imp ok">${fmtMoneyShort(h.libera)} freed this week</div>` : ''}
+          <div class="piq-queue-hint">Changed products wait in "Done this week" until next week.</div>
           <div class="piq-queue-btns">
             <button class="piq-queue-primary" onclick="PourIqSection._closeQueue()">Done</button>
           </div>
@@ -943,45 +995,179 @@
       return;
     }
 
-    const { currentSuggested, optimal, avgUsed, status, adjustment } = item._piq;
+    const { currentSuggested, optimal, avgUsed, status, adjustment, weeksNormal } = item._piq;
     const target = currentSuggested + adjustment;
     const steps = stepsRemaining(item);
     const d = status === 'under' ? daysLeft(item) : null;
-
-    const impact = status === 'under'
+    const sube = adjustment > 0;
+    const impact = sube
       ? (d !== null ? `${d} day${d === 1 ? '' : 's'} of stock left` : 'Running low')
       : `Frees ${fmtMoneyShort(weeklyImpact(item))} this week`;
+    const pct = Math.round((_queueIdx + 1) / _queue.length * 100);
+    const H = window.BarStockProductHero;
+    const k = H && H.tono ? H.tono(item) : null;
+    const botella = H && H.siluetaGrande && k ? H.siluetaGrande(item, k.c) : '';
+    const oh = Number(item.onHand);
 
     el.innerHTML = `
-      <div class="piq-queue-card">
-        <div class="piq-queue-count">${_queueIdx + 1} of ${_queue.length}</div>
-
-        <div class="piq-queue-item">${escHtml(item.item || '')}</div>
-        <div class="piq-queue-vendor">${escHtml(item.vendor || '')} &middot; ${fmtMoneyShort(unitValue(item))} per unit</div>
-
-        <div class="piq-queue-stats">
-          <div><div class="piq-queue-sl">Par now</div><div class="piq-queue-sv">${currentSuggested}</div></div>
-          <div><div class="piq-queue-sl">Uses/wk</div><div class="piq-queue-sv">${avgUsed != null ? avgUsed.toFixed(1) : '—'}</div></div>
-          <div><div class="piq-queue-sl">Target</div><div class="piq-queue-sv piq-queue-target">${optimal ?? '—'}</div></div>
+      <div class="piq-queue-card piq-qc" role="dialog" aria-label="Review one by one">
+        <div class="piq-qc-bt">${botella}
+          <div class="piq-qc-oh"><b class="${oh <= 0 ? 'rd' : ''}">${isFinite(oh) ? Math.round(oh * 10) / 10 : '—'}</b>on hand · par ${currentSuggested}</div>
         </div>
-
-        <div class="piq-queue-impact ${status === 'under' ? 'piq-queue-warn' : ''}">${impact}</div>
-        <div class="piq-queue-sub">${steps === 0 ? 'Last step to target' : steps + ' more week' + (steps === 1 ? '' : 's') + ' after this one'}</div>
-        ${buildQueueReasons(item)}
-
-        <div class="piq-queue-btns">
-          <button class="piq-queue-skip" onclick="PourIqSection._queueSkip()">Skip</button>
-          <button class="piq-queue-primary" onclick="PourIqSection._queueApply()">
-            ${adjustment > 0 ? 'Raise' : 'Lower'} to ${target}
-          </button>
+        <div class="piq-qc-tx">
+          <div class="piq-qc-pg">${_queueIdx + 1} OF ${_queue.length}<i><b style="width:${pct}%"></b></i>${escHtml(nombreVendor(item.vendor).toUpperCase())}</div>
+          <div class="piq-queue-item">${escHtml(item.item || '')}</div>
+          <div class="piq-queue-vendor">${escHtml(nombreVendor(item.vendor))} &middot; ${unitValue(item) ? '$' + unitValue(item).toFixed(2) + ' a bottle' : 'no price'} &middot; ${weeksNormal || 0} normal weeks</div>
+          <div class="piq-qc-go"><span>${currentSuggested}</span><i class="ti ti-arrow-right" aria-hidden="true"></i><span class="to">${target}</span><small>par this week</small></div>
+          <div class="piq-queue-stats">
+            <div><div class="piq-queue-sl">Par now</div><div class="piq-queue-sv">${currentSuggested}</div></div>
+            <div><div class="piq-queue-sl">Uses / wk</div><div class="piq-queue-sv">${avgUsed != null ? avgUsed.toFixed(1) : '—'}</div></div>
+            <div><div class="piq-queue-sl">Target</div><div class="piq-queue-sv piq-queue-target">${optimal ?? '—'}</div></div>
+          </div>
+          <div class="piq-queue-impact ${sube ? 'piq-queue-warn' : ''}">${impact}
+            <small>${steps === 0 ? 'Last step to target' : steps + ' more week' + (steps === 1 ? '' : 's') + ' after this one to reach ' + optimal}</small></div>
+          ${buildQueueReasons(item)}
+          <div class="piq-queue-btns">
+            <button class="piq-queue-skip" onclick="PourIqSection._queueSkip()">Skip</button>
+            <button class="piq-queue-primary${sube ? '' : ' piq-dn'}" onclick="PourIqSection._queueApply()">
+              ${sube ? 'Raise' : 'Lower'} to ${target}
+            </button>
+          </div>
+          <div class="piq-queue-hint">Enter applies &middot; &rarr; or S skips &middot; Esc closes</div>
         </div>
-
-        <div class="piq-queue-hint">Enter to apply &middot; &rarr; to skip &middot; Esc to close</div>
         <button class="piq-queue-close" onclick="PourIqSection._closeQueue()" aria-label="Close">
           <i class="ti ti-x" aria-hidden="true"></i>
         </button>
       </div>`;
   }
+
+  // ── Lo que leen el teléfono y la vista nueva del escritorio ──────────
+  //
+  // Pour·IQ en el teléfono (mobile-pouriq.js) y la sección nueva del
+  // escritorio (desk-pouriq.js), 2026-12-13. No calculan nada: leen de
+  // aquí los productos, cuentan con estas mismas funciones y aplican con
+  // ESTE applyAdjustment, el único que escribe un par desde Pour·IQ. Una
+  // sola regla de "un paso por semana" para todos.
+
+  function claveDe(it) { return `${it.item || ''}||${it.code || ''}`; }
+
+  // UNKNOWN (y vacío) es "sin proveedor"; los demás, como se leen.
+  function nombreVendor(v) {
+    const t = String(v || '').trim();
+    if (!t || /^unknown$/i.test(t)) return 'No vendor';
+    return t.toLowerCase().replace(/(^|[\s\-\/&(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  }
+
+  const _oyentes = new Set();
+  function avisar() {
+    _oyentes.forEach(fn => { try { fn(); } catch (e) { console.warn('[PourIqSection] oyente', e); } });
+  }
+  function alCambiar(fn) { _oyentes.add(fn); return () => _oyentes.delete(fn); }
+
+  // La sección quizá nunca se abrió (el teléfono no la abre): si aún no
+  // hay lista calculada y el inventario ya está, se calcula aquí.
+  function asegurar() {
+    if (!_items.length && window.state && window.state.master && window.state.master.length) {
+      _items = buildItems(window.state.master);
+    }
+  }
+  function datos() {
+    asegurar();
+    const counts = getCounts();
+    const vendors = Array.from(new Set(_items
+      .filter(it => it._piq.status === 'over' || it._piq.status === 'under')
+      .map(it => it.vendor || ''))).sort((a, b) => nombreVendor(a).localeCompare(nombreVendor(b)));
+    return {
+      items: _items,
+      counts,
+      libera: getEstimatedSavings(),
+      total: getTotalOpportunity(),
+      semanas: _items.reduce((m, it) => Math.max(m, stepsRemaining(it)), 0),
+      vendors,
+      hayDatos: !!(window.state && window.state.master && window.state.master.length)
+    };
+  }
+
+  // Los que esperan su paso esta semana, en el orden de la tabla: los que
+  // suben primero, por días que les quedan; los que bajan, por dinero.
+  // `o`: { vendor ('ALL' o el nombre crudo), dir ('under' | 'over') }.
+  function pendientes(o) {
+    o = o || {};
+    const v = o.vendor || 'ALL';
+    asegurar();
+    return sortItems(_items.filter(it =>
+      (it._piq.status === 'over' || it._piq.status === 'under') &&
+      (!o.dir || it._piq.status === o.dir) &&
+      (v === 'ALL' || (it.vendor || '') === v)));
+  }
+  function deEstado(st, vendor) {
+    const v = vendor || 'ALL';
+    asegurar();
+    return sortItems(_items.filter(it => it._piq.status === st && (v === 'ALL' || (it.vendor || '') === v)));
+  }
+
+  // Un producto, con lo mismo que _applyOne: guarda en la nube y sólo
+  // después cambia lo local. Devuelve el producto ya movido.
+  let _aplicando = new Set();
+  async function aplicar(item) {
+    const k = claveDe(item);
+    if (_aplicando.has(k)) return item;
+    _aplicando.add(k);
+    try {
+      await applyAdjustment(item);
+      if (typeof saveState === 'function') saveState();
+    } finally {
+      _aplicando.delete(k);
+    }
+    refresh();
+    return item;
+  }
+
+  // Varios, en serie (como Apply all: 44 PATCH a la vez se estorban).
+  async function aplicarVarios(lista) {
+    let ok = 0;
+    const failed = [];
+    for (const item of lista) {
+      try { await applyAdjustment(item); ok++; }
+      catch (err) { console.error('[PourIqSection] applyAdjustment error', err); failed.push(item.item); }
+    }
+    if (typeof saveState === 'function') saveState();
+    refresh();
+    return { ok, failed };
+  }
+
+  // Las señales de la fila y el porqué de la tarjeta, en datos (cada
+  // pantalla las dibuja a su modo). Los mismos cortes que buildSignals y
+  // buildQueueReasons.
+  function senales(item) {
+    const p = item._piq, out = [];
+    if (p.stockoutWeeks > 0) out.push({ k: 'out', t: `Ran out ${p.stockoutWeeks}×` });
+    if (p.erratic) out.push({ k: 'var', t: 'Erratic' });
+    if (p.shrinkPct !== null && p.shrinkPct !== undefined && p.shrinkPct >= 0.15) out.push({ k: 'sh', t: `${Math.round(p.shrinkPct * 100)}% unsold` });
+    return out;
+  }
+  function razones(item) {
+    const p = item._piq, out = [];
+    if (p.status === 'over' && p.avgUsed != null) {
+      out.push({ tono: '', icono: 'ti-coins', t: `About ${p.avgUsed.toFixed(1)} a week used, but the par is ${p.currentSuggested}` });
+    }
+    if (p.status === 'under') {
+      const d = daysLeft(item);
+      if (d !== null && p.avgUsed != null) out.push({ tono: d <= 5 ? 'rd' : '', icono: 'ti-hourglass', t: `About ${p.avgUsed.toFixed(1)} a week used: ${d} day${d === 1 ? '' : 's'} of stock left at this pace` });
+    }
+    if (p.stockoutWeeks > 0) out.push({ tono: 'am', icono: 'ti-alert-triangle', t: `Ran out ${p.stockoutWeeks} of ${p.weeksNormal} weeks, so real demand is likely higher than measured` });
+    if (p.erratic) out.push({ tono: '', icono: 'ti-wave-sine', t: `Irregular use (±${Math.round((p.cv || 0) * 100)}%), so the target keeps a bigger buffer` });
+    else if (p.safetyDriven) out.push({ tono: '', icono: 'ti-shield-check', t: 'Target raised to cover high weeks' });
+    if (p.shrinkPct !== null && p.shrinkPct !== undefined && p.shrinkPct >= 0.15) out.push({ tono: 'am', icono: 'ti-glass-off', t: `${Math.round(p.shrinkPct * 100)}% poured but not sold over ${p.shrinkWeeks} weeks` });
+    return out;
+  }
+
+  Object.assign(window.PourIqSection, {
+    datos, pendientes, deEstado, aplicar, aplicarVarios, alCambiar,
+    senales, razones, claveDe, nombreVendor,
+    diasQueQuedan: daysLeft, libera: weeklyImpact, pasosQueFaltan: stepsRemaining,
+    precio: unitValue, dinero: fmtMoneyShort
+  });
 
   // ── Focus grid badge ───────────────────────────────────────────────────────
   function updateFocusGridBadge() {
