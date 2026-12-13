@@ -187,6 +187,18 @@ grupo('10. la pantalla');
   prueba('sin ?alert= no hace nada', A.leerAviso('/') === null);
 }
 
+// ── La prueba real (Axel, 2026-12-13: "necesito una notificación real") ──
+{
+  const src = fs.readFileSync(path.join(RAIZ, 'lib/push.js'), 'utf8');
+  const bloque = src.slice(src.indexOf("b.action === 'prueba'"), src.indexOf("b.action === 'quien'"));
+  prueba('prueba: A o B con los números del correo (datosDe)', /datosDe\(/.test(bloque) && /avisoA\(ag\[0\]/.test(bloque) && /avisoB\(ag, hoy, loc\)/.test(bloque));
+  prueba('prueba: sólo a ESTE teléfono (su endpoint y su usuario)', /endpoint=eq\.' \+ encodeURIComponent\(ep\) \+ '&user_id=eq\.'/.test(bloque) && !/suscritos\(/.test(bloque));
+  prueba('prueba: se apunta como T, no como A o B', /kind: 'T'/.test(bloque) && !/kind: tipo/.test(bloque));
+  prueba('prueba: sólo una locación de ese teléfono', /suyas\.indexOf\(/.test(bloque));
+  const ui = fs.readFileSync(path.join(RAIZ, 'src/mobile-alerts.js'), 'utf8');
+  prueba('pantalla: elige A product / Summary / Simple y lo manda', /\['A', 'A product'\]/.test(ui) && /kind: _prueba/.test(ui));
+}
+
 console.log('\n' + ok + ' ok, ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
