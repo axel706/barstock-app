@@ -283,6 +283,35 @@ const clicHeader = (w, acc, extra) => {
     prueba('y vuelve a la lista sin ella', w.BarStockDeskCosts._estado().vista === 'semanas' && !caja(w).querySelector('[data-rep="r2"]'));
   }
 
+  grupo('una semana sin aprobar no desaparece (Axel, 2026-12-14)');
+  {
+    // Lunes Dec 14: cerró Dec 7–13 y Nov 30 – Dec 6 nunca se aprobó.
+    LINEAS.push(L('inv-F', 1, '2026-12-08', 'Fine Wine & Good Spirits', 'P1', 70));
+    DIAS.push({ business_date: '2026-12-08', totals: dia([0, 300], [0, 300]) });
+    try {
+      const w = await escritorio({ hoy: '2026-12-14' });
+      await abrir(w);
+      const filas = [...caja(w).querySelectorAll('.dkx-pend[data-rev]')];
+      prueba('las dos sin aprobar, en sus filas ámbar, la más nueva arriba', filas.length === 2 && /Dec 7 – 13/.test(filas[0].textContent) && /Nov 30 – Dec 6/.test(filas[1].textContent), filas.map(f => f.textContent.replace(/\s+/g, ' ')).join(' | '));
+      prueba('la de antes marcada Not approved', /Ready to review/.test(filas[0].textContent) && /Not approved/.test(filas[1].textContent));
+      prueba('Weeks dice 2', /<em class="a">2<\/em>/.test(CAB(w).vistas()));
+      filas[1].click();
+      prueba('abrir la de antes revisa ésa', w.BarStockDeskCosts._estado().vista === 'revision' && CAB(w).titulo()[1] === 'Nov 30 – Dec 6' && /42\.1%/.test(texto(w)), JSON.stringify(CAB(w).titulo()));
+      clicHeader(w, 'despues');
+      prueba('Week after: la que cerró', CAB(w).titulo()[1] === 'Dec 7 – 13', JSON.stringify(CAB(w).titulo()));
+      clicHeader(w, 'antes'); clicHeader(w, 'antes');
+      prueba('Week before: la última aprobada', w.BarStockDeskCosts._estado().vista === 'semana' && w.BarStockDeskCosts._estado().sel === 'r3');
+      clicHeader(w, 'despues');
+      caja(w).querySelector('[data-aprobar]').click();
+      for (let i = 0; i < 60; i++) { await esperar(5); if (w.__toasts.length) break; }
+      const c = (w.__pet.find(p => p.metodo === 'POST' && /cost_reports/.test(p.url)) || {}).cuerpo;
+      prueba('aprobar guarda esa semana', c && c.period_from === '2026-11-30' && c.period_to === '2026-12-06', JSON.stringify(c || {}).slice(0, 200));
+      w.BarStockDeskCosts.ir('semanas');
+      const quedan = [...caja(w).querySelectorAll('.dkx-pend[data-rev]')];
+      prueba('y la otra sigue esperando', quedan.length === 1 && /Dec 7 – 13/.test(quedan[0].textContent));
+    } finally { LINEAS.pop(); DIAS.pop(); }
+  }
+
   grupo('la revisión: la misma semana del teléfono');
   {
     const w = await escritorio();

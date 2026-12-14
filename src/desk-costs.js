@@ -91,22 +91,24 @@
       return `<div class="dkn-nada"><i class="ti ti-chart-bar" aria-hidden="true"></i><b>No weeks yet</b><small>Costs fills itself once MarginEdge invoices or Toast sales come in for a full week, Monday to Sunday. You can still type a week by hand in ⋯ › Classic report.</small></div>`;
     }
     const m = M.metasVista();
-    const ult = s.length ? M.deReporte(s[s.length - 1]) : null;
-    const top = d.pend ? M.numerosPend(d.pend) : ult;
-    // Las barras: las 12 últimas semanas guardadas, más la que espera.
-    const barras = s.slice(-12).map(r => M.barraDe(M.deReporte(r)));
-    if (d.pend) { if (barras.length >= 12) barras.shift(); barras.push(M.barraDe(M.numerosPend(d.pend), true)); }
+    // Arriba, la última semana cerrada: la que espera o la aprobada.
+    const u = M.ultimaSemana();
+    const top = u.pend ? M.numerosPend(u.pend) : M.deReporte(u.rep);
+    // Las barras: las 12 últimas semanas, aprobadas o esperando revisión.
+    const barras = M.todasLasSemanas().slice(-12).map(M.barraDeSemana);
     const cab = `<div class="dkn-cab dkx-cab">
-        <div class="dkx-cab-l"><div class="dkn-k">${d.pend ? 'Last week · ready to review' : 'Last week approved'} · ${esc(rango(top.desde, top.hasta))}</div>${duo(top)}${mini(top)}</div>
+        <div class="dkx-cab-l"><div class="dkn-k">${!u.pend ? 'Last week approved' : M.etiquetaPend(u.pend) === 'Not approved' ? 'Not approved' : 'Last week · ready to review'} · ${esc(rango(top.desde, top.hasta))}</div>${duo(top)}${mini(top)}</div>
         ${grafica(barras, m)}
       </div>`;
-    const pend = d.pend ? (() => {
-      const x = M.numerosPend(d.pend);
-      return `<button type="button" class="dkn-fila dkx-lc dkx-pend" data-rev>
+    // Cada semana sin aprobar, en su fila ámbar, la más nueva arriba: una
+    // que no se aprobó se queda aquí hasta que se apruebe.
+    const pend = (d.pendientes || []).slice().reverse().map(p => {
+      const x = M.numerosPend(p);
+      return `<button type="button" class="dkn-fila dkx-lc dkx-pend" data-rev="${esc(p.desde)}">
         <span><b>${esc(rango(x.desde, x.hasta))}</b><small>Filled from your invoices</small></span>
         <span class="n ${tono(pct(x.w, x.sw), x.wt)}">${p1(pct(x.w, x.sw))}</span><span class="n ${tono(pct(x.l, x.sl), x.lt)}">${p1(pct(x.l, x.sl))}</span>
-        <span class="n">${d0(x.sw + x.sl)}</span><span class="n">${d0(x.w + x.l)}</span><span class="n"><span class="dkx-pill">Ready to review</span></span></button>`;
-    })() : '';
+        <span class="n">${d0(x.sw + x.sl)}</span><span class="n">${d0(x.w + x.l)}</span><span class="n"><span class="dkx-pill">${esc(M.etiquetaPend(p))}</span></span></button>`;
+    }).join('');
     // Por mes, el más reciente arriba.
     const porMes = new Map();
     s.slice().reverse().forEach(r => { const k = dia(r.period_to).slice(0, 7); if (!porMes.has(k)) porMes.set(k, []); porMes.get(k).push(r); });
@@ -211,7 +213,7 @@
       (r.fuera.length > 3 ? ' and ' + (r.fuera.length - 3) + ' more' : '') + '. Not from a wine or liquor vendor.');
     const entrada = (k, toast, meta, lyk) => ({ venta: venta(k, toast), meta: campo(meta, v[meta], 'Target', '%'), ly: campo(lyk, v[lyk], 'Type it', '$') });
     return `<div class="dkn-top dkx-top">
-        <div class="dkn-car dkx-am"><div class="dkn-k">Ready to review · from MarginEdge and Toast</div>${duo(x)}${mini(x, ly)}</div>
+        <div class="dkn-car dkx-am"><div class="dkn-k">${esc(M.etiquetaPend(p))} · from MarginEdge and Toast</div>${duo(x)}${mini(x, ly)}</div>
         <div class="dkn-car"><div class="dkn-k">Wine &amp; liquor · yours to check</div><div class="dkx-tb dkx-cat dkx-edit">${cabCat()}
           ${filaCat('Wine', x.sw, x.w, x.wt, ly ? ly.w : 0, entrada('wineSales', r.wineSales, 'wineTarget', 'wineSalesLY'))}
           ${filaCat('Liquor', x.sl, x.l, x.lt, ly ? ly.l : 0, entrada('liquorSales', r.liquorSales, 'liquorTarget', 'liquorSalesLY'))}</div>
@@ -250,17 +252,22 @@
     pintar();
     if (window.scrollTo) window.scrollTo(0, 0);
   }
-  // Las semanas guardadas, de la más vieja a la última: para ‹ ›.
+  // Las semanas guardadas y las que esperan, de la más vieja a la última:
+  // para ‹ ›. → { rep } o { rev: desde }
   function vecina(paso) {
     const d = datos();
-    if (!d) return null;
-    const s = d.semanales;
-    const i = s.findIndex(r => String(r.id) === String(_sel));
+    if (!d || !MC()) return null;
+    const t = MC().todasLasSemanas();
+    const i = _vista === 'revision' && d.pend ? t.findIndex(x => x.pend && x.desde === d.pend.desde)
+      : t.findIndex(x => x.rep && String(x.rep.id) === String(_sel));
     if (i < 0) return null;
-    const j = i + paso;
-    if (j >= 0 && j < s.length) return { rep: s[j] };
-    if (j === s.length && d.pend) return { rev: true };
-    return null;
+    const v = t[i + paso];
+    if (!v) return null;
+    return v.pend ? { rev: v.desde } : { rep: v.rep };
+  }
+  function irRevision(desde) {
+    if (desde && MC()) MC().elegir(desde);
+    return ir('revision');
   }
 
   // Lo que él escribe en la revisión va a la semana de mobile-costs (la
@@ -332,7 +339,8 @@
     if (ev.target.closest('[data-aprobar]')) return aprobar();
     const rp = ev.target.closest('[data-rep]');
     if (rp) return ir('semana', rp.dataset.rep);
-    if (ev.target.closest('[data-rev]')) return ir('revision');
+    const rv = ev.target.closest('[data-rev]');
+    if (rv) return irRevision(rv.dataset.rev);
   }
 
   // ── El header de sitios fijos ──
@@ -353,15 +361,11 @@
       if (_vista !== 'semanas' && _vista !== 'meses') return '';
       const d = datos();
       const b = (k, t, c) => `<button type="button" data-dkc="vista" data-vista="${k}" class="${_vista === k ? 'on' : ''}"><span class="l">${t}</span><span class="c">${t}</span>${c ? `<em class="a">${c}</em>` : ''}</button>`;
-      return `<div class="dkc-seg" role="group" aria-label="View">${b('semanas', 'Weeks', d && d.pend ? 1 : 0)}${b('meses', 'Months', 0)}</div>`;
+      return `<div class="dkc-seg" role="group" aria-label="View">${b('semanas', 'Weeks', d && d.pendientes ? d.pendientes.length : 0)}${b('meses', 'Months', 0)}</div>`;
     },
     afinar() {
       const D = DH();
       if (_vista !== 'semana' && _vista !== 'revision') return [D.vacio(), D.vacio(), D.vacio()];
-      if (_vista === 'revision') {
-        const d = datos(), s = d ? d.semanales : [];
-        return [D.vacio(), D.boton({ acc: 'antes', icon: 'ti-chevron-left', label: 'Week before', apagado: !s.length }), D.boton({ acc: 'despues', icon: 'ti-chevron-right', label: 'Week after', apagado: true })];
-      }
       return [D.vacio(), D.boton({ acc: 'antes', icon: 'ti-chevron-left', label: 'Week before', apagado: !vecina(-1) }),
         D.boton({ acc: 'despues', icon: 'ti-chevron-right', label: 'Week after', apagado: !vecina(1) })];
     },
@@ -387,14 +391,9 @@
       if (k === 'miga') return ir('semanas');
       if (k === 'vista') return ir(t.dataset.vista === 'meses' ? 'meses' : 'semanas');
       if (k === 'antes' || k === 'despues') {
-        if (_vista === 'revision') {
-          const s = datos() ? datos().semanales : [];
-          if (k === 'antes' && s.length) ir('semana', s[s.length - 1].id);
-          return;
-        }
         const v = vecina(k === 'antes' ? -1 : 1);
         if (!v) return;
-        return v.rev ? ir('revision') : ir('semana', v.rep.id);
+        return v.rev ? irRevision(v.rev) : ir('semana', v.rep.id);
       }
       if (k === 'exportar' && _sel) {
         const D = DH();
@@ -455,8 +454,9 @@
     if (typeof window.bsOpenSection === 'function') window.bsOpenSection('costReport');
     if (!_sec) return false;
     let d = datos();
-    if (!d || (!d.pend && desde)) d = puede() ? await MC().cargar() : null;
-    if (d && d.pend && (!desde || d.pend.desde === desde)) { ir('revision'); return true; }
+    if (!d || (desde && !(d.pendientes || []).some(p => p.desde === desde))) d = puede() ? await MC().cargar() : null;
+    if (d && desde && MC().elegir(desde)) { ir('revision'); return true; }
+    if (d && d.pend && !desde) { ir('revision'); return true; }
     ir('clasico');
     setTimeout(() => {
       const S = window.BarStockCostSteps;

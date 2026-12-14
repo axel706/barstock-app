@@ -304,6 +304,47 @@ async function abrirCosts(w) {
     prueba('y ya no espera revisión', !(w.BarStockMobileCosts._estado().datos || {}).pend);
   }
 
+  grupo('una semana sin aprobar no desaparece (Axel, 2026-12-14)');
+  {
+    // Lunes Dec 14: la semana que cerró es Dec 7–13, pero Nov 30 – Dec 6
+    // nunca se aprobó. Antes desaparecía; tiene que seguir para aprobarla.
+    const w = await pantalla({ hoy: '2026-12-14' });
+    const h = await abrirCosts(w);
+    const t = h.textContent.replace(/\s+/g, ' ');
+    const filas = [...h.querySelectorAll('[data-rev]')];
+    prueba('la semana sin aprobar sigue en la lista', filas.length === 1 && /Nov 30 – Dec 6/.test(filas[0].textContent), t.slice(0, 300));
+    prueba('marcada como no aprobada', /Not approved/.test(filas[0].textContent) && !h.querySelector('[data-rep] .mk-pend'), filas[0] && filas[0].textContent);
+    prueba('y en las barras, punteada', /TO REVIEW/.test(h.querySelector('.mk-chart').innerHTML));
+    filas[0].click(); await esperar(5);
+    const r = pantallaDe(w, 'costs');
+    prueba('se abre su revisión, con sus números', w.BarStockMobileCosts._estado().vista === 'revision' && w.BarStockMobileCosts.datos().pend.desde === '2026-11-30' && /42\.1%/.test(r.textContent) && !!r.querySelector('#msSave'), r.textContent.replace(/\s+/g, ' ').slice(0, 200));
+    r.querySelector('#msSave').click();
+    for (let i = 0; i < 40; i++) { await esperar(5); if (w.__pet.some(p => p.metodo === 'POST')) break; }
+    await esperar(20);
+    const c = (w.__pet.find(p => p.metodo === 'POST' && /cost_reports/.test(p.url)) || {}).cuerpo;
+    prueba('y se aprueba esa semana', c && c.period_from === '2026-11-30' && c.period_to === '2026-12-06', JSON.stringify(c || {}).slice(0, 200));
+    prueba('después ya no espera', !(w.BarStockMobileCosts._estado().datos.pendientes || []).length);
+  }
+  {
+    // Dos sin aprobar: la que cerró (Dec 7–13) y la de antes.
+    LINEAS.push(L('inv-F', 1, '2026-12-08', 'Fine Wine & Good Spirits', 'P1', 70));
+    DIAS.push({ business_date: '2026-12-08', totals: dia([0, 300], [0, 300]) });
+    try {
+      const w = await pantalla({ hoy: '2026-12-14' });
+      const h = await abrirCosts(w);
+      const filas = [...h.querySelectorAll('[data-rev]')];
+      prueba('las dos esperan, la más nueva arriba', filas.length === 2 && /Dec 7 – 13/.test(filas[0].textContent) && /Nov 30 – Dec 6/.test(filas[1].textContent), filas.map(f => f.textContent).join(' | '));
+      prueba('la que cerró dice Ready to review; la de antes, Not approved', /Ready to review/.test(filas[0].textContent) && /Not approved/.test(filas[1].textContent));
+      prueba('las dos en las barras', (h.querySelector('.mk-chart').innerHTML.match(/TO REVIEW/g) || []).length === 2);
+      filas[1].click(); await esperar(5);
+      prueba('abrir la de antes revisa ésa, no la última', w.BarStockMobileCosts._estado().vista === 'revision' && /42\.1%/.test(pantallaDe(w, 'costs').textContent) && w.BarStockMobileCosts.datos().pend.desde === '2026-11-30');
+      const caja = w.document.createElement('div'); w.document.body.appendChild(caja);
+      w.BarStockMobileCosts.pintarHome(caja, { activa: true });
+      for (let i = 0; i < 20; i++) { await esperar(5); if (caja.querySelector('.mk-duo')) break; }
+      prueba('el Home dice cuántas esperan', /2 to review/.test(caja.textContent), caja.textContent.replace(/\s+/g, ' ').slice(0, 200));
+    } finally { LINEAS.pop(); DIAS.pop(); }
+  }
+
   grupo('aprobar dos veces la misma semana no la guarda dos veces');
   {
     const w = await pantalla();

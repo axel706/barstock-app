@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261214-112920",
+    "items": [
+      "Costs: unapproved weeks stay until you approve"
+    ]
+  },
+  {
     "build": "20261214-111439",
     "items": [
       "Orders on desktop: changing a quantity keeps your place"
@@ -193,14 +199,6 @@
       "Each night BarStock learns each vendor's order rhythm",
       "It also notes store runs made because something ran short",
       "Nothing changes in suggestions yet"
-    ]
-  },
-  {
-    "build": "20261211-105920",
-    "items": [
-      "Delivery: how often each vendor is ordered, 1 to 6 weeks",
-      "Suggestions cover until the next order",
-      "Store runs count as usage in Pour·IQ"
     ]
   }
 ]

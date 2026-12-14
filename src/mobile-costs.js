@@ -53,14 +53,25 @@
   //
   //   _d = { reportes,        cost_reports de la locación (todos)
   //          semanales,       los de 7 días, de la más vieja a la última
-  //          pend,            { desde, hasta, r } la semana cerrada sin
-  //                           reporte, llenada sola; null si no hay
+  //          pendientes,      [{ desde, hasta, r }] las semanas cerradas sin
+  //                           reporte, llenadas solas, de la más vieja a la
+  //                           última; [] si no hay
+  //          pend,            la de `pendientes` que se está revisando (la
+  //                           que él abrió; si no, la última); null si no hay
   //          esta,            { desde, hasta, r } lo que va de esta semana
   //          error }
-  let _d = null, _leyendo = null, _leidoEn = 0;
+  let _d = null, _leyendo = null, _leidoEn = 0, _pendSel = null;
   const _oyentes = new Set();
   const FRESCO_MS = 5 * 60 * 1000;
   const avisar = () => _oyentes.forEach(f => { try { f(); } catch (e) { console.warn('[costs]', e); } });
+
+  // Una semana sin aprobar se queda esperando hasta que él la apruebe.
+  // Antes sólo se ofrecía la semana que acababa de cerrar, y el lunes
+  // siguiente la que no se aprobó desaparecía (Axel, 2026-12-14: Nov 30 –
+  // Dec 6). Se buscan desde la primera semana que Costs automático ofreció
+  // (Nov 30, 2026; lo de antes se escribía a mano en el Cost Report) y como
+  // mucho las 8 últimas, para no leer meses de facturas cada vez.
+  const PRIMERA_PEND = '2026-11-30', MAX_PEND = 8;
 
   function cargar(fresco) {
     if (_leyendo) return _leyendo;
@@ -71,20 +82,52 @@
       const semanales = (reportes || []).filter(A().esSemanal)
         .sort((a, b) => dia(a.period_from) < dia(b.period_from) ? -1 : 1);
       const guardada = new Set(semanales.map(r => dia(r.period_from)));
-      let pend = null, esta = null;
-      const [rp, re] = await Promise.all([
-        guardada.has(S.pasada.desde) ? null : A().leer(S.pasada.desde, S.pasada.hasta, { fresco }).catch(e => ({ error: e })),
+      const faltan = [];
+      for (let k = 0, d = S.pasada.desde; k < MAX_PEND && d >= PRIMERA_PEND; k++, d = A().masDias(d, -7)) {
+        if (!guardada.has(d)) faltan.unshift(d);
+      }
+      const [leidas, re] = await Promise.all([
+        Promise.all(faltan.map(d => A().leer(d, A().masDias(d, 6), { fresco }).then(r => ({ desde: d, r }), e => ({ desde: d, error: e })))),
         A().leer(S.esta.desde, S.esta.hasta, { fresco }).catch(e => ({ error: e }))
       ]);
-      // La semana sólo espera revisión si hay algo con qué llenarla: una
+      // Una semana sólo espera revisión si hay algo con qué llenarla: una
       // locación sin MarginEdge ni Toast no tiene nada que aprobar aquí.
-      if (rp && !rp.error && (rp.lineasBebida > 0 || rp.hayVentas)) pend = { desde: S.pasada.desde, hasta: S.pasada.hasta, r: rp };
-      if (rp && rp.error) console.warn('[costs] semana pasada', rp.error);
+      const pendientes = [];
+      leidas.forEach(x => {
+        if (x.error) { console.warn('[costs] semana ' + x.desde, x.error); return; }
+        if (x.r && (x.r.lineasBebida > 0 || x.r.hayVentas)) pendientes.push({ desde: x.desde, hasta: A().masDias(x.desde, 6), r: x.r });
+      });
+      const pend = pendientes.find(p => p.desde === _pendSel) || pendientes[pendientes.length - 1] || null;
+      let esta = null;
       if (re && !re.error) esta = { desde: S.esta.desde, hasta: S.esta.hasta, r: re };
-      return { reportes: reportes || [], semanales, pend, esta, error: null };
-    })().catch(e => ({ reportes: [], semanales: [], pend: null, esta: null, error: String(e && e.message || e) }))
+      return { reportes: reportes || [], semanales, pendientes, pend, esta, error: null };
+    })().catch(e => ({ reportes: [], semanales: [], pendientes: [], pend: null, esta: null, error: String(e && e.message || e) }))
       .then(d => { _d = d; _leidoEn = Date.now(); _leyendo = null; avisar(); return d; });
     return _leyendo;
+  }
+
+  // Qué semana sin aprobar se revisa: la que él abrió de la lista.
+  function elegir(desde) {
+    if (!_d || !_d.pendientes) return null;
+    const p = _d.pendientes.find(x => x.desde === desde);
+    if (!p) return null;
+    _pendSel = desde;
+    _d.pend = p;
+    return p;
+  }
+
+  // Las semanas aprobadas y las que esperan, juntas por fecha, de la más
+  // vieja a la última: { desde, rep } o { desde, pend }.
+  function todasLasSemanas() {
+    if (!_d) return [];
+    return _d.semanales.map(r => ({ desde: dia(r.period_from), rep: r }))
+      .concat((_d.pendientes || []).map(p => ({ desde: p.desde, pend: p })))
+      .sort((a, b) => a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0);
+  }
+  // La última semana cerrada: la que espera o la aprobada, la más nueva.
+  function ultimaSemana() {
+    const t = todasLasSemanas();
+    return t.length ? t[t.length - 1] : null;
   }
 
   // Las metas por defecto: las del último reporte guardado (texto en la
@@ -176,13 +219,14 @@
   const barraDe = (x, pend) => ({ et: fd(x.desde), w: pct(x.w, x.sw), l: pct(x.l, x.sl), pend: !!pend });
 
   // La semana pendiente, con lo que él haya cambiado en la revisión.
-  let _rev = null;   // { desde, wineTarget, liquorTarget, wineSalesLY, liquorSalesLY, wineSales, liquorSales }
+  // Una por semana sin aprobar: pasar de una a otra no borra lo escrito.
+  const _revs = new Map();   // desde → { desde, wineTarget, liquorTarget, wineSalesLY, liquorSalesLY, wineSales, liquorSales }
   function revDe(p) {
-    if (!_rev || _rev.desde !== p.desde) {
+    if (!_revs.has(p.desde)) {
       const m = metasUltimas();
-      _rev = { desde: p.desde, wineTarget: m.wine, liquorTarget: m.liquor, wineSalesLY: null, liquorSalesLY: null, wineSales: null, liquorSales: null };
+      _revs.set(p.desde, { desde: p.desde, wineTarget: m.wine, liquorTarget: m.liquor, wineSalesLY: null, liquorSalesLY: null, wineSales: null, liquorSales: null });
     }
-    return _rev;
+    return _revs.get(p.desde);
   }
   function numerosPend(p) {
     const v = revDe(p);
@@ -194,11 +238,11 @@
       wt: v.wineTarget, lt: v.liquorTarget
     };
   }
-  // Las cuatro últimas: tres aprobadas y la que espera, o cuatro aprobadas.
+  // Una semana de todasLasSemanas() como barra: punteada si espera.
+  const barraDeSemana = (t) => t.pend ? barraDe(numerosPend(t.pend), true) : barraDe(deReporte(t.rep));
+  // Las cuatro últimas, aprobadas o esperando revisión.
   function ultimas4() {
-    const s = _d.semanales.map(deReporte);
-    if (_d.pend) return s.slice(-3).map(x => barraDe(x)).concat([barraDe(numerosPend(_d.pend), true)]);
-    return s.slice(-4).map(x => barraDe(x));
+    return todasLasSemanas().slice(-4).map(barraDeSemana);
   }
   function metasVista() {
     if (_d && _d.pend) { const v = revDe(_d.pend); return { wine: v.wineTarget, liquor: v.liquorTarget }; }
@@ -228,11 +272,14 @@
       '<span class="m-hcard-m">Wine <span class="' + c(wp, x.wt) + '">' + (wp == null ? '–' : wp.toFixed(1) + '%') + '</span> · Liquor <span class="' + c(lp, x.lt) + '">' + (lp == null ? '–' : lp.toFixed(1) + '%') + '</span></span></span>' +
       '<span class="m-hcard-r"><span class="m-hcard-a">' + d0(x.w + x.l) + '</span><span class="m-hcard-m">spent</span></span><i class="ti ti-chevron-right m-hcard-go" aria-hidden="true"></i></button>';
   }
-  function filaPend() {
-    const p = _d.pend, x = numerosPend(p), wp = pct(x.w, x.sw), lp = pct(x.l, x.sl);
-    return '<button type="button" class="m-hcard mk-pend" data-rev><span class="m-hcard-l"><span class="m-hcard-v">' + rango(p.desde, p.hasta) + '</span>' +
+  // La semana que acaba de cerrar dice "Ready to review"; una más vieja
+  // que se quedó sin aprobar, "Not approved".
+  const etiquetaPend = (p) => p && p.desde < A().semanas().pasada.desde ? 'Not approved' : 'Ready to review';
+  function filaPend(p) {
+    const x = numerosPend(p), wp = pct(x.w, x.sw), lp = pct(x.l, x.sl);
+    return '<button type="button" class="m-hcard mk-pend" data-rev="' + esc(p.desde) + '"><span class="m-hcard-l"><span class="m-hcard-v">' + rango(p.desde, p.hasta) + '</span>' +
       '<span class="m-hcard-m">Filled from your invoices' + (wp != null ? ' · wine ' + wp.toFixed(1) + '%' : '') + (lp != null ? ' · liquor ' + lp.toFixed(1) + '%' : '') + '</span>' +
-      '<span class="m-hs m-hs-corto">Ready to review</span></span>' +
+      '<span class="m-hs m-hs-corto">' + etiquetaPend(p) + '</span></span>' +
       '<span class="m-hcard-r"><span class="m-hcard-a">' + d0(x.w + x.l) + '</span></span><i class="ti ti-chevron-right m-hcard-go" aria-hidden="true"></i></button>';
   }
 
@@ -249,7 +296,7 @@
     const m = metasVista();
     const ult = s.slice(-3).reverse();
     h.innerHTML = cab +
-      (_d.pend ? filaPend() : '') +
+      (_d.pendientes || []).slice().reverse().map(filaPend).join('') +
       '<div class="m-cnt-car"><div class="m-cnt-k">Last 4 weeks with a report</div>' + barras(ultimas4(), false, m) + leyenda(m) +
         '<div class="m-ts-pie"><button type="button" class="m-ts-mas" data-hist>See all weeks <i class="ti ti-chevron-right" aria-hidden="true"></i></button></div></div>' +
       (ult.length ? '<div class="m-lab">Approved weeks</div>' + ult.map(filaSemana).join('') +
@@ -259,8 +306,7 @@
   function enlazarLista(h) {
     h.querySelectorAll('[data-hist]').forEach(b => { b.onclick = () => { _vista = 'historia'; pintar(); }; });
     h.querySelectorAll('[data-rep]').forEach(b => { b.onclick = () => { _vista = 'semana'; _sel = b.dataset.rep; pintar(); }; });
-    const r = h.querySelector('[data-rev]');
-    if (r) r.onclick = () => { _vista = 'revision'; pintar(); };
+    h.querySelectorAll('[data-rev]').forEach(b => { b.onclick = () => { if (elegir(b.dataset.rev)) { _vista = 'revision'; pintar(); } }; });
   }
 
   function pintarHistoria() {
@@ -271,22 +317,16 @@
     const s = _d.semanales.filter(r => dia(r.period_from) >= desde);
     // Entre dos semanas que no se siguen, un hueco: las barras no
     // fingen que Sep 7 – Nov 29 existió.
+    // Las que esperan revisión van en su lugar, punteadas.
     const filas = [], huecos = [];
-    s.forEach((r, i) => {
-      if (i && A().masDias(dia(s[i - 1].period_from), 7) < dia(r.period_from)) {
+    const t = todasLasSemanas().filter(x => x.desde >= desde);
+    t.forEach((x, i) => {
+      if (i && A().masDias(t[i - 1].desde, 7) < x.desde) {
         filas.push({ hueco: true });
-        huecos.push([A().masDias(dia(s[i - 1].period_from), 7), A().masDias(dia(r.period_from), -1)]);
+        huecos.push([A().masDias(t[i - 1].desde, 7), A().masDias(x.desde, -1)]);
       }
-      filas.push(barraDe(deReporte(r)));
+      filas.push(barraDeSemana(x));
     });
-    if (_d.pend) {
-      const ultimo = s.length ? dia(s[s.length - 1].period_from) : null;
-      if (ultimo && A().masDias(ultimo, 7) < _d.pend.desde) {
-        filas.push({ hueco: true });
-        huecos.push([A().masDias(ultimo, 7), A().masDias(_d.pend.desde, -1)]);
-      }
-      filas.push(barraDe(numerosPend(_d.pend), true));
-    }
     const sw = s.reduce((a, r) => a + num(r.wine_sales), 0), sl = s.reduce((a, r) => a + num(r.liquor_sales), 0);
     const bw = s.reduce((a, r) => a + num(r.total_wine), 0), bl = s.reduce((a, r) => a + num(r.total_liquor), 0);
     const m = metasVista();
@@ -355,7 +395,7 @@
     const h = _host, p = _d.pend;
     if (!p) { aLista(); return; }
     const v = revDe(p), r = p.r, x = numerosPend(p);
-    const cab = cabecera('Costs', rango(p.desde, p.hasta), 'Ready to review', aLista);
+    const cab = cabecera('Costs', rango(p.desde, p.hasta), etiquetaPend(p), aLista);
     const fuenteVenta = (k) => v[k] != null ? 'typed by you' : 'from Toast';
     const filaVendor = (f, i) => {
       const total = f.wine + f.liquor;
@@ -375,7 +415,7 @@
     if (r.fuera.length) avisos.push('Left out: ' + r.fuera.slice(0, 3).map(f => f.vendor + ' · ' + f.producto + ' ' + d2(f.importe)).join('; ') +
       (r.fuera.length > 3 ? ' and ' + (r.fuera.length - 3) + ' more' : '') + '. Not from a wine or liquor vendor.');
     h.innerHTML = cab +
-      '<div class="m-cnt-car"><div class="m-cnt-k">Ready to review · from MarginEdge and Toast</div>' +
+      '<div class="m-cnt-car"><div class="m-cnt-k">' + etiquetaPend(p) + ' · from MarginEdge and Toast</div>' +
         duo(x.w, x.l, x.sw, x.sl, x.wt, x.lt) + mini(x.sw + x.sl, x.w + x.l) + '</div>' +
       '<div class="m-lab">Wine &amp; liquor</div>' +
       lc('Wine', d2(x.sw) + ' sold', 'Bought ' + d2(x.w), pct(x.w, x.sw) == null ? fuenteVenta('wineSales') : pct(x.w, x.sw).toFixed(1) + '% cost', ' data-venta="wineSales"') +
@@ -410,12 +450,13 @@
 
   function teclear(campo, o) {
     const NP = window.BarStockNumPad;
-    if (!NP || !_rev) return;
+    const rv = _d && _d.pend ? revDe(_d.pend) : null;
+    if (!NP || !rv) return;
     NP.abrir({
       titulo: o.titulo, sub: esc(o.sub), unidad: o.unidad, enteros: o.enteros, decimales: o.decimales,
-      inicial: o.inicial != null ? o.inicial : (_rev[campo] != null ? _rev[campo] : ''),
+      inicial: o.inicial != null ? o.inicial : (rv[campo] != null ? rv[campo] : ''),
       cero: true, boton: () => 'Use it',
-      guardar: async (n) => { _rev[campo] = n; pintar(); return { ok: true }; }
+      guardar: async (n) => { rv[campo] = n; pintar(); return { ok: true }; }
     });
   }
 
@@ -463,7 +504,8 @@
     if (ya) { await cargar(true); return { ya }; }
     const v = revDe(p), x = numerosPend(p);
     const guardado = await C().saveReport(armarReporte(p, v, x, donde));
-    _rev = null;
+    _revs.delete(p.desde);
+    if (_pendSel === p.desde) _pendSel = null;
     A().olvidar();
     await cargar(true);
     return { guardado };
@@ -536,10 +578,11 @@
     pintar();
     if (puede()) cargar().then(pintar);
   }
-  function abrir(vista) {
+  function abrir(vista, desde) {
     const m = M();
     if (!m) return;
     m.ir('costs');
+    if (vista === 'revision' && desde) elegir(desde);
     if (vista === 'revision' && _d && _d.pend) { _vista = 'revision'; pintar(); }
   }
 
@@ -583,10 +626,13 @@
           : '<p class="m-tj-vacio">Nothing read for this week yet.</p>') +
           '<div class="m-ts-pie">' + mas + '</div>';
       } else {
-        const ult = _d.semanales[_d.semanales.length - 1];
-        const x = _d.pend ? numerosPend(_d.pend) : ult ? deReporte(ult) : null;
-        const pie = _d.pend ? '<span class="m-hs m-hs-corto mk-pill">Ready to review</span>'
-          : ult ? '<span class="mk-hecho">' + ok(true) + 'Approved</span>' : '';
+        // La última semana cerrada: la que espera o la aprobada. Si una
+        // más vieja se quedó sin aprobar, la pastilla lo dice.
+        const u = ultimaSemana(), nPend = (_d.pendientes || []).length;
+        const x = u ? (u.pend ? numerosPend(u.pend) : deReporte(u.rep)) : null;
+        const pie = u && u.pend ? '<span class="m-hs m-hs-corto mk-pill">' + (nPend > 1 ? nPend + ' to review' : etiquetaPend(u.pend)) + '</span>'
+          : nPend ? '<span class="m-hs m-hs-corto mk-pill">' + nPend + ' not approved</span>'
+          : u ? '<span class="mk-hecho">' + ok(true) + 'Approved</span>' : '';
         cuerpo = x
           ? '<div class="m-ts-sem"><button type="button" class="m-ts-semt on">' + rango(x.desde, x.hasta) + ' · <b>' + d0(x.w + x.l) + ' spent</b></button></div>' +
             duo(x.w, x.l, x.sw, x.sl, x.wt, x.lt) + barras(ultimas4(), true, metasVista()) + estaSoFar +
@@ -597,7 +643,11 @@
     }
     if (caja._html !== html) { caja.innerHTML = html; caja._html = html; }
     caja.querySelectorAll('[data-hcv]').forEach(b => { b.onclick = () => { _homeVista = b.dataset.hcv; pintarHome(caja, op); }; });
-    caja.querySelectorAll('[data-hcopen]').forEach(b => { b.onclick = () => abrir(_d && _d.pend && _homeVista === 'pasada' ? 'revision' : null); });
+    caja.querySelectorAll('[data-hcopen]').forEach(b => { b.onclick = () => {
+      // Una sola esperando: su revisión. Más de una: la lista, con todas.
+      const u = _d && _homeVista === 'pasada' && (_d.pendientes || []).length === 1 ? ultimaSemana() : null;
+      abrir(u && u.pend ? 'revision' : null, u && u.pend ? u.desde : null);
+    }; });
     if (!caja._oyente) {
       caja._oyente = () => { if (caja.isConnected && !caja.hidden) pintarHome(caja, caja._op); };
       _oyentes.add(caja._oyente);
@@ -621,7 +671,7 @@
   else registrar();
 
   // Lo que lee Costs del escritorio (desk-costs.js): los mismos datos, la
-  // misma semana en revisión (_rev: lo que él cambie en un sitio se ve en
+  // misma semana en revisión (_revs: lo que él cambie en un sitio se ve en
   // el otro) y la misma forma de aprobar. El escritorio no calcula nada.
   function fijar(campo, valor) {
     if (!_d || !_d.pend) return;
@@ -633,9 +683,10 @@
   window.BarStockMobileCosts = {
     puede, cargar, montar, abrir, pintarHome, barras, duo, armarReporte,
     datos: () => _d, revision: () => (_d && _d.pend ? revDe(_d.pend) : null),
+    elegir, todasLasSemanas, ultimaSemana, barraDeSemana, etiquetaPend,
     numerosPend, deReporte, barraDe, ultimas4, metasVista, metasUltimas, leyenda,
     aprobarSemana, fijar, alCambiar, pct, rango, fd,
-    _estado: () => ({ vista: _vista, sel: _sel, rev: _rev, datos: _d }),
-    _olvidar: () => { _d = null; _leyendo = null; _leidoEn = 0; _rev = null; _homeVista = 'pasada'; }
+    _estado: () => ({ vista: _vista, sel: _sel, rev: _d && _d.pend ? _revs.get(_d.pend.desde) || null : null, datos: _d }),
+    _olvidar: () => { _d = null; _leyendo = null; _leidoEn = 0; _pendSel = null; _revs.clear(); _homeVista = 'pasada'; }
   };
 })();
