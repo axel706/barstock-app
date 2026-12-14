@@ -106,6 +106,16 @@
     _locs = new Set(mia && Array.isArray(mia.locations) ? mia.locations.filter(id => puedo.indexOf(id) >= 0) : puedo);
   }
 
+  // "Today 8:02 AM", "Sun 6:14 PM", en la hora de Nueva York.
+  function horaRun(iso) {
+    const t = Date.parse(iso);
+    if (!isFinite(t)) return '';
+    const tz = 'America/New_York';
+    const dia = (x) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(x));
+    const h = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(t));
+    return (dia(t) === dia(Date.now()) ? 'Today' : new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(t))) + ' ' + h;
+  }
+
   // ── Pintar ───────────────────────────────────────────────────────
   const sw = (on, attrs, off) =>
     '<button type="button" class="m-pp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '"' +
@@ -169,6 +179,19 @@
     if (on) {
       h += '<div class="m-lab">TEST ALERT</div><div class="m-seg m-al-seg m-al-pr">' + PRUEBAS.map(([k, n]) =>
         '<button type="button" class="' + (_prueba === k ? 'on' : '') + '" data-t="' + k + '"' + (_ocupado ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') +
+        '</div>';
+    }
+
+    // Lo que hicieron las corridas automáticas (Axel, 2026-12-13: "Sí,
+    // agrégalo"): mande algo o no, cada una deja su fila con la hora y qué
+    // pasó. Si falta una hora, esa corrida no pasó.
+    const runs = (_est && _est.corridas) || [];
+    if (on || runs.length) {
+      h += '<div class="m-lab">AUTOMATIC CHECKS</div><div class="m-pp-lista">' +
+        (runs.length ? runs.map(r => '<div class="m-pp-perm"><span>' + esc(horaRun(r.at) + ' · ' + (r.run === 'service' ? 'Selling fast' : 'Morning')) +
+          (varias && r.local ? ' · ' + esc(r.local) : '') + '<small>' + esc(r.nota || '') + '</small></span>' +
+          '<em class="m-al-est' + (r.enviados ? ' on' : '') + '">' + (r.enviados ? esc(String(r.enviados)) + ' sent' : 'None') + '</em></div>').join('')
+          : '<div class="m-pp-perm"><span>No checks yet<small>Mornings at 8:00 AM; selling fast every hour from 6 to 10 PM</small></span></div>') +
         '</div>';
     }
 

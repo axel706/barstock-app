@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261213-194237",
+    "items": [
+      "Alerts: each automatic check, its time and result"
+    ]
+  },
+  {
     "build": "20261213-133807",
     "items": [
       "Clearer alerts: short product name and what is left up top",
@@ -192,12 +198,6 @@
     "build": "20261210-235126",
     "items": [
       "To buy: a + to add any product, from any vendor"
-    ]
-  },
-  {
-    "build": "20261210-082625",
-    "items": [
-      "Product screen: lighter bottle edges, labels on top"
     ]
   }
 ]
