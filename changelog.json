@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261214-111439",
+    "items": [
+      "Orders on desktop: changing a quantity keeps your place"
+    ]
+  },
+  {
     "build": "20261214-094738",
     "items": [
       "Delivery: each vendor shows if its rhythm matches",
@@ -195,12 +201,6 @@
       "Delivery: how often each vendor is ordered, 1 to 6 weeks",
       "Suggestions cover until the next order",
       "Store runs count as usage in Pour·IQ"
-    ]
-  },
-  {
-    "build": "20261211-103701",
-    "items": [
-      "Settings: see or clear the sales saved on your phone"
     ]
   }
 ]

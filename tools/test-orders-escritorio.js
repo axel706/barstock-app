@@ -363,6 +363,58 @@ function entorno() {
     prueba('Review and send: el total en botellas', !!cd && /btl/.test(txt(cd)) && !/\$/.test(txt(cd)), txt(cd));
   }
 
+  // Axel, 2026-12-14 (vídeo): "puedo estar hasta el final de la orden y
+  // modifico algo y me lleva hasta arriba". Cada cantidad repinta la orden
+  // entera; la página tiene que quedarse donde estaba.
+  grupo('11. Cambiar una cantidad no lleva la página arriba');
+  {
+    const w4 = entorno();
+    const D4 = w4.document;
+    let y = 0;
+    const mov = [];
+    Object.defineProperty(w4, 'scrollY', { get: () => y, configurable: true });
+    Object.defineProperty(w4, 'pageYOffset', { get: () => y, configurable: true });
+    w4.scrollTo = (a, b) => { y = typeof a === 'object' ? (a.top || 0) : b; mov.push(y); };
+    // Lo que se ve en el vídeo: al guardar, la página aparece arriba.
+    w4.updateFinalOrder = (i, v) => {
+      const r = w4.state.master[i]; r.orderOverride = v; r.toOrder = v;
+      y = 0;
+      w4.BarStockMobileOrders.refresh();
+    };
+    w4.BarStockDeskHeader.marcar('vendor');
+    D4.getElementById('vendorSection').classList.remove('bs-active-section');
+    await esperar(5);
+    D4.getElementById('vendorSection').classList.add('bs-active-section');
+    await esperar(30);
+    const mas = () => D4.querySelector('#dkoDet .m-ord-l [data-q="1"]');
+    const pulsar = (b) => { b.dispatchEvent(new w4.MouseEvent('pointerdown', { bubbles: true })); b.click(); };
+    y = 900; mov.length = 0;
+    pulsar(mas()); await esperar(20);
+    prueba('el + de una línea deja la página donde estaba', y === 900 && mov.length > 0, 'y=' + y + ' ' + JSON.stringify(mov));
+    pulsar(mas());
+    prueba('   y se puede pulsar otra vez sin bajar (el segundo + también)', y === 900, 'y=' + y);
+    await esperar(20);
+    prueba('   tras el segundo pintado, sigue en su sitio', y === 900, 'y=' + y);
+    // Escribir el número a mano: igual.
+    const inp = D4.querySelector('#dkoDet .m-ord-l input');
+    y = 700;
+    inp.value = '9'; inp.dispatchEvent(new w4.Event('change', { bubbles: true })); await esperar(20);
+    prueba('escribir un número tampoco la sube', y === 700, 'y=' + y);
+    // Rodar tú suelta el ancla: no te pelea.
+    y = 800; pulsar(mas()); await esperar(5);
+    w4.dispatchEvent(new w4.Event('wheel'));
+    y = 100; w4.dispatchEvent(new w4.Event('scroll')); await esperar(5);
+    prueba('si ruedas tú después, no te devuelve', y === 100, 'y=' + y);
+    // Cambiar de proveedor sí empieza arriba (elegir la sube): el ancla
+    // del + de antes no la devuelve abajo.
+    await esperar(20);
+    y = 900; pulsar(mas()); await esperar(5);
+    const otro = D4.querySelector('#dkoLista .dko-v:not(.sel)');
+    otro.dispatchEvent(new w4.MouseEvent('pointerdown', { bubbles: true })); otro.click();
+    y = 0; w4.dispatchEvent(new w4.Event('scroll')); await esperar(20);
+    prueba('elegir otro proveedor sigue empezando arriba', w4.BarStockDeskOrders._estado().vendor === 'BREAKTHRU' && y === 0, 'y=' + y + ' ' + w4.BarStockDeskOrders._estado().vendor);
+  }
+
   console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
   process.exit(mal ? 1 : 0);
 })();
