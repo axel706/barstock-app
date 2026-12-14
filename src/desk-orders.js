@@ -140,6 +140,50 @@
     pie();
     filtrar();
     if (DH() && DH().refrescar) DH().refrescar('vendor');
+    // Cada cantidad repinta la orden entera: que no te mueva de sitio.
+    mantener();
+    (window.requestAnimationFrame || setTimeout)(mantener);
+  }
+
+  // ── Cambiar una cantidad no te lleva arriba (Axel, 2026-12-14) ──
+  //
+  // Cada −/+, número escrito, Use o Add guarda y repinta la orden ENTERA
+  // (pintarDetalle rehace #dkoDet con innerHTML, dos veces por clic), y
+  // en el escritorio la página volvía arriba: estabas al final de la
+  // orden, subías un número de 1 a 2 y aparecías en los avisos de arriba;
+  // para llegar a 3 había que bajar otra vez. En el teléfono no pasa: su
+  // orden rueda dentro de #moScroll, que no se rehace.
+  //
+  // Se apunta dónde estaba la página al tocar una línea (o Use/Add) y, si
+  // después de guardar aparece más arriba, se la devuelve: al acabar el
+  // pintado, en el siguiente cuadro y si llega un scroll en el segundo y
+  // medio siguiente. Sólo con el mismo proveedor y en Open (cambiar de
+  // proveedor o entrar a revisar sí empiezan arriba), y sólo hacia abajo:
+  // nunca te sube. En cuanto ruedas tú (rueda, dedo, teclas, la barra),
+  // se suelta y no te pelea.
+  let _quieto = null;
+  const scrollY = () => window.scrollY || window.pageYOffset || 0;
+  function anclar(ev) {
+    const det = _caja && _caja.querySelector('#dkoDet');
+    const t = ev.target;
+    const enLinea = det && t && t.closest && det.contains(t) && t.closest('.m-ord-l, [data-use], [data-evtodo]');
+    if (!enLinea) { if (ev.type === 'pointerdown') _quieto = null; return; }
+    if (!_abierto || _vista !== 'open' || _otra || _revisando || !_vendor) return;
+    _quieto = { y: scrollY(), vendor: _vendor, hasta: Date.now() + 1500 };
+  }
+  function mantener() {
+    const q = _quieto;
+    if (!q) return;
+    if (Date.now() > q.hasta || _vendor !== q.vendor || _revisando || _otra || _vista !== 'open' || !abierta()) { _quieto = null; return; }
+    if (scrollY() < q.y - 2 && window.scrollTo) window.scrollTo(0, q.y);
+  }
+  const TECLAS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
+  function soltar(ev) {
+    if (ev && ev.type === 'keydown') {
+      const t = ev.target;
+      if (!TECLAS.has(ev.key) || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    }
+    _quieto = null;
   }
 
   // ── La revisión de Open para lo que no es la orden de Open ──
@@ -502,6 +546,11 @@
       <div class="dko-der"><div class="dko-det" id="dkoDet"></div><div class="dko-pie" id="dkoPie" hidden></div></div>`;
     _sec.insertBefore(_caja, _sec.firstChild);
     _caja.addEventListener('click', alClic);
+    // Que cambiar una cantidad no te lleve arriba (ver anclar).
+    ['pointerdown', 'click', 'change'].forEach(n => document.addEventListener(n, anclar, true));
+    ['wheel', 'touchstart'].forEach(n => window.addEventListener(n, soltar, { passive: true }));
+    window.addEventListener('keydown', soltar, true);
+    window.addEventListener('scroll', mantener, { passive: true });
     new MutationObserver(alAbrirCerrar).observe(_sec, { attributes: true, attributeFilter: ['class'] });
     // El tiempo real (Axel: "los cambios que hago en el móvil no los ve la
     // pc"): inventory-realtime recarga el maestro y avisa inventoryUpdated,
