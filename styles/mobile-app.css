@@ -7737,3 +7737,61 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-nf-al small { display: block; margin-top: 2px; font-size: var(--m-meta); color: #93a5b8; }
   .m-nf-al > i:last-child { color: #7f93a8; }
 }
+
+/* ── Fase 3: lo que la app aprendió de cada restaurante ───────────────
+ * Axel, 2026-12-14, sobre la lámina ("Sí, constrúyela"; "varias láminas
+ * tienen contenidos encimados"): nada se pisa. Todo texto nuevo puede
+ * partirse en dos renglones (sin nowrap ni posiciones absolutas), y lo
+ * que va a la derecha de una fila (el %, el rango de fechas) no encoge
+ * y deja al texto el resto. */
+@media (max-width: 640px) {
+  /* Settings › Delivery: el ritmo de cada proveedor, bajo su llegada. */
+  .m-screen[data-screen="settings"] .m-item-t small.m-rit { white-space: normal; overflow: visible; font-weight: 700; line-height: 1.35; }
+  .m-screen[data-screen="settings"] .m-item-t small.m-rit-ok { color: #6ee7b7; }
+  .m-screen[data-screen="settings"] .m-item-t small.m-rit-am { color: #fcd34d; }
+  .m-screen[data-screen="settings"] .m-item-t small.m-rit-gr { color: #94a3b8; font-weight: 600; }
+  .m-rit-aviso { margin: 4px 0 14px; padding: 14px; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(245,158,11,.16), var(--tinta) 55%), var(--tinta);
+    border: 1px solid rgba(251,191,36,.45); }
+  .m-rit-k { display: flex; align-items: center; gap: 8px; font-size: var(--m-meta); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fcd34d; }
+  .m-rit-t { display: block; margin-top: 8px; font-size: var(--m-strong); color: #fff; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .m-rit-aviso p { margin: 6px 0 0; font-size: var(--m-small); line-height: 1.45; color: #cbd5e1; }
+  .m-rit-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  body.m-shell #mScreens .m-rit-btns button { min-width: 0; padding: 11px 8px; border-radius: 999px !important; font: inherit; font-size: var(--m-small); font-weight: 800;
+    line-height: 1.25; white-space: normal; cursor: pointer; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #e2e8f0;
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  body.m-shell #mScreens .m-rit-btns button.si { background: #fbbf24; color: #1f1300; border-color: transparent; }
+
+  /* Busy weeks: el % a la derecha de cada fila, sin encoger. */
+  .m-screen[data-screen="settings"] .m-item-t small.m-bw-s { white-space: normal; overflow: visible; line-height: 1.35; }
+  .m-bw-pct { flex: 0 0 auto; white-space: nowrap; font-size: var(--m-strong); font-weight: 800; color: #93c5fd; font-variant-numeric: tabular-nums; }
+  .m-bw-pct.am { color: #fcd34d; } .m-bw-pct.gr { color: #94a3b8; } .m-bw-pct.bj { color: #6ee7b7; }
+  .m-bw-off { margin-bottom: 12px; }
+  .m-bw-fijas { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+  .m-bw-nombre { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+    font: inherit; font-size: max(16px, var(--m-strong)); color: #f1f5f9; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+  .m-bw-nota { line-height: 1.45; }
+
+  /* La orden: "+ N for Christmas week" en azul, "+ N extra cushion" en
+   * ámbar, y la razón de la reserva de más debajo, en ámbar. */
+  .m-ord-sg b.m-ord-fi { color: #93c5fd; }
+  .m-ord-sg b.m-ord-cu { color: #fcd34d; }
+  .m-ord-cuw { margin-top: 6px; font-size: var(--m-meta); line-height: 1.45; color: #fcd34d; }
+  .m-ord-cuw i { margin-right: 4px; }
+  /* El bloque de las Busy weeks: el de los eventos, en azul. */
+  .m-ord-ev.m-ord-fi-b { background: linear-gradient(135deg, rgba(59,130,246,.2), var(--tinta) 55%), var(--tinta); border-color: rgba(96,165,250,.55); }
+  .m-ord-fi-k { display: flex; align-items: center; gap: 8px; font-size: var(--m-meta); letter-spacing: .06em; text-transform: uppercase; font-weight: 800; color: #93c5fd; }
+  .m-ord-fi-k > i { flex: 0 0 auto; font-size: calc(var(--m-meta) * 1.4); }
+  .m-ord-fi-n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .m-ord-fi-r { flex: 0 0 auto; white-space: nowrap; color: #94a3b8; letter-spacing: 0; text-transform: none; font-weight: 700; }
+  .m-ord-fi-b .m-ord-ev-x em { color: #bfdbfe; }
+  :is(#mScreens, #mSheet) .m-ord-fi-b .m-ord-use.m-ord-ev-add { color: #bfdbfe; box-shadow: inset 0 0 0 1px rgba(147,197,253,.6); }
+  :is(#mScreens, #mSheet) .m-ord-fi-b .m-ord-use.m-ord-ev-todo { color: #172554; }
+  :is(#mScreens, #mSheet) .m-ord-fi-b .m-ord-ev-ver { color: #93c5fd; }
+
+  /* Pour·IQ: "Off-cycle 4×" con "Ran out" y "Erratic", y su filtro. */
+  .mpq-sig.off { color: #93c5fd; border-color: rgba(96,165,250,.45); background: rgba(96,165,250,.12); }
+  body.m-shell .m-chip.mpq-offc { border-color: rgba(96,165,250,.55); }
+  .m-chip.mpq-offc em { font-style: normal; margin-left: 6px; color: #93c5fd; font-weight: 800; }
+  .m-chip.mpq-offc.on em { color: inherit; }
+}

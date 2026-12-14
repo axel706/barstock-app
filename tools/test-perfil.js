@@ -159,11 +159,13 @@ grupo('el teléfono lo lee una vez al día');
   w.close();
 }
 
-grupo('nadie lo usa todavía (la fase 3 espera al lunes)');
+grupo('solo ritmo.js (fase 3) lo lee');
 {
   const src = fs.readdirSync(path.join(RAIZ, 'src')).filter(f => f.endsWith('.js') && f !== 'perfil.js');
   const usan = src.filter(f => /BarStockPerfil|restaurant_profiles/.test(leer('src/' + f)));
-  prueba('ningún otro archivo de la app lo lee', usan.length === 0, usan.join(', '));
+  prueba('solo ritmo.js lo lee', usan.length === 1 && usan[0] === 'ritmo.js', usan.join(', '));
+  const sug = leer('src/sugerencia.js');
+  prueba('la sugerencia no lee el perfil (su pedir base no cambia)', !/BarStockPerfil|BarStockRitmo/.test(sug));
   const html = leer('index.html');
   const i = (f) => html.indexOf('src/' + f + '?v=');
   prueba('index.html lo carga, después de inventory-cloud', i('perfil.js') > i('inventory-cloud.js') && i('inventory-cloud.js') > 0);

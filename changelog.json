@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261214-094738",
+    "items": [
+      "Delivery: each vendor shows if its rhythm matches",
+      "Busy weeks and extra cushion in vendor orders",
+      "Pour·IQ: Off-cycle chip and filter"
+    ]
+  },
+  {
     "build": "20261214-091824",
     "items": [
       "Selling fast: more than 3 come in 1 or 2 alerts listing all",
@@ -193,12 +201,6 @@
     "build": "20261211-103701",
     "items": [
       "Settings: see or clear the sales saved on your phone"
-    ]
-  },
-  {
-    "build": "20261211-093315",
-    "items": [
-      "Running out and Sales load faster on your phone"
     ]
   }
 ]

@@ -337,13 +337,110 @@
     if (!sg) return '';
     // Lo de los eventos va dentro (2026-11-29): sin eso, tras "Add" del
     // bloque de eventos la línea decía "Use 6" y ese botón lo deshacía.
-    const ev = _evN.get(r.item) || 0, pedir = num(sg.pedir) + ev;
+    // Lo de las Busy weeks y la reserva de más (fase 3, 2026-12-14),
+    // igual: "Use" es el total.
+    const ev = _evN.get(r.item) || 0, fi = _fiN.get(r.item) || 0;
+    const cu = _cuN.get(r.item), cuN = cu ? cu.n : 0;
+    const pedir = num(sg.pedir) + ev + fi + cuN;
     // La cuenta entera a la vista (Axel, 2026-11-30): la versión corta con
     // la cuenta detrás de una ⓘ (L2) duró un despliegue; "sí necesito la
     // sugerencia anterior".
-    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''} &middot; ${esc(sg.texto)}</span>${
-      puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>`;
+    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''}${
+      fi ? ` <b class="m-ord-fi">+ ${fi} for ${esc(_fiNombre)}</b>` : ''}${
+      cuN ? ` <b class="m-ord-cu">+ ${cuN} extra cushion</b>` : ''} &middot; ${esc(sg.texto)}</span>${
+      puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>${
+      cuN ? `<div class="m-ord-cuw"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${esc(RT().textoColchon(cu, r.vendor))}</div>` : ''}`;
   }
+
+  // ── Lo aprendido de este restaurante (fase 3, Axel 2026-12-14) ─────
+  //
+  // Dos cosas en la orden de un proveedor, las dos con lo que la app ya
+  // tiene (ritmo.js):
+  //   · Reserva de más: lo que se quedó corto antes de que llegara su
+  //     camión (el perfil de la noche) lleva "+ N extra cushion" y una
+  //     línea en ámbar que dice cuándo y cuánto se compró entre órdenes.
+  //   · Busy weeks: si esta orden tiene que durar a través de una semana
+  //     fuerte (Settings › Delivery › Busy weeks), un bloque arriba como
+  //     el de los eventos, y "+ N for Christmas week" en cada línea.
+  // Nada cambia solo: "Use", "Add" y "Add all" ponen la cantidad, como
+  // siempre. Sin perfil ni semanas, la orden sale igual que antes.
+  const RT = () => window.BarStockRitmo;
+  let _rtListo = false, _rtPidiendo = false;
+  function prepararRitmo() {
+    if (!RT() || _rtListo || _rtPidiendo) return;
+    _rtPidiendo = true;
+    Promise.all([RT().preparar(), RT().semanas()])
+      .then(() => { _rtListo = true; _rtPidiendo = false; if (_vendor) repintar(); })
+      .catch(() => { _rtPidiendo = false; });
+  }
+  let _fiN = new Map(), _cuN = new Map(), _fiNombre = '';
+  // El enlace a Busy weeks, sólo a quien puede abrir Settings › Delivery.
+  const puedeAjustes = () => { const G = window.BarStockGuest; return !G || !G.puede || G.puede('ajustes_locacion'); };
+  function reservaDe(v) {
+    const m = new Map();
+    const p = RT() && _rtListo ? RT().perfil() : null;
+    if (!p) return m;
+    const x = RT().colchonExtra(p, v.nombre);
+    if (!x.size) return m;
+    for (const r of v.filas) { const c = x.get(RT().norm(r.item)); if (c) m.set(r.item, c); }
+    return m;
+  }
+  function fiestasDe(v) {
+    if (!RT() || !_rtListo || !S() || !S().ventana || !_sugListo.has(v.nombre)) return null;
+    const w = S().ventana(v.nombre);
+    if (!w) return null;
+    const fs = RT().enVentana(RT().leidas(), w.desde, w.hasta);
+    if (!fs.length) return null;
+    const lineas = [];
+    for (const r of v.filas) {
+      const sg = sugerencia(r);
+      if (!sg) continue;
+      const mas = RT().extraFiesta(sg.semanal, fs), n = Math.round(mas);
+      if (n < 1) continue;
+      const cu = _cuN.get(r.item);
+      const base = num(sg.pedir) + (_evN.get(r.item) || 0) + (cu ? cu.n : 0), q = cantidad(r);
+      lineas.push({ r, i: master().indexOf(r), producto: r.item, uso: num(sg.uso), mas, n,
+        objetivo: Math.max(q, base) + n, cubierto: q >= base + n });
+    }
+    return { w, fiestas: fs, lineas };
+  }
+  function fiestasHtml(x, vendor) {
+    if (!x) return '';
+    const puede = ajustable({ vendor });
+    const fs = x.fiestas, una = fs.length === 1 ? fs[0] : null;
+    const faltan = x.lineas.filter(l => !l.cubierto);
+    const uno = (n) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
+    const dias = RT().entre(x.w.desde, x.w.hasta);
+    const col = dias % 7 === 0 ? (dias / 7) + (dias === 7 ? ' wk' : ' wks') : dias + ' days';
+    const desde = fs[0].ws, hasta = RT().masDias(fs[fs.length - 1].ws, 6);
+    const titulo = una ? una.nombre : fs.length + ' busy weeks';
+    const h = una
+      ? (una.dias < 7 ? una.dias + ' of its days in this order' : 'Inside this order') + ' · ' + una.pct + '% busier'
+      : 'Inside this order: ' + fs.map(f => f.nombre + ' +' + f.pct + '%').join(', ');
+    const p = 'This ' + vendor + ' order has to last until ' + RT().diaLargo(x.w.hasta) + ', so it covers ' +
+      (una ? una.nombre + '. You set it ' + una.pct + '% busier in Busy weeks.' : 'both. Each one has its % in Busy weeks.');
+    const cuerpo = x.lineas.length ? `
+        <div class="m-ord-ev-tb">
+          <div class="m-ord-ev-th"><span>From ${esc(vendor)}</span> <span>${esc(col)}</span> <span>Busier</span> <span>Extra</span></div>
+          ${x.lineas.map(l => `
+          <div class="m-ord-ev-f"><b>${esc(l.producto)}</b> <span>${uno(l.uso)}</span> <span>+${uno(l.mas)}</span> <span class="m-ord-ev-x"><em>+${l.n}</em> ${
+            l.cubierto ? '<i class="m-ord-ev-ok" title="In this order">✓</i>' : puede
+              ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}</span></div>`).join('')}
+        </div>` : `
+        <small class="m-ord-ev-p">Nothing on this order sells enough for it to add a bottle.</small>`;
+    return `
+      <div class="m-ord-pte m-ord-ev m-ord-fi-b">
+        <div class="m-ord-fi-k"><i class="ti ti-calendar-star" aria-hidden="true"></i><span class="m-ord-fi-n">${esc(titulo)}</span><span class="m-ord-fi-r">${
+          esc(RT().mesDia(desde))} → ${esc(desde.slice(5, 7) === hasta.slice(5, 7) ? String(Number(hasta.slice(8, 10))) : RT().mesDia(hasta))}</span></div>
+        <div><div class="m-ord-ev-h">${esc(h)}</div>
+          <small class="m-ord-ev-p">${esc(p)}</small></div>
+        ${cuerpo}
+        ${puede && faltan.length ? `<button type="button" class="m-ord-use m-ord-ev-todo" data-evtodo="${esc(JSON.stringify(faltan.map(l => [l.i, l.objetivo])))}">Add all ${
+          faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
+        ${_esc || !puedeAjustes() ? '' : '<button type="button" class="m-ord-ev-ver" data-busyver>Busy weeks ›</button>'}
+      </div>`;
+  }
+
   // ── Lo que no llega a su entrega (Axel, 2026-11-19, lámina C) ──────
   //
   // Arriba del detalle de un proveedor, lo suyo que se acaba ANTES de
@@ -567,6 +664,13 @@
     prepararEventos();
     const evx = eventosDe(v.nombre);
     _evN = new Map(evx ? evx.lineas.map(l => [l.producto, l.n]) : []);
+    // Fase 3: la reserva de más antes que las Busy weeks (lo de las
+    // semanas se suma encima de todo lo demás para su "Add").
+    prepararRitmo();
+    _cuN = reservaDe(v);
+    const fix = fiestasDe(v);
+    _fiN = new Map(fix ? fix.lineas.map(l => [l.producto, l.n]) : []);
+    _fiNombre = fix ? (fix.fiestas.length === 1 ? fix.fiestas[0].nombre : 'busy weeks') : '';
     const extra = noEnLaOrden(v, fuera);
 
     // El mismo orden que el escritorio: lo más urgente arriba. Repasar
@@ -602,6 +706,7 @@
       ${baseHtml()}
       ${puentesHtml(v.nombre)}
       ${eventosHtml(evx, v.nombre)}
+      ${fiestasHtml(fix, v.nombre)}
 
       ${!enB && v.filas.length ? `<button type="button" class="m-ord-enviar" id="moSend">
         Review and send
@@ -1491,6 +1596,10 @@
   function enganchar(host) {
     // "See the N events": la pantalla de TripleSeat del teléfono, o la
     // sección en el escritorio.
+    // "Busy weeks ›": Settings › Delivery › Busy weeks.
+    host.querySelectorAll('[data-busyver]').forEach(b => {
+      b.onclick = () => { const M = window.BarStockMobileSettings; if (M && M.abrirPanel) M.abrirPanel('busy'); };
+    });
     host.querySelectorAll('[data-evver]').forEach(b => {
       b.onclick = () => {
         const D = window.BarStockDeskShell, T = window.BarStockMobileTripleSeat;
