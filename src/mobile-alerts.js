@@ -33,7 +33,7 @@
   ];
   const QUIEN = [['admins', 'Admins'], ['orders', 'Anyone who orders'], ['everyone', 'Everyone']];
   // Una prueba de cada tipo (Axel, 2026-12-13), más la simple.
-  const PRUEBAS = [['A', 'A product'], ['B', 'Summary'], ['C', 'Order day'], ['D', 'Selling fast'], ['T', 'Simple']];
+  const PRUEBAS = [['A', 'A product'], ['B', 'Summary'], ['C', 'Order day'], ['D', 'Selling fast'], ['L', 'Selling fast list'], ['T', 'Simple']];
   // Los de fábrica (lámina): A y C encendidos; B y D, apagados.
   const DE_FABRICA = ['A', 'C'];
   const SILENCIO = { start: '01:00', end: '07:30' };

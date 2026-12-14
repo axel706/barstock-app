@@ -228,6 +228,34 @@ grupo('10. la pantalla');
   prueba('pantalla: AUTOMATIC CHECKS con la hora de Nueva York', /AUTOMATIC CHECKS/.test(ui) && /America\/New_York/.test(ui));
 }
 
+// ── Selling fast en lista y sin "N more" (Axel, 2026-12-14) ──
+{
+  const push = require(path.join(RAIZ, 'lib/push.js'));
+  const loc = { id: 'L1', name: 'The Crown' };
+  const mk = (n) => Array.from({ length: n }, (_, i) => ({ producto: 'Product number ' + (i + 1), queda: 0.5 + i, porque: (2 + i) + ' sold today by 7:40 PM. A Sunday usually sells 1.' }));
+  prueba('D: hasta 3 no hay resumen (van sueltos)', push.avisosResumenD(mk(3), loc, false, 'x').length === 0);
+  const r4 = push.avisosResumenD(mk(4), loc, false, 'x');
+  prueba('D: 4 van en un aviso, un producto por línea', r4.length === 1 && r4[0].aviso.body.split('\n').length === 4 && r4[0].aviso.title === '4 selling fast tonight', JSON.stringify(r4[0] && r4[0].aviso));
+  const r8 = push.avisosResumenD(mk(8), loc, false, 'x');
+  prueba('D: 8 van en dos de 4', r8.length === 2 && r8.every(r => r.aviso.body.split('\n').length === 4) && /\(2\/2\)/.test(r8[1].aviso.title));
+  const r13 = push.avisosResumenD(mk(13), loc, false, 'x');
+  prueba('D: 13 siguen siendo dos y nombran los 13', r13.length === 2 && r13.reduce((a, r) => a + r.productos.length, 0) === 13);
+  prueba('D: la línea dice nombre, lo que queda y cuántas veces', push.lineaD(mk(1)[0]) === 'Product number 1: 0.5 left, 2× usual', push.lineaD(mk(1)[0]));
+  prueba('D: ningún resumen dice "more" ni "tap"', r13.every(r => !/more|tap/i.test(r.aviso.title + ' ' + r.aviso.body)));
+  prueba('D: el resumen abre Running out', /alert=runout/.test(r4[0].aviso.url));
+  const ag = Array.from({ length: 9 }, (_, i) => ({ producto: 'Item ' + i, agota: '2026-12-16' }));
+  const b = push.avisoB(ag, '2026-12-14', loc, false);
+  prueba('B: nombra todos, sin "and N more"', !/ more/.test(b.body) && ag.every(x => b.body.indexOf(x.producto) >= 0), b.body);
+  const c = push.avisoC('BREAKTHRU', null, ['A one', 'B two', 'C three', 'D four', 'E five'], loc, false);
+  prueba('C: nombra todos, sin "and N more"', !/ more/.test(c.body) && /E five/.test(c.body), c.body);
+  const m = push.avisoMasA(ag.slice(0, 5), '2026-12-14', loc, false);
+  prueba('A: lo que no cupo, sin "N more"', !/more/.test(m.title + m.body), m.title);
+  const src = fs.readFileSync(path.join(RAIZ, 'lib/push-cron.js'), 'utf8');
+  prueba('la noche usa el resumen con más de 3 y apunta cada producto', /nuevos\.length > push\.MAX_D/.test(src) && /x\.cs\.map\(apunte\)/.test(src));
+  const ui = fs.readFileSync(path.join(RAIZ, 'src/mobile-alerts.js'), 'utf8');
+  prueba('pantalla: prueba de la lista', /\['L', 'Selling fast list'\]/.test(ui));
+}
+
 console.log('\n' + ok + ' ok, ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
