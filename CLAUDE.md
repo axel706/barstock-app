@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 238 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 239 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2005,7 +2005,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 238 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 239 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2673,6 +2673,18 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   apague en People › Bartender, nada cambia. Pruebas: el último grupo de
   `test-home-secciones` y de `test-to-buy`, el 4 de
   `test-orders-escritorio` y "Orders and invoices" de `test-bartenders`.
+- **Al abrir con la sesión guardada no se ve el login** (Axel,
+  2026-12-14: salía uno o dos segundos, a veces con el teclado, y alguna
+  vez tanto que empezaba a escribir y entraba sola). El login se pinta
+  desde el primer fotograma a propósito, y auth.js lo quitaba en el
+  `load` (que espera a todo) y tras preguntarle a Supabase. Ahora el
+  `<head>` pone `html.auth-revisando` si hay una sesión `sb-…-auth-token`
+  en el equipo (no desde `?reset=1`; tope 12 s): `#authOverlay` va en
+  `display:none` (iOS no ve el campo ni abre el teclado) y se ve sólo el
+  fondo (`#bgLayer` visible). auth.js le pregunta a Supabase (getUser, la
+  misma) al cargarse, no en el `load`; `showOverlay`/`hideOverlay` quitan
+  la clase. Pasado el corte de medianoche la app no asoma: `vigilarCorte`
+  dice si cerró. Prueba: `test-login-al-abrir`.
 - **El login** (2026-11-13, opción A): arriba de la tarjeta, antes del
   título, las pestañas "Email | PIN" (`src/pin-login.js`). Sin
   "Bartender" en ningún sitio: con PIN entra cualquiera. En Sign up y

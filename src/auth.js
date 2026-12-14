@@ -55,11 +55,26 @@
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
+  // ── Ya se sabe si hay sesión ─────────────────────────────────────
+  //
+  // Con una sesión guardada en el equipo, el <head> (index.html, "Con la
+  // sesión guardada…") aparta la pantalla de entrada mientras Supabase
+  // contesta: se veía uno o dos segundos y a veces abría el teclado
+  // (Axel, 2026-12-14). Como la cortina, se quita en LOS DOS lados: si
+  // hay sesión ya no hace falta, y si no la hay, el login tiene que
+  // volver a estar. Va después de mover auth-locked, en la misma
+  // pasada: el navegador no pinta en medio y no se ve ni un fotograma
+  // del login.
+  function yaRevisado(){
+    try { document.documentElement.classList.remove('auth-revisando'); } catch (e) {}
+  }
+
   function showOverlay(){
     document.body.classList.add('auth-locked');
     document.body.style.pointerEvents = '';
     const overlay = document.getElementById('authOverlay');
     if (overlay) overlay.classList.remove('auth-ok');
+    yaRevisado();
     levantarCortina();
   }
 
@@ -73,6 +88,7 @@
     document.body.style.pointerEvents = '';
     const overlay = document.getElementById('authOverlay');
     if (overlay) overlay.classList.add('auth-ok');
+    yaRevisado();
     arribaAlEntrar();
     levantarCortina();
     // Con la app a la vista: la primera vez en un teléfono apunta la
@@ -111,9 +127,11 @@
     try { localStorage.removeItem(CORTE_KEY); } catch (err) {}
   }
 
+  // Devuelve true si al empezar ya tocaba cerrar la sesión (pasó la
+  // medianoche sin uso antes): checkAuth no enseña la app en ese caso.
   function vigilarCorte(email){
     const C = window.BarStockSessionCutoff;
-    if (!C || corteVigilado) return;
+    if (!C || corteVigilado) return false;
     corteVigilado = true;
     let estado = leerCorte(email) || C.empezar(Date.now());
     guardarCorte(email, estado);
@@ -149,7 +167,32 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
     window.addEventListener('pageshow', revisar);
     setInterval(revisar, 30000);
-    revisar();
+    return revisar();
+  }
+
+  // ── La pregunta a Supabase sale en cuanto carga este archivo ─────
+  //
+  // checkAuth corre en el `load` de la página, que espera a xlsx, jspdf,
+  // las fuentes y todas las imágenes; y sólo entonces le preguntaba a
+  // Supabase. Con el token caducado (a la hora) eso son dos viajes, y
+  // con mala señal, segundos de login a la vista (Axel, 2026-12-14). La
+  // pregunta (la MISMA, getUser, que confirma la sesión con el servidor y
+  // no sólo la lee del equipo) ahora sale aquí, mientras lo demás carga;
+  // checkAuth la recoge en el `load` como siempre. Lo que pasa al
+  // contestar y el orden no cambian: sólo se deja de esperar dos veces.
+  // Si sale mal, checkAuth hace lo de siempre, y la segunda vez que
+  // alguien llame a checkAuth pregunta de nuevo.
+  let _primeraRevision = null;
+  function empezarRevision(){
+    try {
+      if (!window.supabase || !SUPABASE_URL || !SUPABASE_KEY) return;
+      if (/[?&]reset=1(&|$)/.test(location.search || '')) return;
+      const p = getAuthClient().auth.getUser();
+      // Que un fallo temprano no salga como "sin atender" en la consola:
+      // lo atiende checkAuth al recogerla.
+      p.catch(() => {});
+      _primeraRevision = p;
+    } catch (e) { _primeraRevision = null; }
   }
 
   async function checkAuth(){
@@ -157,7 +200,9 @@
       if (!window.supabase) throw new Error('Supabase JS not loaded');
       authClient = getAuthClient();
 
-      const { data, error } = await authClient.auth.getUser();
+      const pregunta = _primeraRevision || authClient.auth.getUser();
+      _primeraRevision = null;
+      const { data, error } = await pregunta;
       if (error || !data?.user) {
         showOverlay();
         return false;
@@ -204,7 +249,10 @@
         window.BarStockAdmin.render();
       }
 
-      vigilarCorte(data.user.email || '');
+      // Si ya pasó el corte de medianoche, vigilarCorte está cerrando la
+      // sesión (logout recarga con el login): la app no se enseña en
+      // medio, ni un instante.
+      if (vigilarCorte(data.user.email || '')) return false;
       hideOverlay();
       return true;
     } catch(err){
@@ -574,6 +622,8 @@
     if (authMode === 'login') return setAuthMode('signup');
     return setAuthMode('login');
   }
+
+  empezarRevision();
 
   window.BarStockAuth = {
     getAuthClient,
