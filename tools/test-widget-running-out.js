@@ -104,7 +104,9 @@ grupo('2. la lista: la del correo, por el día en que se acaba');
   prueba('sin par: vacía (no se inventa un nivel)', items[2].lleno === 0 && items[2].nivel === 0);
   const muchas = W.armar(ctx, Array.from({ length: 30 }, (_, i) => ({ producto: "Tito's", queda: 1, agota: '2026-12-' + (10 + i) })));
   prueba('como mucho MAX', muchas.length === W.MAX);
-  prueba('cabe de sobra en el widget (16 KB)', JSON.stringify(muchas).length < 8000, JSON.stringify(muchas).length);
+  // La tabla guarda hasta MAX para que la cuenta sea la de verdad; al
+  // widget (data.json, 16 KB) la tarea le pasa 12. Las 30 caben igual.
+  prueba('hasta MAX caben en los 16 KB del widget', W.MAX >= 12 && JSON.stringify(muchas).length < 16000, JSON.stringify(muchas).length);
 }
 
 // Supabase de mentira: apunta lo que se le pide y contesta por tabla.

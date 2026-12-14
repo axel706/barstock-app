@@ -4362,7 +4362,8 @@ conector de Supabase y lo publica en el widget.
 Axel: "también viene a estar que tú corras la migración"; RLS sin
 políticas, sólo service_role) la lista de lo que no llega al domingo,
 la MISMA del correo (`morning-report.agotan`, que salió de `datos()`
-para que sea una), por el día en que se acaba, 12 como mucho. Cada
+para que sea una), por el día en que se acaba, 30 como mucho (el widget
+pinta 12, pero la cuenta es la de verdad). Cada
 botella con SU silueta (`bottle-profiles.formaDe`) ya hecha puntos
 [y, r] (la mitad, simplificada en la escala del dibujo: 26 puntos como
 mucho en las 133 formas), `asp` y `nivel` = `heightFor` de lo que hay
