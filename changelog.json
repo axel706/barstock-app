@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261214-142244",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261214-124756",
     "items": [
       "Orders and Inventory: the selected tab is blue"
@@ -186,14 +192,6 @@
     "build": "20261212-083656",
     "items": [
       "Home: the page scrolls when you swipe up from the cards"
-    ]
-  },
-  {
-    "build": "20261212-004956",
-    "items": [
-      "Costs: each week fills itself from your invoices",
-      "Review it and tap Approve & save week",
-      "Home: a Costs tab next to MarginEdge"
     ]
   }
 ]

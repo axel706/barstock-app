@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 239 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 240 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2005,7 +2005,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 239 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 240 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -4344,6 +4344,38 @@ Antes de borrar pidió comprobar que nada encadenado se cayera; el mapa:
 - Pruebas: `test-arreglar-conteo` (grupo 6), `test-armazon-escritorio`,
   `test-home-escritorio`, `test-index-cuentas` (6j: 8 hermanos),
   `test-logo`.
+
+### El widget del iPhone: Running out y TripleSeat (2026-12-14, en curso)
+
+Axel, sobre lámina ("B1 ajustada"): un widget de la pantalla de inicio
+para Crown, con pestañas Running out | Events, las siluetas de VERDAD
+llenas contra su par con el día en que se acaban, la semana de
+invitados de TripleSeat, un brillo que llena media tarjeta (ámbar y
+rosa) y la B. de BarStock. Se pone al día 7 veces: ~8:15 AM y cada hora
+de 6 a 11 PM de Nueva York. **El widget no lleva llave** (el repo es
+público y la llave pública se cierra con la Fase 0): no calcula nada.
+Lo calcula el servidor y una tarea programada de Claude lo lee con el
+conector de Supabase y lo publica en el widget.
+
+**Paso 1, el servidor (hecho):** `lib/widget-cron.js` escribe en
+`widget_running_out` (migración 060, corrida por Claude con permiso de
+Axel: "también viene a estar que tú corras la migración"; RLS sin
+políticas, sólo service_role) la lista de lo que no llega al domingo,
+la MISMA del correo (`morning-report.agotan`, que salió de `datos()`
+para que sea una), por el día en que se acaba, 12 como mucho. Cada
+botella con SU silueta (`bottle-profiles.formaDe`) ya hecha puntos
+[y, r] (la mitad, simplificada en la escala del dibujo: 26 puntos como
+mucho en las 133 formas), `asp` y `nivel` = `heightFor` de lo que hay
+contra el par: el widget no tiene bottle-profiles. Se escribe con el
+correo de las 8 AM (`unaLocacion`, aunque no haya reply-to ni
+teléfonos) y en cada vuelta de los avisos de la noche (`cronServicio`,
+con el Sync de hoy antes, aunque no haya teléfonos ni llaves VAPID),
+**sólo para las locaciones con fila `activo`** (la 060 pone la de Crown;
+otra, con una fila). Sin previsión se apunta (`prevision`) y las
+botellas de antes se quedan; un fallo no tumba el correo ni los avisos
+y queda en `ok`/`error` de su fila. Ojo: los avisos de la noche corren a
+las 23–03 UTC (6–10 PM en invierno): la vuelta de las 11 PM del widget
+lee la de las 10. Prueba: `test-widget-running-out`.
 
 ## Pendientes conocidos
 

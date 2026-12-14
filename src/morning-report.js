@@ -192,14 +192,26 @@
     if (!ro.suficiente) { out.prevision = 'history'; return out; }
     out.hoy = ro.hoy || out.hoy;
 
+    out.agotan = agotan(ro, out.hoy);
+    return out;
+  }
+
+  // Lo que no llega al domingo, de las filas de run-out.ahora() ya
+  // listas. Sale de datos() y la usa también el widget del iPhone
+  // (lib/widget-cron.js, Axel 2026-12-14): la misma lista en el correo y
+  // en el widget, no dos reglas que un día digan cosas distintas.
+  function agotan(ro, hoy) {
+    const R = window.BarStockRunOut, out = [];
+    if (!R || !ro) return out;
+    hoy = hoy || ro.hoy;
     for (const f of ro.filas || []) {
       if (!f || !f.med || !f.med.some(x => x > 0) || !conPar(f.producto)) continue;
-      const c = R.cuantoPedir({ stock: f.live, med: f.med, dem: f.dem, viene: f.viene, hoy: out.hoy, hoyVendido: f.hoyVendido, hoyFrac: f.hoyFrac, margen: f.margen });
+      const c = R.cuantoPedir({ stock: f.live, med: f.med, dem: f.dem, viene: f.viene, hoy, hoyVendido: f.hoyVendido, hoyFrac: f.hoyFrac, margen: f.margen });
       if (!(c.pedir > 0)) continue;
       // El por qué (fase 3 de docs/plan-pedido.md): la misma frase que la
       // tarjeta de Running out, de la misma fila.
       const pq = R.porQue ? R.porQue(f) : null;
-      out.agotan.push({ producto: f.producto, queda: f.live, agota: f.agota || c.hasta,
+      out.push({ producto: f.producto, queda: f.live, agota: f.agota || c.hasta,
         vende: c.vende, llega: c.llega, pedir: c.pedir, porque: pq ? pq.texto : '' });
     }
     return out;
@@ -463,5 +475,5 @@
 
   // `facturas`: la tarjeta MarginEdge del Home lee el estado de cada
   // factura (All in, short, No order) con esta MISMA lectura y reparto.
-  window.BarStockMorningReport = { datos, montar, esc, partir, facturas: facturasNuevas };
+  window.BarStockMorningReport = { datos, agotan, montar, esc, partir, facturas: facturasNuevas };
 })();
