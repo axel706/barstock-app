@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 236 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 237 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -514,6 +514,16 @@ del documento, del `body` o de `.m-screen` se prueba en el teléfono
 antes de darlo por bueno**. `test-banda-acoplada` congela el valor. Si
 algún día se quita ese rodar sobrante, es haciendo que el documento no
 ruede, no acortándolo.
+**Y se quitó así** (Axel, 2026-12-14, en una llamada: More y varias
+pantallas de Settings "tienen un pequeñito scroll"): `mobile-shell.js`
+(`paginaQueCabe`) mide al poner el dedo si lo que hay en la pantalla
+termina por encima de la píldora de pestañas y, si cabe, frena el
+arrastre, como band-dock frena Buscar. El alto mínimo no se tocó. No
+frena con el teclado abierto, con la página ya bajada, en un campo, en
+algo que rueda por su cuenta ni en una pantalla con lista propia (ésa
+es de band-dock). Prueba: `test-pantalla-cabe`, que también congela
+People con sus pestañas People | Roles pegadas (`#btPeg`) y la lista
+con su propio scroll (`#btScroll`), el patrón de Pour·IQ.
 **Durante el scroll no se mide.** `band-dock.js` tiene dos funciones
 y no se mezclan: `medir()` (lo caro: posiciones y tamaños, al pintar,
 al cambiar de tamaño o de contenido y al poner el dedo) y `animar()`
@@ -1995,7 +2005,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 236 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 237 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

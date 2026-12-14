@@ -161,19 +161,50 @@
     else if (_vista === 'rol') cuerpo = vistaRol(err);
     else if (_vista === 'cuenta') cuerpo = vistaCuenta(err);
     else cuerpo = vistaLista(err);
-    host.innerHTML = (_cab ? _cab(titulo()) : '') + '<div class="m-bt">' + cuerpo + '</div>';
+    const cab = _cab ? _cab(titulo()) : '';
+    if (_vista === 'lista') {
+      // ── People y Roles, fijas bajo el header ──
+      //
+      // Axel (2026-12-14, en una llamada): "People sí lleva scroll, pero
+      // en la parte superior tenemos las opciones People y Roles... deben
+      // ser sticky, deben quedarse fijas en el header. Y la lista es la
+      // que hace scroll." El mismo patrón que Inventory, Orders y Pour·IQ:
+      // la lista con su propio scroll (#btScroll) y las pestañas (#btPeg)
+      // pegadas con position: sticky dentro de ella, por band-dock.js,
+      // sin nombre porque "People" ya está en la banda. El marco lleva
+      // .m-bt para que las reglas de siempre (.m-bt .m-bt-fila…) sigan.
+      // Un repintado en la misma pestaña (llega la lista del servidor,
+      // un aviso) no te sube arriba; otra pestaña es otra lista y sí.
+      const sc0 = host.querySelector(':scope > #btScroll');
+      const y = sc0 && _tabPintada === _tab ? sc0.scrollTop : 0;
+      host.innerHTML = '<div id="btScroll" class="m-bt">' + cab +
+        '<div id="btPeg">' + pestanas() + '</div><div id="btCuerpo">' + cuerpo + '</div></div>';
+      _tabPintada = _tab;
+      const sc = host.querySelector('#btScroll');
+      const D = window.BarStockBandDock;
+      if (D && D.enganchar) D.enganchar({ pantalla: host, scroll: sc, pegado: host.querySelector('#btPeg'), siempre: true });
+      if (y) sc.scrollTop = y;
+    } else {
+      _tabPintada = null;
+      host.innerHTML = cab + '<div class="m-bt">' + cuerpo + '</div>';
+    }
     if (_volver) _volver();
     const M = window.BarStockMobile;
     if (_vista !== 'lista' && M && M.alVolverBanda) M.alVolverBanda(aLista);
     enganchar(host);
   }
 
-  function vistaLista(err) {
-    const tabs = '<div class="m-sx-tabs m-pp-tabs" role="tablist">' +
+  // Las pestañas van aparte de la lista: las pega pintar() bajo el header.
+  function pestanas() {
+    return '<div class="m-sx-tabs m-pp-tabs" role="tablist">' +
       '<button type="button" data-tab="people" class="' + (_tab === 'people' ? 'on' : '') + '">People</button>' +
       '<button type="button" data-tab="roles" class="' + (_tab === 'roles' ? 'on' : '') + '">Roles</button></div>';
-    if (_lista === null) return tabs + '<div class="m-bt-p">Loading…</div>';
-    if (_tab === 'roles') return tabs + err + vistaRoles();
+  }
+  let _tabPintada = null;
+
+  function vistaLista(err) {
+    if (_lista === null) return '<div class="m-bt-p">Loading…</div>';
+    if (_tab === 'roles') return err + vistaRoles();
     const creado = _creado && _creado.code ? panelAlta(_creado) : _creado && _creado.pin ? '<div class="m-bt-ok">' +
         '<b>' + esc(_creado.nombre) + ' can sign in now</b>' +
         '<big>' + esc(_creado.pin) + '</big>' +
@@ -200,7 +231,7 @@
         '</span>' + (pz ? '<span class="m-pp-rol m-pp-rol-pausa">Off</span>'
           : '<span class="m-pp-rol m-pp-rol-' + esc(b.role) + '">' + esc(nombreRol(b.role)) + '</span>') + '</button>';
     }).join('');
-    return tabs + err + creado +
+    return err + creado +
       (filas || (!_creado ? '<div class="m-bt-p">No one yet.</div>' : '')) +
       '<div class="m-bt-p">Everyone here signs in with their name and PIN. "off" counts what was taken away from that person, "added" what they got beyond their role.</div>' +
       grupoCuentas() +

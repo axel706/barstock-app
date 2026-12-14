@@ -691,6 +691,81 @@
     return el;
   }
 
+  // ── Una pantalla que cabe entera no rueda ────────────────────────
+  //
+  // Axel, 2026-12-14, en una llamada: "La pantalla More no necesita
+  // scroll... pero tiene un pequeñito scroll", y lo mismo en Settings
+  // (Sender, Emails, Delivery, Zones), Pours, House spirits, Sales on
+  // this phone, Typeface y Text size. La causa es UNA y está a propósito:
+  // .m-screen.on lleva `min-height: calc(100dvh - 200px)` y en la app
+  // instalada una página corta mide ~47 px más que la pantalla. Acortarlo
+  // ya se hizo el 2026-11-12 y esa noche la barra de pestañas se subió
+  // con la franja negra debajo (ver la regla en mobile-app.css y
+  // test-banda-acoplada): el documento TIENE que pasar de la pantalla.
+  //
+  // Así que no se acorta: se frena el arrastre, el mismo camino que ya
+  // funciona en Buscar (band-dock.js, alArrastrar). Al poner el dedo se
+  // mide UNA vez (durante el gesto no se mide) si lo que hay en la
+  // pantalla termina por encima de la barra de pestañas; si es así, el
+  // arrastre no mueve la página. Lo que no cabe sigue rodando como
+  // siempre. No se frena:
+  //   - una pantalla con lista propia (m-scroll-propio): ya la frena
+  //     band-dock.js, con sus excepciones;
+  //   - con el teclado abierto: ahí lo de debajo del teclado sí se
+  //     tiene que poder alcanzar;
+  //   - con la página ya bajada: que se pueda volver arriba;
+  //   - un dedo que cae en un campo, en algo que rueda por su cuenta
+  //     (a lo alto o a lo ancho) o fuera de la pantalla, la banda y la
+  //     barra (una ficha o una hoja en <body>).
+  // Frenar el arrastre no apaga los gestos del armazón: el tirón de
+  // recargar y el de volver los lleva este mismo módulo con sus eventos.
+  function hayScrollPropio(t, hasta) {
+    for (let n = t; n && n !== hasta && n.nodeType === 1; n = n.parentElement) {
+      const cs = window.getComputedStyle(n);
+      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight - n.clientHeight > 1) return true;
+      if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth - n.clientWidth > 1) return true;
+    }
+    return false;
+  }
+
+  // Hasta dónde llega lo que se ve de la pantalla. Se miden sus hijos y
+  // no la pantalla: ella mide al menos su alto mínimo. Lo fijo no
+  // cuenta (un Save "donde Done" va encima de la barra, y su hueco
+  // .m-tx-hueco sí está en el flujo y sí cuenta).
+  function finDelContenido(caja) {
+    let fin = 0;
+    Array.from(caja.children).forEach(c => {
+      const cs = window.getComputedStyle(c);
+      if (cs.display === 'none' || cs.position === 'fixed') return;
+      const r = c.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > fin) fin = r.bottom;
+    });
+    return fin;
+  }
+
+  // El borde de arriba de la píldora de pestañas: lo que queda debajo no
+  // se lee. Sin barra a la vista, el borde de la pantalla.
+  function techoDeLaBarra() {
+    const bar = _barra && _barra.querySelector('.m-tabs-bar');
+    const r = bar && bar.getBoundingClientRect();
+    return r && r.height > 0 ? r.top : window.innerHeight;
+  }
+
+  function paginaQueCabe(t) {
+    if (!_montado || !_host || !_activa || !t || !t.closest) return false;
+    const de = document.documentElement, body = document.body;
+    if (de.classList.contains('m-scroll-propio') || body.classList.contains('m-kb')) return false;
+    if ((window.scrollY || de.scrollTop || 0) > 1) return false;
+    const caja = Array.from(_host.children).find(c => c.dataset.screen === _activa && c.classList.contains('on'));
+    if (!caja) return false;
+    const band = document.getElementById('mBand');
+    const dentro = caja.contains(t) || (band && band.contains(t)) || (_barra && _barra.contains(t));
+    if (!dentro) return false;
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return false;
+    if (caja.contains(t) && hayScrollPropio(t, caja)) return false;
+    return finDelContenido(caja) <= techoDeLaBarra() + 1;
+  }
+
   function alTocar(e) {
     if (!e.touches || e.touches.length !== 1) { _t = null; return; }
     // Con una hoja abierta, estos dos gestos no existen. La hoja tiene
@@ -706,12 +781,17 @@
       // todo. Si no, tirar hacia abajo es desplazarse, no recargar.
       puedeTirar: arribaDelTodo() && !dentroDeAlgoBajado(e.target),
       puedeVolver: t.clientX <= BORDE && !!atrasDe(),
+      // Se mide aquí, al poner el dedo, y no en cada movimiento.
+      frenar: paginaQueCabe(e.target),
       haciendo: null
     };
   }
 
   function alMover(e) {
     if (!_t || !e.touches || e.touches.length !== 1) return;
+    // Desde el PRIMER movimiento: en iOS es el que decide si la página
+    // rueda, y frenar uno posterior ya no para el gesto empezado.
+    if (_t.frenar && e.cancelable) e.preventDefault();
     const t = e.touches[0];
     const dx = t.clientX - _t.x, dy = t.clientY - _t.y;
 
