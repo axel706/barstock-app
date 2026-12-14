@@ -102,7 +102,10 @@
       : 'to last until next ' + sig.dia + ' ' + sig.hora;
     const texto = (corto ? 'short this week · ' : '') + hasta + ': uses ' + uno(c.uso) +
       ' + cushion ' + uno(c.colchon) + ', ' + uno(c.queda) + ' left ' + lleg.dia;
-    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto };
+    // semanal: lo de una semana normal, para lo de más de una Busy week
+    // (fase 3, ritmo.extraFiesta). No cambia nada de lo de arriba.
+    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto,
+      semanal: Number(dem.semanal) || 0 };
   }
 
   // ── Se acaba antes de que llegue esta orden (Axel, 2026-11-19, C) ──

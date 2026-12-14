@@ -51,8 +51,43 @@
   const dinero = (n) => P().dinero(n);
   const uso = (x) => x == null ? '—' : (Math.round(x * 10) / 10).toString();
 
+  // ── Fuera del ciclo (fase 3, Axel 2026-12-14) ──
+  //
+  // Lo comprado entre órdenes 2 veces o más en las últimas 4 semanas (el
+  // perfil de la noche, ritmo.fueraDeCiclo): un chip "Off-cycle N×" en
+  // la tarjeta y en Full list, junto a "Ran out" y "Erratic", y un filtro
+  // "Off-cycle" con los proveedores. El filtro es un valor más de
+  // _vendor ('OFF'): todos los proveedores, sólo lo comprado fuera.
+  // Raise y Skip, como siempre. Sin perfil, nada de esto sale.
+  const RT = () => window.BarStockRitmo;
+  let _fuera = new Map(), _rtPedido = false;
+  function prepararFuera() {
+    if (_rtPedido || !RT()) return;
+    _rtPedido = true;
+    RT().preparar().then(p => {
+      _fuera = p ? RT().fueraDeCiclo(p) : new Map();
+      if (_fuera.size && _host && _host.classList.contains('on') && !_ocupado && !_fs) pintar();
+    }).catch(() => {});
+  }
+  const fuera = (it) => (RT() && it ? _fuera.get(RT().norm(it.item)) : null);
+  function pend(o) {
+    const off = o.vendor === 'OFF';
+    const l = P().pendientes(Object.assign({}, o, { vendor: off ? 'ALL' : o.vendor }));
+    return off ? l.filter(it => fuera(it)) : l;
+  }
+  function chipsVend(vendors) {
+    const n = _fuera.size ? P().pendientes({ vendor: 'ALL' }).filter(it => fuera(it)).length : 0;
+    if (_vendor === 'OFF' && !n) _vendor = 'ALL';
+    const nombre = (v) => (v === 'ALL' ? 'All vendors' : vend(v));
+    return '<div class="m-chips mpq-vch" id="mpqVend">' +
+      '<button type="button" class="m-chip' + (_vendor === 'ALL' ? ' on' : '') + '" data-v="ALL">All vendors</button>' +
+      (n ? '<button type="button" class="m-chip mpq-offc' + (_vendor === 'OFF' ? ' on' : '') + '" data-v="OFF">Off-cycle<em>' + n + '</em></button>' : '') +
+      vendors.map(v => '<button type="button" class="m-chip' + (_vendor === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(nombre(v)) + '</button>').join('') + '</div>';
+  }
+  const vendTxt = (v) => (v === 'ALL' ? 'All vendors' : v === 'OFF' ? 'Off-cycle' : vend(v));
+
   function cola(dir) {
-    return P().pendientes({ vendor: _vendor, dir }).filter(it => !_saltados.has(clave(it)));
+    return pend({ vendor: _vendor, dir }).filter(it => !_saltados.has(clave(it)));
   }
   function porClave(k) {
     const d = P().datos();
@@ -73,7 +108,9 @@
 
   // ── Las piezas ──
   function senales(it, clase) {
-    return P().senales(it).map(s => '<span class="' + clase + ' ' + s.k + '">' + esc(s.t) + '</span>').join('');
+    const f = fuera(it);
+    return (f ? '<span class="' + clase + ' off">Off-cycle ' + f.veces + '\u00d7</span>' : '') +
+      P().senales(it).map(s => '<span class="' + clase + ' ' + s.k + '">' + esc(s.t) + '</span>').join('');
   }
   function botella(it) {
     const h = H();
@@ -120,10 +157,10 @@
 
   // El final del mazo: lo hecho, y los saltados para volver a verlos.
   function fin(d) {
-    const quedan = P().pendientes({ vendor: _vendor }).length;
+    const quedan = pend({ vendor: _vendor }).length;
     const hizo = _sesion.up + _sesion.dn + _sesion.sk > 0;
     return '<div class="mpq-c mpq-fin p-0"><div class="ok"><i class="ti ti-check" aria-hidden="true"></i></div>' +
-      (hizo ? '<b>Review complete</b>' + resumenSesion() : '<b>Nothing to change' + (_vendor === 'ALL' ? '' : ' for ' + esc(vend(_vendor))) + ' this week</b>' +
+      (hizo ? '<b>Review complete</b>' + resumenSesion() : '<b>Nothing to change' + (_vendor === 'ALL' ? '' : ' for ' + esc(vendTxt(_vendor))) + ' this week</b>' +
         '<span>Every product is on par, waiting for next week or still learning.</span>') +
       (quedan ? '<div class="mpq-cbt"><button type="button" class="ap" data-otra>Review the ' + plural(quedan, 'skipped one') + ' again</button></div>' : '') +
       '</div>';
@@ -134,13 +171,12 @@
     const h = _host, d = P().datos();
     const cab = cabecera(nombreLoc(), d.counts.over + d.counts.under ? (d.counts.over + d.counts.under) + ' to change' : '', aMas);
     if (!d.hayDatos) { h.innerHTML = cab + '<div class="m-ipie">Pour·IQ needs your inventory. It shows here once it has loaded.</div>'; return; }
-    const todos = P().pendientes({ vendor: _vendor });
+    const todos = pend({ vendor: _vendor });
     const c = cola();
     const total = c.length + _hechosAqui;
     const vendors = d.vendors;
-    if (_vendor !== 'ALL' && vendors.indexOf(_vendor) < 0 && !todos.length) _vendor = 'ALL';
-    const chips = vendors.length > 1 ? '<div class="m-chips mpq-vch" id="mpqVend">' +
-      ['ALL'].concat(vendors).map(v => '<button type="button" class="m-chip' + (_vendor === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v === 'ALL' ? 'All vendors' : vend(v)) + '</button>').join('') + '</div>' : '';
+    if (_vendor !== 'ALL' && _vendor !== 'OFF' && vendors.indexOf(_vendor) < 0 && !todos.length) _vendor = 'ALL';
+    const chips = vendors.length > 1 || _fuera.size ? chipsVend(vendors) : '';
     const n = d.counts.over + d.counts.under;
     const lead = n
       ? 'This week\'s review: ' + plural(n, 'product') + ' to adjust, one step each. Raise or lower right on the card, or skip it.'
@@ -148,7 +184,7 @@
     const mazo = c.length
       ? c.slice(0, 3).map((it, i) => tarjeta(it, i, _hechosAqui + i + 1, total, i === 2)).reverse().join('')
       : fin(d);
-    const sub = P().pendientes({ vendor: _vendor, dir: 'under' }).length, baja = P().pendientes({ vendor: _vendor, dir: 'over' }).length;
+    const sub = pend({ vendor: _vendor, dir: 'under' }).length, baja = pend({ vendor: _vendor, dir: 'over' }).length;
     const dinStat = veDinero()
       ? '<div><b class="ok">' + dinero(d.libera) + '</b><span>frees this week</span></div><div><b>' + dinero(d.total) + '</b><span>in all · ' + plural(d.semanas, 'wk') + '</span></div>'
       : '';
@@ -164,7 +200,7 @@
       item('ti-history', 'Done this week', 'Changed this week, back next week', d.counts.adjusted, '', ' data-grupo="adjusted"') +
       item('ti-hourglass', 'Still learning', 'Needs 4 normal weeks before it suggests', d.counts.observing, '', ' data-grupo="observing"') +
       item('ti-zzz', 'Never ordered', 'Has a par but no order in 4 weeks', d.counts.review, '', ' data-grupo="review"') +
-      (puedeCambiar() && todos.length ? item('ti-checks', 'Apply all ' + todos.length + ' at once', 'Asks first' + (_vendor === 'ALL' ? '' : '. Only ' + vend(_vendor)), '', '', ' data-todos') : '');
+      (puedeCambiar() && todos.length ? item('ti-checks', 'Apply all ' + todos.length + ' at once', 'Asks first' + (_vendor === 'ALL' ? '' : '. Only ' + vendTxt(_vendor)), '', '', ' data-todos') : '');
     alto();
     enlazar(h);
   }
@@ -229,12 +265,11 @@
   // ── Full list: To raise / To lower, con Apply en cada fila ──
   function pintarLista() {
     const h = _host;
-    const sub = P().pendientes({ vendor: _vendor, dir: 'under' }), baja = P().pendientes({ vendor: _vendor, dir: 'over' });
+    const sub = pend({ vendor: _vendor, dir: 'under' }), baja = pend({ vendor: _vendor, dir: 'over' });
     const lista = _dir === 'under' ? sub : baja;
     const d = P().datos();
     const cab = cabecera('Full list · ' + nombreLoc(), '', aInicio);
-    const chips = d.vendors.length > 1 ? '<div class="m-chips mpq-vch" id="mpqVend">' +
-      ['ALL'].concat(d.vendors).map(v => '<button type="button" class="m-chip' + (_vendor === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v === 'ALL' ? 'All vendors' : vend(v)) + '</button>').join('') + '</div>' : '';
+    const chips = d.vendors.length > 1 || _fuera.size ? chipsVend(d.vendors) : '';
     const fila = (it) => {
       const p = it._piq, k = esc(clave(it));
       const d2 = P().diasQueQuedan(it);
@@ -271,7 +306,7 @@
     cuerpo.innerHTML =
       (lista.length
         ? '<div class="m-lab">' + (_dir === 'under' ? 'Runs out first at the top' : 'Most money freed at the top') + '</div>' + lista.map(fila).join('')
-        : '<div class="m-ipie">Nothing ' + (_dir === 'under' ? 'to raise' : 'to lower') + (_vendor === 'ALL' ? '' : ' for ' + esc(vend(_vendor))) + ' this week.</div>') +
+        : '<div class="m-ipie">Nothing ' + (_dir === 'under' ? 'to raise' : 'to lower') + (_vendor === 'ALL' ? '' : ' for ' + esc(vendTxt(_vendor))) + ' this week.</div>') +
       (lista.length && puedeCambiar()
         ? '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="msSave"><i class="ti ti-cards" aria-hidden="true"></i>Review these one by one<em>' + lista.length + '</em></button>' : '');
     const D = window.BarStockBandDock;
@@ -354,7 +389,7 @@
 
   // ── Apply all: pregunta en una hoja, como la lámina ──
   function aplicarTodos() {
-    const lista = P().pendientes({ vendor: _vendor });
+    const lista = pend({ vendor: _vendor });
     if (!lista.length || !puedeCambiar()) return;
     const sub = lista.filter(sube).length, baja = lista.length - sub;
     const libera = lista.filter(it => !sube(it)).reduce((s, it) => s + P().libera(it), 0);
@@ -368,7 +403,7 @@
       '<div class="m-kp-s">Each product moves one step toward its target. Nothing is ordered; only the par changes.</div>' +
       '<div class="m-ts-r"><span class="n">Raise</span><span class="v"><b>' + plural(sub, 'product') + '</b></span></div>' +
       '<div class="m-ts-r"><span class="n">Lower</span><span class="v"><b>' + plural(baja, 'product') + (veDinero() && libera ? ' · frees ' + dinero(libera) : '') + '</b></span></div>' +
-      '<div class="m-ts-r"><span class="n">Vendor</span><span class="v"><b>' + esc(_vendor === 'ALL' ? 'All vendors' : vend(_vendor)) + '</b></span></div>' +
+      '<div class="m-ts-r"><span class="n">Vendor</span><span class="v"><b>' + esc(vendTxt(_vendor)) + '</b></span></div>' +
       '<div class="mpq-shb"><button type="button" class="no">Cancel</button><button type="button" class="si">Apply ' + lista.length + '</button></div></div>';
     document.body.appendChild(sh);
     const cerrar = () => sh.remove();
@@ -564,6 +599,7 @@
     _hechosAqui = 0;
     _fs = null;
     pintar();
+    prepararFuera();
   }
 
   // Llega un cambio (el inventario se recargó, otro aplicó un par, el

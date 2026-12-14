@@ -3594,6 +3594,65 @@
     background: rgba(56,189,248,.12);
     border: 1px solid rgba(125,211,252,.35);
   }
+  #dkoDet .m-ord-sg b.m-ord-fi {
+    color: #93c5fd;
+  }
+  #dkoDet .m-ord-sg b.m-ord-cu {
+    color: #fcd34d;
+  }
+  #dkoDet .m-ord-cuw {
+    margin-top: 6px;
+    font-size: var(--m-meta);
+    line-height: 1.45;
+    color: #fcd34d;
+  }
+  #dkoDet .m-ord-cuw i {
+    margin-right: 4px;
+  }
+  #dkoDet .m-ord-ev.m-ord-fi-b {
+    background: linear-gradient(135deg, rgba(59,130,246,.2), var(--tinta) 55%), var(--tinta);
+    border-color: rgba(96,165,250,.55);
+  }
+  #dkoDet .m-ord-fi-k {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--m-meta);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #93c5fd;
+  }
+  #dkoDet .m-ord-fi-k > i {
+    flex: 0 0 auto;
+    font-size: calc(var(--m-meta) * 1.4);
+  }
+  #dkoDet .m-ord-fi-n {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #dkoDet .m-ord-fi-r {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    color: #94a3b8;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 700;
+  }
+  #dkoDet .m-ord-fi-b .m-ord-ev-x em {
+    color: #bfdbfe;
+  }
+  #dkoDet .m-ord-fi-b .m-ord-use.m-ord-ev-add {
+    color: #bfdbfe;
+    box-shadow: inset 0 0 0 1px rgba(147,197,253,.6);
+  }
+  #dkoDet .m-ord-fi-b .m-ord-use.m-ord-ev-todo {
+    color: #172554;
+  }
+  #dkoDet .m-ord-fi-b .m-ord-ev-ver {
+    color: #93c5fd;
+  }
 
   /* Sent (mobile-history.js en modo escritorio), en la vista Sent de Orders. */
   #dkOrd[data-vista="sent"] .m-hacc {

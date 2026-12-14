@@ -18,7 +18,7 @@
   // precios, MarginEdge— son tablas anchas. Se declara que son de
   // escritorio en vez de llevar a algo inservible.
 
-  let _panel = null;      // null | 'sender' | 'emails' | 'delivery' | 'zones' | 'look' | 'size' | 'fondo' | 'phonesales'
+  let _panel = null;      // null | 'sender' | 'emails' | 'delivery' | 'busy' | 'zones' | 'look' | 'size' | 'fondo' | 'phonesales'
   let _vendor = null;     // proveedor abierto dentro de delivery
   let _valores = {};      // lo que se enseña bajo cada entrada del menú
 
@@ -277,6 +277,40 @@
   const VD = () => window.BarStockVendorDelivery;
   let _horarios = null;   // vendor → fila de vendor_defaults
 
+  // ── El ritmo de cada proveedor (fase 3, Axel 2026-12-14) ───────────
+  //
+  // Bajo cada proveedor, si lo que de verdad se pide coincide con su
+  // ciclo (el perfil de la noche, ritmo.js). Si uno no coincide, un aviso
+  // arriba con los dos botones de la lámina: "Keep every week" lo
+  // esconde hasta que el ritmo cambie otra vez; "Set every 2 weeks"
+  // guarda el ciclo como la hoja de siempre (saveDelivery, con su día y
+  // su hora de antes). Nada cambia solo. Sin perfil (aún sin calcular, o
+  // sin la migración 057), las líneas no salen.
+  const RT = () => window.BarStockRitmo;
+  let _ritmoPedido = false;
+  function ritmo(v) {
+    const p = RT() && RT().perfil();
+    if (!p || !_horarios || !VD() || !VD().ciclo) return null;
+    return RT().ritmoDe(p, v, VD().ciclo(_horarios[v] || {}));
+  }
+  function avisoRitmo(vs) {
+    const v = vs.find(x => { const r = ritmo(x); return r && r.estado === 'distinto' && !RT().mantenido(x, r); });
+    if (!v) return '';
+    const r = ritmo(v);
+    const sem = (n) => (n > 1 ? n + ' weeks' : '1 week');
+    const que = r.cada > r.puesto
+      ? 'Suggestions only cover ' + sem(r.puesto) + ', so each order comes up short before the next one.'
+      : 'Suggestions cover ' + sem(r.puesto) + ', so each order brings more than you need until the next one.';
+    return '<div class="m-rit-aviso">' +
+      '<div class="m-rit-k"><i class="ti ti-repeat" aria-hidden="true"></i>Order rhythm</div>' +
+      '<b class="m-rit-t">You order ' + esc(v) + ' ' + esc(RT().cadaTxt(r.cada)) + ', but it’s set to ' + esc(RT().cadaTxt(r.puesto)) + '</b>' +
+      '<p>Your last ' + r.ordenes + ' ' + esc(v) + ' orders were about ' + (r.cada > 1 ? r.cada + ' weeks' : 'a week') + ' apart. ' + esc(que) + '</p>' +
+      '<div class="m-rit-btns">' +
+        '<button type="button" data-rit-keep="' + esc(v) + '">Keep ' + esc(RT().cadaTxt(r.puesto)) + '</button>' +
+        '<button type="button" class="si" data-rit-set="' + esc(v) + '">Set ' + esc(RT().cadaTxt(r.cada)) + '</button>' +
+      '</div></div>';
+  }
+
   function pintarDeliveryLista(host) {
     const vs = vendors();
     const linea = (v) => {
@@ -285,11 +319,15 @@
       // "Arrives Wed · 4:00 PM · every 2 weeks": el ciclo sólo se dice si
       // no es semanal (Axel, 2026-12-11).
       const n = t && VD().ciclo ? VD().ciclo(_horarios[v]) : 1;
-      return t ? '<small class="m-ent-on">Arrives ' + esc(t) + (n > 1 ? ' \u00b7 every ' + n + ' weeks' : '') + '</small>'
-        : '<small class="m-ent-no">No delivery day yet</small>';
+      const r = ritmo(v);
+      const rit = r ? '<small class="m-rit m-rit-' + (r.estado === 'ok' ? 'ok' : r.estado === 'distinto' ? 'am' : 'gr') + '">' +
+        esc(RT().textoRitmo(r)) + '</small>' : '';
+      return (t ? '<small class="m-ent-on">Arrives ' + esc(t) + (n > 1 ? ' · every ' + n + ' weeks' : '') + '</small>'
+        : '<small class="m-ent-no">No delivery day yet</small>') + rit;
     };
     host.innerHTML = cabecera(host, 'Delivery',
-      'When each vendor\u2019s order arrives. Live adds it from that moment.') +
+      'When each vendor’s order arrives. Live adds it from that moment.') +
+      (_horarios ? avisoRitmo(vs) : '') +
       (vs.length
         ? vs.map(v =>
             '<button type="button" class="m-item" data-v="' + esc(v) + '">' +
@@ -297,11 +335,39 @@
               '<span class="m-item-t">' + esc(v) + linea(v) + '</span>' +
               '<i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>' +
             '</button>').join('')
-        : '<div class="m-empty">No vendors yet.</div>');
+        : '<div class="m-empty">No vendors yet.</div>') +
+      (window.BarStockMobileBusy && RT()
+        ? '<div class="m-lab">BUSY WEEKS</div>' +
+          '<button type="button" class="m-item" data-busy="1">' +
+            '<i class="ti ti-calendar-star" aria-hidden="true"></i>' +
+            '<span class="m-item-t">Busy weeks<small>' + esc(textoBusy()) + '</small></span>' +
+            '<i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>' +
+          '</button>'
+        : '');
 
     volver(host);
     host.querySelectorAll('[data-v]').forEach(b => {
       b.onclick = () => abrirHorario(host, b.dataset.v);
+    });
+    host.querySelectorAll('[data-busy]').forEach(b => {
+      b.onclick = () => { _panel = 'busy'; pintar(host); };
+    });
+    host.querySelectorAll('[data-rit-keep]').forEach(b => {
+      b.onclick = () => { const v = b.dataset.ritKeep; RT().mantener(v, ritmo(v)); pintarDeliveryLista(host); };
+    });
+    host.querySelectorAll('[data-rit-set]').forEach(b => {
+      b.onclick = async () => {
+        const v = b.dataset.ritSet, r = ritmo(v), f = (_horarios && _horarios[v]) || {};
+        b.disabled = true;
+        const res = await window.BarStockVendorDefaults.saveDelivery(v, f.delivery_day == null ? null : Number(f.delivery_day),
+          f.delivery_time || null, r.cada);
+        b.disabled = false;
+        if (!res.ok) { aviso('Not saved: ' + res.error); return; }
+        if (window.BarStockSugerencia && window.BarStockSugerencia.olvidar) window.BarStockSugerencia.olvidar();
+        _horarios[v] = Object.assign({}, f, { vendor: v, order_cycle_weeks: r.cada > 1 ? r.cada : null });
+        aviso(v + ': ' + RT().cadaTxt(r.cada));
+        pintarDeliveryLista(host);
+      };
     });
 
     // Se pide una vez y se repinta: una lista que tarda en salir porque
@@ -313,6 +379,26 @@
         if (_panel === 'delivery' && !_vendor && host.isConnected) pintarDeliveryLista(host);
       });
     }
+    // El perfil y las semanas fuertes, una vez por visita: al llegar, se
+    // repinta (sin ellos la lista sale igual que antes).
+    if (RT() && !_ritmoPedido) {
+      _ritmoPedido = true;
+      Promise.all([RT().preparar(), RT().semanas()]).then(() => {
+        if (_panel === 'delivery' && !_vendor && host.isConnected) pintarDeliveryLista(host);
+      }).catch(() => {});
+    }
+  }
+
+  // "Christmas week and New Year's week, +20% each", "No busy weeks yet".
+  function textoBusy() {
+    const l = (RT() && RT().leidas()) || null;
+    if (!l) return 'Weeks you expect to sell more';
+    const lunes = RT().lunesDe(RT().diaNY());
+    const vienen = l.filter(s => RT().lunesDe(s.week_start) >= lunes);
+    if (!vienen.length) return 'None yet · weeks you expect to sell more';
+    const pcts = [...new Set(vienen.map(s => Number(s.lift_pct)))];
+    const nombres = vienen.length <= 2 ? vienen.map(s => s.name).join(' and ') : vienen.length + ' weeks';
+    return nombres + ', ' + (pcts.length === 1 ? '+' + pcts[0] + '%' + (vienen.length > 1 ? ' each' : '') : 'each its own %');
   }
 
   function cerrarHorario() {
@@ -797,6 +883,12 @@
     if (_panel === 'emails')   return pintarEmails(host);
     if (_panel === 'delivery') return _vendor ? pintarDeliveryFicha(host)
                                               : pintarDeliveryLista(host);
+    if (_panel === 'busy' && window.BarStockMobileBusy) {
+      // Su atrás vuelve a Delivery, no al menú (está dentro de Delivery).
+      window.BarStockMobileBusy.montar(host, (t, sub) => seccion({ volverA: 'Delivery', titulo: t, sub: sub }),
+        () => volverCon(host, () => { _panel = 'delivery'; montar(host); }));
+      return;
+    }
     if (_panel === 'zones')    return pintarZonas(host);
     if (_panel === 'look')     return pintarLook(host);
     if (_panel === 'size')     return pintarTamano(host);
@@ -909,6 +1001,7 @@
         }
         if (hacerlo) {
           if (_panel === 'delivery' && _vendor) _vendor = null;
+          else if (_panel === 'busy') _panel = 'delivery';
           else { _panel = null; _vendor = null; }
           montar(host);
         }
