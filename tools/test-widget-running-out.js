@@ -20,6 +20,8 @@
  *      escribir nada.
  *   6. La noche (cronServicio) también, aunque no haya teléfonos ni llaves
  *      VAPID, con el Sync de hoy antes; sin widget ni VAPID, no hace nada.
+ *   6b. Las horas de más (3, 4, 5 y 11 PM, Axel 2026-12-14) van por su
+ *      propia puerta (provider=widget), con CRON_SECRET, sin los avisos.
  *   7. La migración: RLS encendido, ninguna política, la fila de Crown.
  *
  *   node tools/test-widget-running-out.js
@@ -187,6 +189,36 @@ grupo('6. cada hora de la noche');
   prueba('con widget y sin teléfonos: Sync de hoy y guarda (corrida "service")', syncs.length === 1 && syncs[0].params.locationId === 'loc-1' &&
     syncs[0].params.businessDate === '20261214' && p.cuerpo && p.cuerpo.run === 'service', JSON.stringify({ syncs, c: p.cuerpo }).slice(0, 300));
   prueba('no manda avisos ni escribe nada más', escrituras().length === 1 && r.body.ok, escrituras().map(p => p.metodo + ' ' + p.u).join(' | '));
+}
+grupo('6b. las horas de más (3, 4, 5 y 11 PM), sin los avisos');
+{
+  // Axel, 2026-12-14: "que empiecen desde las 3, 4 de la tarde". Una
+  // puerta aparte: llamar más a menudo a cronServicio mandaría el aviso D
+  // a media tarde.
+  const handler = require(path.join(RAIZ, 'api/integrations.js'));
+  const llamarH = async (auth) => { const res = res0(); await handler({ method: 'GET', headers: { authorization: auth }, query: { provider: 'widget', cron: 'sync' } }, res); return res; };
+  widgetFilas = [{ location_id: 'loc-1' }]; pedidas = [];
+  let r = await llamarH('Bearer otro');
+  prueba('sin el CRON_SECRET: 401 y nada', r.code === 401 && !escrituras().length, JSON.stringify(r.body));
+  const W2 = require(path.join(RAIZ, 'lib/widget-cron.js'));
+  const syncs = [];
+  const toast = async (req, res) => { syncs.push(req.body); return res.status(200).json({ ok: true }); };
+  pedidas = [];
+  const res = res0();
+  await W2.cronWidget({ method: 'GET', headers: { authorization: 'Bearer cron-ok' }, query: {} }, res, toast, Date.parse('2026-12-14T20:05:00Z'));
+  const p = parches()[0] || {};
+  prueba('Sync de hoy y guarda en la fila de Crown (corrida "widget")', syncs.length === 1 && syncs[0].params.businessDate === '20261214' &&
+    /location_id=eq\.loc-1/.test(p.u) && p.cuerpo && p.cuerpo.run === 'widget', JSON.stringify({ syncs, c: p.cuerpo, b: res.body }).slice(0, 300));
+  prueba('sólo esa escritura: ni avisos ni nada más', escrituras().length === 1 && !pedidas.some(x => /push_/.test(x.u)), escrituras().map(x => x.metodo + ' ' + x.u).join(' | '));
+  widgetFilas = []; pedidas = []; syncs.length = 0;
+  const res2 = res0();
+  await W2.cronWidget({ method: 'GET', headers: { authorization: 'Bearer cron-ok' }, query: {} }, res2, toast);
+  prueba('sin ninguna locación con widget: nada', res2.body && res2.body.omitido && !syncs.length && !escrituras().length, JSON.stringify(res2.body));
+  const v = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
+  const hs = (v.crons || []).filter(c => /provider=widget&cron=sync/.test(c.path)).map(c => c.schedule).sort();
+  prueba('vercel.json: 3, 4, 5 y 11 PM (20, 21, 22 y 4 UTC)', JSON.stringify(hs) === JSON.stringify(['0 20 * * *', '0 21 * * *', '0 22 * * *', '0 4 * * *']), JSON.stringify(hs));
+  const ps = (v.crons || []).filter(c => /provider=push&cron=service/.test(c.path)).map(c => c.schedule);
+  prueba('y los avisos de la noche siguen en sus cinco horas', JSON.stringify(ps) === JSON.stringify(['0 23 * * *', '0 0 * * *', '0 1 * * *', '0 2 * * *', '0 3 * * *']), JSON.stringify(ps));
 }
 global.fetch = fetchViejo;
 

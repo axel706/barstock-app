@@ -38,6 +38,9 @@ const { cronPerfil } = require('../lib/perfil-cron');
 // demás. Tampoco es una integración; vive aquí por el tope de funciones.
 const push = require('../lib/push');
 const { cronServicio } = require('../lib/push-cron');
+// El widget del iPhone (lib/widget-cron.js): las horas que no cubren el
+// correo ni los avisos de la noche.
+const { cronWidget } = require('../lib/widget-cron');
 
 const PROVEEDORES = { toast, tripleseat, report, push: push.handler };
 
@@ -53,6 +56,12 @@ module.exports = async function handler(req, res) {
   // Supabase que lo calcule. Lo llama Vercel, sin sesión: exige CRON_SECRET.
   if (req.method === 'GET' && p === 'profile' && req.query && req.query.cron === 'nightly') {
     try { return await cronPerfil(req, res); }
+    catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
+  }
+  // Running out para el widget del iPhone, a las horas de más (3, 4, 5 y
+  // 11 PM, vercel.json). Lo llama Vercel, sin sesión: exige CRON_SECRET.
+  if (req.method === 'GET' && p === 'widget' && req.query && req.query.cron === 'sync') {
+    try { return await cronWidget(req, res, toast); }
     catch (e) { return res.status(500).json({ ok: false, error: String((e && e.message) || e) }); }
   }
   const h = Object.prototype.hasOwnProperty.call(PROVEEDORES, p) ? PROVEEDORES[p] : null;

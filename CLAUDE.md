@@ -4351,8 +4351,8 @@ Axel, sobre lámina ("B1 ajustada"): un widget de la pantalla de inicio
 para Crown, con pestañas Running out | Events, las siluetas de VERDAD
 llenas contra su par con el día en que se acaban, la semana de
 invitados de TripleSeat, un brillo que llena media tarjeta (ámbar y
-rosa) y la B. de BarStock. Se pone al día 7 veces: ~8:15 AM y cada hora
-de 6 a 11 PM de Nueva York. **El widget no lleva llave** (el repo es
+rosa) y la B. de BarStock. Se pone al día ~8:15 AM y cada hora de 3 a
+11 PM de Nueva York. **El widget no lleva llave** (el repo es
 público y la llave pública se cierra con la Fase 0): no calcula nada.
 Lo calcula el servidor y una tarea programada de Claude lo lee con el
 conector de Supabase y lo publica en el widget.
@@ -4373,9 +4373,13 @@ con el Sync de hoy antes, aunque no haya teléfonos ni llaves VAPID),
 **sólo para las locaciones con fila `activo`** (la 060 pone la de Crown;
 otra, con una fila). Sin previsión se apunta (`prevision`) y las
 botellas de antes se quedan; un fallo no tumba el correo ni los avisos
-y queda en `ok`/`error` de su fila. Ojo: los avisos de la noche corren a
-las 23–03 UTC (6–10 PM en invierno): la vuelta de las 11 PM del widget
-lee la de las 10. Prueba: `test-widget-running-out`.
+y queda en `ok`/`error` de su fila. **Las horas de más** (Axel, el mismo
+día: "que empiecen desde las 3, 4 de la tarde"): 3, 4, 5 y 11 PM van por
+su propia puerta, `provider=widget&cron=sync` (`cronWidget`: el Sync de
+hoy, el LIVE y guardar, corrida `widget`), a las 20, 21, 22 y 4 UTC;
+llamar más a menudo a `cronServicio` habría mandado el aviso D a media
+tarde. En total, 8 AM y de 3 a 11 PM cada hora (en verano, de 4 PM a
+medianoche: los crons van en UTC). Prueba: `test-widget-running-out`.
 
 ## Pendientes conocidos
 
