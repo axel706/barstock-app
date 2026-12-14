@@ -635,7 +635,13 @@ if (SRC) {
     const css2 = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     prueba('el bloque se pega por CSS (sticky), no con JavaScript', /\.m-dock-pegado\s*\{[^}]*position\s*:\s*sticky/.test(css2));
     prueba('el desenfoque sabe alargarse para una segunda pieza', /\.m-dock-velo\s*\{[^}]*bottom\s*:[^;]*--m-dock-mas/.test(css2));
-    prueba('un aviso en el header tapa también el título', /m-band-bub\s+\.m-band-titulo[^{]*\{[^}]*opacity\s*:\s*0/.test(css2));
+    prueba('un aviso en el header tapa también el título', /m-band-bub\s+\.m-band-titulo[^{]*\{[^}]*opacity\s*:\s*0/.test(css2));    // La pestaña elegida de lo pegado en Orders (#moSeg) e Inventory
+    // (#miSeg) va en el azul de Pour·IQ y People, no en el gris del
+    // .m-seg (Axel, 2026-12-14), y su número oscuro para leerse encima.
+    const azul = css2.match(/:is\(#moSeg, #miSeg\) button\.on\s*\{([^}]*)\}/);
+    prueba('la pestaña elegida de Orders e Inventory es azul, la de .m-sx-tabs',
+      !!azul && /background\s*:\s*#7dd3fc/.test(azul[1]) && /color\s*:\s*#04283d/.test(azul[1]));
+    prueba('su número va oscuro, no en ámbar', /:is\(#moSeg, #miSeg\) button\.on b\s*\{[^}]*color\s*:\s*#04283d/.test(css2));
   }
 }
 

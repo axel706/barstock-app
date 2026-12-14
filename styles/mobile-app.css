@@ -3365,6 +3365,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell .m-seg button.on { background: rgba(255,255,255,.14); color: #fff; font-weight: 700; }
   .m-seg button b { font-weight: 800; color: #7f93a8; margin-left: 2px; }
   .m-seg button.on b { color: #fcd34d; }
+  /* Las pestañas fijas de Orders (Open / Sent / Invoices, #moSeg) y de
+   * Inventory (Everything / Needs fixing, #miSeg): la elegida en azul,
+   * como las de Pour·IQ y People (.m-sx-tabs button.on). Axel,
+   * 2026-12-14, en una llamada: el gris "sí se entiende que está activa",
+   * pero en las demás pantallas con ese menú fijo es azul. Sólo estas
+   * dos: el .m-seg de Alerts sigue gris y Daily | Weekly tiene su azul.
+   * El número va oscuro: el ámbar no se lee sobre el azul claro. */
+  body.m-shell :is(#moSeg, #miSeg) button.on { background: #7dd3fc; color: #04283d; }
+  body.m-shell :is(#moSeg, #miSeg) button.on b { color: #04283d; }
 
   /* El renglón en dos columnas: a la izquierda el nombre y lo que le
    * falta, a la derecha la cifra, centrada en el alto del renglón.

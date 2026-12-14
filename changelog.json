@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261214-124756",
+    "items": [
+      "Orders and Inventory: the selected tab is blue"
+    ]
+  },
+  {
     "build": "20261214-121844",
     "items": [
       "The app opens without flashing the sign-in screen"
@@ -188,12 +194,6 @@
       "Costs: each week fills itself from your invoices",
       "Review it and tap Approve & save week",
       "Home: a Costs tab next to MarginEdge"
-    ]
-  },
-  {
-    "build": "20261211-232527",
-    "items": [
-      "Desktop: the Count button fits its icon and name again"
     ]
   }
 ]
