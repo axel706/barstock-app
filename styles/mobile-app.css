@@ -287,6 +287,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * cuál de los dos es, que es justo lo que no podía comprobar desde
    * aquí.
    */
+  /* Mientras no se sabe el fondo (src/fondo.js, 2026-12-14): en vez de
+   * la foto vieja de fábrica, blanco liso, el fondo White que tienen hoy
+   * los teléfonos de las tres locaciones. El velo de abajo sigue encima,
+   * así que se ve igual que con White puesto. */
+  html.bs-fondo-espera body::before { background: #fff; }
+
   body.m-shell::before,
   body.m-shell::after,
   body.m-shell > #bgLayer { bottom: -140px; }

@@ -648,6 +648,11 @@
     #bgLayer.active{z-index:-1;}
     body.has-custom-bg::before{display:none;}
     body.has-custom-bg::after{background:none;}
+    /* Mientras no se sabe el fondo elegido (src/fondo.js, 2026-12-14):
+       un color liso en vez de la foto vieja de fábrica, que se veía
+       unos segundos al abrir. El de la app: el mismo de la pantalla de
+       entrada y del manifest. El teléfono pone el suyo (mobile-app.css). */
+    html.bs-fondo-espera body::before{background:#0b1220;}
     body::after{
       content:'';
       position:fixed;

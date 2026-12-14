@@ -36,21 +36,52 @@
   const esMovil = () => !!(window.BarStockMobile && window.BarStockMobile.montado &&
                            window.BarStockMobile.montado());
 
+  // ── Que al abrir no salga el fondo viejo (Axel, 2026-12-14) ─────────
+  //
+  // Debajo de todo, app.css pinta en `body::before` la foto de fábrica de
+  // la primera versión (assets/bar-background.jpg). Es el "Default" del
+  // selector y lo que se ve cuando una locación no tiene fondo. Pero el
+  // fondo elegido sólo se ponía en el `load` de la página y tras
+  // preguntarle a Supabase: hasta entonces se veía esa foto vieja, y en
+  // el teléfono además el fondo del escritorio de la locación antes del
+  // suyo. En incógnito o en un equipo nuevo, segundos.
+  //
+  // Ahora: mientras no se sabe el fondo, `html.bs-fondo-espera` cambia
+  // esa foto por un color liso (app.css y mobile-app.css). Se quita al
+  // poner un fondo o cuando `cargar()` confirma que no hay ninguno (y
+  // entonces vuelve el Default de siempre). Y `pintarYa()`, que el index
+  // llama en línea justo después del armazón del teléfono, pone la copia
+  // local antes del primer fotograma en que se ve la app.
+  const ESPERA = 'bs-fondo-espera';
+  try { document.documentElement.classList.add(ESPERA); } catch (e) {}
+  const yaSeSabe = () => { try { document.documentElement.classList.remove(ESPERA); } catch (e) {} };
+  // Un tope, como la cortina: si algo se cuelga, el color liso no se
+  // queda para siempre.
+  setTimeout(yaSeSabe, 15000);
+
   function aplicar(src) {
     const layer = document.getElementById('bgLayer');
     if (!layer) return;
+    yaSeSabe();
     // Un fondo animado ("anim:aurora") no es una imagen: lo pinta
     // fondo-vivo.js dentro de la capa. Cualquier otro deja la capa vacía
     // por dentro (lo animado se quita) y sigue como siempre. Un "anim:"
     // que no existe se trata como sin fondo.
     const V = window.BarStockFondoVivo;
     if (V && V.nombre(src)) {
-      layer.style.backgroundImage = '';
-      V.pintar(layer, src);
+      // El mismo animado que ya está: no se vuelve a dibujar. Ahora se
+      // pone al abrir (pintarYa) y otra vez cuando responde la nube, y
+      // redibujarlo lo hacía empezar de nuevo, un salto a la vista.
+      if (layer.dataset.fondo !== src || !layer.firstChild) {
+        layer.style.backgroundImage = '';
+        V.pintar(layer, src);
+        layer.dataset.fondo = src;
+      }
       layer.classList.add('active');
       document.body.classList.add('has-custom-bg');
       return;
     }
+    delete layer.dataset.fondo;
     if (V) V.quitar(layer);
     if (/^anim:/.test(String(src || ''))) src = '';
     if (!src || src === 'default') {
@@ -80,11 +111,22 @@
   // y la locación tiene uno. En el escritorio, sólo lo primero: igual
   // que antes de que existiera el del teléfono.
   async function cargar() {
-    await cargarLocacion();
-    if (esMovil()) await cargarMovil();
+    const movil = esMovil();
+    // En el teléfono con fondo propio, el de la locación se lee y se
+    // guarda igual, pero no se pinta: se veía un instante el del
+    // escritorio antes del suyo.
+    let tieneMovil = false;
+    try { tieneMovil = movil && !!localStorage.getItem(claveMovil()); } catch (e) {}
+    try {
+      await cargarLocacion(tieneMovil);
+      if (movil) await cargarMovil();
+    } finally {
+      yaSeSabe();
+    }
   }
 
-  async function cargarLocacion() {
+  async function cargarLocacion(sinPintar) {
+    const poner = (src) => { if (!sinPintar) aplicar(src); };
     // Primero Supabase, que es donde vive de verdad.
     try {
       const client = window.BarStockSupabase?.getClient();
@@ -93,14 +135,29 @@
         const { data } = await client.from('locations').select('background_src').eq('id', id).single();
         if (data?.background_src) {
           localStorage.setItem(claveLocal(), data.background_src);
-          aplicar(data.background_src);
+          poner(data.background_src);
           return;
         }
       }
     } catch (e) {}
     // Sin red, o sin fondo en la nube: la copia local.
     const guardado = localStorage.getItem(claveLocal());
-    if (guardado) aplicar(guardado);
+    if (guardado) poner(guardado);
+  }
+
+  // La copia local, puesta en el acto, sin esperar al `load` ni a la red.
+  // La llama el index en línea, después de mobile-shell.js: el armazón
+  // aún no está montado (eso pasa en DOMContentLoaded), así que se le
+  // pregunta por el ancho con su propio `esMovil`, sin copiar aquí el
+  // número. Sin copia local (incógnito, equipo nuevo) no pone nada y se
+  // queda el color liso hasta que responda `cargar()`.
+  function pintarYa() {
+    try {
+      const M = window.BarStockMobile;
+      const movil = !!(M && M.esMovil && M.esMovil());
+      const src = (movil && localStorage.getItem(claveMovil())) || localStorage.getItem(claveLocal());
+      if (src) aplicar(src);
+    } catch (e) {}
   }
 
   async function guardar(src) {
@@ -196,6 +253,6 @@
   }, 0));
   window.addEventListener('load', () => { _eraMovil = esMovil(); });
 
-  window.BarStockFondo = { aplicar, cargar, guardar, actual, claveLocal, locationId,
+  window.BarStockFondo = { aplicar, cargar, pintarYa, guardar, actual, claveLocal, locationId,
                            cargarMovil, guardarMovil, actualMovil, claveMovil };
 })();
