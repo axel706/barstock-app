@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261214-121239",
+    "items": [
+      "The app opens with your background, not an old one"
+    ]
+  },
+  {
     "build": "20261214-115338",
     "items": [
       "Short screens in More and Settings no longer scroll",
@@ -190,14 +196,6 @@
       "Counts: the pencil also fixes what wasn't counted",
       "It shows it was saved as 0; you type what was there",
       "Once fixed, it stops asking to be checked"
-    ]
-  },
-  {
-    "build": "20261211-222851",
-    "items": [
-      "Counts: a pencil fixes what was counted",
-      "Pick why: missed it, other shelf or other",
-      "The card shows the fix, who and when"
     ]
   }
 ]
