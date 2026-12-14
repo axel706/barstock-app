@@ -211,6 +211,23 @@ grupo('10. la pantalla');
   prueba('pantalla: elige A product / Summary / Order day / Selling fast / Simple y lo manda', /\['C', 'Order day'\]/.test(ui) && /\['D', 'Selling fast'\]/.test(ui) && /kind: _prueba/.test(ui));
 }
 
+// ── El registro de cada corrida (Axel, 2026-12-13: "Sí, agrégalo") ──
+{
+  const pc = require(path.join(RAIZ, 'lib/push-cron.js'));
+  prueba('notaManana: mandó', pc.notaManana({ ok: true, telefonos: 1, enviados: 2, fallos: 0, sabe: true }) === '2 alerts sent');
+  prueba('notaManana: sin teléfonos', pc.notaManana({ ok: true, telefonos: 0, enviados: 0 }) === 'No phone wants these alerts');
+  prueba('notaManana: error', /^Error/.test(pc.notaManana({ ok: false, error: 'x' })));
+  prueba('notaNoche: nada que avisar', pc.notaNoche({ ok: true, enviados: 0, candidatos: [] }) === 'Toast synced; nothing selling fast enough to run out');
+  prueba('notaNoche: mandó una', pc.notaNoche({ ok: true, enviados: 1 }) === '1 alert sent');
+  const src = fs.readFileSync(path.join(RAIZ, 'lib/push-cron.js'), 'utf8');
+  prueba('la mañana y la noche se apuntan (push_run)', /run: 'morning'/.test(src) && /run: 'service'/.test(src) && /push\.registrar\(/.test(src));
+  const ps = fs.readFileSync(path.join(RAIZ, 'lib/push.js'), 'utf8');
+  prueba('registrar escribe en app_logs y no rompe si falla', /event_name: ?'push_run'/.test(ps) && /catch \(e\) \{ console\.warn\('\[push\] registrar'/.test(ps));
+  prueba("'estado' devuelve las corridas", /corridas: await corridas\(/.test(ps));
+  const ui = fs.readFileSync(path.join(RAIZ, 'src/mobile-alerts.js'), 'utf8');
+  prueba('pantalla: AUTOMATIC CHECKS con la hora de Nueva York', /AUTOMATIC CHECKS/.test(ui) && /America\/New_York/.test(ui));
+}
+
 console.log('\n' + ok + ' ok, ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
