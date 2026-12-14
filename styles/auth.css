@@ -70,10 +70,30 @@ body.auth-locked > *:not(#authOverlay):not(#locCurtain){
      es el mismo sin el fallo. */
 }
 
-/* La unica forma de apartarla: que auth.js haya comprobado la sesion y
-   le ponga esta clase. No hay ninguna otra regla que la oculte. */
+/* La unica forma de apartarla DEL TODO: que auth.js haya comprobado la
+   sesion y le ponga esta clase. Las otras dos (abajo) son de un rato. */
 #authOverlay.auth-ok{
   display:none !important;
+}
+
+/* ── Mientras se revisa una sesión guardada (2026-12-14) ─────────────
+   Además de la de arriba, dos reglas la apartan UN RATO sin decir que
+   hay sesión: la llegada de una versión (html.bs-upd, al final) y ésta.
+   `html.auth-revisando` lo pone el <head> (index.html) sólo si el equipo
+   tiene una sesión de supabase-js; lo quita auth.js en cuanto Supabase
+   contesta, sea sí o no, y si no, el login vuelve a estar. Mientras, la
+   pantalla de entrada sale de la maquetación: display:none y no
+   visibility, por lo mismo que en la llegada de una versión: iOS le da
+   el foco y ofrece la contraseña de un campo que sigue en la
+   maquetación, y abría el teclado. La app sigue tapada por
+   body.auth-locked; lo que se ve es el fondo: body::before (o el color
+   liso de html.bs-fondo-espera) y #bgLayer, que lleva la foto o el
+   animado elegido y es hijo del body, así que la regla de arriba lo
+   escondería. Los dos `:not` son para ganarle a esa regla, que también
+   lleva !important y dos ids. */
+html.auth-revisando #authOverlay{ display:none !important; }
+html.auth-revisando body.auth-locked > #bgLayer:not(#authOverlay):not(#locCurtain){
+  visibility:visible !important;
 }
 
 /* ── La tarjeta: UN cristal, no dos ──────────────────────────────────

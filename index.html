@@ -73,7 +73,7 @@
   <link rel="stylesheet" href="styles/order-history.css">
 
   <link rel="stylesheet" href="styles/fixes.css">
-  <link rel="stylesheet" href="styles/auth.css?v=login24">
+  <link rel="stylesheet" href="styles/auth.css?v=login25">
   <link rel="stylesheet" href="styles/cost-report.css?v=steps20">
   <link rel="stylesheet" href="styles/motion.css?v=motion3">
   <link rel="stylesheet" href="styles/skeleton.css?v=skel1">
@@ -151,6 +151,52 @@
   if (!st) return;
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   try { window.scrollTo(0, 0); } catch (e) {}
+})();
+</script>
+
+<!-- ── Con la sesión guardada, el login no se enseña mientras se revisa ──
+     Axel, 2026-12-14: al abrir la app con la sesión iniciada se veía uno
+     o dos segundos la pantalla de entrada, a veces con el teclado
+     abierto; y alguna vez tardaba tanto que empezaba a escribir el correo
+     creyendo que se había cerrado la sesión, y a media captura entraba.
+
+     Por qué: el login se pinta desde el primer fotograma a propósito (si
+     no, se veía la app sin sesión; ver styles/auth.css) y auth.js sólo lo
+     quitaba tras el `load` de la página (que espera a xlsx, jspdf, las
+     fuentes y todas las imágenes) y DESPUÉS de preguntarle a Supabase
+     (getUser). Con el token caducado (pasa a la hora) son dos viajes:
+     renovarlo y confirmarlo. Mientras, iOS le daba el foco a un campo.
+
+     Ahora: si el equipo tiene una sesión guardada de supabase-js (la
+     misma llave que lee src/guest.js), `html.auth-revisando` aparta la
+     pantalla de entrada (display:none, así iOS no ve su campo ni abre el
+     teclado) y se ve sólo el fondo de la app, el de src/fondo.js. La app
+     sigue tapada (body.auth-locked) hasta que Supabase dice que sí. Si
+     dice que no, auth.js quita la clase y sale el login de siempre.
+     Sin sesión guardada no cambia nada: el login está desde el principio.
+
+     TOPE (12 s), como la cortina: una pantalla vacía atascada es peor que
+     el login de antes, así que pase lo que pase vuelve el login. -->
+<script>
+(function(){
+  var hay = false;
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^sb-.+-auth-token$/.test(k || '')) {
+        hay = (localStorage.getItem(k) || '').indexOf('refresh_token') !== -1;
+        break;
+      }
+    }
+  } catch (e) {}
+  if (!hay) return;
+  // El enlace del correo de seguridad abre la pantalla de recuperación:
+  // ahí el login se ve siempre (auth.js, openedFromResetLink).
+  try { if (/[?&]reset=1(&|$)/.test(location.search)) return; } catch (e) {}
+  var h = document.documentElement;
+  h.classList.add('auth-revisando');
+  window.__bsRevisado = function(){ h.classList.remove('auth-revisando'); };
+  setTimeout(window.__bsRevisado, 12000);
 })();
 </script>
 
@@ -469,7 +515,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261214-121239</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261214-121844</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -812,7 +858,7 @@
 </script>
 
 <script src="src/session-cutoff.js?v=sc1"></script>
-<script src="src/auth.js?v=gate12"></script>
+<script src="src/auth.js?v=gate13"></script>
 <script src="src/pin-login.js?v=pin7"></script>
 <script src="src/wipe-location.js?v=wipe2"></script>
 <script src="src/admin-panel.js?v=adm6"></script>
