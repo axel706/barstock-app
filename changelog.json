@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261214-115338",
+    "items": [
+      "Short screens in More and Settings no longer scroll",
+      "People: the People and Roles tabs stay at the top"
+    ]
+  },
+  {
     "build": "20261214-112920",
     "items": [
       "Costs: unapproved weeks stay until you approve"
@@ -191,14 +198,6 @@
       "Counts: a pencil fixes what was counted",
       "Pick why: missed it, other shelf or other",
       "The card shows the fix, who and when"
-    ]
-  },
-  {
-    "build": "20261211-214439",
-    "items": [
-      "Each night BarStock learns each vendor's order rhythm",
-      "It also notes store runs made because something ran short",
-      "Nothing changes in suggestions yet"
     ]
   }
 ]
