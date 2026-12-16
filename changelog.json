@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-165724",
+    "items": [
+      "Lighter Tell the team it's low button"
+    ]
+  },
+  {
     "build": "20261216-155919",
     "items": [
       "Live updates wait until you stop scrolling"
@@ -176,12 +182,6 @@
     "items": [
       "Clearer alerts: short product name and what is left up top",
       "Alerts: a test for each type, order day and selling fast too"
-    ]
-  },
-  {
-    "build": "20261213-131243",
-    "items": [
-      "Alerts: test with a real product or this morning's summary"
     ]
   }
 ]
