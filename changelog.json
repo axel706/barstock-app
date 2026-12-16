@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-135545",
+    "items": [
+      "Phone: menu bar glass a little darker (option 4)"
+    ]
+  },
+  {
     "build": "20261216-135238",
     "items": [
       "Phone: clear glass menu bar, content shows through"
@@ -186,12 +192,6 @@
     "items": [
       "Setup Products: Previous goes back a product",
       "Setup Products: tap the vendor again to clear it"
-    ]
-  },
-  {
-    "build": "20261212-122414",
-    "items": [
-      "TripleSeat card: Refresh reads events again"
     ]
   }
 ]
