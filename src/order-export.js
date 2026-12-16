@@ -9,6 +9,26 @@
 //
 // Carga antes del bloque, como los demás pedazos: sus botones se
 // enganchan al final del bloque, mientras carga.
+//
+// XLSX, html2canvas y jsPDF ya no vienen cargadas de entrada: las pide
+// src/librerias.js la primera vez (2026-12-16). Lo que antes era síncrono
+// lo sigue siendo cuando ya están (conLib corre en el acto), para que
+// quien mira lo que devuelve exportLoopCsvFromRows no cambie.
+
+// Sin librerias.js (una prueba que carga sólo este archivo con su XLSX
+// de mentira), se corre como antes.
+function conLib(n, fn){
+  return window.BarStockLibs ? window.BarStockLibs.con(n, fn) : fn();
+}
+// "Exported" sólo cuando salió: con la librería todavía en camino, lo
+// que devuelve la exportación es una promesa, y la línea de estado decía
+// "exported" antes de tiempo (o encima del error si no cargaba). false es
+// "no salió" (sin líneas de LOOP, o la librería no llegó).
+function hecho(r, aviso){
+  if (r && typeof r.then === 'function') return r.then(v => { if (v !== false) setStatus(aviso); return v; });
+  if (r !== false) setStatus(aviso);
+  return r;
+}
 
 function currentVendorFilenameStem(){
   return `vendor_order_${String(activeVendorTab).toLowerCase().replace(/\s+/g,'_')}`;
@@ -50,10 +70,12 @@ function getWeeklyOrderSections(){
   }).filter(section => section.items.length > 0);
 }
 function exportXlsx(filename, rows){
+  return conLib('xlsx', () => {
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Orders');
   XLSX.writeFile(wb, filename);
+  });
 }
 function exportLoopCsvFromRows(rows, filename='loop_upload.csv'){
   const normalized = rows
@@ -64,6 +86,7 @@ function exportLoopCsvFromRows(rows, filename='loop_upload.csv'){
     alert('No LOOP items to export from the current vendor view.');
     return false;
   }
+  return conLib('xlsx', () => {
   const ws = XLSX.utils.json_to_sheet(normalized, {header:['catRefId','Quantity']});
   const csv = XLSX.utils.sheet_to_csv(ws);
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -73,16 +96,17 @@ function exportLoopCsvFromRows(rows, filename='loop_upload.csv'){
   a.click();
   URL.revokeObjectURL(a.href);
   return true;
+  });
 }
 function exportCurrentVendorCsv(){
   const rows = getCurrentVendorRows().map(r => ({ITEM:r.item, 'TO ORDER':getEffectiveOrder(r)})).filter(r => parseNum(r['TO ORDER'])>0);
-  exportCsv(`${currentVendorFilenameStem()}.csv`, rows);
-  setStatus(`Vendor CSV exported for ${activeVendorTab}.`);
+  const tab = activeVendorTab;
+  hecho(exportCsv(`${currentVendorFilenameStem()}.csv`, rows), `Vendor CSV exported for ${tab}.`);
 }
 function exportCurrentVendorXlsx(){
   const rows = getCurrentVendorRows().map(r => ({ITEM:r.item, 'TO ORDER':getEffectiveOrder(r)})).filter(r => parseNum(r['TO ORDER'])>0);
-  exportXlsx(`${currentVendorFilenameStem()}.xlsx`, rows);
-  setStatus(`Vendor XLSX exported for ${activeVendorTab}.`);
+  const tab = activeVendorTab;
+  hecho(exportXlsx(`${currentVendorFilenameStem()}.xlsx`, rows), `Vendor XLSX exported for ${tab}.`);
 }
 async function generateVendorJpgCanvas(vendor, rows){
   const safeRows = (rows || []).filter(r => parseNum(r.finalOrder !== undefined ? r.finalOrder : getEffectiveOrder(r)) > 0);
@@ -127,6 +151,7 @@ async function generateVendorJpgCanvas(vendor, rows){
         </tbody>
       </table>
     </div>`;
+  if (window.BarStockLibs) await window.BarStockLibs.cargar('canvas');
   document.body.appendChild(temp);
   const canvas = await html2canvas(temp, {backgroundColor:'#ffffff', scale:2, windowWidth:1600, windowHeight:temp.scrollHeight + 100});
   temp.remove();
@@ -154,9 +179,7 @@ function exportarJpgProveedor(){
 }
 
 function exportVendorLoopReady(){
-  if(exportLoopCsvFromRows(getCurrentVendorRows().map(cloneOrderRow), 'loop_upload.csv')){
-    setStatus('LOOP upload-ready CSV exported from Ordering.');
-  }
+  hecho(exportLoopCsvFromRows(getCurrentVendorRows().map(cloneOrderRow), 'loop_upload.csv'), 'LOOP upload-ready CSV exported from Ordering.');
 }
 
 async function exportWeeklyOrderPdf(){
@@ -165,6 +188,7 @@ async function exportWeeklyOrderPdf(){
     alert('No items to include in the weekly order.');
     return;
   }
+  if (window.BarStockLibs) await window.BarStockLibs.cargar('pdf');
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({orientation:'p', unit:'pt', format:'letter'});
   const left = 40;
@@ -223,6 +247,7 @@ function exportWeeklyOrderXlsx(){
     return;
   }
 
+  return conLib('xlsx', () => {
   const wb = XLSX.utils.book_new();
   sections.forEach(section => {
     const rows = [
@@ -241,9 +266,11 @@ function exportWeeklyOrderXlsx(){
 
   XLSX.writeFile(wb, 'weekly_order.xlsx');
   setStatus('Weekly Order XLSX exported.');
+  });
 }
 
 function exportCsv(filename, rows){
+  return conLib('xlsx', () => {
   const ws = XLSX.utils.json_to_sheet(rows);
   const csv = XLSX.utils.sheet_to_csv(ws);
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -252,14 +279,13 @@ function exportCsv(filename, rows){
   a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
+  });
 }
 function exportMaster(){
   const rows = state.master.map(r => ({CODE:r.code, ITEM:r.item, 'ON HAND':r.onHand, SUGGESTED:r.suggested, 'TO ORDER':r.toOrder, VALUE:r.value, 'FINAL ORDER OVERRIDE': r.orderOverride==='' ? '' : r.orderOverride, VENDOR:r.vendor}));
-  exportCsv('crown_master_updated.csv', rows);
-  setStatus('Updated master exported.');
+  hecho(exportCsv('crown_master_updated.csv', rows), 'Updated master exported.');
 }
 function exportNoMatch(){
   const rows = state.noMatches.map(r => ({ITEM:r.rawItem, COUNT:r.count}));
-  exportCsv('no_match_report.csv', rows);
-  setStatus('No Match CSV exported.');
+  hecho(exportCsv('no_match_report.csv', rows), 'No Match CSV exported.');
 }

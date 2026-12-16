@@ -320,6 +320,8 @@
         // El reporte que se exporta es el que está a la vista: si el
         // usuario pasa a otro conteo mientras se arma, no cambia.
         const rep = _rep;
+        // Sus librerías, en camino mientras se elige (src/librerias.js).
+        if (X.preparar) X.preparar();
         D.menu(t, [{ h: 'Export ' + dia(rep.fecha, true) }].concat(X.OPCIONES.map(o => ({ icon: o.icon, label: o.label,
           fn: () => X.exportar(rep, o.k).catch(e => avisar('Could not export: ' + ((e && e.message) || e))) }))));
       }

@@ -107,7 +107,7 @@ grupo('2. el CSS aparta el login sin sacar el teclado y deja el fondo');
   prueba('con los dos :not que le ganan a la regla de auth-locked',
     !!r && /:not\(#authOverlay\)/.test(r[1]) && /:not\(#locCurtain\)/.test(r[1]));
   prueba('el index pide la hoja nueva', /styles\/auth\.css\?v=login25/.test(html));
-  prueba('y auth.js nuevo', /src\/auth\.js\?v=gate13/.test(html));
+  prueba('y auth.js nuevo', /src\/auth\.js\?v=gate14/.test(html));
 }
 
 // ── auth.js en un documento de mentira ─────────────────────────────────
