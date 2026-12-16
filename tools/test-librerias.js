@@ -42,6 +42,18 @@ for (const lib of ['xlsx', 'jspdf', 'autotable', 'html2canvas']) {
 }
 prueba('librerias.js sí, con su versión', scripts.some(s => /^src\/librerias\.js\?v=/.test(s)));
 
+grupo('1b. La letra, sin @import en cadena (2026-12-16)');
+{
+  // Manrope iba en un @import de theme.css: el navegador sólo la veía al
+  // terminar de bajar esa hoja. Ahora va en el index, antes que ella.
+  const tema = leer('styles/theme.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  prueba('theme.css no trae ningún @import', !/@import/.test(tema));
+  const iM = INDEX.indexOf('family=Manrope'), iT = INDEX.indexOf('styles/theme.css');
+  prueba('el index pide Manrope antes de theme.css', iM > 0 && iM < iT);
+  prueba('con preconnect a las dos direcciones de Google Fonts',
+    /rel="preconnect" href="https:\/\/fonts\.googleapis\.com"/.test(INDEX) && /rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin/.test(INDEX));
+}
+
 grupo('2. Quien las usa, las pide antes');
 const USOS = {
   'src/order-export.js': ['xlsx', 'canvas', 'pdf'],

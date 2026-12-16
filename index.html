@@ -62,7 +62,14 @@
 <script src="src/fondo.js?v=fd4"></script>
 <script src="src/login-background.js?v=lb4"></script>
 
-  <link rel="stylesheet" href="styles/theme.css?v=th4">
+  <!-- Manrope, la letra de la app y del logo: con un <link> y no con el
+       @import que tenía theme.css, que el navegador sólo veía al leer
+       esa hoja. Los preconnect abren antes la conexión con Google Fonts
+       (la hoja y los archivos de letra), que también usa Barlow. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles/theme.css?v=th5">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
   <!-- Fuera de producción, el icono y el nombre de develop. -->
   <script src="src/icono-dev.js?v=1"></script>
@@ -515,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261216-152227</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261216-152825</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -606,7 +613,7 @@
 <script src="src/theoretical-usage.js?v=fix7"></script>
 <script src="src/chip-glow.js"></script>
 <script src="src/no-match-cloud.js"></script>
-<script src="src/typeface.js?v=tf1"></script>
+<script src="src/typeface.js?v=tf2"></script>
 <script src="src/auto-category.js?v=cat3"></script>
 <script src="src/item-shapes.js?v=shp2"></script>
 <script src="src/bottle-profiles.js?v=btl69"></script>
