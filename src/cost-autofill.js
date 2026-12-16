@@ -363,7 +363,9 @@
     let ordenes = await R.leerTodo('vendor_orders?' + L + '&created_at=gte.' + enc(ini) + '&created_at=lt.' + enc(fin) +
       '&select=id,vendor,status,created_at&order=created_at');
     const ya = new Set(ordenes.map(o => String(o.id)));
-    const faltanOrd = [...new Set(facturaOrden.map(x => String(x.vendor_order_id)))].filter(id => !ya.has(id));
+    // Sin "none" (Unlink de la factura, order-receipts.SIN_ORDEN): no es
+    // una orden, y vendor_orders.id es uuid (pedirla daba un 400).
+    const faltanOrd = [...new Set(facturaOrden.map(x => String(x.vendor_order_id)))].filter(id => !ya.has(id) && id !== 'none');
     if (faltanOrd.length) ordenes = ordenes.concat(await leerEnTrozos('vendor_orders?select=id,vendor,status,created_at&order=id', 'id', faltanOrd));
     // Una orden cancelada no compró nada.
     ordenes = ordenes.filter(o => !/cancel/i.test(o.status || ''));
