@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~217 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~221 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 240 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 243 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -141,6 +141,19 @@ Las pruebas son 240 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 Cada `<script>` y cada `<link>` de `index.html` lleva `?v=algo`. **Si tocas
 un `.js` o un `.css`, súbele la versión.** Si no, el navegador de su
 teléfono sirve el viejo y parece que tu cambio no hizo nada.
+
+**Desde el 2026-12-16 eso es un año** (Axel, en una llamada, "los pasos
+1, 2 y 3"): `vercel.json` sirve los `.js` y `.css` de `src/` y `styles/`
+que llevan `?v=` con `max-age=31536000, immutable`, y el teléfono ya no
+pregunta por ellos en cada arranque; el index (y lo que va sin `?v=`)
+sigue revalidándose. Así que, tras subir una versión o añadir un archivo
+con `?v=`, se corre `node tools/versiones.js`, que apunta la versión y la
+huella de cada uno en `tools/versiones.json`, y se sube con el cambio.
+`test-versiones` falla si un archivo cambió y su `?v=` no (y la
+herramienta se niega a apuntarlo hasta que se suba). Excel, PDF y JPG
+(xlsx, jspdf, html2canvas) ya no van en el `<head>`: los pide
+`src/librerias.js` (`BarStockLibs`) la primera vez que se usan; un
+archivo nuevo que las use, las pide antes (`test-librerias`).
 
 ### El sello del build
 
@@ -228,8 +241,13 @@ cada fotograma del scroll. Una regla en `mobile-app.css` lo quita en
 `#mScreens` salvo a los botones de cristal (en su `:not`, o con id).
 Medido en Chromium: ~100 → ~140 fotogramas en 3 s. Un botón de cristal
 nuevo en las pantallas tiene que entrar en ese `:not` (o llevar id).
-Prueba: `test-listas-sin-blur`. Lo que queda: las escaleras del
-desenfoque progresivo (6 capas cada una), por lámina.
+Prueba: `test-listas-sin-blur`. Las escaleras del desenfoque
+progresivo (la banda, la búsqueda acoplada y el suelo de las pestañas)
+van con CUATRO capas, de 2, 6, 13 y 22 px (eran seis; Axel, 2026-12-16,
+lámina "Blur · today vs lighter": "se ven igual"), y el velo del
+teléfono (`body.m-shell::after`) ya no desenfoca: la foto se desenfoca
+a sí misma (`filter` en `body::before` y `#bgLayer`, salvo con un fondo
+animado), que no se rehace al rodar.
 
 **Los fondos animados** (Axel, 2026-11-22, lámina: Aurora, Liquid y
 Bokeh; "si hay mucho lag, pongo uno estático"): `src/fondo-vivo.js`, en
@@ -240,7 +258,7 @@ en `mobile_background_src` y `fondo.js` los pinta DENTRO de `#bgLayer`.
 rehace el blur de la pantalla entera en cada fotograma. Los colores ya
 son suaves de por sí, sólo se anima `transform`, se pausan con la app
 escondida (`fondo-pausa`) y se quedan quietos con reducir movimiento.
-Lo que sí sigue desenfocando encima: la escalera de la banda (6 capas,
+Lo que sí sigue desenfocando encima: la escalera de la banda (4 capas,
 sólo arriba). **También en el escritorio** (Axel, 2026-11-26: "agrega
 versión de los fondos animados del teléfono para escritorio"): el
 selector de Settings › Appearance los ofrece (`listaEscritorio`, con su
@@ -344,7 +362,22 @@ de All products, con su filtro, que no se rehace en cada letra) | Money
 (lo de Full report) | Week (lo normal de cada día y el total de las
 últimas 8 semanas; tocar una la pone arriba). Sin Bottles | $: lo
 deciden las pestañas. All products abre en Products y Full report en
-Money, en la misma semana y día. Prueba: `test-ventas-lista`. TripleSeat (`pintarTrip`): Events |
+Money, en la misma semana y día. Prueba: `test-ventas-lista`. **Year**, la cuarta pestaña (Axel,
+2026-12-16, lámina "Sales · vs last year", la opción "year with one week
+on top", elegida frente a meter la predicción en las barras): arriba la
+semana que viene, la misma semana del año pasado (364 días antes) × el
+ritmo de este año (las últimas semanas enteras contra las mismas del año
+pasado, sólo las que tienen sus 14 días; con menos de 4, "No trend yet" y
+la del año pasado tal cual) y Liquor & wine contra una semana normal;
+debajo el año, licor y vino y el mes HASTA AYER, y el Net de cada mes con
+la raya del año pasado sólo donde está entero. **El año pasado sólo está
+desde el 16 de diciembre de 2025** (Toast contesta un año atrás): nada se
+compara contra lo que no está, se dice, y se llena solo. Sólo con
+"Money" (es todo dinero). Se lee al entrar en la pestaña (unas 700 filas
+de `toast_sales_days`, paginadas). Las cuentas, `src/ventas-ano.js`, con
+`partir` de locaciones-hoy (la misma regla de Net sales y de Liquor &
+wine). El escritorio aún no la tiene. Prueba: `test-ventas-ano` y el
+grupo Year de `test-ventas-lista`. TripleSeat (`pintarTrip`): Events |
 Bottles, la semana desde hoy y las tres siguientes (cada una se lee al ir
 a ella), invitados con ≈ botellas y lo de más (eventos-pedido), All
 events (la pantalla) y "Order N extra". **Refresh al pie** (Axel,
@@ -409,7 +442,7 @@ repetirse en otras secciones, igual:
   estilo, 8 px bajo la banda. Desde ahí es parte del header.
 - **El desenfoque es PROGRESIVO y empieza justo debajo de la
   búsqueda**: nítido 10 px por debajo de ella, creciendo en 50 px por
-  detrás de ella (seis capas de 1 a 22 px de radio, la escalera
+  detrás de ella (cuatro capas de 2 a 22 px de radio, la escalera
   `.m-dock-esc`, igual que la banda), y del todo borroso en su parte
   alta y en el header. **No es un blur con
   una máscara que lo transparenta**: eso se hizo primero en las tres
@@ -2005,7 +2038,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 240 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 243 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2311,6 +2344,27 @@ correo toma su último día como "ayer". No cuenta doble: `sync` borra
 el día y lo vuelve a escribir, y la carga de la madrugada rehace los
 días `closed: false`. `run-out.js` ya resta lo vendido hoy del día 0.
 El invitado no ve el botón (el servidor se lo niega igual).
+**Sold contra el año pasado** (Axel, 2026-12-16, lámina "Sold on the
+Home · vs last year", C): la línea de Sold dice lo de siempre (ayer contra
+un día normal; hoy, "so far today") y, al TOCARLA, contra el mismo día del
+año pasado ("↗ 34% vs 2025"; hoy, hasta la hora de su Sync con las horas
+de `totals`). Dos puntos debajo dicen cuál se ve, colgados en el margen del
+botón: la tarjeta no crece. Lo elegido se recuerda en el equipo
+(`localStorage`, `bs-sold-vs`). Teléfono y escritorio (es la misma cifra,
+`engancharVs`). **Sold es licor y vino SIN el open bar** (toast-sales:
+/liquor/ o /wine/ en la categoría), así que lo del año pasado se suma con
+esa regla sobre `totals` (`ventas-ano.soldDe`; medido en Crown, cuadra al
+centavo con `toast_sales`), no con el Liquor & wine de Year. La pareja
+(`ventas-ano.pareja`): el mismo día de la semana 52 semanas antes, salvo
+**los festivos, que van contra su festivo** (Axel: "deberían compararse con
+el holiday del año pasado"; Año Nuevo, San Valentín, San Patricio, Pascua,
+Mother's y Father's Day, Memorial, 4 de julio, Labor Day, Halloween,
+Thanksgiving y su víspera, Nochebuena, Navidad y Nochevieja), y un día
+normal cuya pareja fue un festivo va contra la semana de antes (371 días).
+Sólo se leen los dos días pareja (`leerSold`). Sin el día del año pasado
+cargado y cerrado, o sin "Money" (botellas), la línea de siempre sin
+puntos. Pruebas: el grupo del año pasado de `test-home-cifras` y los de
+Sold de `test-ventas-ano`.
 
 **"On the shelf" del Home lleva las botellas** bajo el título (Axel,
 2026-11-13): "≈1,204 bottles" con LIVE, lo contado sin "≈" si no. Es la

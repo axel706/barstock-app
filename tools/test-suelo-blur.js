@@ -2,7 +2,8 @@
 /*
  * ── El suelo que desenfoca ───────────────────────────────────────────
  *
- * Es la banda de arriba, espejada: seis capas, cada una con más
+ * Es la banda de arriba, espejada: cuatro capas (seis hasta el
+ * 2026-12-16, lámina "Blur · today vs lighter"), cada una con más
  * desenfoque que la anterior y recortada a su franja.
  *
  * Lo que hay que proteger son las dos cosas que ya salieron mal:
@@ -53,8 +54,8 @@ grupo('se monta con el armazón');
   const w = montar(true);
   const suelo = w.document.getElementById('mFloor');
   prueba('existe', !!suelo);
-  prueba('con seis capas, como la banda de arriba',
-    !!suelo && suelo.querySelectorAll('i').length === 6,
+  prueba('con cuatro capas, como la banda de arriba',
+    !!suelo && suelo.querySelectorAll('i').length === 4,
     suelo && String(suelo.querySelectorAll('i').length));
   prueba('ni se lee ni se toca',
     !!suelo && suelo.getAttribute('aria-hidden') === 'true');
@@ -67,7 +68,7 @@ grupo('se monta con el armazón');
 grupo('es la escalera de arriba, al revés');
 {
   const capas = css.match(/\.m-floor > i:nth-child\(\d\)\s*\{[^}]*\}/g) || [];
-  prueba('seis capas en la hoja', capas.length === 6, String(capas.length));
+  prueba('cuatro capas en la hoja', capas.length === 4, String(capas.length));
   prueba('todas desenfocan', capas.every(c => /backdrop-filter:\s*blur\(/.test(c)));
   prueba('todas llevan máscara, que es lo que lo hace progresivo',
     capas.every(c => /mask-image/.test(c)));
@@ -78,16 +79,35 @@ grupo('es la escalera de arriba, al revés');
     grados.every((g, i) => i === 0 || g > grados[i - 1]), grados.join(' · '));
 }
 
+grupo('el velo ya no desenfoca: la foto se desenfoca a sí misma');
+{
+  // Axel, 2026-12-16 ("se ven igual"): el backdrop-filter de 26 px del
+  // velo se rehacía al rodar cualquier lista; el filter de la foto no.
+  const sin = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const velo = [...sin.matchAll(/body\.m-shell::after\s*\{([^}]*)\}/g)].map(m => m[1]).join(' ');
+  prueba('el velo del teléfono no lleva backdrop-filter', !!velo && !/backdrop-filter\s*:\s*blur/.test(velo), velo.trim().slice(0, 80));
+  const foto = /body\.m-shell:not\(\.fondo-vivo\)::before,\s*body\.m-shell:not\(\.fondo-vivo\) > #bgLayer\s*\{([^}]*)\}/.exec(sin);
+  prueba('la foto (la de fábrica y la elegida) lleva el mismo desenfoque de 26 px',
+    !!foto && /(^|[^-])filter:\s*blur\(26px\) saturate\(125%\)/.test(foto[1]), foto && foto[1].trim());
+  prueba('y se pasa de la pantalla, para que no se vea la orilla oscurecida',
+    !!foto && /top:\s*-\d+px/.test(foto[1]) && /left:\s*-\d+px/.test(foto[1]) && /right:\s*-\d+px/.test(foto[1]));
+  prueba('con un fondo animado, sin desenfoque (se rehará en cada fotograma)', !/body\.m-shell\.fondo-vivo[^{]*\{[^}]*(^|[^-])filter:\s*blur/.test(sin));
+}
+
 grupo('las dos cosas que ya salieron mal');
 {
   const regla = (/\.m-floor\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
   const capas = css.match(/\.m-floor > i:nth-child\(\d\)\s*\{[^}]*\}/g) || [];
-  prueba('ninguna capa lleva tinte', capas.length === 6 &&
+  prueba('ninguna capa lleva tinte', capas.length === 4 &&
     capas.every(c => !/background/.test(c)));
   prueba('ni el suelo entero', !/background/.test(regla), regla.trim());
 
   const alto = Number((/height:\s*calc\((\d+)px/.exec(regla) || [])[1] || 999);
   prueba('se queda pegado a la barra', alto <= 80, alto + 'px');
+  // 62 = 6 + 48 + 6 de relleno + 1 + 1 de borde de .m-tabs-bar. Con
+  // más, el desenfoque empieza por encima de la barra y corta lo que
+  // queda justo encima (Axel, 2026-12-16).
+  prueba('y empieza justo en el borde de arriba de la barra', alto === 62, alto + 'px');
   prueba('por debajo de ella en z-index', /z-index:\s*8990/.test(regla));
   prueba('el borde lo sigue pintando la barra',
     /\.m-tabs::before\s*\{[^}]*height:\s*calc\(16px \+ env\(safe-area-inset-bottom/.test(css));

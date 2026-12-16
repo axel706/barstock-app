@@ -47,6 +47,8 @@
   }
 
   async function generatePdfBase64(vendor, items, summary) {
+    // jsPDF ya no viene cargada de entrada (src/librerias.js, 2026-12-16).
+    if (window.BarStockLibs) await window.BarStockLibs.cargar('pdf');
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'pt', format: 'letter' });
     const W = pdf.internal.pageSize.getWidth();

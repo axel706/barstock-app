@@ -172,8 +172,9 @@
 
   // ── La pregunta a Supabase sale en cuanto carga este archivo ─────
   //
-  // checkAuth corre en el `load` de la página, que espera a xlsx, jspdf,
-  // las fuentes y todas las imágenes; y sólo entonces le preguntaba a
+  // checkAuth corre en el `load` de la página, que espera a las fuentes y
+  // todas las imágenes (y hasta el 2026-12-16 también a xlsx y jspdf,
+  // que ahora pide src/librerias.js al usarlas); y sólo entonces le preguntaba a
   // Supabase. Con el token caducado (a la hora) eso son dos viajes, y
   // con mala señal, segundos de login a la vista (Axel, 2026-12-14). La
   // pregunta (la MISMA, getUser, que confirma la sesión con el servidor y

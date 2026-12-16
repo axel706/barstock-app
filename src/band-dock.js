@@ -33,15 +33,23 @@
   // botones, y cambiarla los movería.
 
   const HUECO = 8;        // entre la banda y la búsqueda acoplada
-  const RAMPA = 50;       // el tramo en que el desenfoque va de nada a todo
-  const BAJO = 10;        // cuánto de ese tramo queda por debajo de la barra
+  const RAMPA = 40;       // el tramo en que el desenfoque va de nada a todo
+  const BAJO = 0;         // cuánto de ese tramo queda por debajo de la barra
+
+  // BAJO era 10 y RAMPA 50 (Axel, 2026-12-16, en el Home con el header
+  // contraído): el desenfoque empezaba 10 px por debajo de la búsqueda
+  // acoplada, no en su borde — lo mismo que pasó con la barra de abajo
+  // en el #39. Ahora arranca justo en el borde de abajo del header. La
+  // rampa pasa a 40 para que, ya sin esos 10 px, detrás del texto de la
+  // búsqueda el desenfoque siga igual de fuerte que antes y no se lea
+  // lo de debajo a través de ella.
 
   // ── El desenfoque es PROGRESIVO ──────────────────────────────────
   //
-  // Seis capas, cada una con más radio que la anterior (1, 2, 4, 8, 14 y
-  // 22 px) y recortada a su franja: la misma escalera de la banda. Las
-  // cinco primeras se reparten la RAMPA, de abajo arriba, y la sexta
-  // cubre todo lo de encima. El contenido se va deshaciendo según sube.
+  // Cuatro capas, cada una con más radio que la anterior (2, 6, 13 y
+  // 22 px; eran seis hasta el 2026-12-16) y recortada a su franja: la
+  // misma escalera de la banda. Las tres primeras se reparten la RAMPA,
+  // de abajo arriba, y la cuarta cubre todo lo de encima. El contenido se va deshaciendo según sube.
   //
   // Dónde: empieza nítido BAJO px por debajo de la barra —la línea roja
   // que dibujó Axel va pegada a ella— y crece por DETRÁS de la barra,
@@ -55,7 +63,9 @@
   // progresivo desde el principio y lo vio (2026-11-09: "estás poniendo
   // blur en su lugar"). Una sola constante para las dos capas que la
   // llevan (#mDock y la del bloque de Inventory): que no haya dos.
-  const ESCALERA = '<i></i><i></i><i></i><i></i><i></i><i></i>';
+  // Cuatro capas (eran seis hasta el 2026-12-16): las mismas que la
+  // banda, ver .m-blur en mobile-app.css.
+  const ESCALERA = '<i></i><i></i><i></i><i></i>';
 
   // ── Dos formas, según la pantalla ─────────────────────────────────
   //

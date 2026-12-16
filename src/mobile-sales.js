@@ -124,6 +124,10 @@
     const g = window.BarStockGuest;
     return !g || !g.puede || g.puede('ver_dinero');
   }
+  // Year (Axel, 2026-12-16, lámina "Sales · vs last year", "year with
+  // one week on top") es todo dinero: sin "Money", no sale. Las cuentas,
+  // en ventas-ano.js; sin él cargado, tampoco.
+  const veAno = () => veDinero() && !!window.BarStockVentasAno;
   const MB = () => window.BarStockMobile;
   const LOGO = '<img class="m-trip-logo m-tsc-logo" src="assets/brands/toast.png" width="307" height="78" alt="Toast">';
 
@@ -131,14 +135,14 @@
     const h = document.getElementById('mSheet');
     if (h && h.querySelector('.m-vl')) h.remove();
     if (!_el) return;
-    _el.remove(); _el = null; _V = null;
+    _el.remove(); _el = null; _V = null; _ano = null;
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }
     const m = MB();
     if (m && m.salirBanda) m.salirBanda();
     if (m && m.sinPestana) m.sinPestana(false);
   }
 
-  // o = { vista: 'botellas' | 'dinero' | 'semana', atras: semana, dia: 0–6 | 'sem' }
+  // o = { vista: 'botellas' | 'dinero' | 'semana' | 'ano', atras: semana, dia: 0–6 | 'sem' }
   function abrir(o) {
     o = o || {};
     // En el escritorio, su pantalla (desk-sales.js), no la del teléfono
@@ -157,7 +161,7 @@
       if (!W) return;
       _dia = o.dia === 'sem' ? 'sem' : o.dia == null || o.dia > 6 || W.dias[o.dia].futuro ? 'sem' : o.dia;
       _q = '';
-      _vista = o.vista === 'dinero' && veDinero() ? 'dinero' : o.vista === 'semana' ? 'semana' : 'botellas';
+      _vista = o.vista === 'dinero' && veDinero() ? 'dinero' : o.vista === 'ano' && veAno() ? 'ano' : o.vista === 'semana' ? 'semana' : 'botellas';
       if (!_el) {
         const donde = document.getElementById('mScreens') || document.body;
         _el = document.createElement('div');
@@ -236,7 +240,7 @@
 
   function pintar() {
     if (!_el || !_V) return;
-    if (_vista === 'dinero' && !veDinero()) _vista = 'botellas';
+    if ((_vista === 'dinero' && !veDinero()) || (_vista === 'ano' && !veAno())) _vista = 'botellas';
     const TS = window.BarStockToastSales;
     const W = TS.semanaCal(_V, _atras);
     if (!W) return;
@@ -248,9 +252,9 @@
     const q = _el.querySelector('#mvQ');
     const conFoco = q && document.activeElement === q;
     _el.innerHTML = htmlArriba(W, d) +
-      `<div class="m-sx-tabs" id="mvTabs" role="tablist">${[['botellas', 'Products'], ['dinero', 'Money'], ['semana', 'Week']].filter(([k]) => k !== 'dinero' || veDinero()).map(([k, l]) =>
+      `<div class="m-sx-tabs" id="mvTabs" role="tablist">${[['botellas', 'Products'], ['dinero', 'Money'], ['semana', 'Week'], ['ano', 'Year']].filter(([k]) => (k !== 'dinero' || veDinero()) && (k !== 'ano' || veAno())).map(([k, l]) =>
         `<button type="button" role="tab" data-vt="${k}" class="${_vista === k ? 'on' : ''}" aria-selected="${_vista === k}">${l}</button>`).join('')}</div>` +
-      (_vista === 'semana' ? htmlSemana(W) : `<div class="m-vl m-trip-car m-tsc-lista">
+      (_vista === 'semana' ? htmlSemana(W) : _vista === 'ano' ? htmlAno() : `<div class="m-vl m-trip-car m-tsc-lista">
         <div class="m-vl-tot" id="mvTot"></div>
         ${_vista === 'dinero' ? '<div class="m-ts-ley m-vl-ley" id="mvLey"></div>' : `
         <div class="m-searchbar on m-vl-bus">
@@ -266,7 +270,80 @@
       nq.oninput = () => { _q = nq.value; pintarLista(W, d); };
       if (conFoco) nq.focus();
     }
-    if (_vista !== 'semana') pintarLista(W, d);
+    if (_vista !== 'semana' && _vista !== 'ano') pintarLista(W, d);
+    if (_vista === 'ano' && !_ano) leerAno();
+  }
+
+  // ── Year ─────────────────────────────────────────────────────────────
+  //
+  // Arriba la semana que viene (lo esperado y su porqué), luego el año
+  // hasta ayer en tres cifras y el Net de cada mes con la raya del año
+  // pasado donde lo hay. Lo que no está cargado se dice, no se rellena.
+  // Se lee al entrar en la pestaña (unas 700 filas: no al abrir Toast).
+  let _ano = null;   // { estado: 'leyendo' | 'listo' | 'error', R, error }
+  function leerAno() {
+    const VA = window.BarStockVentasAno;
+    const yo = _ano = { estado: 'leyendo' };
+    VA.cargar().then(R => { yo.estado = 'listo'; yo.R = R; }, e => { yo.estado = 'error'; yo.error = String((e && e.message) || e); })
+      .then(() => { if (_ano === yo && _el && _vista === 'ano') pintar(); });
+  }
+  const dineroC = (n) => {
+    const v = Math.abs(Number(n) || 0), s = n < 0 ? '−' : '';
+    return v >= 1e6 ? s + '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? s + '$' + Math.round(v / 1e3) + 'K' : s + dinero0(v);
+  };
+  const etSemana = (a, b) => fechaCorta(a) + ' – ' + (a.slice(5, 7) === b.slice(5, 7) ? String(Number(b.slice(8))) : fechaCorta(b));
+  const pctVs = (a, b) => (a >= b ? '↗ ' : '↘ ') + Math.abs(Math.round((a / b - 1) * 100)) + '%';
+
+  function htmlAno() {
+    if (!_ano || _ano.estado === 'leyendo') return '<div class="m-trip-car"><p class="m-tsc-p">Reading the year…</p></div>';
+    if (_ano.estado === 'error') return `<div class="m-trip-car"><p class="m-tsc-p">Couldn't read the year: ${esc(_ano.error)}</p>
+      <button type="button" class="m-ts-pill" data-varetry>Try again</button></div>`;
+    const R = _ano.R, yp = R.anioPrev, S = R.siguiente;
+
+    // La semana que viene.
+    let sig;
+    const cab = `<div class="m-tsc-k"><span>Next week · ${esc(etSemana(S.desde, S.hasta))}</span><small>vs ${yp}</small></div>`;
+    if (S.estado !== 'listo') {
+      sig = `${cab}<p class="m-tsc-p">The same week of ${yp} isn't loaded (${S.faltan} of 7 days missing): there is nothing to compare it with yet.</p>`;
+    } else {
+      const f = S.factor && S.factor.net;
+      const pill = f ? `<em class="m-ts-pill ${f >= 1 ? 'm-ts-up' : 'm-ts-dn'}">${pctVs(f, 1)} this year's pace</em>`
+        : '<em class="m-ts-pill">No trend yet</em>';
+      const porque = f
+        ? `${yp}, the same week (${esc(etSemana(S.prevDesde, S.prevHasta))}): ${dinero0(S.prev.net)}. The last ${S.semanasTend} full weeks ran ${Math.abs(Math.round((f - 1) * 100))}% ${f >= 1 ? 'above' : 'below'} the same weeks of ${yp}.`
+        : `${yp}, the same week (${esc(etSemana(S.prevDesde, S.prevHasta))}), as it was. This year's pace comes in with ${R.MIN_TEND} full weeks to compare against ${yp} (${S.semanasTend} so far).`;
+      const dif = S.difLicor == null ? '' : Math.round(S.difLicor) === 0 ? ' · same as a usual week'
+        : ` · ${S.difLicor >= 0 ? '+' : '−'}${dinero0(Math.abs(S.difLicor))} vs a usual week`;
+      sig = `${cab}<div class="m-ts-hero m-va-hero"><b>≈ ${dinero0(S.esperado.net)}</b></div>${pill}
+        <p class="m-tsc-p">${porque}</p>
+        <div class="m-va-lw"><b>Liquor &amp; wine ≈ ${dinero0(S.esperado.licor)}</b>${dif}</div>`;
+    }
+
+    // El año y el mes hasta ayer.
+    const vs = (c) => c.prev && c.prev.net ? ` <em class="${c.net >= c.prev.net ? 'up' : 'dn'}">${pctVs(c.net, c.prev.net)}</em>` : '';
+    const vsL = (c) => c.prev && c.prev.licor ? ` <em class="${c.licor >= c.prev.licor ? 'up' : 'dn'}">${pctVs(c.licor, c.prev.licor)}</em>` : '';
+    const desde = R.ytd.desde > R.anio + '-01-01' ? ' since ' + fechaCorta(R.ytd.desde) : ' so far';
+    const cifs = `<div class="m-tsc-cifs">
+      <div><b>${dineroC(R.ytd.net)}</b>${R.anio}${desde}${vs(R.ytd)}</div>
+      <div><b>${dineroC(R.ytd.licor)}</b>liquor &amp; wine${vsL(R.ytd)}</div>
+      <div><b>${dineroC(R.mes.net)}</b>${R.mes.anio === R.anio ? '' : R.mes.anio + ' '}${esc(window.BarStockVentasAno.MES[R.mes.mes])} so far${vs(R.mes)}</div>
+    </div>`;
+
+    // El Net de cada mes, con la raya del año pasado donde está entero.
+    const tope = Math.max(1e-9, ...R.meses.map(m => Math.max(m.net || 0, m.prev || 0)));
+    const pct = (n) => Math.max(0, Math.min(100, (n / tope) * 100)).toFixed(1) + '%';
+    const barras = R.meses.map(m => m.futuro || m.net == null ? '<div class="m-ts-b fut" aria-hidden="true"></div>'
+      : `<div class="m-ts-b${m.actual ? ' on' : ''}" aria-label="${m.nombre} ${R.anio}: ${dinero0(m.net)}${m.actual ? ' so far' : ''}${m.prev != null ? ` · ${yp}: ${dinero0(m.prev)}` : ''}">
+          <i style="height:${pct(m.net)}"></i>${m.prev != null ? `<u style="bottom:${pct(m.prev)}"></u>` : ''}</div>`).join('');
+    const nota = !R.anoPasadoDesde ? `${yp} isn't loaded: its dashes appear as Toast's history comes in.`
+      : R.anoPasadoDesde > yp + '-01-01' ? `${yp} is loaded from ${fechaCorta(R.anoPasadoDesde)}, ${yp}: a month gets its dash once all its days are in.`
+      : `The dashes: ${yp}, the same month (this month, the same days).`;
+    const meses = `<div class="m-tsc-k m-va-k"><span>Net by month</span><small>${R.anio} · dashes ${yp}</small></div>
+      <div class="m-ts-g m-va-g">${barras}</div>
+      <div class="m-ts-d m-va-d">${R.meses.map(m => `<span class="${m.futuro ? 'fut' : m.actual ? 'on' : ''}">${m.nombre[0]}</span>`).join('')}</div>
+      <p class="m-tsc-p">${esc(nota)}</p>`;
+
+    return `<div class="m-trip-car m-va-sig">${sig}</div><div class="m-trip-car">${cifs}${meses}</div>`;
   }
 
   // Week: lo normal de cada día (la raya de las barras) y las semanas.
@@ -297,7 +374,8 @@
   function alTocar(ev) {
     const TS = window.BarStockToastSales;
     const t = ev.target.closest('[data-vt]');
-    if (t) { if (t.dataset.vt !== _vista) { _vista = t.dataset.vt; pintar(); } return; }
+    if (t) { if (t.dataset.vt !== _vista) { _vista = t.dataset.vt; if (_vista === 'ano' && _ano && _ano.estado === 'error') _ano = null; pintar(); } return; }
+    if (ev.target.closest('[data-varetry]')) { _ano = null; return pintar(); }
     const b = ev.target.closest('[data-vd]');
     if (b) { const k = Number(b.dataset.vd); _dia = _dia === k ? 'sem' : k; return pintar(); }
     if (ev.target.closest('[data-vsemt]')) { _dia = 'sem'; return pintar(); }

@@ -1,14 +1,68 @@
 [
   {
-    "build": "20261216-145358",
+    "build": "20261216-150732",
+    "items": [
+      "Phone: same glass look, smoother scrolling"
+    ]
+  },
+  {
+    "build": "20261216-145748",
     "items": [
       "Invoices: Unlink keeps an invoice off every order"
     ]
   },
   {
-    "build": "20261216-143707",
+    "build": "20261216-144055",
     "items": [
       "Fix: a small receipt no longer takes over a big order"
+    ]
+  },
+  {
+    "build": "20261216-141305",
+    "items": [
+      "Opens faster: your phone keeps the app's files"
+    ]
+  },
+  {
+    "build": "20261216-141119",
+    "items": [
+      "Opens faster: Excel and PDF load only when you export"
+    ]
+  },
+  {
+    "build": "20261216-135923",
+    "items": [
+      "Phone: top blur starts right at the header's edge"
+    ]
+  },
+  {
+    "build": "20261216-135545",
+    "items": [
+      "Phone: menu bar glass a little darker (option 4)"
+    ]
+  },
+  {
+    "build": "20261216-135238",
+    "items": [
+      "Phone: clear glass menu bar, content shows through"
+    ]
+  },
+  {
+    "build": "20261216-134259",
+    "items": [
+      "Phone: the bottom blur now starts right at the menu bar"
+    ]
+  },
+  {
+    "build": "20261216-132834",
+    "items": [
+      "Sold on the Home: tap its line to compare with last year"
+    ]
+  },
+  {
+    "build": "20261216-125459",
+    "items": [
+      "Toast: a Year tab, with what next week should bring"
     ]
   },
   {
@@ -129,69 +183,6 @@
     "build": "20261213-111932",
     "items": [
       "Pour·IQ Full list: tabs and vendors stay put"
-    ]
-  },
-  {
-    "build": "20261213-105108",
-    "items": [
-      "Pour·IQ button in the header, with what to review",
-      "Notifications moved to More"
-    ]
-  },
-  {
-    "build": "20261213-103340",
-    "items": [
-      "Pour·IQ on the phone: More › Pour·IQ",
-      "Desktop Pour·IQ: Review one by one up top",
-      "New review card: par now → new par"
-    ]
-  },
-  {
-    "build": "20261212-144204",
-    "items": [
-      "Greeting uses your own name in every location",
-      "People: give email sign-in accounts a name",
-      "Desktop: opening a sidebar section no longer freezes the app"
-    ]
-  },
-  {
-    "build": "20261212-132748",
-    "items": [
-      "Desktop Costs: the new design, same weeks as the phone",
-      "Desktop Costs: approve the week above the bottom bar",
-      "Classic cost report kept in Costs ⋯"
-    ]
-  },
-  {
-    "build": "20261212-131617",
-    "items": [
-      "Variance removed from the desktop",
-      "Count close: Variance step removed"
-    ]
-  },
-  {
-    "build": "20261212-125243",
-    "items": [
-      "Setup Products: Previous goes back a product",
-      "Setup Products: tap the vendor again to clear it"
-    ]
-  },
-  {
-    "build": "20261212-122414",
-    "items": [
-      "TripleSeat card: Refresh reads events again"
-    ]
-  },
-  {
-    "build": "20261212-120732",
-    "items": [
-      "Setup asks the par, big, as the first field"
-    ]
-  },
-  {
-    "build": "20261212-112516",
-    "items": [
-      "TripleSeat recognizes Jockey's bar packages"
     ]
   }
 ]

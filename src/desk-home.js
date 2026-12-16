@@ -359,7 +359,7 @@
       <div class="dkh-cf${o.tono ? ' dkh-' + esc(o.tono) : ''}">
         <div class="dkh-cf-k"><span>${o.logo || ''}${o.k}</span>${o.s ? `<i class="${o.sTono ? esc(o.sTono) : ''}">${o.s}</i>` : ''}</div>
         <b class="dkh-cf-v">${o.v}</b>
-        <div class="dkh-cf-d"><span>${o.d}</span>${btn ? `<button type="button" class="dkh-cf-b" data-cf="${esc(o.id)}"${o.off ? ' disabled' : ''}>${btn}</button>` : ''}</div>
+        <div class="dkh-cf-d"><span${o.vs ? ` class="m-cf-dvs" data-cf-vs="${esc(o.vs)}" role="button" tabindex="0" aria-label="${esc(o.vsLabel)}"` : ''}>${o.d}</span>${btn ? `<button type="button" class="dkh-cf-b" data-cf="${esc(o.id)}"${o.off ? ' disabled' : ''}>${btn}</button>` : ''}</div>
       </div>`;
   }
 
@@ -1040,6 +1040,8 @@
     const cf = (id) => _host.querySelector(`[data-cf="${id}"]`);
     if (cf('estante') && M.detalleEstante) cf('estante').onclick = () => M.detalleEstante();
     if (cf('ayer') && M.sincronizarHoy) cf('ayer').onclick = () => M.sincronizarHoy();
+    const vs = _host.querySelector('[data-cf-vs]');
+    if (vs && M.engancharVs) M.engancharVs(vs);
     engancharGasto();
     _host.querySelectorAll('[data-tx]').forEach(b => {
       b.onclick = () => {
