@@ -700,7 +700,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -718,7 +718,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -770,7 +770,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Review (y Retry, cuando falla el Sync) sigue amarillo SÓLIDO: es el
    * único que avisa de algo, y que sea el único sólido es lo que hace
    * que se vea primero. Con el id delante, para ganarle al cristal. */
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes) { position: relative; isolation: isolate; }
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone) { position: relative; isolation: isolate; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo)::before { z-index: -1; }
   body.m-shell #mScreens .m-cf-am .m-cf-b { background: #fcd34d; border-color: #fcd34d; color: #3b2a04; }
 
@@ -883,7 +883,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
@@ -7469,7 +7469,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * orden, elegir o cambiar botella, "Not mine", desenlazar, buscar y
    * esconder; y la campana (revisar y aplicar precios, descartar). */
   html.bs-sin-facturas #mScreens :is(#mhPrec, .m-hprec-n),
-  html.bs-sin-facturas #mScreens :is(#miOrdOn, #miOrdOff, .m-iatar-s, .m-ichg, .m-isug, .m-irow2, .m-ibus, .m-idanger),
+  html.bs-sin-facturas #mScreens :is(#miOrdOn, #miOrdOff, #miOrdNone, .m-iatar-s, .m-ichg, .m-isug, .m-irow2, .m-ibus, .m-idanger),
   html.bs-sin-facturas #moCuerpo :is([data-otra], [data-no], [data-unlink]),
   html.bs-sin-facturas #mNotifPanel :is(.m-nf-go, #mnfGo, .m-nf-nota, .m-nf-x),
   /* Toast: Wine from Toast (su raíz es .m-tw sin .m-tl ni .m-rc) y

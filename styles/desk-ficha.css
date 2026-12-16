@@ -1916,7 +1916,7 @@
   }
 
   /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg) {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
@@ -1929,7 +1929,7 @@
       inset 0 0 16px rgba(255,255,255,.08),
       0 6px 18px rgba(0,0,0,.28);
   }
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before {
     content: '';
     position: absolute;
@@ -1943,7 +1943,7 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes) {
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone) {
     position: relative;
     isolation: isolate;
   }

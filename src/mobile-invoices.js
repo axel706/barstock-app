@@ -243,6 +243,10 @@
   // Esto no afina el automatico: lo deja en paz y anade una forma de
   // que la persona que estuvo ahi lo diga. Un enlace a mano gana
   // sobre cualquier regla — ver `src/mobile-history.js`.
+  // La orden que no existe de Unlink: la de order-receipts, para que
+  // las dos digan lo mismo (sin él, el valor de siempre).
+  const SIN_ORDEN = (window.BarStockOrderReceipts && window.BarStockOrderReceipts.SIN_ORDEN) || 'none';
+
   async function cargarEnlaceOrden() {
     if (_enlaceOrden) return _enlaceOrden;
     const { url, key } = cfg();
@@ -323,17 +327,6 @@
       throw e;
     }
     (await cargarEnlaceOrden()).porFactura.set(String(facturaId), String(ordenId));
-  }
-
-  async function quitarEnlaceOrden(facturaId) {
-    const { url, key } = cfg();
-    const locId = await locationId();
-    const res = await fetch(
-      `${url}/rest/v1/invoice_order_links?location_id=eq.${locId}` +
-      `&order_id=eq.${encodeURIComponent(String(facturaId))}`,
-      { method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}` } });
-    if (!res.ok) throw new Error(await res.text());
-    (await cargarEnlaceOrden()).porFactura.delete(String(facturaId));
   }
 
   function desdeCiclo() {
@@ -945,6 +938,17 @@
       '</div>';
     }
 
+    // Unlink la dejó sin orden a propósito (order-receipts.SIN_ORDEN):
+    // cuenta suelta hasta que se enlace a mano a la suya.
+    if (atada === SIN_ORDEN) {
+      return '<div class="m-iatar">' +
+        '<div class="m-iatar-t"><i class="ti ti-unlink" aria-hidden="true"></i> Not linked to any order</div>' +
+        '<div class="m-iatar-s">You unlinked it. It counts on its own until you link it to its order.</div>' +
+        '<button type="button" class="m-ialt" id="miOrdOn">' +
+          '<i class="ti ti-link" aria-hidden="true"></i> Link to an order</button>' +
+      '</div>';
+    }
+
     if (atada) {
       const o = d.ordenes.find(x => String(x.id) === atada);
       return '<div class="m-iatar on">' +
@@ -967,6 +971,12 @@
         '<i class="ti ti-link" aria-hidden="true"></i> Link to an order</button>' +
       '<div class="m-iatar-s">For when the invoice comes from a different ' +
         'vendor than the order — a store run, say.</div>' +
+      // Unlink sin enlace: el reparto le da la factura por producto a la
+      // orden más nueva que lo pidió, y así se le quita (Axel,
+      // 2026-12-16: "una opción para unlink").
+      '<button type="button" class="m-ialt" id="miOrdNone">' +
+        '<i class="ti ti-unlink" aria-hidden="true"></i> Unlink from orders</button>' +
+      '<div class="m-iatar-s">For an invoice the app gave to the wrong order. It counts on its own until you link it.</div>' +
       (hayAntes ? '<button type="button" class="m-ialt" id="miAntes">' +
         '<i class="ti ti-history" aria-hidden="true"></i> It arrived before the count</button>' +
         '<div class="m-iatar-s">It came with an order from an earlier cycle and was already on the shelf when you counted. ' +
@@ -1282,10 +1292,13 @@
       };
     });
 
-    const off = host.querySelector('#miOrdOff');
+    // Unlink se QUEDA (Axel, 2026-12-16): borrar la fila devolvía la
+    // factura al reparto por producto y al automático, que la volvían a
+    // pegar a la misma orden. Se guarda como "sin orden" (SIN_ORDEN).
+    const off = host.querySelector('#miOrdOff') || host.querySelector('#miOrdNone');
     if (off) off.onclick = async () => {
       off.disabled = true;
-      try { await quitarEnlaceOrden(_abierta); pintar(host); }
+      try { await guardarEnlaceOrden(_abierta, SIN_ORDEN); pintar(host); }
       catch (e) {
         // Antes esto se tragaba el error: el boton volvia a estar
         // disponible, el enlace seguia ahi, y la pantalla no decia

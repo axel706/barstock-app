@@ -416,5 +416,18 @@
     return out.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : b.total - a.total));
   }
 
-  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA };
+  // ── "Esta factura no es de ninguna orden" (Axel, 2026-12-16) ─────────
+  //
+  // Un recibo de tienda de 4 Casa Noble, de una compra que no se apuntó
+  // en la app, se lo quedaba CT-0244 de LOOP por producto (el reparto le
+  // da cada recibo a la orden más nueva que pidió ese producto), y con
+  // él la orden entera contaba por factura: las otras 38 líneas, en 0.
+  // Unlink en la factura guarda en invoice_order_links esta orden que no
+  // existe. El recibo queda reservado para ella (`reservado`, arriba), así
+  // que ninguna orden lo reclama y cuenta suelto, como lo comprado sin
+  // pedido; el automático tampoco lo toca (ya tiene fila). Se quita
+  // enlazándola a mano a su orden de verdad.
+  const SIN_ORDEN = 'none';
+
+  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN };
 })();

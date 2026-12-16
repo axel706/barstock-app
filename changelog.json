@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-145358",
+    "items": [
+      "Invoices: Unlink keeps an invoice off every order"
+    ]
+  },
+  {
     "build": "20261216-143707",
     "items": [
       "Fix: a small receipt no longer takes over a big order"
@@ -186,12 +192,6 @@
     "build": "20261212-112516",
     "items": [
       "TripleSeat recognizes Jockey's bar packages"
-    ]
-  },
-  {
-    "build": "20261212-105032",
-    "items": [
-      "Setup: a pasted Toast GUID connects the restaurant"
     ]
   }
 ]
