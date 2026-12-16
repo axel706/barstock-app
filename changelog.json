@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-152227",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20261216-150732",
     "items": [
       "Phone: same glass look, smoother scrolling"
@@ -177,12 +183,6 @@
     "build": "20261213-112908",
     "items": [
       "Pour·IQ Not changing: tabs stay put"
-    ]
-  },
-  {
-    "build": "20261213-111932",
-    "items": [
-      "Pour·IQ Full list: tabs and vendors stay put"
     ]
   }
 ]
