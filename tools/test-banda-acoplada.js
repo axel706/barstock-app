@@ -380,7 +380,7 @@ if (SRC) {
     prueba('la lista lleva su propio scroll', sc.classList.contains('m-dock-scroll') && sc.classList.contains('m-dock-con-titulo'));
     prueba('pestañas y filtro van pegados (sticky), sin copia', blo.classList.contains('m-dock-pegado') && !w.document.querySelector('#mDock .m-searchbar'));
     prueba('con su desenfoque dentro, detrás de ellos', !!velo && blo.firstElementChild === velo);
-    prueba('que es la escalera de seis capas', !!velo && velo.classList.contains('m-dock-esc') && velo.querySelectorAll(':scope > i').length === 6);
+    prueba('que es la escalera de cuatro capas', !!velo && velo.classList.contains('m-dock-esc') && velo.querySelectorAll(':scope > i').length === 4);
     prueba('el header tiene el título de la pantalla', !!bt && bt.textContent === 'Inventory' && band.classList.contains('m-con-titulo'));
     prueba('en reposo: el logo, el título grande entero y sin desenfoque', q() === '0' && tit.style.opacity === '' && velo.style.getPropertyValue('--m-dock-o') === '0',
       [q(), tit.style.opacity, velo.style.getPropertyValue('--m-dock-o')].join(' | '));
@@ -537,18 +537,18 @@ if (SRC) {
     // lugar". Era un solo desenfoque de 22 px recortado con una máscara
     // que lo hacía transparente hacia abajo: eso mezcla lo nítido con lo
     // muy borroso, no desenfoca poco a poco. Progresivo es la escalera
-    // de la banda: seis capas, cada una con más radio que la anterior y
-    // recortada a su franja.
+    // de la banda: cuatro capas (seis hasta el 2026-12-16), cada una con
+    // más radio que la anterior y recortada a su franja.
     const css = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const radios = [];
-    for (let n = 1; n <= 6; n++) {
+    for (let n = 1; n <= 4; n++) {
       const m = new RegExp('\\.m-dock-esc\\s*>\\s*i:nth-child\\(' + n + '\\)\\s*\\{([^}]*)\\}').exec(css);
       const r = m && /backdrop-filter\s*:\s*blur\((\d+)px\)/.exec(m[1]);
       radios.push(r ? Number(r[1]) : null);
       if (n === 1) prueba('cada capa va recortada a su franja', !!m && /mask-image/.test(m[1]));
     }
-    prueba('seis capas con radio creciente', radios.every((r, i) => r !== null && (i === 0 || r > radios[i - 1])), JSON.stringify(radios));
-    prueba('de casi nada a mucho', radios[0] <= 2 && radios[5] >= 20, JSON.stringify(radios));
+    prueba('cuatro capas con radio creciente', radios.every((r, i) => r !== null && (i === 0 || r > radios[i - 1])), JSON.stringify(radios));
+    prueba('de casi nada a mucho', radios[0] <= 2 && radios[3] >= 20 && !new RegExp('\\.m-dock-esc\\s*>\\s*i:nth-child\\(5\\)').test(css), JSON.stringify(radios));
     const cont = /\.m-dock-blur\s*\{([^}]*)\}/.exec(css), velo = /\.m-dock-velo\s*\{([^}]*)\}/.exec(css);
     prueba('el contenedor del Home y Buscar ya no desenfoca de un golpe', !!cont && !/backdrop-filter/.test(cont[1]));
     prueba('ni el de Inventory', !!velo && !/backdrop-filter/.test(velo[1]));
@@ -558,7 +558,7 @@ if (SRC) {
     w.BarStockBandDock.enganchar({ pantalla: p.host, barra: p.bus, desvanecer: [p.fila] });
     mover(w, p, 400);
     const d = w.document.querySelector('#mDock .m-dock-blur');
-    prueba('Home y Buscar: seis capas en el desenfoque acoplado', !!d && d.classList.contains('m-dock-esc') && d.querySelectorAll(':scope > i').length === 6);
+    prueba('Home y Buscar: cuatro capas en el desenfoque acoplado', !!d && d.classList.contains('m-dock-esc') && d.querySelectorAll(':scope > i').length === 4);
     const src = fs.readFileSync(path.join(RAIZ, 'src/band-dock.js'), 'utf8');
     prueba('Inventory: la misma escalera, no otra copia', (src.match(/ESCALERA/g) || []).length >= 3);
   }
