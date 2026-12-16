@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-171104",
+    "items": [
+      "Do we have bar stays sharp as it docks"
+    ]
+  },
+  {
     "build": "20261216-170106",
     "items": [
       "Lighter bottom menu while scrolling"
@@ -175,12 +181,6 @@
     "items": [
       "Selling fast: more than 3 come in 1 or 2 alerts listing all",
       "Alerts name every product, no \"and N more\""
-    ]
-  },
-  {
-    "build": "20261213-194237",
-    "items": [
-      "Alerts: each automatic check, its time and result"
     ]
   }
 ]
