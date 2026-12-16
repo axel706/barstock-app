@@ -139,6 +139,12 @@ const MC = fs.existsSync(path.join(RAIZ, 'src/mobile-counts.js')) ? leer('src/mo
   prueba('la cascada: a dónde se fueron las botellas', /Where the bottles went/.test(elB.textContent));
   delete w.BarStockGuest;
 
+  // Las ~190 tarjetas de productos de un reporte: fuera de la pantalla no
+  // se maquetan (2026-12-16), con un alto de reserva para que el scroll
+  // no salte.
+  const hoja = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8');
+  prueba('las tarjetas de producto del reporte llevan content-visibility', /\.m-conteos \.m-cnt-pr \{ content-visibility: auto; contain-intrinsic-size: auto [^;]+; \}/.test(hoja));
+
   console.log(mal ? `\n${mal} MAL de ${ok + mal}` : `\ntodo bien   ·   ${ok} comprobaciones`);
   process.exit(mal ? 1 : 0);
 })();
