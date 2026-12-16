@@ -77,6 +77,13 @@
   #dkHome .dkh-cf-v .m-cf-u { font-size: .55em; font-weight: 700; letter-spacing: 0; opacity: .7; }
   #dkHome .dkh-cf-d { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: #a9bacd; min-height: 28px; }
   #dkHome .dkh-cf-d > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Sold: lo normal o el año pasado, con un clic (la regla del teléfono,
+   * mobile-app.css, vive dentro de su @media). */
+  #dkHome .dkh-cf-d > span.m-cf-dvs { overflow: visible; position: relative; cursor: pointer; padding-bottom: 2px; }
+  #dkHome .m-cf-vt { display: block; overflow: hidden; text-overflow: ellipsis; }
+  #dkHome .m-cf-pts { position: absolute; left: 0; bottom: -6px; display: flex; gap: 3px; pointer-events: none; }
+  #dkHome .m-cf-pts b { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .35; }
+  #dkHome .m-cf-pts b.on { opacity: 1; }
   #dkHome .m-cf-live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 5px; vertical-align: 1px; }
   #dkHome .m-cf-sube { color: #4ade80; font-weight: 800; }
   #dkHome .m-cf-baja { color: #f87171; font-weight: 800; }

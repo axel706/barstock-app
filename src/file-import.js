@@ -44,7 +44,15 @@ function rowsFromWorkbook(data, preferIN=true){
   const ws = wb.Sheets[sheetName];
   return {rows:XLSX.utils.sheet_to_json(ws, {defval:''}), sheetName};
 }
+// XLSX ya no viene cargada de entrada (src/librerias.js, 2026-12-16): se
+// pide aquí, antes de leer. parseFile ya era una promesa, así que quien
+// la llama no cambia. Sin librerias.js (una prueba con su XLSX de
+// mentira), como antes.
 function parseFile(file, preferIN=true){
+  const lib = window.BarStockLibs ? window.BarStockLibs.cargar('xlsx') : Promise.resolve();
+  return lib.then(() => leerArchivo(file, preferIN));
+}
+function leerArchivo(file, preferIN){
   return new Promise((resolve,reject)=>{
     const reader = new FileReader();
     reader.onload = e => {

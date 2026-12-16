@@ -37,11 +37,11 @@
        Fuera de producción, src/icono-dev.js (justo tras el favicon) lo
        cambia por el plano de assets/icons/dev/ y manifest-dev.json. -->
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=4">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- Excel, PDF y JPG (xlsx, jspdf con autotable, html2canvas): ya no
+       van aquí como <script> que el teléfono bajaba y compilaba en cada
+       arranque (~1 MB) antes de pintar nada. Las pide src/librerias.js
+       la primera vez que se exporta o se lee un archivo (2026-12-16). -->
+  <script src="src/librerias.js?v=lib1"></script>
 
 <script src="src/config.js?v=account-wjm-1"></script>
 <script src="src/bartender-id.js?v=bid1"></script>
@@ -98,12 +98,12 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp369">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp377">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
   <link rel="stylesheet" href="styles/desk-shell.css?v=dk23">
-  <link rel="stylesheet" href="styles/desk-home.css?v=dkh24">
+  <link rel="stylesheet" href="styles/desk-home.css?v=dkh25">
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
@@ -162,7 +162,7 @@
 
      Por qué: el login se pinta desde el primer fotograma a propósito (si
      no, se veía la app sin sesión; ver styles/auth.css) y auth.js sólo lo
-     quitaba tras el `load` de la página (que espera a xlsx, jspdf, las
+     quitaba tras el `load` de la página (que esperaba entonces a xlsx, jspdf, las
      fuentes y todas las imágenes) y DESPUÉS de preguntarle a Supabase
      (getUser). Con el token caducado (pasa a la hora) son dos viajes:
      renovarlo y confirmarlo. Mientras, iOS le daba el foco a un campo.
@@ -515,7 +515,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261216-145358</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261216-150732</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -570,9 +570,9 @@
 <script src="src/state.js?v=7"></script>
 <script src="src/no-match.js?v=3"></script>
 <script src="src/order-compare.js?v=11"></script>
-<script src="src/order-export.js?v=2"></script>
+<script src="src/order-export.js?v=3"></script>
 <script src="src/data-tools.js?v=5"></script>
-<script src="src/file-import.js?v=3"></script>
+<script src="src/file-import.js?v=4"></script>
 <script src="src/item-save.js?v=4"></script>
 <script src="src/vendor-panel.js?v=2"></script>
 <script src="src/inventory-panel.js?v=2"></script>
@@ -661,7 +661,7 @@
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
 <script src="src/toast-usage.js?v=tu12"></script>
-<script src="src/mobile-shell.js?v=msh41"></script>
+<script src="src/mobile-shell.js?v=msh42"></script>
 <!-- El fondo elegido, en el acto (2026-12-14). Antes sólo se ponía en el
      `load` y tras preguntarle a Supabase, y mientras tanto se veía la
      foto vieja de fábrica. Aquí, en línea y justo después del armazón
@@ -704,13 +704,14 @@
 <!-- Arreglar lo contado desde Counts (el lápiz; teléfono y escritorio). -->
 <script src="src/count-arreglo.js?v=ca3"></script>
 <script src="src/pdf-cabecera.js?v=1"></script>
-<script src="src/count-export.js?v=1"></script>
+<script src="src/count-export.js?v=2"></script>
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8e"></script>
-<script src="src/locaciones-hoy.js?v=lh4"></script>
+<script src="src/locaciones-hoy.js?v=lh5"></script>
 <script src="src/morning-report.js?v=mr8j"></script>
-<script src="src/mobile-sales.js?v=msl7"></script>
+<script src="src/ventas-ano.js?v=va2"></script>
+<script src="src/mobile-sales.js?v=msl8"></script>
 <!-- La cabecera de producto que comparten la ficha de busqueda y la
      hoja de Inventory. Va ANTES que las dos: ambas la piden al
      dibujar, y sin ella una se cae al respaldo de texto. -->
@@ -733,13 +734,13 @@
      del conteo de cierre y el tope de ±2 viven aqui y en ningun otro
      sitio. -->
 <script src="src/product-weeks.js?v=pw2"></script>
-<script src="src/band-dock.js?v=dock17"></script>
+<script src="src/band-dock.js?v=dock19"></script>
 <script src="src/mobile-running-out.js?v=mro14"></script>
 <!-- TripleSeat: la semana de eventos en una pantalla (la abre la
      tarjeta del Home): antes de mobile-home, que la usa. -->
 <script src="src/mobile-tripleseat.js?v=mt5"></script>
 <script src="src/mobile-locations.js?v=mlc5"></script>
-<script src="src/mobile-home.js?v=mh112"></script>
+<script src="src/mobile-home.js?v=mh113"></script>
 <script src="src/mobile-search.js?v=m38"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
 <script src="src/mobile-inventory.js?v=m30"></script>
@@ -775,7 +776,7 @@
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
-<script src="src/mobile-counts.js?v=mc5"></script>
+<script src="src/mobile-counts.js?v=mc6"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal10"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
@@ -791,7 +792,7 @@
 <script src="src/orders-cloud.js?v=oc5"></script>
 <script src="src/order-history-ui.js?v=ohu3"></script>
 <script src="src/onboarding.js?v=onb6"></script>
-    <script src="src/email-order.js?v=eo9"></script>
+    <script src="src/email-order.js?v=eo10"></script>
 <script src="src/email-cost-report.js?v=ecr2"></script>
 <script src="src/sender-profile-cloud.js"></script>
 <script src="src/settings-sender-profile.js"></script>
@@ -800,7 +801,7 @@
 <script src="src/place-order.js?v=po2"></script>
 <script src="src/quick-order.js?v=qo4"></script>
 <script src="src/cost-report-cloud.js"></script>
-<script src="src/cost-report.js?v=5"></script>
+<script src="src/cost-report.js?v=6"></script>
 <script src="src/cost-report-steps.js?v=snap2"></script>
 
 <!-- BARSTOCK ORDERS REALTIME CLEAN START -->
@@ -858,7 +859,7 @@
 </script>
 
 <script src="src/session-cutoff.js?v=sc1"></script>
-<script src="src/auth.js?v=gate13"></script>
+<script src="src/auth.js?v=gate14"></script>
 <script src="src/pin-login.js?v=pin7"></script>
 <script src="src/wipe-location.js?v=wipe2"></script>
 <script src="src/admin-panel.js?v=adm6"></script>
@@ -887,7 +888,7 @@
 <script src="src/desk-tripleseat.js?v=dktr6"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn9"></script>
+<script src="src/desk-counts.js?v=dkn10"></script>
 <!-- Reports › Costs del escritorio, con el diseño nuevo: dentro de
      #costReportSection (el Cost Report de siempre sigue ahí, en ⋯ ›
      Classic report). Los datos y el aprobar, de mobile-costs.js (más
@@ -929,7 +930,7 @@
 <script src="src/desk-shell.js?v=dk21"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh26"></script>
+<script src="src/desk-home.js?v=dkh27"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
 <script src="src/desk-alta.js?v=dal16"></script>

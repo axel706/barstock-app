@@ -90,13 +90,13 @@
     _banda = document.createElement('header');
     _banda.id = 'mBand';
     _banda.className = 'm-band';
-    // La escalera del desenfoque progresivo. Seis capas vacías: cada
+    // La escalera del desenfoque progresivo. Cuatro capas vacías: cada
     // una desenfoca más que la anterior y la CSS la recorta a su
     // franja con una máscara. Van primero en el DOM para que el logo y
     // los botones queden por encima.
     _banda.innerHTML =
       '<span class="m-blur" aria-hidden="true">' +
-        '<i></i><i></i><i></i><i></i><i></i><i></i>' +
+        '<i></i><i></i><i></i><i></i>' +
       '</span>' +
       // El punto es un círculo, no un carácter. Ver el brandbook: es la
       // regla que más se incumple.
@@ -158,7 +158,8 @@
     document.body.appendChild(_host);
 
     // La misma escalera de desenfoque que la banda de arriba, abajo.
-    // Seis capas vacías: cada una desenfoca más que la anterior y la
+    // Cuatro capas vacías (eran seis hasta el 2026-12-16, ver .m-blur):
+    // cada una desenfoca más que la anterior y la
     // CSS la recorta a su franja. Va ANTES de la barra en el DOM y
     // con menos z-index — es el suelo sobre el que la barra se apoya,
     // no parte de ella, y así la barra no se desenfoca a sí misma.
@@ -166,7 +167,7 @@
     suelo.id = 'mFloor';
     suelo.className = 'm-floor';
     suelo.setAttribute('aria-hidden', 'true');
-    suelo.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>';
+    suelo.innerHTML = '<i></i><i></i><i></i><i></i>';
     document.body.appendChild(suelo);
 
     _barra = document.createElement('nav');
