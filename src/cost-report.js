@@ -586,6 +586,12 @@
     const wineCogs = d.wineSales > 0 ? (d.totalWine / d.wineSales) * 100 : 0;
     const liquorCogs = d.liquorSales > 0 ? (d.totalLiquor / d.liquorSales) * 100 : 0;
 
+    // jsPDF ya no viene cargada de entrada (src/librerias.js, 2026-12-16).
+    // Sin conexión, que lo diga como los demás avisos del reporte.
+    if (window.BarStockLibs) {
+      try { await window.BarStockLibs.cargar('pdf'); }
+      catch (e) { alert(e.message); return; }
+    }
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'pt', format: 'letter' });
     const pageW = pdf.internal.pageSize.getWidth();

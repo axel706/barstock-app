@@ -388,6 +388,15 @@
   // archivo falla no sale ninguno, y el error dice cuál.
   async function exportar(rep, que) {
     if (!rep) throw new Error('Open a count first.');
+    // Las librerías ya no vienen cargadas (src/librerias.js): se piden
+    // aquí. preparar() las empezó a pedir al abrir el menú de exportar,
+    // así que lo normal es que ya estén y la hoja de compartir del iPhone
+    // reciba el toque todavía fresco.
+    const L = window.BarStockLibs;
+    if (L) {
+      if (que === 'pdf' || que === 'ambos') await L.cargar('pdf');
+      if (que === 'xlsx' || que === 'ambos') await L.cargar('xlsx');
+    }
     const archivos = [];
     if (que === 'pdf' || que === 'ambos') archivos.push(pdf(rep));
     if (que === 'xlsx' || que === 'ambos') archivos.push(excel(rep));
@@ -395,5 +404,12 @@
     return entregar(archivos);
   }
 
-  window.BarStockCountExport = { OPCIONES, exportar, pdf, excel, hojaProductos, partes, usado, porQue, nombreBase, pdfTxt };
+  // Al abrir el menú de exportar (teléfono y escritorio): las dos
+  // librerías se empiezan a pedir mientras se elige.
+  function preparar() {
+    const L = window.BarStockLibs;
+    if (L) { L.preparar('pdf'); L.preparar('xlsx'); }
+  }
+
+  window.BarStockCountExport = { OPCIONES, exportar, preparar, pdf, excel, hojaProductos, partes, usado, porQue, nombreBase, pdfTxt };
 })();

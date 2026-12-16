@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-141119",
+    "items": [
+      "Opens faster: Excel and PDF load only when you export"
+    ]
+  },
+  {
     "build": "20261216-135923",
     "items": [
       "Phone: top blur starts right at the header's edge"
@@ -184,13 +190,6 @@
       "Desktop Costs: the new design, same weeks as the phone",
       "Desktop Costs: approve the week above the bottom bar",
       "Classic cost report kept in Costs ⋯"
-    ]
-  },
-  {
-    "build": "20261212-131617",
-    "items": [
-      "Variance removed from the desktop",
-      "Count close: Variance step removed"
     ]
   }
 ]

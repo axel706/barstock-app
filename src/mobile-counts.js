@@ -130,6 +130,9 @@
     const X = window.BarStockCountExport;
     if (!X || !_rep || document.getElementById('mSheet')) return;
     const rep = _rep;
+    // Mientras se elige PDF o Excel, sus librerías ya vienen en camino
+    // (src/librerias.js: no se cargan al abrir la app).
+    if (X.preparar) X.preparar();
     const hoja = document.createElement('div');
     hoja.className = 'm-sheet';
     // El id: las reglas de la hoja se apoyan en él para ganarle al radio
