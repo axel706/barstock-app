@@ -83,6 +83,16 @@
   // nunca quita nada.
   const MINIMO_SOLAPE = 0.60;   // al menos 3 de cada 5 productos
   const MINIMO_PUNTOS = 0.55;
+  // Y la factura tiene que traer al menos la mitad de los productos de la
+  // orden. Sin esto, un recibo de UN producto que está en una orden grande
+  // casaba al 100 % de solape y se quedaba con la orden entera: el
+  // 2026-12-16 un recibo de Fine Wine con 4 Casa Noble se llevó CT-0244 de
+  // LOOP (39 productos, 107 botellas), y con la orden enlazada a él el
+  // LIVE dio por no llegado todo lo demás (24 Tito's, E&J, Chablis…):
+  // Running out con 25 y On the shelf ~3 mil por debajo en Crown. Una
+  // factura que no se enlaza no se pierde: el reparto por producto se la
+  // da igual a la línea que la pidió.
+  const MINIMO_COBERTURA = 0.50;
   // Y si las dos mejores candidatas van parejas, tampoco. Elegir entre
   // dos empatadas es echarlo a suertes con cara de certeza.
   const MARGEN = 0.10;
@@ -224,6 +234,7 @@
       const porQueNo =
         !mejor                                   ? 'no hay ordenes en el ciclo'
         : mejor.solape < MINIMO_SOLAPE           ? 'pocos productos en comun'
+        : mejor.cobertura < MINIMO_COBERTURA     ? 'cubre poco de la orden'
         : mejor.puntos < MINIMO_PUNTOS           ? 'puntuacion baja'
         : (otra && mejor.puntos - otra.puntos < MARGEN) ? 'dos candidatas empatadas'
         : '';
@@ -298,6 +309,6 @@
 
   window.BarStockInvoiceOrderAuto = {
     proponer, escribir, puntuar, agruparFacturas, agruparOrdenes,
-    PESOS, MINIMO_SOLAPE, MINIMO_PUNTOS, MARGEN, DIAS_LEJOS
+    PESOS, MINIMO_SOLAPE, MINIMO_PUNTOS, MINIMO_COBERTURA, MARGEN, DIAS_LEJOS
   };
 })();
