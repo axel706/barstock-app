@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-155919",
+    "items": [
+      "Live updates wait until you stop scrolling"
+    ]
+  },
+  {
     "build": "20261216-155544",
     "items": [
       "Behind-the-scenes: smoother touch scrolling on the phone"
@@ -176,13 +182,6 @@
     "build": "20261213-131243",
     "items": [
       "Alerts: test with a real product or this morning's summary"
-    ]
-  },
-  {
-    "build": "20261213-124219",
-    "items": [
-      "Low-stock alerts on your phone (More › Notifications)",
-      "Pick runs out, summary, order day or selling fast"
     ]
   }
 ]
