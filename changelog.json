@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-145748",
+    "items": [
+      "Invoices: Unlink keeps an invoice off every order"
+    ]
+  },
+  {
     "build": "20261216-144055",
     "items": [
       "Fix: a small receipt no longer takes over a big order"
@@ -178,14 +184,6 @@
     "items": [
       "Pour·IQ button in the header, with what to review",
       "Notifications moved to More"
-    ]
-  },
-  {
-    "build": "20261213-103340",
-    "items": [
-      "Pour·IQ on the phone: More › Pour·IQ",
-      "Desktop Pour·IQ: Review one by one up top",
-      "New review card: par now → new par"
     ]
   }
 ]

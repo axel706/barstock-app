@@ -84,8 +84,8 @@
   "h": "27ceace68ce02870"
  },
  "src/cost-autofill.js": {
-  "v": "caf1",
-  "h": "ec04bab0fe82c9c3"
+  "v": "caf2",
+  "h": "83da5643c10b0d16"
  },
  "src/cost-report-steps.js": {
   "v": "snap2",
@@ -488,8 +488,8 @@
   "h": "6f94cfa1bc8b980c"
  },
  "src/mobile-invoices.js": {
-  "v": "miv35",
-  "h": "a72b0dd9007939a3"
+  "v": "miv36",
+  "h": "6d7f5046d1644346"
  },
  "src/mobile-locations.js": {
   "v": "mlc5",
@@ -612,8 +612,8 @@
   "h": "d47c41b78f692eb6"
  },
  "src/order-receipts.js": {
-  "v": "or7g",
-  "h": "0aaf47e32867d057"
+  "v": "or7h",
+  "h": "adecfe92abdbee2e"
  },
  "src/orders-cloud.js": {
   "v": "oc5",
@@ -924,8 +924,8 @@
   "h": "bb98638c81333ced"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf14",
-  "h": "54d25702dc4cab06"
+  "v": "dkf15",
+  "h": "7b08e80ab6e78642"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -996,8 +996,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp374",
-  "h": "c6fbf69e36a01538"
+  "v": "mapp376",
+  "h": "6b32a62d2348e633"
  },
  "styles/mobile.css": {
   "v": "mob5",
