@@ -628,11 +628,47 @@
     try { p.refrescar(caja); } catch (e) { console.warn('[movil] refrescar ' + _activa, e); }
   }
 
+  // ── El aviso de la nube espera a que pares de rodar ──────────────────
+  //
+  // Un cambio del inventario o de las órdenes repinta la pantalla de
+  // delante. Si llega con el dedo en la pantalla o con la lista todavía
+  // deslizándose, ese repintado cae a media inercia y se nota como un
+  // tirón (2026-12-16, "que se sienta más ágil"). Ahora espera a que el
+  // scroll lleve QUIETO_MS quieto y el dedo arriba; sin scroll, va al
+  // momento, como siempre. Varios avisos seguidos dan UN repintado. Lo
+  // demás que escucha esos avisos (el LIVE, el escritorio) no cambia, y
+  // los archivos de tiempo real tampoco: aquí sólo se decide CUÁNDO.
+  const QUIETO_MS = 250;
+  // Un dedo que nunca se levantó (la pantalla se bloqueó a media
+  // caricia) no puede dejar la pantalla sin repintar: a los DEDO_MAX
+  // deja de contar.
+  const DEDO_MAX = 8000;
+  let _ultimoScroll = 0, _dedo = 0, _pendienteNube = null;
+  const rodando = () => (_dedo && Date.now() - _dedo < DEDO_MAX) || Date.now() - _ultimoScroll < QUIETO_MS;
+  function alAvisoNube() {
+    if (!rodando()) { refrescarActiva(); return; }
+    if (_pendienteNube) return;
+    const revisar = () => {
+      if (rodando()) { _pendienteNube = setTimeout(revisar, QUIETO_MS); return; }
+      _pendienteNube = null;
+      refrescarActiva();
+    };
+    _pendienteNube = setTimeout(revisar, QUIETO_MS);
+  }
+
   function escucharNube() {
     const E = window.BarStockEvents;
     if (!E || !E.on) return;
-    E.on('inventoryUpdated', refrescarActiva);
-    E.on('ordersUpdated', refrescarActiva);
+    E.on('inventoryUpdated', alAvisoNube);
+    E.on('ordersUpdated', alAvisoNube);
+    // El scroll de cualquier lista (no sube: se escucha en captura) y el
+    // dedo. Sólo apuntan la hora: nada que maquetar.
+    const marca = () => { _ultimoScroll = Date.now(); };
+    document.addEventListener('scroll', marca, { passive: true, capture: true });
+    document.addEventListener('touchstart', () => { _dedo = Date.now(); }, { passive: true, capture: true });
+    const suelta = () => { _dedo = 0; marca(); };
+    document.addEventListener('touchend', suelta, { passive: true, capture: true });
+    document.addEventListener('touchcancel', suelta, { passive: true, capture: true });
   }
 
   // ── Gestos ───────────────────────────────────────────────────────────

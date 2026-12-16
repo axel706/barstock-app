@@ -62,7 +62,14 @@
 <script src="src/fondo.js?v=fd4"></script>
 <script src="src/login-background.js?v=lb4"></script>
 
-  <link rel="stylesheet" href="styles/theme.css?v=th4">
+  <!-- Manrope, la letra de la app y del logo: con un <link> y no con el
+       @import que tenía theme.css, que el navegador sólo veía al leer
+       esa hoja. Los preconnect abren antes la conexión con Google Fonts
+       (la hoja y los archivos de letra), que también usa Barlow. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles/theme.css?v=th5">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
   <!-- Fuera de producción, el icono y el nombre de develop. -->
   <script src="src/icono-dev.js?v=1"></script>
@@ -98,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp377">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp378">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -515,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261216-150732</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261216-155919</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -592,7 +599,7 @@
 <!-- Saltar la semana sin contar: antes que toast-usage (el LIVE sigue el
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
-<script src="src/focus-stats.js?v=cm6"></script>
+<script src="src/focus-stats.js?v=cm7"></script>
 <script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
@@ -606,7 +613,7 @@
 <script src="src/theoretical-usage.js?v=fix7"></script>
 <script src="src/chip-glow.js"></script>
 <script src="src/no-match-cloud.js"></script>
-<script src="src/typeface.js?v=tf1"></script>
+<script src="src/typeface.js?v=tf2"></script>
 <script src="src/auto-category.js?v=cat3"></script>
 <script src="src/item-shapes.js?v=shp2"></script>
 <script src="src/bottle-profiles.js?v=btl69"></script>
@@ -661,7 +668,7 @@
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
 <script src="src/toast-usage.js?v=tu12"></script>
-<script src="src/mobile-shell.js?v=msh42"></script>
+<script src="src/mobile-shell.js?v=msh43"></script>
 <!-- El fondo elegido, en el acto (2026-12-14). Antes sólo se ponía en el
      `load` y tras preguntarle a Supabase, y mientras tanto se veía la
      foto vieja de fábrica. Aquí, en línea y justo después del armazón
@@ -734,7 +741,7 @@
      del conteo de cierre y el tope de ±2 viven aqui y en ningun otro
      sitio. -->
 <script src="src/product-weeks.js?v=pw2"></script>
-<script src="src/band-dock.js?v=dock19"></script>
+<script src="src/band-dock.js?v=dock20"></script>
 <script src="src/mobile-running-out.js?v=mro14"></script>
 <!-- TripleSeat: la semana de eventos en una pantalla (la abre la
      tarjeta del Home): antes de mobile-home, que la usa. -->
@@ -863,7 +870,7 @@
 <script src="src/pin-login.js?v=pin7"></script>
 <script src="src/wipe-location.js?v=wipe2"></script>
 <script src="src/admin-panel.js?v=adm6"></script>
-<script src="src/sections.js?v=6"></script>
+<script src="src/sections.js?v=7"></script>
 <!-- Running out del escritorio: la pantalla de mobile-running-out.js
      (más arriba) en su .section-card. Antes que desk-shell.js, que vigila
      las secciones que encuentra al montar. -->

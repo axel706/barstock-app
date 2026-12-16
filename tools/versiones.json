@@ -36,8 +36,8 @@
   "h": "96bd74d64e6f085f"
  },
  "src/band-dock.js": {
-  "v": "dock19",
-  "h": "76637134cf41ff7b"
+  "v": "dock20",
+  "h": "eb30b4be748d3a0b"
  },
  "src/bar-packages.js": {
   "v": "bp8",
@@ -264,8 +264,8 @@
   "h": "3da356dcaf19b516"
  },
  "src/focus-stats.js": {
-  "v": "cm6",
-  "h": "65af16b205c047d4"
+  "v": "cm7",
+  "h": "742c56e2e216d681"
  },
  "src/fondo-selector.js": {
   "v": "1",
@@ -528,8 +528,8 @@
   "h": "2598bb78acff0a34"
  },
  "src/mobile-shell.js": {
-  "v": "msh42",
-  "h": "be7a5a6a271a37cf"
+  "v": "msh43",
+  "h": "059ad66968435a45"
  },
  "src/mobile-tabs.js": {
   "v": "m18",
@@ -704,8 +704,8 @@
   "h": "9a66be8df7bb0c50"
  },
  "src/sections.js": {
-  "v": "6",
-  "h": "997be11c92c90a89"
+  "v": "7",
+  "h": "d659db8254cd3a0a"
  },
  "src/sesion-rest.js": {
   "v": "sr2",
@@ -820,8 +820,8 @@
   "h": "01678711126f364d"
  },
  "src/typeface.js": {
-  "v": "tf1",
-  "h": "8fe14981c00c522e"
+  "v": "tf2",
+  "h": "09a1d2d4a5b72744"
  },
  "src/update-anim.js": {
   "v": "upd8",
@@ -996,8 +996,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp377",
-  "h": "f61fb20d593d157a"
+  "v": "mapp378",
+  "h": "3876516429e327d1"
  },
  "styles/mobile.css": {
   "v": "mob5",
@@ -1024,8 +1024,8 @@
   "h": "a020263e59371d51"
  },
  "styles/theme.css": {
-  "v": "th4",
-  "h": "5ee186a541106ea9"
+  "v": "th5",
+  "h": "6d9cd096b3fdeeca"
  },
  "styles/toast.css": {
   "v": "toast2",

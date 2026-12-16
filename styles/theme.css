@@ -1,4 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+/* Manrope ya no se pide aquí con @import: el navegador sólo la descubría
+   después de bajar y leer esta hoja (una espera en cadena). La pide el
+   index con un <link> y un preconnect, antes de esta hoja (2026-12-16). */
 :root{
       /* ── "Stock" viaja de verde a azul ─────────────────────────────
          El wordmark sale verde y aterriza en el azul del punto, que

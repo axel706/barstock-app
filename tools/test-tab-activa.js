@@ -169,9 +169,16 @@ grupo('lo que la barra tapa sigue siendo alcanzable');
   prueba('el contenido reserva sitio para la barra', pb >= hBar + 20,
     'reserva ' + pb + 'px para una barra de ' + hBar + 'px');
 
+  // El desenfoque de abajo EMPIEZA en el borde de arriba de la barra
+  // (Axel, 2026-12-16, #39: "debería empezar exactamente a la altura de
+  // la barra"): su alto es el de la barra entera, con su borde de 1 px
+  // arriba y abajo. Esta prueba pedía 10 px de más, que era el diseño de
+  // antes (78 px), y fallaba desde ese cambio sin que nada estuviera mal.
+  const borde = Number((/border:\s*(\d+)px/.exec(bar ? bar[1] : '') || [])[1] || 0);
+  const hTotal = hBar + borde * 2;
   const floor = Number((/\.m-floor\s*\{[^}]*height:\s*calc\((\d+)px/.exec(css) || [])[1] || 0);
-  prueba('el desenfoque la cubre', floor >= hBar + 10,
-    'suelo ' + floor + 'px para una barra de ' + hBar + 'px');
+  prueba('el desenfoque la cubre entera, desde su borde de arriba', floor === hTotal,
+    'suelo ' + floor + 'px para una barra de ' + hTotal + 'px');
   // Pasarse lo convierte en una banda oscura cruzando la pantalla,
   // que es el fallo que ya costó cuatro commits.
   prueba('pero no sube media pantalla', floor <= hBar + 40, floor + 'px');

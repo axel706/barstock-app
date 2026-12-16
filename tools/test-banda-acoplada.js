@@ -647,6 +647,16 @@ if (SRC) {
   }
 }
 
+{
+  // Si la lista tiene recorrido se mide UNA vez por gesto, al poner el
+  // dedo, no en cada touchmove (un listener no pasivo: el iPhone lo
+  // espera antes de mover la página). 2026-12-16.
+  const bd = fs.readFileSync(path.join(RAIZ, 'src/band-dock.js'), 'utf8');
+  const arr = (/function alArrastrar\(e\) \{([\s\S]*?)\n  \}/.exec(bd) || [])[1] || '';
+  prueba('alArrastrar no mide la lista en cada movimiento', !!arr && !/cabeMover\(|scrollHeight|clientHeight/.test(arr) && /cabeDelGesto\(/.test(arr));
+  prueba('se mide al poner el dedo (alTocar)', /function alTocar\(e\) \{\s*const a = _actual;\s*_gesto = /.test(bd));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
 })();
