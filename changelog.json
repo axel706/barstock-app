@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-152825",
+    "items": [
+      "Faster first paint: the app's font starts loading sooner"
+    ]
+  },
+  {
     "build": "20261216-152227",
     "items": [
       "Behind-the-scenes fixes"
@@ -177,12 +183,6 @@
     "build": "20261213-113648",
     "items": [
       "White background for the phone"
-    ]
-  },
-  {
-    "build": "20261213-112908",
-    "items": [
-      "Pour·IQ Not changing: tabs stay put"
     ]
   }
 ]
