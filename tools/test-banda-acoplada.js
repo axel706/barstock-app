@@ -221,7 +221,9 @@ if (SRC) {
     sc.scrollTop = 120; sc.dispatchEvent(new w.Event('scroll'));
     prueba('al bajar la lista: desenfoque debajo de la barra', acoplada(w));
     prueba('sin copia: la barra es la de verdad', !w.document.querySelector('#mDock .m-searchbar') && sb.style.visibility === '');
-    prueba('con el alto hasta 10 px bajo la barra, donde empieza nítido', w.document.getElementById('mDock').style.height === (D0 + 50 + 10) + 'px',
+    // Axel, 2026-12-16: el desenfoque empieza en el borde de la barra, no
+    // 10 px por debajo (BAJO = 0).
+    prueba('con el alto justo hasta el borde de la barra, donde empieza nítido', w.document.getElementById('mDock').style.height === (D0 + 50) + 'px',
       w.document.getElementById('mDock').style.height);
     sc.scrollTop = 0; sc.dispatchEvent(new w.Event('scroll'));
     prueba('arriba otra vez: sin desenfoque', !acoplada(w));

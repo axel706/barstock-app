@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-135923",
+    "items": [
+      "Phone: top blur starts right at the header's edge"
+    ]
+  },
+  {
     "build": "20261216-135545",
     "items": [
       "Phone: menu bar glass a little darker (option 4)"
@@ -185,13 +191,6 @@
     "items": [
       "Variance removed from the desktop",
       "Count close: Variance step removed"
-    ]
-  },
-  {
-    "build": "20261212-125243",
-    "items": [
-      "Setup Products: Previous goes back a product",
-      "Setup Products: tap the vendor again to clear it"
     ]
   }
 ]
