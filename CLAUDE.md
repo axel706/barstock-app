@@ -2417,7 +2417,11 @@ que miente.
    Toast, como siempre. Lo que falta (`porElegir`) cuenta el cóctel sin
    botella para su licor. La casa NO sigue a un renombre (la 038 no la
    conoce): la pantalla dice "Not in the inventory anymore". Los datos,
-   `src/toast-house.js`. Prueba: `test-licor-casa`.
+   `src/toast-house.js`. Prueba: `test-licor-casa`. **"Only this drink"
+   no se podía guardar hasta la migración 061** (2026-12-16, el Bloody
+   Mary): la 029 tenía en la base `check (not (chosen and item_name is
+   not null))` y la 052 no la quitó; el Supabase de mentira de las
+   pruebas no tiene esa regla y no lo vio.
 6. El correo de la mañana. Resend ya está; la tarea diaria tiene que
    caber en una función de `api/` que ya exista (están las 12).
    **Diseño acordado (Axel, 2026-11-12, sobre lámina; sin construir):**
