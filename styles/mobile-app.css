@@ -3099,7 +3099,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     font-size: var(--m-small); font-weight: 700;
   }
   :is(#mScreens) .m-low-b .ti { font-size: var(--m-strong); }
+  /* Sin su propio desenfoque (Axel, 2026-12-16, opción A de la lámina
+   * "Lighter blur"): el mismo cristal naranja con su brillo y su sombra.
+   * Detrás sólo tiene la tarjeta oscura, así que a la vista casi no
+   * cambia, y cada tarjeta visible lo rehacía en cada fotograma del
+   * scroll. Aquí y no sacándolo del :not de "Las filas de las listas":
+   * el generador del escritorio (compartir-ficha.js) se llevaba esa
+   * regla entera de #dkBuscar y #dkiPanel. */
   body.m-shell #mScreens .m-res .m-low-b {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
     position: relative; isolation: isolate;
     color: #fff7ed; background: rgba(249, 115, 22, .30);
     border: 1px solid rgba(254, 215, 170, .48);
