@@ -125,6 +125,19 @@ grupo('y no toca nada más del armazón');
     !/body\.m-shell\.m-on\s*>\s*\.m-screens/.test(css));
 }
 
+grupo('la barra no desenfoca por segunda vez');
+{
+  // Axel, 2026-12-16, opción C de la lámina "Lighter blur": el suelo
+  // (.m-floor, cuatro capas) ya desenfoca lo que pasa por debajo de la
+  // barra, y la barra lo volvía a desenfocar a 36 px encima, en cada
+  // fotograma del scroll. Ahora sólo el suelo; la barra, sin desenfoque y
+  // un poco más oscura (del 38 % al 55 %) para que se siga leyendo.
+  const bar = (/\.m-tabs-bar\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
+  prueba('sin desenfoque propio, tampoco el de Safari', !/backdrop-filter/.test(bar), bar.trim().slice(0, 160));
+  prueba('con el tinte al 55 %', /background:\s*rgba\(10,16,26,\.55\)/.test(bar));
+  prueba('el suelo sigue con sus cuatro capas', (css.match(/\.m-floor > i:nth-child\([1-4]\)\s*\{[^}]*backdrop-filter/g) || []).length === 4);
+}
+
 console.log('\n' + (mal ? mal + ' fallos' : 'todo bien') +
   '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

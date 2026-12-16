@@ -2665,13 +2665,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * saturación 180 %, brillo 105 %); vista en develop "no me encantó
    * tanto" y se quedó la 4: tinte 38 %, blur 36px, saturación 170 %, sin
    * brillo. El suelo que desenfoca (.m-floor), .m-tabs::before y el
-   * escáner no cambian. */
+   * escáner no cambian.
+   * Sin su desenfoque desde el mismo día (Axel, opción C de la lámina
+   * "Lighter blur"): el suelo (.m-floor) ya desenfoca en cuatro capas
+   * lo que pasa por debajo, del mismo alto que la barra, y ella lo
+   * volvía a desenfocar a 36 px encima en cada fotograma del scroll. Sin
+   * ese segundo, el tinte sube del 38 % al 55 % para que se siga leyendo. */
   .m-tabs-bar {
     display: flex; padding: 6px; border-radius: 27px;
-    background: rgba(10,16,26,.38);
+    background: rgba(10,16,26,.55);
     border: 1px solid rgba(255,255,255,.14);
-    backdrop-filter: blur(36px) saturate(170%);
-    -webkit-backdrop-filter: blur(36px) saturate(170%);
     box-shadow: 0 10px 28px rgba(0,0,0,.34);
   }
   /* 48px y en columna: icono arriba, nombre debajo. Eran 40px con el
