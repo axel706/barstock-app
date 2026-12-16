@@ -120,6 +120,9 @@
 
   // Update focus grid badges
   function bsUpdateFocusGrid() {
+    // Sin nadie mirando (el teléfono, la app en segundo plano), nada:
+    // ver bsRelojVisible en focus-stats.js.
+    if (window.bsRelojVisible && !window.bsRelojVisible()) return;
     const itemsMetric = document.getElementById('itemsMetric');
     const toOrderMetric = document.getElementById('toOrderMetric');
     const noMatchMetric = document.getElementById('noMatchMetric');
@@ -142,6 +145,7 @@
 
   // ── Status row updater ─────────────────────────────────────────────────────
   window.bsUpdateStatusRow = function() {
+    if (window.bsRelojVisible && !window.bsRelojVisible()) return;
     // Cycle + week
     const itemsBadge = document.getElementById('bsStatusItems');
     const itemsText  = document.getElementById('bsStatusItemsText');

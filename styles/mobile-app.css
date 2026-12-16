@@ -6415,6 +6415,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* Un producto: nombre y su diferencia, la semana en una línea con el
    * dinero a la derecha, la verificación y la franja del porqué. */
   .m-cnt-pr { margin-top: 8px; padding: 11px 13px; border-radius: 16px; background: var(--tinta); border: 1px solid var(--tinta-borde); }
+  /* El reporte de un conteo en el teléfono trae ~190 productos, uno por
+   * tarjeta: como la lista de Inventory (#miList > .m-inv), el navegador
+   * no maqueta ni pinta las que quedan fuera de la pantalla (2026-12-16,
+   * "que se sienta más ágil"). El alto de reserva es el de una tarjeta
+   * típica; `auto` recuerda el de verdad una vez vista. Sin soporte
+   * (Safari anterior a 18), nada. */
+  .m-conteos .m-cnt-pr { content-visibility: auto; contain-intrinsic-size: auto calc(var(--m-base) * 5.6); }
   .m-cnt-pr.ro { border-color: rgba(248,113,113,.45); }
   .m-cnt-t1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .m-cnt-t1 b { font-size: var(--m-body); color: #fff; min-width: 0; }

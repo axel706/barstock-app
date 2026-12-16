@@ -266,6 +266,7 @@
   // vacia, y una tarjeta vacia parece un bar sin datos. Se aisla igual y
   // se dice cual fallo.
   function refresh() {
+    if (!window.bsRelojVisible()) return;
     const partes = { inventory, ordering, history, noMatch, pourIq, costs };
     for (const [nombre, fn] of Object.entries(partes)) {
       try { fn(); }
@@ -289,6 +290,21 @@
         if (window.BarStockCostSteps?.go) window.BarStockCostSteps.go(2);
       }, 120);
     }
+  };
+
+  // ── Los relojes de la portada vieja, sólo cuando se ven ───────────
+  //
+  // Este refresh (cada 2 s) y los dos de sections.js (la rejilla, cada
+  // 2 s, y la fila de estado, cada 3 s) escriben en el Home del
+  // escritorio y en el pie de su barra lateral. En el teléfono esas
+  // piezas no existen a la vista, y con la app en segundo plano no las
+  // ve nadie: corrían igual, todo el día (2026-12-16, "que se sienta más
+  // ágil"). Ahora no hacen nada entonces; al volver, el siguiente tic
+  // los pone al día. Va aquí porque este archivo carga antes que
+  // sections.js, que la usa también.
+  window.bsRelojVisible = function () {
+    if (document.hidden) return false;
+    return !(document.body && document.body.classList.contains('m-shell'));
   };
 
   // Mismo ritmo que el actualizador de la rejilla que ya existia

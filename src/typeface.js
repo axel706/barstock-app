@@ -33,7 +33,7 @@
     return FONTS.find(f => f.id === id) || FONTS[0];
   }
 
-  // Manrope ya viene en theme.css. Las otras se piden solo cuando se
+  // Manrope ya viene en el index (su <link>). Las otras se piden solo cuando se
   // eligen, para no descargar tres tipografias en cada carga.
   function ensureLoaded(font) {
     if (font.id === 'manrope') return;
