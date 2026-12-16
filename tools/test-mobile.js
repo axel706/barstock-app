@@ -248,7 +248,7 @@ console.log('\nlo que no debe tumbar nada');
 }
 
 console.log('\nel tiempo real llega a la pantalla que esta delante');
-{
+const _tiempoReal = (async () => {
   // Del telefono al escritorio ya funcionaba porque el escritorio se
   // repinta con su render(). Al reves no: cada pantalla se pintaba al
   // entrar y ahi se quedaba.
@@ -269,13 +269,32 @@ console.log('\nel tiempo real llega a la pantalla que esta delante');
   // de ellas podria moverse algo debajo del dedo al volver.
   eq('y solo esa', refrescos, ['ord']);
 
+  // Con la lista rodando (o el dedo puesto), el aviso espera a que pare
+  // y varios avisos dan UN repintado (2026-12-16).
+  refrescos = [];
+  w.document.dispatchEvent(new w.Event('scroll'));
+  w.BarStockEvents.emit('ordersUpdated', {});
+  w.BarStockEvents.emit('inventoryUpdated', {});
+  eq('rodando, no repinta todavía', refrescos, []);
+  await new Promise(r => setTimeout(r, 650));
+  eq('al parar, repinta una vez', refrescos, ['ord']);
+  refrescos = [];
+  const toque = new w.Event('touchstart', { bubbles: true }); toque.touches = [{ clientX: 1, clientY: 1 }];
+  w.document.body.dispatchEvent(toque);
+  w.BarStockEvents.emit('ordersUpdated', {});
+  await new Promise(r => setTimeout(r, 400));
+  eq('con el dedo puesto, tampoco', refrescos, []);
+  w.document.body.dispatchEvent(new w.Event('touchend', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 650));
+  eq('y al levantarlo y parar, sí', refrescos, ['ord']);
+
   // Una pantalla sin refrescar no revienta nada.
   w.BarStockMobile.register({ id: 'simple', tab: true, orden: 30, mount() {} });
   w.BarStockMobile.ir('simple');
   refrescos = [];
   w.BarStockEvents.emit('inventoryUpdated', {});
   eq('sin refrescar, no pasa nada', refrescos, []);
-}
+})();
 
 console.log('\ntirar para recargar no le roba el gesto a una lista bajada');
 {
@@ -373,6 +392,7 @@ console.log('\nel boton de escanear');
 
 console.log('\nel escaner se apaga cuando contar no toca');
 (async () => {
+  await _tiempoReal;
   // El diálogo es asíncrono y `confirm()` no lo era, así que hay que
   // dejar correr las microtareas entre pulsar y mirar. Es exactamente
   // lo que cambia para quien lo usa, y por eso se prueba así.
