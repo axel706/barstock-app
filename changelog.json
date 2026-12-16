@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-144055",
+    "items": [
+      "Fix: a small receipt no longer takes over a big order"
+    ]
+  },
+  {
     "build": "20261216-141305",
     "items": [
       "Opens faster: your phone keeps the app's files"
@@ -180,14 +186,6 @@
       "Pour·IQ on the phone: More › Pour·IQ",
       "Desktop Pour·IQ: Review one by one up top",
       "New review card: par now → new par"
-    ]
-  },
-  {
-    "build": "20261212-144204",
-    "items": [
-      "Greeting uses your own name in every location",
-      "People: give email sign-in accounts a name",
-      "Desktop: opening a sidebar section no longer freezes the app"
     ]
   }
 ]

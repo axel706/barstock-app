@@ -123,6 +123,28 @@ grupo('el proveedor distinto no estorba');
   prueba('y consta que el proveedor no coincide', r[0].candidatas[0].prov === 0);
 }
 
+grupo('un recibo de un producto no se queda con una orden grande (CT-0244, 2026-12-16)');
+{
+  // Un recibo de Fine Wine con 4 Casa Noble casaba al 100 % de solape con
+  // CT-0244 de LOOP (39 productos), y con la orden enlazada a él el LIVE
+  // dio por no llegado todo lo demás: 24 Tito's, E&J, Chablis…
+  const otros = Array.from({ length: 38 }, (_, i) => ['Producto ' + i, 2, 20]);
+  const r = correr({
+    lineas: factura('F-CASA', '2026-12-15', 'Fine Wine & Good Spirits', [['Casa Noble', 4, 43.99]]),
+    ordenes: [orden('CT-0244', '2026-12-14', 'LOOP', 2500)],
+    lineasOrden: lineasDe('CT-0244', [['Casa Noble', 6, 44]].concat(otros))
+  });
+  prueba('no se enlaza', r[0].enlaza === null, String(r[0].enlaza));
+  prueba('y dice por qué', r[0].porQueNo === 'cubre poco de la orden', r[0].porQueNo);
+  // Lo que sí casa sigue casando: la factura entera de esa misma orden.
+  const r2 = correr({
+    lineas: factura('F-LOOP', '2026-12-15', 'Pennsylvania Liquor Control Board (PLCB)', [['Casa Noble', 6, 44]].concat(otros)),
+    ordenes: [orden('CT-0244', '2026-12-14', 'LOOP', 2500)],
+    lineasOrden: lineasDe('CT-0244', [['Casa Noble', 6, 44]].concat(otros))
+  });
+  prueba('la factura entera de la orden sí', r2[0].enlaza === 'CT-0244', String(r2[0].enlaza));
+}
+
 grupo('una factura del lunes es de la semana que abrió el conteo del domingo (Crown, 2026-11-16)');
 {
   // El conteo cerró el domingo 15 a las 9:37 PM de Nueva York (lunes
