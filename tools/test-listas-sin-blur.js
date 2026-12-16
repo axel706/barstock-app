@@ -15,7 +15,8 @@
  *   1. La regla existe y quita el desenfoque a los botones de las
  *      pantallas del teléfono.
  *   2. NO a los de cristal: la barra de búsqueda, el filtro y el + de
- *      Inventory, "Done", "Tell the team it's low", las cifras del Home.
+ *      Inventory, "Done", las cifras del Home. "Tell the team it's low"
+ *      lleva el cristal SIN desenfoque desde el 2026-12-16 (opción A).
  *   3. El escritorio no se toca (sólo #mScreens).
  *
  *   node tools/test-listas-sin-blur.js
@@ -38,6 +39,18 @@ const sel = m ? m[1] : '', cuerpo = m ? m[2] : '';
 prueba('quita el desenfoque, también el de Safari', /backdrop-filter:\s*none/.test(cuerpo) && /-webkit-backdrop-filter:\s*none/.test(cuerpo), cuerpo.trim());
 prueba('sólo en las pantallas del teléfono', /#mScreens/.test(sel) && !/#mTabs|#mBand|#mSheet/.test(sel), sel.trim());
 for (const k of ['m-low-b', 'm-cf-b', 'm-ts-mas', 'm-ro-done']) prueba('deja el cristal de .' + k, sel.indexOf(k) >= 0, sel.trim());
+// "Tell the team it's low" (Axel, 2026-12-16, opción A de la lámina "Lighter
+// blur"): el mismo cristal naranja, con su brillo y su sombra, pero SIN su
+// desenfoque: detrás sólo tiene la tarjeta oscura, y lo rehacía cada tarjeta
+// visible en cada fotograma. Se lo quita su regla de .m-res; sigue en el
+// :not de arriba para no tocar el escritorio que se genera de ella.
+{
+  const r = (/body\.m-shell #mScreens \.m-res \.m-low-b \{([^}]*)\}/.exec(css) || [])[1] || '';
+  prueba('"Tell the team it\u2019s low" va sin desenfoque, también el de Safari', /-webkit-backdrop-filter:\s*none/.test(r) && /(^|[^-])backdrop-filter:\s*none/.test(r), r.trim().slice(0, 120));
+  const reflejo = /body\.m-shell #mScreens \.m-low-b::before,/.test(css);
+  const tinte = /rgba\(249, 115, 22, \.30\)/.test(r) && /inset 0 1\.5px 0 rgba\(255,255,255,\.5\)/.test(r) && /0 6px 18px/.test(r);
+  prueba('y conserva su reflejo, su tinte naranja, su brillo y su sombra', reflejo && tinte);
+}
 
 // Lo que de verdad se pinta (con y sin desenfoque) no se puede medir
 // aquí: jsdom no calcula backdrop-filter, y una comprobación así pasaba

@@ -114,6 +114,30 @@ if (SRC) {
     prueba('y la de verdad vuelve a verse', p.bus.style.visibility === '');
   }
 
+  grupo('mientras llega, el desenfoque no la tapa');
+  {
+    // Axel, 2026-12-16, con un video del Home: al subir, la búsqueda "se
+    // ve como si se fuera a ir junto con el scroll, y de pronto, ¡pum!,
+    // hace pop". El desenfoque entra ANTES px antes de que llegue, y su
+    // alto ya era el de acoplada: cubría el sitio al que va la barra, la
+    // de verdad pasaba por debajo y salía borrosa, y la copia nítida
+    // aparecía de golpe al acoplarse. Mientras llega, el desenfoque
+    // termina en el borde de arriba de la barra.
+    const w = entorno(), clics = { n: 0 };
+    const p = pintarHome(w, clics);
+    w.BarStockBandDock.enganchar({ pantalla: p.host, barra: p.bus, desvanecer: [p.fila] });
+    const d = w.document.getElementById('mDock');
+    const alto = () => parseFloat(d.style.height) || 0;
+    mover(w, p, 210 - D0 - 14);            // la barra, 14 px antes de su sitio
+    const arriba = 210 - (210 - D0 - 14);
+    prueba('el desenfoque ya entra', d.classList.contains('viva'));
+    prueba('pero acaba en el borde de arriba de la barra, sin taparla', alto() > 0 && alto() <= arriba, alto() + 'px con la barra en ' + arriba);
+    mover(w, p, 210 - D0);
+    prueba('acoplada: el alto de siempre, hasta el borde de abajo de la barra', alto() === D0 + 48, d.style.height);
+    mover(w, p, 210 - D0 - 5);
+    prueba('al soltarse vuelve a acabar sobre la barra', alto() <= D0 + 5, d.style.height);
+  }
+
   grupo('el saludo se desvanece con el scroll');
   {
     const w = entorno(), clics = { n: 0 };

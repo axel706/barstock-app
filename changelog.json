@@ -1,5 +1,23 @@
 [
   {
+    "build": "20261216-171104",
+    "items": [
+      "Do we have bar stays sharp as it docks"
+    ]
+  },
+  {
+    "build": "20261216-170106",
+    "items": [
+      "Lighter bottom menu while scrolling"
+    ]
+  },
+  {
+    "build": "20261216-165724",
+    "items": [
+      "Lighter Tell the team it's low button"
+    ]
+  },
+  {
     "build": "20261216-155919",
     "items": [
       "Live updates wait until you stop scrolling"
@@ -163,25 +181,6 @@
     "items": [
       "Selling fast: more than 3 come in 1 or 2 alerts listing all",
       "Alerts name every product, no \"and N more\""
-    ]
-  },
-  {
-    "build": "20261213-194237",
-    "items": [
-      "Alerts: each automatic check, its time and result"
-    ]
-  },
-  {
-    "build": "20261213-133807",
-    "items": [
-      "Clearer alerts: short product name and what is left up top",
-      "Alerts: a test for each type, order day and selling fast too"
-    ]
-  },
-  {
-    "build": "20261213-131243",
-    "items": [
-      "Alerts: test with a real product or this morning's summary"
     ]
   }
 ]

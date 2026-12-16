@@ -446,7 +446,8 @@
     est(a.copia, 'top', a.top + 'px');
     est(a.copia, 'left', r.left + 'px');
     est(a.copia, 'width', r.width + 'px');
-    est(dock(), 'height', (a.top + r.height + BAJO) + 'px');
+    a.altoDock = a.top + r.height + BAJO;
+    est(dock(), 'height', a.altoDock + 'px');
   }
 
   // ── animar(): lo de cada fotograma, sin medir ────────────────────
@@ -498,6 +499,14 @@
     const arriba = a.reposo - y;              // dónde va ahora la búsqueda
     const acoplado = arriba <= a.top;
     velar(suave(entre((a.top + ANTES - arriba) / ANTES)), acoplado);
+    // Mientras llega, el desenfoque acaba en el borde de arriba de la
+    // barra y no en su sitio de acoplada (Axel, 2026-12-16, con un video:
+    // "se ve como si se fuera a ir junto con el scroll, y de pronto,
+    // ¡pum!, hace pop"). Con el alto de acoplada desde ANTES px antes,
+    // cubría el sitio al que va la barra: la de verdad pasaba por debajo,
+    // salía borrosa, y la copia nítida aparecía de golpe al acoplarse.
+    // Escribir el alto no es medir: `arriba` ya salió de lo bajado.
+    est(dock(), 'height', (acoplado ? a.altoDock : Math.max(0, Math.round(arriba))) + 'px');
     est(a.copia, 'display', acoplado ? '' : 'none');
     est(a.barra, 'visibility', acoplado ? 'hidden' : null);
 

@@ -36,8 +36,8 @@
   "h": "96bd74d64e6f085f"
  },
  "src/band-dock.js": {
-  "v": "dock20",
-  "h": "eb30b4be748d3a0b"
+  "v": "dock21",
+  "h": "25a0b790ffe7375c"
  },
  "src/bar-packages.js": {
   "v": "bp8",
@@ -924,8 +924,8 @@
   "h": "bb98638c81333ced"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf15",
-  "h": "7b08e80ab6e78642"
+  "v": "dkf16",
+  "h": "44a98bab655e9892"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -996,8 +996,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp378",
-  "h": "3876516429e327d1"
+  "v": "mapp380",
+  "h": "79f41c11c0d3a976"
  },
  "styles/mobile.css": {
   "v": "mob5",
