@@ -6323,6 +6323,18 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-tsc-w[data-vsk] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .m-tsc-w.on span:first-child { color: #7dd3fc; font-weight: 800; }
   .m-tsc-p { margin: 8px 0 0; font-size: var(--m-meta); line-height: 1.45; color: #8fa3b8; }
+  /* Year (ventas-ano.js; Axel, 2026-12-16, lámina "Sales · vs last
+   * year", "year with one week on top"): la semana que viene con el borde
+   * ámbar de lo que se espera, la cifra grande de la tarjeta de Toast
+   * (.m-ts-hero) y las barras de los meses, que no se tocan. */
+  .m-tsc .m-va-sig { border-color: rgba(245,158,11,.55); }
+  .m-va-hero { margin-top: 6px; }
+  .m-va-lw { margin-top: 8px; font-size: var(--m-small); color: #c3d2e2; }
+  .m-va-hero b { display: block; color: #fff; }
+  .m-va-lw b { color: #fff; }
+  .m-va-g, .m-va-d { gap: 4px; }
+  .m-va-k { margin-top: 16px; }
+  .m-va-g .m-ts-b { cursor: default; }
   .m-trip-dh { margin: 14px 4px 0; font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
   .m-trip-evs { padding: 4px 13px; }
   .m-trip-ev + .m-trip-ev { border-top: 1px solid rgba(255,255,255,.08); }

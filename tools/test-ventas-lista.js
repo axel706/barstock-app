@@ -76,6 +76,21 @@ async function entorno(o) {
       { business_date: AYER, toast_item_name: 'Silver Bar', sales_category: 'Banquet Beverage', net: 0, quantity: 31 } ] }) };
   if (o.sin) w.BarStockGuest = { puede: (k) => o.sin.indexOf(k) < 0, activo: () => true, nombre: () => 'Leo' };
   new Function(leer('src/toast-sales.js'))();
+  if (o.ano) {
+    // Year (ventas-ano.js): el año pasado desde el 16 de octubre, así que
+    // la semana que viene tiene su pareja y no hay ritmo todavía.
+    w.BarStockInventoryCloud = { fetchLocationId: async () => 'loc-1' };
+    w.BarStockRest = { leerTodo: async (ruta) => {
+      w.__rutaAno = ruta;
+      if (o.ano === 'falla') throw new Error('HTTP 500 boom');
+      const out = [];
+      for (let f = '2025-10-16'; f < HOY; f = sumar(f, 1))
+        out.push({ business_date: f, closed: true, complete: true, totals: { cats: { Food: { net: 1000 }, Liquor: { net: 300 } } } });
+      return out;
+    } };
+    new Function(leer('src/locaciones-hoy.js'))();
+    new Function(leer('src/ventas-ano.js'))();
+  }
   new Function(leer('src/mobile-sales.js'))();
   w.state = { master: [
     { item: "Tito's Vodka 1L", vendor: 'LOOP', onHand: 5, suggested: 8 },
@@ -237,6 +252,47 @@ grupo('hoy, a medias');
   hoja(w).querySelector('#mvTabs [data-vt="botellas"]').click();
   const tb = hoja(w).querySelector('.m-vl-tot').textContent.replace(/\s+/g, ' ');
   prueba('en botellas, igual', /0\.8\s*bottles · 1 product · Today/.test(tb) && /So far today/.test(tb), tb);
+}
+
+grupo('Year (2026-12-16, lámina "Sales · vs last year": la semana que viene arriba)');
+{
+  const { w, host } = await entorno({ ano: true });
+  host.querySelector('#mhVentas [data-mas="dinero"]').click();
+  await esperar(20);
+  prueba('la pestaña Year, la última', JSON.stringify([...hoja(w).querySelectorAll('#mvTabs [data-vt]')].map(b => b.textContent.trim())) === JSON.stringify(['Products', 'Money', 'Week', 'Year']));
+  prueba('no se lee el año al abrir Toast', !w.__rutaAno);
+  hoja(w).querySelector('#mvTabs [data-vt="ano"]').click();
+  prueba('al entrar, "Reading the year…"', /Reading the year/.test(hoja(w).textContent));
+  await esperar(20);
+  const h = hoja(w);
+  prueba('lee desde el 1 de enero del año pasado, sólo lo que usa', /business_date=gte\.2025-01-01/.test(w.__rutaAno) && /select=business_date,closed,complete,totals/.test(w.__rutaAno), w.__rutaAno);
+  const sig = h.querySelector('.m-va-sig').textContent.replace(/\s+/g, ' ');
+  prueba('arriba la semana que viene, con su número', /Next week · Nov 16 – 22/.test(sig) && /≈ \$9,100/.test(sig), sig);
+  prueba('sin ritmo todavía, y lo dice', /No trend yet/.test(sig) && /2025, the same week \(Nov 17 – 23\), as it was/.test(sig), sig);
+  prueba('licor y vino de la semana', /Liquor & wine ≈ \$2,100/.test(sig), sig);
+  const cifs = h.querySelector('.m-va-sig + .m-trip-car .m-tsc-cifs').textContent.replace(/\s+/g, ' ');
+  // Hasta ayer (Nov 10): 314 días × $1,300; noviembre, 10 días.
+  prueba('el año, licor y vino y el mes, hasta ayer', /\$408K\s*2026 so far/.test(cifs) && /\$94K\s*liquor & wine/.test(cifs) && /\$13K\s*Nov so far/.test(cifs), cifs);
+  prueba('el año sin "vs" (enero de 2025 no está); el mes, con el suyo', /so far\s*\$94K/.test(cifs) && /Nov so far ↗ 0%/.test(cifs), cifs);
+  const b = [...h.querySelectorAll('.m-va-g .m-ts-b')];
+  prueba('doce meses; diciembre, aún no', b.length === 12 && b[11].classList.contains('fut') && b[10].classList.contains('on'));
+  prueba('la raya del año pasado sólo en noviembre (octubre de 2025 empieza el 16)', b.map(x => !!x.querySelector('u')).join() === b.map((x, k) => k === 10).join());
+  prueba('dice desde cuándo está el año pasado', /2025 is loaded from Oct 16, 2025/.test(h.textContent));
+  hoja(w).querySelector('#mvTabs [data-vt="botellas"]').click();
+  hoja(w).querySelector('#mvTabs [data-vt="ano"]').click();
+  prueba('volver a la pestaña no lo vuelve a esperar', !/Reading the year/.test(hoja(w).textContent));
+}
+{
+  const { w } = await entorno({ ano: 'falla' });
+  w.BarStockMobileSales.abrir({ vista: 'ano', atras: 0, dia: 1 });
+  await esperar(30);
+  prueba('si no se puede leer, lo que pasó y Try again', /Couldn't read the year: HTTP 500 boom/.test(hoja(w).textContent) && !!hoja(w).querySelector('[data-varetry]'), hoja(w).textContent.replace(/\s+/g, ' ').slice(0, 300));
+}
+{
+  const { w } = await entorno({ ano: true, sin: ['ver_dinero'] });
+  w.BarStockMobileSales.abrir({ vista: 'ano', atras: 0, dia: 1 });
+  await esperar(20);
+  prueba('sin "Money", sin Year (es todo dinero)', !hoja(w).querySelector('#mvTabs [data-vt="ano"]') && hoja(w).querySelector('#mvTabs [data-vt="botellas"]').classList.contains('on'));
 }
 
 grupo('sin "Money" (2026-12-03, lámina A: sólo botellas)');

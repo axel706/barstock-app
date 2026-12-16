@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~217 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~221 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 240 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 241 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -344,7 +344,22 @@ de All products, con su filtro, que no se rehace en cada letra) | Money
 (lo de Full report) | Week (lo normal de cada día y el total de las
 últimas 8 semanas; tocar una la pone arriba). Sin Bottles | $: lo
 deciden las pestañas. All products abre en Products y Full report en
-Money, en la misma semana y día. Prueba: `test-ventas-lista`. TripleSeat (`pintarTrip`): Events |
+Money, en la misma semana y día. Prueba: `test-ventas-lista`. **Year**, la cuarta pestaña (Axel,
+2026-12-16, lámina "Sales · vs last year", la opción "year with one week
+on top", elegida frente a meter la predicción en las barras): arriba la
+semana que viene, la misma semana del año pasado (364 días antes) × el
+ritmo de este año (las últimas semanas enteras contra las mismas del año
+pasado, sólo las que tienen sus 14 días; con menos de 4, "No trend yet" y
+la del año pasado tal cual) y Liquor & wine contra una semana normal;
+debajo el año, licor y vino y el mes HASTA AYER, y el Net de cada mes con
+la raya del año pasado sólo donde está entero. **El año pasado sólo está
+desde el 16 de diciembre de 2025** (Toast contesta un año atrás): nada se
+compara contra lo que no está, se dice, y se llena solo. Sólo con
+"Money" (es todo dinero). Se lee al entrar en la pestaña (unas 700 filas
+de `toast_sales_days`, paginadas). Las cuentas, `src/ventas-ano.js`, con
+`partir` de locaciones-hoy (la misma regla de Net sales y de Liquor &
+wine). El escritorio aún no la tiene. Prueba: `test-ventas-ano` y el
+grupo Year de `test-ventas-lista`. TripleSeat (`pintarTrip`): Events |
 Bottles, la semana desde hoy y las tres siguientes (cada una se lee al ir
 a ella), invitados con ≈ botellas y lo de más (eventos-pedido), All
 events (la pantalla) y "Order N extra". **Refresh al pie** (Axel,
@@ -2005,7 +2020,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 240 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 241 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
