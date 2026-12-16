@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-153249",
+    "items": [
+      "Behind-the-scenes: less background work on the phone"
+    ]
+  },
+  {
     "build": "20261216-152825",
     "items": [
       "Faster first paint: the app's font starts loading sooner"
@@ -177,12 +183,6 @@
     "build": "20261213-121110",
     "items": [
       "New icons in the bottom menu"
-    ]
-  },
-  {
-    "build": "20261213-113648",
-    "items": [
-      "White background for the phone"
     ]
   }
 ]
