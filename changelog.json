@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-155544",
+    "items": [
+      "Behind-the-scenes: smoother touch scrolling on the phone"
+    ]
+  },
+  {
     "build": "20261216-153707",
     "items": [
       "Counts on the phone: long reports scroll smoother"
@@ -177,12 +183,6 @@
     "items": [
       "Low-stock alerts on your phone (More › Notifications)",
       "Pick runs out, summary, order day or selling fast"
-    ]
-  },
-  {
-    "build": "20261213-122146",
-    "items": [
-      "White background on the desktop too"
     ]
   }
 ]

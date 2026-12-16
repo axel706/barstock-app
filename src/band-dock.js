@@ -344,7 +344,7 @@
     if (t && t.closest && t.closest('.m-ed')) return;
     // Fuera de la lista, o con una lista que cabe entera (no tiene
     // dónde separarse del tope): el arrastre no es de nadie.
-    if (!a.scroll.contains(t) || !cabeMover(a.scroll)) e.preventDefault();
+    if (!a.scroll.contains(t) || !cabeDelGesto(a.scroll)) e.preventDefault();
   }
 
   // ── Que el gesto sea siempre de la lista ─────────────────────────
@@ -362,11 +362,25 @@
   // inofensivo y la página puede moverse por detrás; si estorba, se
   // puede quitar sin miedo.
   const cabeMover = (sc) => sc.scrollHeight - sc.clientHeight > 2;
+
+  // Si la lista tiene recorrido, una vez por gesto (2026-12-16, "que se
+  // sienta más ágil"). alArrastrar lo preguntaba en CADA touchmove, y es
+  // un listener que no es pasivo: leer scrollHeight y clientHeight ahí
+  // obliga a maquetar si algo cambió desde el último fotograma (el
+  // desenfoque y los fundidos de animar() escriben en cada uno), y el
+  // iPhone espera a ese listener antes de mover la página. Se mide al
+  // poner el dedo; durante un gesto el alto de la lista no cambia.
+  let _gesto = null;
+  function cabeDelGesto(sc) {
+    if (!_gesto || _gesto.sc !== sc) _gesto = { sc, cabe: cabeMover(sc) };
+    return _gesto.cabe;
+  }
   function alTocar(e) {
     const a = _actual;
+    _gesto = (a && a.scroll) ? { sc: a.scroll, cabe: cabeMover(a.scroll) } : null;
     if (!a || !a.scroll || !a.scroll.contains(e.target)) return;
     const sc = a.scroll;
-    if (!cabeMover(sc)) return;
+    if (!_gesto.cabe) return;
     const max = sc.scrollHeight - sc.clientHeight;
     if (sc.scrollTop <= 0) sc.scrollTop = 1;
     else if (sc.scrollTop >= max) sc.scrollTop = max - 1;
