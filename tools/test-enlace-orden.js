@@ -157,6 +157,32 @@ grupo('y al revés, enlazada a la pequeña');
   prueba('y la grande se queda esperando', e['CT-0204'] === 'waiting', JSON.stringify(e));
 }
 
+grupo('Unlink: la factura no es de ninguna orden, y se queda así (Axel, 2026-12-16)');
+{
+  // Un recibo de tienda de un producto que pidieron las dos órdenes,
+  // DENTRO del ciclo: por producto se lo llevaría la más nueva. Con
+  // Unlink (SIN_ORDEN) ninguna lo reclama y queda suelto.
+  const w = entorno();
+  const RC = w.BarStockOrderReceipts;
+  prueba('order-receipts dice cuál es la orden "ninguna"', RC.SIN_ORDEN === 'none', String(RC.SIN_ORDEN));
+  const fact = [Object.assign({}, FACTURAS[0], { invoice_date: '2026-10-27' })];
+  const rep = (dueno) => {
+    const recibos = RC.recibosDe(fact, ENLACES, dueno);
+    const r = RC.repartir({ recortadas: ORDENES, lineas: LINEAS, recibos, inicioCiclo: Date.parse(CICLO) });
+    const rec = (id) => ((r.get(String(id)) || [])[0] || {}).recibido || 0;
+    return { a7: rec(7), a4: rec(4), suelto: recibos.filter(x => !x.usado).length };
+  };
+  const sin = rep(new Map());
+  prueba('sin nada, la más nueva se la queda (lo que pasó con CT-0244)', sin.a7 > 0, JSON.stringify(sin));
+  const un = rep(new Map([['F-1', RC.SIN_ORDEN]]));
+  prueba('con Unlink, ninguna la reclama', un.a7 === 0 && un.a4 === 0, JSON.stringify(un));
+  prueba('y queda suelta (cuenta como lo comprado sin pedido)', un.suelto === 1, JSON.stringify(un));
+  const src = fs.readFileSync(path.join(RAIZ, 'src/mobile-invoices.js'), 'utf8');
+  prueba('Unlink guarda "ninguna", no borra la fila (borrarla la devolvía al reparto)',
+    /guardarEnlaceOrden\(_abierta, SIN_ORDEN\)/.test(src) && !/method: 'DELETE'[^\n]*\n[^\n]*porFactura\.delete/.test(src) && !/quitarEnlaceOrden/.test(src));
+  prueba('y se ofrece también sin enlace (la que pegó el reparto)', /id="miOrdNone"/.test(src));
+}
+
 grupo('sin la tabla no se rompe nada');
 {
   const e = await estados({ sinTabla: true });
