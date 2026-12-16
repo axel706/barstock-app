@@ -520,6 +520,8 @@
   }
   #dkBuscar .m-res .m-low-b,
   #dkiPanel .m-res .m-low-b {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     position: relative;
     isolation: isolate;
     color: #fff7ed;
