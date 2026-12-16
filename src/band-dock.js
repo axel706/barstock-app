@@ -33,8 +33,16 @@
   // botones, y cambiarla los movería.
 
   const HUECO = 8;        // entre la banda y la búsqueda acoplada
-  const RAMPA = 50;       // el tramo en que el desenfoque va de nada a todo
-  const BAJO = 10;        // cuánto de ese tramo queda por debajo de la barra
+  const RAMPA = 40;       // el tramo en que el desenfoque va de nada a todo
+  const BAJO = 0;         // cuánto de ese tramo queda por debajo de la barra
+
+  // BAJO era 10 y RAMPA 50 (Axel, 2026-12-16, en el Home con el header
+  // contraído): el desenfoque empezaba 10 px por debajo de la búsqueda
+  // acoplada, no en su borde — lo mismo que pasó con la barra de abajo
+  // en el #39. Ahora arranca justo en el borde de abajo del header. La
+  // rampa pasa a 40 para que, ya sin esos 10 px, detrás del texto de la
+  // búsqueda el desenfoque siga igual de fuerte que antes y no se lea
+  // lo de debajo a través de ella.
 
   // ── El desenfoque es PROGRESIVO ──────────────────────────────────
   //
