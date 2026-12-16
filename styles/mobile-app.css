@@ -2599,19 +2599,22 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * que sea. Lo oscuro de esa zona ya lo pone `.m-tabs::before`, aquí
    * arriba, y eso no se toca.
    *
-   * 70px más el hueco del gesto: los 9 de aire de la barra, sus 52, y
-   * 9 por encima para que la transición se vea sin pasarse. Si hay
-   * que moverlo, este 70 es el único número que se toca.
+   * El alto de la barra más el hueco del gesto, nada por encima: el
+   * desenfoque arranca en el borde de arriba de la barra. Si hay que
+   * moverlo, ese número de `.m-floor` es el único que se toca.
    *
    * Por debajo de la barra en z-index, o se desenfocaría a sí misma. */
   .m-floor {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 8990;
-    /* 78 y no 70: sube los mismos 8px que creció la barra, para que
-     * el desenfoque siga muriendo a la misma altura RELATIVA a ella.
-     * Si se queda corto, el contenido asoma nítido justo por encima
-     * de la barra; si se pasa, se lee como una banda oscura — que es
-     * exactamente el fallo que ya costó cuatro commits. */
-    height: calc(78px + env(safe-area-inset-bottom, 0px));
+    /* 62: el alto exacto de la barra (6 + 48 + 6 de relleno y 1 + 1
+     * de borde), para que el desenfoque EMPIECE justo en su borde de
+     * arriba. Con 78 empezaba 16px por encima y lo que quedaba justo
+     * encima de la barra —el chip de TripleSeat del Home— se veía
+     * cortado (Axel, 2026-12-16: "debería empezar exactamente a la
+     * altura de la barra"). El escáner sobresale 2px por arriba; esos
+     * 2px los cubre su propio cristal. Si cambia el alto de la barra,
+     * cambia este número. */
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
     pointer-events: none;
   }
   .m-floor > i { position: absolute; inset: 0; display: block; }

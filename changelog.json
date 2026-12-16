@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-134259",
+    "items": [
+      "Phone: the bottom blur now starts right at the menu bar"
+    ]
+  },
+  {
     "build": "20261216-132834",
     "items": [
       "Sold on the Home: tap its line to compare with last year"
@@ -186,12 +192,6 @@
     "build": "20261212-120732",
     "items": [
       "Setup asks the par, big, as the first field"
-    ]
-  },
-  {
-    "build": "20261212-112516",
-    "items": [
-      "TripleSeat recognizes Jockey's bar packages"
     ]
   }
 ]
