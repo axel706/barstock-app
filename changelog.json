@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-135238",
+    "items": [
+      "Phone: clear glass menu bar, content shows through"
+    ]
+  },
+  {
     "build": "20261216-134259",
     "items": [
       "Phone: the bottom blur now starts right at the menu bar"
@@ -186,12 +192,6 @@
     "build": "20261212-122414",
     "items": [
       "TripleSeat card: Refresh reads events again"
-    ]
-  },
-  {
-    "build": "20261212-120732",
-    "items": [
-      "Setup asks the par, big, as the first field"
     ]
   }
 ]

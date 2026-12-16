@@ -2660,12 +2660,20 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-kb .m-tabs { display: none; }
   body.m-kb.m-shell { padding-bottom: 24px; }
 
+  /* Cristal claro (Axel, 2026-12-16, opción 5 de la lámina: "me iría
+   * por la opción 5"). Antes: tinte .76 y blur 18px con saturación 140 %.
+   * Lo que tapaba el contenido no era el poco desenfoque sino el tinte:
+   * al 76 % casi no se veía nada pasar por detrás. Ahora el tinte baja
+   * al 26 % y el desenfoque sube a 42px, con más saturación y un punto
+   * de brillo, para que se vea el contenido que se desliza detrás,
+   * borroso, como el Liquid Glass de iOS. El suelo que desenfoca
+   * (.m-floor), .m-tabs::before y el escáner no cambian. */
   .m-tabs-bar {
     display: flex; padding: 6px; border-radius: 27px;
-    background: rgba(10,16,26,.76);
+    background: rgba(10,16,26,.26);
     border: 1px solid rgba(255,255,255,.14);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(42px) saturate(180%) brightness(1.05);
+    -webkit-backdrop-filter: blur(42px) saturate(180%) brightness(1.05);
     box-shadow: 0 10px 28px rgba(0,0,0,.34);
   }
   /* 48px y en columna: icono arriba, nombre debajo. Eran 40px con el
