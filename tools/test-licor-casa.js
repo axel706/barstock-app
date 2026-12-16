@@ -246,6 +246,13 @@ function entorno(o) {
     prueba('el correo de la mañana calcula con la casa', M.indexOf('toast-house') >= 0 && M.indexOf('toast-house') < M.indexOf('toast-recipes'));
     prueba('Settings › Toast la ofrece', /id: 'toasthouse'/.test(leer('src/mobile-settings.js')));
     prueba('la migración existe', fs.existsSync(path.join(RAIZ, 'database/migrations/052_house_spirits.sql')));
+    // La 029 prohibía en la base una botella en la línea del cliente
+    // (chosen con item_name), y "only this drink" la guarda justo ahí: el
+    // Bloody Mary no se guardaba (2026-12-16). Alguna migración posterior
+    // tiene que quitar esa regla.
+    const dir = path.join(RAIZ, 'database/migrations');
+    const despues = fs.readdirSync(dir).filter(f => /^\d{3}_.*\.sql$/.test(f) && f > '029').map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+    prueba('la regla de la 029 (el licor del cliente sin botella) se quita', /drop\s+constraint\s+if\s+exists\s+toast_recipe_lines_check\b/i.test(despues));
   }
 
   console.log(`\n${ok} ok · ${mal} mal`);
