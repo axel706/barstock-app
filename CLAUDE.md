@@ -2326,6 +2326,27 @@ correo toma su último día como "ayer". No cuenta doble: `sync` borra
 el día y lo vuelve a escribir, y la carga de la madrugada rehace los
 días `closed: false`. `run-out.js` ya resta lo vendido hoy del día 0.
 El invitado no ve el botón (el servidor se lo niega igual).
+**Sold contra el año pasado** (Axel, 2026-12-16, lámina "Sold on the
+Home · vs last year", C): la línea de Sold dice lo de siempre (ayer contra
+un día normal; hoy, "so far today") y, al TOCARLA, contra el mismo día del
+año pasado ("↗ 34% vs 2025"; hoy, hasta la hora de su Sync con las horas
+de `totals`). Dos puntos debajo dicen cuál se ve, colgados en el margen del
+botón: la tarjeta no crece. Lo elegido se recuerda en el equipo
+(`localStorage`, `bs-sold-vs`). Teléfono y escritorio (es la misma cifra,
+`engancharVs`). **Sold es licor y vino SIN el open bar** (toast-sales:
+/liquor/ o /wine/ en la categoría), así que lo del año pasado se suma con
+esa regla sobre `totals` (`ventas-ano.soldDe`; medido en Crown, cuadra al
+centavo con `toast_sales`), no con el Liquor & wine de Year. La pareja
+(`ventas-ano.pareja`): el mismo día de la semana 52 semanas antes, salvo
+**los festivos, que van contra su festivo** (Axel: "deberían compararse con
+el holiday del año pasado"; Año Nuevo, San Valentín, San Patricio, Pascua,
+Mother's y Father's Day, Memorial, 4 de julio, Labor Day, Halloween,
+Thanksgiving y su víspera, Nochebuena, Navidad y Nochevieja), y un día
+normal cuya pareja fue un festivo va contra la semana de antes (371 días).
+Sólo se leen los dos días pareja (`leerSold`). Sin el día del año pasado
+cargado y cerrado, o sin "Money" (botellas), la línea de siempre sin
+puntos. Pruebas: el grupo del año pasado de `test-home-cifras` y los de
+Sold de `test-ventas-ano`.
 
 **"On the shelf" del Home lleva las botellas** bajo el título (Axel,
 2026-11-13): "≈1,204 bottles" con LIVE, lo contado sin "≈" si no. Es la

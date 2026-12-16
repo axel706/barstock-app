@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-132834",
+    "items": [
+      "Sold on the Home: tap its line to compare with last year"
+    ]
+  },
+  {
     "build": "20261216-125459",
     "items": [
       "Toast: a Year tab, with what next week should bring"
@@ -186,12 +192,6 @@
     "build": "20261212-112516",
     "items": [
       "TripleSeat recognizes Jockey's bar packages"
-    ]
-  },
-  {
-    "build": "20261212-105032",
-    "items": [
-      "Setup: a pasted Toast GUID connects the restaurant"
     ]
   }
 ]

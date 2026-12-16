@@ -80,8 +80,10 @@ async function entorno(o) {
     // Year (ventas-ano.js): el año pasado desde el 16 de octubre, así que
     // la semana que viene tiene su pareja y no hay ritmo todavía.
     w.BarStockInventoryCloud = { fetchLocationId: async () => 'loc-1' };
+    // Los dos días pareja de Sold del Home (business_date=in.) no son el
+    // año: se apuntan aparte.
     w.BarStockRest = { leerTodo: async (ruta) => {
-      w.__rutaAno = ruta;
+      if (/business_date=in\./.test(ruta)) w.__rutaSold = ruta; else w.__rutaAno = ruta;
       if (o.ano === 'falla') throw new Error('HTTP 500 boom');
       const out = [];
       for (let f = '2025-10-16'; f < HOY; f = sumar(f, 1))

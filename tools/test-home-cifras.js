@@ -109,6 +109,24 @@ async function entorno(o) {
   w.BarStockMobileSales = { abrir: (x) => { w.__abrir = x; } };
   let def = null;
   w.BarStockMobile = { register(d) { def = d; }, ir() {} };
+  // `o.ano`: los días pareja del año pasado (ventas-ano.leerSold). El de
+  // ayer (martes 10 → martes 11 de nov. de 2025) y el de hoy (12 de nov.).
+  // El open bar y la comida no son Sold: si se sumaran, el % cambiaría.
+  if (o.ano) {
+    w.__leidos = [];
+    const cats = (lic, vin, horas) => ({ net: lic + vin + 9000, cats: {
+      Liquor: { net: lic, hours: horas || Array(24).fill(0) }, Wine: { net: vin, hours: Array(24).fill(0) },
+      'Banquet Beverage': { net: 4000, hours: Array(24).fill(0) }, Food: { net: 5000, hours: Array(24).fill(0) } } });
+    const h = Array(24).fill(0); h[16] = 100; h[17] = 100; h[20] = 1000;
+    const filas = [
+      { business_date: '2025-11-11', closed: o.ano !== 'abierto', complete: true, totals: cats(2000, 800) },
+      { business_date: '2025-11-12', closed: true, complete: true, totals: cats(1200, 0, h) }
+    ];
+    w.BarStockRest = { leerTodo: async (ruta) => { w.__leidos.push(ruta); return filas; } };
+    if (o.sinDinero) w.BarStockGuest = { puede: (p) => p !== 'ver_dinero', activo: () => false };
+    new Function(leer('src/locaciones-hoy.js'))();
+    new Function(leer('src/ventas-ano.js'))();
+  }
   new Function(leer('src/mobile-home.js'))();
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   const host = w.document.createElement('div');
@@ -287,6 +305,63 @@ grupo('el Sync de Sold');
   const { host } = await entorno({ hoy: 800 });
   const c = cifra(host, 'Sold');
   prueba('con hoy ya cargado, abre en "Sold today"', txt(c.querySelector('.m-cf-k')) === 'Sold today' && txt(c.querySelector('.m-cf-v')) === '$800', txt(c));
+}
+
+grupo('Sold contra el año pasado (Axel, 2026-12-16, lámina C: la línea cambia con un toque)');
+{
+  // Lo pendiente de los Home de antes pinta sobre el `document` global
+  // (ver el Sync de Sold): se deja terminar antes de cada entorno.
+  await esperar(300);
+  const idx = leer('index.html');
+  prueba('ventas-ano carga antes que mobile-home', idx.indexOf('src/ventas-ano.js') > 0 &&
+    idx.indexOf('src/ventas-ano.js') < idx.indexOf('src/mobile-home.js'));
+  const { w, host } = await entorno({ ano: true });
+  await esperar(40);
+  const vs = () => host.querySelector('#mhCifras [data-cf-vs]');
+  prueba('lee sólo los dos días pareja del año pasado',
+    w.__leidos.length === 1 && /business_date=in\.\(2025-11-11,2025-11-12\)/.test(w.__leidos[0]), w.__leidos.join(' | '));
+  prueba('de entrada, lo de siempre: contra un día normal', vs() && vs().dataset.cfVs === 'usual' &&
+    /Tue · ↗ 40%/.test(vs().textContent), vs() && vs().textContent);
+  const pts = () => [...vs().querySelectorAll('.m-cf-pts b')].map(b => b.classList.contains('on') ? 1 : 0).join('');
+  prueba('dos puntos, el primero encendido', pts() === '10', pts());
+  prueba('se puede tocar y lo dice', vs().getAttribute('role') === 'button' && /Tap for 2025/.test(vs().getAttribute('aria-label')));
+  vs().click();
+  // 3,500 contra 2,800 (licor y vino del martes 11 de nov. de 2025; sin el
+  // open bar ni la comida).
+  prueba('al tocarla, contra el mismo martes de 2025: ↗ 25%', vs() && vs().dataset.cfVs === 'ano' &&
+    /↗ 25% vs 2025/.test(vs().textContent), vs() && vs().textContent);
+  prueba('el segundo punto encendido', pts() === '01', pts());
+  prueba('se recuerda en este equipo', w.localStorage.getItem('bs-sold-vs') === 'ano');
+  vs().click();
+  prueba('otro toque, de vuelta a lo normal', vs().dataset.cfVs === 'usual' && w.localStorage.getItem('bs-sold-vs') === 'usual');
+  prueba('el botón sigue siendo Sync', /Sync/.test(host.querySelector('[data-cf="ayer"]').textContent));
+  await esperar(300);
+}
+{
+  // Hoy tras el Sync (6:12 PM de Nueva York): 800 contra lo que llevaba
+  // el miércoles 12 de nov. de 2025 a esa hora (100 a las 4 y 100 a las 5;
+  // los 1,000 de las 8 PM todavía no).
+  const { w, host } = await entorno({ ano: true, hoy: 800 });
+  await esperar(40);
+  w.localStorage.setItem('bs-sold-vs', 'ano');
+  w.BarStockMobileHome.refresh && w.BarStockMobileHome.refresh();
+  await esperar(40);
+  const vs = host.querySelector('#mhCifras [data-cf-vs]');
+  prueba('Sold today, contra 2025 a la misma hora: ↗ 300%', vs && /↗ 300% vs 2025/.test(vs.textContent), vs && vs.textContent);
+  prueba('y lo dice al lector', vs && /2025 by the same hour/.test(vs.getAttribute('aria-label')));
+  await esperar(300);
+}
+{
+  const { host } = await entorno({ ano: 'abierto' });
+  await esperar(40);
+  prueba('sin el día del año pasado cargado entero, la línea de siempre y sin puntos',
+    !host.querySelector('#mhCifras [data-cf-vs]') && /Tue · ↗ 40%/.test(host.querySelector('#mhCifras').textContent));
+  await esperar(300);
+}
+{
+  const { w, host } = await entorno({ ano: true, sinDinero: true });
+  await esperar(40);
+  prueba('sin Money (botellas), ni puntos ni lectura', !host.querySelector('#mhCifras [data-cf-vs]') && !w.__leidos.length);
 }
 
 grupo('sin Toast');

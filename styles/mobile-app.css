@@ -2174,6 +2174,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* La línea bajo la cifra; su fila y la del botón las alinea el
    * subgrid de .m-cf. */
   .m-cf-d { margin-top: 2px; font-size: var(--m-meta); color: #a9bacd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* La de Sold que cambia entre lo normal y el año pasado (lámina C del
+   * 2026-12-16): el texto se corta dentro (.m-cf-vt) y los dos puntos
+   * cuelgan debajo, en el margen del botón, sin crecer la fila. El ::before
+   * agranda lo que se toca sin mover nada. */
+  .m-cf-d.m-cf-dvs { overflow: visible; position: relative; cursor: pointer; }
+  .m-cf-dvs::before { content: ''; position: absolute; inset: -8px -6px -8px; }
+  .m-cf-vt { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .m-cf-pts { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; gap: 3px; pointer-events: none; }
+  .m-cf-pts b { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .35; }
+  .m-cf-pts b.on { opacity: 1; }
   .m-cf-live { color: #6ee7b7; font-weight: 800; }
   /* "On the shelf" mientras el LIVE contesta (2026-11-22, lámina A con
      "Counting"): una barra del tamaño de la cifra y otra fina donde van

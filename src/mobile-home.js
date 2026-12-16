@@ -2946,6 +2946,41 @@
   // El estado del Sync de hoy: null, 'cargando' o { error }. Lo demás
   // (la hora, si hubo ventas) sale de los datos: sobrevive a recargar.
   let _syncHoy = null;
+
+  // ── Sold contra el año pasado ─────────────────────────────────────────
+  //
+  // Axel, 2026-12-16, lámina "Sold on the Home · vs last year", C: la
+  // línea de Sold dice lo de siempre (contra un día normal) y, al tocarla,
+  // contra el mismo día del año pasado; dos puntos debajo dicen cuál se ve.
+  // Lo elegido se recuerda en este equipo. Las cuentas (la pareja de cada
+  // día, los festivos con su festivo, sólo licor y vino como Sold) viven en
+  // ventas-ano.js; aquí sólo se leen los dos días pareja y se pinta. Sin
+  // el año pasado cargado, la línea es la de siempre, sin puntos.
+  let _vsSold = null; // { llave, filas }
+  const VS_LLAVE = 'bs-sold-vs';
+  function vsAnoElegido() {
+    try { return window.localStorage.getItem(VS_LLAVE) === 'ano'; } catch (e) { return false; }
+  }
+  function pedirVsSold(ayerF, hoyF) {
+    const VA = window.BarStockVentasAno;
+    if (!VA || !VA.leerSold) return;
+    const llave = ayerF + '|' + hoyF;
+    if (_vsSold && _vsSold.llave === llave) return;
+    _vsSold = { llave, filas: null };
+    VA.leerSold(ayerF, hoyF).then((filas) => {
+      if (!_vsSold || _vsSold.llave !== llave) return;
+      _vsSold.filas = filas || [];
+      const h = document.querySelector('.m-screen[data-screen="home"]');
+      if (h) pintarCifras(h);
+      avisarOyentes();
+    }).catch((e) => console.warn('[home] Sold vs el año pasado', e));
+  }
+  function cambiarVsSold() {
+    try { window.localStorage.setItem(VS_LLAVE, vsAnoElegido() ? 'usual' : 'ano'); } catch (e) {}
+    const h = document.querySelector('.m-screen[data-screen="home"]');
+    if (h) pintarCifras(h);
+    avisarOyentes();
+  }
   async function sincronizarHoy(host) {
     const TS = window.BarStockToastSales;
     if (!TS || !TS.sincronizarHoy || _syncHoy === 'cargando') return;
@@ -3069,6 +3104,31 @@
           (pct >= 0 ? '↗ ' : '↘ ') + Math.abs(pct) + '%</span>') : '&nbsp;';
       const hora = H && H.sincronizado ? horaNY(H.sincronizado) : '';
       const st = _syncHoy;
+      // La línea contra el año pasado (sólo en dinero: el año pasado no
+      // tiene botellas guardadas).
+      let d = conHoy ? 'so far today' : lineaAyer, vs = null, vsLabel = '';
+      const VA = window.BarStockVentasAno, LHo = window.BarStockLocacionesHoy;
+      const hoyF = H && H.fecha ? H.fecha : (V && V.base && V.base.hoy) || null;
+      if (din && VA && VA.vsSold && (ayer || conHoy)) {
+        pedirVsSold(ayer ? ayer.fecha : null, hoyF);
+        const hm = conHoy && H.sincronizado && LHo && LHo.horaMinNY ? LHo.horaMinNY(H.sincronizado) : null;
+        const P = _vsSold && _vsSold.filas ? VA.vsSold(_vsSold.filas, ayer ? ayer.fecha : null, hoyF, hm) : null;
+        const ly = P && (conHoy ? P.hoy : P.ayer);
+        const x = conHoy ? H : ayer;
+        if (ly && ly.sold > 0 && x) {
+          const p = Math.round((x.dinero - ly.sold) / ly.sold * 100);
+          const anio = ly.fecha.slice(0, 4);
+          const ano = vsAnoElegido();
+          const pctA = '<span class="' + (p >= 0 ? 'm-cf-sube' : 'm-cf-baja') + '">' + (p >= 0 ? '↗ ' : '↘ ') + Math.abs(p) + '%</span>';
+          const texto = ano ? pctA + ' vs ' + anio : d;
+          d = '<span class="m-cf-vt">' + texto + '</span><i class="m-cf-pts" aria-hidden="true"><b' +
+            (ano ? '' : ' class="on"') + '></b><b' + (ano ? ' class="on"' : '') + '></b></i>';
+          vs = ano ? 'ano' : 'usual';
+          const contra = (ly.festivo ? ly.festivo + ' ' : '') + anio + (conHoy ? ' by the same hour' : '');
+          vsLabel = ano ? 'Against ' + contra + ': ' + (p >= 0 ? 'up ' : 'down ') + Math.abs(p) + '%. Tap for a usual day.'
+            : 'Against a usual day. Tap for ' + contra + '.';
+        }
+      }
       partes.push(cifra({
         id: 'ayer',
         k: conHoy ? 'Sold today' : 'Sold yesterday',
@@ -3082,7 +3142,7 @@
         v: conHoy ? cifraVenta(H) : ayer ? cifraVenta(ayer) : '—',
         // Vender más es bueno: verde arriba. (.m-up/.m-down son del gasto,
         // donde va al revés.)
-        d: conHoy ? 'so far today' : lineaAyer,
+        d, vs, vsLabel,
         btn: st === 'cargando' ? '<i class="ti ti-loader-2 m-gira" aria-hidden="true"></i> Syncing…'
           : '<i class="ti ti-refresh" aria-hidden="true"></i> ' + (st && st.error ? 'Retry' : 'Sync'),
         off: st === 'cargando'
@@ -3161,9 +3221,16 @@
           ${o.s ? `<span class="m-cf-s${o.sTono ? ' ' + o.sTono : ''}">${o.s}</span>` : ''}
         </div>
         <b class="m-cf-v">${o.v}</b>
-        <span class="m-cf-d">${o.d}</span>
+        <span class="m-cf-d${o.vs ? ' m-cf-dvs' : ''}"${o.vs ? ` data-cf-vs="${o.vs}" role="button" tabindex="0" aria-label="${esc(o.vsLabel)}"` : ''}>${o.d}</span>
         <button type="button" class="m-cf-b" data-cf="${o.id}"${o.off ? ' disabled' : ''}>${o.btn}</button>
       </div>`;
+
+  // La línea de Sold que cambia entre lo normal y el año pasado: un toque,
+  // o Enter / espacio con el teclado. La usa también el escritorio.
+  function engancharVs(el) {
+    el.onclick = (e) => { e.stopPropagation(); cambiarVsSold(); };
+    el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cambiarVsSold(); } };
+  }
 
   function pintarCifras(host) {
     const caja = host && host.querySelector('#mhCifras');
@@ -3180,6 +3247,8 @@
     const b = (id) => caja.querySelector('[data-cf="' + id + '"]');
     if (b('estante')) b('estante').onclick = () => detalleEstante();
     if (b('ayer')) b('ayer').onclick = () => sincronizarHoy(host);
+    const vs = caja.querySelector('[data-cf-vs]');
+    if (vs) engancharVs(vs);
     // Sync sincroniza al abrir; Review (algo que arreglar) y una
     // locación sin MarginEdge sólo abren la hoja.
     if (b('gasto')) b('gasto').onclick = () => hojaGasto(!arreglar && !(E && E.conectado === false));
@@ -3859,6 +3928,8 @@
     // (Axel, 2026-11-26: "no es el mismo money on the shelf").
     estante,
     sincronizarHoy: () => sincronizarHoy(null),
+    // La línea de Sold: lo normal o el año pasado (lámina C del 2026-12-16).
+    engancharVs,
     // La cifra de MarginEdge en el escritorio: su Sync (el mismo de
     // aquí, sin botón propio: el avance llega por alSync) y lo que dice
     // la hoja de "Spent this cycle" (facturas, líneas sin botella,

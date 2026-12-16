@@ -166,6 +166,122 @@
       anoPasadoDesde: prevCargados[0] || null, MIN_TEND };
   }
 
+  // ── Sold del Home contra el año pasado ───────────────────────────────
+  //
+  // Axel, 2026-12-16, lámina "Sold on the Home · vs last year", C: la
+  // línea de Sold dice lo de siempre (contra un día normal) y, al
+  // tocarla, contra el mismo día del año pasado. Sold es licor y vino
+  // SIN el open bar (toast-sales.js: /liquor/ o /wine/ en la categoría
+  // de Toast), así que el año pasado se suma con esa MISMA regla sobre
+  // totals: medido en Crown, las dos cuadran al centavo (15 y 16 de
+  // diciembre). No es el Liquor & wine de Year, que sí lleva Banquet
+  // Beverage.
+  //
+  // La pareja de un día es el mismo día de la semana 52 semanas antes
+  // (364 días: un martes con un martes), como la semana de Year. Salvo
+  // los días especiales (Axel, el mismo día: "deberían compararse con el
+  // holiday del año pasado, no con el día en el que cae en este año"):
+  // Navidad 2026 (viernes) va contra Navidad 2025 (jueves). Y al revés:
+  // un día normal cuya pareja fue un día especial (el viernes 3 de julio
+  // de 2026 y el 4 de julio de 2025) va contra la semana de antes, 371
+  // días: compararlo con un festivo no dice nada.
+  const esSold = (cat) => /liquor|wine/i.test(String(cat || ''));
+
+  const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d, 12)).toISOString().slice(0, 10);
+  // El n-ésimo día de la semana `ds` (0 = domingo) de un mes; n = -1, el último.
+  function enesimo(y, m, ds, n) {
+    if (n > 0) {
+      const d1 = new Date(Date.UTC(y, m - 1, 1, 12)).getUTCDay();
+      return iso(y, m, 1 + ((ds - d1 + 7) % 7) + (n - 1) * 7);
+    }
+    const ult = new Date(Date.UTC(y, m, 0, 12));
+    return iso(y, m, ult.getUTCDate() - ((ult.getUTCDay() - ds + 7) % 7));
+  }
+  // El domingo de Pascua (el cálculo gregoriano de siempre, el de Butcher).
+  function pascua(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return iso(y, mes, dia);
+  }
+  // Los días especiales de un bar en EE. UU. La víspera de Thanksgiving
+  // va aparte: es de las noches más fuertes del año en la barra.
+  function festivos(y) {
+    const tg = enesimo(y, 11, 4, 4);
+    return {
+      [iso(y, 1, 1)]: 'New Year', [iso(y, 2, 14)]: "Valentine's", [iso(y, 3, 17)]: "St. Patrick's",
+      [pascua(y)]: 'Easter', [enesimo(y, 5, 0, 2)]: "Mother's Day", [enesimo(y, 5, 1, -1)]: 'Memorial Day',
+      [enesimo(y, 6, 0, 3)]: "Father's Day", [iso(y, 7, 4)]: 'July 4', [enesimo(y, 9, 1, 1)]: 'Labor Day',
+      [iso(y, 10, 31)]: 'Halloween', [sumarDias(tg, -1)]: 'Thanksgiving Eve', [tg]: 'Thanksgiving',
+      [iso(y, 12, 24)]: 'Christmas Eve', [iso(y, 12, 25)]: 'Christmas', [iso(y, 12, 31)]: "New Year's Eve"
+    };
+  }
+  const festivoDe = (f) => festivos(Number(f.slice(0, 4)))[f] || null;
+
+  // { fecha, festivo }: con qué día del año pasado se compara `f`.
+  function pareja(f) {
+    const fe = festivoDe(f);
+    if (fe) {
+      const F = festivos(Number(f.slice(0, 4)) - 1);
+      const g = Object.keys(F).find(k => F[k] === fe);
+      return { fecha: g, festivo: fe };
+    }
+    let g = sumarDias(f, -364);
+    if (festivoDe(g)) g = sumarDias(f, -371);
+    return { fecha: g, festivo: null };
+  }
+
+  // Lo de Sold de un día de totals: entero, o hasta una hora de Nueva
+  // York ({ h, m }) con la cuenta de locaciones-hoy (hastaHora: desde las
+  // 4 AM, la hora en curso a prorrata) sobre sólo esas categorías.
+  function soldDe(totals, hm) {
+    if (!totals || !totals.cats) return null;
+    const cats = {};
+    for (const [k, v] of Object.entries(totals.cats)) if (esSold(k)) cats[k] = v;
+    if (hm) {
+      const L = LH();
+      const x = L && L.hastaHora ? L.hastaHora({ cats }, hm) : null;
+      return x ? x.net : null;
+    }
+    let n = 0;
+    for (const v of Object.values(cats)) n += Number(v && v.net) || 0;
+    return c2(n);
+  }
+
+  // { ayer, hoy }: cada uno { fecha, festivo, sold } del día pareja, o
+  // null si ese día no está cargado entero (no se compara contra lo que
+  // no está). `hm` es la hora del Sync de hoy, para cortarlo igual.
+  function vsSold(filas, ayer, hoy, hm) {
+    const fila = (f) => (filas || []).find(x => x && x.business_date === f);
+    const uno = (f, corte) => {
+      if (!f) return null;
+      const P = pareja(f), d = fila(P.fecha);
+      if (!d || !d.closed || d.complete === false) return null;
+      const v = soldDe(d.totals, corte);
+      return v == null ? null : { fecha: P.fecha, festivo: P.festivo, sold: v };
+    };
+    return { ayer: uno(ayer, null), hoy: hm ? uno(hoy, hm) : null };
+  }
+
+  // Sólo los dos días pareja (ayer y hoy): el Home no baja el año entero.
+  // Uno por locación y día de negocio; toastSalesUpdated lo olvida.
+  let _cacheSold = null;
+  async function leerSold(ayer, hoy) {
+    const R = window.BarStockRest, IC = window.BarStockInventoryCloud;
+    if (!R || !R.leerTodo || !IC || !IC.fetchLocationId) throw new Error('The app is not fully loaded yet.');
+    const loc = await IC.fetchLocationId();
+    if (!loc) throw new Error('No location is open.');
+    const fs = [ayer, hoy].filter(Boolean).map(f => pareja(f).fecha);
+    const llave = loc + '|' + fs.join(',');
+    if (_cacheSold && _cacheSold.llave === llave) return _cacheSold.filas;
+    const filas = await R.leerTodo('toast_sales_days?location_id=eq.' + encodeURIComponent(loc) +
+      '&business_date=in.(' + fs.join(',') + ')&select=business_date,closed,complete,totals');
+    _cacheSold = { llave, filas };
+    return filas;
+  }
+
   // ── La lectura ───────────────────────────────────────────────────────
   //
   // Unas 730 filas como mucho (dos años): pasa de las 1000 de PostgREST en
@@ -194,8 +310,9 @@
     _cache = { loc, hoy, t: ahora, R };
     return R;
   }
-  function olvidar() { _cache = null; }
+  function olvidar() { _cache = null; _cacheSold = null; }
   if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('toastSalesUpdated', olvidar);
 
-  window.BarStockVentasAno = { calcular, cargar, olvidar, fechaAnterior, MIN_TEND, MES };
+  window.BarStockVentasAno = { calcular, cargar, olvidar, fechaAnterior, MIN_TEND, MES,
+    festivoDe, pareja, soldDe, vsSold, leerSold };
 })();

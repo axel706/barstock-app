@@ -12,6 +12,9 @@
  *      locaciones-hoy.partir, la misma de la pantalla de locaciones).
  *   4. Un ritmo de este año sacado de menos de 4 semanas comparables.
  *   5. Una semana que viene sin su semana del año pasado entera.
+ *   6. Sold del Home (lámina C del mismo día): un festivo comparado con
+ *      un día normal, o un día normal con un festivo (Axel: "deberían
+ *      compararse con el holiday del año pasado").
  *
  *   node tools/test-ventas-ano.js
  */
@@ -104,6 +107,35 @@ grupo('una locación que empezó a mitad de año (Jockey)');
 grupo('el 29 de febrero no tiene pareja');
 {
   prueba('no se compara', VA.fechaAnterior('2028-02-29') === null && VA.fechaAnterior('2026-03-01') === '2025-03-01');
+}
+
+grupo('Sold: con qué día del año pasado se compara cada uno');
+{
+  const p = (f) => VA.pareja(f).fecha;
+  prueba('un día normal, el mismo día de la semana 52 semanas antes', p('2026-12-15') === '2025-12-16' && p('2026-12-16') === '2025-12-17');
+  prueba('Navidad con Navidad (viernes contra jueves)', p('2026-12-25') === '2025-12-25' && VA.pareja('2026-12-25').festivo === 'Christmas');
+  prueba('Nochebuena y Nochevieja, por su fecha', p('2026-12-24') === '2025-12-24' && p('2026-12-31') === '2025-12-31');
+  prueba('Año Nuevo, por su fecha', p('2027-01-01') === '2026-01-01');
+  prueba('Thanksgiving y su víspera, por el cuarto jueves', p('2026-11-26') === '2025-11-27' && p('2026-11-25') === '2025-11-26');
+  prueba('Pascua, por su domingo', p('2026-04-05') === '2025-04-20' && p('2027-03-28') === '2026-04-05');
+  prueba("Mother's Day, el segundo domingo de mayo", p('2026-05-10') === '2025-05-11');
+  prueba('el 4 de julio, por su fecha', p('2026-07-04') === '2025-07-04');
+  prueba('un día normal cuya pareja fue un festivo va contra la semana de antes', p('2026-07-03') === '2025-06-27' &&
+    VA.pareja('2026-07-03').festivo === null);
+}
+
+grupo('Sold: lo del año pasado es licor y vino, sin el open bar');
+{
+  const h = Array(24).fill(0); h[16] = 100; h[17] = 100; h[20] = 1000;
+  const T = { cats: { Liquor: { net: 1200, hours: h }, Wine: { net: 300, hours: Array(24).fill(0) },
+    'Banquet Beverage': { net: 4000, hours: h }, Food: { net: 9000, hours: h } } };
+  prueba('el día entero', VA.soldDe(T) === 1500);
+  prueba('hasta las 6:12 PM de Nueva York', VA.soldDe(T, { h: 18, m: 12 }) === 200, VA.soldDe(T, { h: 18, m: 12 }));
+  const filas = [{ business_date: '2025-12-16', closed: true, complete: true, totals: T },
+    { business_date: '2025-12-17', closed: false, complete: true, totals: T }];
+  const R = VA.vsSold(filas, '2026-12-15', '2026-12-16', { h: 18, m: 12 });
+  prueba('ayer contra su pareja', R.ayer && R.ayer.fecha === '2025-12-16' && R.ayer.sold === 1500);
+  prueba('un día del año pasado sin cerrar no se compara', R.hoy === null);
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

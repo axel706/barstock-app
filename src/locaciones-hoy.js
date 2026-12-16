@@ -396,7 +396,7 @@
     });
   }
 
-  window.BarStockLocacionesHoy = { calcular, calcularSemana, partir, hastaHora, eventosDe, deLocacion, deTodas,
+  window.BarStockLocacionesHoy = { calcular, calcularSemana, partir, hastaHora, horaMinNY, eventosDe, deLocacion, deTodas,
     leerSemana, vistaDe, tira, lunesDe, sumarDias, diaDeNegocio, MAX_ATRAS,
     sincronizar, sincronizarTodas, tipoDe, SIN_CATEGORIA, SEMANAS, MIN_DIAS };
 })();
