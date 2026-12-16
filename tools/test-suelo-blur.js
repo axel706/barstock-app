@@ -88,6 +88,10 @@ grupo('las dos cosas que ya salieron mal');
 
   const alto = Number((/height:\s*calc\((\d+)px/.exec(regla) || [])[1] || 999);
   prueba('se queda pegado a la barra', alto <= 80, alto + 'px');
+  // 62 = 6 + 48 + 6 de relleno + 1 + 1 de borde de .m-tabs-bar. Con
+  // más, el desenfoque empieza por encima de la barra y corta lo que
+  // queda justo encima (Axel, 2026-12-16).
+  prueba('y empieza justo en el borde de arriba de la barra', alto === 62, alto + 'px');
   prueba('por debajo de ella en z-index', /z-index:\s*8990/.test(regla));
   prueba('el borde lo sigue pintando la barra',
     /\.m-tabs::before\s*\{[^}]*height:\s*calc\(16px \+ env\(safe-area-inset-bottom/.test(css));
