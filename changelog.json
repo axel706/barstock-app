@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-141305",
+    "items": [
+      "Opens faster: your phone keeps the app's files"
+    ]
+  },
+  {
     "build": "20261216-141119",
     "items": [
       "Opens faster: Excel and PDF load only when you export"
@@ -182,14 +188,6 @@
       "Greeting uses your own name in every location",
       "People: give email sign-in accounts a name",
       "Desktop: opening a sidebar section no longer freezes the app"
-    ]
-  },
-  {
-    "build": "20261212-132748",
-    "items": [
-      "Desktop Costs: the new design, same weeks as the phone",
-      "Desktop Costs: approve the week above the bottom bar",
-      "Classic cost report kept in Costs ⋯"
     ]
   }
 ]

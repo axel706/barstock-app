@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 242 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 243 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -141,6 +141,19 @@ Las pruebas son 242 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 Cada `<script>` y cada `<link>` de `index.html` lleva `?v=algo`. **Si tocas
 un `.js` o un `.css`, súbele la versión.** Si no, el navegador de su
 teléfono sirve el viejo y parece que tu cambio no hizo nada.
+
+**Desde el 2026-12-16 eso es un año** (Axel, en una llamada, "los pasos
+1, 2 y 3"): `vercel.json` sirve los `.js` y `.css` de `src/` y `styles/`
+que llevan `?v=` con `max-age=31536000, immutable`, y el teléfono ya no
+pregunta por ellos en cada arranque; el index (y lo que va sin `?v=`)
+sigue revalidándose. Así que, tras subir una versión o añadir un archivo
+con `?v=`, se corre `node tools/versiones.js`, que apunta la versión y la
+huella de cada uno en `tools/versiones.json`, y se sube con el cambio.
+`test-versiones` falla si un archivo cambió y su `?v=` no (y la
+herramienta se niega a apuntarlo hasta que se suba). Excel, PDF y JPG
+(xlsx, jspdf, html2canvas) ya no van en el `<head>`: los pide
+`src/librerias.js` (`BarStockLibs`) la primera vez que se usan; un
+archivo nuevo que las use, las pide antes (`test-librerias`).
 
 ### El sello del build
 
@@ -2020,7 +2033,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 242 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 243 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
