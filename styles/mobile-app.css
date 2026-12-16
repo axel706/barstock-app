@@ -298,9 +298,32 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell > #bgLayer { bottom: -140px; }
 
   body.m-shell { background: none !important; }
+  /* ── La foto se desenfoca a sí misma, no a través del velo ──────────
+   *
+   * El velo llevaba `backdrop-filter: blur(26px)`: un desenfoque de la
+   * pantalla ENTERA a través de él, que el teléfono volvía a calcular al
+   * rodar cualquier lista (lo de detrás de un backdrop-filter se lee en
+   * cada fotograma). Ahora el desenfoque va en la foto misma, con
+   * `filter`: la capa de la foto no cambia al rodar, así que se
+   * desenfoca una vez y se reutiliza; al cambiar de fondo se vuelve a
+   * hacer. Se ve igual (Axel, 2026-12-16, lámina "Blur · today vs
+   * lighter": "se ven igual").
+   *
+   * Los 48 px de más por cada lado son por el borde: `filter` mezcla la
+   * orilla de la foto con lo transparente de fuera, y la orilla salía
+   * oscurecida. Con la orilla fuera de la pantalla no se ve; el encuadre
+   * cambia ~8 %, sobre una foto ya desenfocada. Abajo, los 140 de
+   * siempre (ver arriba) más esos 48.
+   *
+   * No con un fondo animado: desenfocar algo que se mueve es rehacerlo
+   * en cada fotograma, y con uno puesto el velo ya iba sin desenfoque. */
+  body.m-shell:not(.fondo-vivo)::before,
+  body.m-shell:not(.fondo-vivo) > #bgLayer {
+    filter: blur(26px) saturate(125%);
+    -webkit-filter: blur(26px) saturate(125%);
+    top: -48px; left: -48px; right: -48px; bottom: -188px;
+  }
   body.m-shell::after {
-    backdrop-filter: blur(26px) saturate(125%);
-    -webkit-backdrop-filter: blur(26px) saturate(125%);
     background:
       linear-gradient(180deg, rgba(8,12,19,.62) 0%, rgba(10,15,24,.70) 52%, rgba(8,12,19,.78) 100%),
       radial-gradient(1100px 720px at 0% 0%, rgba(56,189,248,.07), transparent 52%),
@@ -483,37 +506,31 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-blur { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
   .m-blur > i { position: absolute; inset: 0; display: block; }
 
-  /* Seis franjas de abajo arriba. Cada máscara se solapa con la
-   * siguiente para que el salto entre niveles no se vea. */
+  /* Cuatro franjas de abajo arriba (2, 6, 13 y 22 px). Cada máscara se
+   * solapa con la siguiente para que el salto entre niveles no se vea.
+   * Eran seis (1, 2, 4, 8, 14, 22): cada capa es un backdrop-filter que
+   * el teléfono rehace en cada fotograma del scroll, y con cuatro se ve
+   * igual (Axel, 2026-12-16, lámina "Blur · today vs lighter": "se ven
+   * igual"). La de 1 px casi no se nota y la de 2 la cubre. */
   .m-blur > i:nth-child(1) {
-    backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
-    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 17%, transparent 34%);
-            mask-image: linear-gradient(to top, #000 0%, #000 17%, transparent 34%);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 50%);
+            mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 50%);
   }
   .m-blur > i:nth-child(2) {
-    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 17%, #000 34%, transparent 51%);
-            mask-image: linear-gradient(to top, transparent 0%, #000 17%, #000 34%, transparent 51%);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 25%, #000 50%, transparent 75%);
+            mask-image: linear-gradient(to top, transparent 0%, #000 25%, #000 50%, transparent 75%);
   }
   .m-blur > i:nth-child(3) {
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    -webkit-mask-image: linear-gradient(to top, transparent 17%, #000 34%, #000 51%, transparent 68%);
-            mask-image: linear-gradient(to top, transparent 17%, #000 34%, #000 51%, transparent 68%);
+    backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px);
+    -webkit-mask-image: linear-gradient(to top, transparent 25%, #000 50%, #000 75%, transparent 100%);
+            mask-image: linear-gradient(to top, transparent 25%, #000 50%, #000 75%, transparent 100%);
   }
   .m-blur > i:nth-child(4) {
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    -webkit-mask-image: linear-gradient(to top, transparent 34%, #000 51%, #000 68%, transparent 85%);
-            mask-image: linear-gradient(to top, transparent 34%, #000 51%, #000 68%, transparent 85%);
-  }
-  .m-blur > i:nth-child(5) {
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(to top, transparent 51%, #000 68%, #000 85%, transparent 100%);
-            mask-image: linear-gradient(to top, transparent 51%, #000 68%, #000 85%, transparent 100%);
-  }
-  .m-blur > i:nth-child(6) {
     backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%);
-    -webkit-mask-image: linear-gradient(to top, transparent 68%, #000 85%, #000 100%);
-            mask-image: linear-gradient(to top, transparent 68%, #000 85%, #000 100%);
+    -webkit-mask-image: linear-gradient(to top, transparent 50%, #000 75%, #000 100%);
+            mask-image: linear-gradient(to top, transparent 50%, #000 75%, #000 100%);
   }
   /* Por encima de la escalera: las capas son absolutas y, sin esto, el
    * logo —que es un hijo normal del flex— se pintaría por debajo y
@@ -1100,11 +1117,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
 
   /* ── La escalera: desenfoque PROGRESIVO ───────────────────────────
    *
-   * La misma idea que .m-blur de la banda: seis capas con radio
-   * creciente, cada una recortada a su franja con una máscara que se
-   * solapa con la siguiente. Aquí las cinco primeras se reparten los
-   * últimos --m-dock-rampa px (de abajo arriba: 1, 2, 4, 8, 14) y la
-   * sexta, de 22, cubre todo lo de encima: nítido en el borde de abajo,
+   * La misma idea que .m-blur de la banda: cuatro capas con radio
+   * creciente (eran seis hasta el 2026-12-16, ver .m-blur), cada una
+   * recortada a su franja con una máscara que se solapa con la
+   * siguiente. Aquí las tres primeras se reparten los últimos
+   * --m-dock-rampa px (de abajo arriba: 2, 6, 13) y la cuarta, de 22,
+   * cubre todo lo de encima: nítido en el borde de abajo,
    * cada vez más deshecho al subir, y del todo borroso en lo alto de la
    * barra y en el header.
    *
@@ -1116,36 +1134,26 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * El contenedor no lleva ni desenfoque, ni máscara, ni opacidad: con
    * cualquiera de las tres se vuelve el fondo de sus capas y dejan de
    * desenfocar lo de detrás. */
-  .m-dock-esc > i { position: absolute; inset: 0; display: block; --s: calc(var(--m-dock-rampa, 40px) / 5); }
+  .m-dock-esc > i { position: absolute; inset: 0; display: block; --s: calc(var(--m-dock-rampa, 40px) / 3); }
   .m-dock-esc > i:nth-child(1) {
-    backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
     -webkit-mask-image: linear-gradient(to top, #000 0, #000 var(--s), transparent calc(var(--s) * 2));
             mask-image: linear-gradient(to top, #000 0, #000 var(--s), transparent calc(var(--s) * 2));
   }
   .m-dock-esc > i:nth-child(2) {
-    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     -webkit-mask-image: linear-gradient(to top, transparent 0, #000 var(--s), #000 calc(var(--s) * 2), transparent calc(var(--s) * 3));
             mask-image: linear-gradient(to top, transparent 0, #000 var(--s), #000 calc(var(--s) * 2), transparent calc(var(--s) * 3));
   }
   .m-dock-esc > i:nth-child(3) {
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px);
     -webkit-mask-image: linear-gradient(to top, transparent var(--s), #000 calc(var(--s) * 2), #000 calc(var(--s) * 3), transparent calc(var(--s) * 4));
             mask-image: linear-gradient(to top, transparent var(--s), #000 calc(var(--s) * 2), #000 calc(var(--s) * 3), transparent calc(var(--s) * 4));
   }
   .m-dock-esc > i:nth-child(4) {
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--s) * 2), #000 calc(var(--s) * 3), #000 calc(var(--s) * 4), transparent calc(var(--s) * 5));
-            mask-image: linear-gradient(to top, transparent calc(var(--s) * 2), #000 calc(var(--s) * 3), #000 calc(var(--s) * 4), transparent calc(var(--s) * 5));
-  }
-  .m-dock-esc > i:nth-child(5) {
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--s) * 3), #000 calc(var(--s) * 4), #000 calc(var(--s) * 5), transparent calc(var(--s) * 6));
-            mask-image: linear-gradient(to top, transparent calc(var(--s) * 3), #000 calc(var(--s) * 4), #000 calc(var(--s) * 5), transparent calc(var(--s) * 6));
-  }
-  .m-dock-esc > i:nth-child(6) {
     backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%);
-    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--s) * 4), #000 calc(var(--s) * 5), #000 100%);
-            mask-image: linear-gradient(to top, transparent calc(var(--s) * 4), #000 calc(var(--s) * 5), #000 100%);
+    -webkit-mask-image: linear-gradient(to top, transparent calc(var(--s) * 2), #000 calc(var(--s) * 3), #000 100%);
+            mask-image: linear-gradient(to top, transparent calc(var(--s) * 2), #000 calc(var(--s) * 3), #000 100%);
   }
   /* En Buscar (band-dock.js, `fija` con `scroll`) la barra misma va
    * fija, a la altura de la acoplada del Home, y la lista lleva su
@@ -2620,34 +2628,24 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-floor > i { position: absolute; inset: 0; display: block; }
 
   .m-floor > i:nth-child(1) {
-    backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 17%, transparent 34%);
-            mask-image: linear-gradient(to bottom, #000 0%, #000 17%, transparent 34%);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 50%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 50%);
   }
   .m-floor > i:nth-child(2) {
-    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 17%, #000 34%, transparent 51%);
-            mask-image: linear-gradient(to bottom, transparent 0%, #000 17%, #000 34%, transparent 51%);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%);
   }
   .m-floor > i:nth-child(3) {
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 17%, #000 34%, #000 51%, transparent 68%);
-            mask-image: linear-gradient(to bottom, transparent 17%, #000 34%, #000 51%, transparent 68%);
+    backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%);
   }
   .m-floor > i:nth-child(4) {
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 34%, #000 51%, #000 68%, transparent 85%);
-            mask-image: linear-gradient(to bottom, transparent 34%, #000 51%, #000 68%, transparent 85%);
-  }
-  .m-floor > i:nth-child(5) {
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 51%, #000 68%, #000 85%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 51%, #000 68%, #000 85%, transparent 100%);
-  }
-  .m-floor > i:nth-child(6) {
     backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 68%, #000 85%, #000 100%);
-            mask-image: linear-gradient(to bottom, transparent 68%, #000 85%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 75%, #000 100%);
+            mask-image: linear-gradient(to bottom, transparent 50%, #000 75%, #000 100%);
   }
 
   /* Con el teclado abierto la barra se va, y el suelo con ella. */

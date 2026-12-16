@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261216-150732",
+    "items": [
+      "Phone: same glass look, smoother scrolling"
+    ]
+  },
+  {
     "build": "20261216-145748",
     "items": [
       "Invoices: Unlink keeps an invoice off every order"
@@ -177,13 +183,6 @@
     "build": "20261213-111932",
     "items": [
       "Pour·IQ Full list: tabs and vendors stay put"
-    ]
-  },
-  {
-    "build": "20261213-105108",
-    "items": [
-      "Pour·IQ button in the header, with what to review",
-      "Notifications moved to More"
     ]
   }
 ]

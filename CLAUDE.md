@@ -241,8 +241,13 @@ cada fotograma del scroll. Una regla en `mobile-app.css` lo quita en
 `#mScreens` salvo a los botones de cristal (en su `:not`, o con id).
 Medido en Chromium: ~100 → ~140 fotogramas en 3 s. Un botón de cristal
 nuevo en las pantallas tiene que entrar en ese `:not` (o llevar id).
-Prueba: `test-listas-sin-blur`. Lo que queda: las escaleras del
-desenfoque progresivo (6 capas cada una), por lámina.
+Prueba: `test-listas-sin-blur`. Las escaleras del desenfoque
+progresivo (la banda, la búsqueda acoplada y el suelo de las pestañas)
+van con CUATRO capas, de 2, 6, 13 y 22 px (eran seis; Axel, 2026-12-16,
+lámina "Blur · today vs lighter": "se ven igual"), y el velo del
+teléfono (`body.m-shell::after`) ya no desenfoca: la foto se desenfoca
+a sí misma (`filter` en `body::before` y `#bgLayer`, salvo con un fondo
+animado), que no se rehace al rodar.
 
 **Los fondos animados** (Axel, 2026-11-22, lámina: Aurora, Liquid y
 Bokeh; "si hay mucho lag, pongo uno estático"): `src/fondo-vivo.js`, en
@@ -253,7 +258,7 @@ en `mobile_background_src` y `fondo.js` los pinta DENTRO de `#bgLayer`.
 rehace el blur de la pantalla entera en cada fotograma. Los colores ya
 son suaves de por sí, sólo se anima `transform`, se pausan con la app
 escondida (`fondo-pausa`) y se quedan quietos con reducir movimiento.
-Lo que sí sigue desenfocando encima: la escalera de la banda (6 capas,
+Lo que sí sigue desenfocando encima: la escalera de la banda (4 capas,
 sólo arriba). **También en el escritorio** (Axel, 2026-11-26: "agrega
 versión de los fondos animados del teléfono para escritorio"): el
 selector de Settings › Appearance los ofrece (`listaEscritorio`, con su
@@ -437,7 +442,7 @@ repetirse en otras secciones, igual:
   estilo, 8 px bajo la banda. Desde ahí es parte del header.
 - **El desenfoque es PROGRESIVO y empieza justo debajo de la
   búsqueda**: nítido 10 px por debajo de ella, creciendo en 50 px por
-  detrás de ella (seis capas de 1 a 22 px de radio, la escalera
+  detrás de ella (cuatro capas de 2 a 22 px de radio, la escalera
   `.m-dock-esc`, igual que la banda), y del todo borroso en su parte
   alta y en el header. **No es un blur con
   una máscara que lo transparenta**: eso se hizo primero en las tres
