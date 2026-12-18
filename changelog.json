@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261217-213509",
+    "items": [
+      "Any closed count opens the week, whatever the day or hour"
+    ]
+  },
+  {
     "build": "20261217-212434",
     "items": [
       "Inventory: the Live dot shows whole again"
@@ -173,12 +179,6 @@
     "build": "20261214-112920",
     "items": [
       "Costs: unapproved weeks stay until you approve"
-    ]
-  },
-  {
-    "build": "20261214-111439",
-    "items": [
-      "Orders on desktop: changing a quantity keeps your place"
     ]
   }
 ]
