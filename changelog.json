@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261217-210044",
+    "items": [
+      "Selling fast alert also when it won't last to delivery",
+      "Automatic checks say why nothing was sent"
+    ]
+  },
+  {
     "build": "20261216-171104",
     "items": [
       "Do we have bar stays sharp as it docks"
@@ -174,13 +181,6 @@
       "Delivery: each vendor shows if its rhythm matches",
       "Busy weeks and extra cushion in vendor orders",
       "Pour·IQ: Off-cycle chip and filter"
-    ]
-  },
-  {
-    "build": "20261214-091824",
-    "items": [
-      "Selling fast: more than 3 come in 1 or 2 alerts listing all",
-      "Alerts name every product, no \"and N more\""
     ]
   }
 ]
