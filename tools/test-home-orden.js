@@ -70,6 +70,28 @@ grupo('qué va primera');
   prueba('sin ciclo abierto nunca: el ciclo', HO.primera({ ahora: AHORA, resetAt: null, hayOrdenes: true, hayAgota: true }) === 'ciclo');
 }
 
+grupo('un conteo cerrado es un conteo cerrado, a cualquier hora (Axel, 2026-12-17)');
+{
+  // Will's & Bill's cerró el conteo del domingo 13 a la 1:20 PM y el ciclo
+  // se quedó primero toda la semana: sólo contaba cerrarlo después de las 4.
+  const q = (ahora, resetAt, o) => HO.primera(Object.assign({ ahora: T(ahora), resetAt, hayOrdenes: false, hayAgota: true }, o || {}));
+  const wb = '2026-12-13T18:20:09Z';                 // domingo 13, 1:20 PM NY
+  prueba('W&B: cerrado el domingo a la 1:20 PM, el jueves 17 → Running out', q('2026-12-18T02:32:00Z', wb) === 'agota');
+  prueba('el mismo domingo a las 6 PM, ya contado → Running out, no el ciclo', q('2026-12-13T23:00:00Z', wb) === 'agota');
+  prueba('...con órdenes sin colocar → las órdenes', q('2026-12-13T23:00:00Z', wb, { hayOrdenes: true }) === 'ordenes');
+  prueba('empezado el domingo y cerrado el miércoles 16 → al día', q('2026-12-17T15:00:00Z', '2026-12-16T20:00:00Z') === 'agota');
+  prueba('hecho entero un martes → al día', q('2026-12-16T15:00:00Z', '2026-12-15T17:00:00Z') === 'agota');
+  // Una locación que cuenta los martes: el domingo no le pone el ciclo delante.
+  const mar = '2026-12-15T17:00:00Z';                // martes 15, 12 PM NY
+  prueba('cuenta los martes: el domingo 20 a las 6 PM sigue Running out', q('2026-12-20T23:00:00Z', mar) === 'agota');
+  prueba('cuenta los martes: el martes 22 a las 3:59 PM, todavía Running out', q('2026-12-22T20:59:00Z', mar) === 'agota');
+  prueba('cuenta los martes: el martes 22 a las 4 PM sin contar → el ciclo', q('2026-12-22T21:00:00Z', mar) === 'ciclo');
+  prueba('el domingo siguiente (20) a las 4 PM sin contar → el ciclo otra vez', q('2026-12-20T21:00:00Z', wb) === 'ciclo');
+  prueba('el domingo 20 a las 3:59 PM → todavía Running out', q('2026-12-20T20:59:00Z', wb) === 'agota');
+  prueba('"esta semana" de W&B el jueves 17 → domingo 20', HO.finCiclo({ ahora: T('2026-12-18T02:32:00Z'), resetAt: wb }) === '2026-12-20');
+  prueba('"esta semana" el domingo 13 a las 6 PM, ya contado a la 1:20 → domingo 20', HO.finCiclo({ ahora: T('2026-12-13T23:00:00Z'), resetAt: wb }) === '2026-12-20');
+}
+
 // ── En el Home de verdad ──────────────────────────────────────────────
 function home(o) {
   const d = new JSDOM('<!doctype html><body></body>', { url: 'https://x.test/' });
