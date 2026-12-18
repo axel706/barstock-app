@@ -69,10 +69,48 @@
 
   // o = { ahora (ms), resetAt (ISO o null), hayOrdenes, hayAgota }
   // → 'ciclo' | 'ordenes' | 'agota'
-  function primera(o) {
-    const c = corte(o.ahora);
+  // ── Un conteo cerrado es un conteo cerrado (Axel, 2026-12-17) ───────
+  //
+  // Antes "cerrado" era cerrarlo en o después del domingo a las 4 PM. En
+  // Will's & Bill's el conteo del domingo 13 se cerró a la 1:20 PM y el
+  // ciclo se quedó primero TODA la semana, como si no se hubiera contado.
+  // Sus palabras: "un conteo que se cierra a cualquier hora es un conteo
+  // cerrado... ese día de cerrar no debe ser forzosamente el domingo".
+  //
+  // Ahora el ciclo está al día hasta el domingo que le toca contar (el
+  // PRIMERO estrictamente después del día en que se abrió, la misma
+  // cuenta que atraso()) a las 4 PM. Da igual a qué hora o qué día se
+  // cerró el conteo: empezado el domingo y cerrado el miércoles, o hecho
+  // entero un martes, deja el ciclo al día hasta ese domingo.
+  function debiaDe(r) {
+    const pr = partes(r);
+    const d = new Date(Date.UTC(pr.y, pr.m - 1, pr.d) + (7 - pr.dow) * 864e5);
+    return { ymd: d.toISOString().slice(0, 10), ms: nyAUtc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), HORA) };
+  }
+  function alDia(o) {
     const r = o.resetAt ? new Date(o.resetAt).getTime() : NaN;
-    const cerrado = !isNaN(r) && r >= c;
+    if (isNaN(r)) return null;
+    const deb = debiaDe(r);
+    return o.ahora < deb.ms ? deb : null;
+  }
+
+  // ── Y sin domingo (Axel, 2026-12-17, en la misma llamada) ───────────
+  //
+  // "Otra locación que no hace sus conteos los domingos": para qué tarjeta
+  // va primera, el domingo no cuenta para nada. Un conteo cerrado deja el
+  // ciclo al día siete días: hasta las 4 PM del mismo día de la semana en
+  // que se cerró. Quien cuenta los domingos ve lo de siempre (el domingo
+  // siguiente a las 4); quien cuenta los martes, el martes siguiente.
+  function cicloAlDia(o) {
+    const r = o.resetAt ? new Date(o.resetAt).getTime() : NaN;
+    if (isNaN(r)) return false;
+    const pr = partes(r);
+    const d = new Date(Date.UTC(pr.y, pr.m - 1, pr.d) + 7 * 864e5);
+    return o.ahora < nyAUtc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), HORA);
+  }
+
+  function primera(o) {
+    const cerrado = cicloAlDia(o);
     if (!cerrado) return 'ciclo';
     if (o.hayOrdenes) return 'ordenes';
     if (o.hayAgota) return 'agota';
@@ -95,14 +133,16 @@
   //   · el domingo después de las 4 PM sin cerrar, ese mismo domingo;
   //   · cualquier otro día, el domingo que viene (un conteo que se
   //     retrasa al lunes no deja la lista vacía).
+  //   (2026-12-17) Con el ciclo al día (alDia), el domingo en que le toca
+  //   contar, a cualquier hora que se cerrara el conteo.
   function finCiclo(o) {
+    const ad = alDia(o);
+    if (ad) return ad.ymd;
     const c = corte(o.ahora);
-    const r = o.resetAt ? new Date(o.resetAt).getTime() : NaN;
-    const cerrado = !isNaN(r) && r >= c;
     const pc = partes(c), ph = partes(o.ahora);
     const ymd = (p) => Date.UTC(p.y, p.m - 1, p.d);
     const domingo = ymd(pc);
-    const fin = (!cerrado && ymd(ph) === domingo) ? domingo : domingo + 7 * 864e5;
+    const fin = ymd(ph) === domingo ? domingo : domingo + 7 * 864e5;
     return new Date(fin).toISOString().slice(0, 10);
   }
   // ── El conteo atrasado (Axel, 2026-12-07, lámina "Cycle card · count
