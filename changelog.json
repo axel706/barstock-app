@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261217-212434",
+    "items": [
+      "Inventory: the Live dot shows whole again"
+    ]
+  },
+  {
     "build": "20261217-210044",
     "items": [
       "Selling fast alert also when it won't last to delivery",
@@ -173,14 +179,6 @@
     "build": "20261214-111439",
     "items": [
       "Orders on desktop: changing a quantity keeps your place"
-    ]
-  },
-  {
-    "build": "20261214-094738",
-    "items": [
-      "Delivery: each vendor shows if its rhythm matches",
-      "Busy weeks and extra cushion in vendor orders",
-      "Pour·IQ: Off-cycle chip and filter"
     ]
   }
 ]
