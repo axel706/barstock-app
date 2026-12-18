@@ -256,6 +256,59 @@ grupo('10. la pantalla');
   prueba('pantalla: prueba de la lista', /\['L', 'Selling fast list'\]/.test(ui));
 }
 
+// ── Selling fast también antes de la entrega (Axel, 2026-12-17: el
+// Jameson de Crown a 0.7, muy por encima un jueves, se acababa el viernes
+// y la entrega era el martes; no avisó porque esa noche llegaba al cierre).
+{
+  const pc = require(path.join(RAIZ, 'lib/push-cron.js'));
+  const push = require(path.join(RAIZ, 'lib/push.js'));
+  const loc = { id: 'L1', name: 'The Crown' };
+  const AHORA = Date.parse('2026-12-18T01:39:00Z');          // jueves 8:39 PM en Nueva York
+  const MARTES = Date.parse('2026-12-22T21:00:00Z');         // la entrega de BREAKTHRU
+  const dem = { porDia: [1, 1, 1, 1, 1, 1, 1], cv: 1 };
+  const fila = (producto, live, finEn) => ({ producto, live, dem, hoyVendido: 3, hoyFrac: 0.8, _fin: finEn });
+  // Un run-out de mentira: todo va muy por encima ('hoy'); el resto de la
+  // noche son 0.5 botellas; antesDe dice cuándo se acaba (_fin).
+  const ctx = {
+    state: { master: [{ item: 'Jameson Irish Whiskey', vendor: 'Breakthru', suggested: 2 }, { item: 'Tito\u2019s Vodka', vendor: 'Breakthru', suggested: 4 },
+      { item: 'Casamigos Tequila Blanco', vendor: 'Breakthru', suggested: 3 }, { item: 'Sin horario', vendor: 'NADIE', suggested: 1 }, { item: 'Sin par', vendor: 'Breakthru', suggested: 0 }] },
+    BarStockRunOut: {
+      porQue: (f) => ({ tipo: 'hoy', texto: '3 sold today by 8:39 PM. A Thursday usually sells 1.25.' }),
+      ritmoHoy: () => ({ resto: 0.5 }),
+      antesDe: (f, hasta) => ({ fin: f._fin ? { en: f._fin, dia: push.fechaNY(f._fin) } : null, falta: 1 })
+    },
+    BarStockVendorDelivery: { siguienteEntrega: (h, t) => (h && h.vendor === 'BREAKTHRU' ? new Date(MARTES).toISOString() : null) }
+  };
+  const horarios = new Map([['BREAKTHRU', { vendor: 'BREAKTHRU' }]]);
+  const ro = { hoy: '2026-12-17', filas: [
+    fila('Jameson Irish Whiskey', 0.7, Date.parse('2026-12-18T22:00:00Z')),     // se acaba el viernes, antes del martes
+    fila('Tito\u2019s Vodka', 6, null),                                          // aguanta hasta la entrega
+    fila('Casamigos Tequila Blanco', 0.4, Date.parse('2026-12-18T05:00:00Z')),   // no llega al cierre
+    Object.assign(fila('Sin horario', 0.8, null), { agota: '2026-12-19' }),
+    fila('Sin par', 0.1, Date.parse('2026-12-18T05:00:00Z'))
+  ] };
+  const r = pc.revisarD(ctx, ro, horarios, AHORA);
+  const de = (p) => r.cand.find(c => c.producto === p);
+  prueba('D: no llega al cierre → avisa como antes (noche)', de('Casamigos Tequila Blanco') && de('Casamigos Tequila Blanco').motivo === 'noche');
+  prueba('D: llega al cierre pero no a la entrega → avisa (el Jameson)', de('Jameson Irish Whiskey') && de('Jameson Irish Whiskey').motivo === 'entrega' && de('Jameson Irish Whiskey').llega === '2026-12-22', JSON.stringify(r.cand));
+  prueba('D: aguanta hasta la entrega → no avisa, va al registro', !de('Tito\u2019s Vodka') && r.bien.some(b => b.producto === 'Tito\u2019s Vodka'));
+  prueba('D: sin horario ni nada en camino, se acaba esta semana → avisa', de('Sin horario') && de('Sin horario').motivo === 'semana');
+  prueba('D: sin par no avisa', !de('Sin par'));
+  prueba('D: sin horarios (la llamada de antes) sólo cuenta la noche', pc.candidatosD(ctx, ro).map(c => c.producto).join() === 'Casamigos Tequila Blanco');
+  const a = push.avisoD('Jameson Irish Whiskey', de('Jameson Irish Whiskey').porque, 0.7, loc, false, de('Jameson Irish Whiskey'), '2026-12-17');
+  prueba('D: el aviso dice la entrega', a.body === "Selling 2.4× its usual tonight, so it may run out before Tuesday's delivery.", a.body);
+  const n = push.avisoD('Casamigos Tequila Blanco', de('Casamigos Tequila Blanco').porque, 0.4, loc, false, de('Casamigos Tequila Blanco'), '2026-12-17');
+  prueba('D: el de la noche dice lo de siempre', /so it may not last to close\.$/.test(n.body), n.body);
+  prueba('D: la línea del resumen dice la entrega', push.lineaD(de('Jameson Irish Whiskey'), '2026-12-17') === 'Jameson Irish Whiskey: 0.7 left, 2.4× usual, out before Tue delivery', push.lineaD(de('Jameson Irish Whiskey'), '2026-12-17'));
+  const n1 = pc.notaNoche({ ok: true, enviados: 0, candidatos: [], bien: [r.bien[0]] });
+  prueba('registro: dice cuál iba rápido y por qué no avisó', /selling 2\.4× usual, but 6 left lasts to its next delivery/.test(n1), n1);
+  const n2 = pc.notaNoche({ ok: true, enviados: 0, candidatos: [], bien: [r.bien[0], { producto: 'Meiomi Pinot Noir', queda: 4.7, llega: '2026-12-22' }] });
+  prueba('registro: varios, con sus nombres', /^2 selling fast, all last to their next delivery: /.test(n2) && /Meiomi/.test(n2), n2);
+  const src = fs.readFileSync(path.join(RAIZ, 'lib/push-cron.js'), 'utf8');
+  prueba('la noche lee los horarios y apunta los que no avisaron', /revisarD\(ctx, ro, await horariosDe\(loc\), t\)/.test(src) && /sinAviso:/.test(src));
+  prueba('la regla no mira de qué locación es (vale para todas)', !/Crown|cb2ff3a7/.test(src.slice(src.indexOf('function revisarD'), src.indexOf('function candidatosD'))));
+}
+
 console.log('\n' + ok + ' ok, ' + mal + ' mal');
 process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
