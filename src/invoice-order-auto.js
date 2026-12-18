@@ -91,7 +91,8 @@
   // LIVE dio por no llegado todo lo demás (24 Tito's, E&J, Chablis…):
   // Running out con 25 y On the shelf ~3 mil por debajo en Crown. Una
   // factura que no se enlaza no se pierde: el reparto por producto se la
-  // da igual a la línea que la pidió.
+  // da a una orden que pidió esos productos, con esta misma mitad
+  // (order-receipts, COBERTURA_MINIMA, 2026-12-18), y si no, suma suelta.
   const MINIMO_COBERTURA = 0.50;
   // Y si las dos mejores candidatas van parejas, tampoco. Elegir entre
   // dos empatadas es echarlo a suertes con cara de certeza.
