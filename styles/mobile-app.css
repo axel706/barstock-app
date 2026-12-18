@@ -3442,10 +3442,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-inv-v b { font-size: var(--m-figure); font-weight: 800; letter-spacing: -.7px; }
   .m-inv-v i { font-style: normal; font-size: var(--m-body); font-weight: 700; color: #8ea3b8; }
 
-  /* Una sola línea, como en Running out: lo que no cabe se corta. */
+  /* Una sola línea, como en Running out: lo que no cabe se corta.
+   * El padding-left de 3 px con su margin-left de -3 px: el punto de
+   * "Live" lleva un halo de 3 px (box-shadow) y es lo primero de la línea,
+   * así que el overflow: hidden le cortaba el halo por la izquierda y el
+   * punto salía aplastado de ese lado (Axel, 2026-12-17: "el icono de Live
+   * aparece cortado por la izquierda"). Con esto el recorte empieza 3 px
+   * antes y el texto sigue alineado con el nombre, igual que antes. */
   .m-inv-meta {
     display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; overflow: hidden;
     margin-top: 4px; font-size: var(--m-small); color: #9fb0c4; white-space: nowrap;
+    padding-left: 3px; margin-left: -3px;
   }
   .m-inv-meta :is(.m-out, .m-flag) { font-size: var(--m-small); padding: 1px 7px; border-radius: 7px; }
   /* La etiqueta es el motivo por el que ese renglón está arriba. */
