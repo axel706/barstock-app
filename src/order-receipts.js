@@ -16,6 +16,9 @@
   // la consola y no carga módulos.
 
   const PAGINA = 1000;
+  // La mitad: la misma que MINIMO_COBERTURA del enlace automático
+  // (invoice-order-auto.js). Ver repartir().
+  const COBERTURA_MINIMA = 0.50;
   // Las órdenes que se reparten: las más recientes. El LIVE sólo mira
   // las de desde el último conteo, que caben de sobra.
   const MAX_ORDENES = 300;
@@ -282,9 +285,46 @@
     // `recortadas` viene de la más nueva a la más vieja y así se
     // queda: las recientes eligen primero, que es lo que hacía que
     // esto funcionara.
+    // ── Una factura suelta sólo va a una orden que de verdad cubre ──
+    //
+    // Axel, 2026-12-18: la PLCB 2753505 (UNA línea, 12 Prosecco) se la
+    // quedó CT-0250 de LOOP, 6 productos, por ser la orden más nueva que
+    // pedía Prosecco. Con eso la orden entera contó por factura y sus
+    // otros 5 productos quedaron en 0 (On the shelf y Running out).
+    // "Tenía más de 5 códigos y la emparejó con una factura que tenía 1
+    // solo código, ¿qué clase de lógica es esa?". La de CT-0248 (12
+    // Prosecco, 2 productos) era la que cuadraba.
+    //
+    // La regla es la del enlace automático desde el 16
+    // (invoice-order-auto, MINIMO_COBERTURA): una factura sin enlace sólo
+    // le da sus recibos a una orden si trae al menos la MITAD de los
+    // productos de esa orden. Si ninguna cumple, sus recibos quedan
+    // sueltos y suman como lo comprado sin pedido.
+    //
+    // Sólo para facturas del ciclo abierto (fecha desde su arranque): las
+    // de ciclos cerrados reparten como siempre, y el pasado no se mueve.
+    // Los enlaces (a mano, automáticos o Unlink) no pasan por aquí: ganan
+    // como siempre.
+    const conCobertura = new Map();   // factId → Set de productos (norm)
+    if (inicioCiclo) {
+      for (const r of recibos || []) {
+        if (r.reservado || !r.factId || !(r.fecha >= inicioCiclo)) continue;
+        if (!conCobertura.has(r.factId)) conCobertura.set(r.factId, new Set());
+        conCobertura.get(r.factId).add(norm(r.item));
+      }
+    }
+    const cubre = (factId, deOrden) => {
+      const prods = conCobertura.get(factId);
+      if (!prods || !deOrden.size) return true;
+      let n = 0;
+      deOrden.forEach(k => { if (prods.has(k)) n++; });
+      return n / deOrden.size >= COBERTURA_MINIMA;
+    };
+
     const resultado = new Map();
     for (const o of recortadas || []) {
       const ls = porOrden.get(String(o.id)) || [];
+      const deOrden = new Set(ls.map(l => norm(l.item_name)));
       const t0 = new Date(o.created_at).getTime();
       // Lo ÚNICO que cambia respecto a siempre: dentro del ciclo
       // abierto el suelo es su arranque, para que una factura anterior
@@ -320,6 +360,8 @@
             if (r.reservado !== String(o.id)) continue;   // de otra orden
           } else if (r.fecha && r.fecha < suelo) {
             continue;   // sin enlace, el criterio de siempre
+          } else if (!cubre(r.factId, deOrden)) {
+            continue;   // trae muy poco de esta orden (arriba)
           }
 
           if (llegado >= pedido) break;
@@ -429,5 +471,5 @@
   // enlazándola a mano a su orden de verdad.
   const SIN_ORDEN = 'none';
 
-  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN };
+  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA };
 })();
