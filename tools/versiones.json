@@ -368,8 +368,8 @@
   "h": "bce6a953dff7e271"
  },
  "src/invoice-order-auto.js": {
-  "v": "ioa5",
-  "h": "18f09058ef72a048"
+  "v": "ioa6",
+  "h": "3966115ab78421ad"
  },
  "src/item-edit.js": {
   "v": "ie3",
@@ -612,8 +612,8 @@
   "h": "d47c41b78f692eb6"
  },
  "src/order-receipts.js": {
-  "v": "or7h",
-  "h": "adecfe92abdbee2e"
+  "v": "or8",
+  "h": "d02e27e993460837"
  },
  "src/orders-cloud.js": {
   "v": "oc5",
