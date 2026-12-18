@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261218-145250",
+    "items": [
+      "Short invoices no longer mark big orders received"
+    ]
+  },
+  {
     "build": "20261217-213509",
     "items": [
       "Any closed count opens the week, whatever the day or hour"
@@ -173,12 +179,6 @@
     "items": [
       "Short screens in More and Settings no longer scroll",
       "People: the People and Roles tabs stay at the top"
-    ]
-  },
-  {
-    "build": "20261214-112920",
-    "items": [
-      "Costs: unapproved weeks stay until you approve"
     ]
   }
 ]
