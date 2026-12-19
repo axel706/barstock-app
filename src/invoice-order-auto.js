@@ -308,8 +308,56 @@
     return filas;
   }
 
+  // ── Los enlaces A MANO, aquí al lado del automático ─────────────────
+  //
+  // Los dos que escriben en `invoice_order_links` viven en este archivo:
+  // el automático (escribir, arriba, que nunca pisa: ignore-duplicates) y
+  // éste, el de una persona, que sí reemplaza. No van en order-receipts:
+  // ése lo usa el LIVE y no escribe nada (test-live lo vigila).
+  //
+  // Lo usan "Link to an order" y Unlink de Invoices, y "Add invoices" y
+  // el Unlink de cada factura en Sent (Axel, 2026-12-18): varias facturas
+  // a la vez, una fila por factura.
+  //
+  // `on_conflict` con el unique de la 022, no la llave primaria (ver
+  // mobile-invoices: sin él, reenlazar daba 409). Volver a enlazar una
+  // factura la MUEVE: su fila se reemplaza, no se acumula.
+  //
+  // `origen: 'manual'`: lo puso una persona. Reenlazar a mano una que puso
+  // el automático la deja como suya; si siguiera 'auto', el borrado en
+  // bloque de los automáticos (025) se llevaría una decisión de Axel.
+  //
+  // `pares`: [{ factura, orden }], `orden` puede ser SIN_ORDEN.
+  async function guardarAMano({ url, key, locId, pares }) {
+    const filas = (pares || []).filter(p => p && p.factura && p.orden).map(p => ({
+      location_id: locId,
+      order_id: String(p.factura),
+      // Texto, no Number(): `vendor_orders.id` no es numérico (024).
+      vendor_order_id: String(p.orden),
+      origen: 'manual'
+    }));
+    if (!filas.length) return [];
+    const res = await fetch(`${url}/rest/v1/invoice_order_links?on_conflict=location_id,order_id`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: key, Authorization: `Bearer ${key}`,
+        Prefer: 'return=minimal,resolution=merge-duplicates'
+      },
+      body: JSON.stringify(filas)
+    });
+    if (!res.ok) {
+      // El estado viaja con el error: quien lo recoge decide qué decir
+      // con él, sin adivinar por el texto.
+      const e = new Error(await res.text());
+      e.status = res.status;
+      throw e;
+    }
+    return filas;
+  }
+
   window.BarStockInvoiceOrderAuto = {
-    proponer, escribir, puntuar, agruparFacturas, agruparOrdenes,
+    proponer, escribir, guardarAMano, puntuar, agruparFacturas, agruparOrdenes,
     PESOS, MINIMO_SOLAPE, MINIMO_PUNTOS, MINIMO_COBERTURA, MARGEN, DIAS_LEJOS
   };
 })();

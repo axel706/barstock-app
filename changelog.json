@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261218-231716",
+    "items": [
+      "Sent and Invoices show which invoice goes with which order",
+      "An order can take several invoices: Add invoices"
+    ]
+  },
+  {
     "build": "20261218-145250",
     "items": [
       "Short invoices no longer mark big orders received"
@@ -172,13 +179,6 @@
     "build": "20261214-121239",
     "items": [
       "The app opens with your background, not an old one"
-    ]
-  },
-  {
-    "build": "20261214-115338",
-    "items": [
-      "Short screens in More and Settings no longer scroll",
-      "People: the People and Roles tabs stay at the top"
     ]
   }
 ]
