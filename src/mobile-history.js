@@ -194,8 +194,47 @@
     const FX = RC.facturasPorOrden ? RC.facturasPorOrden({ facturas, recibos, dueno, origen })
       : { porFactura: new Map(), porOrden: new Map() };
 
+    // ── Lo de sus facturas que NO fue a la orden (Axel, 2026-12-19,
+    //    lámina "Sent · does the invoice match the order", B) ──
+    //
+    // La etiqueta enseñaba el total de la factura entera y la tarjeta lo
+    // que llegó de la orden: dos números sin explicar ($561.80 y $475.82
+    // en CT-0252). La diferencia son las líneas de la factura que no se
+    // quedó esta orden: sin botella enlazada, contadas como otro producto
+    // (2 Casamigos Blanco que MarginEdge guarda como el Reposado) o que
+    // se llevó otra orden. Se dicen una por una en la orden.
+    const filasDe = new Map();
+    for (const l of facturas || []) {
+      const k = String(l.order_id || '');
+      if (!filasDe.has(k)) filasDe.set(k, []);
+      filasDe.get(k).push(l);
+    }
+    const reciboDe = new Map();
+    for (const r of recibos) if (r.fila) reciboDe.set(r.fila, r);
+    const fueraDe = (oid) => {
+      const out = [];
+      for (const f of FX.porOrden.get(oid) || []) {
+        for (const l of filasDe.get(String(f.id)) || []) {
+          const r = reciboDe.get(l);
+          if (r && r.orden === oid) continue;
+          out.push({
+            nombre: l.vendor_item_name || '',
+            qty: Number(l.quantity) || 0,
+            botellas: r ? r.qty : (Number(l.quantity) || 0),
+            dinero: Math.round((Number(l.quantity) || 0) * (Number(l.unit_price) || 0) * 100) / 100,
+            // Por qué no es de la orden: sin botella, otra orden, o la
+            // botella enlazada no está en la orden.
+            otraOrden: r && r.orden ? r.orden : '',
+            comoItem: r && !r.orden ? r.item : ''
+          });
+        }
+      }
+      return out;
+    };
+
     const detalles = recortadas.map(o => {
       const items = repartido.get(String(o.id)) || [];
+      const fuera = fueraDe(String(o.id));
 
       const conDato = items.some(i => i.recibido > 0);
       const cortos = items.filter(i => i.recibido < i.pedido).length;
@@ -239,6 +278,8 @@
         pedidoDinero, recibidoDinero, precioReal,
         factura: (items.find(i => i.factura) || {}).factura || '',
         facturas: FX.porOrden.get(String(o.id)) || [],
+        fuera,
+        fueraDinero: Math.round(fuera.reduce((t, x) => t + x.dinero, 0) * 100) / 100,
         // Cada pedido es del ciclo en el que LLEGA (Axel, 2026-11-11):
         // uno colocado el jueves para el jueves siguiente sale en el
         // ciclo de su llegada. Sin llegada, el de siempre: su fecha.
@@ -333,7 +374,74 @@
       : etiqueta_('si', 'ti-link', textoFactura(f))).join('') + '</span>';
   }
 
+  // ── La tarjeta del teléfono (Axel, 2026-12-19, lámina B) ──────────
+  //
+  // "Me gusta B pero no me gusta que unas invoices/orders sean más grandes
+  // que otras, el tamaño de las listas debe ser uniforme". Todas las
+  // tarjetas tienen las mismas líneas, cada una en UN renglón (lo largo
+  // se corta con "…"): a la izquierda proveedor y PO; a la derecha el
+  // total de la factura (o lo pedido mientras no hay), "invoice" u
+  // "ordered", y debajo la etiqueta de la factura ("con el total arriba,
+  // la etiqueta dice su número"); abajo, una franja que lo dice en
+  // palabras. Sólo el teléfono: el escritorio sigue con la de siempre
+  // ("Haz solo el teléfono por ahora").
+  function franja(o) {
+    const din = veDinero();
+    if (viene(o)) return ['viene', 'ti-truck-delivery', 'Arrives ' + fechaLlegada(o.llegada)];
+    if (o.estado === 'waiting') {
+      return o.llegada
+        ? ['espera', 'ti-truck-delivery', 'Arrived ' + fechaLlegada(o.llegada)]
+        : ['espera', 'ti-clock', 'Waiting for the invoice'];
+    }
+    const partes = [];
+    if (o.cortos) partes.push(o.cortos + ' short');
+    if (o.sobras) partes.push(o.sobras + ' over');
+    if (o.fuera && o.fuera.length) {
+      partes.push(din ? money(o.fueraDinero) + ' not on this order'
+        : btl(o.fuera.reduce((t, x) => t + x.botellas, 0)) + ' not on this order');
+    }
+    if (partes.length) return ['corto', 'ti-alert-triangle', partes.join(' \u00b7 ')];
+    return ['bien', 'ti-circle-check', 'Invoice matches \u00b7 all in'];
+  }
+  function filaTel(o, i) {
+    const din = veDinero();
+    const fs_ = o.facturas || [];
+    const conFactura = fs_.length > 0;
+    const totalFact = fs_.reduce((t, f) => t + (Number(f.total) || 0), 0);
+    const etq = !conFactura
+      ? '<i class="m-enl m-enl-gris"><i class="ti ti-clock" aria-hidden="true"></i>No invoice yet</i>'
+      : fs_.length === 1
+        ? '<i class="m-enl m-enl-gris"><i class="ti ti-file-invoice" aria-hidden="true"></i>' +
+            esc(corto(fs_[0].vendor) + (fs_[0].numero ? ' #' + numCorto(fs_[0].numero) : '')) + '</i>'
+        : '<i class="m-enl m-enl-gris"><i class="ti ti-files" aria-hidden="true"></i>' + fs_.length + ' invoices</i>';
+    const cifra = din
+      ? money(conFactura ? totalFact : o.pedidoDinero)
+      : (conFactura ? btl(recibidasDe(o)) : btl(botellasDe(o)));
+    const [cls, icono, texto] = franja(o);
+    return '<button type="button" class="m-hcard m-hcard-u" data-o="' + i + '">' +
+      logo(o.vendor) +
+      '<span class="m-hcard-l">' +
+        '<span class="m-hcard-v">' + esc(o.vendor) + '</span>' +
+        '<span class="m-hcard-m">' +
+          // Mientras viene, la fecha que importa es la de llegada (va en
+          // la franja); colocado en el ciclo anterior, se dice aquí.
+          (o.po ? esc(o.po) + ' · ' : '') +
+          (o.delAnterior ? 'Placed ' + esc(dia(o.fecha)) + ' · last cycle · '
+            : viene(o) ? '' : esc(dia(o.fecha)) + ' · ') +
+          productos(o) +
+        '</span>' +
+      '</span>' +
+      '<span class="m-hcard-r m-hcard-ru">' +
+        '<span class="m-hcard-a">' + cifra + '</span>' +
+        '<span class="m-hcard-q">' + (conFactura ? 'invoice' : 'ordered') + '</span>' +
+        etq +
+      '</span>' +
+      '<span class="m-hfr m-hfr-' + cls + '"><i class="ti ' + icono + '" aria-hidden="true"></i>' + esc(texto) + '</span>' +
+    '</button>';
+  }
+
   function fila(o, i) {
+    if (!_esc) return filaTel(o, i);
     // El dinero que se enseña es lo RECIBIDO cuando ya se sabe. Una
     // orden no puede vivir diciendo que gastaste 1.422 si llegaron
     // 1.208.
@@ -833,11 +941,33 @@
           (Math.abs(dif) >= 0.01 ? '<b class="' + (dif > 0 ? 'mas' : 'menos') + '">' + (dif > 0 ? '+' : '\u2212') + money(Math.abs(dif)) + '</b>' : '') +
         '</div>'
       : '';
-    return '<div class="m-iatar m-enl-blk' + (fs_.length ? ' on' : '') + '">' +
-      '<div class="m-iatar-t"><span><i class="ti ti-file-invoice" aria-hidden="true"></i> ' +
-        (fs_.length ? 'Invoices on this order' : 'No invoice on this order yet') + '</span>' +
+    // En el teléfono, si algo de sus facturas no es de esta orden, el
+    // bloque va en ámbar y lo dice línea por línea (lámina B, pantalla 2).
+    const fuera = (!_esc && o.fuera) || [];
+    const mal = fuera.length > 0;
+    const sumaTel = mal
+      ? '<div class="m-enl-suma"><span>' + (fs_.length === 1 ? 'Invoice ' : 'Invoices ') +
+          (din ? money(total) + ' \u00b7 on this order ' + money(o.recibidoDinero) : '') + '</span>' +
+          (din ? '<b class="mas">' + money(o.fueraDinero) + '</b>' : '') +
+        '</div>'
+      : '';
+    const listaFuera = mal
+      ? '<div class="m-enl-no"><div class="m-enl-no-t">On the invoice, not on this order</div>' +
+          fuera.map(x =>
+            '<div class="m-enl-no-r"><span class="m-enl-no-n"><b>' + esc(x.nombre || 'Unnamed line') + ' \u00d7' + x.qty + '</b>' +
+              '<small>' + esc(x.otraOrden ? 'Counted on ' + poDe(x.otraOrden)
+                : x.comoItem ? 'Counted as ' + x.comoItem
+                : 'Not linked to a bottle') + '</small></span>' +
+              (din ? '<span class="m-enl-no-a">' + money(x.dinero) + '</span>' : '') +
+            '</div>').join('') +
+        '</div>'
+      : '';
+    return '<div class="m-iatar m-enl-blk' + (fs_.length ? ' on' : '') + (mal ? ' m-enl-mal' : '') + '">' +
+      '<div class="m-iatar-t"><span><i class="ti ' + (mal ? 'ti-alert-triangle' : 'ti-file-invoice') + '" aria-hidden="true"></i> ' +
+        (mal ? (fs_.length === 1 ? "Invoice doesn't fully match" : "Invoices don't fully match")
+          : fs_.length ? 'Invoices on this order' : 'No invoice on this order yet') + '</span>' +
         (fs_.length ? '<em>' + fs_.length + '</em>' : '') + '</div>' +
-      filas + suma +
+      filas + (mal ? sumaTel + listaFuera : suma) +
       '<button type="button" class="m-ialt" id="mhAddInv"><i class="ti ti-plus" aria-hidden="true"></i> Add invoices</button>' +
     '</div>';
   }

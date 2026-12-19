@@ -167,10 +167,19 @@ grupo('1. Sent: una etiqueta por factura en cada fila');
   await w.BarStockMobileHistory.montar(h);
   const a = fila(h, 'CT-0244'), b = fila(h, 'CT-0245'), c = fila(h, 'CT-0252');
   prueba('las tres órdenes se pintan', !!a && !!b && !!c);
-  prueba('CT-0244 enseña sus DOS facturas enlazadas', chips(a, 'si').length === 2, JSON.stringify(chips(a)));
-  prueba('con proveedor y total del papel', chips(a, 'si').includes('Fine Wine · $180') && chips(a, 'si').includes('Fine Wine · $30'), JSON.stringify(chips(a)));
-  prueba('la del reparto por producto va punteada y lo dice', chips(b, 'prod').length === 1 && /^By product · PLCB · \$120$/.test(chips(b, 'prod')[0]), JSON.stringify(chips(b)));
-  prueba('la orden sin ninguna dice "No invoice yet"', chips(c, 'nada')[0] === 'No invoice yet', JSON.stringify(chips(c)));
+  // Desde el 2026-12-19 (lámina "Sent · does the invoice match the
+  // order", B): en el teléfono la etiqueta va a la derecha, bajo el total
+  // de la factura, con su número; varias, "N invoices".
+  prueba('CT-0244 dice que tiene DOS facturas', chips(a, 'gris')[0] === '2 invoices', JSON.stringify(chips(a)));
+  prueba('con el total del papel arriba', txt(a.querySelector('.m-hcard-a')) === '$210', txt(a.querySelector('.m-hcard-a')));
+  prueba('la del reparto por producto lleva su número', chips(b, 'gris')[0] === 'PLCB #333', JSON.stringify(chips(b)));
+  prueba('la orden sin ninguna dice "No invoice yet"', chips(c, 'gris')[0] === 'No invoice yet', JSON.stringify(chips(c)));
+  // Todas las tarjetas con las mismas piezas: el mismo alto (Axel,
+  // 2026-12-19: "el tamaño de las listas debe ser uniforme").
+  const piezas = (x) => ['.m-hcard-v', '.m-hcard-m', '.m-hcard-a', '.m-hcard-q', '.m-enl', '.m-hfr'].every(q => x && x.querySelectorAll(q).length === 1);
+  prueba('las tres tarjetas llevan las mismas piezas, una de cada', [a, b, c].every(piezas));
+  prueba('la franja dice lo que de sus facturas no es de la orden', /\$30 not on this order/.test(txt(a.querySelector('.m-hfr'))) && a.querySelector('.m-hfr').classList.contains('m-hfr-corto'), txt(a.querySelector('.m-hfr')));
+  prueba('sin factura: "ordered" con lo pedido', txt(c.querySelector('.m-hcard-q')) === 'ordered', txt(c.querySelector('.m-hcard-q')));
   prueba('la línea de la fecha no cambia (la leen otras pruebas)', !/Fine Wine/.test(txt(a.querySelector('.m-hcard-m'))), txt(a.querySelector('.m-hcard-m')));
 }
 
@@ -185,7 +194,8 @@ grupo('2. "Invoices on this order", Unlink y "Add invoices"');
   const filas_ = blk ? [...blk.querySelectorAll('.m-enl-inv')].map(txt) : [];
   prueba('una fila por factura', filas_.length === 2, JSON.stringify(filas_));
   prueba('dice quién la enlazó', filas_.some(t => /#111.*linked by you/.test(t)) && filas_.some(t => /#222.*linked by the app/.test(t)), JSON.stringify(filas_));
-  prueba('y el total contra lo pedido', /Invoices \$210 · ordered \$180/.test(txt(blk)) && /\+\$30/.test(txt(blk)), txt(blk));
+  // Lo de la factura que no es de la orden, línea por línea (2026-12-19).
+  prueba('y lo que de las facturas no es de la orden', /Invoices \$210 · on this order \$180/.test(txt(blk)) && /On the invoice, not on this order/.test(txt(blk)) && /Casa Noble ×1.*\$30/.test(txt(blk)), txt(blk));
 
   // Unlink de F2: guarda "ninguna", como el Unlink de Invoices.
   blk.querySelector('[data-unl="F2"]').click();

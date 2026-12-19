@@ -214,6 +214,10 @@
       else if (ps.length > 1) html = et('prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ps.length + ' orders');
       else html = et('nada', 'ti-clock', 'No order');
     }
+    // En el teléfono todas las tarjetas miden lo mismo (Axel, 2026-12-19:
+    // "el tamaño de las listas debe ser uniforme"): sin etiqueta, su
+    // renglón queda vacío en vez de desaparecer.
+    if (!html && !_esc) return '<span class="m-enl-fila m-enl-hueco" aria-hidden="true"><span class="m-enl">\u00a0</span></span>';
     return html ? '<span class="m-enl-fila">' + html + '</span>' : '';
   }
   // Cuántas facturas tiene ya cada orden (para "Link to an order"): las
@@ -241,7 +245,7 @@
   }
 
   function tarjetaFactura(f) {
-    return '<button type="button" class="m-hcard" data-vieja="' + esc(String(f.id)) + '">' +
+    return '<button type="button" class="m-hcard' + (_esc ? '' : ' m-hcard-iu') + '" data-vieja="' + esc(String(f.id)) + '">' +
       logo(f.vendor) +
       '<span class="m-hcard-l">' +
         '<span class="m-hcard-v">' + esc(f.vendor || 'Unknown vendor') + '</span>' +
@@ -660,7 +664,7 @@
       // primera versión eran filas sueltas con una rayita, y al lado
       // del resto de la app se veían de otro programa.
       html +=
-        '<button type="button" class="m-hcard' + (_esc && f.id === _abierta ? ' sel' : '') + '" data-inv="' + i + '">' +
+        '<button type="button" class="m-hcard' + (_esc ? (f.id === _abierta ? ' sel' : '') : ' m-hcard-iu') + '" data-inv="' + i + '">' +
           logo(f.vendor) +
           '<span class="m-hcard-l">' +
             '<span class="m-hcard-v">' + esc(f.vendor || 'Unknown vendor') + '</span>' +

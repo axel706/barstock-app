@@ -95,8 +95,18 @@ async function tarjetas(o) {
   for (const c of host.querySelectorAll('.m-hcard')) {
     const t = c.textContent;
     const k = (t.match(/CT-\d+/) || ['?'])[0];
-    m[k] = { txt: t, tag: ((c.querySelector('[class*="m-hs-"]') || {}).textContent || '').trim(),
-      arr: !!c.querySelector('.m-hcard-arr'), leg: (c.querySelector('.m-hcard-leg') || {}).textContent || '' };
+    // Desde el 2026-12-19 (lámina B) la tarjeta del teléfono dice el
+    // estado en la franja de abajo, y "Placed … · last cycle" va en la
+    // línea del PO: todas las tarjetas miden lo mismo.
+    const fr = c.querySelector('.m-hfr');
+    const meta = (c.querySelector('.m-hcard-m') || {}).textContent || '';
+    m[k] = fr
+      ? { txt: t,
+          tag: fr.classList.contains('m-hfr-viene') ? 'coming' : fr.classList.contains('m-hfr-espera') ? 'waiting'
+            : fr.classList.contains('m-hfr-bien') ? 'all in' : fr.textContent.trim(),
+          arr: fr.classList.contains('m-hfr-viene'), leg: /last cycle/.test(meta) ? meta : '' }
+      : { txt: t, tag: ((c.querySelector('[class*="m-hs-"]') || {}).textContent || '').trim(),
+          arr: !!c.querySelector('.m-hcard-arr'), leg: (c.querySelector('.m-hcard-leg') || {}).textContent || '' };
   }
   return { w, host, m };
 }
