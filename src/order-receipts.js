@@ -102,9 +102,14 @@
     // está, esto queda vacío y todo casa como siempre.
     let manuales = [];
     try {
-      manuales = await leerTodo(url, key,
+      // Con `origen` (025): Sent dice quién puso cada enlace ("linked by
+      // you" / "by the app"). Si la columna faltara, se piden sin ella:
+      // el reparto no la necesita y no puede quedarse sin enlaces por eso.
+      const pedirEnlaces = (cols) => leerTodo(url, key,
         `invoice_order_links?location_id=eq.${locId}` +
-        `&select=order_id,vendor_order_id&order=order_id.asc`);
+        `&select=${cols}&order=order_id.asc`);
+      try { manuales = await pedirEnlaces('order_id,vendor_order_id,origen'); }
+      catch (e) { manuales = await pedirEnlaces('order_id,vendor_order_id'); }
     } catch (e) { /* sin la tabla, sólo el emparejamiento automático */ }
 
     return { ordenes, recortadas, lineas, facturas, enlaces, manuales };
@@ -471,5 +476,82 @@
   // enlazándola a mano a su orden de verdad.
   const SIN_ORDEN = 'none';
 
-  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA };
+  // ── Qué facturas tiene cada orden, y a qué orden va cada factura ─────
+  //
+  // Axel, 2026-12-18, lámina "Sent & Invoices · links at a glance": ver
+  // en cada fila de Sent y de Invoices, sin abrir nada, a qué está ligada,
+  // y que una orden pueda tener varias facturas. La tabla ya lo admitía
+  // (el unique de la 022 es por FACTURA: una factura, una orden; una
+  // orden, las que sean); faltaba verlo.
+  //
+  // Una factura va a una orden de dos maneras, y las dos se enseñan:
+  //   · un enlace guardado (a mano, el automático, o Unlink = SIN_ORDEN);
+  //   · el reparto por producto (repartir, arriba): sin enlace, sus
+  //     botellas se las lleva la orden que las pidió (`r.orden`).
+  // Se calcula sobre el reparto YA hecho; aquí no se reparte otra vez.
+  //
+  // Sólo facturas con al menos una línea de botella (un recibo) o con un
+  // enlace: la comida y el papel de la cocina no son de ninguna orden.
+  // `origen`: factura → 'auto' | 'manual' (de leer().manuales).
+  function facturasPorOrden({ facturas, recibos, dueno, origen }) {
+    const porFactura = new Map();
+    const de = (id) => {
+      let f = porFactura.get(id);
+      if (!f) {
+        f = { id, vendor: '', numero: '', fecha: '', total: 0, lineas: 0,
+              enlace: (dueno && dueno.get(id)) || '', origen: (origen && origen.get(id)) || '',
+              porProducto: [], conBotella: false };
+        porFactura.set(id, f);
+      }
+      return f;
+    };
+    for (const r of recibos || []) {
+      if (!r.factId) continue;
+      const f = de(r.factId);
+      f.conBotella = true;
+      if (r.orden && !r.reservado && !f.porProducto.includes(r.orden)) f.porProducto.push(r.orden);
+    }
+    if (dueno) dueno.forEach((v, id) => { de(String(id)); });
+    // Los datos de cada una, de TODAS sus líneas: es el total del papel.
+    for (const l of facturas || []) {
+      const f = porFactura.get(String(l.order_id || ''));
+      if (!f) continue;
+      if (!f.vendor) f.vendor = l.vendor_name || '';
+      if (!f.numero) f.numero = l.invoice_number || '';
+      if (!f.fecha) f.fecha = l.invoice_date || '';
+      f.total += (Number(l.quantity) || 0) * (Number(l.unit_price) || 0);
+      f.lineas++;
+    }
+    const porOrden = new Map();
+    const poner = (oid, f, como) => {
+      if (!porOrden.has(oid)) porOrden.set(oid, []);
+      porOrden.get(oid).push(Object.assign({}, f, { como }));
+    };
+    for (const f of porFactura.values()) {
+      f.total = Math.round(f.total * 100) / 100;
+      // Un enlace sin líneas leídas (otra locación, una factura borrada en
+      // MarginEdge) no tiene nada que enseñar.
+      if (!f.lineas) { porFactura.delete(f.id); continue; }
+      if (f.enlace && f.enlace !== SIN_ORDEN) poner(f.enlace, f, f.origen === 'auto' ? 'auto' : 'manual');
+      else if (!f.enlace) f.porProducto.forEach(oid => poner(oid, f, 'producto'));
+    }
+    // La más vieja primero: es el orden en que llegó el papel.
+    porOrden.forEach(l => l.sort((a, b) => fechaFactura(a.fecha) - fechaFactura(b.fecha) || String(a.numero).localeCompare(String(b.numero))));
+    return { porFactura, porOrden };
+  }
+
+  // El proveedor de una factura, corto, para una etiqueta: "PLCB" y no
+  // "Pennsylvania Liquor Control Board (PLCB)", "Fine Wine" y no "Fine
+  // Wine & Good Spirits". Lo demás, sus dos primeras palabras.
+  function proveedorCorto(v) {
+    const t = String(v || '').trim();
+    const sig = /\(([A-Z0-9&]{2,8})\)\s*$/.exec(t);
+    if (sig) return sig[1];
+    if (/LIQUOR CONTROL/i.test(t)) return 'PLCB';
+    if (/^FINE WINE/i.test(t)) return 'Fine Wine';
+    return t.split(/\s+/).slice(0, 2).join(' ');
+  }
+
+  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA,
+    facturasPorOrden, proveedorCorto };
 })();

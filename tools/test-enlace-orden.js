@@ -218,7 +218,14 @@ grupo('y reenlazar una factura funciona');
   const src = fs.readFileSync(path.join(RAIZ, 'src/mobile-invoices.js'), 'utf8');
   const g = src.match(/async function guardarEnlaceOrden[\s\S]*?\n  \}/);
   prueba('guardarEnlaceOrden existe', !!g);
-  const cuerpo = g ? g[0] : '';
+  // Desde el 2026-12-18 la escritura vive en invoice-order-auto.guardarAMano,
+  // la misma de "Add invoices" de Sent (varias facturas a una orden): un
+  // solo sitio que escribe enlaces a mano. Lo de abajo se comprueba allí.
+  prueba('y escribe con el de invoice-order-auto', !!g && /A\.guardarAMano\(/.test(g[0]));
+  const rc = fs.readFileSync(path.join(RAIZ, 'src/invoice-order-auto.js'), 'utf8');
+  const g2 = rc.match(/async function guardarAMano[\s\S]*?\n  \}/);
+  prueba('guardarAMano existe', !!g2);
+  const cuerpo = g2 ? g2[0] : '';
   prueba('el upsert dice contra que resuelve',
     /on_conflict=location_id,order_id/.test(cuerpo), cuerpo.slice(0, 120));
   // Y que sean las columnas del unique de la 022, no otras.
@@ -232,8 +239,8 @@ grupo('y reenlazar una factura funciona');
   // null, y Postgres se quejaba de un campo vacio: un error de tipo
   // disfrazado de dato que falta.
   prueba('el id de la orden va como texto',
-    /vendor_order_id: String\(ordenId\)/.test(cuerpo), cuerpo.slice(-200));
-  prueba('y no convertido a numero', !/Number\(ordenId\)/.test(cuerpo));
+    /vendor_order_id: String\(p\.orden\)/.test(cuerpo), cuerpo.slice(-200));
+  prueba('y no convertido a numero', !/Number\(p\.orden\)/.test(cuerpo));
 
   const m24 = path.join(RAIZ, 'database/migrations/024_invoice_order_links_id_texto.sql');
   prueba('con su migracion', fs.existsSync(m24));
@@ -251,7 +258,7 @@ grupo('el error dice lo que paso, no lo que uno supone');
   prueba('ya no se adivina por el nombre de la tabla',
     !/\/invoice_order_links\/\.test\(String\(e/.test(src));
   prueba('se mira el estado de la respuesta',
-    /e\.status = res\.status/.test(src));
+    /e\.status = res\.status/.test(fs.readFileSync(path.join(RAIZ, 'src/invoice-order-auto.js'), 'utf8')));
   prueba('y solo se culpa a la migracion si falta la relacion',
     /e\.status === 404 \|\| \/42P01\|does not exist\/i\.test\(txt\)/.test(src));
 
