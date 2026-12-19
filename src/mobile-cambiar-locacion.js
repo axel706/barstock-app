@@ -192,16 +192,32 @@
     if (p === 0) return '<span class="m-lh-pil eq">= usual</span>';
     return '<span class="m-lh-pil ' + (p > 0 ? 'up' : 'dn') + '">' + (p > 0 ? '↗' : '↘') + Math.abs(p) + '%</span>';
   }
+  // La cifra de una caja, entera (Axel, 2026-12-19, lámina "Net sales
+  // that fits", A): con seis dígitos ($101,523) no cabía en su tercio de
+  // tarjeta y la regla de la caja la cortaba en "$101,5…". Ahora la que no
+  // cabe se achica lo justo y las demás quedan igual. `--ancho` es lo que
+  // mide el texto en em de Barlow Condensed 900 con cifras tabulares (las
+  // de .m-lhoy): cada cifra .54, "$" .463, la coma .233, el punto .246 y
+  // la raya .593, más un 2 % de holgura. El CSS lo divide en el ancho de
+  // la caja (cqi) y se queda con lo menor: sin medir en el navegador ni
+  // repintar, y vale igual con la letra grande o chica de Settings.
+  const ANCHOS = { '$': 0.463, ',': 0.233, '.': 0.246, '—': 0.593 };
+  function ancho(s) {
+    let em = 0;
+    for (const ch of String(s)) em += ANCHOS[ch] != null ? ANCHOS[ch] : 0.54;
+    return Math.round(em * 1.02 * 1000) / 1000;
+  }
+  const cifra = (s) => '<b style="--ancho:' + ancho(s) + '">' + s + '</b>';
   function cajas(t, ev) {
     const conEv = ev && ev.estado === 'listo' && ev.n > 0;
     const evCaja = conEv
-      ? '<div class="m-lh-c ev"><span class="m-lh-k">Events · ' + ev.n + '</span><b>' +
-        (ev.contrato > 0 ? usd(ev.contrato) : '—') + '</b><small>≈ in Net sales' +
+      ? '<div class="m-lh-c ev"><span class="m-lh-k">Events · ' + ev.n + '</span>' +
+        cifra(ev.contrato > 0 ? usd(ev.contrato) : '—') + '<small>≈ in Net sales' +
         (ev.invitados ? ' · ' + ev.invitados + ' guests' : '') + '</small></div>'
       : '';
     return '<div class="m-lh-cajas' + (conEv ? '' : ' dos') + '">' +
-      '<div class="m-lh-c"><span class="m-lh-k">Net sales</span><b>' + usd(t.net) + '</b>' + pildora(t.vsUsual) + '</div>' +
-      '<div class="m-lh-c liq"><span class="m-lh-k">Liquor &amp; wine</span><b>' + usd(t.licor) + '</b></div>' +
+      '<div class="m-lh-c"><span class="m-lh-k">Net sales</span>' + cifra(usd(t.net)) + pildora(t.vsUsual) + '</div>' +
+      '<div class="m-lh-c liq"><span class="m-lh-k">Liquor &amp; wine</span>' + cifra(usd(t.licor)) + '</div>' +
       evCaja + '</div>';
   }
   function parte(t) {

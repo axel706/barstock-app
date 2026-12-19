@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261219-122321",
+    "items": [
+      "Locations: big Net sales figures show in full"
+    ]
+  },
+  {
     "build": "20261218-231716",
     "items": [
       "Sent and Invoices show which invoice goes with which order",
@@ -173,12 +179,6 @@
     "build": "20261214-121844",
     "items": [
       "The app opens without flashing the sign-in screen"
-    ]
-  },
-  {
-    "build": "20261214-121239",
-    "items": [
-      "The app opens with your background, not an old one"
     ]
   }
 ]
