@@ -4011,6 +4011,51 @@
     color: #7f93a8;
     font-size: var(--m-strong);
   }
+  #dkOrd[data-vista="sent"] .m-hcard.m-hcard-u {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 10px;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-u .m-hcard-l {
+    align-self: center;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-u .m-hcard-l > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-ru {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 52%;
+    min-width: 0;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-ru .m-hcard-a {
+    white-space: nowrap;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-q {
+    font-size: var(--m-meta);
+    font-weight: 600;
+    color: #8aa0b4;
+    line-height: 1.2;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-ru .m-enl {
+    margin-top: 3px;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-iu .m-hcard-l > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-iu .m-enl-fila {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  #dkOrd[data-vista="sent"] .m-hcard-iu .m-hcard-r {
+    white-space: nowrap;
+  }
   #dkOrd[data-vista="sent"] .m-hcard.m-enl-pick.sel {
     background: rgba(52,211,153,.12);
     border-color: rgba(52,211,153,.40);
@@ -4322,6 +4367,58 @@
     font-style: normal;
     color: #cfe9dc;
     font-weight: 800;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard.m-hcard-u {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 10px;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-u .m-hcard-l {
+    align-self: center;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-u .m-hcard-l > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-ru {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 52%;
+    min-width: 0;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-ru .m-hcard-a {
+    white-space: nowrap;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-q {
+    font-size: var(--m-meta);
+    font-weight: 600;
+    color: #8aa0b4;
+    line-height: 1.2;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-ru .m-enl {
+    margin-top: 3px;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-iu .m-hcard-l > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-iu .m-enl-fila {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard-iu .m-hcard-r {
+    white-space: nowrap;
+  }
+  #dkOrd[data-vista="inv"] .m-iatar.m-enl-blk.m-enl-mal {
+    background: rgba(252,211,77,.08);
+    border-color: rgba(252,211,77,.32);
+  }
+  #dkOrd[data-vista="inv"] .m-enl-blk.m-enl-mal .m-iatar-t {
+    color: #fcd34d;
   }
   #dkOrd[data-vista="inv"] .m-hcard.m-enl-pick.sel {
     background: rgba(52,211,153,.12);

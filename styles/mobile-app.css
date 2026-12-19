@@ -5929,6 +5929,51 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-enl-suma b.menos { color: #7dd3fc; }
   body.m-shell #mScreens .m-enl-blk #mhAddInv { display: flex; width: 100%; margin-top: 10px; }
 
+  /* ── ¿Cuadra la factura con la orden? (Axel, 2026-12-19, lámina B) ──
+   *
+   * La tarjeta de Sent en el teléfono: todas con las mismas líneas y del
+   * mismo alto ("el tamaño de las listas debe ser uniforme"). Cada línea
+   * en un renglón, lo largo con "…". A la derecha, el total, "invoice" u
+   * "ordered" y la etiqueta de la factura; abajo, a lo ancho, la franja
+   * que lo dice en palabras: verde si cuadra, ámbar si algo no, gris
+   * mientras no hay factura, azul mientras viene. */
+  body.m-shell #mScreens .m-hcard.m-hcard-u { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  #mScreens .m-hcard-u .m-hcard-l { align-self: center; }
+  #mScreens .m-hcard-u .m-hcard-l > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #mScreens .m-hcard-ru { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; max-width: 52%; min-width: 0; }
+  #mScreens .m-hcard-ru .m-hcard-a { white-space: nowrap; }
+  #mScreens .m-hcard-q { font-size: var(--m-meta); font-weight: 600; color: #8aa0b4; line-height: 1.2; }
+  #mScreens .m-hcard-ru .m-enl { margin-top: 3px; }
+  .m-enl-gris { color: #cbd5e1; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.28); }
+  #mScreens .m-hfr {
+    flex: 1 1 100%; display: block; height: 34px; line-height: 18px; padding: 8px 10px; border-radius: 10px;
+    font-size: var(--m-meta); font-weight: 700; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #mScreens .m-hfr .ti { font-size: 1.15em; margin-right: 6px; vertical-align: -2px; }
+  .m-hfr-bien   { color: #6ee7b7; background: rgba(52,211,153,.12); }
+  .m-hfr-corto  { color: #fcd34d; background: rgba(252,211,77,.10); }
+  .m-hfr-espera { color: #9fb0c4; background: rgba(100,116,139,.20); }
+  .m-hfr-viene  { color: #7dd3fc; background: rgba(56,189,248,.12); }
+
+  /* Invoices: también del mismo alto, cada línea en un renglón. */
+  #mScreens .m-hcard-iu .m-hcard-l > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #mScreens .m-hcard-iu .m-enl-fila { flex-wrap: nowrap; overflow: hidden; }
+  #mScreens .m-enl-hueco { visibility: hidden; }
+  #mScreens .m-hcard-iu .m-hcard-r { white-space: nowrap; }
+
+  /* Dentro de la orden: si algo de la factura no es de la orden, el
+   * bloque va en ámbar y lo lista con su porqué. */
+  .m-iatar.m-enl-blk.m-enl-mal { background: rgba(252,211,77,.08); border-color: rgba(252,211,77,.32); }
+  .m-enl-blk.m-enl-mal .m-iatar-t { color: #fcd34d; }
+  .m-enl-no { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); }
+  .m-enl-no-t { font-size: var(--m-meta); font-weight: 800; color: #fcd34d; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .m-enl-no-r { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }
+  .m-enl-no-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .m-enl-no-n b { font-size: var(--m-small); font-weight: 800; color: #eaf2fb; overflow-wrap: anywhere; }
+  .m-enl-no-n small { font-size: var(--m-meta); color: #8aa0b4; }
+  .m-enl-no-a { font-size: var(--m-small); font-weight: 800; color: #fcd34d; flex: 0 0 auto; }
+
   /* "Add invoices" (lámina, pantalla 4): la misma tarjeta de la lista, con
    * su círculo de marcar delante. */
   .m-enl-pick .m-enl-ck { flex: 0 0 auto; font-size: var(--m-title); color: #64748b; }

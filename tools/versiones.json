@@ -476,8 +476,8 @@
   "h": "b7a324e3fd5cebe9"
  },
  "src/mobile-history.js": {
-  "v": "mhis38",
-  "h": "ce084f69cd4576c9"
+  "v": "mhis39",
+  "h": "0f678a03edc221e7"
  },
  "src/mobile-home.js": {
   "v": "mh113",
@@ -488,8 +488,8 @@
   "h": "6f94cfa1bc8b980c"
  },
  "src/mobile-invoices.js": {
-  "v": "miv38",
-  "h": "bd2a33773f303dea"
+  "v": "miv39",
+  "h": "9d2fa646d8b466a7"
  },
  "src/mobile-locations.js": {
   "v": "mlc5",
@@ -612,8 +612,8 @@
   "h": "d47c41b78f692eb6"
  },
  "src/order-receipts.js": {
-  "v": "or10",
-  "h": "d8d42bed29be5918"
+  "v": "or11",
+  "h": "96817e415db54bdd"
  },
  "src/orders-cloud.js": {
   "v": "oc5",
@@ -924,8 +924,8 @@
   "h": "bb98638c81333ced"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf20",
-  "h": "88863ed20dbf2599"
+  "v": "dkf21",
+  "h": "1d58043efddb9229"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -996,8 +996,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp386",
-  "h": "eca96851b0881b50"
+  "v": "mapp387",
+  "h": "6935648b5dedca2e"
  },
  "styles/mobile.css": {
   "v": "mob5",
