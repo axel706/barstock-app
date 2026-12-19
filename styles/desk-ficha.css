@@ -1918,7 +1918,7 @@
   }
 
   /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg) {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
@@ -1931,7 +1931,7 @@
       inset 0 0 16px rgba(255,255,255,.08),
       0 6px 18px rgba(0,0,0,.28);
   }
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before {
     content: '';
     position: absolute;
@@ -1945,7 +1945,7 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone) {
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone, #mhAddInv) {
     position: relative;
     isolation: isolate;
   }
@@ -4011,6 +4011,10 @@
     color: #7f93a8;
     font-size: var(--m-strong);
   }
+  #dkOrd[data-vista="sent"] .m-hcard.m-enl-pick.sel {
+    background: rgba(52,211,153,.12);
+    border-color: rgba(52,211,153,.40);
+  }
   #dkOrd[data-vista="sent"] .m-hcard[data-inv] .m-hcard-m {
     white-space: nowrap;
     overflow: hidden;
@@ -4295,6 +4299,33 @@
     font-weight: 800;
     color: #fff;
     flex: 0 0 auto;
+  }
+  #dkOrd[data-vista="inv"] .m-iord-l small .m-enl {
+    margin-left: 4px;
+    vertical-align: 1px;
+  }
+  #dkOrd[data-vista="inv"] .m-iatar.m-enl-blk {
+    text-align: left;
+  }
+  #dkOrd[data-vista="inv"] .m-enl-blk .m-iatar-t {
+    justify-content: space-between;
+  }
+  #dkOrd[data-vista="inv"] .m-enl-blk .m-iatar-t span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #dkOrd[data-vista="inv"] .m-enl-blk:not(.on) .m-iatar-t {
+    color: #fcd34d;
+  }
+  #dkOrd[data-vista="inv"] .m-enl-blk .m-iatar-t em {
+    font-style: normal;
+    color: #cfe9dc;
+    font-weight: 800;
+  }
+  #dkOrd[data-vista="inv"] .m-hcard.m-enl-pick.sel {
+    background: rgba(52,211,153,.12);
+    border-color: rgba(52,211,153,.40);
   }
   #dkOrd[data-vista="inv"] .m-isub + .m-iciclo {
     margin-top: 14px;

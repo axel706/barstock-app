@@ -67,6 +67,10 @@
   let _viejas = null;   // facturas de ciclos anteriores, bajo demanda
   let _ciclos = null;   // aperturas registradas, de la mas nueva a la mas vieja
   let _enlaceOrden = null;  // { porFactura: Map, ordenes: [...] } o null
+  // El reparto de Sent (BarStockMobileHistory.reparto): a qué orden le
+  // dio el reparto por producto cada factura SIN enlace. Null mientras se
+  // lee; las filas enseñan entretanto sólo lo que dicen los enlaces.
+  let _reparto = null;
   // Los conjuntos que deciden QUE se enseña: proveedores ocultos,
   // facturas ocultas, que product_id es bebida, de quien es cada uno.
   // Se guardan porque los necesitan DOS vistas —la del ciclo y la de
@@ -177,6 +181,65 @@
   // ("PLCB" y no "LOOP"): la regla de reconocerlo vive allí.
   const logo = (v) => (window.BarStockVendorLogo ? window.BarStockVendorLogo.html(v) : '');
 
+  // ── A qué orden va cada factura, a la vista ────────────────────────
+  //
+  // Axel, 2026-12-18 (lámina "Sent & Invoices · links at a glance",
+  // pantalla 2): en cada fila, la orden a la que cuenta, sin abrirla.
+  // Primero lo que dice su enlace guardado (a mano, el automático o
+  // Unlink); sin enlace, lo que le dio el reparto por producto, el MISMO
+  // de Sent (facturasPorOrden). Mientras ese reparto se lee, sin
+  // etiqueta: mejor nada que un "No order" que luego resulta falso.
+  // La etiqueta (.m-enl) es la de Sent.
+  function ordenDe(id) {
+    const k = String(id);
+    const o = ((_enlaceOrden && _enlaceOrden.ordenes) || []).find(x => String(x.id) === k);
+    if (o) return { po: o.po_number || o.app_order_id || '', vendor: o.vendor || '' };
+    const h = _reparto && (_reparto.ordenes || []).find(x => x.id === k);
+    return h ? { po: h.po, vendor: h.vendor } : null;
+  }
+  function etiquetaOrden(f) {
+    const MH = window.BarStockMobileHistory;
+    const et = MH && MH.etiquetaEnlace;
+    if (!et) return '';
+    const atada = (_enlaceOrden && _enlaceOrden.porFactura.get(String(f.id))) || '';
+    let html = '';
+    if (atada === SIN_ORDEN) html = et('fuera', 'ti-unlink', 'Kept off orders');
+    else if (atada) {
+      const o = ordenDe(atada);
+      html = et('si', 'ti-link', o ? 'On ' + [o.po || 'an order', o.vendor].filter(Boolean).join(' \u00b7 ') : 'On an earlier order');
+    } else if (_reparto && _reparto.porFactura) {
+      const r = _reparto.porFactura.get(String(f.id));
+      const ps = (r && !r.enlace && r.porProducto) || [];
+      if (ps.length === 1) { const o = ordenDe(ps[0]); html = et('prod', 'ti-arrows-split-2', 'By product \u00b7 ' + (o ? o.po || o.vendor : 'an order')); }
+      else if (ps.length > 1) html = et('prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ps.length + ' orders');
+      else html = et('nada', 'ti-clock', 'No order');
+    }
+    return html ? '<span class="m-enl-fila">' + html + '</span>' : '';
+  }
+  // Cuántas facturas tiene ya cada orden (para "Link to an order"): las
+  // enlazadas, y si se sabe el reparto, también las que le dio por producto.
+  function facturasPorOrdenId() {
+    const n = new Map();
+    const sumar = (id, f) => { if (!n.has(id)) n.set(id, new Set()); n.get(id).add(f); };
+    if (_enlaceOrden) _enlaceOrden.porFactura.forEach((o, f) => { if (o && o !== SIN_ORDEN) sumar(String(o), f); });
+    if (_reparto && _reparto.porFactura) _reparto.porFactura.forEach((r, f) => {
+      if (!r.enlace && !(_enlaceOrden && _enlaceOrden.porFactura.has(f))) (r.porProducto || []).forEach(o => sumar(String(o), f));
+    });
+    return n;
+  }
+  // El reparto de Sent, una vez por montar, en segundo plano: la lista
+  // sale ya con los enlaces y las etiquetas sin enlace llegan después.
+  async function leerReparto(host) {
+    const MH = window.BarStockMobileHistory;
+    if (!MH || !MH.reparto) return;
+    try { _reparto = await MH.reparto(); }
+    catch (e) { console.warn('[facturas] sin el reparto de Sent', e); return; }
+    if (_esc) { if (_facturas && !_verFuera) pintarLista(_esc.lista); return; }
+    // Sólo la lista: un detalle abierto se queda como está (puede haber
+    // una línea a medio enlazar).
+    if (host && host.isConnected && !_abierta && !_verFuera) pintar(host);
+  }
+
   function tarjetaFactura(f) {
     return '<button type="button" class="m-hcard" data-vieja="' + esc(String(f.id)) + '">' +
       logo(f.vendor) +
@@ -187,6 +250,7 @@
           (f.fecha ? esc(dia(f.fecha).txt) + ' · ' : '') +
           f.n + (f.n === 1 ? ' line' : ' lines') +
         '</span>' +
+        etiquetaOrden(f) +
       '</span>' +
       '<span class="m-hcard-r">' + (veDinero() ? '<span class="m-hcard-a">' +
         dinero(f.total) + '</span>' : '') + '</span>' +
@@ -286,47 +350,20 @@
   async function guardarEnlaceOrden(facturaId, ordenId) {
     const { url, key } = cfg();
     const locId = await locationId();
-    // ── `on_conflict` no es opcional ─────────────────────────────────
-    //
-    // `resolution=merge-duplicates` sin más resuelve contra la LLAVE
-    // PRIMARIA, y aquí la primaria es `id`, el autonumérico, que nunca
-    // choca. La restricción de verdad es `unique (location_id,
-    // order_id)` de la migración 022.
-    //
-    // Sin esto el primer enlace entraba y el segundo —reenlazar una
-    // factura, que es justo para lo que existe esta pantalla— chocaba
-    // con el unique y devolvía 409. El mensaje de ese 409 nombra la
-    // tabla, y el catch de ahí arriba lo convertía en "falta la tabla,
-    // corre la migración 022". Una migración que ya estaba corrida.
-    const res = await fetch(
-      `${url}/rest/v1/invoice_order_links?on_conflict=location_id,order_id`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: key, Authorization: `Bearer ${key}`,
-        // Una factura pertenece a UNA orden: volver a enlazarla
-        // reemplaza en vez de acumular filas.
-        Prefer: 'return=minimal,resolution=merge-duplicates'
-      },
-      body: JSON.stringify({
-        location_id: locId,
-        order_id: String(facturaId),
-        // Texto, no Number(). `vendor_orders.id` no es numerico, asi
-        // que Number() daba NaN, JSON.stringify lo manda como null y
-        // Postgres se quejaba de un campo vacio — un error de tipo
-        // disfrazado de dato que falta. Ver la migracion 024.
-        vendor_order_id: String(ordenId)
-      })
-    });
-    if (!res.ok) {
-      // El estado viaja con el error. Sin él, quien lo recoge sólo
-      // tiene un texto donde sale el nombre de la tabla, y adivinar a
-      // partir de ahí fue exactamente el problema.
-      const e = new Error(await res.text());
-      e.status = res.status;
-      throw e;
-    }
+    // La escritura vive en invoice-order-auto.guardarAMano, la misma que usa
+    // "Add invoices" de Sent (varias facturas a una orden): un solo sitio
+    // que escribe enlaces a mano. Allí está por qué `on_conflict` no es
+    // opcional (sin él, reenlazar daba 409 y el mensaje mandaba a correr
+    // una migración ya corrida) y por qué va como 'manual'. El error
+    // trae su estado (e.status), como antes.
+    const A = window.BarStockInvoiceOrderAuto;
+    if (!A || !A.guardarAMano) throw new Error('Linking is not available right now.');
+    await A.guardarAMano({ url, key, locId, pares: [{ factura: facturaId, orden: ordenId }] });
     (await cargarEnlaceOrden()).porFactura.set(String(facturaId), String(ordenId));
+    // Lo que Sent sabía del reparto ya no vale: con este enlace cambia.
+    const MH = window.BarStockMobileHistory;
+    if (MH && MH.olvidar) MH.olvidar();
+    if (_reparto) _reparto = null;
   }
 
   function desdeCiclo() {
@@ -631,6 +668,7 @@
               (f.numero ? esc(f.numero) + ' &middot; ' : '') +
               f.lineas.length + (f.lineas.length === 1 ? ' line' : ' lines') +
             '</span>' +
+            etiquetaOrden(f) +
           '</span>' +
           // La pastilla es lo que te hace abrirla: sin ella una factura
           // completa y una a la que le falta una botella se ven igual.
@@ -917,13 +955,23 @@
     if (_eligiendoOrden) {
       const antes = _eligiendoOrden === 'antes';
       const ords = ordenesPara(antes ? 'antes' : 'todas', d.ordenes, dia(desdeCiclo()).t);
+      // Cuántas facturas tiene ya cada orden (lámina, pantalla 5): enlazar
+      // ésta se SUMA a ellas, no las quita.
+      const yaTiene = facturasPorOrdenId();
+      const MH = window.BarStockMobileHistory;
+      const cuantas = (o) => {
+        if (!MH || !MH.etiquetaEnlace) return '';
+        const n = (yaTiene.get(String(o.id)) || new Set()).size;
+        return ' ' + (n ? MH.etiquetaEnlace('si', 'ti-link', n + (n === 1 ? ' invoice' : ' invoices'))
+                        : MH.etiquetaEnlace('nada', 'ti-clock', 'no invoice yet'));
+      };
       const lista = ords.length
         ? ords.map(o =>
             '<button type="button" class="m-iord" data-ord="' + esc(String(o.id)) + '">' +
               '<span class="m-iord-l">' +
                 '<b>' + esc(o.vendor || 'Unknown vendor') + '</b>' +
                 '<small>' + esc(o.po_number || o.app_order_id || '') + ' · ' +
-                  esc(dia(o.created_at).txt) + '</small>' +
+                  esc(dia(o.created_at).txt) + cuantas(o) + '</small>' +
               '</span>' +
               (veDinero() ? '<span class="m-iord-r">' + dinero(o.subtotal) + '</span>' : '') +
             '</button>').join('')
@@ -932,7 +980,8 @@
         (antes
           ? '<div class="m-iask">Which earlier order did it come with?</div>' +
             '<div class="m-iatar-s">It was already on the shelf when you counted: linked to its order, it stops counting as a new delivery.</div>'
-          : '<div class="m-iask">Which order is this invoice for?</div>') +
+          : '<div class="m-iask">Which order is this invoice for?</div>' +
+            '<div class="m-iatar-s m-enl-junta">It joins the invoices the order already has. Nothing comes off it.</div>') +
         lista +
         '<button type="button" class="m-ino" id="miOrdX">Cancel</button>' +
       '</div>';
@@ -1623,6 +1672,7 @@
     _viejas = null;
     _eligiendoOrden = false;
     _enlaceOrden = null;
+    _reparto = null;
     _verAjenas = false;
     // Sin título propio: lo pone el contenedor.
     host.innerHTML = '<div class="m-isub">Reading…</div>';
@@ -1632,6 +1682,7 @@
       // tiene que saber de salida si ya está atada a una orden.
       await cargarEnlaceOrden();
       pintar(host);
+      leerReparto(host);
     } catch (e) {
       host.innerHTML = '<div class="m-ivacio mal">' + esc(String(e.message || e)) + '</div>';
     }

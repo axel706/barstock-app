@@ -34,6 +34,10 @@
   let _esc = null;
   let _prov = '';
   let _cuenta = { all: 0, short: 0, waiting: 0 };
+  // "Add invoices" de una orden (Axel, 2026-12-18, lámina "Sent &
+  // Invoices · links at a glance", pantalla 4): null, o lo que se va
+  // marcando ({ sel: Set de facturas, q: la búsqueda }).
+  let _anadir = null;
 
   // "El mismo nombre" (sin acentos, apóstrofes ni signos: "Bailey's" y
   // "Baileys" son el mismo producto) vive en order-receipts.js, con el
@@ -112,6 +116,8 @@
 
     // factura -> orden a la que pertenece.
     const dueno = new Map(manuales.map(m => [String(m.order_id), String(m.vendor_order_id)]));
+    // Quién puso cada enlace (025): "linked by you" o "by the app".
+    const origen = new Map(manuales.filter(m => m.origen).map(m => [String(m.order_id), String(m.origen)]));
 
     // El arranque del ciclo abierto. Se lee aquí arriba y no más abajo
     // —donde se armaban los cortes— porque el enlace automático lo
@@ -168,6 +174,7 @@
       // Se meten en el mapa en vez de releer la tabla: acaban de
       // escribirse y ya se sabe qué dicen.
       for (const f of nuevos) dueno.set(String(f.order_id), String(f.vendor_order_id));
+      for (const f of nuevos) origen.set(String(f.order_id), 'auto');
     }
 
     const recibos = RC.recibosDe(facturas, enlaces, dueno, (window.state && window.state.master) || []);
@@ -180,6 +187,12 @@
     // El reparto, línea por línea (order-receipts.js: por qué va de la
     // orden más nueva a la más vieja y por qué el suelo es el ciclo).
     const repartido = RC.repartir({ recortadas, lineas, recibos, inicioCiclo: ini ? ini.getTime() : 0 });
+    // Las facturas de cada orden (las enlazadas y las que le dio el
+    // reparto por producto), sobre el reparto que acaba de hacerse:
+    // order-receipts.facturasPorOrden. Las etiquetas de cada fila, el
+    // bloque "Invoices on this order" y las de Invoices salen de aquí.
+    const FX = RC.facturasPorOrden ? RC.facturasPorOrden({ facturas, recibos, dueno, origen })
+      : { porFactura: new Map(), porOrden: new Map() };
 
     const detalles = recortadas.map(o => {
       const items = repartido.get(String(o.id)) || [];
@@ -225,6 +238,7 @@
         items, estado, cortos, sobras,
         pedidoDinero, recibidoDinero, precioReal,
         factura: (items.find(i => i.factura) || {}).factura || '',
+        facturas: FX.porOrden.get(String(o.id)) || [],
         // Cada pedido es del ciclo en el que LLEGA (Axel, 2026-11-11):
         // uno colocado el jueves para el jueves siguiente sale en el
         // ciclo de su llegada. Sin llegada, el de siempre: su fecha.
@@ -232,7 +246,7 @@
       };
     });
 
-    _datos = { ordenes: detalles };
+    _datos = { ordenes: detalles, porFactura: FX.porFactura, locId, cuando: Date.now() };
     return _datos;
   }
 
@@ -288,6 +302,37 @@
   const botellasDe = (o) => Math.round(o.items.reduce((t, i) => t + (Number(i.pedido) || 0), 0) * 10) / 10;
   const productos = (o) => { const n = botellasDe(o); return n + (n === 1 ? ' product' : ' products'); };
 
+  // ── A qué facturas va cada orden, a la vista ───────────────────────
+  //
+  // Axel, 2026-12-18: "poder ver sin entrar al detallado si están
+  // linkeadas y a qué invoice". Una etiqueta por factura bajo la línea de
+  // la fecha (lámina, pantalla 1): verde si está enlazada (a mano o por
+  // el automático), punteada si se la dio el reparto por producto sin
+  // enlace, y "No invoice yet" si todavía no hay ninguna. Las mismas
+  // etiquetas (.m-enl) las usa Invoices, del otro lado.
+  const RCm = () => window.BarStockOrderReceipts || {};
+  const corto = (v) => (RCm().proveedorCorto ? RCm().proveedorCorto(v) : String(v || ''));
+  // Un número de 21 cifras (Fine Wine) no cabe en una etiqueta.
+  const numCorto = (n) => { const t = String(n || ''); return t.length > 10 ? '\u2026' + t.slice(-6) : t; };
+  function etiqueta_(clase, icono, texto) {
+    return '<span class="m-enl m-enl-' + clase + '"><i class="ti ' + icono + '" aria-hidden="true"></i>' +
+      esc(texto) + '</span>';
+  }
+  function textoFactura(f) {
+    return corto(f.vendor) + (veDinero() ? ' \u00b7 ' + money(f.total) : ' #' + numCorto(f.numero));
+  }
+  function etiquetasOrden(o) {
+    const fs_ = o.facturas || [];
+    if (!fs_.length) {
+      return o.estado === 'waiting'
+        ? '<span class="m-enl-fila">' + etiqueta_('nada', 'ti-clock', 'No invoice yet') + '</span>'
+        : '';
+    }
+    return '<span class="m-enl-fila">' + fs_.map(f => f.como === 'producto'
+      ? etiqueta_('prod', 'ti-arrows-split-2', 'By product \u00b7 ' + textoFactura(f))
+      : etiqueta_('si', 'ti-link', textoFactura(f))).join('') + '</span>';
+  }
+
   function fila(o, i) {
     // El dinero que se enseña es lo RECIBIDO cuando ya se sabe. Una
     // orden no puede vivir diciendo que gastaste 1.422 si llegaron
@@ -311,6 +356,7 @@
         (o.delAnterior
           ? '<span class="m-hcard-leg">Placed ' + esc(dia(o.fecha)) + ' \u00b7 last cycle</span>'
           : '') +
+        etiquetasOrden(o) +
       '</span>' +
       '<span class="m-hcard-r">' +
         (veDinero() ? '<span class="m-hcard-a">' + money(importe) + '</span>' : '') +
@@ -498,7 +544,7 @@
       };
     });
     host.querySelectorAll('[data-o]').forEach(b => {
-      b.onclick = () => { _orden = todas[Number(b.dataset.o)]; pintar(host); cambioDeNivel(); };
+      b.onclick = () => { _orden = todas[Number(b.dataset.o)]; _anadir = null; pintar(host); cambioDeNivel(); };
     });
   }
 
@@ -521,6 +567,7 @@
   };
 
   function pintarDetalle(host) {
+    if (_anadir) return pintarAnadir(host);
     const o = _orden;
     const faltan = o.items.filter(i => i.recibido < i.pedido);
 
@@ -654,6 +701,8 @@
           ? tira + (conBotones ? '' : acciones(o))
           : cab({ volverA: 'Order history', titulo: o.vendor, sub }) + acciones(o)) +
 
+      bloqueFacturas(o) +
+
       '<div class="m-hlist' + (din ? '' : ' sin-din') + '">' + lineas + '</div>' +
 
       (o.estado === 'waiting'
@@ -711,6 +760,7 @@
 
     if (!_esc) volverCon(host, () => { _orden = null; pintar(host); cambioDeNivel(); });
     engancharAcciones(host, o);
+    engancharFacturas(host, o);
     // En cada pintado: confirmar Reopen repinta aquí sin pasar por el
     // marco de Orders, y la tira es otro elemento.
     const fijo = host.querySelector(':scope > .m-det-fijo');
@@ -748,6 +798,200 @@
         bp.disabled = false;
         bp.textContent = 'Update ' + cambios.length + ' prices';
         if (window.BarStockToast) window.BarStockToast.show(String(e && e.message || e));
+      }
+    };
+  }
+
+  // ── "Invoices on this order" ───────────────────────────────────────
+  //
+  // Lámina "Sent & Invoices · links at a glance", pantalla 3 (Axel,
+  // 2026-12-18, "Ok constrúyelo"): encima de las líneas, cada factura de
+  // la orden —quién la enlazó, su total contra lo pedido—, un Unlink en
+  // cada una y "Add invoices" para ligar varias de una vez. Unlink aquí es
+  // el mismo de Invoices (SIN_ORDEN): la factura cuenta suelta hasta que
+  // se enlace a su orden.
+  const COMO = { auto: 'linked by the app', manual: 'linked by you', producto: 'matched by product' };
+  function diaFactura(ymd) {
+    const t = RCm().fechaFactura ? RCm().fechaFactura(ymd) : Date.parse(ymd);
+    return t ? new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  }
+  function bloqueFacturas(o) {
+    const fs_ = o.facturas || [];
+    const din = veDinero();
+    const filas = fs_.map(f =>
+      '<div class="m-enl-inv">' + logo(f.vendor) +
+        '<span class="m-enl-inv-l"><b>' + esc(corto(f.vendor)) + (f.numero ? ' #' + esc(f.numero) : '') + '</b>' +
+          '<small>' + esc([diaFactura(f.fecha), f.lineas + (f.lineas === 1 ? ' line' : ' lines'), COMO[f.como] || ''].filter(Boolean).join(' \u00b7 ')) + '</small></span>' +
+        (din ? '<span class="m-enl-inv-r">' + money(f.total) + '</span>' : '') +
+        '<button type="button" class="m-enl-x" data-unl="' + esc(f.id) + '" aria-label="Unlink this invoice">' +
+          '<i class="ti ti-unlink" aria-hidden="true"></i></button>' +
+      '</div>').join('');
+    const total = fs_.reduce((t, f) => t + (Number(f.total) || 0), 0);
+    const dif = Math.round((total - o.pedidoDinero) * 100) / 100;
+    const suma = din && fs_.length
+      ? '<div class="m-enl-suma"><span>Invoices ' + money(total) + ' \u00b7 ordered ' + money(o.pedidoDinero) + '</span>' +
+          (Math.abs(dif) >= 0.01 ? '<b class="' + (dif > 0 ? 'mas' : 'menos') + '">' + (dif > 0 ? '+' : '\u2212') + money(Math.abs(dif)) + '</b>' : '') +
+        '</div>'
+      : '';
+    return '<div class="m-iatar m-enl-blk' + (fs_.length ? ' on' : '') + '">' +
+      '<div class="m-iatar-t"><span><i class="ti ti-file-invoice" aria-hidden="true"></i> ' +
+        (fs_.length ? 'Invoices on this order' : 'No invoice on this order yet') + '</span>' +
+        (fs_.length ? '<em>' + fs_.length + '</em>' : '') + '</div>' +
+      filas + suma +
+      '<button type="button" class="m-ialt" id="mhAddInv"><i class="ti ti-plus" aria-hidden="true"></i> Add invoices</button>' +
+    '</div>';
+  }
+
+  // Escribe y relee: el reparto entero cambia con un enlace (la orden
+  // reclama otros recibos, otra los suelta), así que se vuelve a leer
+  // como al entrar, sin perder la orden que se miraba.
+  async function enlazarYReleer(host, pares, aviso) {
+    const { url, key } = cfg();
+    const locId = await locationId();
+    const A = window.BarStockInvoiceOrderAuto;
+    if (!url || !key || !locId || !A || !A.guardarAMano) throw new Error('Not connected right now.');
+    await A.guardarAMano({ url, key, locId, pares });
+    const id = _orden && _orden.id;
+    await cargar();
+    _orden = (_datos.ordenes.find(x => x.id === id)) || null;
+    _anadir = null;
+    pintar(host);
+    if (!_orden) cambioDeNivel();
+    if (aviso && window.BarStockToast) window.BarStockToast.show(aviso);
+  }
+  function fallo(titulo, e) {
+    const D = window.BarStockDialog;
+    const txt = String((e && e.message) || e);
+    if (D && D.avisar) D.avisar({ titulo, cuerpo: txt });
+    else if (window.BarStockToast) window.BarStockToast.show(titulo + ': ' + txt);
+  }
+
+  function engancharFacturas(host, o) {
+    const add = host.querySelector('#mhAddInv');
+    if (add) add.onclick = () => { _anadir = { sel: new Set(), q: '' }; pintar(host); };
+    host.querySelectorAll('[data-unl]').forEach(b => {
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await enlazarYReleer(host, [{ factura: b.dataset.unl, orden: RCm().SIN_ORDEN || 'none' }],
+            'Unlinked. It counts on its own until you link it again.');
+        } catch (e) { b.disabled = false; fallo('Could not unlink', e); }
+      };
+    });
+  }
+
+  // ── "Add invoices": varias facturas a la vez ──────────────────────
+  //
+  // Lámina, pantalla 4. Las facturas con botella desde un mes antes de la
+  // orden, la más nueva primero, menos las que ya son suyas. Arriba las
+  // que no son de ninguna orden; abajo las que están en otra, que al
+  // marcarlas se MUEVEN aquí (una factura es de una sola orden: el unique
+  // de la 022). El botón va donde Done, en cristal (#mhLink).
+  function candidatas(o) {
+    const SIN = RCm().SIN_ORDEN || 'none';
+    const desde = new Date(o.fecha).getTime() - 30 * 86400000;
+    const fecha = (f) => (RCm().fechaFactura ? RCm().fechaFactura(f.fecha) : Date.parse(f.fecha)) || 0;
+    const q = _anadir && _anadir.q ? _anadir.q.trim().toUpperCase() : '';
+    const todas = [...((_datos && _datos.porFactura) || new Map()).values()]
+      .filter(f => f.conBotella || (f.enlace && f.enlace !== SIN))
+      .filter(f => f.enlace !== o.id && !(!f.enlace && f.porProducto.includes(o.id)))
+      .filter(f => !f.fecha || !(desde > 0) || fecha(f) >= desde)
+      .filter(f => !q || String(f.numero).toUpperCase().includes(q) || String(f.vendor).toUpperCase().includes(q))
+      .sort((a, b) => fecha(b) - fecha(a) || String(a.numero).localeCompare(String(b.numero)));
+    const libre = (f) => f.enlace === SIN || (!f.enlace && !f.porProducto.length);
+    return { libres: todas.filter(libre), otras: todas.filter(f => !libre(f)) };
+  }
+  function poDe(id) {
+    const x = _datos && _datos.ordenes.find(z => z.id === String(id));
+    return x ? (x.po || x.vendor) : 'another order';
+  }
+  function estadoFactura(f) {
+    const SIN = RCm().SIN_ORDEN || 'none';
+    if (f.enlace === SIN) return etiqueta_('fuera', 'ti-unlink', 'Kept off orders');
+    if (f.enlace) return etiqueta_('si', 'ti-link', 'On ' + poDe(f.enlace));
+    if (f.porProducto.length) return etiqueta_('prod', 'ti-arrows-split-2', 'By product \u00b7 ' +
+      (f.porProducto.length === 1 ? poDe(f.porProducto[0]) : f.porProducto.length + ' orders'));
+    return etiqueta_('nada', 'ti-clock', 'No order');
+  }
+  function textoBoton(o) {
+    const n = _anadir.sel.size;
+    return n ? 'Link ' + n + (n === 1 ? ' invoice' : ' invoices') + ' to ' + (o.po || o.vendor) : 'Tick the invoices to link';
+  }
+  function pintarAnadir(host) {
+    const o = _orden;
+    const M = window.BarStockMobile;
+    const enBanda = !_esc && !!(M && M.enBanda && M.enBanda('Add invoices', [o.vendor, o.po].filter(Boolean).join(' \u00b7 ')));
+    const { libres, otras } = candidatas(o);
+    const fila_ = (f) => {
+      const sel = _anadir.sel.has(f.id);
+      return '<button type="button" class="m-hcard m-enl-pick' + (sel ? ' sel' : '') + '" data-pick="' + esc(f.id) + '" aria-pressed="' + sel + '">' +
+        '<i class="ti ' + (sel ? 'ti-circle-check-filled' : 'ti-circle') + ' m-enl-ck" aria-hidden="true"></i>' +
+        logo(f.vendor) +
+        '<span class="m-hcard-l"><span class="m-hcard-v">' + esc(corto(f.vendor)) + (f.numero ? ' #' + esc(f.numero) : '') + '</span>' +
+          '<span class="m-hcard-m">' + esc([diaFactura(f.fecha), f.lineas + (f.lineas === 1 ? ' line' : ' lines')].filter(Boolean).join(' \u00b7 ')) + '</span>' +
+          '<span class="m-enl-fila">' + estadoFactura(f) + '</span></span>' +
+        (veDinero() ? '<span class="m-hcard-r"><span class="m-hcard-a">' + money(f.total) + '</span></span>' : '') +
+      '</button>';
+    };
+    const ya = (o.facturas || []).length;
+    host.innerHTML =
+      (_esc ? '<button type="button" class="m-atras m-dkv-atras" id="mhAnX"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to the order</button>' : '') +
+      (enBanda || _esc ? '' : cab({ volverA: o.vendor, titulo: 'Add invoices' })) +
+      '<div class="m-inv-bar2 m-det-fijo"><label class="m-searchbar on m-hfind">' +
+        '<i class="ti ti-search" aria-hidden="true"></i>' +
+        '<input type="search" id="mhInvQ" placeholder="Invoice number or vendor\u2026" autocomplete="off" value="' + esc(_anadir.q) + '">' +
+      '</label></div>' +
+      '<div class="m-enl-nota">Tick every invoice that came with <b>' + esc(o.po || o.vendor) + '</b>.' +
+        (ya ? (ya === 1 ? ' The one already on it stays.' : ' The ' + ya + ' already on it stay.') : '') + '</div>' +
+      (libres.length ? '<div class="m-lab">Not on an order</div>' + libres.map(fila_).join('') : '') +
+      (otras.length ? '<div class="m-lab">On another order \u00b7 ticking moves it here</div>' + otras.map(fila_).join('') : '') +
+      (!libres.length && !otras.length
+        ? '<div class="m-hsub">' + (_anadir.q.trim() ? 'No invoice has that number or vendor.' : 'No other invoices from the weeks around this order.') + '</div>'
+        : '') +
+      (_esc ? '' : '<div class="m-tx-hueco"></div>') +
+      '<button type="button" class="m-set-save" id="mhLink"' + (_anadir.sel.size ? '' : ' disabled') + '>' + esc(textoBoton(o)) + '</button>';
+
+    const volver = () => { _anadir = null; pintar(host); };
+    if (!_esc) volverCon(host, volver);
+    const x = host.querySelector('#mhAnX');
+    if (x) x.onclick = volver;
+    const fijo = host.querySelector(':scope > .m-det-fijo');
+    if (fijo && !_esc && window.BarStockBandDock && window.BarStockBandDock.fijar) window.BarStockBandDock.fijar(fijo);
+
+    const inp = host.querySelector('#mhInvQ');
+    if (inp) inp.oninput = () => {
+      _anadir.q = inp.value;
+      pintarAnadir(host);
+      const n = host.querySelector('#mhInvQ');
+      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    };
+    const ir = host.querySelector('#mhLink');
+    // Marcar no repinta: se cambia la fila y el botón en su sitio, para
+    // que la lista no salte bajo el dedo.
+    host.querySelectorAll('[data-pick]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.pick;
+        const sel = !_anadir.sel.has(id);
+        if (sel) _anadir.sel.add(id); else _anadir.sel.delete(id);
+        b.classList.toggle('sel', sel);
+        b.setAttribute('aria-pressed', String(sel));
+        const ck = b.querySelector('.m-enl-ck');
+        if (ck) ck.className = 'ti ' + (sel ? 'ti-circle-check-filled' : 'ti-circle') + ' m-enl-ck';
+        if (ir) { ir.textContent = textoBoton(o); ir.disabled = !_anadir.sel.size; }
+      };
+    });
+    if (ir) ir.onclick = async () => {
+      const ids = [..._anadir.sel];
+      if (!ids.length) return;
+      ir.disabled = true;
+      ir.textContent = 'Linking\u2026';
+      try {
+        await enlazarYReleer(host, ids.map(f => ({ factura: f, orden: o.id })),
+          'Linked ' + ids.length + (ids.length === 1 ? ' invoice' : ' invoices') + ' to ' + (o.po || o.vendor) + '.');
+      } catch (e) {
+        ir.disabled = false;
+        ir.textContent = textoBoton(o);
+        fallo('Could not link', e);
       }
     };
   }
@@ -1021,7 +1265,7 @@
   // demás cambian lo que se ve sin volver a leer.
   async function abrirEscritorio(o) {
     _esc = o || {};
-    _orden = null; _confirmando = false; _trabajando = '';
+    _orden = null; _anadir = null; _confirmando = false; _trabajando = '';
     _datos = null;
     _esc.lista.innerHTML = '';
     // Releer sin perder la orden que se miraba (`elegir`, su id de
@@ -1045,6 +1289,8 @@
 
   window.BarStockMobileHistory = {
     veDinero,
+    // La etiqueta de enlace (.m-enl): Invoices pinta las suyas con ésta.
+    etiquetaEnlace: etiqueta_,
     abrirEscritorio, cerrarEscritorio, verEscritorio,
     // Lo que el header del escritorio necesita: las cuentas de los
     // filtros, los proveedores y la orden abierta (con su `appId`).
@@ -1058,10 +1304,24 @@
     laDelEscritorio,
     montar,
     enDetalle: () => !!_orden,
-    cerrarDetalle(host) { _orden = null; pintar(host); cambioDeNivel(); },
+    // Desde "Add invoices", atrás vuelve a la orden, no a la lista.
+    cerrarDetalle(host) {
+      if (_anadir) { _anadir = null; pintar(host); return; }
+      _orden = null; pintar(host); cambioDeNivel();
+    },
     // Volver a entrar arranca siempre en la lista: caer dentro de la
     // orden que miraste ayer desorienta.
-    reiniciar() { _orden = null; }
+    reiniciar() { _orden = null; _anadir = null; },
+    // Invoices dice a qué orden va cada factura con lo MISMO que Sent
+    // (facturasPorOrden sobre este reparto): si hace poco que se leyó y es
+    // de esta locación, sin volver a leer; si no, como al abrir Sent.
+    async reparto() {
+      const locId = await locationId();
+      if (!_datos || _datos.locId !== locId || !_datos.porFactura || Date.now() - (_datos.cuando || 0) > 10 * 60000) await cargar();
+      return _datos;
+    },
+    // Un enlace cambiado desde Invoices: lo de aquí ya no vale.
+    olvidar() { if (_datos) _datos.cuando = 0; }
   };
 
   // Sin `register`: desde que vive dentro de Orders, no es una
