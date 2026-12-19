@@ -155,6 +155,32 @@ grupo('3b. las tarjetas, dibujadas desde que se abre (Axel, 2026-12-02)');
   prueba('las cajas, del alto de la de Events (no crece al llegar)', /\.m-lh-cajas > \.m-lh-c \{[^}]*min-height: calc\(var\(--m-meta\) \* 1\.3 \* 3/.test(css));
 }
 
+grupo('3c. la cifra entera, más chica sólo si no cabe (Axel, 2026-12-19)');
+{
+  // "Las cifras del principio no se muestran completas": $101,5… en Crown
+  // y $160,3… en Jockey. Lámina "Net sales that fits", A.
+  const { w, C } = montar();
+  C.abrir();
+  await espera(20);
+  const t = tarjetas(w);
+  const bs = t[0] ? Array.from(t[0].querySelectorAll('.m-lh-cajas .m-lh-c > b')) : [];
+  const anchoDe = (b) => parseFloat(b.style.getPropertyValue('--ancho'));
+  prueba('cada cifra lleva lo que mide (--ancho)', bs.length === 3 && bs.every(b => anchoDe(b) > 0), bs.map(b => b.getAttribute('style')).join(' | '));
+  // "$4,100": $ .463 + cuatro cifras de .54 + la coma .233, con un 2 % más.
+  const net = bs[0];
+  prueba('   y es la suma de sus letras en em', !!net && net.textContent === '$4,100' && Math.abs(anchoDe(net) - (0.463 + 4 * 0.54 + 0.233) * 1.02) < 0.002, net ? anchoDe(net) : 'sin cifra');
+  const css = leer('styles/mobile-app.css');
+  prueba('la caja mide su ancho (container-type) y la cifra se queda con lo menor', /\.m-lh-c \{[^}]*container-type: inline-size;/.test(css) &&
+    /\.m-lh-c b \{[^}]*font-size: min\(calc\(var\(--m-figure\) \* \.9\), calc\(100cqi \/ var\(--ancho, 1\)\)\);/.test(css));
+  // La cuenta de la captura de Axel (iPhone de 440 pt, su letra grande:
+  // la cifra a 28.9 px; la caja deja 101 px de texto). Seis cifras no
+  // cabían; con la regla, entran justas, y cinco siguen a su tamaño.
+  const em = (s) => (Array.from(s).reduce((a, ch) => a + ({ '$': 0.463, ',': 0.233 }[ch] || 0.54), 0)) * 1.02;
+  prueba('   $101,523 a 28.9 px no cabía en 101 px; con la regla, sí', em('$101,523') * 28.9 > 101 && Math.min(28.9, 101 / em('$101,523')) * em('$101,523') <= 101.0001);
+  prueba('   $26,542 se queda a su tamaño', Math.min(28.9, 101 / em('$26,542')) === 28.9);
+  C.cerrar();
+}
+
 grupo('4. tocar una tarjeta');
 {
   const { w, s, C } = montar();
