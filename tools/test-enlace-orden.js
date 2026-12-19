@@ -118,7 +118,15 @@ async function estados(o) {
     const po = (c.querySelector('.m-hcard-m') || {}).textContent || '';
     const et = c.querySelector('[class*="m-hs-"]');
     const k = (po.match(/CT-\d+/) || [po])[0];
-    m[k] = et ? et.textContent.trim() : '';
+    // Desde el 2026-12-19 el estado en el teléfono va en la franja de
+    // abajo (lámina B): gris mientras espera, verde si cuadra.
+    const fr = c.querySelector('.m-hfr');
+    m[k] = fr
+      ? (fr.classList.contains('m-hfr-espera') ? 'waiting'
+        : fr.classList.contains('m-hfr-bien') ? 'all in'
+        : fr.classList.contains('m-hfr-viene') ? 'coming'
+        : fr.textContent.trim())
+      : et ? et.textContent.trim() : '';
   }
   return m;
 }
