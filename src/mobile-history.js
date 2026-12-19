@@ -218,6 +218,10 @@
           const r = reciboDe.get(l);
           if (r && r.orden === oid) continue;
           out.push({
+            // De qué factura es la línea, y si tiene botella: Invoices
+            // dice en su tarjeta lo de cada factura que no fue a su orden.
+            factura: String(f.id),
+            conBotella: !!r,
             nombre: l.vendor_item_name || '',
             qty: Number(l.quantity) || 0,
             botellas: r ? r.qty : (Number(l.quantity) || 0),

@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261219-140406",
+    "items": [
+      "Invoices cards look like Sent: same size, in words"
+    ]
+  },
+  {
     "build": "20261219-133012",
     "items": [
       "Sent says in words if each invoice matches its order",
@@ -174,12 +180,6 @@
     "build": "20261214-142901",
     "items": [
       "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261214-124756",
-    "items": [
-      "Orders and Inventory: the selected tab is blue"
     ]
   }
 ]

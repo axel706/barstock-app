@@ -197,6 +197,66 @@
     const h = _reparto && (_reparto.ordenes || []).find(x => x.id === k);
     return h ? { po: h.po, vendor: h.vendor } : null;
   }
+  // ── La tarjeta del teléfono, con el estilo de Sent (Axel, 2026-12-19:
+  //    "Invoices debería tener un estilo similar"; lámina B, pantalla 2) ──
+  //
+  // Las mismas líneas en todas, cada una en un renglón: a la izquierda el
+  // proveedor y el número; a la derecha el total, cuántas líneas y la
+  // orden a la que va; abajo, la franja que lo dice en palabras. "1
+  // unlinked" pasa a la franja: "1 line without a bottle". Sólo el
+  // teléfono: el escritorio sigue con la de siempre.
+  function ordenTel(f) {
+    const atada = (_enlaceOrden && _enlaceOrden.porFactura.get(String(f.id))) || '';
+    const r = _reparto && _reparto.porFactura ? _reparto.porFactura.get(String(f.id)) : null;
+    const ps = (!atada && r && !r.enlace && r.porProducto) || [];
+    const nombre = (o) => o ? [o.po || 'an order', o.vendor].filter(Boolean).join(' \u00b7 ') : 'An earlier order';
+    if (atada === SIN_ORDEN) return { tipo: 'fuera', tag: ['fuera', 'ti-unlink', 'Kept off orders'] };
+    if (atada) return { tipo: 'orden', orden: String(atada), tag: ['si', 'ti-link', nombre(ordenDe(atada))] };
+    if (ps.length === 1) return { tipo: 'prod', orden: String(ps[0]), tag: ['prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ((ordenDe(ps[0]) || {}).po || 'an order')] };
+    if (ps.length > 1) return { tipo: 'prod', tag: ['prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ps.length + ' orders'] };
+    if (_reparto) return { tipo: 'nada', tag: ['nada', 'ti-clock', 'No order'] };
+    return { tipo: '', tag: null };
+  }
+  function franjaTel(f, ot) {
+    const partes = [];
+    if (f.sueltas) partes.push(f.sueltas + (f.sueltas === 1 ? ' line' : ' lines') + ' without a bottle');
+    if (ot.orden && ot.tipo === 'orden' && _reparto) {
+      const o = (_reparto.ordenes || []).find(x => x.id === ot.orden);
+      const fuera = ((o && o.fuera) || []).filter(x => x.factura === String(f.id) && x.conBotella);
+      const tot = fuera.reduce((t, x) => t + (Number(x.dinero) || 0), 0);
+      if (fuera.length) partes.push(veDinero() ? dinero(tot) + ' not on this order'
+        : fuera.length + (fuera.length === 1 ? ' line' : ' lines') + ' not on this order');
+    }
+    if (partes.length) return ['corto', 'ti-alert-triangle', partes.join(' \u00b7 ')];
+    if (ot.tipo === 'orden') return ['bien', 'ti-circle-check', 'Matches the order'];
+    if (ot.tipo === 'fuera') return ['espera', 'ti-unlink', 'Counts on its own, not on an order'];
+    if (ot.tipo === 'prod') return ['viene', 'ti-arrows-split-2', 'Bottles given to orders by product'];
+    if (ot.tipo === 'nada') return ['espera', 'ti-clock', 'Not on an order yet'];
+    return ['espera', '', '\u00a0'];
+  }
+  function tarjetaTel(f, i) {
+    const ot = ordenTel(f);
+    const [cls, icono, texto] = franjaTel(f, ot);
+    const n = f.lineas.length;
+    const MH = window.BarStockMobileHistory;
+    const et = MH && MH.etiquetaEnlace;
+    const tag = ot.tag && et ? et(ot.tag[0], ot.tag[1], ot.tag[2])
+      : '<span class="m-enl m-enl-hueco" aria-hidden="true">\u00a0</span>';
+    return '<button type="button" class="m-hcard m-hcard-u m-hcard-iu" data-inv="' + i + '">' +
+      logo(f.vendor) +
+      '<span class="m-hcard-l">' +
+        '<span class="m-hcard-v">' + esc(f.vendor || 'Unknown vendor') + '</span>' +
+        '<span class="m-hcard-m">' + (f.numero ? '#' + esc(f.numero) : '') + '</span>' +
+      '</span>' +
+      '<span class="m-hcard-r m-hcard-ru">' +
+        '<span class="m-hcard-a">' + (veDinero() ? dinero(f.total) : (Math.round(f.unidades * 10) / 10) + ' btl') + '</span>' +
+        '<span class="m-hcard-q">' + n + (n === 1 ? ' line' : ' lines') + '</span>' +
+        tag +
+      '</span>' +
+      '<span class="m-hfr m-hfr-' + cls + '">' + (icono ? '<i class="ti ' + icono + '" aria-hidden="true"></i>' : '') + esc(texto) + '</span>' +
+    '</button>';
+  }
+
   function etiquetaOrden(f) {
     const MH = window.BarStockMobileHistory;
     const et = MH && MH.etiquetaEnlace;
@@ -663,6 +723,7 @@
       // las filas de inventario. Se reusa en vez de inventar otra: la
       // primera versión eran filas sueltas con una rayita, y al lado
       // del resto de la app se veían de otro programa.
+      if (!_esc) { html += tarjetaTel(f, i); continue; }
       html +=
         '<button type="button" class="m-hcard' + (_esc ? (f.id === _abierta ? ' sel' : '') : ' m-hcard-iu') + '" data-inv="' + i + '">' +
           logo(f.vendor) +

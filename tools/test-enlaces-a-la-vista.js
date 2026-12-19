@@ -237,11 +237,20 @@ grupo('3. Invoices dice lo mismo que Sent');
   const h = host(w);
   await w.BarStockMobileInvoices.montar(h);
   await esperar(60);
-  const fi = (n) => [...h.querySelectorAll('.m-hcard[data-inv]')].find(c => txt(c.querySelector('.m-hcard-m')).startsWith(n));
-  prueba('enlazada: a qué orden', chips(fi('111'), 'si')[0] === 'On CT-0244 · LOOP', JSON.stringify(chips(fi('111'))));
+  // Desde el 2026-12-19 (lámina B, pantalla 2) la tarjeta del teléfono
+  // es como la de Sent: "#número" en la línea de abajo, la orden a la
+  // derecha (sin "On") y una franja en palabras.
+  const fi = (n) => [...h.querySelectorAll('.m-hcard[data-inv]')].find(c => txt(c.querySelector('.m-hcard-m')).replace(/^#/, '').startsWith(n));
+  const fr = (c) => c ? txt(c.querySelector('.m-hfr')) : '';
+  prueba('enlazada: a qué orden', chips(fi('111'), 'si')[0] === 'CT-0244 · LOOP', JSON.stringify(chips(fi('111'))));
   prueba('con Unlink: "Kept off orders"', chips(fi('444'), 'fuera')[0] === 'Kept off orders', JSON.stringify(chips(fi('444'))));
   prueba('sin enlace, la del reparto de Sent', chips(fi('333'), 'prod')[0] === 'By product · CT-0245', JSON.stringify(chips(fi('333'))));
   prueba('y sin nada, "No order"', chips(fi('555'), 'nada')[0] === 'No order', JSON.stringify(chips(fi('555'))));
+  prueba('la franja: desligada cuenta sola', /Counts on its own/.test(fr(fi('444'))), fr(fi('444')));
+  prueba('la franja: sin orden todavía', /Not on an order yet/.test(fr(fi('555'))), fr(fi('555')));
+  prueba('la franja de la enlazada dice si cuadra con su orden', /Matches the order|not on this order|without a bottle/.test(fr(fi('111'))), fr(fi('111')));
+  prueba('todas las tarjetas de Invoices con las mismas piezas',
+    [...h.querySelectorAll('.m-hcard[data-inv]')].every(c => ['.m-hcard-v', '.m-hcard-m', '.m-hcard-a', '.m-hcard-q', '.m-enl', '.m-hfr'].every(q => c.querySelectorAll(q).length === 1)));
 }
 
 grupo('4. "Link to an order" dice cuántas tiene cada orden, y que se suma');
@@ -250,7 +259,7 @@ grupo('4. "Link to an order" dice cuántas tiene cada orden, y que se suma');
   const h = host(w);
   await w.BarStockMobileInvoices.montar(h);
   await esperar(60);
-  [...h.querySelectorAll('.m-hcard[data-inv]')].find(c => txt(c.querySelector('.m-hcard-m')).startsWith('555')).click();
+  [...h.querySelectorAll('.m-hcard[data-inv]')].find(c => txt(c.querySelector('.m-hcard-m')).replace(/^#/, '').startsWith('555')).click();
   const on = h.querySelector('#miOrdOn');
   prueba('la factura sin orden ofrece "Link to an order"', !!on);
   on.click();
