@@ -717,7 +717,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -735,7 +735,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -787,7 +787,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Review (y Retry, cuando falla el Sync) sigue amarillo SÓLIDO: es el
    * único que avisa de algo, y que sea el único sólido es lo que hace
    * que se vea primero. Con el id delante, para ganarle al cristal. */
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone) { position: relative; isolation: isolate; }
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone, #mhAddInv) { position: relative; isolation: isolate; }
   body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo)::before { z-index: -1; }
   body.m-shell #mScreens .m-cf-am .m-cf-b { background: #fcd34d; border-color: #fcd34d; color: #3b2a04; }
 
@@ -891,7 +891,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
   body.m-shell #mBand #mcExp,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #mhLink, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -900,13 +900,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #mhLink, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
   body.m-shell #mBand #mcExp:active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* Exportar un conteo (Axel, 2026-12-07, lámina "Count export", T2 en
@@ -5871,6 +5871,64 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-iord-l small { font-size: var(--m-meta); color: #8aa0b4; }
   .m-iord-r { font-size: var(--m-small); font-weight: 800; color: #fff; flex: 0 0 auto; }
 
+  /* ── Qué factura va con qué orden, a la vista ──────────────────────
+   *
+   * Axel, 2026-12-18, lámina "Sent & Invoices · links at a glance": una
+   * etiqueta por enlace bajo la línea de la fecha, en Sent y en Invoices.
+   * Verde, enlazada (a mano o por el automático: el verde de "Counts
+   * toward" de .m-iatar.on); punteada, la dio el reparto por producto sin
+   * enlace; ámbar, no hay ninguna; gris, la dejaste fuera con Unlink. Son
+   * <span> dentro de la tarjeta (un <button>): nada aquí es pulsable. */
+  .m-enl-fila { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .m-enl {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+    font-size: var(--m-meta); font-weight: 700; line-height: 1.25;
+    border-radius: 999px; padding: 2px 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .m-enl .ti { font-size: 1.05em; flex: 0 0 auto; }
+  .m-enl-si    { color: #6ee7b7; background: rgba(52,211,153,.13); border: 1px solid rgba(52,211,153,.32); }
+  .m-enl-prod  { color: #7dd3fc; background: rgba(56,189,248,.08); border: 1px dashed rgba(125,211,252,.55); }
+  .m-enl-nada  { color: #fcd34d; background: rgba(252,211,77,.10); border: 1px solid rgba(252,211,77,.30); }
+  .m-enl-fuera { color: #9fb0c4; background: rgba(100,116,139,.18); border: 1px solid rgba(148,163,184,.28); }
+  /* Dentro de "Link to an order", al lado de la fecha de cada orden. */
+  .m-iord-l small .m-enl { margin-left: 4px; vertical-align: 1px; }
+  .m-enl-junta { margin: 0 0 12px; }
+
+  /* "Invoices on this order" (lámina, pantalla 3): el bloque de .m-iatar,
+   * alineado a la izquierda, con una fila por factura. */
+  .m-iatar.m-enl-blk { text-align: left; }
+  .m-enl-blk .m-iatar-t { justify-content: space-between; }
+  .m-enl-blk .m-iatar-t span { display: flex; align-items: center; gap: 7px; }
+  .m-enl-blk:not(.on) .m-iatar-t { color: #fcd34d; }
+  .m-enl-blk .m-iatar-t em { font-style: normal; color: #cfe9dc; font-weight: 800; }
+  .m-enl-inv { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .m-enl-inv .m-vlogo { width: 32px; height: 32px; flex: 0 0 auto; }
+  .m-enl-inv-l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .m-enl-inv-l b { font-size: var(--m-small); font-weight: 800; color: #eaf2fb; overflow-wrap: anywhere; }
+  .m-enl-inv-l small { font-size: var(--m-meta); color: #8aa0b4; }
+  .m-enl-inv-r { font-size: var(--m-small); font-weight: 800; color: #fff; flex: 0 0 auto; }
+  :is(#mScreens, #dkOrd) .m-enl-x {
+    flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border-radius: 999px !important;
+    display: grid; place-items: center; cursor: pointer; font-size: var(--m-strong);
+    color: #9fb0c4; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+  }
+  .m-enl-x:disabled { opacity: .5; }
+  .m-enl-suma { display: flex; justify-content: space-between; gap: 10px; padding-top: 9px;
+    border-top: 1px solid rgba(255,255,255,.08); font-size: var(--m-meta); color: #8aa0b4; }
+  .m-enl-suma b { font-weight: 800; }
+  .m-enl-suma b.mas { color: #fcd34d; }
+  .m-enl-suma b.menos { color: #7dd3fc; }
+  body.m-shell #mScreens .m-enl-blk #mhAddInv { display: flex; width: 100%; margin-top: 10px; }
+
+  /* "Add invoices" (lámina, pantalla 4): la misma tarjeta de la lista, con
+   * su círculo de marcar delante. */
+  .m-enl-pick .m-enl-ck { flex: 0 0 auto; font-size: var(--m-title); color: #64748b; }
+  :is(#mScreens, #dkOrd) .m-hcard.m-enl-pick.sel { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.40); }
+  .m-enl-pick.sel .m-enl-ck { color: #34d399; }
+  .m-enl-nota { font-size: var(--m-meta); color: #8aa0b4; margin: 2px 2px 12px; line-height: 1.4; }
+  .m-enl-nota b { color: #cbd5e1; }
+
   /* ── Cabecera de ciclo en "Earlier cycles" ────────────────────────
    *
    * Separa los grupos de la lista de facturas cerradas. Es una
@@ -6861,13 +6919,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #mhLink, #msSave, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
     font-size: var(--m-strong); font-weight: 800; cursor: pointer;
   }
-  #mScreens :is(#mTxGo, #mqMain, #msSave, #alGo, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
+  #mScreens :is(#mTxGo, #mqMain, #mhLink, #msSave, #alGo, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
   /* Resend / Reopen de Sent van juntos en un bloque (#mhAcc), fijo con
    * la regla de arriba: el bloque reparte, los botones llevan el alto
    * de Done. Reopen, redondo: tan ancho como alto. Confirmando, el
@@ -7525,6 +7583,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * orden, elegir o cambiar botella, "Not mine", desenlazar, buscar y
    * esconder; y la campana (revisar y aplicar precios, descartar). */
   html.bs-sin-facturas #mScreens :is(#mhPrec, .m-hprec-n),
+  /* … y en Sent, ligar facturas a la orden y soltarlas (2026-12-18). */
+  html.bs-sin-facturas #mScreens :is(#mhAddInv, .m-enl-x),
   html.bs-sin-facturas #mScreens :is(#miOrdOn, #miOrdOff, #miOrdNone, .m-iatar-s, .m-ichg, .m-isug, .m-irow2, .m-ibus, .m-idanger),
   html.bs-sin-facturas #moCuerpo :is([data-otra], [data-no], [data-unlink]),
   html.bs-sin-facturas #mNotifPanel :is(.m-nf-go, #mnfGo, .m-nf-nota, .m-nf-x),
