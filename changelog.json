@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261219-133012",
+    "items": [
+      "Sent says in words if each invoice matches its order",
+      "Every Sent and Invoices card is the same size"
+    ]
+  },
+  {
     "build": "20261219-122321",
     "items": [
       "Locations: big Net sales figures show in full"
@@ -173,12 +180,6 @@
     "build": "20261214-124756",
     "items": [
       "Orders and Inventory: the selected tab is blue"
-    ]
-  },
-  {
-    "build": "20261214-121844",
-    "items": [
-      "The app opens without flashing the sign-in screen"
     ]
   }
 ]

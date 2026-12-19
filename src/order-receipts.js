@@ -243,7 +243,10 @@
         // en la factura aparecía como $71.98 recibidos.
         precio: (Number(f.unit_price) || 0) / n,
         fecha: fechaFactura(f.invoice_date),
-        factura: f.invoice_number || ''
+        factura: f.invoice_number || '',
+        // La línea de la factura de la que sale: Sent dice qué líneas de
+        // una factura NO fueron a la orden (lo que hace que no cuadre).
+        fila: f
       });
     }
     return recibos;
