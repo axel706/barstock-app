@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261220-123401",
+    "items": [
+      "Fix an invoice line right from its order",
+      "Choose: only that line, or every invoice"
+    ]
+  },
+  {
     "build": "20261220-121434",
     "items": [
       "Desktop Sent and Invoices cards match the phone",
@@ -175,12 +182,6 @@
     "build": "20261216-125459",
     "items": [
       "Toast: a Year tab, with what next week should bring"
-    ]
-  },
-  {
-    "build": "20261214-143642",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]

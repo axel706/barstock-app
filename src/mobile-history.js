@@ -38,6 +38,10 @@
   // Invoices · links at a glance", pantalla 4): null, o lo que se va
   // marcando ({ sel: Set de facturas, q: la búsqueda }).
   let _anadir = null;
+  // Fix de una línea del bloque ámbar (Axel, 2026-12-20, lámina "Fix an
+  // invoice line from the order", A): { oid, k, item, todas, guardando,
+  // error }. `k` es el índice en o.fuera.
+  let _fix = null;
 
   // "El mismo nombre" (sin acentos, apóstrofes ni signos: "Bailey's" y
   // "Baileys" son el mismo producto) vive en order-receipts.js, con el
@@ -229,7 +233,14 @@
             // Por qué no es de la orden: sin botella, otra orden, o la
             // botella enlazada no está en la orden.
             otraOrden: r && r.orden ? r.orden : '',
-            comoItem: r && !r.orden ? r.item : ''
+            comoItem: r && !r.orden ? r.item : '',
+            // Para arreglarla desde aquí (Fix): qué línea es y con qué
+            // botella cuenta hoy.
+            pid: String(l.product_id || ''),
+            item: r ? r.item : '',
+            numero: l.invoice_number || '',
+            vendor: l.vendor_name || '',
+            soloAqui: !!l.item_linea
           });
         }
       }
@@ -291,7 +302,18 @@
       };
     });
 
-    _datos = { ordenes: detalles, porFactura: FX.porFactura, locId, cuando: Date.now() };
+    // Las líneas de cada producto de MarginEdge, en todas las facturas
+    // leídas: Fix avisa de cuáles más cambiaría "Every invoice".
+    const porProducto = new Map();
+    for (const l of facturas || []) {
+      const pid = String(l.product_id || '');
+      if (!pid) continue;
+      if (!porProducto.has(pid)) porProducto.set(pid, []);
+      porProducto.get(pid).push({ factura: String(l.order_id || ''), numero: l.invoice_number || '',
+        vendor: l.vendor_name || '', nombre: l.vendor_item_name || '', qty: Number(l.quantity) || 0,
+        propia: !!l.item_linea });
+    }
+    _datos = { ordenes: detalles, porFactura: FX.porFactura, porProducto, locId, cuando: Date.now() };
     return _datos;
   }
 
@@ -962,11 +984,12 @@
       : '';
     const listaFuera = mal
       ? '<div class="m-enl-no"><div class="m-enl-no-t">On the invoice, not on this order</div>' +
-          fuera.map(x =>
+          fuera.map((x, k) =>
             '<div class="m-enl-no-r"><span class="m-enl-no-n"><b>' + esc(x.nombre || 'Unnamed line') + ' \u00d7' + x.qty + '</b>' +
               '<small>' + esc(porQueFuera(x)) + '</small></span>' +
               (din ? '<span class="m-enl-no-a">' + money(x.dinero) + '</span>' : '') +
-            '</div>').join('') +
+              (x.pid ? botonFix(o, k) : '') +
+            '</div>' + (x.pid ? editorFix(o, x, k) : '')).join('') +
         '</div>'
       : '';
     // En el escritorio el bloque ámbar es la opción A de la lámina (Axel,
@@ -982,6 +1005,74 @@
       filas + (mal ? sumaTel + listaFuera : suma) +
       '<button type="button" class="m-ialt" id="mhAddInv"><i class="ti ti-plus" aria-hidden="true"></i> Add invoices</button>' +
     '</div>';
+  }
+
+  // ── Fix: la botella de una línea, desde la orden ─────────────────────
+  //
+  // Antes había que irse a Invoices, buscar la factura y cambiar la
+  // línea allí (Axel: "desde aquí debería poder"). Ahora cada línea del
+  // bloque ámbar trae Fix: la botella que más se parece entre las que a
+  // esta orden le faltan, un buscador, y para quién vale el cambio:
+  // sólo esta línea (lo de siempre) o todas las facturas con ese
+  // producto de MarginEdge, diciendo cuáles más cambiarían.
+  const palabras = (t) => new Set(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3));
+  function sugerenciaFix(o, x) {
+    const pl = palabras(x.nombre);
+    let mejor = null, pts = 0;
+    for (const i of o.items || []) {
+      if (!(i.recibido < i.pedido) || !i.item || i.item === x.item) continue;
+      let c = 0;
+      palabras(i.item).forEach(w => { if (pl.has(w)) c++; });
+      if (c > pts) { pts = c; mejor = i; }
+    }
+    return pts >= 1 ? mejor : null;
+  }
+  function otrasLineas(x) {
+    const todas = (_datos && _datos.porProducto && _datos.porProducto.get(x.pid)) || [];
+    return todas.filter(l => l.factura !== x.factura && !l.propia);
+  }
+  function fixActivo(o, k) {
+    return _fix && o && _fix.oid === o.id && _fix.k === k ? _fix : null;
+  }
+  function editorFix(o, x, k) {
+    const fx = fixActivo(o, k);
+    if (!fx) return '';
+    const sug = sugerenciaFix(o, x);
+    const din = veDinero();
+    const elegida = fx.item || '';
+    const tile = (item, sub, data) =>
+      '<button type="button" class="m-enl-sug' + (elegida === item ? ' on' : '') + '" ' + data + '>' +
+        '<span class="tick">' + (elegida === item ? '\u2713' : '') + '</span>' +
+        '<span class="t">' + esc(item) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+    const otras = otrasLineas(x);
+    const aviso = otras.length
+      ? 'Also changes ' + otras.slice(0, 3).map(l => corto(l.vendor) + (l.numero ? ' #' + l.numero : '') + ' \u00b7 ' +
+          (l.nombre || 'a line') + ' \u00d7' + l.qty).join('; ') +
+        (otras.length > 3 ? ' and ' + (otras.length - 3) + ' more' : '') + '.'
+      : 'No other invoice has this product right now.';
+    const facTxt = corto(x.vendor) + (x.numero ? ' #' + x.numero : '');
+    return '<div class="m-enl-ed" data-fixed="' + k + '">' +
+      '<div class="m-enl-ed-t">Count this invoice line as</div>' +
+      (sug ? tile(sug.item, 'On this order \u00b7 ' + sug.pedido + ' ordered, ' + sug.recibido + ' received', 'data-fixsug="' + esc(sug.item) + '"') : '') +
+      (elegida && (!sug || sug.item !== elegida) ? tile(elegida, 'Picked from your bottles', 'data-fixsug="' + esc(elegida) + '"') : '') +
+      '<button type="button" class="m-enl-bus" data-fixbus="' + k + '"><i class="ti ti-search" aria-hidden="true"></i> Search your bottles\u2026</button>' +
+      '<div class="m-enl-ed-t">Change it for</div>' +
+      '<button type="button" class="m-enl-op' + (fx.todas ? '' : ' on') + '" data-fixscope="0"><span class="rd"></span>' +
+        '<span><b>Only this line on ' + esc(facTxt) + '</b><small>The other invoices stay as they are.</small></span></button>' +
+      '<button type="button" class="m-enl-op' + (fx.todas ? ' on' : '') + '" data-fixscope="1"><span class="rd"></span>' +
+        '<span><b>Every invoice with this MarginEdge product</b><small>' + esc(aviso) + '</small></span></button>' +
+      (fx.error ? '<div class="m-enl-ed-err">' + esc(fx.error) + '</div>' : '') +
+      '<div class="m-enl-ed-b">' +
+        '<button type="button" class="m-enl-ok" data-fixok="' + k + '"' + (!elegida || fx.guardando ? ' disabled' : '') + '>' +
+          (fx.guardando ? 'Saving\u2026' : 'Save') + '</button>' +
+        '<button type="button" class="m-enl-no2" data-fixno="' + k + '">Cancel</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function botonFix(o, k) {
+    return '<button type="button" class="m-enl-fx' + (fixActivo(o, k) ? ' on' : '') + '" data-fix="' + k + '">' +
+      '<i class="ti ti-pencil" aria-hidden="true"></i> Fix</button>';
   }
 
   function porQueFuera(x) {
@@ -1001,12 +1092,13 @@
         '</div>'
       : '';
     const tabla = '<div class="m-enl-tab"><div class="m-enl-tab-c"><span>On the invoice, not on this order</span><span>Why</span>' +
-        (din ? '<span>Amount</span>' : '') + '</div>' +
-      fuera.map(x =>
+        (din ? '<span>Amount</span>' : '') + '<span></span></div>' +
+      fuera.map((x, k) =>
         '<div class="m-enl-tab-r' + (din ? '' : ' sin-d') + '"><span class="n">' + esc(x.nombre || 'Unnamed line') + ' <em>\u00d7' + x.qty + '</em></span>' +
           '<span class="w">' + esc(porQueFuera(x)) + '</span>' +
           (din ? '<span class="a">' + money(x.dinero) + '</span>' : '') +
-        '</div>').join('') +
+          '<span class="f">' + (x.pid ? botonFix(o, k) : '') + '</span>' +
+        '</div>' + (x.pid ? editorFix(o, x, k) : '')).join('') +
       '</div>';
     return '<div class="m-iatar m-enl-blk on m-enl-mal m-enl-a">' +
       '<div class="m-iatar-t"><span><i class="ti ti-alert-triangle" aria-hidden="true"></i> ' + titulo + '</span>' +
@@ -1041,6 +1133,7 @@
   }
 
   function engancharFacturas(host, o) {
+    engancharFix(host, o);
     const add = host.querySelector('#mhAddInv');
     if (add) add.onclick = () => { _anadir = { sel: new Set(), q: '' }; pintar(host); };
     host.querySelectorAll('[data-unl]').forEach(b => {
@@ -1052,6 +1145,87 @@
         } catch (e) { b.disabled = false; fallo('Could not unlink', e); }
       };
     });
+  }
+
+  // Los botones de Fix (ver editorFix). Guardar escribe y relee como
+  // un enlace: el reparto entero puede cambiar con una línea.
+  function engancharFix(host, o) {
+    if (!o) return;
+    const fuera = o.fuera || [];
+    const repintar = () => pintar(host);
+    host.querySelectorAll('[data-fix]').forEach(b => {
+      b.onclick = () => {
+        const k = Number(b.dataset.fix);
+        _fix = fixActivo(o, k) ? null : { oid: o.id, k, item: '', todas: false, guardando: false, error: '' };
+        repintar();
+      };
+    });
+    if (!_fix || _fix.oid !== o.id) return;
+    const fx = _fix, x = fuera[fx.k];
+    if (!x) { _fix = null; return; }
+    host.querySelectorAll('[data-fixsug]').forEach(b => {
+      b.onclick = () => { fx.item = b.dataset.fixsug; fx.error = ''; repintar(); };
+    });
+    host.querySelectorAll('[data-fixscope]').forEach(b => {
+      b.onclick = () => { fx.todas = b.dataset.fixscope === '1'; repintar(); };
+    });
+    const no = host.querySelector('[data-fixno]');
+    if (no) no.onclick = () => { _fix = null; repintar(); };
+    const bus = host.querySelector('[data-fixbus]');
+    if (bus) bus.onclick = () => {
+      const filas = ((window.state && window.state.master) || []).filter(r => r && r.item);
+      const DB = window.BarStockDeskBotella, B = window.BarStockBottleSearch;
+      const abrirB = (_esc && DB && DB.abrir) ? (op) => DB.abrir(op) : (B && B.abrir);
+      if (!abrirB) return;
+      abrirB({
+        pantalla: true,
+        titulo: x.nombre || '',
+        sub: 'For: ' + x.qty + '\u00d7 ' + (x.nombre || ''),
+        productos: filas.map(r => r.item).sort((a, c) => a.localeCompare(c)),
+        pista: x.nombre || '',
+        actual: fx.item || x.item || '',
+        alElegir: (p) => {
+          if (!(_esc && DB && DB.abrir) && B && B.cerrar) B.cerrar();
+          fx.item = p; fx.error = ''; repintar();
+        }
+      });
+    };
+    const ok = host.querySelector('[data-fixok]');
+    if (ok) ok.onclick = async () => {
+      if (!fx.item || fx.guardando) return;
+      fx.guardando = true; fx.error = ''; repintar();
+      try {
+        const { url, key } = cfg();
+        const locId = await locationId();
+        if (fx.todas) {
+          // El producto entero, como el lápiz de Invoices.
+          const U = window.BarStockMarginEdgeUnclaimed;
+          const r = ((window.state && window.state.master) || []).find(m => m && m.item === fx.item);
+          if (!U || !U.asignar || !r) throw new Error('Linking is not available right now.');
+          await U.asignar(x.pid, r, x.nombre);
+          // Si esta línea tenía la suya, manda la de ahora.
+          const LL = window.BarStockInvoiceLineLinks;
+          if (x.soloAqui && LL) await LL.borrar({ url, key, locId, orderId: x.factura, productId: x.pid });
+        } else {
+          const LL = window.BarStockInvoiceLineLinks;
+          if (!LL) throw new Error('Not available right now.');
+          await LL.guardar({ url, key, locId, orderId: x.factura, productId: x.pid, item: fx.item });
+        }
+        const id = o.id, que = fx.item, todas = fx.todas;
+        _fix = null;
+        await cargar();
+        _orden = (_datos.ordenes.find(y => y.id === id)) || null;
+        pintar(host);
+        if (!_orden) cambioDeNivel();
+        if (window.BarStockToast) window.BarStockToast.show(todas
+          ? 'Saved. Every invoice with this product counts it as ' + que + '.'
+          : 'Saved. This line counts as ' + que + '.');
+      } catch (e) {
+        fx.guardando = false;
+        fx.error = String((e && e.message) || e);
+        repintar();
+      }
+    };
   }
 
   // ── "Add invoices": varias facturas a la vez ──────────────────────
