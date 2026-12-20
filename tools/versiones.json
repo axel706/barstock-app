@@ -476,8 +476,8 @@
   "h": "b7a324e3fd5cebe9"
  },
  "src/mobile-history.js": {
-  "v": "mhis40",
-  "h": "5e6c38b98329b177"
+  "v": "mhis41",
+  "h": "f5773c5a5da66a8a"
  },
  "src/mobile-home.js": {
   "v": "mh113",
@@ -488,8 +488,8 @@
   "h": "6f94cfa1bc8b980c"
  },
  "src/mobile-invoices.js": {
-  "v": "miv40",
-  "h": "33aee015f135f6d2"
+  "v": "miv41",
+  "h": "5f53634ec9051835"
  },
  "src/mobile-locations.js": {
   "v": "mlc5",
@@ -924,8 +924,8 @@
   "h": "bb98638c81333ced"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf21",
-  "h": "1d58043efddb9229"
+  "v": "dkf22",
+  "h": "b53f79c623d9a432"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -944,8 +944,8 @@
   "h": "290e56533ecfd6aa"
  },
  "styles/desk-orders.css": {
-  "v": "dko25",
-  "h": "187da8e8de5572a3"
+  "v": "dko26",
+  "h": "165aa8839997308c"
  },
  "styles/desk-pouriq.css": {
   "v": "dkq1",

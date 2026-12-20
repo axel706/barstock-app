@@ -723,7 +723,10 @@
       // las filas de inventario. Se reusa en vez de inventar otra: la
       // primera versión eran filas sueltas con una rayita, y al lado
       // del resto de la app se veían de otro programa.
-      if (!_esc) { html += tarjetaTel(f, i); continue; }
+      // Teléfono y, desde el 2026-12-20, también el escritorio.
+      html += tarjetaTel(f, i).replace('class="m-hcard m-hcard-u m-hcard-iu"',
+        'class="m-hcard m-hcard-u m-hcard-iu' + (_esc && f.id === _abierta ? ' sel' : '') + '"');
+      continue;
       html +=
         '<button type="button" class="m-hcard' + (_esc ? (f.id === _abierta ? ' sel' : '') : ' m-hcard-iu') + '" data-inv="' + i + '">' +
           logo(f.vendor) +

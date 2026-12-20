@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261220-121434",
+    "items": [
+      "Desktop Sent and Invoices cards match the phone",
+      "Desktop shows what's on the invoice, not the order"
+    ]
+  },
+  {
     "build": "20261219-140406",
     "items": [
       "Invoices cards look like Sent: same size, in words"
@@ -172,12 +179,6 @@
   },
   {
     "build": "20261214-143642",
-    "items": [
-      "Behind-the-scenes fixes"
-    ]
-  },
-  {
-    "build": "20261214-142901",
     "items": [
       "Behind-the-scenes fixes"
     ]
