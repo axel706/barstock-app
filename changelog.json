@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261220-131910",
+    "items": [
+      "Home search: brighter, and bottle names type themselves"
+    ]
+  },
+  {
     "build": "20261220-130139",
     "items": [
       "Desktop Add invoices: Link button fixed at the bottom",
@@ -177,12 +183,6 @@
     "build": "20261216-134259",
     "items": [
       "Phone: the bottom blur now starts right at the menu bar"
-    ]
-  },
-  {
-    "build": "20261216-132834",
-    "items": [
-      "Sold on the Home: tap its line to compare with last year"
     ]
   }
 ]
