@@ -1265,6 +1265,24 @@
     const n = _anadir.sel.size;
     return n ? 'Link ' + n + (n === 1 ? ' invoice' : ' invoices') + ' to ' + (o.po || o.vendor) : 'Tick the invoices to link';
   }
+  // El pie del escritorio: lo marcado en palabras y el botón con la orden.
+  function facturaPorId(id) {
+    const m = (_datos && _datos.porFactura) || new Map();
+    return m.get(id) || [...m.values()].find(f => f.id === id) || null;
+  }
+  function resumenEsc(o) {
+    const ids = [..._anadir.sel];
+    if (!ids.length) {
+      return '<b>Nothing ticked yet</b><span>Tick the invoices that came with ' + esc(o.po || o.vendor) + '</span>';
+    }
+    const fs_ = ids.map(facturaPorId).filter(Boolean);
+    const total = fs_.reduce((t, f) => t + (Number(f.total) || 0), 0);
+    const nombres = fs_.map(f => corto(f.vendor) + (f.numero ? ' #' + numCorto(f.numero) : '')).join(', ');
+    return '<b>' + ids.length + ' ticked</b><span>' + esc([veDinero() ? money(total) : '', nombres].filter(Boolean).join(' \u00b7 ')) + '</span>';
+  }
+  function botonEsc(o) {
+    return '<i class="ti ti-link" aria-hidden="true"></i> Link to ' + esc(o.po || o.vendor);
+  }
   function pintarAnadir(host) {
     const o = _orden;
     const M = window.BarStockMobile;
@@ -1282,22 +1300,66 @@
       '</button>';
     };
     const ya = (o.facturas || []).length;
+    const sigue = ya ? (ya === 1 ? ' The one already on it stays.' : ' The ' + ya + ' already on it stay.') : '';
+    const vacio = (!libres.length && !otras.length)
+      ? '<div class="m-hsub">' + (_anadir.q.trim() ? 'No invoice has that number or vendor.' : 'No other invoices from the weeks around this order.') + '</div>'
+      : '';
+    if (_esc) {
+      // Escritorio (Axel, 2026-12-20, lámina B con la cabecera nueva:
+      // "Ok, así está bien"; el teléfono se queda como está). Arriba,
+      // como la cabecera de una orden: atrás en cristal, logo, "Add
+      // invoices" y la búsqueda en cristal. Las tarjetas, las de Sent.
+      // Abajo, fijo en Liquid Glass como Resend: cuántas, cuánto, Clear
+      // y "Link to CT-0244" — antes el botón se iba al final de la lista,
+      // gris tenue, y había que bajar para encontrarlo.
+      const filaEsc = (f) => {
+        const sel = _anadir.sel.has(f.id);
+        const tag = estadoFactura(f).replace(/^<span /, '<i ').replace(/<\/span>$/, '</i>');
+        return '<button type="button" class="m-hcard m-hcard-u m-enl-pick' + (sel ? ' sel' : '') + '" data-pick="' + esc(f.id) + '" aria-pressed="' + sel + '">' +
+          '<i class="ti ' + (sel ? 'ti-circle-check-filled' : 'ti-circle') + ' m-enl-ck" aria-hidden="true"></i>' +
+          logo(f.vendor) +
+          '<span class="m-hcard-l"><span class="m-hcard-v">' + esc(corto(f.vendor)) + (f.numero ? ' #' + esc(f.numero) : '') + '</span>' +
+            '<span class="m-hcard-m">' + esc(diaFactura(f.fecha) || '') + '</span></span>' +
+          '<span class="m-hcard-r m-hcard-ru">' +
+            (veDinero() ? '<span class="m-hcard-a">' + money(f.total) + '</span>' : '') +
+            '<span class="m-hcard-q">' + f.lineas + (f.lineas === 1 ? ' line' : ' lines') + '</span>' +
+            tag +
+          '</span>' +
+        '</button>';
+      };
+      const nada = !_anadir.sel.size;
+      host.innerHTML =
+        '<div class="m-hdk-cab m-anad-cab">' +
+          '<button type="button" class="dki-cr m-anad-atras" id="mhAnX" aria-label="Back to the order"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>' +
+          logo(o.vendor) +
+          '<div class="m-hdk-t"><b>Add invoices</b><span>' +
+            esc([o.po ? 'PO ' + o.po : '', o.vendor].filter(Boolean).join(' \u00b7 ') + ' \u00b7 tick every invoice that came with it.' + sigue) +
+          '</span></div>' +
+          '<label class="dki-cr m-anad-busca"><i class="ti ti-search" aria-hidden="true"></i>' +
+            '<input type="search" id="mhInvQ" placeholder="Invoice number or vendor" autocomplete="off" value="' + esc(_anadir.q) + '"></label>' +
+        '</div>' +
+        (libres.length ? '<div class="m-lab">Not on an order</div>' + libres.map(filaEsc).join('') : '') +
+        (otras.length ? '<div class="m-lab">On another order \u00b7 ticking moves it here</div>' + otras.map(filaEsc).join('') : '') +
+        vacio +
+        '<div class="dks-pie m-anad-pie">' +
+          '<div class="m-anad-sum">' + resumenEsc(o) + '</div>' +
+          '<div class="dks-ext"><button type="button" class="dki-cr" id="mhClr"' + (nada ? ' disabled' : '') + '>Clear</button></div>' +
+          '<div class="m-hacc"><button type="button" id="mhLink"' + (nada ? ' disabled' : '') + '>' + botonEsc(o) + '</button></div>' +
+        '</div>';
+    } else {
     host.innerHTML =
-      (_esc ? '<button type="button" class="m-atras m-dkv-atras" id="mhAnX"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to the order</button>' : '') +
-      (enBanda || _esc ? '' : cab({ volverA: o.vendor, titulo: 'Add invoices' })) +
+      (enBanda ? '' : cab({ volverA: o.vendor, titulo: 'Add invoices' })) +
       '<div class="m-inv-bar2 m-det-fijo"><label class="m-searchbar on m-hfind">' +
         '<i class="ti ti-search" aria-hidden="true"></i>' +
         '<input type="search" id="mhInvQ" placeholder="Invoice number or vendor\u2026" autocomplete="off" value="' + esc(_anadir.q) + '">' +
       '</label></div>' +
-      '<div class="m-enl-nota">Tick every invoice that came with <b>' + esc(o.po || o.vendor) + '</b>.' +
-        (ya ? (ya === 1 ? ' The one already on it stays.' : ' The ' + ya + ' already on it stay.') : '') + '</div>' +
+      '<div class="m-enl-nota">Tick every invoice that came with <b>' + esc(o.po || o.vendor) + '</b>.' + sigue + '</div>' +
       (libres.length ? '<div class="m-lab">Not on an order</div>' + libres.map(fila_).join('') : '') +
       (otras.length ? '<div class="m-lab">On another order \u00b7 ticking moves it here</div>' + otras.map(fila_).join('') : '') +
-      (!libres.length && !otras.length
-        ? '<div class="m-hsub">' + (_anadir.q.trim() ? 'No invoice has that number or vendor.' : 'No other invoices from the weeks around this order.') + '</div>'
-        : '') +
-      (_esc ? '' : '<div class="m-tx-hueco"></div>') +
+      vacio +
+      '<div class="m-tx-hueco"></div>' +
       '<button type="button" class="m-set-save" id="mhLink"' + (_anadir.sel.size ? '' : ' disabled') + '>' + esc(textoBoton(o)) + '</button>';
+    }
 
     const volver = () => { _anadir = null; pintar(host); };
     if (!_esc) volverCon(host, volver);
@@ -1325,9 +1387,18 @@
         b.setAttribute('aria-pressed', String(sel));
         const ck = b.querySelector('.m-enl-ck');
         if (ck) ck.className = 'ti ' + (sel ? 'ti-circle-check-filled' : 'ti-circle') + ' m-enl-ck';
-        if (ir) { ir.textContent = textoBoton(o); ir.disabled = !_anadir.sel.size; }
+        if (ir) {
+          if (_esc) ir.innerHTML = botonEsc(o); else ir.textContent = textoBoton(o);
+          ir.disabled = !_anadir.sel.size;
+        }
+        const sum = host.querySelector('.m-anad-sum');
+        if (sum) sum.innerHTML = resumenEsc(o);
+        const clr = host.querySelector('#mhClr');
+        if (clr) clr.disabled = !_anadir.sel.size;
       };
     });
+    const clr = host.querySelector('#mhClr');
+    if (clr) clr.onclick = () => { _anadir.sel.clear(); pintarAnadir(host); };
     if (ir) ir.onclick = async () => {
       const ids = [..._anadir.sel];
       if (!ids.length) return;
@@ -1338,7 +1409,7 @@
           'Linked ' + ids.length + (ids.length === 1 ? ' invoice' : ' invoices') + ' to ' + (o.po || o.vendor) + '.');
       } catch (e) {
         ir.disabled = false;
-        ir.textContent = textoBoton(o);
+        if (_esc) ir.innerHTML = botonEsc(o); else ir.textContent = textoBoton(o);
         fallo('Could not link', e);
       }
     };
