@@ -282,6 +282,26 @@
   #dkOrd .dks-ext .dki-cr { height: 44px; padding: 0 18px; font-size: 15px; gap: 7px; }
   #dkOrd .dks-ext .dks-mas { width: 44px; padding: 0; justify-content: center; }
 
+  /* "Add invoices" (Axel, 2026-12-20, lámina B con la cabecera nueva).
+     Arriba una fila como la cabecera de la orden: atrás redondo en
+     cristal, logo, título y la búsqueda en cristal. Abajo el pie fijo de
+     siempre (.dks-pie): cuántas y cuánto, Clear y "Link to …" en azul. */
+  #dkOrd .m-anad-cab { margin: 2px 0 12px; gap: 12px; flex-wrap: nowrap; }
+  #dkOrd .m-anad-cab .m-hdk-t { flex: 1 1 auto; min-width: 0; }
+  #dkOrd .m-anad-cab .m-hdk-t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkOrd .m-anad-atras { position: relative; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; flex: none; font-size: 20px; cursor: pointer; }
+  #dkOrd .m-anad-busca { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 1 300px; min-width: 200px; height: 44px; padding: 0 16px; border-radius: 999px !important; cursor: text; }
+  #dkOrd .m-anad-busca .ti { font-size: 18px; color: #cbd5e1; }
+  #dkOrd .m-anad-busca input { flex: 1; min-width: 0; background: none !important; border: 0 !important; outline: 0; color: #fff; font: 600 15px Manrope, system-ui, sans-serif; padding: 0; box-shadow: none !important; }
+  #dkOrd .m-anad-busca input::placeholder { color: #94a3b8; }
+  #dkOrd .m-hcard-u.m-enl-pick .m-enl-ck { align-self: center; }
+  #dkOrd .dks-pie.m-anad-pie { align-items: center; flex-wrap: nowrap; }
+  #dkOrd .m-anad-sum { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 6px; }
+  #dkOrd .m-anad-sum b { font-size: 16px; color: #fff; }
+  #dkOrd .m-anad-sum span { font-size: 13px; color: #a9bacd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkOrd[data-vista="sent"] .dks-pie.m-anad-pie .m-hacc button#mhLink { flex: none; padding: 0 26px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  #dkOrd .dks-pie.m-anad-pie :is(#mhLink, #mhClr):disabled { opacity: .45; cursor: default; }
+
   /* Las tres cifras y la lista de la orden, a lo ancho: Product · Ordered →
      received · Received $. */
   /* Las tres cifras se quedan arriba al chocar con el header (Axel): la
