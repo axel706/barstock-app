@@ -231,6 +231,46 @@ grupo('2. "Invoices on this order", Unlink y "Add invoices"');
     /if \(_anadir\) \{ _anadir = null; pintar\(host\); return; \}/.test(leer('src/mobile-history.js')));
 }
 
+grupo('2b. "Add invoices" en el escritorio: cabecera y pie fijo (lámina B)');
+{
+  const w = entorno();
+  const lista = w.document.createElement('div'), detalle = w.document.createElement('div');
+  w.document.body.append(lista, detalle);
+  const MH = w.BarStockMobileHistory;
+  await MH.abrirEscritorio({ lista, detalle });
+  await esperar(40);
+  const c = fila(lista, 'CT-0244');
+  if (c) { c.click(); await esperar(20); }
+  detalle.querySelector('#mhAddInv').click();
+  const cab_ = detalle.querySelector('.m-hdk-cab.m-anad-cab');
+  prueba('arriba, como la cabecera de una orden', !!cab_ && txt(cab_.querySelector('.m-hdk-t b')) === 'Add invoices', txt(cab_));
+  prueba('atrás redondo en cristal, sin "Back to the order" suelto', !!(cab_ && cab_.querySelector('#mhAnX.dki-cr')) && !detalle.querySelector('.m-atras'));
+  prueba('la búsqueda en cristal, dentro de la cabecera', !!(cab_ && cab_.querySelector('label.dki-cr #mhInvQ')));
+  prueba('la nota va en la cabecera', /PO CT-0244 · LOOP · tick every invoice that came with it\. The 2 already on it stay\./.test(txt(cab_.querySelector('.m-hdk-t span'))), txt(cab_.querySelector('.m-hdk-t span')));
+  prueba('sin la nota suelta del teléfono', !detalle.querySelector('.m-enl-nota'));
+  const cards = [...detalle.querySelectorAll('[data-pick]')];
+  prueba('tarjetas como las de Sent, todas con las mismas piezas', cards.length > 0 && cards.every(b => b.classList.contains('m-hcard-u') &&
+    ['.m-enl-ck', '.m-hcard-v', '.m-hcard-m', '.m-hcard-a', '.m-hcard-q', '.m-enl'].every(q => b.querySelectorAll(q).length === 1)));
+  const pie = detalle.querySelector(':scope > .dks-pie.m-anad-pie');
+  prueba('el botón va en el pie fijo, no al final de la lista', !!pie && !!pie.querySelector('.m-hacc #mhLink') && !detalle.querySelector('.m-set-save'));
+  const ir = pie.querySelector('#mhLink'), clr = pie.querySelector('#mhClr');
+  prueba('sin marcar: el pie lo dice y no hace nada', ir.disabled && clr.disabled && /Nothing ticked yet/.test(txt(pie.querySelector('.m-anad-sum'))), txt(pie));
+  detalle.querySelector('[data-pick="F4"]').click();
+  detalle.querySelector('[data-pick="F5"]').click();
+  prueba('marcar dos: cuántas, cuánto y cuáles', /2 ticked/.test(txt(pie)) && /\$156 · PLCB #444, PLCB #555/.test(txt(pie.querySelector('.m-anad-sum span'))), txt(pie.querySelector('.m-anad-sum')));
+  prueba('y el botón dice a qué orden', txt(ir) === 'Link to CT-0244' && !ir.disabled && !clr.disabled, txt(ir));
+  clr.click();
+  prueba('Clear desmarca todo', !detalle.querySelector('[data-pick].sel') && detalle.querySelector('#mhLink').disabled);
+  detalle.querySelector('[data-pick="F5"]').click();
+  detalle.querySelector('#mhLink').click();
+  await esperar(30);
+  const q = w.__posts.pop();
+  prueba('liga como en el teléfono (manual, unique de la 022)', !!q && q.cuerpo.length === 1 && q.cuerpo[0].order_id === 'F5' && q.cuerpo[0].vendor_order_id === 'o1' && q.cuerpo[0].origen === 'manual', JSON.stringify(q && q.cuerpo));
+  prueba('y vuelve a la orden', !detalle.querySelector('.m-anad-pie') && !!detalle.querySelector('.m-enl-blk'));
+  const css = leer('styles/desk-orders.css');
+  prueba('el pie de Add invoices tiene su estilo', /\.dks-pie\.m-anad-pie \.m-hacc button#mhLink \{/.test(css) && /\.m-anad-busca \{/.test(css));
+}
+
 grupo('3. Invoices dice lo mismo que Sent');
 {
   const w = entorno();
