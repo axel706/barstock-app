@@ -407,6 +407,7 @@
     if (partes.length) return ['corto', 'ti-alert-triangle', partes.join(' \u00b7 ')];
     return ['bien', 'ti-circle-check', 'Invoice matches \u00b7 all in'];
   }
+  const FILA_NUEVA = true;
   function filaTel(o, i) {
     const din = veDinero();
     const fs_ = o.facturas || [];
@@ -445,7 +446,11 @@
   }
 
   function fila(o, i) {
-    if (!_esc) return filaTel(o, i);
+    // Desde el 2026-12-20 también el escritorio ("trabaja en las versiones
+    // de escritorio de sent e invoices con los cambios de ayer"): la misma
+    // tarjeta, con la elegida marcada.
+    if (FILA_NUEVA) return filaTel(o, i).replace('class="m-hcard m-hcard-u"',
+      'class="m-hcard m-hcard-u' + (_esc && _orden === o ? ' sel' : '') + '"');
     // El dinero que se enseña es lo RECIBIDO cuando ya se sabe. Una
     // orden no puede vivir diciendo que gastaste 1.422 si llegaron
     // 1.208.
@@ -947,7 +952,7 @@
       : '';
     // En el teléfono, si algo de sus facturas no es de esta orden, el
     // bloque va en ámbar y lo dice línea por línea (lámina B, pantalla 2).
-    const fuera = (!_esc && o.fuera) || [];
+    const fuera = o.fuera || [];
     const mal = fuera.length > 0;
     const sumaTel = mal
       ? '<div class="m-enl-suma"><span>' + (fs_.length === 1 ? 'Invoice ' : 'Invoices ') +
@@ -959,19 +964,54 @@
       ? '<div class="m-enl-no"><div class="m-enl-no-t">On the invoice, not on this order</div>' +
           fuera.map(x =>
             '<div class="m-enl-no-r"><span class="m-enl-no-n"><b>' + esc(x.nombre || 'Unnamed line') + ' \u00d7' + x.qty + '</b>' +
-              '<small>' + esc(x.otraOrden ? 'Counted on ' + poDe(x.otraOrden)
-                : x.comoItem ? 'Counted as ' + x.comoItem
-                : 'Not linked to a bottle') + '</small></span>' +
+              '<small>' + esc(porQueFuera(x)) + '</small></span>' +
               (din ? '<span class="m-enl-no-a">' + money(x.dinero) + '</span>' : '') +
             '</div>').join('') +
         '</div>'
       : '';
+    // En el escritorio el bloque ámbar es la opción A de la lámina (Axel,
+    // 2026-12-20: "me quedo con la opción A"; el de antes lo sentía "muy
+    // disperso"): las tres cifras en fila, una tabla de lo que sobra con
+    // su razón, y debajo la factura y Add invoices.
+    if (_esc && mal) return bloqueFueraEsc(o, fs_, filas, total, din);
     return '<div class="m-iatar m-enl-blk' + (fs_.length ? ' on' : '') + (mal ? ' m-enl-mal' : '') + '">' +
       '<div class="m-iatar-t"><span><i class="ti ' + (mal ? 'ti-alert-triangle' : 'ti-file-invoice') + '" aria-hidden="true"></i> ' +
         (mal ? (fs_.length === 1 ? "Invoice doesn't fully match" : "Invoices don't fully match")
           : fs_.length ? 'Invoices on this order' : 'No invoice on this order yet') + '</span>' +
         (fs_.length ? '<em>' + fs_.length + '</em>' : '') + '</div>' +
       filas + (mal ? sumaTel + listaFuera : suma) +
+      '<button type="button" class="m-ialt" id="mhAddInv"><i class="ti ti-plus" aria-hidden="true"></i> Add invoices</button>' +
+    '</div>';
+  }
+
+  function porQueFuera(x) {
+    return x.otraOrden ? 'Counted on ' + poDe(x.otraOrden)
+      : x.comoItem ? 'Counted as ' + x.comoItem
+      : 'Not linked to a bottle';
+  }
+
+  function bloqueFueraEsc(o, fs_, filas, total, din) {
+    const fuera = o.fuera || [];
+    const titulo = fs_.length === 1 ? "Invoice doesn't fully match" : "Invoices don't fully match";
+    const cifras = din
+      ? '<div class="m-enl-cif">' +
+          '<div><b>' + money(total) + '</b><span>' + (fs_.length === 1 ? 'invoice' : 'invoices') + '</span></div>' +
+          '<div><b>' + money(o.recibidoDinero) + '</b><span>on this order</span></div>' +
+          '<div class="am"><b>' + money(o.fueraDinero) + '</b><span>not on this order</span></div>' +
+        '</div>'
+      : '';
+    const tabla = '<div class="m-enl-tab"><div class="m-enl-tab-c"><span>On the invoice, not on this order</span><span>Why</span>' +
+        (din ? '<span>Amount</span>' : '') + '</div>' +
+      fuera.map(x =>
+        '<div class="m-enl-tab-r' + (din ? '' : ' sin-d') + '"><span class="n">' + esc(x.nombre || 'Unnamed line') + ' <em>\u00d7' + x.qty + '</em></span>' +
+          '<span class="w">' + esc(porQueFuera(x)) + '</span>' +
+          (din ? '<span class="a">' + money(x.dinero) + '</span>' : '') +
+        '</div>').join('') +
+      '</div>';
+    return '<div class="m-iatar m-enl-blk on m-enl-mal m-enl-a">' +
+      '<div class="m-iatar-t"><span><i class="ti ti-alert-triangle" aria-hidden="true"></i> ' + titulo + '</span>' +
+        (din ? '<em>' + money(o.fueraDinero) + ' not on this order</em>' : '') + '</div>' +
+      cifras + tabla + filas +
       '<button type="button" class="m-ialt" id="mhAddInv"><i class="ti ti-plus" aria-hidden="true"></i> Add invoices</button>' +
     '</div>';
   }

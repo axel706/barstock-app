@@ -101,7 +101,12 @@ const reOrd = new RegExp('\\.(' + ORD.map(c => c.replace(/-/g, '\\-')).join('|')
 // columna, 2026-11-26): Sent del teléfono (mobile-history.js en modo
 // escritorio), con su lista en la columna (#dksCol) y la orden a la derecha
 // (#dksDet). Colgado de la vista: #dkOrd[data-vista="sent"].
-const SENT = ['m-hcard', 'm-hmes', 'm-hs', 'm-hlist', 'm-hln', 'm-hnote', 'm-hprec', 'm-itot', 'm-hacc', 'm-hsub', 'm-empty', 'm-lab'];
+// m-enl y m-hfr (2026-12-20): las etiquetas de qué factura va con qué
+// orden, el bloque "Invoices on this order" y la franja en palabras. Sin
+// ellas, en el escritorio salían como texto suelto (Axel, con foto).
+// m-iatar y m-ialt (2026-12-20): la caja de ese bloque y su botón Add
+// invoices; sin ellas el título y la cuenta caían en líneas sueltas.
+const SENT = ['m-hcard', 'm-hmes', 'm-hs', 'm-hlist', 'm-hln', 'm-hnote', 'm-hprec', 'm-itot', 'm-hacc', 'm-hsub', 'm-empty', 'm-lab', 'm-enl', 'm-hfr', 'm-iatar', 'm-ialt'];
 const reSent = new RegExp('\\.(' + SENT.map(c => c.replace(/-/g, '\\-')).join('|') + ')(?![A-Za-z0-9_])|\\.(' +
   SENT.map(c => c.replace(/-/g, '\\-')).join('|') + ')-[A-Za-z0-9_-]+');
 const SENT_RAIZ = '#dkOrd[data-vista="sent"] ';
@@ -112,7 +117,7 @@ const SENT_RAIZ = '#dkOrd[data-vista="sent"] ';
 // en el tramo de Sent (ver tramoSent()).
 const INV = ['m-iln', 'm-icard', 'm-isin', 'm-iask', 'm-isug', 'm-irow2', 'm-ialt', 'm-ino', 'm-ibus', 'm-iav',
   'm-iatar', 'm-iord', 'm-itot', 'm-iday', 'm-iflag', 'm-ipie', 'm-ilink', 'm-idanger', 'm-idlab', 'm-idrow',
-  'm-idbtn', 'm-idnote', 'm-ivacio', 'm-ichg', 'm-isub', 'm-hcard', 'm-hsub', 'm-lab', 'm-empty', 'm-cab', 'm-atras', 'm-inv-t'];
+  'm-idbtn', 'm-idnote', 'm-ivacio', 'm-ichg', 'm-isub', 'm-hcard', 'm-hsub', 'm-lab', 'm-empty', 'm-cab', 'm-atras', 'm-inv-t', 'm-enl', 'm-hfr'];
 const reInv = new RegExp('\\.(' + INV.map(c => c.replace(/-/g, '\\-')).join('|') + ')(?![A-Za-z0-9_])|\\.(' +
   INV.map(c => c.replace(/-/g, '\\-')).join('|') + ')-[A-Za-z0-9_-]+');
 const INV_RAIZ = '#dkOrd[data-vista="inv"] ';

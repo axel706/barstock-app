@@ -533,3 +533,35 @@
   #dkOrd .dkt-now small.a { color: #fcd34d; }
   #dkOrd .dkt-nota { color: #94a3b8; font-size: 12.5px; margin: 14px 2px 0; }
 }
+
+@media (min-width: 641px) {
+  /* El bloque ámbar de una orden cuya factura no cuadra, en el escritorio
+     (opción A de la lámina; Axel, 2026-12-20: el de antes lo sentía "muy
+     disperso"). Arriba lo que no va en la orden; las tres cifras en fila
+     como las de la orden; una tabla de lo que sobra con su razón; debajo
+     la factura y Add invoices. Con el prefijo de id: app.css redondea
+     todos los botones con 999px !important. */
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-a { padding: 14px 16px; border-radius: 16px; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-a .m-iatar-t { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-a .m-iatar-t em { color: #fcd34d; font-size: 15px; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-cif { display: flex; border-radius: 14px; background: var(--tinta); border: 1px solid var(--tinta-borde); margin-bottom: 12px; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-cif > div { flex: 1; padding: 10px 4px; text-align: center; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-cif > div + div { border-left: 1px solid rgba(255, 255, 255, .09); }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-cif b { display: block; font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-cif span { display: block; font-size: 12px; color: #8fa3b8; margin-top: 1px; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-cif .am b { color: #fcd34d; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab { border-radius: 14px; background: var(--tinta); border: 1px solid var(--tinta-borde); overflow: hidden; margin-bottom: 12px; }
+  #dkOrd[data-vista="sent"] .dks-det :is(.m-enl-tab-c, .m-enl-tab-r) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) 90px; gap: 14px; align-items: center; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r.sin-d,
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab:has(.sin-d) .m-enl-tab-c { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-c { padding: 8px 14px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8ea0bd; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-c span:nth-child(3), #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r .a { text-align: right; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r { padding: 10px 14px; font-size: 14px; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r:last-child { border-bottom: 0; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r .n { color: #eaf2fb; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r em { font-style: normal; color: #8aa0b4; font-weight: 600; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r .w { color: #8aa0b4; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-tab-r .a { color: #fcd34d; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-a .m-enl-inv { padding: 10px 0; }
+  #dkOrd[data-vista="sent"] .dks-det .m-enl-a .m-ialt { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 6px; }
+}
