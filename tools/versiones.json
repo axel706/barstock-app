@@ -367,9 +367,13 @@
   "v": "iv3",
   "h": "bce6a953dff7e271"
  },
+ "src/invoice-line-links.js": {
+  "v": "ill1",
+  "h": "f124380eb8e7d42d"
+ },
  "src/invoice-order-auto.js": {
-  "v": "ioa7",
-  "h": "6029f557317da21a"
+  "v": "ioa8",
+  "h": "511a8ad295a96023"
  },
  "src/item-edit.js": {
   "v": "ie3",
@@ -476,8 +480,8 @@
   "h": "b7a324e3fd5cebe9"
  },
  "src/mobile-history.js": {
-  "v": "mhis41",
-  "h": "f5773c5a5da66a8a"
+  "v": "mhis42",
+  "h": "8e7e7cbfe9455976"
  },
  "src/mobile-home.js": {
   "v": "mh113",
@@ -488,8 +492,8 @@
   "h": "6f94cfa1bc8b980c"
  },
  "src/mobile-invoices.js": {
-  "v": "miv41",
-  "h": "5f53634ec9051835"
+  "v": "miv42",
+  "h": "b7944a75eb8da53c"
  },
  "src/mobile-locations.js": {
   "v": "mlc5",
@@ -612,8 +616,8 @@
   "h": "d47c41b78f692eb6"
  },
  "src/order-receipts.js": {
-  "v": "or11",
-  "h": "96817e415db54bdd"
+  "v": "or12",
+  "h": "6aeba22fbcebea57"
  },
  "src/orders-cloud.js": {
   "v": "oc5",
@@ -924,8 +928,8 @@
   "h": "bb98638c81333ced"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf22",
-  "h": "b53f79c623d9a432"
+  "v": "dkf23",
+  "h": "db3412329cfa9015"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -944,8 +948,8 @@
   "h": "290e56533ecfd6aa"
  },
  "styles/desk-orders.css": {
-  "v": "dko26",
-  "h": "165aa8839997308c"
+  "v": "dko27",
+  "h": "79895239cd1e75de"
  },
  "styles/desk-pouriq.css": {
   "v": "dkq1",
@@ -996,8 +1000,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp387",
-  "h": "6935648b5dedca2e"
+  "v": "mapp388",
+  "h": "cdd52d511b0fb860"
  },
  "styles/mobile.css": {
   "v": "mob5",

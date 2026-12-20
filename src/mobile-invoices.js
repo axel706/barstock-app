@@ -562,6 +562,11 @@
 
     const dueno = new Map(enlaces.map(e => [String(e.product_id), e.item_name || '']));
     const descartado = new Set(fuera.map(e => String(e.product_id)));
+    // La botella de una línea concreta (invoice-line-links.js): gana sobre
+    // la del producto sólo en esa línea de esa factura.
+    const LL = window.BarStockInvoiceLineLinks;
+    let porLinea = new Map();
+    if (LL) { try { porLinea = await LL.leer({ url, key, locId }); } catch (e) {} }
 
     _fuera = { comida: 0, ocultas: 0, sinFecha: 0 };
     _descartadas = { comida: [], ocultas: [] };
@@ -570,7 +575,7 @@
     // EXACTAMENTE el mismo criterio. Sin esto montaba su propia lista
     // en crudo y salian todos los proveedores, incluidos los que
     // marcaste como no tuyos y las facturas que no son de barra.
-    _ctx = { ocultoFactura, ocultoVendor, esBebida, dueno, descartado };
+    _ctx = { ocultoFactura, ocultoVendor, esBebida, dueno, descartado, porLinea };
 
     const todas = armar(lineas, _ctx, true);
     sugerir(todas);
@@ -588,7 +593,8 @@
   // bebida", "3 de proveedores ocultos"— explican huecos de ESA
   // lista.
   function armar(lineas, ctx, contar) {
-    const { ocultoFactura, ocultoVendor, esBebida, dueno, descartado } = ctx;
+    const { ocultoFactura, ocultoVendor, esBebida, dueno, descartado, porLinea } = ctx;
+    const LL = window.BarStockInvoiceLineLinks;
     const porOrden = new Map();
     for (const l of lineas) {
       const id = String(l.order_id);
@@ -622,7 +628,8 @@
         continue;
       }
 
-      const item = dueno.get(pid) || '';
+      const deLinea = (porLinea && LL && porLinea.get(LL.clave(id, pid))) || '';
+      const item = deLinea || dueno.get(pid) || '';
       // Descartado no es lo mismo que suelto: dijiste que no es tuyo,
       // así que no vuelve a pedir atención.
       const suelto = !item && !descartado.has(pid);
@@ -635,7 +642,9 @@
         qty: Number(l.quantity) || 0,
         unit: Number(l.unit_price) || 0,
         total: Number(l.line_price) || 0,
-        item, suelto
+        item, suelto,
+        // La botella la dijiste para esta línea sola (Fix, en Sent).
+        soloAqui: !!deLinea
       });
     }
 
@@ -1178,7 +1187,7 @@
         '<span class="q">' + cant(l) + '</span>' +
         '<span class="co">' +
           '<span class="n">' + esc(l.nombre) + '</span>' +
-          (l.item ? '<span class="who">&rarr; ' + esc(l.item) + '</span>' : '') +
+          (l.item ? '<span class="who">&rarr; ' + esc(l.item) + (l.soloAqui ? ' · only on this invoice' : '') + '</span>' : '') +
         '</span>' +
         '<span class="v">' + (veDinero() ? dinero(l.total) +
           '<small>' + dinero(l.unit) + ' ea</small>' : dinero(l.unit) + ' ea') + '</span>';
@@ -1460,6 +1469,20 @@
         conBloqueo(k, async () => {
           b.disabled = true;
           avisar(k, 'Unlinking…');
+          // Una línea con su propia botella (Fix, en Sent) suelta sólo ésa:
+          // vuelve a contar como diga el producto, y el producto no cambia.
+          const LL = window.BarStockInvoiceLineLinks;
+          if (l.soloAqui && LL) {
+            const { url, key } = cfg();
+            await LL.borrar({ url, key, locId: await locationId(), orderId: f.id, productId: l.pid });
+            l.soloAqui = false;
+            l.item = (_ctx && _ctx.dueno && _ctx.dueno.get(l.pid)) || '';
+            l.suelto = !l.item;
+            l.editando = false;
+            f.sueltas = f.lineas.filter(x => x.suelto).length;
+            pintarDetalle(host, f);
+            return;
+          }
           const u = U();
           if (!u || !u.desenlazar) throw new Error('Not available right now.');
           await u.desenlazar(l.pid);
@@ -1651,6 +1674,14 @@
       const u = U();
       if (!u || !u.asignar) throw new Error('Linking is not available right now.');
       await u.asignar(l.pid, r, l.nombre);
+      // Si esta línea tenía su propia botella (Fix, en Sent), la elección
+      // de ahora manda: se quita la suya para que cuente la del producto.
+      const LL = window.BarStockInvoiceLineLinks;
+      if (l.soloAqui && LL) {
+        const { url, key } = cfg();
+        await LL.borrar({ url, key, locId: await locationId(), orderId: f.id, productId: l.pid });
+        l.soloAqui = false;
+      }
       l.item = r.item;
       l.suelto = false;
       l.editando = false;

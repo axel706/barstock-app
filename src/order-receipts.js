@@ -96,6 +96,13 @@
         `&select=product_id,item_name&order=product_id.asc`);
     } catch (e) { /* sin MarginEdge el historial sigue en pie */ }
 
+    // La botella de una línea concreta (invoice-line-links.js, 062): gana
+    // sobre la del producto sólo en esa línea. Sin la tabla, nada cambia.
+    const LL = window.BarStockInvoiceLineLinks;
+    if (LL && facturas.length) {
+      try { LL.marcar(facturas, await LL.leer({ url, key, locId })); } catch (e) {}
+    }
+
     // ── Las facturas que alguien enlazó a mano ──────────────────────
     //
     // Tabla opcional: su SQL se corre a mano (migración 022). Si no
@@ -224,7 +231,7 @@
     // orden anterior.
     const recibos = [];
     for (const f of facturas || []) {
-      const item = deQuien.get(String(f.product_id));
+      const item = f.item_linea || deQuien.get(String(f.product_id));
       if (!item) continue;
       // En botellas, que es en lo que cuenta el inventario: 45 cajas de
       // 12 son 540 a $5.50, el mismo dinero que la línea.
