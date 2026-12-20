@@ -2302,9 +2302,14 @@
           ${pildora()}
         </div>
 
-        <button type="button" class="m-searchbar m-vidrio" id="mhSearch">
+        <!-- El texto se escribe solo (src/buscador-vivo.js, Axel
+             2026-12-20): nombres de botella del inventario tras "Do we
+             have". El nombre accesible va fijo en aria-label; el que se
+             mueve, escondido, o el lector de pantalla lo leería en cada
+             letra. -->
+        <button type="button" class="m-searchbar m-vidrio m-sb-home" id="mhSearch" aria-label="Search products">
           <i class="ti ti-search" aria-hidden="true"></i>
-          <span>Do we have…</span>
+          <span class="m-sb-t m-sb-vivo" aria-hidden="true">Do we have…</span><i class="m-sb-car" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -3724,6 +3729,7 @@
 
     atarTarjetas(host, cards);
     puntos(host);
+    if (window.BarStockBuscadorVivo) window.BarStockBuscadorVivo.mirar();
   }
 
   // Los botones de las tarjetas, aparte: render los vuelve a atar cuando
@@ -3955,12 +3961,16 @@
     ventas: (caja, repintar, opts) => pintarVentasEn(caja, repintar || (() => pintarVentasEn(caja, null, opts)), opts)
   };
 
+  // El "Do we have…" que se escribe solo: se para al salir del Home y
+  // vuelve a andar aquí. Tras el render, que es quien pone la barra.
+  function vivo() { if (window.BarStockBuscadorVivo) window.BarStockBuscadorVivo.mirar(); }
+
   function registrar() {
     if (!window.BarStockMobile) return;
     window.BarStockMobile.register({
       id: 'home', icon: 'ti-home', label: 'Home', tab: true, orden: 10,
-      mount(host) { render(host); vigilar(); },
-      show(host) { render(host); vigilar(); },  // el estado del ciclo cambia
+      mount(host) { render(host); vigilar(); vivo(); },
+      show(host) { render(host); vigilar(); vivo(); },  // el estado del ciclo cambia
       refrescar(host) { render(host); }
     });
   }

@@ -71,6 +71,10 @@
   "v": "bl1",
   "h": "23509b36656efc52"
  },
+ "src/buscador-vivo.js": {
+  "v": "bviv1",
+  "h": "a150819207c26eb6"
+ },
  "src/check-shelf.js": {
   "v": "cs1",
   "h": "63b4144b6e8ea836"
@@ -484,8 +488,8 @@
   "h": "43e03b8c533082c7"
  },
  "src/mobile-home.js": {
-  "v": "mh113",
-  "h": "02359261d74129c3"
+  "v": "mh114",
+  "h": "a7274a0cec233601"
  },
  "src/mobile-inventory.js": {
   "v": "m30",
@@ -1000,8 +1004,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp388",
-  "h": "cdd52d511b0fb860"
+  "v": "mapp389",
+  "h": "70f63b5c6fbc7108"
  },
  "styles/mobile.css": {
   "v": "mob5",

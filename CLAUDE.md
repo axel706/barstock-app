@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 247 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 248 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -233,6 +233,18 @@ azul) y Bottles / $ de Toast (opción A: la elegida sigue sólida), con el
 mismo cristal en el carril; a sus botones se les quita el desenfoque y la
 sombra de `app.css`, que sobre el cristal dibujaban una pastilla fantasma.
 `.m-sx-tabs` de People y Orders no se tocó.
+
+**La barra del Home se escribe sola** (Axel, 2026-12-20, lámina "Home
+search · brighter and animated": B, nombres de botella, cada 6 s, sólo
+teléfono): `src/buscador-vivo.js` escribe "Do we have" al abrir y detrás
+nombres del inventario ENTERO de la locación, barajados, sin repetir
+hasta acabarlos ("que no vayan a ser nada más 5 o 10"). Nombres y no
+frases: el buscador sólo compara nombre y código, y "running low" no
+daría nada. Escribe en TODAS las `.m-sb-vivo` (la barra y el clon de
+band-dock), se para fuera del Home o con la app escondida (lo despierta
+`mirar()` desde el show del Home), y con reducir movimiento se queda en
+"Do we have…". El brillo B (`.m-sb-home`) es sólo de la barra del Home y
+su copia; Buscar e Inventory no cambian. Prueba: `test-buscador-vivo`.
 
 **Las filas de las listas no llevan desenfoque** (2026-11-15, a prueba:
 "si no me gusta lo eliminamos"). `app.css` le pone `blur(6px)` a todo
@@ -2038,7 +2050,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 247 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 248 suites · ~2530 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
