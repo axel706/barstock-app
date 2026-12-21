@@ -21,11 +21,18 @@
   // contado (Axel, 2026-12-12, lámina "Fix the count"): en COUNTED, abre
   // el teclado de count-arreglo.js, el mismo del teléfono.
   //
+  // Las recetas de lo que se repite y probar un pour (Axel, 2026-12-21,
+  // lámina "Counts · recipes and pour tries", opción A): cada producto de
+  // Keeps happening lleva su línea y abre su PANEL a la derecha, con las
+  // recetas, Try this week y su historial; "Trying now" sigue cada prueba.
+  // Todo de pour-tries.js, lo mismo del teléfono.
+  //
   // Sin "Recount": no hay forma de abrir el panel de una botella fuera de
   // un conteo activo (CLAUDE.md, pendientes); un botón que no lo hace
   // sería una afordancia que miente.
 
   const CR = () => window.BarStockCountReport;
+  const PT = () => window.BarStockPourTries;
   const A = () => window.BarStockCountArreglo;
   const DH = () => window.BarStockDeskHeader;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -57,6 +64,7 @@
 
   let _sec = null, _base = null, _rep = null, _sel = null, _error = '', _cargando = false;
   let _q = '', _tq = 0, _orden = 'pide', _solo = false, _gen = 0;
+  let _ptT = null, _ptCargando = false, _prod = null, _pd = null, _pst = null, _pdError = '', _ptGen = 0, _ocupado = false;
 
   const abierta = () => !!(_sec && _sec.classList.contains('bs-active-section'));
   const caja = () => _sec && _sec.querySelector('#dkCnt');
@@ -71,7 +79,7 @@
   }
   async function abrirConteo(semana) {
     const g = ++_gen;
-    _sel = semana; _rep = null; _q = ''; _solo = false; _orden = 'pide'; _cargando = true; _error = ''; pintar();
+    _sel = semana; _rep = null; _q = ''; _solo = false; _orden = 'pide'; _cargando = true; _error = ''; olvidarPruebas(); pintar();
     try { const r = await CR().reporte(semana, _base); if (g !== _gen) return; _rep = r; }
     catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
     _cargando = false; pintar();
@@ -98,7 +106,67 @@
     if (t1) t1.scrollTop = tTop;
     if (window.scrollTo) window.scrollTo(0, top);
   }
-  function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; pintar(); if (!_base) cargarLista(); }
+  function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; olvidarPruebas(); pintar(); if (!_base) cargarLista(); }
+
+  // ── Las pruebas de pour (pour-tries.js) ──
+  function olvidarPruebas() { _ptGen++; _ptT = null; _ptCargando = false; _prod = null; _pd = null; _pst = null; _pdError = ''; }
+  async function cargarTrend() {
+    if (!PT() || !_rep || _ptCargando) return;
+    const g = ++_ptGen, rep = _rep;
+    _ptCargando = true;
+    try { const t = await PT().trend(rep, _base); if (g !== _ptGen) return; _ptT = t; }
+    catch (e) { if (g !== _ptGen) return; _ptT = { lineas: {}, pruebas: [], error: (e && e.message) || String(e) }; }
+    _ptCargando = false;
+    pintarQuieto();
+  }
+  async function abrirProducto(item) {
+    if (!PT() || !_rep) return;
+    const g = ++_ptGen;
+    _prod = item; _pd = null; _pst = null; _pdError = '';
+    pintarQuieto();
+    try { const d = await PT().producto(_rep, _base, item); if (g !== _ptGen) return; _pd = d; _pst = PT().inicial(d); }
+    catch (e) { if (g !== _ptGen) return; _pdError = (e && e.message) || String(e); }
+    pintarQuieto();
+  }
+  function cerrarProducto() { _ptGen++; _prod = null; _pd = null; _pst = null; _pdError = ''; _ptT = null; pintarQuieto(); }
+  // Repintar sin perder dónde estaba la página, la tabla ni el panel.
+  function pintarQuieto() {
+    const c = caja(), top = window.scrollY || 0;
+    const t0 = c && c.querySelector('.dkn-sc'), tTop = t0 ? t0.scrollTop : 0;
+    const p0 = c && c.querySelector('.pt-panel-cuerpo'), pTop = p0 ? p0.scrollTop : 0;
+    pintar();
+    const c1 = caja();
+    const t1 = c1 && c1.querySelector('.dkn-sc'); if (t1) t1.scrollTop = tTop;
+    const p1 = c1 && c1.querySelector('.pt-panel-cuerpo'); if (p1) p1.scrollTop = pTop;
+    if (window.scrollTo) window.scrollTo(0, top);
+  }
+  async function ptHacer(fn, ok) {
+    if (_ocupado) return;
+    _ocupado = true; pintarQuieto();
+    try { await fn(); if (ok) avisar(ok); }
+    catch (e) { avisar((e && e.message) || String(e)); }
+    _ocupado = false; _ptT = null;
+    if (_prod) { const item = _prod; const g = ++_ptGen;
+      try { const d = await PT().producto(_rep, _base, item); if (g === _ptGen) { _pd = d; _pst = PT().inicial(d, _pst && _pst.modo); } }
+      catch (e) { if (g === _ptGen) _pdError = (e && e.message) || String(e); } }
+    pintarQuieto();
+  }
+  function htmlPanel() {
+    if (!_prod) return '';
+    const x = (_rep.reincidentes || []).find(r => r.item === _prod);
+    let cuerpo, pie = '';
+    if (_pdError) cuerpo = `<p class="dkn-nd ma">${esc(_pdError)}</p>`;
+    else if (!_pd) cuerpo = '<p class="dkn-nd">Loading…</p>';
+    else {
+      const o = PT().htmlProducto(_pd, _pst || {}, { base: _base, recetas: false });
+      cuerpo = o.html;
+      if (o.puedeProbar) pie = `<div class="pt-panel-pie"><button type="button" class="pt-btn az" id="dknTry"${o.hayCambio && !_ocupado ? '' : ' disabled'}>${_ocupado ? 'Saving…' : 'Try this week'}</button><button type="button" class="pt-btn" data-pt-cerrar="1">Cancel</button></div>`;
+    }
+    return `<aside class="pt-panel" aria-label="${esc(_prod)}">
+      <div class="pt-panel-cab"><div><b>${esc(_prod)}</b><span>${x ? (x.lado === 'corto' ? 'short' : 'over') + ' ' + x.difs.length + ' counts in a row' : ''}</span></div>
+        <button type="button" class="pt-x" data-pt-cerrar="1" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+      <div class="pt-panel-cuerpo">${cuerpo}</div>${pie}</aside>`;
+  }
 
   // ── La lista (opción B) ──
   function htmlLista() {
@@ -206,8 +274,12 @@
         <div><div class="dkn-k ok">${r.mas.length} more · +${cant(din() ? r.dineroMas : r.botMas)}</div>${top(r.mas) || '<p class="dkn-nd">None.</p>'}</div></div>
         ${r.cortos.length + r.mas.length > 0 ? `<button type="button" class="dkn-lk" data-cnt-acc="solo">See all ${r.cortos.length + r.mas.length} in the table ›</button>` : ''}`
       : `<p class="dkn-nd">${r.sinCiclo ? 'Needs Live vs count, saved since Nov 15.' : 'Nothing came out far from Live.'}</p>`;
+    // Con pour-tries, todos (cada uno abre su panel) y con su línea; sin
+    // él, los cuatro primeros como antes.
+    const pt = PT() && !r.sinCiclo;
+    const lineaPt = (x) => (pt && _ptT && _ptT.lineas ? PT().htmlLinea(_ptT.lineas[x.item]) : '');
     const reinc = r.reincidentes.length
-      ? r.reincidentes.slice(0, 4).map(x => `<div class="dkn-li"><div><b>${esc(x.item)}</b><div class="dkn-px">${x.difs.map(d => `<span>${esc(firma(d))}</span>`).join('')}</div></div><span class="${x.lado === 'corto' ? 'am' : 'ok'}">${x.lado === 'corto' ? 'short' : 'more'} · ${x.difs.length} counts</span></div>`).join('')
+      ? (pt ? r.reincidentes : r.reincidentes.slice(0, 4)).map(x => `<div class="dkn-li${pt ? ' pt-fila' : ''}${_prod === x.item ? ' sel' : ''}"${pt ? ` data-pt-prod="${esc(x.item)}" role="button" tabindex="0"` : ''}><div><b>${esc(x.item)}</b><div class="dkn-px">${x.difs.map(d => `<span>${esc(firma(d))}</span>`).join('')}</div>${lineaPt(x)}</div><span class="${x.lado === 'corto' ? 'am' : 'ok'}">${x.lado === 'corto' ? 'short' : 'more'} · ${x.difs.length} counts</span></div>`).join('')
       : `<p class="dkn-nd">${r.sinCiclo ? 'Needs Live vs count, saved since Nov 15.' : `Nothing off on the same side ${CR().SEGUIDAS} counts in a row.`}</p>`;
     const S = r.semanas || [];
     const smax = Math.max.apply(null, S.map(x => Math.abs(lv(x, 'corto') > 0 ? lv(x, 'corto') : lv(x, 'sobra'))).concat([1]));
@@ -236,12 +308,14 @@
       </div>
       <div class="dkn-sk">Every product</div>
       ${tabla}
+      ${pt && !r.siguiente && _ptT ? PT().htmlTrying(_base) : ''}
       <div class="dkn-tres">
         <div class="dkn-car ro"><div class="dkn-k">Check these first · ${r.revisar.length}</div>${revisar}</div>
         <div class="dkn-car am2"><div class="dkn-k">Short and more · ${r.cortos.length + r.mas.length}</div>${cym}</div>
         <div class="dkn-car"><div class="dkn-k">Keeps happening · ${r.reincidentes.length}</div>${reinc}</div>
       </div>
-      ${semanas}`;
+      ${semanas}
+      ${pt ? htmlPanel() : ''}`;
   }
 
   function pintar() {
@@ -253,6 +327,7 @@
     else html = _sel ? htmlReporte(_rep) : htmlLista();
     c.dataset.vista = _sel ? 'rep' : 'lista';
     c.innerHTML = html;
+    if (_sel && _rep && !_ptT && !_ptCargando && PT() && !_rep.sinCiclo) cargarTrend();
     const D = DH();
     if (D && D.refrescar) D.refrescar('counts');
   }
@@ -267,6 +342,18 @@
   }
 
   function alClic(ev) {
+    if (PT() && _rep) {
+      const pp = ev.target.closest('[data-pt-prod]');
+      if (pp) return abrirProducto(pp.dataset.ptProd);
+      if (ev.target.closest('[data-pt-cerrar]')) return cerrarProducto();
+      const st = ev.target.closest('[data-pt-step]');
+      if (st && _pd) { const i = st.dataset.ptStep.lastIndexOf(':'); _pst = PT().mover(_pd, _pst || {}, st.dataset.ptStep.slice(0, i), Number(st.dataset.ptStep.slice(i + 1))); return pintarQuieto(); }
+      const md = ev.target.closest('[data-pt-modo]');
+      if (md && _pd) { _pst = PT().inicial(_pd, md.dataset.ptModo); return pintarQuieto(); }
+      if (ev.target.closest('#dknTry') && _pd && _pst) { const d = _pd, b = _pst.borrador; return ptHacer(() => PT().probar(d, b), 'Trying it this week. The next count will tell.'); }
+      const dc = ev.target.closest('[data-pt-dec]');
+      if (dc) { const [id, k] = dc.dataset.ptDec.split(':'); return ptHacer(() => PT().decidir(id, k, _base, _rep), k === 'next' ? 'Next step saved. The next count will tell.' : k === 'keep' ? 'Kept.' : 'Back to how it was.'); }
+    }
     const fx = ev.target.closest('[data-fix]');
     if (fx) { if (_rep && A()) A().abrir(_rep, fx.dataset.fix, recargar); return; }
     const f = ev.target.closest('[data-cnt]');
@@ -352,6 +439,10 @@
     _sec.innerHTML = '<div id="dkCnt"></div>';
     wrap.appendChild(_sec);
     _sec.querySelector('#dkCnt').addEventListener('click', alClic);
+    _sec.querySelector('#dkCnt').addEventListener('keydown', (ev) => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('[data-pt-prod]')) { ev.preventDefault(); alClic(ev); }
+      if (ev.key === 'Escape' && _prod) cerrarProducto();
+    });
     new MutationObserver(alAbrirCerrar).observe(_sec, { attributes: true, attributeFilter: ['class'] });
     const D = DH();
     if (D && D.registrar) D.registrar('counts', CAB);
@@ -360,5 +451,6 @@
   if (document.querySelector('.wrap')) montar();
   else document.addEventListener('DOMContentLoaded', montar);
 
-  window.BarStockDeskCounts = { montar, abierta, abrirConteo, aLista, _estado: () => ({ sel: _sel, rep: _rep, base: _base, error: _error }), _recargar: recargar };
+  window.BarStockDeskCounts = { montar, abierta, abrirConteo, aLista, abrirProducto, cerrarProducto,
+    _estado: () => ({ sel: _sel, rep: _rep, base: _base, error: _error, prod: _prod, pd: _pd, pst: _pst, ptT: _ptT }), _recargar: recargar };
 })();

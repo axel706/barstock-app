@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~221 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~225 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 248 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 249 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1358,6 +1358,32 @@ sección de hoy vive tal cual dentro del armazón.
   igual (savePourFix en `rep.anterior`), sin tocar Live vs count (no
   tiene fila). Ya arreglado, sigue "not counted" con "✎ Fixed 0 → N", y
   su frase deja de pedir que se mire (tono `gx`). Misma prueba.
+  **Las recetas de lo que se repite y probar un pour** (Axel,
+  2026-12-21, lámina "Counts · recipes and pour tries", opción A; y el
+  mismo día: "si los cambios en recetas no funcionan debería sugerir
+  overpour o waste"): en Trend, cada producto de Keeps happening lleva
+  una línea (lo usado contra lo que dicen las recetas, y una etiqueta) y
+  se toca: en el teléfono abre su PANTALLA dentro de Counts (atrás en la
+  banda), en el escritorio un PANEL fijo a la derecha. Ahí: lo que Toast
+  vendió que se parece a una receta suya y no resta de ninguna botella
+  va PRIMERO ("Look here first", y entonces no se ofrece probar:
+  Kentucky Tavern, Dec 21, 68 House Manhattan sin emparejar + 28 Old
+  Fashioned Well sin receta ≈ los 7.3 que faltaban); el open bar se dice
+  aparte; las recetas, copas y pours que la usan esa semana (de
+  `toast-usage.calcular` con su `detalle`, la misma cuenta del LIVE; los
+  pours de la barra no se tocan desde aquí), con pasos de ±0.25 oz (la
+  copa ±0.5), "One step" o "What the count says", y **Try this week**
+  (#mcTry, fijo con el cristal de Done; permiso Recipes). Cambia las onzas
+  donde viven (`toast_recipe_lines.oz`, la copa en
+  `toast_item_links.pour_oz`) y lo apunta en `recipe_tries` (migración
+  063, la corre Axel; sin ella se mira y no se prueba). "Trying now" (sólo
+  en el último conteo) la sigue; el primer ciclo cerrado después la juzga
+  con `seAleja`: worked (¿es la receta o es overpour?), better (otro
+  paso), same (no acercó ni la mitad de lo que debía: deshacer, overpour
+  o merma) o past (volver). Deshacer no pisa lo cambiado a mano después.
+  Toast no guarda recetas: nada cambia en Toast. Todo en
+  `src/pour-tries.js` (cuentas, escrituras y el dibujo, UNO para las dos
+  pantallas). Prueba: `test-pour-tries`.
   **Exportar un conteo, PDF y Excel** (Axel, 2026-12-07, lámina "Count
   export"; en develop y en main a la vez, sólo este cambio):
   `src/count-export.js`, del MISMO reporte de la pantalla (no calcula
@@ -2050,7 +2076,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 248 suites · ~2530 comprobaciones. Tienen que pasar enteras.
+`npm test` · 249 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
