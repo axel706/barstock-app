@@ -127,6 +127,47 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, backups: data || [] });
     }
 
+    // ── Lo contado antes de un reinicio, para deshacerlo ────────────
+    //
+    // Axel, 2026-12-21: reinició el ciclo de Will's & Bill's por error
+    // (el domingo 20, 7:55 PM) con las órdenes del lunes por salir.
+    // resetOnHand guarda un respaldo 'reset-on-hand' justo antes de
+    // poner todo a 0, así que lo contado no se pierde: Undo restart de
+    // Counts (src/deshacer-reinicio.js) lo vuelve a poner.
+    //
+    // No es `get`: ése es sólo del admin porque trae el inventario
+    // completo (precios, códigos, overrides). Esto lo pide quien tiene
+    // acceso a la locación, y devuelve sólo nombre y on hand, lo mismo
+    // que ya ve en Inventory. Y sólo el respaldo del reinicio que abrió
+    // el ciclo de ahora: el más nuevo de los que se guardaron en los
+    // dos minutos de antes de `inicio` (el reinicio respalda, escribe y
+    // luego mueve la frontera: medido en W&B, dos segundos). Uno más
+    // viejo sería de otro reinicio, y reponerlo mezclaría semanas.
+    if (action === 'reinicio') {
+      const { loc, error: accErr } = await resolveLocation(locationName);
+      if (accErr) return res.status(403).json({ ok: false, error: accErr });
+      const fin = Date.parse(req.body.inicio || '');
+      if (!isFinite(fin)) return res.status(400).json({ ok: false, error: 'Missing inicio' });
+
+      const { data, error } = await supabase
+        .from('inventory_backups')
+        .select('id, created_at, payload')
+        .eq('location_id', String(loc.id))
+        .eq('reason', 'reset-on-hand')
+        .gte('created_at', new Date(fin - 2 * 60 * 1000).toISOString())
+        .lte('created_at', new Date(fin).toISOString())
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      const bk = data && data[0];
+      if (!bk) return res.status(200).json({ ok: true, backup: null });
+
+      const items = (Array.isArray(bk.payload) ? bk.payload : [])
+        .map(r => ({ item_name: r.item_name, on_hand: Number(r.on_hand) || 0 }))
+        .filter(r => r.item_name);
+      return res.status(200).json({ ok: true, backup: { id: bk.id, created_at: bk.created_at, items } });
+    }
+
     // ── Leer un respaldo SIN restaurarlo ──────────────────────────
     //
     // Hasta ahora la unica forma de ver que habia dentro era
