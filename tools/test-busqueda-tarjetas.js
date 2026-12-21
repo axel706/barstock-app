@@ -201,7 +201,7 @@ grupo('la barra de "Do we have", de cristal');
   // campana y el escáner, sólo en "Do we have" (Home) y en Buscar.
   const home = leer('src/mobile-home.js'), bus = leer('src/mobile-search.js');
   prueba('la del Home y la de Buscar llevan .m-vidrio',
-    /class="m-searchbar m-vidrio" id="mhSearch"/.test(home) && /class="m-searchbar on m-vidrio"/.test(bus));
+    /class="m-searchbar m-vidrio[^"]*" id="mhSearch"/.test(home) && /class="m-searchbar on m-vidrio"/.test(bus));
   const css = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
   // La MISMA regla que los botones, no una copia: si se toca el cristal,
   // cambian los dos.
