@@ -22,9 +22,16 @@
   //     de #mhTabs en mobile-app.css), la elegida en cristal azul.
   //   · el lápiz de lo contado (Axel, 2026-12-12, lámina "Fix the
   //     count"): junto a "counted N", abre el teclado de count-arreglo.js;
-  //     guardado, la tarjeta dice "✎ Fixed …". Es lo único que escribe.
+  //     guardado, la tarjeta dice "✎ Fixed …".
+  //   · las recetas de lo que se repite y probar un pour (Axel,
+  //     2026-12-21, lámina "Counts · recipes and pour tries", opción A):
+  //     cada producto de Keeps happening lleva su línea y abre su
+  //     PANTALLA (dentro de ésta, con su atrás en la banda); Trying now
+  //     sigue cada prueba. Las cuentas, las escrituras y el dibujo son de
+  //     pour-tries.js, los mismos del escritorio.
 
   const CR = () => window.BarStockCountReport;
+  const PT = () => window.BarStockPourTries;
   const A = () => window.BarStockCountArreglo;
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -53,6 +60,9 @@
 
   let _el = null, _base = null, _rep = null, _sel = null, _tab = 'prod', _q = '', _tq = 0;
   let _error = '', _cargando = false, _gen = 0, _quitarIrse = null;
+  // Las pruebas de pour: la lectura de Keeps happening del reporte abierto
+  // (_ptT) y el producto abierto (_prod, sus datos _pd y su borrador _pst).
+  let _ptT = null, _ptCargando = false, _prod = null, _pd = null, _pst = null, _pdError = '', _ptGen = 0, _ocupado = false;
 
   // ── Leer ──
   async function cargarLista() {
@@ -64,7 +74,7 @@
   }
   async function abrirConteo(semana) {
     const g = ++_gen;
-    _sel = semana; _rep = null; _tab = 'prod'; _q = ''; _cargando = true; _error = ''; pintar();
+    _sel = semana; _rep = null; _tab = 'prod'; _q = ''; _cargando = true; _error = ''; olvidarPruebas(); pintar();
     try { const r = await CR().reporte(semana, _base); if (g !== _gen) return; _rep = r; }
     catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
     _cargando = false; pintar();
@@ -89,14 +99,61 @@
     pintar();
     if (_el) _el.scrollTop = top;
   }
-  function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; pintar(); if (_el) _el.scrollTop = 0; if (!_base) cargarLista(); }
+  function aLista() { _gen++; _sel = null; _rep = null; _error = ''; _cargando = false; olvidarPruebas(); pintar(); if (_el) _el.scrollTop = 0; if (!_base) cargarLista(); }
+
+  // ── Las pruebas de pour (pour-tries.js) ──
+  function olvidarPruebas() { _ptGen++; _ptT = null; _ptCargando = false; _prod = null; _pd = null; _pst = null; _pdError = ''; }
+  async function cargarTrend() {
+    if (!PT() || !_rep || _ptCargando) return;
+    const g = ++_ptGen, rep = _rep;
+    _ptCargando = true;
+    try { const t = await PT().trend(rep, _base); if (g !== _ptGen) return; _ptT = t; }
+    catch (e) { if (g !== _ptGen) return; _ptT = { lineas: {}, pruebas: [], error: (e && e.message) || String(e) }; }
+    _ptCargando = false;
+    if (_tab === 'trend' && !_prod) pintarConservando();
+  }
+  async function abrirProducto(item) {
+    if (!PT() || !_rep) return;
+    const g = ++_ptGen, top = _el ? _el.scrollTop : 0;
+    _prod = item; _pd = null; _pst = null; _pdError = ''; _prod_top = top;
+    pintar(); if (_el) _el.scrollTop = 0;
+    try { const d = await PT().producto(_rep, _base, item); if (g !== _ptGen) return; _pd = d; _pst = PT().inicial(d); }
+    catch (e) { if (g !== _ptGen) return; _pdError = (e && e.message) || String(e); }
+    pintar();
+  }
+  let _prod_top = 0;
+  function cerrarProducto() {
+    _ptGen++; _prod = null; _pd = null; _pst = null; _pdError = ''; _ptT = null;
+    pintar(); if (_el) _el.scrollTop = _prod_top;
+  }
+  function pintarConservando() { const top = _el ? _el.scrollTop : 0; pintar(); if (_el) _el.scrollTop = top; }
+  const aviso = (t) => { if (window.BarStockToast) window.BarStockToast.show(t); };
+  async function ptHacer(fn, ok) {
+    if (_ocupado) return;
+    _ocupado = true; pintarConservando();
+    try { await fn(); if (ok) aviso(ok); }
+    catch (e) { aviso((e && e.message) || String(e)); }
+    _ocupado = false;
+    // Lo que cambió se lee otra vez: el producto abierto y las líneas.
+    _ptT = null;
+    if (_prod) { const item = _prod; const g = ++_ptGen;
+      try { const d = await PT().producto(_rep, _base, item); if (g === _ptGen) { _pd = d; _pst = PT().inicial(d, _pst && _pst.modo); } }
+      catch (e) { if (g === _ptGen) _pdError = (e && e.message) || String(e); } }
+    pintarConservando();
+  }
 
   // La banda dice dónde estás y su atrás sabe a dónde volver: del reporte
   // a la lista, de la lista fuera.
   function banda() {
     const m = M();
     if (!m || !m.enBanda) return;
-    if (_sel && _rep) {
+    if (_sel && _rep && _prod) {
+      const x = (_rep.reincidentes || []).find(r => r.item === _prod);
+      m.enBanda(_prod, x ? (x.lado === 'corto' ? 'short' : 'over') + ' ' + x.difs.length + ' counts in a row' : dia(_rep.fecha, true));
+      if (m.alVolverBanda) m.alVolverBanda(() => cerrarProducto());
+      botonExportar(false);
+      return;
+    } else if (_sel && _rep) {
       const R = _rep.resumen;
       m.enBanda(dia(_rep.fecha, true), `${R.productos} products · ${dur(R.activo)}${R.vs ? ' · ' + R.vs.txt : ''}`);
     } else m.enBanda('Counts', 'Active time, pauses not counted');
@@ -253,10 +310,17 @@
     const S = r.semanas || [];
     const smax = Math.max.apply(null, S.map(x => Math.abs(lv(x, 'corto') > 0 ? lv(x, 'corto') : lv(x, 'sobra'))).concat([1]));
     const ult = S.length ? S[S.length - 1] : null;
+    // Con pour-tries, cada producto lleva su línea y abre su pantalla
+    // (sólo con Live vs count: sin el ciclo no hay qué comparar).
+    const pt = PT() && !r.sinCiclo;
+    const lin = (x) => (pt && _ptT && _ptT.lineas ? PT().htmlLinea(_ptT.lineas[x.item]) : '');
     const reinc = r.reincidentes.length
-      ? r.reincidentes.map(x => `<div class="m-cnt-li"><div><b>${esc(x.item)}</b><div class="m-cnt-px">${x.difs.map(d => `<span>${esc(firma(d))}</span>`).join('')}</div></div><span class="${x.lado === 'corto' ? 'am' : 'ok'}">${x.lado === 'corto' ? 'short' : 'more'} · ${x.difs.length}</span></div>`).join('')
+      ? r.reincidentes.map(x => `<div class="m-cnt-li${pt ? ' pt-fila' : ''}"${pt ? ` data-pt-prod="${esc(x.item)}" role="button" tabindex="0"` : ''}><div><b>${esc(x.item)}</b><div class="m-cnt-px">${x.difs.map(d => `<span>${esc(firma(d))}</span>`).join('')}</div>${lin(x)}</div><span class="${x.lado === 'corto' ? 'am' : 'ok'}">${x.lado === 'corto' ? 'short' : 'more'} · ${x.difs.length}</span></div>`).join('')
       : `<p class="m-cnt-p">${r.sinCiclo ? 'Needs Live vs count, saved since Nov 15.' : 'Nothing off on the same side ' + CR().SEGUIDAS + ' counts in a row.'}</p>`;
+    // Las pruebas abiertas, sólo en el último conteo: son de ahora.
+    const trying = pt && !r.siguiente && _ptT ? PT().htmlTrying(_base) : '';
     return cascada(din() ? r.cascada : r.cascadaB)
+      + trying
       + `<div class="m-cnt-car"><div class="m-cnt-k">Keeps happening · ${r.reincidentes.length}</div>${reinc}</div>`
       + (S.length ? `<div class="m-cnt-car"><div class="m-cnt-k">Week after week</div>
         <div class="m-cnt-bars">${S.map(x => { const v = lv(x, 'corto') > 0 ? -lv(x, 'corto') : lv(x, 'sobra'); return `<div><b>${v ? cantF(v) : cero()}</b><i class="${x.este ? 'on' : ''}${v > 0 ? ' p' : ''}" style="height:${Math.max(4, Math.round(Math.abs(v) / smax * 100))}%"></i><span>${esc(dia(x.fin))}</span></div>`; }).join('')}</div>
@@ -264,7 +328,17 @@
   }
 
   const TABS = [['prod', 'Products'], ['check', 'Check'], ['mas', 'Short & more'], ['trend', 'Trend']];
+  function htmlProducto() {
+    if (_pdError) return `<div class="m-cnt-nada mal"><b>Could not load ${esc(_prod)}</b>${esc(_pdError)}</div>`;
+    if (!_pd) return '<div class="m-cnt-nada">Loading…</div>';
+    const o = PT().htmlProducto(_pd, _pst || {}, { base: _base, recetas: !!(window.BarStockMobileSettings && window.BarStockMobileSettings.abrirPanel) });
+    // Try this week: fijo sobre el menú, en el cristal azul de Done (la
+    // misma regla que #msSave en mobile-app.css), con su hueco delante.
+    return `<div class="m-pt">${o.html}</div>`
+      + (o.puedeProbar ? `<div class="m-tx-hueco"></div><button type="button" id="mcTry"${o.hayCambio && !_ocupado ? '' : ' disabled'}>${_ocupado ? 'Saving…' : 'Try this week'}</button>` : '');
+  }
   function htmlReporte(r) {
+    if (_prod) return htmlProducto();
     const R = r.resumen;
     const cuenta = { check: r.revisar.length };
     const cuerpo = { prod: tabProductos, check: tabCheck, mas: tabMas, trend: tabTrend }[_tab](r);
@@ -290,6 +364,7 @@
     else html = _sel ? htmlReporte(_rep) : htmlLista();
     _el.innerHTML = html;
     banda();
+    if (_sel && _rep && _tab === 'trend' && !_prod && !_ptT && !_ptCargando && PT() && !_rep.sinCiclo) cargarTrend();
   }
   // Al escribir en el filtro, sólo la lista: rehacer el campo le quitaría
   // el teclado.
@@ -302,12 +377,27 @@
   }
 
   function alTocar(ev) {
+    if (PT() && _rep) {
+      const pp = ev.target.closest('[data-pt-prod]');
+      if (pp) return abrirProducto(pp.dataset.ptProd);
+      const st = ev.target.closest('[data-pt-step]');
+      if (st && _pd) { const i = st.dataset.ptStep.lastIndexOf(':'); _pst = PT().mover(_pd, _pst || {}, st.dataset.ptStep.slice(0, i), Number(st.dataset.ptStep.slice(i + 1))); return pintarConservando(); }
+      const md = ev.target.closest('[data-pt-modo]');
+      if (md && _pd) { _pst = PT().inicial(_pd, md.dataset.ptModo); return pintarConservando(); }
+      if (ev.target.closest('#mcTry') && _pd && _pst) { const d = _pd, b = _pst.borrador; return ptHacer(() => PT().probar(d, b), 'Trying it this week. The next count will tell.'); }
+      const dc = ev.target.closest('[data-pt-dec]');
+      if (dc) { const [id, k] = dc.dataset.ptDec.split(':'); return ptHacer(() => PT().decidir(id, k, _base, _rep), k === 'next' ? 'Next step saved. The next count will tell.' : k === 'keep' ? 'Kept.' : 'Back to how it was.'); }
+      if (ev.target.closest('[data-pt-recetas]')) { const S = window.BarStockMobileSettings; if (S && S.abrirPanel) S.abrirPanel('toastrecipes'); return; }
+    }
     const fx = ev.target.closest('[data-fix]');
     if (fx) { if (_rep && A()) A().abrir(_rep, fx.dataset.fix, recargar); return; }
     const f = ev.target.closest('[data-cnt]');
     if (f) return abrirConteo(f.dataset.cnt);
     const t = ev.target.closest('[data-tab]');
     if (t && t.dataset.tab !== _tab) { _tab = t.dataset.tab; pintar(); }
+  }
+  function alTecla(ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('[data-pt-prod]')) { ev.preventDefault(); alTocar(ev); }
   }
   function alEscribir(ev) {
     if (ev.target.id !== 'mcQ') return;
@@ -319,7 +409,7 @@
   function cerrar() {
     _gen++;
     if (_el) _el.remove();
-    _el = null; _sel = null; _rep = null;
+    _el = null; _sel = null; _rep = null; olvidarPruebas();
     if (_quitarIrse) { _quitarIrse(); _quitarIrse = null; }
     botonExportar(false);
     const m = M();
@@ -336,6 +426,7 @@
     _el.className = 'm-conteos';
     _el.addEventListener('click', alTocar);
     _el.addEventListener('input', alEscribir);
+    _el.addEventListener('keydown', alTecla);
     donde.appendChild(_el);
     // Cualquier pestaña la cierra y lleva a la suya, y ninguna se enciende
     // mientras esté abierta: no es de ninguna (como Running out).
@@ -358,5 +449,6 @@
   }
 
   window.BarStockMobileCounts = { abrir, cerrar, alternar, abierta: () => !!_el, abrirConteo, aLista,
-    _estado: () => ({ sel: _sel, tab: _tab, rep: _rep, base: _base }), _recargar: recargar };
+    _estado: () => ({ sel: _sel, tab: _tab, rep: _rep, base: _base, prod: _prod, pd: _pd, pst: _pst, ptT: _ptT }), _recargar: recargar,
+    abrirProducto, cerrarProducto };
 })();
