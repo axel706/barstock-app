@@ -1024,12 +1024,36 @@
     // En el teléfono, igual que siempre.
     const csv = !!_esc && esLoop(v.nombre);
 
+    // ── En el teléfono, sin nada repetido (Axel, 2026-12-21, lámina
+    // "Review the order · without repeats") ──────────────────────────
+    // El proveedor ya estaba en la banda con su total: la página no
+    // repite el título grande, ni su chevron, ni el total. La banda
+    // lleva el atrás y la línea de siempre, con las botellas al final.
+    // Sin banda (el escritorio, o sin armazón), la cabecera de antes.
+    const tel = !_esc;
+    const M = window.BarStockMobile;
+    const lineas = v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's');
+    const enB = tel && !!(M && M.enBanda && M.enBanda(v.nombre,
+      totalDe(v) + ' · ' + lineas + (veDinero() ? ' · ' + n2(botellas) + ' bottles' : ''),
+      v.sinPrecio ? v.sinPrecio + ' without price' : ''));
+
+    // Place & send. En el teléfono va fijo donde Done, en el cristal
+    // azul de "Review and send", y la lista pasa por debajo; en el
+    // escritorio, dentro de la tarjeta como siempre.
+    const botonIr = (cls) => `<button type="button" class="m-rev-go${cls}" id="mrGo"${
+      _to.length && !_colocando ? '' : ' disabled'}>${
+      _colocando ? 'Working…'
+        : _dudaCorreo ? 'Send it again anyway'
+        : _falloCorreo ? 'Try sending again'
+        : _reenvio ? 'Resend'
+        : 'Place & send'}</button>`;
+
     host.innerHTML = `
-      ${cab({
+      ${enB ? '' : cab({
         volverA: v.nombre,
         titulo: 'Review the order',
         der: `<div class="m-ord-tot">${totalDe(v)}
-          <small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'}${veDinero() ? ' · ' + n2(botellas) + ' bottles' : ''}${
+          <small>${lineas}${veDinero() ? ' · ' + n2(botellas) + ' bottles' : ''}${
             v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ''}</small></div>`
       })}
 
@@ -1064,14 +1088,17 @@
                   <button type="button" data-quitar="${i}" aria-label="Remove ${esc(e)}">
                     <i class="ti ti-x" aria-hidden="true"></i></button>
                 </span>`).join('')}
-          <button type="button" class="m-rev-chip m-rev-add" id="mrAdd">
+          ${tel ? '' : `<button type="button" class="m-rev-chip m-rev-add" id="mrAdd">
             <i class="ti ti-plus" aria-hidden="true"></i> Add
-          </button>
+          </button>`}
         </div>
-        <div class="m-rev-nuevo" id="mrNuevo" hidden>
+        <!-- En el teléfono, UN solo Add: el campo siempre a la vista con
+             su botón. La ficha "+ Add" sólo abría este mismo campo. -->
+        <div class="m-rev-nuevo" id="mrNuevo"${tel ? '' : ' hidden'}>
           <input type="email" id="mrMail" inputmode="email" autocomplete="email"
-                 autocapitalize="off" spellcheck="false" placeholder="name@vendor.com">
-          <button type="button" id="mrOk">Add</button>
+                 autocapitalize="off" spellcheck="false"
+                 placeholder="${tel && _to.length ? 'Add another address' : 'name@vendor.com'}">
+          <button type="button" id="mrOk"${tel ? ' disabled' : ''}>Add</button>
         </div>
 
         <!-- La nota para el proveedor, cerrada hasta que se pide: casi
@@ -1119,13 +1146,7 @@
               : '<b>The order is placed.</b> The email did not go out.\n            You can send it again from here or from History.'}
           </div>`) : ''}
 
-        <button type="button" class="m-rev-go" id="mrGo"${
-          _to.length && !_colocando ? '' : ' disabled'}>${
-          _colocando ? 'Working…'
-            : _dudaCorreo ? 'Send it again anyway'
-            : _falloCorreo ? 'Try sending again'
-            : _reenvio ? 'Resend'
-            : 'Place & send'}</button>
+        ${tel ? '' : botonIr('')}
         ${!_to.length && !_cargandoDest
           ? '<div class="m-rev-falta">Add at least one address first.</div>' : ''}
       </div>`}
@@ -1139,7 +1160,8 @@
             <span class="v${num(r.value) > 0 ? '' : ' sin'}">${num(r.value) > 0
               ? (veDinero() ? money(num(r.value) * cantidad(r)) : money(r.value) + ' each') : 'no price'}</span>
           </div>`).join('')}
-      </div>`;
+      </div>
+      ${tel && !csv ? `<div class="m-tx-hueco"></div>${botonIr(' m-rev-fijo')}` : ''}`;
 
     volverCon(host, () => {
       // Si esto vino de un borrador, atrás es Quick order. Caer en las
@@ -1161,9 +1183,16 @@
 
     const caja = host.querySelector('#mrNuevo');
     const mail = host.querySelector('#mrMail');
-    host.querySelector('#mrAdd').onclick = () => {
+    const okBtn = host.querySelector('#mrOk');
+    const abrirCampo = host.querySelector('#mrAdd');
+    if (abrirCampo) abrirCampo.onclick = () => {
       caja.hidden = false;
       if (mail) mail.focus();
+    };
+    // En el teléfono el Add se enciende al escribir: vacío no añade nada.
+    if (tel) mail.oninput = () => {
+      okBtn.disabled = !String(mail.value || '').trim();
+      mail.removeAttribute('aria-invalid');
     };
     const meter = () => {
       const val = String(mail.value || '').trim();
@@ -1175,7 +1204,7 @@
       if (!_to.includes(val)) _to.push(val);
       repintar();
     };
-    host.querySelector('#mrOk').onclick = meter;
+    okBtn.onclick = meter;
     // Enter en el teclado del teléfono hace lo mismo que el botón.
     mail.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); meter(); } };
 
