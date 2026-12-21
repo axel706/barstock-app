@@ -810,19 +810,51 @@ console.log('\nlos destinatarios se tocan sin ir a Ajustes');
   ok('quitar uno lo quita',
      host.querySelectorAll('.m-rev-chip:not(.m-rev-add)').length === 1);
 
-  host.querySelector('#mrAdd').click();
-  const inp = host.querySelector('#mrMail');
-  inp.value = 'no-es-un-correo';
+  // En el teléfono, UN solo Add (Axel, 2026-12-21, lámina "Review the
+  // order · without repeats"): sin la ficha "+ Add", el campo siempre a
+  // la vista, y su Add apagado mientras está vacío.
+  ok('sin la ficha + Add en el telefono', !host.querySelector('#mrAdd'));
+  ok('el campo de correo, a la vista', !host.querySelector('#mrNuevo').hidden);
+  ok('su Add nace apagado', host.querySelector('#mrOk').disabled);
+  const escribe = (t) => {
+    const inp = host.querySelector('#mrMail');
+    inp.value = t;
+    inp.dispatchEvent(new inp.ownerDocument.defaultView.Event('input'));
+  };
+  escribe('no-es-un-correo');
+  ok('   y se enciende al escribir', !host.querySelector('#mrOk').disabled);
   host.querySelector('#mrOk').click();
   ok('una direccion mala no entra',
      host.querySelectorAll('.m-rev-chip:not(.m-rev-add)').length === 1);
 
-  host.querySelector('#mrAdd').click();
-  host.querySelector('#mrMail').value = 'nuevo@southern.com';
+  escribe('nuevo@southern.com');
   host.querySelector('#mrOk').click();
   const chips = Array.from(host.querySelectorAll('.m-rev-chip:not(.m-rev-add)'))
     .map(c => c.textContent.trim());
   eq('una buena si', chips, ['orders@southern.com', 'nuevo@southern.com']);
+}
+
+console.log('\nla revision en el telefono, sin nada repetido');
+{
+  const { w, host } = pantalla();
+  const banda = {};
+  w.BarStockMobile.enBanda = (t, sub, aviso) => { banda.t = t; banda.sub = sub; banda.aviso = aviso; return true; };
+  w.BarStockMobile.alVolverBanda = (fn) => { banda.atras = fn; };
+  // Con banda, el detalle lleva "Review and send" fijo (#moSend), no el
+  // botón de la página.
+  abrir(host, 'SOUTHERN');
+  host.querySelector('#moSend').click();
+  await esperar(10);
+  ok('el proveedor en la banda', banda.t === 'SOUTHERN', banda.t);
+  ok('   con el total, las lineas y las botellas', /\$/.test(banda.sub) && /1 line\b/.test(banda.sub) && /bottles/.test(banda.sub), banda.sub);
+  ok('la pagina no repite el titulo ni el total', !/Review the order/.test(host.textContent) && !host.querySelector('.m-cab, #mAtras, .m-ord-tot'));
+  ok('un solo atras: el de la banda', typeof banda.atras === 'function');
+  const go = host.querySelectorAll('.m-rev-go');
+  ok('Place & send, uno solo', go.length === 1 && /Place & send/.test(go[0].textContent));
+  ok('   fuera de la tarjeta, fijo abajo', go[0].classList.contains('m-rev-fijo') && !go[0].closest('.m-rev-enviar'));
+  ok('   con su hueco para que la lista pase por debajo', !!host.querySelector('.m-tx-hueco'));
+  banda.atras();
+  ok('el atras de la banda vuelve al proveedor', !/You are ordering/i.test(host.textContent) && !!host.querySelector('#moList'));
 }
 
 console.log('\nla nota para el proveedor');
