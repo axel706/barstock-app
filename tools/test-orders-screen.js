@@ -504,6 +504,15 @@ console.log('\nla pantalla vacia dice CUAL de los dos vacios es');
   contado.def.show(contado.host);
   ok('contado y sin nada que pedir, lo dice', /Nothing to order/i.test(contado.host.textContent));
   ok('y ahi si se celebra', !!contado.host.querySelector('.m-nada-i.bien'));
+
+  // Quick order sale también sin nada que pedir (Axel, 2026-12-21,
+  // lámina "Quick order · always there, any vendor"): un store run no
+  // espera a que algo baje del par. En su sitio de siempre, tras el hueco.
+  const run = contado.host.querySelector('#moRun');
+  ok('sin nada que pedir, Quick order sigue ahi', !!run && !!contado.host.querySelector('.m-nada + .m-tx-hueco + #moRun'));
+  if (run) run.click();
+  ok('   y abre la pantalla del movil', (contado.w.__ido || []).includes('quick'), (contado.w.__ido || []).join(','));
+  ok('sin conteo, tambien', !!sinContar.host.querySelector('#moRun'));
 }
 
 
