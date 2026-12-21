@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261221-140006",
+    "items": [
+      "Review the order: one back, the total once, one Add",
+      "Place & send sits above the bottom menu"
+    ]
+  },
+  {
     "build": "20261221-120252",
     "items": [
       "Counts: undo a cycle restart made by mistake"
@@ -178,12 +185,6 @@
     "build": "20261216-135923",
     "items": [
       "Phone: top blur starts right at the header's edge"
-    ]
-  },
-  {
-    "build": "20261216-135545",
-    "items": [
-      "Phone: menu bar glass a little darker (option 4)"
     ]
   }
 ]

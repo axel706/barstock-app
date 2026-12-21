@@ -1918,7 +1918,7 @@
   }
 
   /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg) {
     -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
     backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
@@ -1931,7 +1931,7 @@
       inset 0 0 16px rgba(255,255,255,.08),
       0 6px 18px rgba(0,0,0,.28);
   }
-  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  #dkVentas :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   #dkVentas :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before {
     content: '';
     position: absolute;
@@ -2874,6 +2874,48 @@
   }
   #dkoDet .m-rev-enviar .m-rev-go {
     margin-top: 16px;
+  }
+  #dkoDet .m-rev-go.m-rev-fijo {
+    border-radius: 999px !important;
+  }
+  #dkoDet .m-rev-go.m-rev-fijo {
+    width: auto;
+    height: calc(var(--m-base) * 3.4);
+  }
+  #dkoDet .m-rev-enviar {
+    padding: 18px 16px;
+    background: linear-gradient(180deg, rgba(56,189,248,.16), rgba(56,189,248,.06) 60%, rgba(255,255,255,.04));
+    border: 1px solid rgba(125,211,252,.55);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.22), 0 14px 34px rgba(0,0,0,.38);
+  }
+  #dkoDet .m-rev-enviar .m-rev-enviar-h {
+    font-size: var(--m-title);
+    letter-spacing: -.4px;
+  }
+  #dkoDet .m-rev-enviar .m-rev-lab {
+    color: #7dd3fc;
+  }
+  #dkoDet .m-rev-enviar .m-rev-chip {
+    padding: 9px 12px 9px 14px;
+    font-size: var(--m-body);
+    background: rgba(56,189,248,.2);
+    border-color: rgba(125,211,252,.5);
+  }
+  #dkoDet .m-rev-enviar .m-rev-chip > button {
+    font-size: var(--m-body);
+  }
+  #dkoDet .m-rev-enviar .m-rev-nuevo input {
+    height: 46px;
+    background: rgba(255,255,255,.09);
+    border-color: rgba(255,255,255,.2);
+  }
+  #dkoDet .m-rev-enviar .m-rev-nuevo button {
+    height: 46px;
+  }
+  #dkoDet .m-rev-enviar .m-rev-nuevo button:disabled {
+    color: #6b7f95;
+    background: rgba(255,255,255,.07);
+    cursor: default;
   }
   #dkoDet .m-rev-go {
     display: block;
