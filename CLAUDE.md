@@ -520,8 +520,18 @@ terminar; sin animar con reducir movimiento) (`buscarParaAnadir`, lámina A sin 
 mismo día: el recuadro de `add-to-order.js` flotaba tras la animación y
 su campo hacía zoom): sólo lo de ese proveedor sin colocar; lo elegido
 entra con 1 y se ajusta con el −/+ de su línea, marcada "added"; lo que
-ya estaba sólo lleva a su línea. La revisión de enviar
-sigue con su cabecera. Prueba: "2c" de `test-sugerencia`. La lista de
+ya estaba sólo lleva a su línea. La revisión de enviar, en el teléfono,
+**sin nada repetido** (Axel, 2026-12-21, lámina "Review the order · without
+repeats", "Develop y main"): el proveedor sigue en la banda con
+"$total · N lines · N bottles" y su atrás, y la página ya no lleva la
+cabecera (ni su chevron, ni "Review the order", ni el total); sin banda
+(el escritorio) sigue con su cabecera. Un solo Add: sin la ficha
+"+ Add" (#mrAdd sólo en el escritorio), el campo #mrNuevo siempre a la
+vista y su Add apagado hasta escribir. Place & send (#mrGo, `.m-rev-fijo`)
+fuera de la tarjeta, fijo donde Done con el cristal azul de #moSend, y
+`.m-tx-hueco` al final. La tarjeta de enviar con más presencia ("dale un
+poquito de protagonismo"): tinte y borde azul, título --m-title, fichas y
+campo más grandes, sólo en #mScreens. Prueba: "2c" de `test-sugerencia`. La lista de
 Open (2026-11-20, "combina A y C"): cada proveedor con su insignia de
 iniciales y la tarjeta teñida en la esquina, los dos del color de
 `vendorDotColor()` (en `--vc`; sin precio, el ámbar gana), y "Quick

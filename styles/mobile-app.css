@@ -717,7 +717,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -735,7 +735,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -927,7 +927,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * con el id, ésta le gana). */
   body.m-shell #scOverlay #scBnEsc,
   body.m-shell #mBand #mcExp,
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #mhLink, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mrGo, #mhRe, #mhLink, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on {
     color: #f0f9ff; background: rgba(56, 189, 248, .42);
     border: 1px solid rgba(186, 230, 253, .62);
@@ -936,13 +936,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
       inset 0 0 14px rgba(56,189,248,.45),
       0 10px 30px rgba(0,0,0,.45);
   }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #scOverlay #scBnEsc::before,
   body.m-shell #mTabs .m-tab.on::before { z-index: -1; }
   /* La pestaña ya es relative; con isolation, su reflejo queda bajo el
    * icono y el nombre, no encima. */
   body.m-shell #mTabs .m-tab.on { isolation: isolate; }
-  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mhRe, #mhLink, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
+  body.m-shell #mScreens :is(#mRoDone, #mTxGo, #miOrdOn, #mqMain, #moSend, #mrGo, #mhRe, #mhLink, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #msAdd, #lhSync):active,
   body.m-shell #mBand #mcExp:active,
   body.m-shell #scOverlay #scBnEsc:active { background: rgba(56, 189, 248, .58); }
   /* Exportar un conteo (Axel, 2026-12-07, lámina "Count export", T2 en
@@ -4010,6 +4010,36 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-rev-enviar .m-rev-pasos { margin: 16px 0 0; }
   .m-rev-enviar .m-rev-fallo { margin: 16px 0 0; }
   .m-rev-enviar .m-rev-go { margin-top: 16px; }
+
+  /* ── Review the order sin repetidos (Axel, 2026-12-21, lámina
+   * "Review the order · without repeats") ─────────────────────────
+   * Place & send sale de la tarjeta y va fijo donde Done, con el cristal
+   * azul de "Review and send" (las reglas de #moSend llevan también
+   * #mrGo, que en el teléfono sólo es este botón). Aquí sólo su forma: píldora, como Done, no los
+   * 14 px de la tarjeta; y su ancho, que la regla de .m-rev-go dejaba al
+   * 100 %. */
+  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-rev-go.m-rev-fijo { border-radius: 999px !important; }
+  body.m-shell #mScreens .m-rev-go.m-rev-fijo { width: auto; height: calc(var(--m-base) * 3.4); }
+  /* "Dale un poquito de protagonismo al recuadro de los emails": el tinte
+   * y el borde azul de las tarjetas azules de la app, más sombra, el
+   * título más grande y las fichas y el campo un poco más grandes. Sólo
+   * en el teléfono (#mScreens); el escritorio pinta la suya. */
+  #mScreens .m-rev-enviar {
+    padding: 18px 16px;
+    background: linear-gradient(180deg, rgba(56,189,248,.16), rgba(56,189,248,.06) 60%, rgba(255,255,255,.04));
+    border: 1px solid rgba(125,211,252,.55);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.22), 0 14px 34px rgba(0,0,0,.38);
+  }
+  #mScreens .m-rev-enviar .m-rev-enviar-h { font-size: var(--m-title); letter-spacing: -.4px; }
+  #mScreens .m-rev-enviar .m-rev-lab { color: #7dd3fc; }
+  body.m-shell #mScreens .m-rev-enviar .m-rev-chip {
+    padding: 9px 12px 9px 14px; font-size: var(--m-body);
+    background: rgba(56,189,248,.2); border-color: rgba(125,211,252,.5);
+  }
+  body.m-shell #mScreens .m-rev-enviar .m-rev-chip > button { font-size: var(--m-body); }
+  body.m-shell #mScreens .m-rev-enviar .m-rev-nuevo input { height: 46px; background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.2); }
+  body.m-shell #mScreens .m-rev-enviar .m-rev-nuevo button { height: 46px; }
+  body.m-shell #mScreens .m-rev-enviar .m-rev-nuevo button:disabled { color: #6b7f95; background: rgba(255,255,255,.07); cursor: default; }
 
   body.m-shell .m-rev-go {
     display: block; width: 100%; height: 48px; border: 0; cursor: pointer;
@@ -7124,13 +7154,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Delivery) y los de People (Add person, New role, Create), también
    * (Axel, 2026-11-21: "como Done"). Cada uno lleva su hueco delante. */
   /* "Order N items" de To buy (#tbGo, 2026-11-22), también. */
-  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mhAcc, #mhLink, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
+  #mScreens :is(#mTxGo, #mqMain, #moAcc, #moRun, #mrGo, #mhAcc, #mhLink, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbAcc, #maAcc, #maGo, #lcNueva, #lcCrear, #lhSync) {
     position: fixed; z-index: 50; left: 16px; right: 16px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 110px - var(--m-base) * 2.7);
     display: block; width: auto; margin: 0; min-height: calc(var(--m-base) * 3.4);
     font-size: var(--m-strong); font-weight: 800; cursor: pointer;
   }
-  #mScreens :is(#mTxGo, #mqMain, #mhLink, #msSave, #mcTry, #alGo, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
+  #mScreens :is(#mTxGo, #mqMain, #mrGo, #mhLink, #msSave, #mcTry, #alGo, #btCrear, #maGo, #lcCrear, #lhSync):disabled { opacity: .55 !important; }
   /* Resend / Reopen de Sent van juntos en un bloque (#mhAcc), fijo con
    * la regla de arriba: el bloque reparte, los botones llevan el alto
    * de Done. Reopen, redondo: tan ancho como alto. Confirmando, el
