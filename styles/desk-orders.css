@@ -379,6 +379,8 @@
   #dkOrd .dkq-p.en { border-color: rgba(52, 211, 153, .6); }
   #dkOrd .dkq-pn { min-width: 0; font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
   #dkOrd .dkq-pn small { display: block; color: #94a3b8; font-size: 12px; font-weight: 500; margin-top: 2px; }
+  /* El proveedor del que suele venir (lámina "Quick order · always there, any vendor", B). */
+  #dkOrd .dkq-pn small u { text-decoration: none; color: #c3d2e2; font-weight: 700; }
   #dkOrd .dkq-pp { color: #cbd5e1; font-size: 14px; font-variant-numeric: tabular-nums; }
   #dkOrd .dkq-pa { color: #6ee7b7; font-size: 12px; font-weight: 800; white-space: nowrap; }
   #dkOrd .dkq-mas { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(52, 211, 153, .42); border: 1px solid rgba(167, 243, 208, .6); color: #ecfdf5; }

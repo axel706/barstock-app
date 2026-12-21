@@ -128,14 +128,17 @@ grupo('4 · si marcar falla, se dice');
   prueba('y avisa de que la lista no se actualizó', /To buy list was not updated \(HTTP 500/.test(txt(host)), txt(host).slice(0, 200));
 }
 
-grupo('5 · cambiar de proveedor suelta la lista');
+// Desde el 2026-12-21 (lámina "Quick order · always there, any vendor",
+// B) cambiar de proveedor ya no vacía el borrador: las líneas pasan al
+// nuevo, y siguen siendo las de la lista (se marcan al guardar la orden).
+grupo('5 · cambiar de proveedor deja las líneas de la lista');
 {
   const { w, host, def } = quick();
   w.BarStockMobileQuick.precargar(LISTA);
   def.mount(host);
   host.querySelector('[data-qv="SOUTHERN"]').click(); await esperar(10);
-  prueba('el borrador se vacía (como siempre al cambiar)', !/White Haven/.test(txt(host)));
-  prueba('y no se marca nada', !w.__pet.some(x => x.metodo === 'PATCH'));
+  prueba('el borrador sigue, en el nuevo proveedor', /White Haven/.test(txt(host)) && w.BarStockMobileQuick.escritorio.borrador().items.every(x => x.vendor === 'SOUTHERN'));
+  prueba('y no se marca nada todavía', !w.__pet.some(x => x.metodo === 'PATCH'));
 }
 
 grupo('6 · To buy: el botón, y lo pedido hasta que llega');
