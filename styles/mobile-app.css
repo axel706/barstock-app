@@ -6434,6 +6434,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cnt-big { margin-top: 4px; font-size: calc(var(--m-figure) * 1.25); font-weight: 850; line-height: 1.05; letter-spacing: -.5px; color: #fff; }
   .m-cnt-big.am { color: #fcd34d; }
   .m-cnt-vs { margin-top: 4px; font-size: var(--m-small); font-weight: 800; }
+  /* Undo restart (deshacer-reinicio.js; lámina "Counts · undo a restart",
+   * A): la tarjeta de arriba de Counts, ámbar, con la hora del reinicio
+   * de título. El botón es el de las pruebas de pour (.pt-btn az). */
+  .m-cnt-undo-t { margin-top: 4px; font-size: var(--m-title); font-weight: 850; line-height: 1.15; color: #fff; }
   .m-cnt-p { margin: 8px 0 0; font-size: var(--m-small); line-height: 1.45; color: #e2e8f0; }
   .m-cnt-p b { color: #fff; }
   /* Arreglar lo contado (Axel, 2026-12-12, lámina "Fix the count"): el

@@ -67,6 +67,43 @@
   let _ptT = null, _ptCargando = false, _prod = null, _pd = null, _pst = null, _pdError = '', _ptGen = 0, _ocupado = false;
 
   const abierta = () => !!(_sec && _sec.classList.contains('bs-active-section'));
+
+  // ── Undo restart (Axel, 2026-12-21, lámina "Counts · undo a restart",
+  // A): la tarjeta de arriba de la lista. La regla, la cuenta y las
+  // palabras son de deshacer-reinicio.js, las mismas del teléfono.
+  const U = () => window.BarStockUndoRestart;
+  let _deshaciendo = false, _undoVisto = null, _undoFresco = true;
+  function htmlDeshacer() {
+    const e = U() && U().estadoYa ? U().estadoYa() : null;
+    if (!e) return '';
+    const x = U().textos(e);
+    return `<div class="dkn-car am2 dkn-undo">
+        <div class="dkn-undo-tx"><div class="dkn-k am">${esc(x.k)}</div>
+          <b class="dkn-undo-t">${esc(x.titulo)}</b>
+          <p class="dkn-p">${esc(x.cuerpo)}</p></div>
+        <div class="pt-btns"><button type="button" class="pt-btn az" data-undo-restart="1"${_deshaciendo ? ' disabled' : ''}>${_deshaciendo ? 'Undoing…' : esc(x.boton)}</button></div>
+      </div>`;
+  }
+  function mirarDeshacer() {
+    if (!U() || !U().estado || _sel) return;
+    const fresco = _undoFresco; _undoFresco = false;
+    U().estado(fresco).then(e => { if (abierta() && !_sel && e !== _undoVisto) pintar(); }).catch(() => {});
+  }
+  async function deshacerReinicio() {
+    const e = U() && U().estadoYa();
+    if (!e || _deshaciendo) return;
+    const D = window.BarStockDialog;
+    const ok = D && D.confirmar ? await D.confirmar(U().pregunta(e)) : false;
+    if (!ok) return;
+    _deshaciendo = true; pintar();
+    let r;
+    try { r = await U().deshacer(); } catch (err) { r = { ok: false, error: (err && err.message) || String(err) }; }
+    _deshaciendo = false;
+    avisar(r.ok ? 'Restart undone. ' + r.productos + ' products are back on hand.' + (r.aviso ? ' ' + r.aviso : '')
+      : (r.error || 'Could not undo the restart.'));
+    _undoVisto = null;
+    cargarLista();
+  }
   const caja = () => _sec && _sec.querySelector('#dkCnt');
 
   // ── Leer ──
@@ -171,7 +208,7 @@
   // ── La lista (opción B) ──
   function htmlLista() {
     const L = (_base && _base.conteos) || [];
-    if (!L.length) return '<div class="dkn-nada"><i class="ti ti-list-numbers" aria-hidden="true"></i><b>No counts saved yet</b><small>Close a count and it shows up here, with its time and how far it was from Live.</small></div>';
+    if (!L.length) return htmlDeshacer() + '<div class="dkn-nada"><i class="ti ti-list-numbers" aria-hidden="true"></i><b>No counts saved yet</b><small>Close a count and it shows up here, with its time and how far it was from Live.</small></div>';
     const u = L[0];
     const tramo = L.slice(0, 12).reverse();
     const max = Math.max.apply(null, tramo.map(x => x.activo)) || 1;
@@ -179,7 +216,7 @@
       ? (x.live.lejos ? `<span class="${lv(x.live, 'corto') > 0 ? 'am' : 'ok'}">${lv(x.live, 'corto') > 0 ? '−' + cant(lv(x.live, 'corto')) : '+' + cant(lv(x.live, 'sobra'))} · ${x.live.lejos} far</span>` : '<span class="ok">✓ all close</span>')
       : '<span class="gr">not saved</span>';
     const vs = (x) => x.vs ? `<span class="${x.vs.rapido ? 'ok' : x.vs.lento ? 'ma' : ''}">${x.vs.rapido ? '↘ ' : x.vs.lento ? '↗ ' : ''}${esc(x.vs.txt)}</span>` : `<span class="gr">${x.primero ? 'first saved' : '—'}</span>`;
-    return `
+    return htmlDeshacer() + `
       <div class="dkn-cab">
         <div><div class="dkn-k">Last count · ${esc(dia(u.fecha, true))}</div><div class="dkn-big">${esc(dur(u.activo))}</div>
           ${u.vs ? `<div class="dkn-vs ${u.vs.rapido ? 'ok' : u.vs.lento ? 'ma' : ''}">${esc(u.vs.txt)} than the one before</div>` : ''}</div>
@@ -326,7 +363,9 @@
     else if (_cargando || (!_sel && !_base) || (_sel && !_rep)) html = '<div class="dkn-nada"><b>Loading…</b></div>';
     else html = _sel ? htmlReporte(_rep) : htmlLista();
     c.dataset.vista = _sel ? 'rep' : 'lista';
+    if (!_sel) _undoVisto = U() && U().estadoYa ? U().estadoYa() : null;
     c.innerHTML = html;
+    if (!_sel && !_cargando && _base && !_error) mirarDeshacer();
     if (_sel && _rep && !_ptT && !_ptCargando && PT() && !_rep.sinCiclo) cargarTrend();
     const D = DH();
     if (D && D.refrescar) D.refrescar('counts');
@@ -354,6 +393,7 @@
       const dc = ev.target.closest('[data-pt-dec]');
       if (dc) { const [id, k] = dc.dataset.ptDec.split(':'); return ptHacer(() => PT().decidir(id, k, _base, _rep), k === 'next' ? 'Next step saved. The next count will tell.' : k === 'keep' ? 'Kept.' : 'Back to how it was.'); }
     }
+    if (ev.target.closest('[data-undo-restart]')) return deshacerReinicio();
     const fx = ev.target.closest('[data-fix]');
     if (fx) { if (_rep && A()) A().abrir(_rep, fx.dataset.fix, recargar); return; }
     const f = ev.target.closest('[data-cnt]');
@@ -426,6 +466,7 @@
   function alAbrirCerrar() {
     if (!abierta()) return;
     if (_sel) return pintar();
+    _undoFresco = true;
     cargarLista();
   }
 

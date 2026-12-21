@@ -105,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp390">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp391">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -124,7 +124,7 @@
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
-  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn7">
+  <link rel="stylesheet" href="styles/desk-counts.css?v=dkn8">
   <link rel="stylesheet" href="styles/desk-costs.css?v=dkx1">
   <link rel="stylesheet" href="styles/desk-pouriq.css?v=dkq1">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc24">
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261221-105315</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261221-120252</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -622,13 +622,17 @@
 <script src="src/inventory-value.js?v=iv3"></script>
 <script src="src/spend-by-category.js?v=sp6"></script>
 <script src="src/settings-home.js?v=sh3"></script>
-<script src="src/inventory-backup.js?v=bk1"></script>
+<script src="src/inventory-backup.js?v=bk2"></script>
 <script src="src/item-edit.js?v=ie3"></script>
 <script src="src/weekly-cycle.js?v=wc14"></script>
 <script src="src/count-session.js?v=cnt22"></script>
 <script src="src/count-panel.js?v=cp17"></script>
 <script src="src/barcode-fix.js?v=bf5"></script>
 <script src="src/dialog.js?v=dlg3"></script>
+<!-- Undo restart de Counts (Axel, 2026-12-21): después de count-skip,
+     inventory-backup, weekly-cycle y dialog, que usa; antes de
+     mobile-counts y desk-counts, que lo pintan. -->
+<script src="src/deshacer-reinicio.js?v=dr1"></script>
 <script src="src/stock-in.js?v=si1"></script>
 <script src="src/add-to-order.js?v=ato6"></script>
 <script src="src/dormant-items.js?v=dorm1"></script>
@@ -792,7 +796,7 @@
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
-<script src="src/mobile-counts.js?v=mc7"></script>
+<script src="src/mobile-counts.js?v=mc8"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal10"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
@@ -904,7 +908,7 @@
 <script src="src/desk-tripleseat.js?v=dktr6"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn11"></script>
+<script src="src/desk-counts.js?v=dkn12"></script>
 <!-- Reports › Costs del escritorio, con el diseño nuevo: dentro de
      #costReportSection (el Cost Report de siempre sigue ahí, en ⋯ ›
      Classic report). Los datos y el aprobar, de mobile-costs.js (más

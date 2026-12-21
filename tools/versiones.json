@@ -155,6 +155,10 @@
   "v": "5",
   "h": "6702916e30736435"
  },
+ "src/deshacer-reinicio.js": {
+  "v": "dr1",
+  "h": "2dadc126159a4688"
+ },
  "src/desk-alta.js": {
   "v": "dal16",
   "h": "86ca38c3e0a77425"
@@ -172,8 +176,8 @@
   "h": "9086caceda0fe908"
  },
  "src/desk-counts.js": {
-  "v": "dkn11",
-  "h": "93aeb9f282b8a643"
+  "v": "dkn12",
+  "h": "4271ef25e0b42b5f"
  },
  "src/desk-header.js": {
   "v": "dkc16",
@@ -348,8 +352,8 @@
   "h": "93ca2c03e53426ba"
  },
  "src/inventory-backup.js": {
-  "v": "bk1",
-  "h": "b3c5ada9f2bca6b9"
+  "v": "bk2",
+  "h": "4d2a99917e0b4c55"
  },
  "src/inventory-cloud.js": {
   "v": "account-wjm-5",
@@ -476,8 +480,8 @@
   "h": "248c503655907064"
  },
  "src/mobile-counts.js": {
-  "v": "mc7",
-  "h": "d7445232384b3fc2"
+  "v": "mc8",
+  "h": "68c7d5a20ee9c393"
  },
  "src/mobile-cycle.js": {
   "v": "m9",
@@ -932,8 +936,8 @@
   "h": "5bc1a167af9ae852"
  },
  "styles/desk-counts.css": {
-  "v": "dkn7",
-  "h": "74fea65b3154502d"
+  "v": "dkn8",
+  "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
   "v": "dkf24",
@@ -1008,8 +1012,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp390",
-  "h": "26db9ddcf8ea7531"
+  "v": "mapp391",
+  "h": "406ab46c819b7a28"
  },
  "styles/mobile.css": {
   "v": "mob5",
