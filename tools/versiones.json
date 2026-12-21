@@ -208,8 +208,8 @@
   "h": "70d976a15e8dc4b7"
  },
  "src/desk-quick.js": {
-  "v": "dkq7",
-  "h": "5dff1f60a31037f1"
+  "v": "dkq8",
+  "h": "22afcfeca13428fa"
  },
  "src/desk-running-out.js": {
   "v": "dkr2",
@@ -512,16 +512,16 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m53",
-  "h": "5c205e76ea3e56b9"
+  "v": "m54",
+  "h": "db7bd73dc5aa06b6"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq5",
   "h": "85e6492b2991b4e4"
  },
  "src/mobile-quick.js": {
-  "v": "mqk8",
-  "h": "c12ec38b595b6fbe"
+  "v": "mqk9",
+  "h": "88217911d2ac6e58"
  },
  "src/mobile-running-out.js": {
   "v": "mro14",
@@ -960,8 +960,8 @@
   "h": "290e56533ecfd6aa"
  },
  "styles/desk-orders.css": {
-  "v": "dko28",
-  "h": "8917c3eefea9a985"
+  "v": "dko29",
+  "h": "51d91bff481a2aad"
  },
  "styles/desk-pouriq.css": {
   "v": "dkq1",
@@ -1012,8 +1012,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp392",
-  "h": "41f0d5dad3f8d8dc"
+  "v": "mapp393",
+  "h": "f8b4c56a28411112"
  },
  "styles/mobile.css": {
   "v": "mob5",

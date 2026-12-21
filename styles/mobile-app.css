@@ -4830,6 +4830,16 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-qk-res .n { display: block; font-size: var(--m-small); font-weight: 700; color: #eaf2fb; }
   .m-qk-res .s { display: block; margin-top: 2px; font-size: var(--m-meta); color: #8fa3b8; }
   .m-qk-nada { margin-top: 9px; font-size: var(--m-small); color: #8fa3b8; }
+  /* Quick order con productos de cualquier proveedor (Axel, 2026-12-21,
+   * lámina "Quick order · always there, any vendor", B): los del elegido
+   * bajo su nombre, el resto bajo "Other vendors", y en cada fila el
+   * proveedor del que suele venir. */
+  .m-qk-grupo {
+    padding: 8px 12px 6px; font-size: var(--m-meta); font-weight: 800;
+    letter-spacing: .07em; text-transform: uppercase; color: #8fa3b8;
+    background: rgba(255,255,255,.025); border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .m-qk-res .s u { text-decoration: none; font-weight: 700; color: #c3d2e2; }
 
   /* La botella elegida, en lugar del buscador. */
   .m-qk-elegido {

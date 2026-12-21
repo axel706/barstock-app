@@ -193,6 +193,9 @@
       // nada" es una buena noticia. El mensaje de antes servía para
       // los dos y no decía ninguno.
       const n = vacio();
+      // Quick order también aquí (Axel, 2026-12-21, lámina "Quick order ·
+      // always there, any vendor"): con nada que pedir era justo cuando
+      // no salía, y un store run no espera a que algo baje del par.
       host.innerHTML = `
         <div class="m-nada">
           <span class="m-nada-i${n.bien ? ' bien' : ''}">
@@ -200,7 +203,9 @@
           </span>
           <b>${n.titulo}</b>
           <small>${n.texto}</small>
-        </div>`;
+        </div>
+        ${botonRun()}`;
+      engancharRun(host);
       return;
     }
 
@@ -230,14 +235,25 @@
           <b>${totalDe(v)}</b>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>`).join('')}
+      ${botonRun()}`;
+    engancharRun(host);
+
+    host.querySelectorAll('[data-v]').forEach(b => {
+      b.onclick = () => { _vendor = vs[Number(b.dataset.v)].nombre; repintar(); };
+    });
+    engancharBase(host);
+  }
+
+  // Se llamó "Log a store run" mientras creíamos que sólo apuntaba una
+  // compra ya hecha; salvo LOOP, de aquí sale un correo al proveedor
+  // con su PDF, igual que de una orden normal: es una ORDEN. Vive en
+  // Open porque es donde se entra a pensar en comprar, aunque lo que
+  // guarde aparezca en Sent. Lo pintan los dos caminos de pintarResumen,
+  // con lista y sin nada que pedir.
+  const botonRun = () => `
       <div class="m-tx-hueco"></div>
       <button type="button" id="moRun"><i class="ti ti-plus" aria-hidden="true"></i> Quick order</button>`;
-
-    // Se llamó "Log a store run" mientras creíamos que sólo apuntaba una
-    // compra ya hecha; salvo LOOP, de aquí sale un correo al proveedor
-    // con su PDF, igual que de una orden normal: es una ORDEN. Vive en
-    // Open porque es donde se entra a pensar en comprar, aunque lo que
-    // guarde aparezca en Sent.
+  function engancharRun(host) {
     const run = host.querySelector('#moRun');
     if (run) run.onclick = () => {
       // La pantalla del teléfono, no el diálogo del escritorio: ése
@@ -248,11 +264,6 @@
       }
       if (window.BarStockToast) window.BarStockToast.show('Not available right now.');
     };
-
-    host.querySelectorAll('[data-v]').forEach(b => {
-      b.onclick = () => { _vendor = vs[Number(b.dataset.v)].nombre; repintar(); };
-    });
-    engancharBase(host);
   }
 
   // ── Live o Empty shelf, en una semana saltada (Axel, 2026-11-23,
