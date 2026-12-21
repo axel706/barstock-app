@@ -33,6 +33,16 @@
 
   /* La lista */
   #dkCnt .dkn-cab { display: flex; gap: 34px; align-items: flex-end; margin: 4px 2px 18px; }
+  /* Undo restart (deshacer-reinicio.js; lámina "Counts · undo a restart",
+   * A): la tarjeta ámbar arriba de la lista, el texto a la izquierda y el
+   * botón a la derecha. El aire con la cabeza, por arriba de ella. */
+  #dkCnt .dkn-undo { display: flex; align-items: center; gap: 18px; margin: 4px 2px 0; }
+  #dkCnt .dkn-undo-tx { flex: 1; min-width: 0; }
+  #dkCnt .dkn-undo .dkn-k { color: #fcd34d; }
+  #dkCnt .dkn-undo-t { display: block; font-size: 17px; font-weight: 800; margin-top: 4px; }
+  #dkCnt .dkn-undo .dkn-p { margin-top: 4px; }
+  #dkCnt .dkn-undo .pt-btns { margin-top: 0; flex: none; }
+  #dkCnt .dkn-undo + .dkn-cab { margin-top: 18px; }
   #dkCnt .dkn-vs { font-weight: 800; font-size: 14px; margin-top: 6px; }
   #dkCnt .dkn-m b { display: block; font-size: 24px; font-weight: 850; }
   #dkCnt .dkn-m span { color: #a9bacd; font-size: 12.5px; }

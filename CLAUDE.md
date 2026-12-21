@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 249 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 250 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1994,6 +1994,29 @@ Usage). Pruebas: `test-saltar-conteo` y el último grupo de
 una semana sin fila de Pour·IQ va a la fila abierta de antes
 (`filaDelPedido`, `test-snapshot-pedido`).
 
+**Deshacer un reinicio hecho por error** (Axel, 2026-12-21, lámina
+"Counts · undo a restart", A: reinició Will's & Bill's el domingo por la
+noche con las órdenes del lunes por salir; "restaurar el conteo de cierre
+como conteo de inicio y darle skip week, sin que eso afecte las órdenes
+ya colocadas"). Una tarjeta ámbar arriba de Counts (teléfono y
+escritorio) con **Undo restart**, SÓLO cuando el ciclo abierto lo abrió
+un reinicio (`cycle_periods.origen = 'reset'`) y hay uno de antes, nada
+contado ni cerrado desde entonces, no es ya un salto, no hay un conteo en
+curso (uno en pausa sí) y existe el respaldo de ese reinicio; para quien
+tiene "Count inventory", como Skip week. Pregunta con el diálogo de Skip
+week y entonces: respalda, vuelve a poner el on hand del respaldo
+`reset-on-hand` SÓLO donde sigue en 0 (`on_hand=eq.0`), apunta la semana
+en `count_skips` con la MISMA hora del ciclo y el inicio de antes, y tira
+el conteo en pausa. **El ciclo no se mueve**: lo pedido desde el reinicio
+sigue siendo de esta semana, y el LIVE y el reparto factura↔orden siguen
+desde el ciclo de antes por el salto. Va contra el "si se pierde se
+pierde" de arriba a propósito: lo pidió para este caso, y es lo contado
+tal cual se guardó. El respaldo lo da `api/backup.js` (`reinicio`, sólo
+nombre y on hand, del guardado en los dos minutos antes del inicio, a
+quien tiene la locación; `get` sigue siendo sólo del admin). La regla y
+las palabras, `src/deshacer-reinicio.js` (`BarStockUndoRestart`), UNA
+para las dos pantallas. Prueba: `test-deshacer-reinicio`.
+
 **La cámara del escáner sólo corre mientras puede leer** (Axel,
 2026-11-23: contando por nombre el teléfono "empieza a calentarse aun
 cuando no se está usando"; lámina "Count without the camera"). Se abría a
@@ -2076,7 +2099,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 249 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 250 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

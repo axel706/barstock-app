@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261221-120252",
+    "items": [
+      "Counts: undo a cycle restart made by mistake"
+    ]
+  },
+  {
     "build": "20261221-105315",
     "items": [
       "Counts: recipes behind what keeps coming out off",
@@ -178,12 +184,6 @@
     "build": "20261216-135545",
     "items": [
       "Phone: menu bar glass a little darker (option 4)"
-    ]
-  },
-  {
-    "build": "20261216-135238",
-    "items": [
-      "Phone: clear glass menu bar, content shows through"
     ]
   }
 ]

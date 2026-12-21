@@ -45,6 +45,14 @@
     catch (e) { return { ok: false, error: String(e) }; }
   }
 
+  // Lo contado justo antes del reinicio que abrió el ciclo de ahora
+  // (api/backup.js, acción `reinicio`): sólo nombre y on hand. Lo usa
+  // Undo restart de Counts (deshacer-reinicio.js).
+  async function reinicio(inicio) {
+    try { return await call('reinicio', { locationName: locationName(), inicio }); }
+    catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+  }
+
   async function restore(backupId) {
     return await call('restore', { backupId });
   }
@@ -60,6 +68,7 @@
     'load-master': 'antes de cargar un maestro',
     'reset-on-hand': 'antes de resetear el on hand',
     'before-restore': 'antes de una restauración',
+    'before-undo-restart': 'antes de deshacer un reinicio',
     'manual': 'manual'
   };
 
@@ -103,5 +112,5 @@
     }
   }
 
-  window.BarStockBackup = { snapshot, list, restore, openRestore };
+  window.BarStockBackup = { snapshot, list, reinicio, restore, openRestore };
 })();
