@@ -113,7 +113,12 @@
   //           (toast-pours.js). Sin ella, el pour_oz guardado al emparejar.
   // casaDe:   (tipo: 'tequila'…) → la botella de la casa de la locación, o
   //           null (toast-house.js). Sin ella, sólo la de cada receta.
-  function calcular(ventas, enlaces, recetas, tamanos, pourDe, casaDe) {
+  // detalle:  opcional, (producto, de, botellas) por cada suma, con `de`
+  //           = { receta, linea, q } o { enlace, oz, q }: de qué línea o
+  //           de qué pour salió. Lo usa Counts para enseñar en qué recetas
+  //           va una botella (pour-tries.js, Axel 2026-12-21). No cambia
+  //           el resultado: sin él, todo igual que antes.
+  function calcular(ventas, enlaces, recetas, tamanos, pourDe, casaDe, detalle) {
     const porGuid = new Map((enlaces || []).map(e => [e.toast_item_guid, e]));
     const cocteles = new Map(), mods = new Map();
     // Cada receta por su nombre de Toast y por los de "Same as…" (also):
@@ -133,7 +138,8 @@
     // botellas en licor y vino (el correo de la mañana, toast-sales.js);
     // quién es licor y quién vino se decide allí, en un solo sitio. Una
     // fila sin categoría no se apunta en ninguna: no se le inventa una.
-    const sumar = (producto, fecha, botellas, de, cat) => {
+    const sumar = (producto, fecha, botellas, de, cat, info) => {
+      if (detalle && info) detalle(producto, info, botellas);
       if (!productos.has(producto)) productos.set(producto, { producto, botellas: 0, porDia: {}, de: {}, catPorDia: {} });
       const P = productos.get(producto);
       P.botellas += botellas;
@@ -164,7 +170,8 @@
             : 'No bottle chosen for "' + l.etiqueta + '" in ' + R.nombre, q);
           continue;
         }
-        sumar(p, v.business_date, q * l.oz * ML_POR_OZ / ml(p), v.toast_item_name, v.sales_category);
+        sumar(p, v.business_date, q * l.oz * ML_POR_OZ / ml(p), v.toast_item_name, v.sales_category,
+          detalle ? { receta: R, linea: l, q, venta: v } : null);
       }
     };
 
@@ -190,7 +197,8 @@
           if (m !== undefined) oz = m;
           else if (oz == null) { perder(v.toast_item_name, 'No pour for its size (' + (g || 'no group') + ')', q); continue; }
         }
-        sumar(e.item_name, v.business_date, oz == null ? q : q * oz * ML_POR_OZ / ml(e.item_name), v.toast_item_name, v.sales_category);
+        sumar(e.item_name, v.business_date, oz == null ? q : q * oz * ML_POR_OZ / ml(e.item_name), v.toast_item_name, v.sales_category,
+          detalle ? { enlace: e, oz, q, venta: v } : null);
         continue;
       }
       const R = cocteles.get(norm(v.toast_item_name));
@@ -480,7 +488,11 @@
       try { await P.cargar(); pourDe = (g) => P.ozDe(P.medidaDeGrupo(g)); }
       catch (e) { pourDe = null; }
     }
-    return Object.assign({ desde, dias, ventas }, calcular(ventas, enlaces, recetas, tamanos, pourDe, await casa()));
+    const casaDe = await casa();
+    // `entrada`: lo mismo que entró al cálculo, para quien quiera volver a
+    // pasarlo con `detalle` (pour-tries.js) sin leer otra vez.
+    return Object.assign({ desde, dias, ventas, entrada: { enlaces, recetas, tamanos, pourDe, casaDe } },
+      calcular(ventas, enlaces, recetas, tamanos, pourDe, casaDe));
   }
 
   // Los licores de la casa de la locación (toast-house.js). Si no se

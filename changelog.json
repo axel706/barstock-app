@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261221-105315",
+    "items": [
+      "Counts: recipes behind what keeps coming out off",
+      "Try a pour for a week; the next count judges it"
+    ]
+  },
+  {
     "build": "20261220-131910",
     "items": [
       "Home search: brighter, and bottle names type themselves"
@@ -177,12 +184,6 @@
     "build": "20261216-135238",
     "items": [
       "Phone: clear glass menu bar, content shows through"
-    ]
-  },
-  {
-    "build": "20261216-134259",
-    "items": [
-      "Phone: the bottom blur now starts right at the menu bar"
     ]
   }
 ]
