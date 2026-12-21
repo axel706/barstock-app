@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261221-145635",
+    "items": [
+      "Quick order shows up even when Open is empty",
+      "Quick order adds products from any vendor"
+    ]
+  },
+  {
     "build": "20261221-140006",
     "items": [
       "Review the order: one back, the total once, one Add",
@@ -179,12 +186,6 @@
     "build": "20261216-141119",
     "items": [
       "Opens faster: Excel and PDF load only when you export"
-    ]
-  },
-  {
-    "build": "20261216-135923",
-    "items": [
-      "Phone: top blur starts right at the header's edge"
     ]
   }
 ]

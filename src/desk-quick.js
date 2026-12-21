@@ -68,7 +68,7 @@
     // UNKNOWN es lo que no tiene proveedor, no uno al que se le pida.
     const vs = (QE() ? QE().proveedores() : []).filter(v => !/^unknown$/i.test(v));
     el.innerHTML = `<div class="dkq-h">Who is this quick order for?</div>
-      <div class="dkq-s">A store run or an extra delivery. Pick the vendor; next you add its products.</div>
+      <div class="dkq-s">A store run or an extra delivery. Pick the vendor; next you add products from any vendor.</div>
       <div class="dkq-vs">${vs.map(v => {
         const n = master().filter(r => mismo(r.vendor, v)).length;
         return `<button type="button" class="dkq-v" data-dkq="vendor" data-v="${esc(v)}">
@@ -81,39 +81,41 @@
   async function elegir(v) {
     const Q = QE();
     if (!Q) return;
-    const b = Q.borrador();
-    if (v !== b.vendor && b.items.length) {
-      const D = window.BarStockDialog;
-      const n = b.items.length + ' line' + (b.items.length === 1 ? '' : 's');
-      const ok = D && D.confirmar
-        ? await D.confirmar({ titulo: 'Start a quick order for ' + v + '?', cuerpo: 'An order goes to one vendor.', aviso: 'The ' + n + ' for ' + b.vendor + ' will be cleared.', ok: 'Start', cancelar: 'Keep ' + b.vendor, peligro: true })
-        : window.confirm('Clear the ' + n + ' for ' + b.vendor + '?');
-      if (!ok) return;
-    }
+    // Cambiar de proveedor ya no borra las líneas: pasan al nuevo
+    // (mobile-quick.cambiarVendor), así que no hay nada que preguntar.
     Q.elegirVendor(v);
     _q = ''; _live = null;
     _paso = 2;
     pintar();
   }
 
-  // ── Paso 2: sus productos, su orden ──
+  // ── Paso 2: los productos, su orden ──
+  // De TODOS los proveedores (Axel, 2026-12-21, lámina "Quick order ·
+  // always there, any vendor", B): arriba los del elegido, que son casi
+  // todo un quick order, y debajo "Other vendors". La orden va igual al
+  // elegido; cada producto dice de qué proveedor suele venir.
+  const delElegido = (r) => mismo(r.vendor, vendor());
   function productos() {
-    const v = vendor();
     const t = _q.trim().toLowerCase();
-    return master()
-      .filter(r => mismo(r.vendor, v))
-      .filter(r => !t || String(r.item || '').toLowerCase().includes(t) || String(r.code || '').toLowerCase().includes(t))
-      .sort((a, b) => String(a.item || '').localeCompare(String(b.item || '')));
+    const porNombre = (a, b) => String(a.item || '').localeCompare(String(b.item || ''));
+    const ps = master()
+      .filter(r => r && r.item)
+      .filter(r => !t || String(r.item || '').toLowerCase().includes(t) || String(r.code || '').toLowerCase().includes(t));
+    return ps.filter(delElegido).sort(porNombre).concat(ps.filter(r => !delElegido(r)).sort(porNombre));
   }
   function filasProductos() {
     const ps = productos();
     const en = new Map(lineas().map(x => [x.item, x]));
-    if (!ps.length) return `<p class="dkq-nada">${_q.trim() ? 'Nothing in ' + esc(vendor()) + ' matches that.' : esc(vendor()) + ' has no products yet.'}</p>`;
+    if (!ps.length) return `<p class="dkq-nada">${_q.trim() ? 'Nothing matches that.' : 'No products yet.'}</p>`;
+    const nSuyos = ps.filter(delElegido).length, nOtros = ps.length - nSuyos;
+    const cuenta = (n) => n + ' product' + (n === 1 ? '' : 's');
     return ps.map((r, i) => {
       const x = en.get(r.item);
       const par = num(r.suggested);
-      return `<button type="button" class="dkq-p${x ? ' en' : ''}" data-dkq="anadir" data-i="${i}">
-        <span class="dkq-pn">${esc(r.item)}<small>${n2(r.onHand)}${par ? ' of ' + n2(par) : ''} on hand</small></span>
+      const cab = i === 0 && nSuyos ? `<div class="dkq-k">${esc(vendor())} · ${cuenta(nSuyos)}</div>`
+        : i === nSuyos ? `<div class="dkq-k">Other vendors · ${cuenta(nOtros)}</div>` : '';
+      return cab + `<button type="button" class="dkq-p${x ? ' en' : ''}" data-dkq="anadir" data-i="${i}">
+        <span class="dkq-pn">${esc(r.item)}<small>${n2(r.onHand)}${par ? ' of ' + n2(par) : ''} on hand${r.vendor ? ' · <u>' + esc(r.vendor) + '</u>' : ''}</small></span>
         <span class="dkq-pp">${num(r.value) > 0 ? money(r.value) : 'no price'}</span>
         <span class="dkq-pa">${x ? 'added · ' + n2(x.qty) : ''}</span>
         <span class="dkq-mas" aria-hidden="true"><i class="ti ti-plus"></i></span></button>`;
@@ -123,10 +125,9 @@
     const col = _caja.querySelector('#dkqCol');
     if (_col) return _col.pintar(col);
     const v = vendor();
-    const total = master().filter(r => mismo(r.vendor, v)).length;
+    // La cuenta va dentro de la lista (filasProductos): una por grupo.
     col.innerHTML = `<div class="dkq-cab"><span class="dkq-vlg">${logo(v)}</span><span><b>${esc(v)}</b><small>${esc(entrega(v))}</small></span></div>
-      <label class="dkq-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="dkqQ" type="search" autocomplete="off" spellcheck="false" placeholder="Search ${esc(v)} products…" value="${esc(_q)}"></label>
-      <div class="dkq-k">${esc(v)} · ${total} product${total === 1 ? '' : 's'}</div>
+      <label class="dkq-busca"><i class="ti ti-search" aria-hidden="true"></i><input id="dkqQ" type="search" autocomplete="off" spellcheck="false" placeholder="Search all products…" value="${esc(_q)}"></label>
       <div class="dkq-ps" id="dkqPs">${filasProductos()}</div>`;
   }
   function repintarProductos() {

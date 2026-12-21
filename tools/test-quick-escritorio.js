@@ -99,11 +99,17 @@ function entorno() {
   prueba('paso 1: una tarjeta por proveedor, sin UNKNOWN', caja.dataset.paso === '1' && cartas.join(',') === 'LOOP,SOUTHERN,BREAKTHRU', cartas.join(','));
   prueba('   con cuántos productos y su entrega', /3 products · Wed 4 PM/.test(txt(p1.querySelector('[data-v="SOUTHERN"]'))), txt(p1.querySelector('[data-v="SOUTHERN"]')));
 
-  grupo('2. Paso 2: los productos de ese proveedor, a la vista');
+  grupo('2. Paso 2: los productos, los de ese proveedor primero');
   p1.querySelector('[data-v="SOUTHERN"]').click(); await esperar(20);
   prueba('"Orders › Q-O › SOUTHERN", paso 2', caja.dataset.paso === '2' && titulo() === 'Orders › Q-O › SOUTHERN', titulo());
   const prods = () => [...D.querySelectorAll('#dkqPs .dkq-p')];
-  prueba('sólo los de SOUTHERN, en orden, sin tocar nada', prods().map(b => txt(b.querySelector('.dkq-pn')).replace(/\d.*$/, '').trim()).join('|') === "Aperol|Kamora|Tito's Vodka", prods().map(b => txt(b)).join(' / '));
+  // Axel, 2026-12-21, lámina "Quick order · always there, any vendor", B:
+  // de todos los proveedores, los del elegido arriba y "Other vendors" abajo.
+  prueba('los de SOUTHERN primero y luego los demás, en orden, sin tocar nada', prods().map(b => txt(b.querySelector('.dkq-pn')).replace(/\d.*$/, '').trim()).join('|') === "Aperol|Kamora|Tito's Vodka|Bulleit", prods().map(b => txt(b)).join(' / '));
+  const ks = [...D.querySelectorAll('#dkqPs .dkq-k')].map(k => txt(k));
+  prueba('   con su cuenta en cada grupo', ks.join('|') === 'SOUTHERN · 3 products|Other vendors · 1 product', ks.join('|'));
+  prueba('   y cada uno dice de qué proveedor suele venir', /BREAKTHRU/.test(txt(prods()[3].querySelector('.dkq-pn small'))));
+  prueba('   buscando en todos', D.getElementById('dkqQ').placeholder === 'Search all products…');
   prods()[1].click(); prods()[1].click(); await esperar(5);
   const lin = () => [...D.querySelectorAll('#dkqLineas .dkq-l')];
   prueba('+ añade y otra vez suma: Kamora × 2', lin().length === 1 && /Kamora/.test(txt(lin()[0])) && lin()[0].querySelector('[data-dkq="cant"]').value === '2');
@@ -133,11 +139,14 @@ function entorno() {
   const QE = w.BarStockMobileQuick.escritorio;
   const b = QE.borrador();
   prueba('mismo proveedor y mismas líneas, con la forma de siempre (qty, toOrder, orderOverride, finalOrder)', b.vendor === 'SOUTHERN' && b.items.length === 2 && b.items.every(x => x.qty === x.toOrder && x.qty === x.orderOverride && x.qty === x.finalOrder && x.quickOrder));
-  w.BarStockDialog = { confirmar: async () => false };
+  let preguntas = 0;
+  w.BarStockDialog = { confirmar: async () => { preguntas++; return false; } };
   caja.dataset.paso = '1'; w.BarStockDeskQuick.paso1(); await esperar(5);
   D.querySelector('#dkqP1 [data-v="BREAKTHRU"]').click(); await esperar(10);
-  prueba('cambiar de proveedor con líneas pregunta, y sin confirmar no las borra', QE.borrador().vendor === 'SOUTHERN' && QE.borrador().items.length === 2);
-  w.BarStockDeskQuick.paso2(); await esperar(10);
+  prueba('cambiar de proveedor con líneas no pregunta: las pasa al nuevo', preguntas === 0 && QE.borrador().vendor === 'BREAKTHRU' && QE.borrador().items.length === 2 && QE.borrador().items.every(x => x.vendor === 'BREAKTHRU'));
+  caja.dataset.paso = '1'; w.BarStockDeskQuick.paso1(); await esperar(5);
+  D.querySelector('#dkqP1 [data-v="SOUTHERN"]').click(); await esperar(10);
+  prueba('   y de vuelta, las mismas líneas', QE.borrador().vendor === 'SOUTHERN' && QE.borrador().items.length === 2 && QE.borrador().items.every(x => x.vendor === 'SOUTHERN'));
 
   grupo('4. "Count in Live now?" antes de revisar');
   const pie = () => D.getElementById('dkqPie');

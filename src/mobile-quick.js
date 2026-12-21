@@ -124,18 +124,38 @@
 
   // ── El catálogo ──────────────────────────────────────────────────────
   //
-  // Se busca sobre el catálogo del proveedor elegido. Sin texto no se
-  // enseña nada: la lista entera son cientos de botellas y desplazarla
-  // con el pulgar es peor que teclear tres letras.
+  // Se busca sobre TODO el catálogo de la locación, no sólo el del
+  // proveedor elegido (Axel, 2026-12-21, lámina "Quick order · always
+  // there, any vendor", B): en un store run se compra de todo, y la orden
+  // va igual a UN proveedor, el elegido. Primero lo del elegido —casi
+  // todo un quick order sigue siendo suyo— y debajo "Other vendors".
+  // Sin texto no se enseña nada: la lista entera son cientos de botellas
+  // y desplazarla con el pulgar es peor que teclear tres letras.
+  const esDelElegido = (r) => String(r.vendor || '').toUpperCase() === String(_vendor || '').toUpperCase();
   function resultados() {
     const t = _busca.trim().toLowerCase();
     if (t.length < 2) return [];
-    const v = String(_vendor || '').toUpperCase();
-    return master()
-      .filter(r => String(r.vendor || '').toUpperCase() === v)
+    const hallados = master()
+      .filter(r => r && r.item)
       .filter(r => String(r.item || '').toLowerCase().includes(t) ||
-                   String(r.code || '').toLowerCase().includes(t))
-      .slice(0, 8);
+                   String(r.code || '').toLowerCase().includes(t));
+    const porNombre = (a, b) => String(a.item).localeCompare(String(b.item));
+    return hallados.filter(esDelElegido).sort(porNombre)
+      .concat(hallados.filter(r => !esDelElegido(r)).sort(porNombre))
+      .slice(0, 10);
+  }
+
+  // Cambiar de proveedor ya NO vacía las líneas: pasan al nuevo. Antes una
+  // orden sólo podía llevar productos de su proveedor y cambiarlo era
+  // empezar otra; ahora el proveedor es a quién va la orden, y lo que ya
+  // apuntaste se queda (lámina "Quick order · always there, any vendor").
+  // Cada línea lleva el proveedor de la orden (linea()), así que se
+  // reescribe en todas.
+  function cambiarVendor(v) {
+    if (!v || v === _vendor) return;
+    _vendor = v;
+    _items.forEach(x => { x.vendor = v; });
+    _elegido = null; _busca = ''; _fallo = '';
   }
 
   function agregar() {
@@ -425,7 +445,7 @@
             '</div>'
           : '<input class="m-qk-campo m-qk-busca" id="mqFind" type="search"' +
               ' inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"' +
-              ' placeholder="Search ' + esc(_vendor) + '…" value="' + esc(_busca) + '">') +
+              ' placeholder="Search all products…" value="' + esc(_busca) + '">') +
 
         '<div id="mqRes">' + listaRes(res) + '</div>' +
 
@@ -502,15 +522,26 @@
   function listaRes(res) {
     if (_elegido || !res.length) {
       return (!_elegido && _busca.trim().length >= 2)
-        ? '<div class="m-qk-nada">Nothing in ' + esc(_vendor) + ' matches that.</div>'
+        ? '<div class="m-qk-nada">Nothing matches that.</div>'
         : '';
     }
-    return '<div class="m-qk-res">' + res.map((r, i) =>
+    // Los del proveedor elegido bajo su nombre y el resto bajo "Other
+    // vendors" (resultados() ya viene en ese orden); cada uno dice de
+    // qué proveedor suele venir.
+    let grupo = null;
+    return '<div class="m-qk-res">' + res.map((r, i) => {
+      const g = esDelElegido(r) ? 'suyo' : 'otros';
+      const cab = g !== grupo
+        ? '<div class="m-qk-grupo">' + esc(g === 'suyo' ? _vendor : 'Other vendors') + '</div>' : '';
+      grupo = g;
+      return cab +
       '<button type="button" data-qr="' + i + '">' +
         '<span class="n">' + esc(r.item) + '</span>' +
-        '<span class="s">' + (r.code ? esc(r.code) + ' · ' : '') +
+        '<span class="s">' + (r.vendor ? '<u>' + esc(r.vendor) + '</u> · ' : '') +
+          (r.code ? esc(r.code) + ' · ' : '') +
           (num(r.value) > 0 ? money(r.value) : 'no price') + '</span>' +
-      '</button>').join('') + '</div>';
+      '</button>';
+    }).join('') + '</div>';
   }
 
   // El valor de los dos campos de fecha y hora, en el formato que
@@ -532,29 +563,11 @@
     if (M() && M().alVolver) M().alVolver(host, () => { if (M()) M().ir('orders'); });
 
     host.querySelectorAll('[data-qv]').forEach(b => {
-      b.onclick = async () => {
+      b.onclick = () => {
         if (b.dataset.qv === _vendor) return;
-        // Cambiar de proveedor VACÍA las líneas. Una orden es a un
-        // proveedor; mezclarlas mandaría a SOUTHERN una botella que
-        // compraste en BREAKTHRU.
-        if (_items.length) {
-          const D = window.BarStockDialog;
-          const n = _items.length + ' line' + (_items.length === 1 ? '' : 's');
-          const ok = (D && D.confirmar)
-            ? await D.confirmar({
-                titulo: 'Switch to ' + b.dataset.qv + '?',
-                cuerpo: 'An order goes to one vendor.',
-                aviso: 'The ' + n + ' you added will be cleared.',
-                ok: 'Switch', cancelar: 'Stay here', peligro: true
-              })
-            : window.confirm('Switch to ' + b.dataset.qv + '? The ' + n +
-                             ' you added will be cleared.');
-          if (!ok) return;
-        }
-        _vendor = b.dataset.qv;
-        _items = [];
-        _deLista = null;
-        _elegido = null; _busca = ''; _fallo = '';
+        // Las líneas se quedan y pasan al nuevo (cambiarVendor). Ya no
+        // se pregunta: no se pierde nada.
+        cambiarVendor(b.dataset.qv);
         repintar();
       };
     });
@@ -681,12 +694,9 @@
   const escritorio = {
     borrador: () => ({ vendor: _vendor, items: _items, cuando: _cuando, nota: _nota }),
     proveedores,
-    // Cambiar de proveedor vacía las líneas (una orden es a un
-    // proveedor); quien llama pregunta antes si las hay.
-    elegirVendor(v) {
-      if (v === _vendor) return;
-      _vendor = v; _items = []; _deLista = null; _elegido = null; _busca = ''; _fallo = '';
-    },
+    // Cambiar de proveedor deja las líneas y las pasa al nuevo
+    // (cambiarVendor, lámina "Quick order · always there, any vendor").
+    elegirVendor(v) { cambiarVendor(v); },
     // Una botella más de un producto del catálogo: si ya está, +1.
     anadir(r, cant) {
       const ya = _items.find(x => x.item === r.item);

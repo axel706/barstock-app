@@ -164,7 +164,7 @@ function anadir(w, host, texto_, cant, precio) {
   return true;
 }
 
-console.log('\nel buscador pide dos letras y solo mira el proveedor elegido');
+console.log('\nel buscador pide dos letras y busca en TODOS los proveedores');
 {
   const { w, host } = pantalla();
   // Arranca en el primer proveedor de la lista de la app.
@@ -179,10 +179,34 @@ console.log('\nel buscador pide dos letras y solo mira el proveedor elegido');
   f.dispatchEvent(new w.Event('input'));
   ok('con dos ya busca', !!host.querySelector('[data-qr]'));
 
+  // Axel, 2026-12-21, lámina "Quick order · always there, any vendor", B:
+  // una quick order mezcla productos de cualquier proveedor; la orden va
+  // igual al elegido.
   f.value = 'prosecco';
   f.dispatchEvent(new w.Event('input'));
-  ok('y no cuela una botella de otro proveedor', !host.querySelector('[data-qr]'),
+  ok('encuentra una botella de otro proveedor', /Prosecco Nino/.test((host.querySelector('[data-qr="0"]') || {}).textContent || ''),
      'Prosecco es de SOUTHERN y estamos en LOOP');
+  ok('bajo "Other vendors", diciendo de quién es',
+     /Other vendors/.test((host.querySelector('.m-qk-grupo') || {}).textContent || '') &&
+     /SOUTHERN/.test((host.querySelector('[data-qr="0"] .s') || {}).textContent || ''));
+
+  // "o" casa con Tito's (LOOP), Bulleit (LOOP), Prosecco, Cointreau y
+  // Canyon Oaks (SOUTHERN): primero los del elegido.
+  f.value = 'o';
+  f.dispatchEvent(new w.Event('input'));
+  f.value = 'on';
+  f.dispatchEvent(new w.Event('input'));
+  const grupos = [...host.querySelectorAll('.m-qk-grupo')].map(g => g.textContent);
+  const nombres = [...host.querySelectorAll('[data-qr] .n')].map(n => n.textContent);
+  ok('los del elegido primero, y luego los demás',
+     grupos.join('|') === 'LOOP|Other vendors' && nombres.indexOf('Bulleit Bourbon') < nombres.indexOf('Canyon Oaks Chard'),
+     grupos.join('|') + ' · ' + nombres.join(', '));
+
+  // Y entra en la orden de LOOP, con el proveedor de la orden.
+  anadir(w, host, 'prosecco', 1);
+  const b = w.BarStockMobileQuick.escritorio.borrador();
+  ok('se añade a la orden del elegido', b.items.length === 1 && b.items[0].item === 'Prosecco Nino' && b.items[0].vendor === 'LOOP',
+     JSON.stringify(b.items.map(x => [x.item, x.vendor])));
 }
 
 // Sin "Money" (Axel, 2026-12-03, lámina A: "solo botellas en la orden";
@@ -291,19 +315,21 @@ console.log('\nlo que se guarda sale del constructor del escritorio');
     ok('ni se mando a ninguna seccion', w.__secciones.length === 0);
   }
 
-  console.log('\ncambiar de proveedor vacia las lineas');
+  // Ya no las vacía (lámina "Quick order · always there, any vendor"):
+  // pasan al nuevo proveedor, sin preguntar.
+  console.log('\ncambiar de proveedor deja las lineas y las pasa al nuevo');
   {
     const { w, host } = pantalla();
     anadir(w, host, 'tito', 2);
-    w.confirm = () => false;
+    let preguntas = 0;
+    w.confirm = () => { preguntas++; return false; };
+    w.BarStockDialog = { confirmar: async () => { preguntas++; return false; } };
     chip(host, 'SOUTHERN').click();
-    ok('si dices que no, no cambia', !!(chip(host, 'LOOP') || {}).classList.contains('on'));
+    ok('cambia, sin preguntar', !!(chip(host, 'SOUTHERN') || {}).classList.contains('on') && preguntas === 0, 'preguntas: ' + preguntas);
     ok('y las lineas siguen', !!host.querySelector('.m-qk-l'));
-    w.confirm = () => true;
-    chip(host, 'SOUTHERN').click();
-    ok('si dices que si, cambia', !!(chip(host, 'SOUTHERN') || {}).classList.contains('on'));
-    ok('y se vacian', !host.querySelector('.m-qk-l'),
-       'una orden es a UN proveedor');
+    const b = w.BarStockMobileQuick.escritorio.borrador();
+    ok('con el nuevo proveedor', b.items.length === 1 && b.items.every(x => x.vendor === 'SOUTHERN'),
+       JSON.stringify(b.items.map(x => x.vendor)));
   }
 
   console.log('\nvolver no pierde el borrador; colocar si lo tira');
