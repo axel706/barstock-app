@@ -182,6 +182,23 @@ window.BarStockGuest = { puede: () => true, nombre: () => 'Axel' };
 const h4 = PT.htmlProducto(Object.assign({}, baseD, { sinTabla: true }), PT.inicial(baseD), { base: { ciclos: CIC, filas: [] } });
 prueba('sin la migración 063: se mira, no se prueba, y se dice', !h4.puedeProbar && /migration 063/.test(h4.html));
 
+// La semana con fechas (Axel, 2026-12-22: "AT THAT WEEK… es confuso").
+const r21 = PT.rangoDe(CIC.find(c => c.id === 'c21')), r35 = PT.rangoDe(CIC.find(c => c.id === 'c35'));
+prueba('la semana del conteo: Dec 14–20 (los días de negocio, corte 4 AM)', r21 && r21.corto === 'Dec 14–20' && r21.largo === 'from Dec 14 to 20', JSON.stringify(r21));
+prueba('entre dos meses: Dec 28–Jan 3', r35 && r35.corto === 'Dec 28–Jan 3' && r35.largo === 'from Dec 28 to Jan 3', JSON.stringify(r35));
+const dR = Object.assign({}, baseD, { rango: r21 });
+const h5 = PT.htmlProducto(dR, PT.inicial(dR), { base: { ciclos: CIC, filas: [] } });
+prueba('la pantalla dice las fechas y ya no "that week"', !/that week/.test(h5.html) && /What uses it · Dec 14–20/.test(h5.html)
+  && /used <b>14\.4 bottles<\/b> from Dec 14 to 20\./.test(h5.html) && /284 open-bar packages sold Dec 14–20/.test(h5.html) && /Selling like Dec 14–20, this takes about/.test(h5.html), h5.html.replace(/\s+/g, ' ').slice(0, 400));
+const enc = (h) => (h.match(/class="on" data-pt-modo="(\w+)"/g) || []).map(x => x.replace(/.*="(\w+)"$/, '$1'));
+prueba('One step encendido con el paso sugerido', enc(h5.html).join() === 'paso', enc(h5.html).join());
+const stC = Object.assign({}, PT.inicial(dR, 'conteo'));
+prueba('What the count says encendido con lo que dice el conteo', enc(PT.htmlProducto(dR, stC, { base: { ciclos: CIC, filas: [] } }).html).join() === 'conteo');
+const stM = PT.mover(dR, PT.inicial(dR), 'line:11', 1);
+prueba('movidas las onzas a mano: ningún chip encendido', enc(PT.htmlProducto(dR, stM, { base: { ciclos: CIC, filas: [] } }).html).length === 0);
+const stV = PT.mover(dR, stM, 'line:11', -1);
+prueba('de vuelta al paso sugerido: One step otra vez', enc(PT.htmlProducto(dR, stV, { base: { ciclos: CIC, filas: [] } }).html).join() === 'paso');
+
 grupo('7 · Lo que escribe');
 prueba('sólo toast_recipe_lines, toast_item_links y recipe_tries', !/live_expected\?[^'"]*PATCH|inventory_snapshots|count_corrections|on_hand/.test(SRC)
   && /toast_recipe_lines\?id=eq/.test(SRC) && /toast_item_links\?location_id=eq/.test(SRC) && /'recipe_tries'/.test(SRC));
@@ -254,6 +271,7 @@ function montarDom(cuerpo, modulos) {
     prueba('Keeps happening: la fila se toca y lleva su línea', !!fila && /Try a pour/.test(fila.textContent) && /used 14\.4 · Live says 7\.2/.test(fila.textContent), fila && fila.textContent.replace(/\s+/g, ' '));
     fila.click(); await esperar(60);
     prueba('abre su pantalla, con el nombre en la banda', banda.titulo === 'Smirnoff Vanilla Vodka' && !!D.querySelector('.m-pt'));
+    prueba('nombra la semana con sus fechas', /What uses it · Dec 15–21/.test(D.querySelector('.m-pt').textContent) && !/that week/.test(D.querySelector('.m-pt').textContent));
     const btn = D.getElementById('mcTry');
     prueba('Try this week, listo con el paso sugerido', !!btn && !btn.disabled && /1\.25 oz/.test(D.querySelector('.m-pt').textContent));
     D.querySelector('[data-pt-step="line:11:1"]').click();
