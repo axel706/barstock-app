@@ -267,6 +267,24 @@
     return p;
   }
 
+  // Los días de la semana de un ciclo, con nombre (Axel, 2026-12-22,
+  // lámina "Counts · naming the week", A: "that week" no decía cuál;
+  // ahora las fechas, que siguen claras en un conteo viejo): los días de
+  // negocio que usa usosDelCiclo, del siguiente al conteo que lo abrió al
+  // del conteo que lo cerró. corto "Dec 14–20" (o "Nov 30–Dec 6"), largo
+  // "Dec 14 to 20" (o "Nov 30 to Dec 6").
+  function rangoDe(ciclo) {
+    const T = U();
+    if (!ciclo || !T || !T.diaDeNegocio) return null;
+    const masUno = (d) => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+    const a = masUno(T.diaDeNegocio(ciclo.cycle_start)), b = T.diaDeNegocio(ciclo.cycle_end);
+    const f = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const fa = f(a), fb = f(b);
+    const mismoMes = a.slice(0, 7) === b.slice(0, 7);
+    const finCorto = mismoMes ? String(Number(b.slice(8, 10))) : fb;
+    return { desde: a, hasta: b, corto: a === b ? fa : fa + '–' + finCorto, largo: a === b ? 'on ' + fa : 'from ' + fa + ' to ' + finCorto };
+  }
+
   // Lo de un producto en el reporte de un conteo: base es la de
   // count-report.lista() (sus ciclos y filas), rep el reporte.
   function filaDe(base, cicloId, item) {
@@ -285,7 +303,7 @@
       item, ciclo, vendido: r1(vendido), dif: r1(dif), usado: r1(vendido - dif), difs: reinc ? reinc.difs : [r1(dif)],
       lado: dif < 0 ? 'corto' : 'mas', usos,
       mirar: mirarPrimero(ciclo.unconverted, usos, item), openBar: openBar(ciclo.unconverted),
-      pruebas: pruebasDe(item), sinTabla: _sinTabla
+      pruebas: pruebasDe(item), sinTabla: _sinTabla, rango: rangoDe(ciclo)
     };
   }
 
@@ -447,10 +465,12 @@
     const puedeProbar = !ab && !d.mirar.length && puede() && !d.sinTabla;
     const tocables = d.usos.filter(u => editable(u) && u.q > 0);
     const borr = st.borrador || {};
+    // Cómo se nombra la semana: las fechas del conteo; sin ellas, como antes.
+    const R = d.rango || { corto: 'that week', largo: 'that week' };
 
     let h = `<div class="pt-car ${corto ? 'am' : 'ok'}">
       <div class="pt-big ${corto ? 'am' : 'ok'}">${esc(firma(d.dif))}</div>
-      <p class="pt-p">The count says the bar used <b>${esc(n1(d.usado))} bottle${d.usado === 1 ? '' : 's'}</b> that week. What Toast sold takes <b>${esc(n1(d.vendido))}</b>${d.vendido > 0 && d.usado / d.vendido >= 1.6 ? ': about ' + esc(n1(d.usado / d.vendido)) + ' times as much went out' : ''}.</p>
+      <p class="pt-p">The count says the bar used <b>${esc(n1(d.usado))} bottle${d.usado === 1 ? '' : 's'}</b> ${esc(R.largo)}. What Toast sold takes <b>${esc(n1(d.vendido))}</b>${d.vendido > 0 && d.usado / d.vendido >= 1.6 ? ': about ' + esc(n1(d.usado / d.vendido)) + ' times as much went out' : ''}.</p>
       ${barras}</div>`;
 
     if (ab) h += `<div class="pt-car sky"><div class="pt-k sky">${ab.veredicto ? 'The try, one count later' : 'Trying now'}</div>${htmlPrueba(ab, puede())}
@@ -459,12 +479,12 @@
     if (d.mirar.length) {
       const tot = d.mirar.reduce((t, x) => t + x.botellas, 0);
       h += `<div class="pt-car am"><div class="pt-k am">Look here first · ${d.mirar.length} drink${d.mirar.length === 1 ? '' : 's'}</div>
-        <p class="pt-p">Toast sold ${d.mirar.length === 1 ? 'this' : 'these'} that week and Live took ${d.mirar.length === 1 ? 'it' : 'them'} from no bottle.</p>
+        <p class="pt-p">Toast sold ${d.mirar.length === 1 ? 'this' : 'these'} ${esc(R.corto)} and Live took ${d.mirar.length === 1 ? 'it' : 'them'} from no bottle.</p>
         ${d.mirar.map(x => `<div class="pt-rc"><div class="n"><b>${esc(x.nombre)}</b><small>${esc(n1(x.unidades))} sold · ${x.vacia ? 'its recipe is empty' : 'no recipe matched. You have "' + esc(x.como) + '"'}</small></div></div>`).join('')}
         <div class="pt-wy a">If ${d.mirar.length === 1 ? 'it uses' : 'they use'} ${esc(d.item)} like ${esc(d.mirar.map(x => x.como).filter((v, i, a) => a.indexOf(v) === i).join(' and '))}, ${d.mirar.length === 1 ? 'it\'s' : 'they\'re'} about <b>${esc(n1(tot))} bottles</b> of the ${esc(n1(Math.abs(d.dif)))}. A pour change wouldn't fix this, so there's nothing to try until they take from a bottle.</div>
         ${o.recetas ? '<div class="pt-btns"><button type="button" class="pt-btn az" data-pt-recetas="1">Open Recipes</button></div>' : '<p class="pt-p gr">Fix them in Settings › Toast › Recipes on the phone.</p>'}</div>`;
     }
-    if (d.openBar > 0) h += `<div class="pt-wy gx">${esc(n1(d.openBar))} open-bar packages sold that week take from no bottle (Toast sells them per person). They may be part of any gap.</div>`;
+    if (d.openBar > 0) h += `<div class="pt-wy gx">${esc(n1(d.openBar))} open-bar packages sold ${esc(R.corto)} take from no bottle (Toast sells them per person). They may be part of any gap.</div>`;
 
     // Las recetas y pours que la usan.
     const filas = d.usos.map(u => {
@@ -485,11 +505,17 @@
       return `<div class="pt-rc"><div class="n"><b>${esc(u.receta)}</b><small>${esc(sub)}</small></div>${der}</div>`;
     }).join('');
     const ef = puedeProbar ? efecto(d.usos, borr, d.item) : 0;
+    // El chip encendido es el que dice el borrador: movidas las onzas a
+    // mano, ninguno (Axel, 2026-12-22, con la captura de Triage Vanilla:
+    // "One step" seguía encendido con 1 → 2 oz).
+    const mismo = (a, b) => { const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+      return ka.length === kb.length && ka.every((k, i) => k === kb[i] && Math.abs(num(a[k]) - num(b[k])) < 1e-9); };
+    const modoOn = (m) => (st.modo || 'paso') === m && mismo(borr, sugerir(d.usos, d.dif, m));
     const hayPours = d.usos.some(u => u.kind === 'pour');
-    h += `<div class="pt-car"><div class="pt-k">What uses it · that week</div>
-      ${puedeProbar && tocables.length ? `<div class="pt-seg"><button type="button" class="${st.modo !== 'conteo' ? 'on' : ''}" data-pt-modo="paso">One step · ${corto ? '+' : '−'}0.25 oz</button><button type="button" class="${st.modo === 'conteo' ? 'on' : ''}" data-pt-modo="conteo">What the count says</button></div>` : ''}
-      ${filas || '<p class="pt-p gr">Nothing Toast sold took from it that week.</p>'}
-      ${puedeProbar && ef ? `<div class="pt-wy s">At that week's sales this takes about <b>${esc(n1(Math.abs(ef)))} ${ef > 0 ? 'more' : 'fewer'} bottle${Math.abs(ef) === 1 ? '' : 's'}</b> a week, of the ${esc(n1(Math.abs(d.dif)))} ${corto ? 'short' : 'over'}. The next count says whether it worked.</div>` : ''}
+    h += `<div class="pt-car"><div class="pt-k">What uses it · ${esc(R.corto)}</div>
+      ${puedeProbar && tocables.length ? `<div class="pt-seg"><button type="button" class="${modoOn('paso') ? 'on' : ''}" data-pt-modo="paso">One step · ${corto ? '+' : '−'}0.25 oz</button><button type="button" class="${modoOn('conteo') ? 'on' : ''}" data-pt-modo="conteo">What the count says</button></div>` : ''}
+      ${filas || '<p class="pt-p gr">Nothing Toast sold took from it ${esc(R.corto)}.</p>'}
+      ${puedeProbar && ef ? `<div class="pt-wy s">Selling like ${esc(R.corto)}, this takes about <b>${esc(n1(Math.abs(ef)))} ${ef > 0 ? 'more' : 'fewer'} bottle${Math.abs(ef) === 1 ? '' : 's'}</b> a week, of the ${esc(n1(Math.abs(d.dif)))} ${corto ? 'short' : 'over'}. The next count says whether it worked.</div>` : ''}
       ${hayPours ? '<div class="pt-wy gx">Bar pours (Single, Up/Rx…) are the same for every bottle (Settings › Toast › Pours), so they aren\'t changed from here.</div>' : ''}
       ${puedeProbar && tocables.length ? '<p class="pt-p gr">Trying changes the recipes in BarStock only; Toast doesn\'t keep recipes. Live and Running out use the new ounces from now, and the app remembers what they were.</p>' : ''}
       ${!puede() ? '<p class="pt-p gr">Only someone who can edit recipes can try a pour.</p>' : ''}
@@ -540,7 +566,7 @@
     // las cuentas (las prueba tools/test-pour-tries.js)
     juntarUsos, sumarSinVentas, mirarPrimero, openBar, sugerir, efecto, veredicto, cicloQueJuzga, linea, seParece, nucleo,
     // leer y escribir
-    leerPruebas, producto, trend, abiertas, probar, decidir, puede, pruebas: () => _pruebas, sinTabla: () => _sinTabla,
+    leerPruebas, producto, trend, rangoDe, abiertas, probar, decidir, puede, pruebas: () => _pruebas, sinTabla: () => _sinTabla,
     // pintar
     htmlProducto, htmlTrying, htmlLinea, mover, inicial,
     PASO, PASO_COPA, VEREDICTO, DECISIONES
