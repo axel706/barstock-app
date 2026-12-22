@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261221-194311",
+    "items": [
+      "Counts: a product's week shows its dates",
+      "Pour chips light only when they match"
+    ]
+  },
+  {
     "build": "20261221-145635",
     "items": [
       "Quick order shows up even when Open is empty",
@@ -180,12 +187,6 @@
     "build": "20261216-141305",
     "items": [
       "Opens faster: your phone keeps the app's files"
-    ]
-  },
-  {
-    "build": "20261216-141119",
-    "items": [
-      "Opens faster: Excel and PDF load only when you export"
     ]
   }
 ]

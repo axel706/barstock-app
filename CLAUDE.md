@@ -1391,7 +1391,12 @@ sección de hoy vive tal cual dentro del armazón.
   con `seAleja`: worked (¿es la receta o es overpour?), better (otro
   paso), same (no acercó ni la mitad de lo que debía: deshacer, overpour
   o merma) o past (volver). Deshacer no pisa lo cambiado a mano después.
-  Toast no guarda recetas: nada cambia en Toast. Todo en
+  Toast no guarda recetas: nada cambia en Toast. La semana se nombra con
+  sus FECHAS, nunca "that week" (Axel, 2026-12-22, "es confuso"; lámina
+  "Counts · naming the week", A): `rangoDe(ciclo)` da "Dec 14–20" (o
+  "Dec 28–Jan 3"), los días de negocio del ciclo. El chip "One step" o
+  "What the count says" se enciende sólo si el borrador es justo lo que
+  sugiere ese modo; movidas las onzas a mano, ninguno. Todo en
   `src/pour-tries.js` (cuentas, escrituras y el dibujo, UNO para las dos
   pantallas). Prueba: `test-pour-tries`.
   **Exportar un conteo, PDF y Excel** (Axel, 2026-12-07, lámina "Count
