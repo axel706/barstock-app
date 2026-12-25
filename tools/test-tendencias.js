@@ -97,7 +97,7 @@ grupo('Seasons');
   const { T, c } = motor(datos([BULLEIT, EVENTO, APEROL]));
   const t = c.temporadas[0];
   prueba('Aperol, de abril a julio', c.temporadas.length === 1 && t.producto === 'Aperol Aperitivo' && T.mesesTxt(t) === 'April to July', JSON.stringify(c.temporadas));
-  prueba('dice cuánto y qué orden llevará más', T.textoTemporada(t).b === 'April to July, about 2.8× the rest of its year.' && T.textoTemporada(t).p === 'The last order in March will suggest about 1 extra.', JSON.stringify(T.textoTemporada(t)));
+  prueba('dice los meses y qué orden llevará más', T.textoTemporada(t).b === 'Up in April to July.' && T.textoTemporada(t).p === 'The last order in March will suggest about 1 extra.', JSON.stringify(T.textoTemporada(t)));
   prueba('empieza el año que viene', T.empieza(t, '2026-12-25') === '2027-04-01' && T.empieza(t, '2027-03-29') === '2027-04-01' && T.empieza(t, '2027-04-02') === '2028-04-01');
   const jun = motor(datos([APEROL], { toast: { lunes: LUNES, dias: Array(N).fill(0).map((x, i) => (i >= 30 ? 7 : 0)) } })).c;
   prueba('sin un año de ventas no hay temporadas, y lo sabe', jun.sabeTemporadas === false && !jun.temporadas.length);
@@ -234,7 +234,7 @@ grupo('la pantalla Trends');
   pant.trends.mount(h); await esperar(5);
   const t = txt(h);
   prueba('la frase de arriba', /1 product sold more than in any of the 8 weeks before, two weeks in a row, and grew faster than the whole bar\./.test(t), t.slice(0, 200));
-  prueba('el producto con su porqué y sus tres cifras', /Bulleit Bourbon Old Fashioneds went from 7 to 26 a week\. It sold 2\.2 and 3\.7 bottles in the last two weeks\.\s*0\.8usual a week3now a week\+2extra/.test(t.replace('Bourbon', 'Bourbon ').replace(/\s+/g, ' ')), t);
+  prueba('el producto con su porqué y sus tres cifras', /Bulleit Bourbon Old Fashioneds went from 7 to 26 a week\. It sold 2\.2 and 3\.7 bottles in the last two weeks\.\s*0\.8bottles a week, its usual3bottles a week now\+2extra bottles to order/.test(t.replace('Bourbon', 'Bourbon ').replace(/\s+/g, ' ')), t);
   prueba('nada cambió solo', v.guardados.length === 0);
   const b = h.querySelector('.m-tr-add');
   prueba('el botón dice cuánto y a qué orden', txt(b) === 'Add 2 to the LOOP order', txt(b));
@@ -244,7 +244,9 @@ grupo('la pantalla Trends');
   h.querySelector('[data-abrir]').click();
   prueba('tocar el nombre abre el producto', v.idas.includes('item Bulleit Bourbon'));
   h.querySelector('[data-tab="temp"]').click();
-  prueba('Seasons: Aperol con sus 12 meses y 4 en verde', /Aperol Aperitivo\s*April to July, about 2\.8× the rest of its year\./.test(txt(h)) &&
+  prueba('Seasons: cada número con su unidad y las veces junto a lo que comparan',
+    /Aperol Aperitivo\s*Up in April to July\. The last order in March will suggest about 1 extra\.\s*0\.6bottles a week, rest of its year1\.7bottles a week, April to July2\.8×the rest of its yearBottles a week/.test(txt(h)), txt(h));
+  prueba('Aperol con sus 12 meses y 4 en verde',
     h.querySelectorAll('.m-tr-ano > div').length === 12 && h.querySelectorAll('.m-tr-ano > .on').length === 4, txt(h));
   const cub = telefono(D, { con: 1 }), hc = cub.host('trends');
   await cub.T.cargar({ ahora: AHORA }); cub.pant.trends.mount(hc); await esperar(5);
@@ -265,7 +267,7 @@ grupo('la ficha del producto: su año');
   const caja = v.BarStockMobileTrends.cajaAno('Bulleit Bourbon'), d = v.document.createElement('div');
   d.innerHTML = caja.html;
   prueba('sube: en verde, con el último mes marcado y el porqué', caja.verde && d.querySelectorAll('.on').length === 1 && txt(d.querySelector('.on')).endsWith('D') &&
-    /Rising since Dec 7\. Old Fashioneds went from 7 to 26 a week\. Its usual is 0\.8 bottles\./.test(txt(d)), txt(d));
+    /Rising since Dec 7\. Old Fashioneds went from 7 to 26 a week\. It went from 0\.8 to 3 bottles a week\./.test(txt(d)), txt(d));
   prueba('lo que no sube ni tiene temporada: las barras y nada más', !v.BarStockMobileTrends.cajaAno('House Vodka').verde);
   // Sube ahora y es de diciembre: el "sigue arriba" ya lo dice Rising.
   const rye = telefono(datos([venta('Bulleit Bourbon', serie(i => (i > 30 && mesDe(i) === 11 ? 4 : 0.8) + (i % 2) * 0.2, []), [1, 1])]));
@@ -277,7 +279,13 @@ grupo('la ficha del producto: su año');
   prueba('sube y sigue: una sola explicación', /Rising since/.test(cr.html) && !/Up in/.test(cr.html), cr.html);
   const ca = v.BarStockMobileTrends.cajaAno('Aperol Aperitivo');
   d.innerHTML = ca.html;
-  prueba('sus meses en verde y dichos', ca.verde && d.querySelectorAll('.on').length === 4 && /Up in April to July, about 2\.8× the rest of its year\. The last order in March/.test(txt(d)), txt(d));
+  prueba('sus meses en verde y dichos', ca.verde && d.querySelectorAll('.on').length === 4 && /0\.6bottles a week, rest of its year1\.7bottles a week, April to July2\.8×the rest of its year\s*Up in April to July\. The last order in March/.test(txt(d)), txt(d));
+  // Sin Toast, "Use went from…" ya son las botellas: no se dice dos veces.
+  const con = telefono({ v: 1, toast: null, ventas: [], conteo: { lunes: LUNES, hay: Array(N).fill(1) },
+    usos: [{ p: 'House Vodka', w: DIEZ(serie(100, [])) }, { p: 'Bulleit Bourbon', w: DIEZ(serie(0.8, [2.4, 3])) }] });
+  await con.T.cargar({ ahora: AHORA });
+  d.innerHTML = con.v.BarStockMobileTrends.cajaAno('Bulleit Bourbon').html;
+  prueba('por conteos, las botellas una sola vez', (txt(d).match(/went from/g) || []).length === 1 && /Use went from 0\.8 to 2\.7 bottles a week\./.test(txt(d)), txt(d));
   prueba('un producto sin ventas, sin caja', v.BarStockMobileTrends.cajaAno('Nothing') === null);
   prueba('la ficha la pone antes de "This product"', /\$\{cajaAno\(r\.item, b\)\}\s*\$\{b\('This product'/.test(leer('src/mobile-search.js')));
 }

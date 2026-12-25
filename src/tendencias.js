@@ -328,7 +328,7 @@
   const vecesTxt = (v) => (v >= 9.5 ? String(Math.round(v)) : uno(v));
   function textoTemporada(t) {
     const casa = t.casa >= 1.2 ? ' The whole bar was up about ' + Math.round((t.casa - 1) * 20) * 5 + '% then too.' : '';
-    return { b: mesesTxt(t) + ', about ' + vecesTxt(t.veces) + '× the rest of its year.',
+    return { b: 'Up in ' + mesesTxt(t) + '.',
       p: (t.sigue ? 'Still up, so it’s too soon to know if it comes back down.'
         : t.yaEstaba ? 'It was already up when the data starts, so it may begin earlier.'
           : t.extra ? 'The last order in ' + MES_L[(t.desde + 11) % 12] + ' will suggest about ' + t.extra + ' extra.'
