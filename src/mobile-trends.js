@@ -111,8 +111,8 @@
       return '<div class="mpq-lead">Seasons need about a year of ' + (c.toast ? 'sales' : 'counts') + '.' +
         (d ? ' BarStock has them since ' + esc(T().mesDia(d)) + ', so the first seasons can show around ' + T().MES_L[Number(k.slice(5, 7)) - 1] + ' ' + k.slice(0, 4) + '.' : '') + '</div>';
     }
-    if (!c.temporadas.length) return '<div class="mpq-lead">No product has a clear season yet. BarStock has seen one year so far.</div>';
-    return '<div class="mpq-lead">Products that pick up at the same time of year. Seen one year so far, and each new year makes it surer.</div>' +
+    if (!c.temporadas.length) return '<div class="mpq-lead">No product rises clearly in certain months yet. BarStock has seen one year so far.</div>';
+    return '<div class="mpq-lead">Products that rise in certain months, compared with the rest of their own year. Seen one year so far, and each new year makes it surer.</div>' +
       c.temporadas.map(t => {
         const x = T().textoTemporada(t), f = c.porNombre.get(T().norm(t.producto));
         const r = master().some(y => y && y.item === t.producto);
@@ -189,11 +189,12 @@
       const ap = u.anoPasado;
       h += '<p class="m-tr-lee"><b>Rising since ' + esc(T().mesDia(u.desde)) + '.</b> ' + esc(T().porque(u)) + ' Its usual is ' + uno(u.siempre) + ' bottles.</p>' +
         (u.tambien ? '<p class="m-tr-lee">' + esc(T().textoAno(u)) + '</p>'
-          : ap && !t ? '<p class="m-tr-lee">Not a season so far: in ' + esc(ap.cuando) + ' it ' + (u.toast ? 'sold ' : 'used ') + uno(ap.v) + ' a week.</p>' : '');
+          : ap && !(t && !t.sigue) ? '<p class="m-tr-lee">Not a season so far: in ' + esc(ap.cuando) + ' it ' + (u.toast ? 'sold ' : 'used ') + uno(ap.v) + ' a week.</p>' : '');
     }
-    if (t) {
-      h += '<p class="m-tr-lee"><b>Season: ' + esc(T().mesesTxt(t)) + '.</b> ' + (t.suave ? 'A mild one, too small to add bottles.'
-        : 'About ' + (t.veces >= 1.95 ? Math.round(t.veces) : uno(t.veces)) + '× the rest of its year. BarStock suggests more in the order just before ' + T().MES_L[t.desde] + '.') + '</p>';
+    // Lo que sube ahora ya lo dice arriba: sus meses van en las barras.
+    if (t && !(u && t.sigue)) {
+      const x = T().textoTemporada(t);
+      h += '<p class="m-tr-lee"><b>Up in ' + esc(x.b) + '</b> ' + esc(x.p) + '</p>';
     }
     return { titulo: (x.ano.unAno ? 'This year' : 'Last 12 months') + ' · bottles a week', html: h, verde: !!(u || t) };
   }

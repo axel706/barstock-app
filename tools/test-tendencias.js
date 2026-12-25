@@ -5,8 +5,9 @@
 //      otras tablas, no entra en Realtime, la llave pública sólo lee.
 //   2. Rising: dos semanas seguidas por encima de las 8 de antes, más que
 //      la casa. Un día suelto de evento NO lo levanta.
-//   3. Seasons: 3 a 6 meses seguidos, con casi un año de datos; sin él,
-//      dice que todavía no lo sabe.
+//   3. Seasons: los meses en que algo sube contra el resto de SU año (1 a
+//      6 seguidos), aunque la casa también subiera; si sigue arriba, lo
+//      dice. Con casi un año de datos; sin él, que todavía no lo sabe.
 //   4. Sin Toast anda con los conteos, y sin datos la fila de More no sale.
 //   5. Nada cambia una cantidad solo: Add y Use, y nada más.
 //   6. El teléfono lee una fila al día; el lunes, un renglón en el resumen
@@ -96,13 +97,45 @@ grupo('Seasons');
   const { T, c } = motor(datos([BULLEIT, EVENTO, APEROL]));
   const t = c.temporadas[0];
   prueba('Aperol, de abril a julio', c.temporadas.length === 1 && t.producto === 'Aperol Aperitivo' && T.mesesTxt(t) === 'April to July', JSON.stringify(c.temporadas));
-  prueba('dice cuánto y qué orden llevará más', T.textoTemporada(t).b === 'April to July, about 3× the rest of its year.' && T.textoTemporada(t).p === 'The last order in March will suggest 1 extra.', JSON.stringify(T.textoTemporada(t)));
+  prueba('dice cuánto y qué orden llevará más', T.textoTemporada(t).b === 'April to July, about 2.8× the rest of its year.' && T.textoTemporada(t).p === 'The last order in March will suggest about 1 extra.', JSON.stringify(T.textoTemporada(t)));
   prueba('empieza el año que viene', T.empieza(t, '2026-12-25') === '2027-04-01' && T.empieza(t, '2027-03-29') === '2027-04-01' && T.empieza(t, '2027-04-02') === '2028-04-01');
   const jun = motor(datos([APEROL], { toast: { lunes: LUNES, dias: Array(N).fill(0).map((x, i) => (i >= 30 ? 7 : 0)) } })).c;
   prueba('sin un año de ventas no hay temporadas, y lo sabe', jun.sabeTemporadas === false && !jun.temporadas.length);
   const nuevo = motor(datos([venta('New Spritz', serie(i => ([3, 4, 5, 6].includes(mesDe(i)) && i > 10 ? 2 : 0), []), [0, 0])])).c;
   prueba('algo que baja y ya no vuelve, tampoco', !motor(datos([venta('Fading Vodka', serie(i => (mesDe(i) <= 5 || i < 5 ? 3.2 : 1.5) + (i % 2) * 0.2, []), [0.3, 0.3])])).c.temporadas.length);
   prueba('algo que entró en abril y se quitó en agosto no es una temporada', !nuevo.temporadas.length);
+
+  // Axel, 2026-12-25: "si algo se eleva en ciertos meses comparado con el
+  // resto de su año debería mostrarlo".
+  const uno = (p, base, extra) => { const m = motor(datos([venta(p, serie(base, []), [0.3, 0.3])], extra)); return { T: m.T, t: m.c.temporadas[0], n: m.c.temporadas.length }; };
+  const alt = (i, v) => v + (i % 2) * 0.2;
+  const dic = uno('Rye', i => alt(i, i > 30 && mesDe(i) === 11 ? 4 : 1));
+  prueba('un mes solo, y que sigue arriba: se dice, y sin extra', dic.t && dic.T.mesesTxt(dic.t) === 'December' && dic.t.sigue && dic.t.extra === 0 &&
+    dic.T.textoTemporada(dic.t).p === 'Still up, so it’s too soon to know if it comes back down.', JSON.stringify(dic.t));
+  const mar = uno('Irish Cream', i => alt(i, [2, 3].includes(mesDe(i)) ? 3 : 1.5));
+  prueba('dos meses que no son una estación del año', mar.t && mar.T.mesesTxt(mar.t) === 'March and April' && mar.t.extra === 2, JSON.stringify(mar.t));
+  const inv = uno('Port', i => alt(i, [9, 10, 11, 0, 1].includes(mesDe(i)) ? 4 : 2));
+  prueba('de octubre a febrero, aunque el dato empiece en medio', inv.t && inv.T.mesesTxt(inv.t) === 'October to February' && !inv.t.sigue && !inv.t.yaEstaba && inv.t.extra === 2, JSON.stringify(inv.t));
+  // La casa entera sube en diciembre: no se esconde, se dice.
+  const d2 = datos([venta('Prosecco', serie(i => alt(i, i > 30 && mesDe(i) === 11 ? 32 : 20), []), [5, 5])]);
+  d2.ventas[0] = venta('House Vodka', serie(i => (i > 30 && mesDe(i) === 11 ? 150 : 100), []), [30, 30]);
+  const m2 = motor(d2), t2 = m2.c.temporadas.find(x => x.producto === 'Prosecco');
+  prueba('si toda la barra también subió, sale y lo dice', t2 && / The whole bar was up about 50% then too\.$/.test(m2.T.textoTemporada(t2).p), JSON.stringify(t2 && m2.T.textoTemporada(t2)));
+  prueba('…y las tarjetas van en el orden del año', motor(datos([APEROL, venta('Rye', serie(i => alt(i, i > 30 && mesDe(i) === 11 ? 4 : 1), []), [0.3, 0.3]), venta('Irish', serie(i => alt(i, [2, 3].includes(mesDe(i)) ? 3 : 1.5), []), [0.3, 0.3])])).c.temporadas.map(x => x.producto).join() === 'Irish,Aperol Aperitivo,Rye');
+  prueba('una sola semana enorme no hace un mes alto', !uno('One Party', i => alt(i, i === 30 ? 9 : 1)).n);
+  prueba('un poco más no cuenta: 1.2× ni sale', !uno('Flat', i => alt(i, [3, 4, 5].includes(mesDe(i)) ? 6 : 5)).n);
+  prueba('casi nada tampoco: 0.3 botellas más', !uno('Tiny', i => ([3, 4, 5].includes(mesDe(i)) ? 0.4 : 0.1)).n);
+  prueba('algo que entró a la carta en septiembre es nuevo, no de temporada', !uno('New Malbec', i => (i > 40 ? alt(i, 3) : 0)).n);
+  // El dato empieza ya arriba (como W&B, a finales de enero).
+  const ya = uno('Early', i => (i < 11 ? 0 : alt(i, [1, 2, 3].includes(mesDe(i)) ? 4 : 2)), { toast: { lunes: LUNES, dias: Array(N).fill(0).map((x, i) => (i >= 11 ? 7 : 0)) } });
+  prueba('si ya estaba arriba al empezar el dato, lo dice y no lleva extra', ya.t && ya.t.yaEstaba && ya.t.extra === 0 && /^It was already up when the data starts/.test(ya.T.textoTemporada(ya.t).p), JSON.stringify(ya.t));
+
+  // El mismo producto en Toast y en los conteos, con otro apóstrofo.
+  const bay = datos([venta('Bailey’s Irish Cream', serie(i => alt(i, i > 30 && mesDe(i) >= 9 ? 4 : 2), []), [1, 1])], { conteo: { lunes: LUNES, hay: Array(N).fill(1) }, usos: [{ p: "Bailey's Irish Cream", w: DIEZ(serie(2, [])) }] });
+  const mb = motor(bay);
+  prueba('vendido y contado con otro nombre: va el que se vende', mb.c.porNombre.get(mb.T.norm("Bailey's Irish Cream")).serie.toast === true && mb.c.temporadas.length === 1 && mb.T.mesesTxt(mb.c.temporadas[0]) === 'October to December', JSON.stringify(mb.c.temporadas));
+  bay.ventas[1].w = DIEZ(serie(i => (i < 20 ? 2 : 0), []));
+  prueba('…y si Toast dejó de venderlo, el contado', motor(bay).c.porNombre.get(mb.T.norm("Bailey's Irish Cream")).serie.toast === false);
 }
 
 grupo('sin Toast, con los conteos');
@@ -211,7 +244,7 @@ grupo('la pantalla Trends');
   h.querySelector('[data-abrir]').click();
   prueba('tocar el nombre abre el producto', v.idas.includes('item Bulleit Bourbon'));
   h.querySelector('[data-tab="temp"]').click();
-  prueba('Seasons: Aperol con sus 12 meses y 4 en verde', /Aperol Aperitivo\s*April to July, about 3× the rest of its year\./.test(txt(h)) &&
+  prueba('Seasons: Aperol con sus 12 meses y 4 en verde', /Aperol Aperitivo\s*April to July, about 2\.8× the rest of its year\./.test(txt(h)) &&
     h.querySelectorAll('.m-tr-ano > div').length === 12 && h.querySelectorAll('.m-tr-ano > .on').length === 4, txt(h));
   const cub = telefono(D, { con: 1 }), hc = cub.host('trends');
   await cub.T.cargar({ ahora: AHORA }); cub.pant.trends.mount(hc); await esperar(5);
@@ -234,6 +267,17 @@ grupo('la ficha del producto: su año');
   prueba('sube: en verde, con el último mes marcado y el porqué', caja.verde && d.querySelectorAll('.on').length === 1 && txt(d.querySelector('.on')).endsWith('D') &&
     /Rising since Dec 7\. Old Fashioneds went from 7 to 26 a week\. Its usual is 0\.8 bottles\./.test(txt(d)), txt(d));
   prueba('lo que no sube ni tiene temporada: las barras y nada más', !v.BarStockMobileTrends.cajaAno('House Vodka').verde);
+  // Sube ahora y es de diciembre: el "sigue arriba" ya lo dice Rising.
+  const rye = telefono(datos([venta('Bulleit Bourbon', serie(i => (i > 30 && mesDe(i) === 11 ? 4 : 0.8) + (i % 2) * 0.2, []), [1, 1])]));
+  await rye.T.cargar({ ahora: AHORA });
+  const cr = rye.v.BarStockMobileTrends.cajaAno('Bulleit Bourbon');
+  rye.v.BarStockTendencias.guardado().porNombre.get('bulleit bourbon').subida = null;
+  rye.v.BarStockSugerencia.ventana = () => ({ desde: '2027-11-30', hasta: '2027-12-07' });
+  prueba('lo que sigue arriba no lleva extra por temporada en la orden', rye.T.extraDe(rye.v.state.master[0], { pedir: 1 }, '2027-11-29') === null);
+  prueba('sube y sigue: una sola explicación', /Rising since/.test(cr.html) && !/Up in/.test(cr.html), cr.html);
+  const ca = v.BarStockMobileTrends.cajaAno('Aperol Aperitivo');
+  d.innerHTML = ca.html;
+  prueba('sus meses en verde y dichos', ca.verde && d.querySelectorAll('.on').length === 4 && /Up in April to July, about 2\.8× the rest of its year\. The last order in March/.test(txt(d)), txt(d));
   prueba('un producto sin ventas, sin caja', v.BarStockMobileTrends.cajaAno('Nothing') === null);
   prueba('la ficha la pone antes de "This product"', /\$\{cajaAno\(r\.item, b\)\}\s*\$\{b\('This product'/.test(leer('src/mobile-search.js')));
 }
