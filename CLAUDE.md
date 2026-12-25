@@ -224,7 +224,11 @@ La de Inventory también (2026-11-14, opción B sin las pestañas), con su
 filtro y su + en la misma regla: el + de cristal verde, sin desenfoque
 propio (va pegado bajo el header), y los tres con un solo alto,
 `--m-inv-alto` (medían 50, 52 y 44: la barra arrastraba el margen de
-`.m-searchbar.on`). Las demás barras de búsqueda, no. Los botones de las tres cifras del
+`.m-searchbar.on`). Y la de Orders › Sent, con su filtro y la misma X
+(Axel, 2026-12-25: "debería ser como en inventory"; la de Add invoices
+también): esas reglas cuelgan de `.m-adj` y de `.m-inv-bar2`, no del id
+de Inventory, que dejaba el filtro de Orders sin alto ni cristal. Las
+demás barras de búsqueda, no. Los botones de las tres cifras del
 Home y "All products" de Toast, también (opción B): su texto va suelto,
 así que el reflejo va en `z-index: -1` con `isolation`, y **Review (y
 Retry) sigue amarillo sólido**, el único que avisa. Las pestañas Sales /
