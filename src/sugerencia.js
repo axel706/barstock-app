@@ -74,7 +74,12 @@
   }
 
   // → { pedir, uso, colchon, queda, llegada, siguiente, texto } o null.
-  function para(r, ahora) {
+  //
+  // siFuera (Trends, 2026-12-25; tendencias.extraDe): botellas a la
+  // semana. Con él sale además `pedirCon`: lo que haría falta pedir si
+  // cada semana fuera como ésa, con el mismo colchón y lo mismo en la
+  // estantería. Nunca menos que `pedir`, y `pedir` no cambia.
+  function para(r, ahora, siFuera) {
     const p = P(), vd = VD(), lc = LC();
     if (!p || !vd || !r || !r.vendor) return null;
     const horario = _horario.get(r.vendor);
@@ -88,8 +93,13 @@
     if (!dem) return null;
     const stock = lc && lc.cuanto ? lc.cuanto(r) : Number(r.onHand) || 0;
     const viene = ((fila && fila.viene) || []).map(v => ({ cuando: Date.parse(v.cuando), n: Number(v.n) || 0 }));
-    const c = p.cuantoPedir(Object.assign({ dem, stock, viene, ahora: t, llegada: Date.parse(a), siguiente: Date.parse(b) },
+    const cuenta = (d) => p.cuantoPedir(Object.assign({ dem: d, stock, viene, ahora: t, llegada: Date.parse(a), siguiente: Date.parse(b) },
       p.redondeoPara({ vendor: r.vendor, vino: !!(fila && fila.vino) })));
+    const c = cuenta(dem);
+    const k = Number(siFuera) > dem.semanal && dem.semanal > 0 ? Number(siFuera) / dem.semanal : 1;
+    const pedirCon = siFuera == null ? undefined
+      : k > 1 ? Math.max(c.pedir, cuenta(Object.assign({}, dem, { semanal: Number(siFuera), porDia: dem.porDia.map(x => x * k) })).pedir)
+      : c.pedir;
     const sig = cuando(Date.parse(b)), lleg = cuando(Date.parse(a));
     const semanas = vd.ciclo ? vd.ciclo(horario) : 1;
     // Si esta vuelta se queda corta (se acaba antes de que llegue esta
@@ -104,7 +114,7 @@
       ' + cushion ' + uno(c.colchon) + ', ' + uno(c.queda) + ' left ' + lleg.dia;
     // semanal: lo de una semana normal, para lo de más de una Busy week
     // (fase 3, ritmo.extraFiesta). No cambia nada de lo de arriba.
-    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto,
+    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto, pedirCon,
       semanal: Number(dem.semanal) || 0 };
   }
 

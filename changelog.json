@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261225-130217",
+    "items": [
+      "New in More: Trends, what is rising and what has a season",
+      "Orders show what is rising, with Usual, Now and Extra",
+      "Each product shows its year, month by month"
+    ]
+  },
+  {
     "build": "20261221-194311",
     "items": [
       "Counts: a product's week shows its dates",
@@ -181,12 +189,6 @@
     "build": "20261216-144055",
     "items": [
       "Fix: a small receipt no longer takes over a big order"
-    ]
-  },
-  {
-    "build": "20261216-141305",
-    "items": [
-      "Opens faster: your phone keeps the app's files"
     ]
   }
 ]

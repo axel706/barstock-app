@@ -352,13 +352,16 @@
     // igual: "Use" es el total.
     const ev = _evN.get(r.item) || 0, fi = _fiN.get(r.item) || 0;
     const cu = _cuN.get(r.item), cuN = cu ? cu.n : 0;
-    const pedir = num(sg.pedir) + ev + fi + cuN;
+    // Lo que está subiendo, o su temporada que empieza (Trends).
+    const tr = _trN.get(r.item), trN = tr ? tr.n : 0;
+    const pedir = num(sg.pedir) + ev + fi + cuN + trN;
     // La cuenta entera a la vista (Axel, 2026-11-30): la versión corta con
     // la cuenta detrás de una ⓘ (L2) duró un despliegue; "sí necesito la
     // sugerencia anterior".
     return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''}${
       fi ? ` <b class="m-ord-fi">+ ${fi} for ${esc(_fiNombre)}</b>` : ''}${
-      cuN ? ` <b class="m-ord-cu">+ ${cuN} extra cushion</b>` : ''} &middot; ${esc(sg.texto)}</span>${
+      cuN ? ` <b class="m-ord-cu">+ ${cuN} extra cushion</b>` : ''}${
+      trN ? ` <b class="m-ord-tr">+ ${trN} ${tr.tipo === 'sube' ? 'rising' : 'for its season'}</b>` : ''} &middot; ${esc(sg.texto)}</span>${
       puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>${
       cuN ? `<div class="m-ord-cuw"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${esc(RT().textoColchon(cu, r.vendor))}</div>` : ''}`;
   }
@@ -450,6 +453,87 @@
           faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
         ${_esc || !puedeAjustes() ? '' : '<button type="button" class="m-ord-ev-ver" data-busyver>Busy weeks ›</button>'}
       </div>`;
+  }
+
+  // ── Lo que está subiendo, y la temporada que empieza (Trends) ──────
+  //
+  // Axel, 2026-12-25, sobre lámina: el bloque verde de la orden, con lo de
+  // ESTE proveedor que se vende muy por encima de lo suyo (tendencias.js):
+  // Usual, Now y Extra. "Extra" es lo que falta en la sugerencia para
+  // aguantar otra semana como la más alta de las dos últimas; si la
+  // sugerencia ya lo cubre, "✓ in order". En la última orden antes de una
+  // temporada, el mismo bloque dice cuál. Nada se añade solo.
+  const TR = () => window.BarStockTendencias;
+  let _trListo = false, _trPidiendo = false;
+  function prepararTendencias() {
+    if (!TR() || _trListo || _trPidiendo) return;
+    _trPidiendo = true;
+    TR().cargar().then(() => { _trListo = true; _trPidiendo = false; if (_vendor && TR().guardado()) repintar(); })
+      .catch(() => { _trPidiendo = false; });
+  }
+  let _trN = new Map();
+  function tendenciasDe(v, fuera) {
+    if (!TR() || !TR().guardado() || !_sugListo.has(v.nombre)) return null;
+    const no = new Set(fuera), sube = [], temporada = [];
+    for (const r of master()) {
+      if (!r || !r.item || r.vendor !== v.nombre || no.has(r) || (hay('isRowPlaced') && window.isRowPlaced(r))) continue;
+      const sg = sugerencia(r);
+      const x = sg ? TR().extraDe(r, sg) : null;
+      if (!x || x.n == null) continue;
+      const cu = _cuN.get(r.item), q = cantidad(r);
+      // La reserva de más ya es margen para lo mismo: no se suma dos veces.
+      const n = Math.max(0, x.n - (cu ? cu.n : 0));
+      if (!n && x.tipo === 'temporada') continue;
+      const base = num(sg.pedir) + (_evN.get(r.item) || 0) + (_fiN.get(r.item) || 0) + (cu ? cu.n : 0);
+      (x.tipo === 'sube' ? sube : temporada).push({ r, i: master().indexOf(r), producto: r.item, tipo: x.tipo, n, q,
+        siempre: x.siempre, ahora: x.ahora, u: x.u, t: x.t, objetivo: Math.max(q, base) + n, cubierto: q >= base + n });
+    }
+    sube.sort((a, b) => (b.u.veces || 99) - (a.u.veces || 99));
+    return sube.length || temporada.length ? { sube, temporada } : null;
+  }
+  function bloqueTendencia(ls, o, puede) {
+    const uno = TR().uno;
+    return `
+      <div class="m-ord-pte m-ord-ev m-ord-fi-b m-ord-tr-b">
+        <div class="m-ord-fi-k"><i class="ti ti-trending-up" aria-hidden="true"></i><span class="m-ord-fi-n">${esc(o.k)}</span><span class="m-ord-fi-r">${esc(o.r)}</span></div>
+        <div><div class="m-ord-ev-h">${esc(o.h)}</div>
+          <small class="m-ord-ev-p">${esc(o.p)}</small></div>
+        <div class="m-ord-ev-tb">
+          <div class="m-ord-ev-th"><span>A week</span> <span>Usual</span> <span>${esc(o.col)}</span> <span>Extra</span></div>
+          ${ls.map(l => `
+          <div class="m-ord-ev-f"><b>${esc(l.producto)}</b> <span>${uno(l.siempre)}</span> <span>${uno(l.ahora)}</span> <span class="m-ord-ev-x">${
+            l.cubierto || !l.n ? `<i class="m-ord-ev-ok">✓ ${l.q > 0 ? 'in order' : 'enough'}</i>`
+              : `<em>+${l.n}</em>${puede ? ` <button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}`}</span></div>`).join('')}
+        </div>
+        ${o.ver ? `<button type="button" class="m-ord-ev-ver" data-trver>${esc(o.ver)}</button>` : ''}
+      </div>`;
+  }
+  function tendenciasHtml(x, vendor) {
+    if (!x) return '';
+    const puede = ajustable({ vendor }), T = TR();
+    // Trends es una pantalla del teléfono: en el escritorio, sin enlace.
+    const conVer = !_esc && !!window.BarStockMobileTrends;
+    let h = '';
+    if (x.sube.length) {
+      const n = x.sube.length, total = T.guardado().subiendo.length;
+      h += bloqueTendencia(x.sube, {
+        k: 'Rising now', r: 'since ' + T.mesDia(x.sube.map(l => l.u.desde).sort()[0]), col: 'Now',
+        h: n === 1 ? '1 product from ' + vendor + ' sells far above its usual' : n + ' products from ' + vendor + ' sell far above their usual',
+        p: 'Two weeks in a row above the 8 weeks before, and growing faster than the whole bar.',
+        ver: conVer ? (total > n ? 'See all ' + total + ' in Trends ›' : 'See it in Trends ›') : ''
+      }, puede);
+    }
+    if (x.temporada.length) {
+      const n = x.temporada.length, t = x.temporada[0].t, mes = T.MES_L[t.desde];
+      const iguales = x.temporada.every(l => l.t.desde === t.desde && l.t.hasta === t.hasta);
+      h += bloqueTendencia(x.temporada, {
+        k: 'Season starting', r: iguales ? T.MES[t.desde] + ' → ' + T.MES[t.hasta] : 'from ' + T.MES[t.desde], col: 'Then',
+        h: n === 1 ? '1 product from ' + vendor + ' picks up in ' + mes : n + ' products from ' + vendor + ' pick up in ' + mes,
+        p: 'They did last year, and this order has to last into ' + mes + '. After it, the extra goes away.',
+        ver: conVer ? 'See it in Trends ›' : ''
+      }, puede);
+    }
+    return h;
   }
 
   // ── Lo que no llega a su entrega (Axel, 2026-11-19, lámina C) ──────
@@ -682,6 +766,10 @@
     const fix = fiestasDe(v);
     _fiN = new Map(fix ? fix.lineas.map(l => [l.producto, l.n]) : []);
     _fiNombre = fix ? (fix.fiestas.length === 1 ? fix.fiestas[0].nombre : 'busy weeks') : '';
+    // Trends, lo último: su "Add" se suma encima de todo lo demás.
+    prepararTendencias();
+    const trx = tendenciasDe(v, fuera);
+    _trN = new Map(trx ? trx.sube.concat(trx.temporada).filter(l => l.n).map(l => [l.producto, l]) : []);
     const extra = noEnLaOrden(v, fuera);
 
     // El mismo orden que el escritorio: lo más urgente arriba. Repasar
@@ -718,6 +806,7 @@
       ${puentesHtml(v.nombre)}
       ${eventosHtml(evx, v.nombre)}
       ${fiestasHtml(fix, v.nombre)}
+      ${tendenciasHtml(trx, v.nombre)}
 
       ${!enB && v.filas.length ? `<button type="button" class="m-ord-enviar" id="moSend">
         Review and send
@@ -1639,6 +1728,10 @@
     // "Busy weeks ›": Settings › Delivery › Busy weeks.
     host.querySelectorAll('[data-busyver]').forEach(b => {
       b.onclick = () => { const M = window.BarStockMobileSettings; if (M && M.abrirPanel) M.abrirPanel('busy'); };
+    });
+    // "See all 3 in Trends ›": More › Trends.
+    host.querySelectorAll('[data-trver]').forEach(b => {
+      b.onclick = () => { const T = window.BarStockMobileTrends; if (T) T.abrir(); };
     });
     host.querySelectorAll('[data-evver]').forEach(b => {
       b.onclick = () => {
