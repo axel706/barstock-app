@@ -717,7 +717,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * justo debajo, en "La barra de cristal". */
   body.m-shell #mBand .m-ico:not(.m-ico-alert),
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, .m-adj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
   body.m-shell #mTabs .m-tab.on,
   body.m-shell #mScreens .m-low-b,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg),
@@ -735,7 +735,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mBand .m-ico:not(.m-ico-alert)::before,
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio::before,
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, .m-adj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync)::before,
   body.m-shell #mTabs .m-tab.on::before,
   body.m-shell #mScreens .m-low-b::before,
   body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs, #moBase, .m-ts-seg)::before,
@@ -787,8 +787,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Review (y Retry, cuando falla el Sync) sigue amarillo SÓLIDO: es el
    * único que avisa de algo, y que sea el único sólido es lo que hace
    * que se vea primero. Con el id delante, para ganarle al cristal. */
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone, #mhAddInv) { position: relative; isolation: isolate; }
-  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, #miAdj, #miNuevo)::before { z-index: -1; }
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, .m-adj, #miNuevo, #miOrdOn, #miAntes, #miOrdNone, #mhAddInv) { position: relative; isolation: isolate; }
+  body.m-shell #mScreens :is(.m-cf-b, .m-ts-mas, .m-adj, #miNuevo)::before { z-index: -1; }
   body.m-shell #mScreens .m-cf-am .m-cf-b { background: #fcd34d; border-color: #fcd34d; color: #3b2a04; }
 
   /* ── Las pestañas del Home y el Bottles / $ de Toast ──────────────
@@ -992,7 +992,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell #mScreens :is(#mhAbrir, #mhSi):active { background: rgba(239, 68, 68, .52); }
   body.m-shell #mScreens #mhNo { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 10px 30px rgba(0,0,0,.45); }
-  body.m-shell #mScreens #miPegado :is(.m-searchbar.m-vidrio, #miAdj, #miNuevo) {
+  /* Sin desenfoque propio: detrás ya está la escalera del header. Por la
+   * fila (.m-inv-bar2) y no sólo por #miPegado, que es de Inventory: la
+   * de Orders › Sent también va pegada ahí. */
+  body.m-shell #mScreens :is(#miPegado, .m-inv-bar2) :is(.m-searchbar.m-vidrio, .m-adj, #miNuevo) {
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   /* El icono por encima del reflejo, o el brillo lo lava. */
@@ -3391,7 +3394,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     box-sizing: border-box; height: var(--m-inv-alto);
     padding-top: 0; padding-bottom: 0; margin-bottom: 0;
   }
-  body.m-shell #mScreens :is(#miAdj, #miNuevo) {
+  /* Por la clase, no por el id (Axel, 2026-12-25, dos capturas: "la barra
+   * y botón de filtro en orders debería ser como en inventory"). Esto
+   * decía #miAdj, y el filtro de Orders › Sent (#mhAdj, la misma .m-adj)
+   * se quedaba sin alto: antes lo estiraba la fila, y al centrarla
+   * (align-items, arriba) se encogió hasta su icono y salía una pastilla
+   * de un tercio de la barra. El cristal le faltaba por lo mismo. */
+  body.m-shell #mScreens :is(.m-adj, #miNuevo) {
     flex: 0 0 var(--m-inv-alto); width: var(--m-inv-alto); height: var(--m-inv-alto);
   }
   /* El filtro de "See them" (Axel, 2026-11-11, opción B): la pastilla
