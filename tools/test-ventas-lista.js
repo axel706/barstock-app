@@ -103,7 +103,7 @@ async function entorno(o) {
   w.normalizeName = (s) => String(s || '').toLowerCase();
   await w.BarStockLiveCache.cargar();
   w.__abierto = null;
-  w.BarStockMobileSearch = { abrirItem: (n) => { w.__abierto = n; } };
+  w.BarStockMobileSearch = { abrirItem: (n, o) => { w.__abierto = n; w.__alVolver = o && o.alVolver; } };
   let def = null;
   w.__banda = null; w.__sinPestana = null;
   w.BarStockMobile = { register(d) { def = d; }, ir() {}, enBanda(t, sub) { w.__banda = t + '|' + sub; return true; },
@@ -170,9 +170,13 @@ grupo('la pantalla');
   prueba('el filtro acota', JSON.stringify(nombres(w)) === JSON.stringify(["Tito's Vodka 1L"]), nombres(w).join(' | '));
   prueba('y el campo es el mismo (no se rehace en cada letra)', hoja(w).querySelector('#mvQ') === q);
 
+  hoja(w).scrollTop = 77;
   hoja(w).querySelector('.m-vl-r').click();
   prueba('tocar un producto abre su ficha', w.__abierto === "Tito's Vodka 1L", String(w.__abierto));
   prueba('y cierra la pantalla, con la banda y las pestañas', !hoja(w) && w.__banda === null && w.__sinPestana === false);
+  // Atrás desde la ficha (Axel, 2026-12-25): la lista como estaba.
+  await w.__alVolver();
+  prueba('y al volver sale otra vez, donde estaba', !!hoja(w) && hoja(w).scrollTop === 77 && hoja(w).querySelector('#mvQ').value === 'tito' && nombres(w).join() === "Tito's Vodka 1L", hoja(w) ? hoja(w).scrollTop + ' ' + nombres(w).join() : 'no salió');
 }
 {
   // Abre en el día que estaba elegido en la tarjeta, no siempre en ayer.
