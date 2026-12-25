@@ -142,7 +142,8 @@
     if (m && m.sinPestana) m.sinPestana(false);
   }
 
-  // o = { vista: 'botellas' | 'dinero' | 'semana' | 'ano', atras: semana, dia: 0–6 | 'sem' }
+  // o = { vista: 'botellas' | 'dinero' | 'semana' | 'ano', atras: semana, dia: 0–6 | 'sem',
+  //       q, y: el filtro y lo rodado, al volver de una ficha }
   function abrir(o) {
     o = o || {};
     // En el escritorio, su pantalla (desk-sales.js), no la del teléfono
@@ -160,7 +161,7 @@
       const W = TS.semanaCal(V, _atras);
       if (!W) return;
       _dia = o.dia === 'sem' ? 'sem' : o.dia == null || o.dia > 6 || W.dias[o.dia].futuro ? 'sem' : o.dia;
-      _q = '';
+      _q = o.q || '';
       _vista = o.vista === 'dinero' && veDinero() ? 'dinero' : o.vista === 'ano' && veAno() ? 'ano' : o.vista === 'semana' ? 'semana' : 'botellas';
       if (!_el) {
         const donde = document.getElementById('mScreens') || document.body;
@@ -176,6 +177,7 @@
       }
       _V = V;
       pintar();
+      if (o.y) _el.scrollTop = o.y;
     }).catch(e => console.warn('[ventas] la pantalla de Toast', e));
   }
 
@@ -427,9 +429,12 @@
     }).join('');
     lista.querySelectorAll('[data-item]').forEach(f => {
       const ir = () => {
+        // Atrás desde la ficha: esta misma lista, en el mismo día, con su
+        // filtro y donde estaba (Axel, 2026-12-25).
+        const como = { vista: _vista, atras: _atras, dia: _dia, q: _q, y: _el ? _el.scrollTop : 0 };
         cerrar();
         const S = window.BarStockMobileSearch;
-        if (S && S.abrirItem) S.abrirItem(f.dataset.item);
+        if (S && S.abrirItem) S.abrirItem(f.dataset.item, { alVolver: () => abrir(como) });
       };
       f.onclick = ir;
       f.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(); } };

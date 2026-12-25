@@ -3971,6 +3971,7 @@
       id: 'home', icon: 'ti-home', label: 'Home', tab: true, orden: 10,
       mount(host) { render(host); vigilar(); vivo(); },
       show(host) { render(host); vigilar(); vivo(); },  // el estado del ciclo cambia
+      regresar(host) { render(host); vigilar(); vivo(); },
       refrescar(host) { render(host); }
     });
   }

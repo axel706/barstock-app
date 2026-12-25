@@ -529,6 +529,65 @@
     ir(destino);
   }
 
+  // ── Volver a donde estaba, tal cual ─────────────────────────────────
+  //
+  // Axel, 2026-12-25: "si entro al detallado desde un artículo en Trends,
+  // el botón atrás debería regresarme a ese artículo en Trends, y en su
+  // lugar me regresa a Do we have con una búsqueda en blanco". La ficha
+  // vive en Buscar, así que quien la abre desde fuera (abrirItem) pasa por
+  // allí. volver() no sirve: llama a show(), que empieza la pantalla de
+  // cero, arriba y en su primera pestaña.
+  //
+  // recordar() se llama ANTES de irse y devuelve cómo volver: la misma
+  // pantalla, repintada con lo de ahora (`regresar` si la tiene; si no,
+  // `refrescar`, que promete no mover a nadie), con lo rodado y con SU
+  // propio atrás. null en el escritorio.
+  let _paso = null;   // { en, vuelta }: se está en `en` sólo de paso
+  const cajaDe = (id) => (_host ? Array.from(_host.children).find(c => c.dataset.screen === id) : null) || null;
+
+  // Lo rodado dentro de la caja (una lista, un carrusel), por su sitio en
+  // el árbol y no por el elemento: repintar los cambia por otros.
+  function rodado(caja) {
+    const out = [];
+    caja.querySelectorAll('*').forEach(e => {
+      if (!e.scrollTop && !e.scrollLeft) return;
+      const sitio = [];
+      for (let x = e; x !== caja; x = x.parentElement) sitio.unshift(Array.prototype.indexOf.call(x.parentElement.children, x));
+      out.push({ sitio, y: e.scrollTop, x: e.scrollLeft });
+    });
+    return out;
+  }
+  function recordar() {
+    if (!_montado || !_host || !_activa) return null;
+    // De paso en Buscar con una ficha: el sitio es el de antes.
+    if (_paso && _paso.en === _activa) return _paso.vuelta;
+    const id = _activa, ant = _anterior, caja = cajaDe(id);
+    const y = window.scrollY || 0, dentro = caja ? rodado(caja) : [];
+    const vuelta = () => {
+      const p = _pant.get(id), c = _montado ? cajaDe(id) : null;
+      if (!p || !c || p.seccion) { ir(id); return; }
+      cerrarEncima();
+      _sinPestana = false;
+      _paso = null;
+      salirBanda();
+      _anterior = ant;
+      Array.from(_host.children).forEach(x => x.classList.toggle('on', x === c));
+      marcarActiva(id);
+      const f = p.regresar || p.refrescar || p.show;
+      if (typeof f === 'function') { try { f.call(p, c); } catch (e) { console.warn('[movil] regresar ' + id, e); } }
+      window.scrollTo({ top: y });
+      dentro.forEach(d => {
+        const e = d.sitio.reduce((x, i) => x && x.children[i], c);
+        if (e) { e.scrollTop = d.y; e.scrollLeft = d.x; }
+      });
+    };
+    vuelta.id = id;
+    return vuelta;
+  }
+  // La pantalla de ahora sólo es de paso: quien se vaya de aquí a otra
+  // (un aviso que abre Trends) no debe volver a ella.
+  function dePaso(vuelta) { _paso = vuelta ? { en: _activa, vuelta } : null; }
+
   function nombreAnterior() {
     const p = _anterior && _pant.get(_anterior);
     return p ? (p.label || '') : '';
@@ -554,7 +613,9 @@
     // Sólo se recuerda al ENTRAR en una pantalla que no es pestaña: al
     // volver a una pestaña no hace falta, y guardarlo siempre haría que
     // "volver" rebotara entre dos.
-    if (!p.tab && _activa && _activa !== id) _anterior = _activa;
+    const desde = _paso && _paso.en === _activa ? _paso.vuelta.id : _activa;
+    _paso = null;
+    if (!p.tab && desde && desde !== id) _anterior = desde;
 
     // Pestaña que apunta a una seccion del escritorio: se usa la
     // navegacion que ya existe en vez de duplicarla. Una segunda forma
@@ -1107,7 +1168,7 @@
   }
 
   window.BarStockMobile = {
-    register, ir, volver, nombreAnterior, refrescarBadges, refrescarActiva,
+    register, ir, volver, recordar, dePaso, nombreAnterior, refrescarBadges, refrescarActiva,
     esMovil, montado: () => _montado, activa: () => _activa,
     cabecera, alVolver, enBanda, alVolverBanda, salirBanda, alIrse, sinPestana,
     ANCHO

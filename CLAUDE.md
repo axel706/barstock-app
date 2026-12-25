@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 251 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 252 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2114,7 +2114,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 251 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 252 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -4478,6 +4478,22 @@ Antes de borrar pidió comprobar que nada encadenado se cayera; el mapa:
 - Pruebas: `test-arreglar-conteo` (grupo 6), `test-armazon-escritorio`,
   `test-home-escritorio`, `test-index-cuentas` (6j: 8 hermanos),
   `test-logo`.
+
+### Atrás desde la ficha: a donde se estaba (2026-12-25)
+
+Axel: "el botón atrás debería regresarme a ese artículo en Trends, y en
+su lugar me regresa a Do we have con una búsqueda en blanco". La ficha
+vive en Buscar; `abrirItem` pasa por allí desde Trends, Home, Toast e
+Inventory.
+
+- **`BarStockMobile.recordar()`** se llama antes de irse y devuelve cómo
+  volver: la misma pantalla, repintada con `regresar` (o `refrescar`), con
+  lo rodado y con su propio atrás. `volver()` no: llama a `show()`, que
+  empieza de cero. Quien abra una ficha usa `abrirItem` y no hace nada más.
+- `dePaso(vuelta)`: Buscar con una ficha no cuenta como sitio. Un aviso
+  que abre Trends desde ahí no vuelve a una búsqueda en blanco.
+- Trends recuerda igual quién la abrió (More, una orden, un aviso).
+- Prueba: `test-volver-ficha`, con el armazón de verdad.
 
 ### Trends: qué sube y qué tiene temporada (2026-12-25)
 
