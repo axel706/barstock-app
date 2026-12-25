@@ -58,6 +58,18 @@
       (x ? Math.max(5, Math.round(x.v / top * 100)) : 0) + '%"></u></span>' + T().MES[i][0] + '</div>').join('') + '</div>';
   }
 
+  // Axel, 2026-12-25, con Bulleit delante: "diciembre 3.1 ¿qué? ¿Pero
+  // cuánto es 1×?". Cada número dice su unidad, y las veces van junto a
+  // las dos cifras que comparan (lámina, opción C). No dice "usual": en
+  // Rising eso son las 8 semanas de antes, y aquí es el resto del año.
+  function cajasMeses(t) {
+    const uno = T().uno;
+    return '<div class="m-cnt-mini m-tr-mini"><div><b>' + uno(t.bajo) + '</b><span>bottles a week, rest of its year</span></div>' +
+      '<div><b class="ok">' + uno(t.alto) + '</b><span>bottles a week, ' + esc(T().mesesTxt(t)) + '</span></div>' +
+      '<div><b class="ok">' + T().vecesTxt(t.veces) + '×</b><span>the rest of its year</span></div></div>';
+  }
+  const botellas = (v) => { const n = T().uno(v); return n + (n === '1' ? ' bottle' : ' bottles'); };
+
   // ── Rising now ──────────────────────────────────────────────────────
   function accion(u, r) {
     if (!r) return { n: null, html: '' };
@@ -90,9 +102,9 @@
         (r ? '<i class="ti ti-chevron-right" aria-hidden="true"></i>' : '') + '</button>' +
       '<p class="m-tr-p"><b>' + esc(T().porque(u)) + '</b> ' + esc(T().dosSemanas(u)) + '</p>' +
       (ojo ? '<div class="m-tr-ojo"><i class="ti ti-calendar" aria-hidden="true"></i><span>' + esc(ojo) + '</span></div>' : '') +
-      '<div class="m-cnt-mini"><div><b>' + uno(u.siempre) + '</b><span>usual a week</span></div>' +
-        '<div><b class="ok">' + uno(u.ahora) + '</b><span>now a week</span></div>' +
-        '<div><b class="ok">' + (a.n == null ? '–' : a.n ? '+' + a.n : '0') + '</b><span>extra</span></div></div>' + a.html + '</div>';
+      '<div class="m-cnt-mini"><div><b>' + uno(u.siempre) + '</b><span>bottles a week, its usual</span></div>' +
+        '<div><b class="ok">' + uno(u.ahora) + '</b><span>bottles a week now</span></div>' +
+        '<div><b class="ok">' + (a.n == null ? '–' : a.n ? '+' + a.n : '0') + '</b><span>extra bottles to order</span></div></div>' + a.html + '</div>';
   }
   function subiendo(c) {
     if (!c.sabeSubir) {
@@ -118,7 +130,8 @@
         const r = master().some(y => y && y.item === t.producto);
         return '<div class="m-cnt-car m-tr-c"><button type="button" class="m-tr-n" data-abrir="' + esc(t.producto) + '"' + (r ? '' : ' disabled') + '><b>' + esc(t.producto) + '</b>' +
           (r ? '<i class="ti ti-chevron-right" aria-hidden="true"></i>' : '') + '</button>' +
-          '<p class="m-tr-p"><b>' + esc(x.b) + '</b> ' + esc(x.p) + '</p>' + barras(f.ano, t.meses) + '</div>';
+          '<p class="m-tr-p"><b>' + esc(x.b) + '</b> ' + esc(x.p) + '</p>' +
+          cajasMeses(t) + '<div class="m-tr-tit">Bottles a week</div>' + barras(f.ano, t.meses) + '</div>';
       }).join('');
   }
 
@@ -187,14 +200,16 @@
     let h = barras(x.ano, on);
     if (u) {
       const ap = u.anoPasado;
-      h += '<p class="m-tr-lee"><b>Rising since ' + esc(T().mesDia(u.desde)) + '.</b> ' + esc(T().porque(u)) + ' Its usual is ' + uno(u.siempre) + ' bottles.</p>' +
+      h += '<p class="m-tr-lee"><b>Rising since ' + esc(T().mesDia(u.desde)) + '.</b> ' + esc(T().porque(u)) +
+        // Sin el porqué de un trago, la frase ya son las botellas.
+        (/ bottles a week\.$/.test(T().porque(u)) ? '' : ' It went from ' + uno(u.siempre) + ' to ' + uno(u.ahora) + ' bottles a week.') + '</p>' +
         (u.tambien ? '<p class="m-tr-lee">' + esc(T().textoAno(u)) + '</p>'
-          : ap && !(t && !t.sigue) ? '<p class="m-tr-lee">Not a season so far: in ' + esc(ap.cuando) + ' it ' + (u.toast ? 'sold ' : 'used ') + uno(ap.v) + ' a week.</p>' : '');
+          : ap && !(t && !t.sigue) ? '<p class="m-tr-lee">Not a season so far: in ' + esc(ap.cuando) + ' it ' + (u.toast ? 'sold ' : 'used ') + botellas(ap.v) + ' a week.</p>' : '');
     }
     // Lo que sube ahora ya lo dice arriba: sus meses van en las barras.
     if (t && !(u && t.sigue)) {
       const x = T().textoTemporada(t);
-      h += '<p class="m-tr-lee"><b>Up in ' + esc(x.b) + '</b> ' + esc(x.p) + '</p>';
+      h += cajasMeses(t) + '<p class="m-tr-lee"><b>' + esc(x.b) + '</b> ' + esc(x.p) + '</p>';
     }
     return { titulo: (x.ano.unAno ? 'This year' : 'Last 12 months') + ' · bottles a week', html: h, verde: !!(u || t) };
   }
