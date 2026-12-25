@@ -143,6 +143,21 @@ function entorno(o) {
     h.querySelector('#mhClr').click();
     prueba('y se puede quitar sin abrir el cajon',
       !h.querySelector('#mhClr') && !h.querySelector('#mhAdj').classList.contains('on'));
+
+    // Axel, 2026-12-25: la barra y el botón "como en inventory". El mismo
+    // cristal y la misma X, siempre a la vista; tocarla vacía el campo y
+    // deja el teclado puesto, y escribir no lo quita.
+    prueba('la barra lleva el cristal de Inventory', h.querySelector('.m-inv-bar2 .m-searchbar').classList.contains('m-vidrio'));
+    prueba('y su X, también con el campo vacío',
+      !!h.querySelector('.m-searchbar > #mhQX .ti-x') && h.querySelector('#mhQX').getAttribute('aria-label') === 'Clear');
+    prueba('sin el + verde (es sólo de Inventory)', !h.querySelector('.m-nuevo'));
+    const q = h.querySelector('#mhQ');
+    q.focus(); q.value = 'zzz'; q.oninput();
+    prueba('al escribir filtra y no se pierde el teclado',
+      !h.querySelector('.m-hcard') && w.document.activeElement === h.querySelector('#mhQ') && h.querySelector('#mhQ').value === 'zzz');
+    h.querySelector('#mhQX').click();
+    prueba('la X vacía el campo, vuelve la lista y deja el teclado',
+      h.querySelector('#mhQ').value === '' && !!h.querySelector('.m-hcard') && w.document.activeElement === h.querySelector('#mhQ'));
   }
 
   grupo('la lupa del buscador de Inventory');

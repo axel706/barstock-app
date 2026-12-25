@@ -229,7 +229,7 @@ grupo('la fila de Inventory: cristal y un solo alto');
   const css = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const sel = /(body\.m-shell #mBand \.m-ico:not\(\.m-ico-alert\),[^{]*)\{/.exec(css);
   prueba('el filtro y el + en la MISMA regla de cristal',
-    !!sel && /#miAdj/.test(sel[1]) && /#miNuevo/.test(sel[1]), sel && sel[1]);
+    !!sel && /\.m-adj\b/.test(sel[1]) && /#miNuevo/.test(sel[1]), sel && sel[1]);
   prueba('las pestañas de Inventory no (no se pidieron)', !!sel && !/#miSeg|\.m-seg/.test(sel[1]));
   const verde = /body\.m-shell #mScreens #miNuevo\s*\{([^}]*)\}/.exec(css);
   prueba('el + es cristal verde, no el verde sólido',
@@ -239,11 +239,20 @@ grupo('la fila de Inventory: cristal y un solo alto');
   const barra = /body\.m-shell #mScreens \.m-inv-bar2 \.m-searchbar\s*\{([^}]*)\}/.exec(css);
   prueba('la barra mide el alto de la fila, sin el margen de .on',
     !!barra && /height:\s*var\(--m-inv-alto\)/.test(barra[1]) && /margin-bottom:\s*0/.test(barra[1]), barra && barra[1]);
-  const bot = /body\.m-shell #mScreens :is\(#miAdj, #miNuevo\)\s*\{([^}]*)\}/.exec(css);
+  const bot = /body\.m-shell #mScreens :is\(\.m-adj, #miNuevo\)\s*\{([^}]*)\}/.exec(css);
   prueba('el filtro y el + son cuadrados del mismo alto',
     !!bot && /width:\s*var\(--m-inv-alto\)/.test(bot[1]) && /height:\s*var\(--m-inv-alto\)/.test(bot[1]), bot && bot[1]);
   prueba('y ese alto cuelga de la escala, no es un número suelto',
     /--m-inv-alto:\s*calc\(var\(--m-strong\)/.test(css));
+
+  // Axel, 2026-12-25, dos capturas: "la barra y botón de filtro en orders
+  // debería ser como en inventory". El alto, el ancho y el cristal
+  // colgaban de #miAdj, y el de Orders › Sent (#mhAdj) se encogía hasta
+  // su icono: una pastilla de un tercio de la barra.
+  prueba('nada del filtro cuelga del id de Inventory: vale para el de Orders', !/#miAdj/.test(css));
+  prueba('ni el de Orders lleva reglas suyas', !/#mhAdj/.test(css));
+  prueba('en Orders tampoco lleva desenfoque propio (también va pegada)',
+    /:is\(#miPegado, \.m-inv-bar2\) :is\(\.m-searchbar\.m-vidrio, \.m-adj, #miNuevo\) \{\s*-webkit-backdrop-filter: none; backdrop-filter: none;/.test(css));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
