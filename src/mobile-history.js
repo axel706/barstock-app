@@ -593,10 +593,11 @@
     // En el escritorio la búsqueda y el filtro van en el header.
     let html = _esc ? '' :
       '<div class="m-inv-bar2">' +
-        '<label class="m-searchbar on m-hfind">' +
+        '<label class="m-searchbar on m-vidrio m-hfind">' +
           '<i class="ti ti-search" aria-hidden="true"></i>' +
           '<input type="search" id="mhQ" placeholder="Vendor or product\u2026" ' +
-            'autocomplete="off" value="' + esc(_busca) + '">' +
+            'aria-label="Vendor or product" autocomplete="off" value="' + esc(_busca) + '">' +
+          equisBusca('mhQX') +
         '</label>' +
         '<button type="button" class="m-adj' + (_filtro === 'all' ? '' : ' on') + '" ' +
           'id="mhAdj" aria-label="Filters">' +
@@ -657,8 +658,8 @@
     // sirve de nada que marzo siga plegado.
     const inp = host.querySelector('#mhQ');
     if (inp) {
-      inp.oninput = () => {
-        _busca = inp.value;
+      const buscar = (txt) => {
+        _busca = txt;
         // Al borrar la búsqueda se vuelve al estado de siempre: sólo
         // el mes más reciente abierto.
         if (_busca.trim()) _abiertos = new Set(meses); else _abiertos = null;
@@ -666,6 +667,9 @@
         const n = host.querySelector('#mhQ');
         if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
       };
+      inp.oninput = () => buscar(inp.value);
+      // La X, como la de Inventory: vacía el campo y deja el teclado.
+      host.querySelector('#mhQX').onclick = () => buscar('');
     }
 
 
@@ -688,6 +692,11 @@
   }
 
   // ── Pintar el detalle ────────────────────────────────────────────────
+
+  // La X del buscador, la misma de Inventory (.m-searchbar > button):
+  // siempre a la vista, también con el campo vacío.
+  const equisBusca = (id) =>
+    '<button type="button" id="' + id + '" aria-label="Clear"><i class="ti ti-x" aria-hidden="true"></i></button>';
 
   // El encabezado lo arma el armazón: chevron a la izquierda del
   // título, en la misma fila. Si por lo que sea no estuviera, se cae
@@ -1349,9 +1358,10 @@
     } else {
     host.innerHTML =
       (enBanda ? '' : cab({ volverA: o.vendor, titulo: 'Add invoices' })) +
-      '<div class="m-inv-bar2 m-det-fijo"><label class="m-searchbar on m-hfind">' +
+      '<div class="m-inv-bar2 m-det-fijo"><label class="m-searchbar on m-vidrio m-hfind">' +
         '<i class="ti ti-search" aria-hidden="true"></i>' +
-        '<input type="search" id="mhInvQ" placeholder="Invoice number or vendor\u2026" autocomplete="off" value="' + esc(_anadir.q) + '">' +
+        '<input type="search" id="mhInvQ" placeholder="Invoice number or vendor\u2026" aria-label="Invoice number or vendor" autocomplete="off" value="' + esc(_anadir.q) + '">' +
+        equisBusca('mhInvQX') +
       '</label></div>' +
       '<div class="m-enl-nota">Tick every invoice that came with <b>' + esc(o.po || o.vendor) + '</b>.' + sigue + '</div>' +
       (libres.length ? '<div class="m-lab">Not on an order</div>' + libres.map(fila_).join('') : '') +
@@ -1369,12 +1379,16 @@
     if (fijo && !_esc && window.BarStockBandDock && window.BarStockBandDock.fijar) window.BarStockBandDock.fijar(fijo);
 
     const inp = host.querySelector('#mhInvQ');
-    if (inp) inp.oninput = () => {
-      _anadir.q = inp.value;
+    const buscar = (txt) => {
+      _anadir.q = txt;
       pintarAnadir(host);
       const n = host.querySelector('#mhInvQ');
       if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
     };
+    if (inp) inp.oninput = () => buscar(inp.value);
+    // Sólo en el teléfono: el buscador del escritorio no la lleva.
+    const equis = host.querySelector('#mhInvQX');
+    if (equis) equis.onclick = () => buscar('');
     const ir = host.querySelector('#mhLink');
     // Marcar no repinta: se cambia la fila y el botón en su sitio, para
     // que la lista no salte bajo el dedo.

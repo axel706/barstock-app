@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261225-164155",
+    "items": [
+      "Orders: search bar and filter button match Inventory",
+      "Clear button in the Orders search"
+    ]
+  },
+  {
     "build": "20261225-150808",
     "items": [
       "Back from a product returns you to where you were"
@@ -185,12 +192,6 @@
     "build": "20261216-152825",
     "items": [
       "Faster first paint: the app's font starts loading sooner"
-    ]
-  },
-  {
-    "build": "20261216-152227",
-    "items": [
-      "Behind-the-scenes fixes"
     ]
   }
 ]
