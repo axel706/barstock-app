@@ -512,8 +512,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m55",
-  "h": "cf46c0af41b6b3fc"
+  "v": "m56",
+  "h": "055b328d319963e3"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq5",
@@ -576,8 +576,8 @@
   "h": "238867dd2680f1d7"
  },
  "src/mobile-trends.js": {
-  "v": "mtr2",
-  "h": "bba63989ee479c89"
+  "v": "mtr3",
+  "h": "c37abc25519c5a7c"
  },
  "src/mobile-tripleseat.js": {
   "v": "mt5",
@@ -780,8 +780,8 @@
   "h": "4a6b94d386791c2e"
  },
  "src/tendencias.js": {
-  "v": "td1",
-  "h": "19db9466642dcfb1"
+  "v": "td2",
+  "h": "155366a5cff406db"
  },
  "src/theoretical-usage.js": {
   "v": "fix7",
