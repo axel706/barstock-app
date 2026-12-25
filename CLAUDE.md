@@ -4489,8 +4489,16 @@ explicada como el bloque de la orden): "Constrúyela".
   Rising: las dos últimas semanas enteras, cada una por encima de cada una
   de las 8 de antes; sin su mejor día, 1 botella y 1.5× más, quitando lo
   que creció la casa. Se queda 4 semanas como mucho sin volver a
-  cumplirla. Seasons: de 3 a 6 meses seguidos por encima de todos los
-  demás, con casi un año de datos.
+  cumplirla. Seasons, corregida por Axel el mismo día ("si algo se eleva
+  en ciertos meses comparado con el resto de su año debería mostrarlo"):
+  de 1 a 6 meses seguidos, 1.3× el resto de SU año, sin que sea
+  casualidad. No tiene que ser una estación ni ganarle a la casa: si toda
+  la barra subió, la tarjeta lo dice. Diciembre va seguido de enero.
+- **Extra por temporada** sólo si se vio subir Y bajar. Lo que sigue
+  arriba, o ya lo estaba al empezar el dato, sale en Seasons, lo dice y no
+  añade nada: nadie sabe todavía si va a volver.
+- Un producto vendido en Toast y contado con otro apóstrofo es uno solo
+  (`calcular`): va el que se vende.
 - **Los datos, la migración 064** (`product_trends_cache`): Supabase suma
   57 semanas por producto y el teléfono lee esa fila una vez al día (13 KB
   comprimida en Crown). Un año de `toast_sales` no se descarga nunca. Lo

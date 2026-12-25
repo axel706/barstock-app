@@ -527,7 +527,7 @@
       const n = x.temporada.length, t = x.temporada[0].t, mes = T.MES_L[t.desde];
       const iguales = x.temporada.every(l => l.t.desde === t.desde && l.t.hasta === t.hasta);
       h += bloqueTendencia(x.temporada, {
-        k: 'Season starting', r: iguales ? T.MES[t.desde] + ' → ' + T.MES[t.hasta] : 'from ' + T.MES[t.desde], col: 'Then',
+        k: 'Season starting', r: iguales ? T.MES[t.desde] + (t.hasta === t.desde ? '' : ' → ' + T.MES[t.hasta]) : 'from ' + T.MES[t.desde], col: 'Then',
         h: n === 1 ? '1 product from ' + vendor + ' picks up in ' + mes : n + ' products from ' + vendor + ' pick up in ' + mes,
         p: 'They did last year, and this order has to last into ' + mes + '. After it, the extra goes away.',
         ver: conVer ? 'See it in Trends ›' : ''

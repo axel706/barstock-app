@@ -35,12 +35,26 @@
   //
   // ── Seasons: la regla ───────────────────────────────────────────────
   //
-  // De 3 a 6 meses seguidos, cada uno por encima de todos los demás del
-  // año (dos meses buenos de un licor no son una temporada: en Crown el
-  // Mozart White salía "July to August" sin serlo), comparado con
-  // lo que vendió la casa, con ventas antes y después (algo que entró en
-  // abril y se quitó en agosto no es una temporada). Hace falta casi un
-  // año; con uno solo se dice que es uno.
+  // Axel, 2026-12-25, con la primera versión en la mano: "no tiene que ser
+  // específicamente una temporada como invierno o verano, pero si algo se
+  // eleva en ciertos meses comparado con el resto de su año debería
+  // mostrarlo". Así que cada producto se compara con SU año:
+  //   · De 1 a 6 meses seguidos, 1.3× el resto de su año y 0.4 botellas
+  //     más a la semana, cada mes claramente por encima.
+  //   · Que no sea casualidad: la diferencia contra lo que salta de una
+  //     semana a otra (z de 3; 3.5 si es un mes solo). Con las semanas
+  //     revueltas al azar saldrían unos 5 de 234 en Crown; salen 27.
+  //     Basta con que se note en botellas o quitando lo que creció la
+  //     casa: el rosado de verano sube cuando la casa baja.
+  //   · Lo que ya está en Rising entra con menos (z de 2): ya pasó la otra.
+  //   · Diciembre va seguido de enero: de septiembre a febrero también es
+  //     una racha, aunque el dato la parta en dos.
+  //   · Los últimos meses cuentan, pero se dice que sigue arriba y que no
+  //     se sabe si va a bajar (`sigue`), y no lleva Extra por temporada.
+  //   · Lo que casi no se vendía antes (o dejó de venderse) es algo nuevo,
+  //     no unos meses altos: esos meses vacíos no cuentan como su año.
+  // Si la casa entera también subió, no se esconde: se dice en la tarjeta.
+  // Hace falta casi un año; con uno solo se dice que es uno.
   //
   // Nada cambia una cantidad: lo de más lo pone quien toque Add o Use.
   // No es Realtime: una lectura REST al día.
@@ -50,7 +64,9 @@
   const DURA = 4;                  // semanas que se queda sin volver a cumplirla
   const VECES = 1.5, MAS = 1;      // 1.5× y una botella
   const DIAS_BIEN = 6;             // días cargados para que una semana valga
-  const LARGO = [3, 6], Z_MIN = 3; // meses de una temporada, y cuánto se tiene que notar
+  const LARGO = 6;                 // meses seguidos, como mucho
+  const Z = 3, Z_UN_MES = 3.5, Z_SUBE = 2;   // cuánto se tiene que notar
+  const ALTO = 1.3, ALTO_MAS = 0.4, ALTO_MIN = 0.5;
   const MESES_MIN = 10;            // meses con ventas para hablar de temporadas
   const LS = 'barstock.tendencias.v1';
   const LS_VISTO = 'barstock.tendencias.visto.v1';
@@ -174,48 +190,75 @@
     for (const k of [...por.keys()].sort()) {
       const x = por.get(k), m = Number(k.slice(5, 7)) - 1, v = media(x.ws);
       meses[m] = { m, ano: Number(k.slice(0, 4)), k, v, ws: x.ws, n: x.ws.length,
-        rel: v / Math.max(1e-9, media(x.cs) / totalCasa) };
+        casa: media(x.cs) / totalCasa, rel: v / Math.max(1e-9, media(x.cs) / totalCasa) };
     }
     const con = meses.filter(x => x && x.n >= 2);
     return { meses, vistos: con.length, unAno: new Set(meses.filter(Boolean).map(x => x.ano)).size <= 1 };
   }
 
-  // → la temporada de un producto, o null.
-  function temporada(s, a) {
+  // → los meses en que sube un producto, o null. `sube`: está en Rising.
+  const varianza = (xs) => { const m = media(xs); return suma(xs.map(x => (x - m) ** 2)) / Math.max(1, xs.length - 1); };
+  const zeta = (A, B) => (media(A) - media(B)) / Math.sqrt(varianza(A) / A.length + varianza(B) / B.length + 1e-9);
+  function temporada(s, a, sube) {
     a = a || ano(s);
-    if (a.vistos < MESES_MIN) return null;
     const orden = a.meses.filter(x => x && x.n >= 2).sort((x, y) => (x.k < y.k ? -1 : 1));
+    const ultimo = orden.length ? orden[orden.length - 1].k : null, primero = orden.length ? orden[0].k : null;
+    const top = Math.max(0, ...orden.map(x => x.v));
+    while (orden.length && orden[0].v < 0.1 * top) orden.shift();
+    while (orden.length && orden[orden.length - 1].v < 0.1 * top) orden.pop();
+    if (orden.length < MESES_MIN) return null;
+    const sem = (xs) => [].concat(...xs.map(x => x.ws));
+    const semCasa = (xs) => [].concat(...xs.map(x => x.ws.map(w => w / Math.max(1e-9, x.casa))));
+    // Con los 12 meses, diciembre va seguido de enero: septiembre a
+    // febrero son los mismos meses altos, partidos por donde empieza el dato.
+    const L = orden.length, redondo = L === 12;
+    const parte = (i, n) => {
+      const den = [], fue = orden.slice();
+      for (let q = 0; q < n; q++) { const x = orden[(i + q) % L]; den.push(x); fue.splice(fue.indexOf(x), 1); }
+      return { den, fue };
+    };
     let mejor = null;
-    // Ni el primer mes visto ni los dos últimos: no se sabe si empezó
-    // antes, ni si ya acabó (eso es Rising).
-    for (let i = 1; i + LARGO[0] <= orden.length - 2; i++) {
-      for (let n = LARGO[0]; n <= LARGO[1] && i + n <= orden.length - 2; n++) {
-        const den = orden.slice(i, i + n), fue = orden.slice(0, i).concat(orden.slice(i + n));
-        const alto = media(den.map(x => x.rel)), bajo = Math.max(media(fue.map(x => x.rel)), mediana(fue.map(x => x.rel)));
-        const antes = media(orden.slice(0, i).map(x => x.v)), luego = media(orden.slice(i + n).map(x => x.v));
-        if (!(antes >= 0.2 && luego >= 0.2)) continue;
-        // Más alta que lo de antes Y que lo de después, sin comparar con la
-        // casa: algo que baja y ya no vuelve no es una temporada (en W&B,
-        // el Tito's salía "March to June" por haber bajado en julio).
-        const dentro = media(den.map(x => x.v));
-        if (dentro < 1.25 * antes || dentro < 1.25 * luego) continue;
-        const min = Math.min(...den.map(x => x.rel)), max = Math.max(...fue.map(x => x.rel));
-        if (min <= max) continue;                                    // un mes de fuera igual de alto: no hay forma
-        const A = [].concat(...den.map(x => x.ws)), B = [].concat(...fue.map(x => x.ws));
-        const va = media(A.map(x => (x - media(A)) ** 2)), vb = media(B.map(x => (x - media(B)) ** 2));
-        const z = (media(A) - media(B)) / Math.sqrt(Math.max(1e-9, va / A.length + vb / B.length));
-        const veces = alto / bajo;
-        if (veces < 1.25 || z < Z_MIN || media(A) - media(B) < 0.4) continue;
+    for (let n = 1; n <= LARGO; n++) {
+      for (let i = 0; i < L; i++) {
+        if (i + n > L && !redondo) break;
+        const { den, fue } = parte(i, n), A = sem(den), B = sem(fue), alto = media(A), bajo = media(B);
+        if (alto < ALTO_MIN || alto - bajo < ALTO_MAS || alto < ALTO * bajo) continue;
+        // Una sola semana enorme no hace un mes alto.
+        if (mediana(A) < 1.2 * mediana(B)) continue;
+        // Cada mes, bien por encima; y a lo más uno de fuera igual de alto.
+        if (Math.min(...den.map(x => x.v)) < bajo + 0.4 * (alto - bajo)) continue;
+        if (fue.filter(x => x.v >= alto).length > 1) continue;
+        const Ac = semCasa(den), Bc = semCasa(fue);
+        const z = Math.max(zeta(A, B), media(Ac) > ALTO * media(Bc) ? zeta(Ac, Bc) : 0);
+        if (z < (sube && den[n - 1].k === ultimo ? Z_SUBE : n === 1 ? Z_UN_MES : Z)) continue;
         const punt = z * Math.sqrt(n);
-        if (!mejor || punt > mejor.punt) mejor = { punt, den, veces, alto: media(A), bajo: media(B), z };
+        if (!mejor || punt > mejor.punt) mejor = { punt, i, n, alto, bajo, z };
       }
     }
     if (!mejor) return null;
-    const ms = mejor.den.map(x => x.m);
-    const suave = mejor.veces < VECES;
-    return { producto: s.p, meses: ms, desde: ms[0], hasta: ms[ms.length - 1], veces: mejor.veces, z: mejor.z,
-      alto: mejor.alto, bajo: mejor.bajo, suave, extra: suave ? 0 : Math.max(1, Math.round(mejor.alto - mejor.bajo)) };
+    // El mes de al lado casi igual de alto también es suyo: sin esto,
+    // noviembre en verde y diciembre en gris con las mismas botellas.
+    let { i, n } = mejor;
+    const corte = mejor.bajo + 0.6 * (mejor.alto - mejor.bajo), es = (q) => orden[(q + L) % L].v >= corte;
+    while (n < LARGO && (i > 0 || redondo) && es(i - 1)) { i = (i - 1 + L) % L; n++; }
+    while (n < LARGO && (i + n < L || redondo) && es(i + n)) n++;
+    const { den, fue } = parte(i, n);
+    const alto = media(sem(den)), bajo = media(sem(fue)), veces = alto / Math.max(0.05, bajo);
+    const ms = den.map(x => x.m), sigue = den[n - 1].k === ultimo;
+    // Si empieza en el primer mes con datos, las semanas sueltas de antes
+    // dicen si se vio subir. Altas entonces y bajas ahora, en el mismo mes:
+    // eso bajó y no volvió, no son sus meses. Sin ellas, no se sabe.
+    let yaEstaba = false;
+    if (den[0].k === primero) {
+      const antes = s.w.map((w, q) => (w != null && masDias(lunesDeI(s, q), 3).slice(0, 7) < primero ? w : null)).filter(w => w != null);
+      yaEstaba = antes.length < 2 || media(antes) >= corte;
+      if (yaEstaba && antes.length >= 2 && redondo && !es(i - 1)) return null;
+    }
+    return { producto: s.p, meses: ms, desde: ms[0], hasta: ms[n - 1], veces, z: mejor.z,
+      alto, bajo, sigue, yaEstaba, casa: media(den.map(x => x.casa)) / Math.max(1e-9, media(fue.map(x => x.casa))),
+      extra: sigue || yaEstaba ? 0 : Math.max(veces >= VECES ? 1 : 0, Math.round(alto - bajo)) };
   }
+
   // El primer día de la temporada que viene, desde `hoy`.
   function empieza(t, hoy) {
     const y = Number(hoy.slice(0, 4)), d = (a) => a + '-' + String(t.desde + 1).padStart(2, '0') + '-01';
@@ -226,17 +269,24 @@
   let _memo = null, _de = null;
   function calcular(x) {
     if (x && x === _de) return _memo;
-    const ss = series(x);
+    // El mismo producto puede venir dos veces, vendido en Toast y contado
+    // con otra ortografía (el "Bailey’s" de Crown, con otro apóstrofo): va
+    // el que se vende. Si ya no se vende, el contado.
+    const todas = series(x), vende = (s) => s.toast && s.w.slice(-12).some(w => w > 0);
+    const conVentas = new Set(todas.filter(vende).map(s => norm(s.p)));
+    const contados = new Set(todas.filter(s => !s.toast).map(s => norm(s.p)));
+    const ss = todas.filter(s => vende(s) || (s.toast ? !contados.has(norm(s.p)) : !conVentas.has(norm(s.p))));
     const porNombre = new Map();
     const subiendo = [], temporadas = [];
     for (const s of ss) {
-      const a = ano(s), t = temporada(s, a), u = subida(s);
+      const a = ano(s), u = subida(s), t = temporada(s, a, !!u);
       porNombre.set(norm(s.p), { serie: s, ano: a, temporada: t, subida: u });
       if (u) subiendo.push(u);
       if (t) temporadas.push(t);
     }
     subiendo.sort((p, q) => (q.veces || 99) - (p.veces || 99));
-    temporadas.sort((p, q) => (p.suave - q.suave) || (q.veces - p.veces));
+    // En el orden del año, de enero a diciembre; en el mismo mes, lo más fuerte.
+    temporadas.sort((p, q) => (p.desde - q.desde) || (p.hasta - q.hasta) || (q.veces - p.veces));
     // Desde cuándo hay datos, y cuántas semanas valen: lo que la pantalla
     // dice cuando todavía no puede saber algo.
     const ref = ss.find(s => s.toast) || ss[0] || null;
@@ -270,12 +320,19 @@
     if (!u.tambien) return '';
     return 'It was also up in ' + u.anoPasado.cuando + ', so it may be ' + (u.anoPasado.fiestas ? 'the holidays.' : 'the season.');
   }
-  function mesesTxt(t) { return MES_L[t.desde] + ' to ' + MES_L[t.hasta]; }
+  // "December", "November and December", "April to July".
+  function mesesTxt(t) {
+    const n = t.meses.length, a = MES_L[t.desde], b = MES_L[t.hasta];
+    return n === 1 ? a : a + (n === 2 ? ' and ' : ' to ') + b;
+  }
+  const vecesTxt = (v) => (v >= 9.5 ? String(Math.round(v)) : uno(v));
   function textoTemporada(t) {
-    if (t.suave) return { b: 'Mild, highest from ' + mesesTxt(t) + '.', p: 'The change is too small to add bottles.' };
-    const v = t.veces >= 1.95 ? String(Math.round(t.veces)) : uno(t.veces);
-    return { b: mesesTxt(t) + ', about ' + v + '× the rest of its year.',
-      p: 'The last order in ' + MES_L[(t.desde + 11) % 12] + ' will suggest ' + t.extra + ' extra.' };
+    const casa = t.casa >= 1.2 ? ' The whole bar was up about ' + Math.round((t.casa - 1) * 20) * 5 + '% then too.' : '';
+    return { b: mesesTxt(t) + ', about ' + vecesTxt(t.veces) + '× the rest of its year.',
+      p: (t.sigue ? 'Still up, so it’s too soon to know if it comes back down.'
+        : t.yaEstaba ? 'It was already up when the data starts, so it may begin earlier.'
+          : t.extra ? 'The last order in ' + MES_L[(t.desde + 11) % 12] + ' will suggest about ' + t.extra + ' extra.'
+            : 'The change is too small to add bottles.') + casa };
   }
   // El aviso del lunes: "Bulleit 3.7× its usual, Jasci 2.5× and
   // Woodford 2.3×". Todos los nombres, sin "N more" (Axel, 2026-12-14).
@@ -310,7 +367,7 @@
     };
     if (x.subida) return { tipo: 'sube', n: con(x.subida.alta), siempre: x.subida.siempre, ahora: x.subida.ahora, pedir: sg ? sg.pedir : null, u: x.subida };
     const t = x.temporada;
-    if (!t || t.suave || !sg || !S || !S.ventana) return null;
+    if (!t || !t.extra || !sg || !S || !S.ventana) return null;
     // Sólo la última orden antes de que empiece: la que tiene que durar
     // hasta dentro de la temporada.
     const d = hoy || diaNY(), ini = empieza(t, d), w = S.ventana(r.vendor);
@@ -402,7 +459,7 @@
 
   window.BarStockTendencias = {
     calcular, series, subeEn, subida, ano, temporada, empieza, extraDe,
-    porque, dosSemanas, textoAno, textoTemporada, mesesTxt, fraseAviso, uno, mesDia, MES, MES_L, norm,
+    porque, dosSemanas, textoAno, textoTemporada, mesesTxt, vecesTxt, fraseAviso, uno, mesDia, MES, MES_L, norm,
     cargar, guardado, sinTabla: () => _sinTabla, alCambiar, sinVer, visto,
     N, LS, LS_VISTO
   };
