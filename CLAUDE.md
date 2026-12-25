@@ -4497,6 +4497,10 @@ explicada como el bloque de la orden): "Constrúyela".
 - **Extra por temporada** sólo si se vio subir Y bajar. Lo que sigue
   arriba, o ya lo estaba al empezar el dato, sale en Seasons, lo dice y no
   añade nada: nadie sabe todavía si va a volver.
+- **Cada número dice su unidad** (Axel: "diciembre 3.1 ¿qué? ¿cuánto es
+  1×?"; lámina, opción C): tres cajas con el resto de su año, esos meses y
+  las veces, y "Bottles a week" sobre las barras. "Usual" es sólo de
+  Rising (las 8 semanas de antes), nunca el resto del año.
 - Un producto vendido en Toast y contado con otro apóstrofo es uno solo
   (`calcular`): va el que se vende.
 - **Los datos, la migración 064** (`product_trends_cache`): Supabase suma

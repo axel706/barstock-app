@@ -576,8 +576,8 @@
   "h": "238867dd2680f1d7"
  },
  "src/mobile-trends.js": {
-  "v": "mtr3",
-  "h": "c37abc25519c5a7c"
+  "v": "mtr4",
+  "h": "51a86c8256292bd3"
  },
  "src/mobile-tripleseat.js": {
   "v": "mt5",
@@ -780,8 +780,8 @@
   "h": "4a6b94d386791c2e"
  },
  "src/tendencias.js": {
-  "v": "td2",
-  "h": "155366a5cff406db"
+  "v": "td3",
+  "h": "d18737a6c667613d"
  },
  "src/theoretical-usage.js": {
   "v": "fix7",
@@ -948,8 +948,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf26",
-  "h": "0b14437acad1de62"
+  "v": "dkf27",
+  "h": "90e2929a7ab94858"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1020,8 +1020,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp394",
-  "h": "4ad076aedf6e43d2"
+  "v": "mapp395",
+  "h": "9f12b50229ef36fc"
  },
  "styles/mobile.css": {
   "v": "mob5",

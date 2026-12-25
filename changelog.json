@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261225-133644",
+    "items": [
+      "Trends: every number says bottles a week",
+      "Seasons compares the months with the rest of the year"
+    ]
+  },
+  {
     "build": "20261225-132215",
     "items": [
       "Trends: Seasons shows anything that rises in certain months",
@@ -184,12 +191,6 @@
     "build": "20261216-150732",
     "items": [
       "Phone: same glass look, smoother scrolling"
-    ]
-  },
-  {
-    "build": "20261216-145748",
-    "items": [
-      "Invoices: Unlink keeps an invoice off every order"
     ]
   }
 ]
