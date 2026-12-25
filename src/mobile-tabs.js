@@ -96,6 +96,17 @@
           <span class="m-item-n" id="mMorePiqN" hidden></span>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>` : ''}
+        <!-- Trends (Axel, 2026-12-25, lámina): qué sube y qué tiene
+             temporada, justo debajo de Pour·IQ. El número es lo que empezó
+             a subir desde la última vez que se abrió. Sin datos no sale:
+             More se monta una vez, así que se enseña desde el oyente. -->
+        ${window.BarStockMobileTrends && window.BarStockTendencias ? `
+        <button type="button" class="m-item" id="mMoreTrd"${window.BarStockMobileTrends.hayDatos() ? '' : ' hidden'}>
+          <i class="ti ti-trending-up" aria-hidden="true"></i>
+          <span class="m-item-t">Trends</span>
+          <span class="m-item-n" id="mMoreTrdN" hidden></span>
+          <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
+        </button>` : ''}
         <button type="button" class="m-item" id="mMoreSet">
           <i class="ti ti-settings" aria-hidden="true"></i>
           <span class="m-item-t">Settings</span>
@@ -173,6 +184,23 @@
       numP();
       const P = window.PourIqSection;
       if (P && P.alCambiar && !montarMas._oyentePiq) { montarMas._oyentePiq = true; P.alCambiar(numP); }
+    }
+
+    const trd = host.querySelector('#mMoreTrd');
+    if (trd) {
+      const TR = window.BarStockTendencias;
+      trd.onclick = () => window.BarStockMobileTrends.abrir();
+      const numT = () => {
+        const h = document.querySelector('.m-screen[data-screen="more"]') || host;
+        const fila = h.querySelector('#mMoreTrd'), el = h.querySelector('#mMoreTrdN');
+        if (!fila || !el) return;
+        fila.hidden = !window.BarStockMobileTrends.hayDatos();
+        const k = TR.sinVer();
+        el.textContent = k ? String(k) : ''; el.hidden = !k;
+      };
+      numT();
+      if (!montarMas._oyenteTrd) { montarMas._oyenteTrd = true; TR.alCambiar(numT); }
+      TR.cargar().catch(() => {});
     }
 
     const set = host.querySelector('#mMoreSet');

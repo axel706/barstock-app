@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 250 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 251 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2114,7 +2114,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 250 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 251 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -4478,6 +4478,37 @@ Antes de borrar pidió comprobar que nada encadenado se cayera; el mapa:
 - Pruebas: `test-arreglar-conteo` (grupo 6), `test-armazon-escritorio`,
   `test-home-escritorio`, `test-index-cuentas` (6j: 8 hermanos),
   `test-logo`.
+
+### Trends: qué sube y qué tiene temporada (2026-12-25)
+
+Axel, 2026-12-25: "Woodford se está usando como loco esta temporada, y sé
+que Aperol se dispara en verano". Sobre lámina (la pantalla propia,
+explicada como el bloque de la orden): "Constrúyela".
+
+- **Las reglas viven sólo en `src/tendencias.js`** (navegador y servidor).
+  Rising: las dos últimas semanas enteras, cada una por encima de cada una
+  de las 8 de antes; sin su mejor día, 1 botella y 1.5× más, quitando lo
+  que creció la casa. Se queda 4 semanas como mucho sin volver a
+  cumplirla. Seasons: de 3 a 6 meses seguidos por encima de todos los
+  demás, con casi un año de datos.
+- **Los datos, la migración 064** (`product_trends_cache`): Supabase suma
+  57 semanas por producto y el teléfono lee esa fila una vez al día (13 KB
+  comprimida en Crown). Un año de `toast_sales` no se descarga nunca. Lo
+  que Toast no vende va por conteos, así que anda sin integraciones.
+  Las onzas son las guardadas al emparejar (`pour_oz`), no las medidas que
+  la locación cambió después.
+- **Se calcula de noche** (`lib/perfil-cron.js`) y otra vez el lunes antes
+  del correo (`lib/morning-cron.js`): de noche el domingo de Toast aún no
+  está cargado.
+- **Dónde se ve:** More › Trends (`src/mobile-trends.js`; la fila no sale
+  sin datos), el bloque verde de la orden (`mobile-orders.js`,
+  `tendenciasDe`), la caja del año en la ficha del teléfono y un renglón
+  en el Morning Stock Check del lunes. En el escritorio sólo sale el
+  bloque de la orden: su pantalla no está dibujada.
+- **Extra** = lo que haría falta si cada semana fuera como la más alta de
+  las dos últimas (`sugerencia.para`, tercer argumento) menos lo sugerido.
+  Puede ser 0. Nunca se añade solo.
+- Prueba: `test-tendencias`, con ventas inventadas (el repo es público).
 
 ### El widget del iPhone: Running out y TripleSeat (2026-12-14, en curso)
 

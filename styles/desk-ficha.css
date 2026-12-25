@@ -1197,6 +1197,11 @@
   #dkiPanel .m-cnt-mini b.ok {
     color: #6ee7b7;
   }
+  #dkBuscar .m-tr-c .m-cnt-mini b,
+  #dkiPanel .m-tr-c .m-cnt-mini b {
+    font-size: var(--m-title);
+    line-height: 1.2;
+  }
 
   /* La pantalla de producto del teléfono (.m-ed), en el panel del producto
      de Inventory: DESPUÉS de la ficha, para ganarle a la tarjeta chica. */
@@ -1613,6 +1618,9 @@
   #dkbFicha .m-edf-sem .m-fic-g {
     flex: 0 0 calc(var(--m-base) * 7);
     align-self: center;
+  }
+  #dkbFicha .m-edf-b.m-tr-verde {
+    border-color: rgba(52,211,153,.75);
   }
 
   /* Running out (mobile-running-out.js), en la sección del escritorio. */
@@ -3637,6 +3645,37 @@
     padding: 4px 12px;
     background: rgba(56,189,248,.12);
     border: 1px solid rgba(125,211,252,.35);
+  }
+  #dkoDet .m-ord-use.m-tr-add {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 11px;
+    padding: 9px 12px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  #dkoDet .m-ord-sg b.m-ord-tr {
+    color: #6ee7b7;
+  }
+  #dkoDet .m-ord-ev.m-ord-fi-b.m-ord-tr-b {
+    background: linear-gradient(135deg, rgba(16,185,129,.2), var(--tinta) 55%), var(--tinta);
+    border-color: rgba(52,211,153,.55);
+  }
+  #dkoDet .m-ord-tr-b .m-ord-fi-k {
+    color: #6ee7b7;
+  }
+  #dkoDet .m-ord-fi-b.m-ord-tr-b .m-ord-ev-x em {
+    color: #a7f3d0;
+  }
+  #dkoDet .m-ord-tr-b .m-ord-ev-ok {
+    white-space: nowrap;
+  }
+  #dkoDet .m-ord-fi-b.m-ord-tr-b .m-ord-use.m-ord-ev-add {
+    color: #a7f3d0;
+    box-shadow: inset 0 0 0 1px rgba(110,231,183,.6);
+  }
+  #dkoDet .m-ord-fi-b.m-ord-tr-b .m-ord-ev-ver {
+    color: #6ee7b7;
   }
   #dkoDet .m-ord-sg b.m-ord-fi {
     color: #93c5fd;

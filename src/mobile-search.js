@@ -683,6 +683,16 @@
     pintarLista(host);
   }
 
+  // El año del producto, mes a mes, con su porqué si sube o tiene
+  // temporada (Trends, Axel 2026-12-25; lo dibuja mobile-trends.js). Se
+  // pinta con lo ya guardado: sin datos suyos, sin caja.
+  function cajaAno(item, b) {
+    const X = window.BarStockMobileTrends, c = X && X.cajaAno ? X.cajaAno(item) : null;
+    if (!c) return '';
+    const h = b(esc(c.titulo), c.html);
+    return c.verde ? h.replace('m-ed-caja m-edf-b', 'm-ed-caja m-edf-b m-tr-verde') : h;
+  }
+
   // La cabecera de la pantalla: la botella grande de product-hero, la
   // misma de Inventory, con el lápiz de Check the shelf.
   function heroPantalla(r, par) {
@@ -773,6 +783,7 @@
       ${b('Where it is', '<div class="m-edf-c" id="msZonas"></div>')}
       ${b('Transfers', '<div class="m-edf-c" id="msTrfs"></div>')}
       ${b('Sold in Toast · last 7 days', '<div class="m-edf-c" id="msVentas"></div>')}
+      ${cajaAno(r.item, b)}
       ${b('This product', `<div class="m-rows">${filas}
         <div class="m-row m-edf-sem"><span><i class="ti ti-chart-bar" aria-hidden="true"></i> Last weeks</span><div class="m-fic-g"></div></div></div>`)}
       ${iq ? b('Pour·IQ', iq) : ''}

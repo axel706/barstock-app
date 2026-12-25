@@ -8114,6 +8114,50 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-nf-al > i:last-child { color: #7f93a8; }
 }
 
+/* ── Trends (Axel, 2026-12-25, sobre lámina: la pantalla de la C,
+ * explicada como el bloque de la orden) ────────────────────────────────
+ *
+ * src/mobile-trends.js: More › Trends (Rising now y Seasons), y la caja
+ * del año en la ficha del producto. Y en la orden, el bloque verde: el
+ * de las Busy weeks con otro color. Las tarjetas son las de Counts. */
+@media (max-width: 640px) {
+  .m-tr-tabs { margin-bottom: 14px; }
+  .m-tr-c { padding: 14px 15px; }
+  .m-trends .mpq-lead + .m-tr-c { margin-top: 14px; }
+  body.m-shell #mScreens .m-tr-n { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 0; height: auto; padding: 0; border: 0 !important; border-radius: 0 !important;
+    background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: inherit; text-align: left; color: #fff; opacity: 1; }
+  .m-tr-n b { flex: 1; min-width: 0; font-size: var(--m-strong); font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .m-tr-n i { flex: 0 0 auto; color: #9fb0c4; }
+  .m-tr-p { margin: 6px 0 0; font-size: var(--m-small); line-height: 1.5; color: #dbe7f3; }
+  .m-tr-p b, .m-tr-lee b { color: #fff; }
+  .m-tr-ojo { display: flex; gap: 8px; margin-top: 9px; padding: 9px 11px; border-radius: 12px; font-size: var(--m-small); line-height: 1.45; color: #fde68a; background: rgba(251,191,36,.1); }
+  .m-tr-ojo i { flex: 0 0 auto; margin-top: 3px; }
+  .m-tr-c .m-cnt-mini b { font-size: var(--m-title); line-height: 1.2; }
+  :is(#mScreens, #mSheet) .m-ord-use.m-tr-add { width: 100%; min-height: 42px; margin-top: 11px; padding: 9px 12px; line-height: 1.3; white-space: normal; }
+  .m-tr-ya { margin-top: 12px; font-size: var(--m-small); font-weight: 800; line-height: 1.4; color: #86efac; }
+  .m-tr-no { margin-top: 12px; font-size: var(--m-small); line-height: 1.45; color: #a9bacd; }
+  /* El año: doce barras, los meses que suben en verde. */
+  .m-tr-ano { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+  .m-tr-ano div { display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: var(--m-meta); color: #a9bacd; }
+  .m-tr-ano b { font-size: var(--m-meta); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; color: #e2e8f0; }
+  .m-tr-ano span { display: flex; align-items: flex-end; width: 100%; height: 74px; }
+  .m-tr-ano u { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: #93b0cc; opacity: .55; }
+  .m-tr-ano .on, .m-tr-ano .on b { color: #6ee7b7; }
+  .m-tr-ano .on u { background: #34d399; opacity: 1; }
+  .m-tr-lee { margin: 12px 0 0; font-size: var(--m-small); line-height: 1.5; color: #dbe7f3; }
+  .m-tr-lee + .m-tr-lee { margin-top: 6px; }
+  .m-edf .m-edf-b.m-tr-verde { border-color: rgba(52,211,153,.75); }
+
+  /* La orden: "+ 2 rising" en verde, y su bloque. */
+  .m-ord-sg b.m-ord-tr { color: #6ee7b7; }
+  .m-ord-ev.m-ord-fi-b.m-ord-tr-b { background: linear-gradient(135deg, rgba(16,185,129,.2), var(--tinta) 55%), var(--tinta); border-color: rgba(52,211,153,.55); }
+  .m-ord-tr-b .m-ord-fi-k { color: #6ee7b7; }
+  .m-ord-fi-b.m-ord-tr-b .m-ord-ev-x em { color: #a7f3d0; }
+  .m-ord-tr-b .m-ord-ev-ok { white-space: nowrap; }
+  :is(#mScreens, #mSheet) .m-ord-fi-b.m-ord-tr-b .m-ord-use.m-ord-ev-add { color: #a7f3d0; box-shadow: inset 0 0 0 1px rgba(110,231,183,.6); }
+  :is(#mScreens, #mSheet) .m-ord-fi-b.m-ord-tr-b .m-ord-ev-ver { color: #6ee7b7; }
+}
+
 /* ── Fase 3: lo que la app aprendió de cada restaurante ───────────────
  * Axel, 2026-12-14, sobre la lámina ("Sí, constrúyela"; "varias láminas
  * tienen contenidos encimados"): nada se pisa. Todo texto nuevo puede
