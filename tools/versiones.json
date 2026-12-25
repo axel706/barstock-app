@@ -456,8 +456,8 @@
   "h": "322d90a32f45883f"
  },
  "src/mobile-alerts.js": {
-  "v": "malr5",
-  "h": "0f2e773e5c5ac170"
+  "v": "malr6",
+  "h": "ed80327db07eeffc"
  },
  "src/mobile-alta.js": {
   "v": "mal10",
@@ -512,8 +512,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m54",
-  "h": "db7bd73dc5aa06b6"
+  "v": "m55",
+  "h": "cf46c0af41b6b3fc"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq5",
@@ -532,8 +532,8 @@
   "h": "faaa0ca858d013bb"
  },
  "src/mobile-search.js": {
-  "v": "m38",
-  "h": "5c37cd1aaeeba6cb"
+  "v": "m39",
+  "h": "e917bf552778047a"
  },
  "src/mobile-settings.js": {
   "v": "mset27",
@@ -544,8 +544,8 @@
   "h": "059ad66968435a45"
  },
  "src/mobile-tabs.js": {
-  "v": "m18",
-  "h": "48c46c28c8818959"
+  "v": "m19",
+  "h": "546af8880e09b08b"
  },
  "src/mobile-to-buy.js": {
   "v": "tb10",
@@ -574,6 +574,10 @@
  "src/mobile-transfers.js": {
   "v": "mtx5",
   "h": "238867dd2680f1d7"
+ },
+ "src/mobile-trends.js": {
+  "v": "mtr2",
+  "h": "bba63989ee479c89"
  },
  "src/mobile-tripleseat.js": {
   "v": "mt5",
@@ -768,12 +772,16 @@
   "h": "c33a2c68133baf7a"
  },
  "src/sugerencia.js": {
-  "v": "sg8",
-  "h": "c130279fee6b64e4"
+  "v": "sg9",
+  "h": "225ded7537b59df2"
  },
  "src/supabase-client.js": {
   "v": "sbc2",
   "h": "4a6b94d386791c2e"
+ },
+ "src/tendencias.js": {
+  "v": "td1",
+  "h": "19db9466642dcfb1"
  },
  "src/theoretical-usage.js": {
   "v": "fix7",
@@ -940,8 +948,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf25",
-  "h": "458ec8d12bf1a22e"
+  "v": "dkf26",
+  "h": "0b14437acad1de62"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1012,8 +1020,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp393",
-  "h": "f8b4c56a28411112"
+  "v": "mapp394",
+  "h": "4ad076aedf6e43d2"
  },
  "styles/mobile.css": {
   "v": "mob5",

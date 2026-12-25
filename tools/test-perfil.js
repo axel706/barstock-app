@@ -89,7 +89,9 @@ grupo('el cron de la noche');
 
   r = await llamar('Bearer cs');
   const p = pedidos[0] || { op: {} };
-  prueba('una sola petición: la función de Supabase', pedidos.length === 1 && p.u === 'https://sb.test/rest/v1/rpc/refresh_restaurant_profiles' && p.op.method === 'POST',
+  // Desde el 2026-12-25 la misma vuelta calcula también Trends (064).
+  prueba('dos peticiones y nada más: las funciones de Supabase, el perfil y Trends', pedidos.length === 2 && p.u === 'https://sb.test/rest/v1/rpc/refresh_restaurant_profiles' &&
+    pedidos[1].u === 'https://sb.test/rest/v1/rpc/refresh_product_trends' && pedidos.every(x => x.op.method === 'POST'),
     JSON.stringify(pedidos.map(x => x.u)));
   prueba('con la llave del servidor', p.op.headers && p.op.headers.apikey === 'srv' && p.op.headers.Authorization === 'Bearer srv');
   prueba('y dice cuántas locaciones calculó', r.code === 200 && r.body.ok === true && r.body.locaciones === 3, JSON.stringify(r.body));

@@ -105,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp393">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp394">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -114,7 +114,7 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf25">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf26">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl4">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261221-194311</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261225-130217</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -707,9 +707,10 @@
 <script src="src/run-out.js?v=ro14"></script>
 <script src="src/home-orden.js?v=ho5"></script>
 <script src="src/live-cache.js?v=lc15"></script>
-<script src="src/sugerencia.js?v=sg8"></script>
+<script src="src/sugerencia.js?v=sg9"></script>
 <script src="src/perfil.js?v=pf1"></script>
 <script src="src/ritmo.js?v=rt1"></script>
+<script src="src/tendencias.js?v=td1"></script>
 <script src="src/live-diagnostico.js?v=ld4"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
@@ -761,15 +762,16 @@
 <!-- El "Do we have…" del Home que se escribe solo; lo despierta el Home. -->
 <script src="src/buscador-vivo.js?v=bviv1"></script>
 <script src="src/mobile-home.js?v=mh114"></script>
-<script src="src/mobile-search.js?v=m38"></script>
+<script src="src/mobile-trends.js?v=mtr2"></script>
+<script src="src/mobile-search.js?v=m39"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
 <script src="src/mobile-inventory.js?v=m30"></script>
-<script src="src/mobile-orders.js?v=m54"></script>
+<script src="src/mobile-orders.js?v=m55"></script>
 <script src="src/mobile-quick.js?v=mqk9"></script>
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
 <script src="src/version-center.js?v=vc6"></script>
-<script src="src/mobile-tabs.js?v=m18"></script>
+<script src="src/mobile-tabs.js?v=m19"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa8"></script>
@@ -789,7 +791,7 @@
 <script src="src/mobile-notif.js?v=mnf14"></script>
 <!-- Los avisos al teléfono (More › Notifications › Alerts, 2026-12-13):
      registra /sw.js sólo al encenderlos. Después de mobile-notif. -->
-<script src="src/mobile-alerts.js?v=malr5"></script>
+<script src="src/mobile-alerts.js?v=malr6"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
 <script src="src/count-insight.js?v=cnt13"></script>
 <script src="src/count-finish.js?v=cnt28"></script>
