@@ -335,6 +335,7 @@
   // El aviso trae /?alert=runout|order|test&loc=…&item=…&vendor=…
   //   runout → Running out (y baja hasta ese producto, si viene)
   //   order  → Orders de ese proveedor
+  //   trends → More › Trends (el resumen del lunes, si algo empezó a subir)
   // Si el aviso es de otra locación, primero se cambia a ella: cambiar
   // recarga la página, así que el destino se deja anotado y se retoma
   // al volver a arrancar.
@@ -389,6 +390,10 @@
     if (a.tipo === 'order' && a.vendor) {
       const O = window.BarStockMobileOrders;
       if (O && O.abrirVendor) O.abrirVendor(a.vendor);
+      return;
+    }
+    if (a.tipo === 'trends') {
+      if (window.BarStockMobileTrends) window.BarStockMobileTrends.abrir();
       return;
     }
     if (a.tipo === 'runout') {
