@@ -47,7 +47,14 @@
     }
     return m && m.cabecera ? m.cabecera({ volverA: 'More', titulo: 'Trends' }) : '<div class="m-inv-t">Trends</div>';
   }
-  const aMas = () => { const m = M(); if (m && m.volver) m.volver(); };
+  // A donde se abrió: More, la orden de un proveedor (con ella abierta) o
+  // lo que hubiera al tocar el aviso.
+  let _vuelta = null;
+  const aMas = () => {
+    const m = M(), v = _vuelta;
+    _vuelta = null;
+    if (v) v(); else if (m && m.volver) m.volver();
+  };
 
   // ── Las barras del año ──────────────────────────────────────────────
   // `on`: los meses en verde (0 a 11). Un mes sin datos, "–".
@@ -188,7 +195,14 @@
     // Abrirla quita el número de More: ya se vio.
     if (T()) { T().visto(); T().cargar().then(() => { if (alaVista()) T().visto(); }).catch(() => {}); }
   }
-  function abrir() { if (M() && M().ir) M().ir('trends'); }
+  function abrir() {
+    const m = M();
+    if (!m || !m.ir) return;
+    const v = m.recordar ? m.recordar() : null;
+    // Ya en Trends (o en una ficha abierta desde aquí): su atrás no cambia.
+    if (!v || v.id !== 'trends') _vuelta = v;
+    m.ir('trends');
+  }
 
   // ── La caja del año en la ficha de un producto ──────────────────────
   // → { titulo, html, verde } o null (sin datos suyos no hay caja).
@@ -224,6 +238,8 @@
       id: 'trends', icon: 'ti-trending-up', label: 'Trends', tab: false,
       mount: montar,
       show(host) { montar(host); },
+      // De vuelta de la ficha: la misma pestaña, en el mismo artículo.
+      regresar() { pintar(); },
       atras(host, hacerlo) { if (hacerlo) aMas(); return true; }
     });
   }
