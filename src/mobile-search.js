@@ -75,6 +75,15 @@
     }
     _ficha = -1;
   }
+  // Atrás con la ficha abierta: a la lista, o al sitio desde donde se
+  // abrió (abrirItem). Las dos salidas, la banda y el gesto del borde.
+  let _volverA = null;
+  function atrasFicha() {
+    const v = _volverA;
+    _volverA = null;
+    cerrarHoja();
+    if (v) v();
+  }
   const pantallaFicha = () => document.querySelector('.m-screen[data-screen="search"] > .m-ed');
   const hojaAbierta = () => !!document.getElementById('mSheet') || !!pantallaFicha();
 
@@ -648,7 +657,7 @@
     const M = window.BarStockMobile;
     // La banda sin título, como Inventory: el nombre ya va grande debajo.
     if (M && M.enBanda) M.enBanda('');
-    if (M && M.alVolverBanda) M.alVolverBanda(() => cerrarHoja());
+    if (M && M.alVolverBanda) M.alVolverBanda(atrasFicha);
 
     llenarFicha(caja, idx, () => rehacerFicha(host), false, { pantalla: true });
   }
@@ -670,7 +679,7 @@
     const caja = ed && ed.querySelector('.m-ficha');
     if (!caja) { pintarLista(host); return; }
     const idx = master().findIndex(r => r && r.item === _fichaItem);
-    if (idx < 0) { cerrarHoja(); pintarLista(host); return; }
+    if (idx < 0) { atrasFicha(); pintarLista(host); return; }
     _ficha = idx;
     const y = ed.scrollTop;
     // Los bloques (zonas, ventas…) se rellenan después, leyendo: mientras
@@ -926,6 +935,7 @@
   }
 
   function show(host) {
+    _volverA = null;
     cerrarHoja();
     // El LIVE lo lee live-cache una vez para toda la app; si nadie lo
     // pidió aún (se entró directo aquí, sin pasar por Inventory), se pide
@@ -952,9 +962,14 @@
   }
 
   // Lo llama el Home al tocar un producto de Top movers: se entra a
-  // Buscar y se abre su ficha directamente, sin teclear.
-  function abrirItem(nombre) {
-    if (!window.BarStockMobile) return;
+  // Buscar y se abre su ficha directamente, sin teclear. Atrás devuelve a
+  // donde se estaba, tal cual, y no a esta búsqueda en blanco que nadie
+  // pidió (Axel, 2026-12-25; mobile-shell.recordar). `o.alVolver`: lo que
+  // falta para dejarlo igual (la pantalla de Toast, que va encima del Home).
+  function abrirItem(nombre, o) {
+    const M = window.BarStockMobile;
+    if (!M) return;
+    const vuelta = M.recordar ? M.recordar() : null;
     _sinTeclado = true;
     window.BarStockMobile.ir('search');
     // Por si ir() no llegó a llamar a show() (la pantalla no se pudo
@@ -963,7 +978,11 @@
     const host = document.querySelector('.m-screen[data-screen="search"]');
     if (!host) return;
     const i = master().findIndex(r => r.item === nombre);
-    if (i >= 0) ficha(host, i);
+    if (i < 0) return;
+    ficha(host, i);
+    if (!vuelta || vuelta.id === 'search') return;
+    M.dePaso(vuelta);
+    _volverA = () => { vuelta(); if (o && o.alVolver) o.alVolver(); };
   }
 
   // ── Cuando llega el LIVE (o se relee por una factura) ──────────────
@@ -1020,7 +1039,7 @@
       // atras: los resultados son el sitio, no un paso.
       atras(host, hacerlo) {
         if (!hojaAbierta()) return false;
-        if (hacerlo) cerrarHoja();
+        if (hacerlo) atrasFicha();
         return true;
       }
     });
