@@ -1202,6 +1202,11 @@
     font-size: var(--m-title);
     line-height: 1.2;
   }
+  #dkBuscar .m-tr-c .m-cnt-mini span,
+  #dkiPanel .m-tr-c .m-cnt-mini span {
+    display: block;
+    line-height: 1.35;
+  }
 
   /* La pantalla de producto del teléfono (.m-ed), en el panel del producto
      de Inventory: DESPUÉS de la ficha, para ganarle a la tarjeta chica. */
