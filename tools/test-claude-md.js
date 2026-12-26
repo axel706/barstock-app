@@ -100,8 +100,8 @@ grupo('las trampas que describe siguen siendo ciertas');
   prueba('replaceInventoryMaster sigue existiendo',
     /function replaceInventoryMaster/.test(inv));
 
-  const w = fs.readFileSync(path.join(RAIZ, 'src/product-weeks.js'), 'utf8');
-  prueba('el tope del par sigue siendo 2', /const TOPE = 2;/.test(w));
+  const w = fs.readFileSync(path.join(RAIZ, 'src/par-paso.js'), 'utf8');
+  prueba('el par sigue moviéndose de 1, 2 o 3 según lo lejos', /CORTES = \[\[10, 3\], \[5, 2\], \[0, 1\]\]/.test(w));
 }
 
 grupo('las herramientas que menciona existen');

@@ -109,24 +109,10 @@
     });
   }
 
-  // ¿Este articulo ya se ajusto en el ciclo semanal actual?
-  // La regla de negocio es un paso por semana: una vez movido, se queda
-  // quieto hasta el siguiente ciclo aunque todavia no llegue al optimo.
-  function wasAdjustedThisWeek(item) {
-    const adjusted = item.parAdjustedWeek;
-    if (!adjusted) return false;
-
-    let weekStart = null;
-    try {
-      if (window.BarStockParIntelligence?.getEffectiveWeekStart) {
-        weekStart = window.BarStockParIntelligence.getEffectiveWeekStart();
-      }
-    } catch (e) { /* sin semana de referencia, no se bloquea nada */ }
-
-    if (!weekStart) return false;
-    // Ambas son 'YYYY-MM-DD', asi que comparar como texto es correcto
-    return String(adjusted) >= String(weekStart);
-  }
+  // Un paso por semana, y de cuánto es cada uno: par-paso.js (la única
+  // regla, también para la ficha, "Do we have", Edit y el correo).
+  const PASO = () => window.BarStockParPaso;
+  const wasAdjustedThisWeek = (item) => PASO().movido(item);
 
   function resolvePiq(item, par) {
     if (!par) {
@@ -189,19 +175,17 @@
     return parseFloat(item.value) || 0;
   }
 
-  // Dinero que libera (o cuesta) el paso de ESTA semana. Como el ajuste es
-  // siempre de 1, es el valor unitario.
+  // Dinero que libera (o cuesta) el paso de ESTA semana.
   function weeklyImpact(item) {
     return Math.abs(item._piq.adjustment || 0) * unitValue(item);
   }
 
-  // Pasos que faltan para llegar al rango objetivo. La regla existente solo
-  // mueve cuando la diferencia pasa de 1, asi que el destino real es
-  // distancia 1, no 0: por eso es |delta| - 1.
+  // Pasos (semanas) que faltan para quedar en su par, el de esta semana
+  // incluido.
   function stepsRemaining(item) {
     const { currentSuggested, optimal } = item._piq;
     if (optimal == null || currentSuggested == null) return 0;
-    return Math.max(0, Math.abs(currentSuggested - optimal) - 1);
+    return PASO().semanas(currentSuggested, optimal);
   }
 
   // Dinero total todavia atrapado, sumando todos los pasos que faltan.
@@ -442,7 +426,7 @@
     const steps = stepsRemaining(item);
     const gap = Math.abs(currentSuggested - optimal);
     // Avance sobre la distancia original conocida; si ya llego, barra llena
-    const pct = gap <= 1 ? 100 : Math.round(((1 / gap) * 100));
+    const pct = gap <= 1 ? 100 : Math.round((Math.abs(item._piq.adjustment || PASO().de(gap)) / gap) * 100);
     const color = status === 'under' ? '#EF9F27' : '#1D9E75';
 
     return `<div class="piq-target">
@@ -685,11 +669,9 @@
     // La distancia al optimo se recalcula, no se pone en cero. Bajar de 16
     // a 15 no te deja "on par" cuando el optimo es 9: te deja a 6 de
     // distancia y sin pasos disponibles hasta la proxima semana.
-    // Misma regla que par-intelligence.js: solo se mueve si la diferencia
-    // pasa de 1.
     const optimal = item._piq.optimal;
     const newDelta = (optimal != null) ? (newSuggested - optimal) : 0;
-    const newAdjustment = newDelta > 1 ? -1 : newDelta < -1 ? 1 : 0;
+    const newAdjustment = PASO().ajuste(newSuggested, optimal);
 
     // Solo despues de confirmar que la nube acepto, se actualiza lo local
     item._piq.currentSuggested = newSuggested;
@@ -997,7 +979,7 @@
 
     const { currentSuggested, optimal, avgUsed, status, adjustment, weeksNormal } = item._piq;
     const target = currentSuggested + adjustment;
-    const steps = stepsRemaining(item);
+    const steps = Math.max(0, stepsRemaining(item) - 1);   // después de éste
     const d = status === 'under' ? daysLeft(item) : null;
     const sube = adjustment > 0;
     const impact = sube

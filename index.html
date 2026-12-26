@@ -105,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp398">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp399">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -114,7 +114,7 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf30">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf31">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl4">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261226-125440</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261226-130534</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -580,10 +580,10 @@
 <script src="src/order-export.js?v=3"></script>
 <script src="src/data-tools.js?v=5"></script>
 <script src="src/file-import.js?v=4"></script>
-<script src="src/item-save.js?v=4"></script>
+<script src="src/item-save.js?v=5"></script>
 <script src="src/vendor-panel.js?v=2"></script>
 <script src="src/inventory-panel.js?v=2"></script>
-<script src="src/pour-iq-chip.js?v=1"></script>
+<script src="src/pour-iq-chip.js?v=2"></script>
 <script src="src/render.js?v=8"></script>
 <script src="src/copy-prices.js?v=2"></script>
 <script src="src/apariencia.js?v=3"></script>
@@ -599,15 +599,16 @@
 <!-- Saltar la semana sin contar: antes que toast-usage (el LIVE sigue el
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
-<script src="src/focus-stats.js?v=cm7"></script>
+<script src="src/focus-stats.js?v=cm8"></script>
 <script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
 <script src="src/inventory-realtime.js?v=rt8"></script>
-<script src="src/inventory-cloud.js?v=account-wjm-5"></script>
+<script src="src/inventory-cloud.js?v=account-wjm-6"></script>
 <script src="src/uso-limpio.js?v=ul1"></script>
-<script src="src/par-intelligence.js?v=tienda3"></script>
-<script src="src/par-intelligence-section.js?v=3"></script>
+<script src="src/par-paso.js?v=pp1"></script>
+<script src="src/par-intelligence.js?v=tienda4"></script>
+<script src="src/par-intelligence-section.js?v=4"></script>
 <!-- El logo dibujado, para PDF y canvas. Va antes que los dos que lo
      usan: email-order y email-cost-report. -->
 <script src="src/brand-logo.js?v=bl1"></script>
@@ -732,7 +733,7 @@
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8e"></script>
 <script src="src/locaciones-hoy.js?v=lh5"></script>
-<script src="src/morning-report.js?v=mr8j"></script>
+<script src="src/morning-report.js?v=mr9a"></script>
 <script src="src/ventas-ano.js?v=va2"></script>
 <script src="src/mobile-sales.js?v=msl9"></script>
 <!-- La cabecera de producto que comparten la ficha de busqueda y la
@@ -750,13 +751,13 @@
 <script src="src/mobile-costs.js?v=mco4"></script>
 <!-- Pour·IQ en el teléfono (Axel, 2026-12-13): More › Pour·IQ, con la
      revisión una por una al frente. Lee y aplica con PourIqSection. -->
-<script src="src/mobile-pouriq.js?v=mpq5"></script>
+<script src="src/mobile-pouriq.js?v=mpq6"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
      del conteo de cierre y el tope de ±2 viven aqui y en ningun otro
      sitio. -->
-<script src="src/product-weeks.js?v=pw2"></script>
+<script src="src/product-weeks.js?v=pw3"></script>
 <script src="src/band-dock.js?v=dock21"></script>
 <script src="src/mobile-running-out.js?v=mro14"></script>
 <!-- TripleSeat: la semana de eventos en una pantalla (la abre la
@@ -767,9 +768,9 @@
 <script src="src/buscador-vivo.js?v=bviv1"></script>
 <script src="src/mobile-home.js?v=mh115"></script>
 <script src="src/mobile-trends.js?v=mtr5"></script>
-<script src="src/mobile-search.js?v=m40"></script>
+<script src="src/mobile-search.js?v=m41"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
-<script src="src/mobile-inventory.js?v=m30"></script>
+<script src="src/mobile-inventory.js?v=m31"></script>
 <script src="src/mobile-orders.js?v=m59"></script>
 <script src="src/mobile-quick.js?v=mqk9"></script>
 <script src="src/update-anim.js?v=upd8"></script>
@@ -924,7 +925,7 @@
      #pourIqSection (la tabla de siempre sigue ahí, en ⋯ › Classic
      view). Los datos y el aplicar, de par-intelligence-section.js.
      Antes de desk-shell.js. -->
-<script src="src/desk-pouriq.js?v=dkq1"></script>
+<script src="src/desk-pouriq.js?v=dkq2"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->

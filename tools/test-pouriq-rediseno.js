@@ -58,6 +58,7 @@ function montar(o) {
   };
   w.bsUpdatePourIqBadge = () => {};
   w.BarStockToast = { show: (t) => { (w.toasts = w.toasts || []).push(t); } };
+  w.eval(leer('src/par-paso.js'));
   w.eval(leer('src/par-intelligence-section.js'));
   if (o.telefono) {
     w.pantallas = {};

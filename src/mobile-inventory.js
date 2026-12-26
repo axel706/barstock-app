@@ -522,15 +522,7 @@
   };
   const uno = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
 
-  // "Pour·IQ: 6 · use it", en la cabecera de la gráfica. Sólo cuando
-  // dice algo distinto del par que hay.
-  function iqBoton(r, p) {
-    return p && p.suggestedOptimal != null && Number(p.suggestedOptimal) !== num(r.suggested)
-      ? '<button type="button" class="m-ed-iq" id="miIq">Pour·IQ: ' + esc(String(p.suggestedOptimal)) + ' · use it</button>'
-      : '';
-  }
-
-  async function pintarSemanasEd(caja, r, p, parAhora, alPintar) {
+  async function pintarSemanasEd(caja, r, p, parAhora) {
     const W = window.BarStockProductWeeks;
     if (!caja || !W) return;
     let s = [];
@@ -543,7 +535,7 @@
       const tope = Math.max(par, ...s.map(x => Number(x.usado) || 0), 1);
       const x = s[sel];
       caja.innerHTML =
-        '<div class="m-ed-sem-t"><span>Used per week</span>' + iqBoton(r, p) + '</div>' +
+        '<div class="m-ed-sem-t"><span>Used per week</span></div>' +
         '<div class="m-ed-sem-n"><b>' + esc(uno(x.usado)) + '</b> used · week of ' + esc(fmtSem(x.semana)) +
           (p && p.avgUsed != null ? ' · <em>Pour·IQ avg ' + esc(uno(p.avgUsed)) + '</em>' : '') + '</div>' +
         '<div class="m-ed-sem-g">' +
@@ -554,7 +546,6 @@
         '</div>' +
         '<div class="m-ed-sem-ax"><span>' + esc(fmtSem(s[0].semana)) + '</span><span>' + esc(fmtSem(s[s.length - 1].semana)) + '</span></div>';
       caja.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { sel = Number(b.dataset.w); pintar(); }; });
-      if (alPintar) alPintar();
     };
     caja._par = pintar;
     caja.hidden = false;
@@ -610,6 +601,13 @@
         <div class="m-ed-hero" id="miHero">${hero(r, p)}</div>
         <h2 class="m-ed-tit">Details</h2>
 
+        <!-- El par, y Pour·IQ con él (Axel, 2026-12-26, lámina "Pour·IQ en
+             la ficha", la 2 con el par dentro: "me gusta la 2, pero no me
+             gusta que esté separada"). Con sugerencia, esta caja es la
+             tarjeta de Pour·IQ: la frase, el porqué, el par y "Use N". Sin
+             ella, el campo de siempre. El par es el MISMO campo en las dos. -->
+        <div class="m-ed-piq" id="miPiq">
+        <div class="m-ed-piq-t" id="miPiqT" aria-live="polite" hidden></div>
         <fieldset class="m-ed-caja">
           <legend class="m-ed-lab">Par</legend>
           <!-- − a la izquierda, el número en medio y + a la derecha, como el
@@ -622,6 +620,8 @@
             <button type="button" id="miMore" aria-label="Raise the par"><i class="ti ti-plus" aria-hidden="true"></i></button>
           </div>
         </fieldset>
+        <div class="m-ed-piq-b" id="miPiqB" hidden></div>
+        </div>
 
         <fieldset class="m-ed-caja">
           <legend class="m-ed-lab">Vendor</legend>
@@ -645,12 +645,9 @@
         </fieldset>
 
         <!-- Las últimas semanas (Axel, 2026-11-13, opción C): para decidir
-             el par. Se llena después, sin esperar a la consulta; lo que
-             dice Pour·IQ va en su cabecera. Sin historia sale sólo con
-             Pour·IQ, si tiene algo que decir; si tampoco, no sale. -->
-        <div class="m-ed-sem" id="miSem"${p && p.suggestedOptimal != null && Number(p.suggestedOptimal) !== num(r.suggested) ? '' : ' hidden'}>
-          ${iqBoton(r, p)}
-        </div>
+             el par. Se llena después, sin esperar a la consulta; sin
+             historia, no sale. -->
+        <div class="m-ed-sem" id="miSem" hidden></div>
 
         <div class="m-nerr" id="miErr"></div>
         <!-- Delete y Save en la misma línea (Axel), fijos abajo y en
@@ -777,22 +774,47 @@
       });
     };
 
-    // El botón de Pour·IQ vive en la cabecera de la gráfica, que se
-    // repinta: se engancha cada vez.
-    const engancharIq = () => {
+    pintarSemanasEd(q('#miSem'), r, p, () => Number(q('#miPar').value) || 0);
+
+    // ── La tarjeta de Pour·IQ ────────────────────────────────────────
+    //
+    // `sug`: el paso de esta semana (par-paso.js: 1, 2 o 3 según lo lejos
+    // de la meta; null si está en su par o ya se movió esta semana). "Use N"
+    // sólo pone el número en el campo: lo guarda Save, como todo aquí. Se
+    // repintan la frase y el botón, nunca el campo, o se iría el teclado a
+    // media escritura.
+    const PP = window.BarStockParPaso;
+    const puedePar = !document.documentElement.classList.contains('bs-sin-editar_productos');
+    let sug = PP && puedePar ? PP.propuesta(r, p) : null;
+    let guardado = null;                 // el par que se guardó con la tarjeta
+    const pintarIq = () => {
+      const caja = q('#miPiq'), t = q('#miPiqT'), b = q('#miPiqB');
+      if (!caja || !t || !b) return;
+      caja.classList.toggle('on', !!sug);
+      t.hidden = b.hidden = !sug;
+      if (!sug) { t.innerHTML = b.innerHTML = ''; return; }
+      const v = Number(q('#miPar').value) || 0, hecho = guardado !== null && v === guardado;
+      const frase = (ok, sub) => '<b class="m-ed-piq-n ok"><i class="ti ti-check" aria-hidden="true"></i> ' + ok + '</b><span class="m-ed-piq-s">' + sub + '</span>';
+      t.innerHTML = '<div class="m-ed-piq-k"><i class="ti ti-brain" aria-hidden="true"></i>Pour·IQ</div>' +
+        (hecho ? frase('Par updated to ' + esc(uno(guardado)), PP.paso(guardado, sug.meta) === null ? 'It is on par now.' : 'Next step next week. Goal ' + esc(uno(sug.meta)) + '.')
+          : v === sug.a ? frase('Par set to ' + esc(uno(sug.a)), 'Tap Save to keep it.')
+          : '<b class="m-ed-piq-n">' + (sug.a > sug.de ? 'Raise' : 'Lower') + ' the par from ' + esc(uno(sug.de)) + ' to ' + esc(uno(sug.a)) + '</b>' +
+            '<span class="m-ed-piq-s">You use about ' + esc(uno(p.avgUsed)) + ' a week. Goal ' + esc(uno(sug.meta)) + ', ' + esc(uno(sug.cada)) + ' at a time.</span>');
+      b.hidden = hecho || v === sug.a;
+      b.innerHTML = b.hidden ? '' : '<button type="button" class="m-ed-piq-u" id="miIq">Use ' + esc(uno(sug.a)) + '</button>';
       const iq = q('#miIq');
-      if (iq && p) iq.onclick = () => { q('#miPar').value = Number(p.suggestedOptimal); semPar(); };
+      if (iq) iq.onclick = () => { par.value = sug.a; semPar(); };
     };
-    pintarSemanasEd(q('#miSem'), r, p, () => Number(q('#miPar').value) || 0, engancharIq);
 
     const par = q('#miPar');
     const mas = (d) => { par.value = Math.max(0, (Number(par.value) || 0) + d); semPar(); };
-    // La raya del par en la gráfica sigue al par que se está poniendo.
-    const semPar = () => { const f = q('#miSem') && q('#miSem')._par; if (f) f(); };
+    // La raya del par en la gráfica y la tarjeta de Pour·IQ siguen al par
+    // que se está poniendo.
+    const semPar = () => { const f = q('#miSem') && q('#miSem')._par; if (f) f(); pintarIq(); };
     par.addEventListener('input', semPar);
     q('#miLess').onclick = () => mas(-1);
     q('#miMore').onclick = () => mas(1);
-    engancharIq();
+    pintarIq();
 
     let renombrado = false;
     async function guardar() {
@@ -832,11 +854,16 @@
           }
         }
       }
-      const ok = await window.bsSaveItemFields(idx, {
+      // Con la tarjeta delante, un par movido hacia la meta gasta el paso
+      // de esta semana, sea con "Use N" o con el −/+.
+      const nuevo = Number(par.value) || 0;
+      const paso = !!sug && nuevo !== sug.de && (nuevo > sug.de) === (sug.meta > sug.de);
+      const ok = await window.bsSaveItemFields(idx, Object.assign({
         vendor: vend,
-        suggested: Number(par.value) || 0,
+        suggested: nuevo,
         value: Number(q('#miVal').value) || 0
-      });
+      }, paso ? { pasoPourIq: true } : {}));
+      if (ok && paso) guardado = nuevo;
       if (ok && renombrado) {
         // Sin recargar la app (Axel, 2026-12-10: tras renombrar, la
         // pantalla quieta "casi 10 segundos", "un flashazo al home" y
@@ -865,6 +892,10 @@
       // Guardado, lo de renombrar se cierra.
       ren = null;
       pintarHero(parDe(r));
+      // Guardado con la tarjeta: se queda diciendo que ya está ("ya aparece
+      // como actualizado"). Con otro par, lo que Pour·IQ diga de él.
+      if (guardado === null) sug = PP && puedePar ? PP.propuesta(r, parDe(r)) : null;
+      pintarIq();
       aviso('Saved');
     }
 

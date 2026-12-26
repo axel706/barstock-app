@@ -38,7 +38,7 @@
     return locationId;
   }
 
-  async function patchInventoryItem({ oldCode, oldItem, code, item, vendor, onHand, suggested, value }) {
+  async function patchInventoryItem({ oldCode, oldItem, code, item, vendor, onHand, suggested, value, parAdjustedWeek }) {
     const { url, key } = getConfig();
     const locationId = await fetchLocationId();
 
@@ -52,14 +52,15 @@
           Authorization: `Bearer ${key}`,
           Prefer: 'return=minimal'
         },
-        body: JSON.stringify({
+        body: JSON.stringify(Object.assign({
           code,
           item_name: item,
           vendor,
           on_hand: Number(onHand || 0),
           suggested: Number(suggested || 0),
           value: Number(value || 0)
-        })
+        // Sólo cuando el par se movió con Pour·IQ (la ficha del teléfono).
+        }, parAdjustedWeek ? { par_adjusted_week: parAdjustedWeek } : {}))
       }
     );
 

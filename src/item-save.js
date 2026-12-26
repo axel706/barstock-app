@@ -309,6 +309,9 @@ async function bsSaveItemFields(idx, campos){
   const suggested = campos.suggested !== undefined ? parseNum(campos.suggested) : parseNum(row.suggested);
   const value     = campos.value !== undefined ? Math.max(0, parseNum(campos.value)) : parseNum(row.value);
   const onHand    = parseNum(row.onHand);
+  // El paso de Pour·IQ de esta semana, gastado desde la ficha: se marca
+  // como lo marca Pour·IQ (par-paso.js). Un par puesto a mano, no.
+  const semana    = campos.pasoPourIq ? new Date().toISOString().slice(0, 10) : null;
 
   try{
     setStatus(`Saving '${row.item}' to cloud...`);
@@ -319,14 +322,18 @@ async function bsSaveItemFields(idx, campos){
       oldItem: row.item || '',
       code: row.code || '',
       item: row.item || '',
-      vendor, onHand, suggested, value
+      vendor, onHand, suggested, value,
+      ...(semana ? { parAdjustedWeek: semana } : {})
     });
 
     state.master[idx] = {
       ...row,
       vendor, suggested, value,
+      ...(semana ? { parAdjustedWeek: semana } : {}),
       toOrder: computeToOrder(onHand, suggested)
     };
+    // Pour·IQ se entera del par nuevo (si no, seguiría pidiendo mover el viejo).
+    if (window.BarStockParPaso) window.BarStockParPaso.anotar(state.master[idx], suggested);
     saveState();
     render();
     setStatus(`Item '${row.item}' updated in cloud.`);

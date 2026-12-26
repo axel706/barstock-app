@@ -1597,6 +1597,10 @@
     border: 1.5px solid #fff;
     border-radius: 50% !important;
   }
+  #dkiPanel .m-ed-piq.on .m-ed-caja,
+  #dkbFicha .m-ed-piq.on .m-ed-caja {
+    margin-top: 12px;
+  }
   #dkbFicha .m-edf-b:has(> .m-edf-c:empty) {
     display: none;
   }

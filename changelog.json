@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-130534",
+    "items": [
+      "Product page: Pour·IQ and the par share one card",
+      "Pars move by 1, 2 or 3, by how far the goal is",
+      "Every screen now shows the same next par"
+    ]
+  },
+  {
     "build": "20261226-125440",
     "items": [
       "Pour·IQ no longer raises a par after one very busy week",
@@ -190,12 +198,6 @@
     "build": "20261216-155919",
     "items": [
       "Live updates wait until you stop scrolling"
-    ]
-  },
-  {
-    "build": "20261216-155544",
-    "items": [
-      "Behind-the-scenes: smoother touch scrolling on the phone"
     ]
   }
 ]

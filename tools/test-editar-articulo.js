@@ -225,10 +225,11 @@ function entorno(o) {
     w.vendorDotColor = (v) => ({ LOOP: '#38bdf8', UNKNOWN: '#71717a' }[v] || '#123456');
     w.BarStockProductWeeks = { semanas: async (item, n) => { w.__semanasPedidas = [item, n];
       return [{ semana: '2026-10-19', usado: 3 }, { semana: '2026-10-26', usado: 6.25 }, { semana: '2026-11-02', usado: 4 }]; } };
-    w.parAdjustments = new Map([['Triage House Vodka||', { avgUsed: 4.37, suggestedOptimal: 14 }]]);
+    w.parAdjustments = new Map([['Triage House Vodka||', { status: 'active', avgUsed: 4.37, suggestedOptimal: 19, currentSuggested: 12, adjustment: 2 }]]);
     // La cabecera de verdad (la grande lleva el nombre que sube a la banda).
     w.eval(leer('src/bottle-profiles.js'));
     w.eval(leer('src/product-hero.js'));
+    w.eval(leer('src/par-paso.js'));
     w.eval(leer('src/mobile-inventory.js'));
     w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
     const host = w.document.createElement('div'); host.className = 'm-screen on'; host.dataset.screen = 'inventory'; w.document.body.appendChild(host);
@@ -247,9 +248,14 @@ function entorno(o) {
       prueba('la raya del par, con el par de arriba', /par 12/.test(g().textContent));
       hoja().querySelector('#miLess').click();
       prueba('y sigue al par al cambiarlo', /par 11/.test(g().textContent) && /6\.3 used/.test(g().textContent));
-      prueba('lo que dice Pour·IQ, en la cabecera de la gráfica', !!g().querySelector('#miIq') && /Pour·IQ: 14 · use it/.test(g().textContent));
-      g().querySelector('#miIq').click();
-      prueba('y usarlo pone el par y mueve la raya', hoja().querySelector('#miPar').value === '14' && /par 14/.test(g().textContent));
+      // La tarjeta de Pour·IQ, con el par dentro (Axel, 2026-12-26).
+      const iq = () => hoja().querySelector('#miPiq');
+      prueba('Pour·IQ y el par, en una sola tarjeta', iq().classList.contains('on') && /Raise the par from 12 to 14/.test(iq().textContent) &&
+        /Goal 19, 2 at a time/.test(iq().textContent) && iq().contains(hoja().querySelector('#miPar')) && hoja().querySelectorAll('#miPar').length === 1, iq().textContent);
+      prueba('la gráfica ya no lleva botón', !g().querySelector('#miIq'));
+      hoja().querySelector('#miIq').click();
+      prueba('"Use 14" pone el par, mueve la raya y pide Save', hoja().querySelector('#miPar').value === '14' && /par 14/.test(g().textContent) &&
+        /Par set to 14/.test(iq().textContent) && !hoja().querySelector('#miIq'), iq().textContent);
       hoja().querySelector('#miPar').value = '12';
     }
     // Opción A (Axel, 2026-12-09, lámina "the bottle in the middle"): la
