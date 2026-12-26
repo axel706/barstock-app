@@ -50,7 +50,7 @@ function montar({ nombre = 'Bar Nuevo', filas = [], eventos = [], falla = false 
     return { ok: true, status: 200, headers: { get: () => null }, json: async () => s, text: async () => JSON.stringify(s) };
   };
   vm.createContext(w);
-  for (const f of ['rest-paginado', 'bar-packages', 'eventos-pedido', 'uso-limpio', 'par-intelligence']) vm.runInContext(leer('src/' + f + '.js'), w, { filename: f });
+  for (const f of ['rest-paginado', 'bar-packages', 'eventos-pedido', 'uso-limpio', 'par-paso', 'par-intelligence']) vm.runInContext(leer('src/' + f + '.js'), w, { filename: f });
   w.pedidas = pedidas;
   return w;
 }
@@ -116,7 +116,7 @@ const evento = (d, invitados, clave, tipo, estado) => ({ dia: d, invitados, esta
     prueba('una semana suelta de 14 no mueve la meta ni el promedio', pico.suggestedOptimal === calma.suggestedOptimal && pico.avgUsed === calma.avgUsed && pico.adjustment === 0, JSON.stringify([calma, pico]));
     prueba('…pero sigue sabiendo que son 7 semanas y cuánto cambió', pico.normalWeeks === 7 && pico.trendDelta === 10);
     prueba('…y dice cuál espera', pico.limpio.length === 1 && pico.limpio[0].por === 'espera');
-    prueba('a la segunda semana alta sí pide subir', sube.suggestedOptimal > 10 && sube.adjustment === 1, JSON.stringify(sube));
+    prueba('a la segunda semana alta sí pide subir', sube.suggestedOptimal > 10 && sube.adjustment === 2, JSON.stringify(sube));
   }
 
   grupo('4 · si algo falla, sigue con los conteos');

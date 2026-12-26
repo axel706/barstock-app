@@ -760,15 +760,15 @@ grupo('en la app: los números salen de los mismos módulos');
     // Pour·IQ: lo pendiente (activo y con ajuste), con el paso de la app.
     {
       const wp = await mk('2026-11-23');
-      wp.eval(leer('src/product-weeks.js'));
+      wp.eval(leer('src/par-paso.js'));
       wp.state.master = [{ item: "Tito's", suggested: 4 }, { item: 'Sobra', suggested: 4 }, { item: 'Nuevo', suggested: 2 }, { item: 'Kahlua', suggested: 5 }];
       wp.parAdjustments = new wp.Map([["Tito's||", { status: 'active', adjustment: 1, suggestedOptimal: 9, currentSuggested: 4, avgUsed: 7.2 }],
         ['Sobra||', { status: 'active', adjustment: 0, suggestedOptimal: 4, currentSuggested: 4, avgUsed: 3 }],
         ['Nuevo||', { status: 'observing', normalWeeks: 2 }],
         ['Kahlua||', { status: 'active', adjustment: -1, suggestedOptimal: 3, currentSuggested: 5, avgUsed: 1.2 }]]);
       const P = ((await wp.BarStockMorningReport.datos()).semanal || {}).pour || {};
-      prueba('Pour·IQ en datos(): sólo lo pendiente, con el paso de ±2 (no el óptimo)', P.sube === 1 && P.baja === 1 && (P.lista || []).length === 2 &&
-        P.lista[0].nombre === "Tito's" && P.lista[0].de === 4 && P.lista[0].a === 6 && P.lista[0].usa === 7.2 && P.lista[1].a === 3, JSON.stringify(P));
+      prueba('Pour·IQ en datos(): sólo lo pendiente, con el paso de esta semana (no el óptimo)', P.sube === 1 && P.baja === 1 && (P.lista || []).length === 2 &&
+        P.lista[0].nombre === "Tito's" && P.lista[0].de === 4 && P.lista[0].a === 6 && P.lista[0].usa === 7.2 && P.lista[1].a === 4, JSON.stringify(P));
     }
     w2 = await mk('2026-11-24');
     prueba('el servidor lo calcula igual (product-weeks, antes del correo)', (() => { const m = require(path.join(RAIZ, 'lib/morning-cron.js')).MODULOS; return m.indexOf('product-weeks') >= 0 && m.indexOf('product-weeks') < m.indexOf('morning-report'); })());

@@ -7537,6 +7537,26 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     font-size: var(--m-strong); color: #fff; box-shadow: none;
     background: none; border: 1.5px solid #fff; border-radius: 50% !important;
   }
+  /* La tarjeta de Pour·IQ en la ficha (Axel, 2026-12-26, la opción 2 con
+   * el par dentro). Sin sugerencia (.on fuera) la caja no pinta nada y el
+   * par se ve como los demás campos. Radio y borde, los de .m-ed-caja; el
+   * azul, el de la sugerencia de la orden. */
+  .m-ed-piq.on {
+    margin-top: calc(var(--m-base) * 1.2); padding: 14px 14px 15px; border-radius: 16px;
+    border: 1.5px solid rgba(125,211,252,.6);
+    background: linear-gradient(135deg, rgba(56,189,248,.3), rgba(15,23,42,.62) 60%);
+  }
+  .m-ed-piq-k { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: var(--m-small); font-weight: 800; color: #7dd3fc; }
+  .m-ed-piq-k i { font-size: 1.25em; }
+  .m-ed-piq-n { display: block; font-size: var(--m-title); font-weight: 800; color: #fff; line-height: 1.3; }
+  .m-ed-piq-n.ok { color: #86efac; }
+  .m-ed-piq-s { display: block; margin-top: 2px; font-size: var(--m-small); font-weight: 500; color: #bae6fd; line-height: 1.4; }
+  .m-ed-piq.on .m-ed-caja { margin-top: 12px; }
+  #mScreens .m-ed-piq-u {
+    display: block; width: 100%; min-height: 48px; margin-top: 12px; padding: 0 18px; cursor: pointer;
+    border: 0; border-radius: 999px !important; background: #38bdf8; color: #04283d; box-shadow: none;
+    font-size: var(--m-strong); font-weight: 800;
+  }
   /* La fila de la botella va dentro de su caja, sin marco propio. */
   #mScreens .m-ed .m-botrow { margin: -4px 0 0; padding: 0 6px 8px 0; background: none; border: 0; }
   .m-ed .m-ed-sem { margin-top: calc(var(--m-base) * 1.2); }
@@ -7551,11 +7571,6 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
   .m-ed-sem-t { align-items: center; }
   .m-ed-sem-n em { font-style: normal; color: #86efac; }
-  #mScreens .m-ed-iq {
-    flex: none; padding: 4px 9px; cursor: pointer; box-shadow: none; letter-spacing: 0; text-transform: none;
-    font-size: var(--m-meta); font-weight: 800; color: #7dd3fc;
-    background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35); border-radius: 8px !important;
-  }
   .m-ed-sem-n { margin-top: 4px; font-size: var(--m-small); color: #cbd5e1; }
   .m-ed-sem-n b { font-size: var(--m-title); color: #fff; }
   .m-ed-sem-g { position: relative; display: flex; align-items: flex-end; gap: 6px; height: calc(var(--m-base) * 3.2); margin-top: 8px; }

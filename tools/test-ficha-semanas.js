@@ -53,6 +53,7 @@ function cargar(respuestas) {
     return { ok: r.ok !== false, status: r.status || 200, json: async () => r.body };
   };
   global.window = w;
+  new Function('window', fs.readFileSync(path.join(RAIZ, 'src/par-paso.js'), 'utf8'))(w);
   new Function('window', 'fetch', 'console',
     fs.readFileSync(path.join(RAIZ, 'src/product-weeks.js'), 'utf8'))(w, w.fetch, w.console);
   return { w, W: w.BarStockProductWeeks, llamadas };
@@ -149,10 +150,11 @@ grupo('las semanas de evento quedan fuera');
 grupo('el par no salta de golpe');
 {
   const { W } = cargar([]);
+  // De 1, 2 o 3 según lo lejos que esté (test-par-paso.js).
   prueba('de 1 a 9, el paso es 3', W.paso(1, 9) === 3, String(W.paso(1, 9)));
   prueba('de 9 a 1, el paso es 7', W.paso(9, 1) === 7, String(W.paso(9, 1)));
-  prueba('de 1 a 2 llega entero', W.paso(1, 2) === 2, String(W.paso(1, 2)));
-  prueba('de 1 a 3 tambien', W.paso(1, 3) === 3, String(W.paso(1, 3)));
+  prueba('de 1 a 3, de uno en uno', W.paso(1, 3) === 2, String(W.paso(1, 3)));
+  prueba('a una botella ya esta en su par', W.paso(1, 2) === null, String(W.paso(1, 2)));
   // Y este null es la diferencia entre enseñar el boton y no enseñarlo.
   prueba('si ya coincide, no hay paso', W.paso(4, 4) === null, String(W.paso(4, 4)));
   prueba('sin optimo, tampoco', W.paso(4, null) === null, String(W.paso(4, null)));
@@ -209,7 +211,7 @@ grupo('y esto vive en UN sitio, no en dos');
   // no la llamada literal.
   prueba('el movil tambien', /BarStockProductWeeks/.test(movil) &&
     /W\.semanas\(/.test(movil));
-  prueba('el movil tambien', /W\.paso\(/.test(movil));
+  prueba('el movil tambien', /BarStockParPaso\.propuesta\(/.test(movil));
   prueba('y los dos escriben por el mismo sitio',
     /BarStockProductWeeks\.aplicarPar\(/.test(html) &&
     /BarStockProductWeeks\.aplicarPar\(/.test(movil));

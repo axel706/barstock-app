@@ -701,9 +701,9 @@
           ? ((usedTotal - soldTotal) / usedTotal)
           : null;
 
-        let adjustment = 0;
-        if (delta > 1) adjustment = -1;
-        else if (delta < -1) adjustment = 1;
+        // El paso de esta semana, con signo (par-paso.js, la única regla).
+        const PP = window.BarStockParPaso;
+        const adjustment = PP ? PP.ajuste(current, suggestedOptimal) : 0;
 
         // Week-over-week trend — compare last two closed weeks
         let trendDelta = null;

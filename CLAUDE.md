@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~230 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~231 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 254 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 255 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 254 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 255 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2612,7 +2612,7 @@ que miente.
    **Pour·IQ** va también en el del lunes (Axel, 2026-11-29, bloque 8 de
    la lámina "more messages for the body"): los pares pendientes con la
    regla de la portada (`focus-stats`: activo y con ajuste), cada uno con
-   el par al que lo llevaría su Apply (`product-weeks.paso`, ±2, no el
+   el par al que lo llevaría su Apply (`par-paso.propuesta`, de 1, 2 o 3, no el
    óptimo) y lo que usa a la semana. Lo reúne `pourIq()` de
    src/morning-report.js; el servidor carga `product-weeks` para eso.
    **Las facturas desde ayer** van al FINAL del de cada día, tras lo que
@@ -3601,6 +3601,19 @@ semana a otra siguen con ello (`limpio` trae las semanas que no contaron
 enteras). Fuera, porque corre en la base: Trends y el perfil de la noche.
 Un conteo que sube sin entrada sigue contando como cero. Prueba:
 `test-uso-limpio`.
+**De cuánto en cuánto se mueve un par (Axel, 2026-12-26):** depende de lo
+lejos de la meta: faltan 1 a 4, de 1 en 1; 5 a 9, de 2 en 2; 10 o más, de
+3 en 3; subir y bajar, sin pasarse, un paso por semana. A una botella ya
+está "On par". **La regla vive SOLO en `src/par-paso.js`** (`propuesta(fila,
+par)` da `{ de, a, meta, cada }` o null; también null si ya se movió esta
+semana) y la usan Pour·IQ, la ficha, "Do we have", el Edit del escritorio y
+el correo: antes cada uno decía un número distinto. En la ficha del
+teléfono, con sugerencia, el campo Par vive DENTRO de la tarjeta de Pour·IQ
+(`#miPiq`: la frase, el porqué, el − n + y "Use 14"; lámina "Pour·IQ en la
+ficha", la 2 con el par dentro) y el par no sale dos veces; sin sugerencia,
+el campo de siempre. "Use" sólo pone el número: lo guarda Save, que marca la
+semana (`pasoPourIq` → `par_adjusted_week`) si el par se movió hacia la
+meta. Prueba: `test-par-paso`.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks

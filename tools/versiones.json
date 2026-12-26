@@ -204,8 +204,8 @@
   "h": "cb712ba914927bbb"
  },
  "src/desk-pouriq.js": {
-  "v": "dkq1",
-  "h": "70d976a15e8dc4b7"
+  "v": "dkq2",
+  "h": "eafdea228c49b71b"
  },
  "src/desk-quick.js": {
   "v": "dkq8",
@@ -272,8 +272,8 @@
   "h": "3da356dcaf19b516"
  },
  "src/focus-stats.js": {
-  "v": "cm7",
-  "h": "742c56e2e216d681"
+  "v": "cm8",
+  "h": "e9665715b9747c7f"
  },
  "src/fondo-selector.js": {
   "v": "1",
@@ -356,8 +356,8 @@
   "h": "4d2a99917e0b4c55"
  },
  "src/inventory-cloud.js": {
-  "v": "account-wjm-5",
-  "h": "c3b2e9f1e899e51f"
+  "v": "account-wjm-6",
+  "h": "04f9f287bd0b7bb7"
  },
  "src/inventory-panel.js": {
   "v": "2",
@@ -392,8 +392,8 @@
   "h": "33eefa58fb11702e"
  },
  "src/item-save.js": {
-  "v": "4",
-  "h": "ea1a755d322895bd"
+  "v": "5",
+  "h": "cdd854beed5945f6"
  },
  "src/item-shapes.js": {
   "v": "shp2",
@@ -496,8 +496,8 @@
   "h": "42d61edc57242cef"
  },
  "src/mobile-inventory.js": {
-  "v": "m30",
-  "h": "6f94cfa1bc8b980c"
+  "v": "m31",
+  "h": "ecc1e96a6c30482e"
  },
  "src/mobile-invoices.js": {
   "v": "miv42",
@@ -516,8 +516,8 @@
   "h": "9d8e1b6ebd5fa770"
  },
  "src/mobile-pouriq.js": {
-  "v": "mpq5",
-  "h": "85e6492b2991b4e4"
+  "v": "mpq6",
+  "h": "1e2f117184d0aebb"
  },
  "src/mobile-quick.js": {
   "v": "mqk9",
@@ -532,8 +532,8 @@
   "h": "7ccf594a7c6938bb"
  },
  "src/mobile-search.js": {
-  "v": "m40",
-  "h": "9fb2de6073e41b3c"
+  "v": "m41",
+  "h": "fdde9bdd3098698d"
  },
  "src/mobile-settings.js": {
   "v": "mset27",
@@ -584,8 +584,8 @@
   "h": "7f65758fee37962f"
  },
  "src/morning-report.js": {
-  "v": "mr8j",
-  "h": "d04c4c6445460d13"
+  "v": "mr9a",
+  "h": "5a4111953d96891a"
  },
  "src/name-match.js": {
   "v": "4",
@@ -640,12 +640,16 @@
   "h": "ee4d433ce95e2f88"
  },
  "src/par-intelligence-section.js": {
-  "v": "3",
-  "h": "8babc864b03b8a76"
+  "v": "4",
+  "h": "01ee023ea4c084e0"
  },
  "src/par-intelligence.js": {
-  "v": "tienda3",
-  "h": "12eea79b6d37866e"
+  "v": "tienda4",
+  "h": "9ef86a17cd730f3d"
+ },
+ "src/par-paso.js": {
+  "v": "pp1",
+  "h": "84fc87b7365d1f40"
  },
  "src/pdf-cabecera.js": {
   "v": "1",
@@ -672,8 +676,8 @@
   "h": "5dbcb4bf230dbb04"
  },
  "src/pour-iq-chip.js": {
-  "v": "1",
-  "h": "7bf85604f761a09e"
+  "v": "2",
+  "h": "434da285b5db9f57"
  },
  "src/pour-tries.js": {
   "v": "pt2",
@@ -684,8 +688,8 @@
   "h": "76b2c954c7070584"
  },
  "src/product-weeks.js": {
-  "v": "pw2",
-  "h": "8ba200f0fb6d9c56"
+  "v": "pw3",
+  "h": "f98a317be43d5800"
  },
  "src/qrcode.js": {
   "v": "qr1",
@@ -956,8 +960,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf30",
-  "h": "9faf01215e790ff5"
+  "v": "dkf31",
+  "h": "9912820aa8cf3b4c"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1028,8 +1032,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp398",
-  "h": "74dec59d767b1cca"
+  "v": "mapp399",
+  "h": "be253e2ca70213eb"
  },
  "styles/mobile.css": {
   "v": "mob5",
