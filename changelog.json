@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-122524",
+    "items": [
+      "Order suggestions show the total first, then the reasons",
+      "Ordering a little more than suggested counts as covered",
+      "A note shows when you order a lot more than suggested"
+    ]
+  },
+  {
     "build": "20261226-122123",
     "items": [
       "Orders: back to the previous order screen"
@@ -186,12 +194,6 @@
     "build": "20261216-153707",
     "items": [
       "Counts on the phone: long reports scroll smoother"
-    ]
-  },
-  {
-    "build": "20261216-153249",
-    "items": [
-      "Behind-the-scenes: less background work on the phone"
     ]
   }
 ]

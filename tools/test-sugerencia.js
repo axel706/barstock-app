@@ -152,6 +152,7 @@ function pantalla(conS, conBanda) {
     salirBanda: () => { v.__banda.titulo = null; v.__banda.atras = null; v.__banda.salidas++; }
   } : {};
   v.BarStockMobile = Object.assign({ register(d) { def = d; }, refrescarBadges() {}, ir() {} }, require('./lib-cabecera'), bandaFns);
+  new Function(leer('src/sugerido.js'))();
   new Function(leer('src/mobile-orders.js'))();
   v.document.dispatchEvent(new v.Event('DOMContentLoaded'));
   const host = v.document.createElement('div');
@@ -172,16 +173,23 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   const sg = daou && daou.querySelector('.m-ord-sg');
   // La cuenta entera a la vista: la versión corta con ⓘ (L2) se quitó
   // (Axel, 2026-11-30: "sí necesito la sugerencia anterior").
-  prueba('cada línea lleva su franja con "Suggested N" y su cuenta entera, sin ⓘ', !!sg && /Suggested 9 · to last until next Tue 4 PM: uses 1 \+ cushion 1, 1 left Tue/.test(txt(sg)) &&
+  prueba('cada línea lleva su franja con "Suggested N" y su cuenta entera, sin ⓘ', !!sg && /^Suggested 9 bottles ?9 to last until next Tue 4 PM: uses 1 \+ cushion 1, 1 left Tue/.test(txt(sg)) &&
     !sg.querySelector('[data-sgi]'), txt(sg));
   prueba('…debajo de la cantidad', !!sg && !!daou.querySelector('.m-ord-q') &&
     (daou.querySelector('.m-ord-q').compareDocumentPosition(sg) & v.Node.DOCUMENT_POSITION_FOLLOWING) > 0);
   prueba('con "Use 9" si no coincide', /Use 9/.test(txt(sg && sg.querySelector('[data-use]'))));
   const pedro = linea('Pedro');
-  prueba('si coincide, sin botón', !!pedro.querySelector('.m-ord-sg') && !pedro.querySelector('.m-ord-sg [data-use]'));
+  prueba('si coincide, sin botón y en verde', !!pedro.querySelector('.m-ord-sg.bien') && !pedro.querySelector('.m-ord-sg [data-use]') && /Covers the suggested/.test(txt(pedro)), txt(pedro));
   prueba('mirar no cambia nada', v.__guardados.length === 0);
   sg.querySelector('[data-use]').click();
   prueba('"Use 9" pone 9 a mano, por updateFinalOrder', v.__guardados.length === 1 && v.__guardados[0].i === 0 && v.__guardados[0].n === 9, JSON.stringify(v.__guardados));
+  // Pedir algo más de lo sugerido sigue contando (Axel, 2026-12-26): con
+  // 11 y sugerencia de 10 volvía a salir "Use 10".
+  const conN = (n) => { v.updateFinalOrder(0, n); v.BarStockMobileOrders.refresh(); return linea('Daou').querySelector('.m-ord-sg'); };
+  prueba('con 10 y con 11 (sugiere 9): cubierta, sin "Use"', [10, 11].every(n => { const s = conN(n); return s.classList.contains('bien') && !s.querySelector('[data-use]'); }));
+  prueba('con 14: avisa que es mucho, y ofrece volver a 9', (() => { const s = conN(14); return s.classList.contains('mucho') && /That’s a lot: 5 over the suggested 9/.test(txt(s)) && /Use 9/.test(txt(s)); })());
+  prueba('…y la cantidad se queda en 14', v.getEffectiveOrder(v.state.master[0]) === 14);
+  conN(9); v.__guardados.length = 1;
 
   const k = host.querySelector('.m-ord-k');
   prueba('al final, "Not on this order · BarStock would add 1"', /Not on this order · BarStock would add 1/.test(txt(k)), txt(k));
@@ -303,7 +311,7 @@ grupo('2d · los eventos que cubre esta orden (2B, 2026-11-29; explicado en C, 2
   prueba('…y queda ✓, sin botón', filas()[0] === 'Daou 5.0 3.5 +2 ✓', filas().join('|'));
   const lDaou = Array.from(host.querySelectorAll('#moList .m-ord-l')).find(l => /^Daou/.test(txt(l.querySelector('.m-ord-l-n'))));
   const sgD = lDaou && lDaou.querySelector('.m-ord-sg');
-  prueba('la línea: "Suggested 9 + 2 for events" con su cuenta, sin un "Use 9" que lo deshaga', !!sgD && /^Suggested 9 \+ 2 for events · to last until next Tue 4 PM/.test(txt(sgD)) &&
+  prueba('la línea: cubre los 11 sugeridos, 9 y "+ 2 for the events" con su cuenta, sin un "Use 9" que lo deshaga', !!sgD && /^Covers the suggested 11 ?9 to last until next Tue 4 PM.*\+ 2 for the events/.test(txt(sgD)) &&
     !sgD.querySelector('[data-use]'), sgD && txt(sgD));
   const todo = host.querySelector('.m-ord-ev [data-evtodo]');
   prueba('"Add all" con lo que falta', !!todo && /Add all 1/.test(txt(todo)), todo && txt(todo));

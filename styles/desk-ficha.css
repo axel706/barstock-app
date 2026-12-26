@@ -3741,6 +3741,37 @@
   #dkoDet .m-ord-fi-b .m-ord-ev-ver {
     color: #93c5fd;
   }
+  #dkoDet .m-ord-un {
+    line-height: 1.45;
+    color: #cfe3f3;
+  }
+  #dkoDet .m-ord-un b {
+    color: #fff;
+  }
+  #dkoDet .m-ord-un .m-ord-un-n {
+    display: block;
+    font-size: var(--m-strong);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  #dkoDet .m-ord-un .m-ord-mas {
+    display: block;
+  }
+  #dkoDet .m-ord-sg b.m-ord-evn {
+    color: #c4b5fd;
+  }
+  #dkoDet .m-ord-un.bien {
+    background: rgba(16,185,129,.12);
+  }
+  #dkoDet .m-ord-un.bien .m-ord-un-n {
+    color: #86efac;
+  }
+  #dkoDet .m-ord-un.mucho {
+    background: rgba(245,158,11,.14);
+  }
+  #dkoDet .m-ord-un.mucho .m-ord-un-n {
+    color: #fcd34d;
+  }
 
   /* Sent (mobile-history.js en modo escritorio), en la vista Sent de Orders. */
   #dkOrd[data-vista="sent"] .m-hacc {
