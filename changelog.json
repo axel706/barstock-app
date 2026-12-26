@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261226-141518",
+    "items": [
+      "TripleSeat screen says when a bar has no numbers yet",
+      "It no longer reads as covered by the usual order"
+    ]
+  },
+  {
     "build": "20261226-141233",
     "items": [
       "Events with a bar that has no numbers yet now say so",
@@ -197,12 +204,6 @@
     "items": [
       "Selling fast alert also when it won't last to delivery",
       "Automatic checks say why nothing was sent"
-    ]
-  },
-  {
-    "build": "20261216-171104",
-    "items": [
-      "Do we have bar stays sharp as it docks"
     ]
   }
 ]

@@ -119,7 +119,7 @@
         <span class="d">${esc(corto(e.dia))}</span>
         <span class="p"><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(pk)}</i> ${e.tipo ? `<i class="m-trip-ty">${esc(e.tipo)}</i>` : esc(que)}</span>
         <span class="g">${Number(e.invitados) || 0}</span>
-        <span class="b">${d ? '≈' + Math.round(d.total) + ' btl' : '—'}</span>
+        <span class="b">${d ? '≈' + Math.round(d.total) + ' btl' : E.sinNumero(loc, e) ? 'no numbers' : '—'}</span>
       </button>
       ${det ? `<div class="m-trip-det">${det}</div>` : ''}
     </div>`;
@@ -152,12 +152,16 @@
   function htmlPie(x) {
     if (x.estado !== 'listo') return '';
     const ps = x.productos.map(p => ({ p: p.producto, n: Math.round(p.extra) })).filter(p => p.n >= 1);
-    if (!ps.length) return `<div class="m-trip-pie"><div class="k">On top of the usual order</div><div class="big">Nothing extra</div>
-      <p class="m-trip-p">A usual week of events, and the usual order already covers it.</p></div>`;
+    const avisos = (l) => l.map(t => `<p class="m-trip-p m-trip-sin">${esc(t)}</p>`).join('');
+    if (!ps.length) {
+      const s = EP().sinExtra(x);
+      return `<div class="m-trip-pie"><div class="k">On top of the usual order</div><div class="big">${esc(s.titulo)}</div>
+      ${s.texto ? `<p class="m-trip-p">${esc(s.texto)}</p>` : ''}${avisos(s.avisos)}</div>`;
+    }
     const bot = ps.reduce((t, p) => t + p.n, 0);
     return `<div class="m-trip-pie"><div class="k">On top of the usual order · the whole week</div>
       <div class="big">${ps.length} product${ps.length === 1 ? '' : 's'} · ${bot} bottle${bot === 1 ? '' : 's'}</div>
-      <p class="m-trip-p">A usual week of events is already in your order. This week asks more of: ${esc(ps.slice(0, 4).map(p => p.p + ' ' + p.n).join(' · '))}${ps.length > 4 ? ' …' : ''}</p>
+      <p class="m-trip-p">A usual week of events is already in your order. This week asks more of: ${esc(ps.slice(0, 4).map(p => p.p + ' ' + p.n).join(' · '))}${ps.length > 4 ? ' …' : ''}</p>${avisos(EP().avisos(x.sinMedir, 'Check your orders by hand.'))}
       <button type="button" class="m-trip-ir" data-orders="1">Go to Orders</button></div>`;
   }
 

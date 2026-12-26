@@ -244,8 +244,8 @@
   "h": "aabc221d7bf98a2a"
  },
  "src/desk-tripleseat.js": {
-  "v": "dktr6",
-  "h": "bbed53003c04ea0d"
+  "v": "dktr7",
+  "h": "5a5801d0d97a1b17"
  },
  "src/dev-panel.js": {
   "v": "dev1",
@@ -268,8 +268,8 @@
   "h": "a7c659c40632ee60"
  },
  "src/eventos-pedido.js": {
-  "v": "ep12",
-  "h": "895dcfc0664ee73d"
+  "v": "ep13",
+  "h": "e4edae09ef0b0ea2"
  },
  "src/file-import.js": {
   "v": "4",
@@ -588,8 +588,8 @@
   "h": "dcb04d05a9268490"
  },
  "src/mobile-tripleseat.js": {
-  "v": "mt5",
-  "h": "7f65758fee37962f"
+  "v": "mt6",
+  "h": "b6959819911f133f"
  },
  "src/morning-report.js": {
   "v": "mr9a",
@@ -1012,8 +1012,8 @@
   "h": "c47cee3487530e44"
  },
  "styles/desk-tripleseat.css": {
-  "v": "dktr5",
-  "h": "003fee526ed114d4"
+  "v": "dktr6",
+  "h": "de3cd63daba2e1d4"
  },
  "styles/dialog.css": {
   "v": "dlg4",
@@ -1036,8 +1036,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp399",
-  "h": "be253e2ca70213eb"
+  "v": "mapp400",
+  "h": "18de00d79d92ab1e"
  },
  "styles/mobile.css": {
   "v": "mob5",

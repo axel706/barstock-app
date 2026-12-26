@@ -3101,8 +3101,9 @@ cada evento con SUS invitados, nunca con el promedio):**
   `avisos` ("No numbers yet for Uptown (Fri 8, 50 guests). Check this order
   by hand."), en la orden y en el Home del teléfono y del escritorio.
   "Lo cubre la orden de siempre" sólo se dice de los eventos con cifras. Un
-  bar que de verdad no se reconoce lo sigue diciendo. El correo
-  (`lib/morning-report.js`) y la pantalla TripleSeat siguen como estaban.
+  bar que de verdad no se reconoce lo sigue diciendo. La pantalla
+  TripleSeat, igual (`sinExtra`, su pie). El correo
+  (`lib/morning-report.js`) sigue como estaba.
   Prueba: `test-barra-sin-numero`. La sugerencia
   de cada línea sigue con su cuenta ENTERA a la vista: la versión corta
   con la cuenta detrás de una ⓘ (L2) duró un despliegue (Axel, el mismo

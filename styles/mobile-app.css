@@ -6637,6 +6637,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-trip-pie { margin-top: 14px; padding: 14px 15px; border-radius: 20px;
     background: linear-gradient(135deg, rgba(139,92,246,.22), var(--tinta) 60%), var(--tinta); border: 1px solid rgba(167,139,250,.55); }
   .m-trip-pie .k { font-size: var(--m-meta); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ddd6fe; }
+  .m-trip-pie .m-trip-sin { color: #fcd34d; }
   .m-trip-pie .big { margin: 4px 0 6px; font-size: var(--m-title); font-weight: 850; color: #fff; }
   body.m-shell #mScreens .m-trip-ir {
     display: block; width: 100%; margin-top: 4px; padding: 11px; border: 0; cursor: pointer; border-radius: 999px !important;
