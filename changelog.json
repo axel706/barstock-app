@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-145032",
+    "items": [
+      "A product now shows the same suggested order everywhere",
+      "Extra cushion shows even when a product is at its par",
+      "What you already have covers the extras first"
+    ]
+  },
+  {
     "build": "20261226-141518",
     "items": [
       "TripleSeat screen says when a bar has no numbers yet",
@@ -197,13 +205,6 @@
     "build": "20261217-212434",
     "items": [
       "Inventory: the Live dot shows whole again"
-    ]
-  },
-  {
-    "build": "20261217-210044",
-    "items": [
-      "Selling fast alert also when it won't last to delivery",
-      "Automatic checks say why nothing was sent"
     ]
   }
 ]

@@ -59,7 +59,7 @@ prueba('Sin botellas inventadas', X(WB, [UP, LB, CO]).todos.length === 0 && EP.d
 
 grupo('3 · La orden');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const orden = new Function('EP', 'esc', 'ajustable', 'diaCorto', 'aprox', trozo('src/mobile-orders.js', 'eventosHtml') + '\nreturn eventosHtml;')(
+const orden = new Function('EP', 'esc', 'ajustable', 'diaCorto', 'aprox', 'const yaOk = () => "✓", anade = (ls) => ls.length;\n' + trozo('src/mobile-orders.js', 'eventosHtml') + '\nreturn eventosHtml;')(
   () => EP, esc, () => true, (d) => d, Math.round);
 const bloque = (loc, evs, nombres) => {
   const pp = EP.paraProveedor({ estado: 'listo', locacion: loc, eventos: evs }, { desde: '2027-01-04', hasta: '2027-01-11', nombres: nombres || [] });

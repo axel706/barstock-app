@@ -3758,8 +3758,20 @@
     font-weight: 800;
     line-height: 1.3;
   }
-  #dkoDet .m-ord-un .m-ord-mas {
+  #dkoDet .m-ord-mas {
     display: block;
+  }
+  #dkoDet .m-ord-why b.m-ord-evn {
+    color: #c4b5fd;
+  }
+  #dkoDet .m-ord-why b.m-ord-fi {
+    color: #93c5fd;
+  }
+  #dkoDet .m-ord-why b.m-ord-cu {
+    color: #fcd34d;
+  }
+  #dkoDet .m-ord-why b.m-ord-tr {
+    color: #6ee7b7;
   }
   #dkoDet .m-ord-sg b.m-ord-evn {
     color: #c4b5fd;

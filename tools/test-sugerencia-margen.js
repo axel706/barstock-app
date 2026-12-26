@@ -43,10 +43,10 @@ prueba('sin nada de más, la base sola', w.BarStockSugerido.total({ pedir: 3 }).
 const ord = leer('src/mobile-orders.js');
 prueba('la línea de la orden usa esta regla', /SU\(\)\.juzgar\(q, pedir\)/.test(ord));
 prueba('y no compara ya con el número exacto', !/pedir !== q/.test(ord));
-prueba('y la suma no se repite en la línea', /SU\(\)\.total\(sg,/.test(ord) && !/const pedir = num\(sg\.pedir\) \+/.test(ord));
+prueba('y la suma no se repite en la línea', /SU\(\)\.de\(r,/.test(ord) && !/num\(sg\.pedir\) \+/.test(ord));
 prueba('sugerido.js carga antes que la orden', leer('index.html').indexOf('src/sugerido.js') > 0 && leer('index.html').indexOf('src/sugerido.js') < leer('index.html').indexOf('src/mobile-orders.js'));
 prueba('con lo pedido cubierto, sin botón', /j !== 'bien'\s*\?\s*`<button/.test(ord));
-prueba('los bloques de eventos, Busy weeks y Trends también cuentan lo que pasa de lo sugerido', (ord.match(/cubierto: q >= base \+ /g) || []).length === 3);
+prueba('los bloques de eventos, Busy weeks y Trends también cuentan lo que pasa de lo sugerido', /cubierto: q >= t/.test(ord) && (ord.match(/meta\(r, l?\.?n\)/g) || []).length >= 3);
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

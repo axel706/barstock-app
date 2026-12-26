@@ -114,7 +114,7 @@
       ' + cushion ' + uno(c.colchon) + ', ' + uno(c.queda) + ' left ' + lleg.dia;
     // semanal: lo de una semana normal, para lo de más de una Busy week
     // (fase 3, ritmo.extraFiesta). No cambia nada de lo de arriba.
-    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto, pedirCon,
+    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, sobra: Number(c.sobra) || 0, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto, pedirCon,
       semanal: Number(dem.semanal) || 0 };
   }
 

@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 258 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 259 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 258 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 259 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3078,7 +3078,7 @@ cada evento con SUS invitados, nunca con el promedio):**
   enteras; menos de media no sale) con "Add" (lo sugerido más lo de los
   eventos, nunca baja lo que hay) y "Add all". Ya pedido sale "Covered",
   mirando la cantidad de la orden contra sugerido + eventos: aguanta una
-  recarga y no suma dos veces. **La sugerencia de la línea cuenta lo de
+  recarga y no suma dos veces (desde el 2026-12-26 mira el número entero, `sugerido.de`). **La sugerencia de la línea cuenta lo de
   los eventos** ("+ 2 for the events", y "Use" al total): sin
   eso, su "Use 6" deshacía el Add. También en el escritorio (es Open del
   teléfono; estilos generados). **Explicado, opción C** (Axel, 2026-11-30,
@@ -3594,6 +3594,20 @@ menos 3 botellas de más, sale en ámbar ("That's a lot: 5 over the
 suggested 10"). La regla es una, `sugerido.juzgar(pide, sugiere)` (el
 total también se suma ahí, en `src/sugerido.js`, para que ninguna pantalla
 diga otro); sólo informa. Pruebas: `test-sugerencia` y `test-sugerencia-margen`.
+**Una sola sugerencia (paso 1, Axel, 2026-12-26):** quien diga cuánto
+pedir de un producto a su proveedor pregunta a `sugerido.de(r, contexto)`
+y a nadie más: la línea y su "Use", los "Add" y "Add all" de los bloques
+(ponen el número ENTERO y "Add all N" cuenta las botellas que pone), lo que
+está en su par ("Not on this order", ahora también con la reserva de más),
+Trends y "Add to order" de la ficha. Antes cada botón sumaba sus partes y
+el mismo producto pedía 3 en un sitio y 7 en otro. Dos reglas nuevas,
+medidas con los lunes de las dos locaciones (se queda corto menos veces y
+pide menos): lo que sobra en la estantería (`sobra`, de `pedido.cuantoPedir`)
+cubre primero los extras, y lo que gasta menos de una botella a la semana no
+lleva reserva de más. **No son este número, a propósito:** la cantidad con
+que abre la línea (el relleno del par), ni "Order N" de Running out, el
+correo y los avisos (cuánto comprar hoy para llegar al domingo). Prueba:
+`test-una-sugerencia` (sin jsdom).
 **El uso no se "limpia" (Axel, 2026-12-26):** Pour·IQ, la ficha y la orden
 leen lo CONTADO (`used`), entero. Unas horas en develop (#111) se le
 restaban las fiestas de TripleSeat y las semanas muy altas no contaban: las

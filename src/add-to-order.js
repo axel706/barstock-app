@@ -166,8 +166,8 @@
         <button type="button" class="ato-add" id="atoGo">Add</button>
       </div>
       <div class="ato-note">
-        Sets the final order for that product. The suggested quantity stays
-        untouched — <b>Auto</b> still puts it back.
+        Sets the final order for that product. The automatic quantity
+        stays untouched — <b>Auto</b> still puts it back.
       </div>`;
 
     paintList();
@@ -229,6 +229,8 @@
       return;
     }
 
+    const SU = window.BarStockSugerido;
+    const cx = SU && SU.contexto ? SU.contexto(cands[0].row.vendor) : undefined;
     list.innerHTML = cands.map(c => {
       const r = c.row;
       const off = c.colocado || c.yaVa;
@@ -241,8 +243,11 @@
         flag = ' <span class="ato-flag">· already in this order</span>';
         sub = `${esc(r.code || '—')} · final order ${fmt(window.getEffectiveOrder(r))}`;
       } else {
-        sub = `${esc(r.code || '—')} · on hand ${fmt(r.onHand)} · suggested ` +
-              `${fmt(r.suggested)} · to order ${fmt(r.toOrder)}`;
+        // "suggested" es lo que sugiere la orden (sugerido.de), no el par:
+        // aquí llamaba así al par, y en la orden es otra cosa.
+        const d = SU && SU.de ? SU.de(r, cx) : null;
+        sub = `${esc(r.code || '—')} · on hand ${fmt(r.onHand)} · par ${fmt(r.suggested)}` +
+              (d ? ` · suggested ${fmt(d.total)}` : '');
       }
       return `<div class="ato-row${off ? ' off' : ''}${sel ? ' sel' : ''}"
                    data-idx="${c.idx}" data-off="${off ? 1 : 0}">
@@ -326,6 +331,12 @@
     _sel = null; _qty = 1; _q = '';
     $('atoBg').classList.remove('hidden');
     paint();
+    // Lo que hace falta para el número sugerido (horario, LIVE, eventos…):
+    // sale al tenerlo, si sigue abierto en el mismo proveedor.
+    const SU = window.BarStockSugerido, f = candidatos()[0];
+    if (SU && SU.preparar && f) SU.preparar(f.row.vendor).then(() => {
+      if (vendorActivo() === v && $('atoBg') && !$('atoBg').classList.contains('hidden')) paintList();
+    }).catch(() => {});
     return true;
   }
 
