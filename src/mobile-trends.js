@@ -90,6 +90,18 @@
       }
       return { n: null, html: '' };
     }
+    // Con un solo número por producto (un-numero.js) aquí no se añade nada:
+    // la cantidad entera, con lo que sube dentro, está en la orden.
+    const un = window.BarStockUnNumero;
+    if (un) {
+      if (colocada(r)) return { n: null, html: ya('This cycle’s ' + v + ' order is already placed') };
+      un.preparar();
+      if (!un.listo()) return { n: null, html: '' };
+      const q = un.cuanto(r);
+      if (!(q > 0) || (un.cerrado(r.vendor) && !un.dentro(r))) return { n: null, html: q > 0 ? '' : ya('What you have on hand covers it') };
+      return { n: q, orden: un.dentro(r) ? 'in the ' + v + ' order' : 'suggested to order', html: '<button type="button" class="m-ord-use m-tr-add" data-orden="' +
+        esc(r.item) + '" data-v="' + v + '">See it in the ' + v + ' order ›</button>' };
+    }
     const q = cantidad(r), pedir = num(sg.pedir);
     if (_puestos.has(r.item) && q >= pedir + x.n) return { n: x.n, html: ya(_puestos.get(r.item) + ' added to the ' + v + ' order') };
     if (colocada(r)) return { n: x.n, html: ya('This cycle’s ' + v + ' order is already placed') };
@@ -111,7 +123,7 @@
       (ojo ? '<div class="m-tr-ojo"><i class="ti ti-calendar" aria-hidden="true"></i><span>' + esc(ojo) + '</span></div>' : '') +
       '<div class="m-cnt-mini"><div><b>' + uno(u.siempre) + '</b><span>bottles a week, its usual</span></div>' +
         '<div><b class="ok">' + uno(u.ahora) + '</b><span>bottles a week now</span></div>' +
-        '<div><b class="ok">' + (a.n == null ? '–' : a.n ? '+' + a.n : '0') + '</b><span>extra bottles to order</span></div></div>' + a.html + '</div>';
+        '<div><b class="ok">' + (a.n == null ? '–' : a.orden ? a.n : a.n ? '+' + a.n : '0') + '</b><span>' + (a.orden ? (a.n === 1 ? 'bottle ' : 'bottles ') + a.orden : 'extra bottles to order') + '</span></div></div>' + a.html + '</div>';
   }
   function subiendo(c) {
     if (!c.sabeSubir) {
@@ -157,7 +169,10 @@
     _host.querySelectorAll('[data-abrir]').forEach(b => {
       b.onclick = () => { const X = window.BarStockMobileSearch; if (X && X.abrirItem) X.abrirItem(b.dataset.abrir); };
     });
-    _host.querySelectorAll('.m-tr-add').forEach(b => {
+    _host.querySelectorAll('[data-orden]').forEach(b => {
+      b.onclick = () => { const O = window.BarStockMobileOrders; if (O && O.abrirLinea) O.abrirLinea(b.dataset.v, b.dataset.orden); };
+    });
+    _host.querySelectorAll('.m-tr-add:not([data-orden])').forEach(b => {
       b.onclick = () => {
         const i = master().findIndex(r => r && r.item === b.dataset.item);
         if (i < 0 || !hay('updateFinalOrder')) return;
@@ -246,5 +261,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);
   else registrar();
 
-  window.BarStockMobileTrends = { abrir, montar, hayDatos, cajaAno, barras };
+  window.BarStockMobileTrends = { abrir, montar, hayDatos, cajaAno, barras, refresh: () => { if (alaVista()) pintar(); } };
 })();

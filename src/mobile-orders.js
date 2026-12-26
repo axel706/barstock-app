@@ -109,23 +109,44 @@
   function proveedores() {
     if (!hay('getActiveVendors') || !hay('getOrderRowsForVendor') ||
         !hay('computeOrderSubtotal')) return [];
+    const un = UN();
+    if (un) un.preparar();
     const out = [];
     for (const nombre of window.getActiveVendors()) {
       // UNKNOWN no es un proveedor, es lo que todavía no tiene uno. Un
       // pedido a UNKNOWN no se puede colocar en ningún sitio.
       if (String(nombre).toUpperCase() === 'UNKNOWN') continue;
       const filas = window.getOrderRowsForVendor(nombre);
-      if (!filas.length) continue;
+      // Con un solo número (un-numero.js), un proveedor sale también con
+      // lo que se le sugiere y nadie ha aceptado todavía.
+      const sug = un ? un.resumen(nombre) : null;
+      if (!filas.length && !(sug && sug.faltan.length)) continue;
       const sinPrecio = filas.filter(r => !(num(r.value) > 0)).length;
       out.push({
         nombre, filas,
         total: window.computeOrderSubtotal(filas),
         botellas: filas.reduce((t, r) => t + cantidad(r), 0),
-        sinPrecio
+        sinPrecio, sug, dice: sug ? loQueDice(sug) : ''
       });
     }
-    out.sort((a, b) => b.total - a.total);
+    // Por lo que valdrá la orden entera, aceptada o no: si no, aceptar una
+    // línea movería a su proveedor de sitio.
+    const peso = (v) => (v.sug ? v.sug.total : v.total);
+    out.sort((a, b) => peso(b) - peso(a));
     return out;
+  }
+
+  // ── Un solo número por producto (Axel, 2026-12-26, a prueba) ────────
+  // La cuenta y qué es "estar en la orden", en un-numero.js. Aquí, cómo se
+  // enseña: null si no está cargado, y entonces la orden de siempre.
+  const UN = () => window.BarStockUnNumero || null;
+  const pl = (n, s) => n2(n) + ' ' + s + (Number(n) === 1 ? '' : 's');
+  // "34 suggested · 108 bottles", "5 lines · 29 more suggested". Lo usan la
+  // lista del teléfono y la columna del escritorio.
+  function loQueDice(x) {
+    const f = x.faltan.length, d = x.dentro;
+    return [d ? pl(d, 'line') : '', f ? (d ? f + ' more suggested' : f + ' suggested · ' + pl(x.botellas, 'bottle')) : '',
+      x.sinPrecio ? x.sinPrecio + ' without price' : ''].filter(Boolean).join(' · ');
   }
 
   // Open sin nada que pedir: cuál de los dos vacíos es. Una sola regla
@@ -135,8 +156,14 @@
     const W = window.BarStockWeeklyCycle;
     const st = (W && W.estado) ? W.estado() : 'loading';
     const contado = st === 'done';
+    // Sin haber leído lo que hace falta para sugerir, "Nothing to order"
+    // sería mentira.
+    if (UN() && UN().vendores().length && !UN().listo()) {
+      return { bien: true, icono: 'ti-refresh', titulo: 'Checking your orders', texto: 'Reading what is on hand and when each vendor delivers.' };
+    }
     return contado
-      ? { bien: true, icono: 'ti-circle-check', titulo: 'Nothing to order', texto: 'Every product is at or above its par. Order lines show up here when something drops below.' }
+      ? { bien: true, icono: 'ti-circle-check', titulo: 'Nothing to order', texto: UN() ? 'What you have lasts until each vendor delivers again. Suggestions show up here when something won’t.'
+          : 'Every product is at or above its par. Order lines show up here when something drops below.' }
       : { bien: false, icono: 'ti-scan', titulo: 'No count yet', texto: 'Count the bottles and the order lines appear here, grouped by vendor.' };
   }
 
@@ -176,7 +203,7 @@
     const vs = proveedores();
     prepararTodos();
     const nLoop = puentes('LOOP').length;
-    if (nLoop && !vs.some(v => esLoop(v.nombre))) vs.push({ nombre: 'LOOP', filas: [], total: 0, botellas: 0, sinPrecio: 0 });
+    if (nLoop && !vs.some(v => esLoop(v.nombre))) vs.push({ nombre: 'LOOP', filas: [], total: 0, botellas: 0, sinPrecio: 0, sug: UN() ? UN().resumen('LOOP') : null, dice: '' });
     // Lo de cada uno que no llega a su entrega (en LOOP, lo de todos).
     vs.forEach(v => { v.puentes = esLoop(v.nombre) ? nLoop : puentes(v.nombre).length; });
     return vs;
@@ -224,15 +251,15 @@
       ${''}
       ${baseHtml()}
       ${vs.map((v, i) => `
-        <button type="button" class="m-ordv${v.sinPrecio ? ' aviso' : ''}" data-v="${i}" style="--vc:${colorDe(v.nombre)}">
+        <button type="button" class="m-ordv${v.sinPrecio || (v.sug && v.sug.sinPrecio) ? ' aviso' : ''}" data-v="${i}" style="--vc:${colorDe(v.nombre)}">
           ${logo(v.nombre)}
           <span class="m-ordv-l">
             <span class="m-ordv-n">${esc(v.nombre)}</span>
-            <small>${esLoop(v.nombre) && nLoop ? nLoop + " won't last until delivery" + (v.filas.length ? ' · ' : '') : ''}${
-              v.filas.length || !esLoop(v.nombre) ? v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') +
+            <small>${esLoop(v.nombre) && nLoop ? nLoop + " won't last until delivery" + (v.filas.length || v.dice ? ' · ' : '') : ''}${
+              v.dice ? v.dice : v.filas.length || !esLoop(v.nombre) ? v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') +
               (v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ' · all priced') : ''}</small>
           </span>
-          <b>${totalDe(v)}</b>
+          <b>${v.dice && !v.filas.length ? '' : totalDe(v)}</b>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>`).join('')}
       ${botonRun()}`;
@@ -324,9 +351,12 @@
     return master().filter(r =>
       r.vendor === vendor &&
       Number(r.orderOverride) === 0 && r.orderOverride !== '' && r.orderOverride !== null &&
-      auto(r) > 0 &&
+      loSuyo(r) > 0 &&
       !window.isRowPlaced(r));
   }
+  // Lo que se pediría de no haberlo dejado fuera: el número de un-numero.js,
+  // o el automático.
+  const loSuyo = (r) => (UN() ? num(UN().numero(r).n) : auto(r));
 
   // ── La sugerencia (Axel, 2026-11-18, lámina C) ─────────────────────
   //
@@ -747,30 +777,110 @@
       .sort((a, b) => b.sg.pedir - a.sg.pedir);
   }
 
+  // ── El número y su porqué (lámina "Suggestions in the order", 1) ────
+  //
+  // "7 bottles", y debajo de dónde sale: lo que falta hasta la siguiente
+  // entrega y cada cosa que suma, en su renglón y con su palabra. Son las
+  // mismas partes de "Suggested 4 + 2 extra cushion + 1 rising", pero el
+  // total va delante y es el único que se puede pedir.
+  function porque(r) {
+    const x = UN().numero(r), par = 'to fill to its par of ' + n2(r.suggested);
+    if (x.vacio) return par + ', as if the shelf were empty';
+    if (x.par) return x.n > 0 ? par : 'What you have covers its par of ' + n2(r.suggested);
+    if (x.lento) return par + '. It uses less than 1 a week';
+    const mas = (n, cls, t) => (n ? `<i class="m-ord-mas"><b class="${cls}">+ ${n2(n)}</b> ${esc(t)}</i>` : '');
+    const cu = x.cu;
+    return `<b>${esc(n2(x.base))}</b> ${esc(x.sg.texto)}` +
+      mas(x.ev, 'm-ord-evn', 'for the events before the next order') +
+      mas(x.fi, 'm-ord-fi', 'for ' + x.fiNombre) +
+      mas(cu ? cu.n : 0, 'm-ord-cu', 'because it ran short ' + (cu && cu.veces > 1 ? cu.veces + ' times' : 'before the last order arrived')) +
+      mas(x.tr ? x.tr.n : 0, 'm-ord-tr', x.tr && x.tr.tipo === 'sube' ? 'because it’s rising' : 'because its season is starting');
+  }
+  // La franja de la línea. Sin aceptar, con Add; aceptada, sin botón, salvo
+  // que la cantidad ya no sea la sugerida: entonces dice cuál es y deja
+  // volver a ella.
+  function franja(r, q, dentro) {
+    const x = UN().numero(r), i = master().indexOf(r), igual = !dentro || q === x.n;
+    const boton = !dentro ? `<button type="button" class="m-ord-use" data-use="${i}" data-n="${x.n}">Add ${esc(n2(x.n))}</button>`
+      : !igual && x.n > 0 ? `<button type="button" class="m-ord-use" data-use="${i}" data-n="${x.n}">Use ${esc(n2(x.n))}</button>` : '';
+    return `<div class="m-ord-sg m-ord-un"><span><b class="m-ord-un-n">${
+      x.n > 0 ? (igual ? '' : 'Suggested ') + pl(x.n, 'bottle') : 'Nothing suggested'}</b>${porque(r)}</span>${boton}</div>`;
+  }
+  // El bloque de arriba: lo que se sugiere a este proveedor y "Use all",
+  // una sola vez. Los eventos, las Busy weeks y lo que sube ya van dentro
+  // de cada número, así que aquí sólo se dice que están, con su enlace.
+  function bloqueUno(v) {
+    const un = UN(), x = v.sug, nom = v.nombre;
+    if (!x || un.cerrado(nom)) return '';
+    const caja = (h) => `<div class="m-ord-pte m-ord-az">${h}</div>`;
+    if (!un.listo()) return caja('<div><div class="m-ord-ev-h">Checking this order</div><small class="m-ord-ev-p">Reading what is on hand and when ' + esc(nom) + ' delivers.</small></div>');
+    const con = x.lineas.map(l => un.numero(l.r)).filter(y => y.n > 0);
+    if (!con.length) return '';
+    const n = con.length, bot = con.reduce((t, y) => t + y.n, 0), f = x.faltan.length, c = un.contexto(nom);
+    const puede = ajustable({ vendor: nom });
+    const cab2 = !f
+      ? `<div class="m-ord-hecho"><i class="ti ti-check" aria-hidden="true"></i>${n === 1 ? 'It is in the order' : 'All ' + n + ' are in the order'}${
+          un.deshacibles(nom).length ? '<button type="button" data-unundo>Undo</button>' : ''}</div>`
+      : `<div><div class="m-ord-ev-h">BarStock suggests ${pl(bot, 'bottle')}</div><small class="m-ord-ev-p">${
+          n === 1 ? '1 product from ' + esc(nom) + ', with its reason.' : n + ' products from ' + esc(nom) + ', each with its reason.'}${
+          c.w || !S() ? '' : ' It has no delivery day in Settings, so each one fills to its par.'}</small></div>${
+          puede && f > 1 ? `<button type="button" class="m-ord-use m-ord-todos" data-untodo>${f === n ? 'Use all ' + n : 'Use the other ' + f}</button>` : ''}`;
+    const enl = [];
+    const evs = (c.pp && c.pp.enVentana) || [];
+    if (evs.length) enl.push(`<button type="button" class="m-ord-ev-ver" data-evver>Includes ${pl(evs.length, 'event')} · ${
+      evs.reduce((t, e) => t + (Number(e.invitados) || 0), 0)} guests ›</button>`);
+    if (c.fs.length) {
+      const t = 'Includes ' + c.fs.map(w => w.nombre + ', ' + w.pct + '% busier').join(' and ');
+      enl.push(_esc || !puedeAjustes() ? `<small class="m-ord-ev-p">${esc(t)}</small>` : `<button type="button" class="m-ord-ev-ver" data-busyver>${esc(t)} ›</button>`);
+    }
+    const sube = con.filter(y => y.tr && y.tr.tipo === 'sube').length;
+    if (sube && !_esc && window.BarStockMobileTrends) enl.push(`<button type="button" class="m-ord-ev-ver" data-trver>${sube} of them ${sube === 1 ? 'is' : 'are'} rising ›</button>`);
+    return caja(cab2 + (enl.length ? `<div class="m-ord-enl">${enl.join('')}</div>` : ''));
+  }
+  // Bajo su par, pero le alcanza hasta la siguiente entrega: antes salía en
+  // la orden. Al final y en pequeño, con cómo pedirlo igual.
+  function alcanzaHtml(vendor) {
+    const xs = UN() ? UN().alcanza(vendor) : [];
+    if (!xs.length) return '';
+    return `
+        <div class="m-ord-fuera">
+          <div class="m-ord-fuera-h">Below par, but it lasts · ${xs.length}</div>
+          ${xs.map(({ r, auto: a }) => `
+              <div class="m-ord-fl">
+                <span class="m-ord-fl-n">${esc(r.item)}</span>
+                <small>${n2(r.onHand)} of ${n2(r.suggested)}</small>
+                <button type="button" class="m-ord-volver m-ord-use-par" data-use="${master().indexOf(r)}" data-n="${a}">Add ${n2(a)}</button>
+              </div>`).join('')}
+        </div>`;
+  }
+
   function pintarDetalle(host) {
     let v = proveedores().find(x => x.nombre === _vendor);
     if (esLoop(_vendor)) prepararTodos();
     // LOOP sin líneas propias, sólo con lo que no llega a su entrega.
-    if (!v && esLoop(_vendor) && puentes('LOOP').length) v = { nombre: _vendor, filas: [], total: 0, sinPrecio: 0 };
+    if (!v && esLoop(_vendor) && puentes('LOOP').length) v = { nombre: _vendor, filas: [], total: 0, sinPrecio: 0, sug: UN() ? UN().resumen(_vendor) : null };
     // En el escritorio, la lista es su columna: el panel se vacía.
     if (!v) { _vendor = null; if (_esc) { host.innerHTML = ''; return; } return pintarResumen(host); }
     const fuera = excluidas(v.nombre);
+    // Con un solo número, los bloques de eventos, Busy weeks y Trends (cada
+    // uno con sus Add) y "Not on this order" no salen: van en cada línea.
+    const un = v.sug ? UN() : null;
     prepararSugerencia(v.nombre);
     prepararEventos();
-    const evx = eventosDe(v.nombre);
+    const evx = un ? null : eventosDe(v.nombre);
     _evN = new Map(evx ? evx.lineas.map(l => [l.producto, l.n]) : []);
     // Fase 3: la reserva de más antes que las Busy weeks (lo de las
     // semanas se suma encima de todo lo demás para su "Add").
     prepararRitmo();
     _cuN = reservaDe(v);
-    const fix = fiestasDe(v);
+    const fix = un ? null : fiestasDe(v);
     _fiN = new Map(fix ? fix.lineas.map(l => [l.producto, l.n]) : []);
     _fiNombre = fix ? (fix.fiestas.length === 1 ? fix.fiestas[0].nombre : 'busy weeks') : '';
     // Trends, lo último: su "Add" se suma encima de todo lo demás.
     prepararTendencias();
-    const trx = tendenciasDe(v, fuera);
+    const trx = un ? null : tendenciasDe(v, fuera);
     _trN = new Map(trx ? trx.sube.concat(trx.temporada).filter(l => l.n).map(l => [l.producto, l]) : []);
-    const extra = noEnLaOrden(v, fuera);
+    const extra = un ? [] : noEnLaOrden(v, fuera);
 
     // El mismo orden que el escritorio: lo más urgente arriba. Repasar
     // un pedido es mirar las primeras líneas, así que el orden ES la
@@ -783,7 +893,7 @@
     // va a la banda bajo el proveedor, con lo que no tiene precio en
     // ámbar, y no encima de la lista.
     const M = window.BarStockMobile;
-    const tot = v.filas.length ? totalDe(v) + ' · ' + v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : '';
+    const tot = v.filas.length ? totalDe(v) + ' · ' + v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : v.sug && v.sug.faltan.length ? 'Nothing added yet' : '';
     const sinP = v.filas.length && v.sinPrecio ? v.sinPrecio + ' without price' : '';
     const enB = !!(M && M.enBanda && M.enBanda(v.nombre, tot, sinP));
     const conAdd = hay('supportsManualFinalOrder') && window.supportsManualFinalOrder(v.nombre);
@@ -793,7 +903,7 @@
         titulo: v.nombre,
         // LOOP sin líneas propias (sólo lo que no llega a su entrega): sin
         // "$0 · 0 lines", que no dice nada.
-        der: !v.filas.length ? '' : `<div class="m-ord-tot">${totalDe(v)}
+        der: !v.filas.length ? (tot ? '<div class="m-ord-tot"><small>' + tot + '</small></div>' : '') : `<div class="m-ord-tot">${totalDe(v)}
           <small>${v.filas.length} line${v.filas.length === 1 ? '' : 's'}${
             v.sinPrecio ? ' · ' + v.sinPrecio + ' without price' : ''}</small></div>`
       })}
@@ -807,12 +917,13 @@
       ${eventosHtml(evx, v.nombre)}
       ${fiestasHtml(fix, v.nombre)}
       ${tendenciasHtml(trx, v.nombre)}
+      ${un ? bloqueUno(v) : ''}
 
       ${!enB && v.filas.length ? `<button type="button" class="m-ord-enviar" id="moSend">
         Review and send
       </button>` : ''}
 
-      <div id="moList">${v.filas.map(linea).join('')}</div>
+      <div id="moList">${(un ? v.sug.lineas.map(l => l.r) : v.filas).map(linea).join('')}</div>
 
       ${extra.length ? `
         <div class="m-ord-k">Not on this order &middot; BarStock would add ${extra.length}</div>
@@ -839,11 +950,12 @@
             return `
               <div class="m-ord-fl">
                 <span class="m-ord-fl-n">${esc(r.item)}</span>
-                <small>auto wanted ${n2(auto(r))}</small>
+                <small>${UN() ? `suggested ${n2(loSuyo(r))}` : `auto wanted ${n2(auto(r))}`}</small>
                 <button type="button" class="m-ord-volver" data-volver="${i}">Bring back</button>
               </div>`;
           }).join('')}
         </div>` : ''}
+      ${un ? alcanzaHtml(v.nombre) : ''}
 
       <!-- Sólo si este proveedor admite ajuste manual: añadir una
            línea ES poner una cantidad a mano, así que en los demás el
@@ -878,6 +990,8 @@
         filas: v.filas.slice(),
         total: v.total,
         sinPrecio: v.sinPrecio,
+        // Lo sugerido que se queda sin pedir: se dice antes de mandar.
+        faltan: un ? v.sug.faltan.length : 0,
         botellas: v.filas.reduce((s, r) => s + cantidad(r), 0)
       };
       repintar();
@@ -899,8 +1013,11 @@
     // para el siguiente pintado.
     if (_recien) {
       const l = host.querySelector('.m-ord-nuevo');
-      if (l && l.scrollIntoView) l.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      _recien = null;
+      if (l && l.scrollIntoView && !_recien.vista) { l.scrollIntoView({ block: 'center', behavior: 'smooth' }); _recien.vista = true; }
+      // Quien llega desde Pour·IQ o Trends (abrirLinea) la ve marcada unos
+      // segundos: al abrir, la orden se repinta sola al terminar de leer, y
+      // la marca se iba antes de verla.
+      if (!(_recien.hasta > Date.now())) _recien = null;
     }
   }
 
@@ -940,18 +1057,22 @@
       detalle: (p) => {
         const r = porNombre.get(p);
         if (!r) return '';
+        const s = !dentro.has(p) && UN() ? loSuyo(r) : 0;
         return dentro.has(p) ? 'in this order · ' + n2(cantidad(r)) + ' to order'
+          : s > 0 ? 'suggested ' + n2(s) + ' · ' + n2(r.onHand) + ' on hand'
           : [r.category, n2(r.onHand) + ' on hand', 'par ' + n2(r.suggested)].filter(Boolean).join(' · ');
       },
       alElegir: (p) => {
         if (B.cerrar) B.cerrar();
         const r = porNombre.get(p);
         if (!r) return;
-        if (!dentro.has(p) && hay('updateFinalOrder')) window.updateFinalOrder(master().indexOf(r), 1);
+        // Con lo que se le sugiere, si se le sugiere algo.
+        const cuanto = UN() ? Math.max(1, loSuyo(r)) : 1;
+        if (!dentro.has(p) && hay('updateFinalOrder')) window.updateFinalOrder(master().indexOf(r), cuanto);
         const nueva = !dentro.has(p);
         _recien = { item: p, nueva };
         repintar();   // pinta la línea marcada y suelta _recien
-        if (nueva && window.BarStockToast) window.BarStockToast.show('Added 1 · ' + p);
+        if (nueva && window.BarStockToast) window.BarStockToast.show('Added ' + n2(cuanto) + ' · ' + p);
       }
     });
   }
@@ -1252,6 +1373,7 @@
       </div>`}
 
       <div class="m-rev-lab">You are ordering</div>
+      ${v.faltan ? `<div class="m-rev-nota-pie">${v.faltan === 1 ? '1 suggestion is' : v.faltan + ' suggestions are'} not in this order.</div>` : ''}
       <div class="m-rev-list">
         ${v.filas.map(r => `
           <div class="m-rev-l">
@@ -1672,7 +1794,12 @@
     const q = cantidad(r);
     const precio = num(r.value);
     const conPrecio = precio > 0;
-    const editada = aMano(r) && ajustable(r);
+    // Con un solo número, "a mano" es estar en la orden, no haberla
+    // cambiado: "edited" y "Auto was N" ya no dicen nada (la franja lleva
+    // la sugerida si la cantidad es otra).
+    const un = !(r && r._enviada) ? UN() : null;
+    const dentro = !un || un.dentro(r);
+    const editada = !un && aMano(r) && ajustable(r);
     const falló = _fallos.has(clave(r));
     const agotado = num(r.onHand) <= 0;
 
@@ -1687,12 +1814,12 @@
     // ahora. Se ve una vez: el siguiente pintado ya no la marca.
     const recien = !!(_recien && _recien.item === r.item);
     return `
-      <div class="m-ord-l${!conPrecio ? ' sinprecio' : ''}${editada ? ' editada' : ''}${falló ? ' mal' : ''}${recien ? ' m-ord-nuevo' : ''}"
+      <div class="m-ord-l${!conPrecio ? ' sinprecio' : ''}${editada || (un && dentro) ? ' editada' : ''}${un && !dentro ? ' m-ord-sin-poner' : ''}${falló ? ' mal' : ''}${recien ? ' m-ord-nuevo' : ''}"
            data-i="${i}">
         <div class="m-ord-l-top">
           <span class="m-ord-l-n">${esc(r.item)}</span>
           ${recien && _recien.nueva ? '<span class="m-ord-added">added</span>' : marca}
-          ${ajustable(r) ? `<button type="button" class="m-ord-x" data-fuera="${i}"
+          ${ajustable(r) && dentro ? `<button type="button" class="m-ord-x" data-fuera="${i}"
                                     aria-label="Leave out of this order">
                               <i class="ti ti-x" aria-hidden="true"></i>
                             </button>` : ''}
@@ -1701,7 +1828,7 @@
           conPrecio ? ' · ' + money(precio) + ' each'
                     : ' · won’t count toward the total'}</div>
 
-        ${ajustable(r) ? `
+        ${!dentro ? franja(r, 0, false) : ajustable(r) ? `
           <div class="m-ord-q">
             <button type="button" data-q="-1" aria-label="One less">−</button>
             <input type="number" inputmode="numeric" min="0" step="1"
@@ -1711,7 +1838,7 @@
           </div>
           ${editada ? `<button type="button" class="m-ord-undo">
              Auto was ${n2(auto(r))} · <b>undo</b></button>` : ''}
-          ${sugHtml(r, q, true)}
+          ${un ? franja(r, q, true) : sugHtml(r, q, true)}
         ` : `
           <div class="m-ord-auto">
             <b>${n2(q)}</b>
@@ -1750,6 +1877,10 @@
         repintar();
       };
     });
+    // "Use all 34" y su Undo (un-numero.js: un guardado por línea y un solo
+    // pintado).
+    host.querySelectorAll('[data-untodo]').forEach(b => { b.onclick = () => { UN().usarTodo(_vendor); repintar(); }; });
+    host.querySelectorAll('[data-unundo]').forEach(b => { b.onclick = () => { UN().deshacer(_vendor); repintar(); }; });
     // "Use N" y "Add N": la cantidad a mano, como el −/+ (updateFinalOrder).
     host.querySelectorAll('[data-use]').forEach(b => {
       b.onclick = () => {
@@ -2097,6 +2228,12 @@
     _pedida = String(nombre || '') || null;
     if (window.BarStockMobile) window.BarStockMobile.ir('orders');
   }
+  // A la línea de un producto, marcada: "See it in the LOOP order" de
+  // Pour·IQ y de Trends.
+  function abrirLinea(vendor, item) {
+    _recien = { item, nueva: false, hasta: Date.now() + 4000 };
+    abrirVendor(vendor);
+  }
 
   // `enviarCorreo` se exporta para History: reenviar una orden ya
   // colocada es el MISMO correo, con el mismo PDF. Dos funciones que
@@ -2166,7 +2303,7 @@
   }
 
   window.BarStockMobileOrders = {
-    refresh, falloAlGuardar, abrirVendor, enviarCorreo, abrirSeccion,
+    refresh, falloAlGuardar, abrirVendor, abrirLinea, enviarCorreo, abrirSeccion,
     revisarBorrador, abrirEscritorio, cerrarEscritorio, listaResumen, veDinero, totalDe, reenviarEscritorio, revisarBorradorEscritorio, vacio,
     // Cuántos hay pendientes en cada pestaña (las cuentas del header).
     cuentas: () => ({

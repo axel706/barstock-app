@@ -1218,13 +1218,23 @@
   //
   // null cuando no se puede saber todavía: el Home se pinta antes de
   // que el inventario llegue, y un 0 ahí sería mentira.
+  const UN = () => window.BarStockUnNumero || null;
+  // Lo que espera de un proveedor: las líneas de su orden y, con un solo
+  // número por producto, también lo que se sugiere y nadie aceptó aún.
+  const filasDe = (v) => (UN() ? UN().resumen(v).lineas.map(l => l.r) : window.getOrderRowsForVendor(v) || []);
+  const valeDe = (v, filas) => (UN() ? UN().resumen(v).total : window.computeOrderSubtotal(filas));
   function lineasPendientes() {
     if (typeof window.getActiveVendors !== 'function' ||
         typeof window.getOrderRowsForVendor !== 'function') return null;
+    // Con un solo número (un-numero.js) espera también lo sugerido sin
+    // aceptar, y hasta haberlo leído no se sabe cuánto es.
+    const un = UN();
+    if (un) un.preparar();
+    if (un && un.vendores().length && !un.listo()) return null;
     let n = 0;
     for (const v of window.getActiveVendors()) {
       if (v === 'UNKNOWN') continue;
-      n += (window.getOrderRowsForVendor(v) || []).length;
+      n += filasDe(v).length;
     }
     return n;
   }
@@ -1242,6 +1252,7 @@
   // tenía precio. El pie decía $30 al mismo tiempo: dos cifras del
   // mismo dinero sin hablarse.
   function cuantas(r) {
+    if (UN()) return Math.max(0, Number(UN().cuanto(r)) || 0);
     if (typeof window.getEffectiveOrder === 'function') {
       try { return Math.max(0, Number(window.getEffectiveOrder(r)) || 0); } catch (e) {}
     }
@@ -1623,14 +1634,14 @@
     // 3 · Ordenes sin colocar, TODAS.
     if (typeof window.getActiveVendors === 'function' &&
         typeof window.getOrderRowsForVendor === 'function' &&
-        typeof window.computeOrderSubtotal === 'function') {
+        typeof window.computeOrderSubtotal === 'function' && lineasPendientes() !== null) {
       const v = [];
       let total = 0, botellas = 0, lineas = 0, conPrecio = 0;
       for (const nombre of window.getActiveVendors()) {
         if (nombre === 'UNKNOWN') continue;
-        const filas = window.getOrderRowsForVendor(nombre);
+        const filas = filasDe(nombre);
         if (!filas.length) continue;
-        const sub = window.computeOrderSubtotal(filas);
+        const sub = valeDe(nombre, filas);
         const btl = filas.reduce((s, r) => s + cuantas(r), 0);
         total += sub;
         botellas += btl;

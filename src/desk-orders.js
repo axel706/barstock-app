@@ -70,6 +70,8 @@
     const vs = lista();
     const VL = window.BarStockVendorLogo;
     const lineas = vs.reduce((s, v) => s + v.filas.length, 0);
+    // Lo sugerido y aún sin aceptar (un-numero.js), aparte de las líneas.
+    const faltan = vs.reduce((s, v) => s + (v.sug ? v.sug.faltan.length : 0), 0);
     const total = vs.reduce((s, v) => s + v.total, 0);
     const botellas = vs.reduce((s, v) => s + (v.botellas || 0), 0);
     // Sin nada que pedir, el vacío del teléfono (mobile-orders.vacio: "Nothing
@@ -81,14 +83,14 @@
     col.innerHTML = !vs.length
       ? `<div class="dko-nada"><span class="dko-nada-i${n && n.bien ? ' bien' : ''}"><i class="ti ${n ? n.icono : 'ti-circle-check'}" aria-hidden="true"></i></span>
           <b>${esc(n ? n.titulo : 'Nothing to order')}</b><small>${esc(n ? n.texto : '')}</small></div>`
-      : `<div class="dko-k">${vs.length} vendor${vs.length === 1 ? '' : 's'} · ${lineas} line${lineas === 1 ? '' : 's'} · ${MO().veDinero && !MO().veDinero() ? btl(botellas) : money(total)}</div>` +
+      : `<div class="dko-k">${vs.length} vendor${vs.length === 1 ? '' : 's'} · ${lineas} line${lineas === 1 ? '' : 's'} · ${MO().veDinero && !MO().veDinero() ? btl(botellas) : money(total)}${faltan ? ` · ${faltan} suggested` : ''}</div>` +
         vs.map(v => {
-          const sub = [llegadaDe(v.nombre), v.filas.length ? v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ');
+          const sub = [llegadaDe(v.nombre), v.dice ? v.dice : v.filas.length ? v.filas.length + ' line' + (v.filas.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ');
           return `<button type="button" class="dko-v${v.nombre === _vendor ? ' sel' : ''}" data-v="${esc(v.nombre)}">
             <span class="dko-lg">${VL ? VL.html(v.nombre) : ''}</span>
             <span class="dko-n"><b>${esc(v.nombre)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${
               v.puentes ? `<em>${v.puentes} won't last${MO() && /^loop$/i.test(v.nombre) ? ' until delivery' : ''}</em>` : ''}${
-              v.sinPrecio ? `<em class="g">${v.sinPrecio} without price</em>` : ''}</span>
+              v.sinPrecio && !v.dice ? `<em class="g">${v.sinPrecio} without price</em>` : ''}</span>
             <span class="dko-t">${v.filas.length ? tot(v) : ''}</span>
           </button>`;
         }).join('');
