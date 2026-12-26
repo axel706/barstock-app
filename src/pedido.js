@@ -103,13 +103,17 @@
   // pouriq: { avg, sd, semanas } (par-intelligence: avgUsed, stdDev,
   //         normalWeeks) o null.
   // toast:  { porDia: { 'AAAA-MM-DD': botellas }, cargados: [fechas
-  //         cerradas y completas] } o null.
+  //         cerradas y completas], fiestas: { lunes: botellas de más de
+  //         las fiestas de esa semana } (uso-limpio.js), opcional } o null.
   // hoy:    el día de negocio de hoy; sólo cuenta lo de ANTES.
   //
   // → { porDia: [7], semanal, sigma, tendencia, reciente, fuente, cv, totales, m13 }
   function demanda({ pouriq, toast, hoy }) {
     const cargados = ((toast && toast.cargados) || []).filter(d => d < hoy).sort();
     const v = (d) => Number((toast && toast.porDia && toast.porDia[d]) || 0);
+    // Lo que se llevaron las fiestas por encima de una semana típica no es
+    // venta de siempre: fuera de los totales (Axel, 2026-12-26).
+    const fiestas = (toast && toast.fiestas) || {};
 
     // Semanas enteras de lunes a domingo (los siete días cargados), de la
     // más vieja a la más nueva, las últimas 13.
@@ -117,7 +121,7 @@
     const lunes = [...new Set(cargados.map(lunesDe))].sort();
     const semanas = lunes.filter(l => [0, 1, 2, 3, 4, 5, 6].every(k => set.has(sumarDias(l, k))))
       .slice(-SEMANAS_TOAST)
-      .map(l => ({ lunes: l, total: [0, 1, 2, 3, 4, 5, 6].reduce((a, k) => a + v(sumarDias(l, k)), 0) }));
+      .map(l => ({ lunes: l, total: Math.max(0, [0, 1, 2, 3, 4, 5, 6].reduce((a, k) => a + v(sumarDias(l, k)), 0) - (Number(fiestas[l]) || 0)) }));
 
     // La forma: qué parte de la semana se va cada día de la semana.
     const porDow = [0, 0, 0, 0, 0, 0, 0];

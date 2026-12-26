@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-125440",
+    "items": [
+      "Pour·IQ no longer raises a par after one very busy week",
+      "Past parties no longer count as regular use",
+      "A week that stays high still raises the par"
+    ]
+  },
+  {
     "build": "20261226-122524",
     "items": [
       "Order suggestions show the total first, then the reasons",
@@ -188,12 +196,6 @@
     "build": "20261216-155544",
     "items": [
       "Behind-the-scenes: smoother touch scrolling on the phone"
-    ]
-  },
-  {
-    "build": "20261216-153707",
-    "items": [
-      "Counts on the phone: long reports scroll smoother"
     ]
   }
 ]

@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~229 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~230 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 253 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 254 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 253 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 254 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3579,6 +3579,28 @@ menos 3 botellas de más, sale en ámbar ("That's a lot: 5 over the
 suggested 10"). La regla es una, `sugerido.juzgar(pide, sugiere)` (el
 total también se suma ahí, en `src/sugerido.js`, para que ninguna pantalla
 diga otro); sólo informa. Pruebas: `test-sugerencia` y `test-sugerencia-margen`.
+**Lo que se usa de verdad, sin fiestas (Axel, 2026-12-26):** Pour·IQ
+subía pares por las fiestas de diciembre ("no es venta continua"). Su
+ejemplo: par 12, la app suma 6 por fiestas y él pide 2 más; usó 20, lo
+normal fue 14. Y su condición: "construye motores que aprendan sin la
+necesidad de integraciones". `src/uso-limpio.js` limpia las semanas de un
+producto ANTES del promedio, y de ahí salen el par, Edit, el correo, la
+orden, Running out, Counts y los avisos (todos leen
+`getPendingAdjustments`; no pongas otra cuenta en una pantalla):
+1. **Sólo con conteos, en cualquier restaurante:** una semana muy alta (más
+que las 8 de antes, que 1.5× su mediana y que su mediana + 2) no cuenta
+entera hasta que se repite, o sea, que la de al lado también lo sea. La
+última espera fuera; una ya pasada cuenta hasta ese tope. Los números, y
+lo que se probó y no se usa, en la cabecera del módulo.
+2. **Si hay TripleSeat,** antes se le resta a cada semana lo de MÁS de sus
+fiestas, con la misma cuenta con que la orden suma las que vienen
+(`eventos-pedido.extra`: lo típico se queda en el promedio). Lee
+`tripleseat_events` una vez cada 12 h; si falla, quedan los conteos.
+Lo usado de verdad no se toca: la gráfica, lo vendido y la tendencia de una
+semana a otra siguen con ello (`limpio` trae las semanas que no contaron
+enteras). Fuera, porque corre en la base: Trends y el perfil de la noche.
+Un conteo que sube sin entrada sigue contando como cero. Prueba:
+`test-uso-limpio`.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks

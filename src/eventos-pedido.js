@@ -99,6 +99,21 @@
     return r;
   }
 
+  // Las que YA pasaron, para que Pour·IQ no aprenda de ellas
+  // (uso-limpio.js, 2026-12-26): las mismas que cuentan en proximos()
+  // (DEFINITE, con su detalle y un bar reconocido), sólo con lo que hace
+  // falta para extra(). Lanza si falla: quien llama sigue sin ellas.
+  async function pasados({ locacion, desde, hasta }) {
+    const R = window.BarStockRest;
+    if (!R || !R.leerTodo) throw new Error('BarStockRest is not loaded');
+    const filas = await R.leerTodo('tripleseat_events?ts_location=eq.' + locacion + '&dia=gte.' + desde + '&dia=lt.' + hasta +
+      '&select=dia,invitados,estado,error,paquetes&order=dia.asc,event_id.asc');
+    return (filas || []).filter(f => /^definite$/i.test(String(f.estado || '')) && !f.error)
+      .map(f => { const p = paqueteDe({ paquetes: f.paquetes || [] });
+        return p && { dia: f.dia, invitados: Number(f.invitados) || 0, paquete: { clave: p.clave, nombre: p.nombre } }; })
+      .filter(Boolean);
+  }
+
   // desde y hasta son días 'AAAA-MM-DD'; hasta NO se incluye (la ventana
   // suele ser de una entrega a la siguiente).
   function extra(op) {
@@ -255,7 +270,7 @@
     return r || { ok: false, error: 'TripleSeat did not answer.' };
   }
 
-  const api = { proximos, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  const api = { proximos, pasados, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

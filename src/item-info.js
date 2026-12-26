@@ -120,8 +120,11 @@ async function openItemInfoModal(idx) {
   // serie y las siguientes la corrigen con alpha. Solo cuentan las
   // semanas que el par mira: con consumo y sin marca de evento.
   var ALPHA_UI = 0.3;
+  // Una semana muy alta que aún no se repite espera fuera del promedio
+  // (uso-limpio.js, 2026-12-26): aquí tampoco lleva peso.
+  var esperan = ((parData && parData.limpio) || []).filter(function(n) { return n.por === 'espera'; }).map(function(n) { return n.semana; });
   var cuentan = snapshots.filter(function(s) {
-    return !s.is_event_week && usedReal(s) !== null;
+    return !s.is_event_week && usedReal(s) !== null && esperan.indexOf(s.week_start) < 0;
   }).slice().reverse();
   var vistas = {}, serie = [];
   for (var ci = 0; ci < cuentan.length; ci++) {
