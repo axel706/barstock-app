@@ -8249,7 +8249,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ord-un { line-height: 1.45; color: #cfe3f3; }
   .m-ord-un b { color: #fff; }
   .m-ord-un .m-ord-un-n { display: block; font-size: var(--m-strong); font-weight: 800; line-height: 1.3; }
-  .m-ord-un .m-ord-mas { display: block; }
+  :is(.m-ord-un, .m-ord-why) .m-ord-mas { display: block; }
+  .m-ord-why b.m-ord-evn { color: #c4b5fd; }
+  .m-ord-why b.m-ord-fi { color: #93c5fd; }
+  .m-ord-why b.m-ord-cu { color: #fcd34d; }
+  .m-ord-why b.m-ord-tr { color: #6ee7b7; }
   .m-ord-sg b.m-ord-evn { color: #c4b5fd; }
   .m-ord-un.bien { background: rgba(16,185,129,.12); }
   .m-ord-un.bien .m-ord-un-n { color: #86efac; }

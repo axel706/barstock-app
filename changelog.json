@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-145307",
+    "items": [
+      "A product now shows the same suggested order everywhere",
+      "Extra cushion shows even when a product is at its par",
+      "What you already have covers the extras first"
+    ]
+  },
+  {
     "build": "20261226-145051",
     "items": [
       "Toast bottles are right on a phone's first open",
@@ -198,12 +206,6 @@
     "build": "20261217-213509",
     "items": [
       "Any closed count opens the week, whatever the day or hour"
-    ]
-  },
-  {
-    "build": "20261217-212434",
-    "items": [
-      "Inventory: the Live dot shows whole again"
     ]
   }
 ]

@@ -314,7 +314,8 @@ grupo('2d · los eventos que cubre esta orden (2B, 2026-11-29; explicado en C, 2
   prueba('la línea: cubre los 11 sugeridos, 9 y "+ 2 for the events" con su cuenta, sin un "Use 9" que lo deshaga', !!sgD && /^Covers the suggested 11 ?9 to last until next Tue 4 PM.*\+ 2 for the events/.test(txt(sgD)) &&
     !sgD.querySelector('[data-use]'), sgD && txt(sgD));
   const todo = host.querySelector('.m-ord-ev [data-evtodo]');
-  prueba('"Add all" con lo que falta', !!todo && /Add all 1/.test(txt(todo)), todo && txt(todo));
+  // Lo que de verdad pone: Kentucky no estaba en la orden y entra con 5.
+  prueba('"Add all" con las botellas que va a poner', !!todo && /Add all 5/.test(txt(todo)), todo && txt(todo));
   todo.click();
   prueba('…lo que no estaba en la orden entra con lo sugerido (4) más lo suyo (1)', v.__guardados.some(g => g.i === 2 && g.n === 5), JSON.stringify(v.__guardados));
   const b3 = host.querySelector('.m-ord-ev');

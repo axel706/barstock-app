@@ -1,7 +1,7 @@
 {
  "src/add-to-order.js": {
-  "v": "ato6",
-  "h": "d5ca35bf0b7e6a6c"
+  "v": "ato7",
+  "h": "6c5b11144fabac99"
  },
  "src/admin-api.js": {
   "v": "aa1",
@@ -520,8 +520,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m60",
-  "h": "24167c5f95d79654"
+  "v": "m61",
+  "h": "9842031bc03a6f09"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",
@@ -584,8 +584,8 @@
   "h": "238867dd2680f1d7"
  },
  "src/mobile-trends.js": {
-  "v": "mtr5",
-  "h": "dcb04d05a9268490"
+  "v": "mtr6",
+  "h": "f1d2898a644a7fb2"
  },
  "src/mobile-tripleseat.js": {
   "v": "mt6",
@@ -664,8 +664,8 @@
   "h": "540b654f7dfca1d5"
  },
  "src/pedido.js": {
-  "v": "pd5",
-  "h": "343816a7e586aef4"
+  "v": "pd6",
+  "h": "58fc4ae143fd3bf1"
  },
  "src/perfil.js": {
   "v": "pf1",
@@ -784,12 +784,12 @@
   "h": "c33a2c68133baf7a"
  },
  "src/sugerencia.js": {
-  "v": "sg9",
-  "h": "225ded7537b59df2"
+  "v": "sg10",
+  "h": "b8a7bec2ae38d335"
  },
  "src/sugerido.js": {
-  "v": "su1",
-  "h": "7965ca5b73439b15"
+  "v": "su2",
+  "h": "262768e0b8f8b6e5"
  },
  "src/supabase-client.js": {
   "v": "sbc2",
@@ -964,8 +964,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf31",
-  "h": "9912820aa8cf3b4c"
+  "v": "dkf32",
+  "h": "df9709ed081e2dee"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1036,8 +1036,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp400",
-  "h": "18de00d79d92ab1e"
+  "v": "mapp401",
+  "h": "d8a0a583ec1c72e5"
  },
  "styles/mobile.css": {
   "v": "mob5",
