@@ -2511,6 +2511,13 @@ que miente.
 2. La comparación C.
 3. La pantalla de ventas: primero el diseño.
 4. El "deberías tener" en Inventory, la ficha y el Home.
+   **La suma espera al inventario** (2026-12-26): el tamaño de cada
+   botella sale de `state.master` y sin él todo cuenta como 750 ml. En un
+   teléfono recién estrenado la tarjeta sumaba antes de que llegara (411.7
+   en vez de 344.1) y `cerrarPendientes` llegó a guardar así la semana del
+   15 al 22 nov de Crown en `live_expected` (final: no se mueve sola).
+   `ventasDesde` espera ahora al aviso `inventoryUpdated`; si no llega, da
+   error y no un número. Prueba: `test-toast-tamanos`.
 5. Recetas y licor: Tito's va casi todo en cócteles, sin recetas no hay
    estimado. Faltan de Axel las recetas y los pours (Single, Double,
    3oz, UP/RX).
