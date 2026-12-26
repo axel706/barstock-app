@@ -512,8 +512,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m56",
-  "h": "055b328d319963e3"
+  "v": "m59",
+  "h": "9d8e1b6ebd5fa770"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq5",
@@ -775,6 +775,10 @@
   "v": "sg9",
   "h": "225ded7537b59df2"
  },
+ "src/sugerido.js": {
+  "v": "su1",
+  "h": "7965ca5b73439b15"
+ },
  "src/supabase-client.js": {
   "v": "sbc2",
   "h": "4a6b94d386791c2e"
@@ -948,8 +952,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf28",
-  "h": "fec17c3a6118c08b"
+  "v": "dkf30",
+  "h": "9faf01215e790ff5"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1020,8 +1024,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp396",
-  "h": "9b176b2f2eb983b2"
+  "v": "mapp398",
+  "h": "74dec59d767b1cca"
  },
  "styles/mobile.css": {
   "v": "mob5",

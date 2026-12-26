@@ -336,6 +336,7 @@
   // y el horario del proveedor leídos: la primera vez se piden y, al
   // llegar, se repinta UNA vez (si no, cada pintado pediría otro).
   const S = () => window.BarStockSugerencia;
+  const SU = () => window.BarStockSugerido;
   const _sugListo = new Set();
   function prepararSugerencia(vendor) {
     if (!S() || _sugListo.has(vendor)) return;
@@ -354,16 +355,35 @@
     const cu = _cuN.get(r.item), cuN = cu ? cu.n : 0;
     // Lo que está subiendo, o su temporada que empieza (Trends).
     const tr = _trN.get(r.item), trN = tr ? tr.n : 0;
-    const pedir = num(sg.pedir) + ev + fi + cuN + trN;
-    // La cuenta entera a la vista (Axel, 2026-11-30): la versión corta con
-    // la cuenta detrás de una ⓘ (L2) duró un despliegue; "sí necesito la
-    // sugerencia anterior".
-    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''}${
-      fi ? ` <b class="m-ord-fi">+ ${fi} for ${esc(_fiNombre)}</b>` : ''}${
-      cuN ? ` <b class="m-ord-cu">+ ${cuN} extra cushion</b>` : ''}${
-      trN ? ` <b class="m-ord-tr">+ ${trN} ${tr.tipo === 'sube' ? 'rising' : 'for its season'}</b>` : ''} &middot; ${esc(sg.texto)}</span>${
-      puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>${
-      cuN ? `<div class="m-ord-cuw"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${esc(RT().textoColchon(cu, r.vendor))}</div>` : ''}`;
+    // La suma, en sugerido.js: quien enseñe la sugerencia dice lo mismo.
+    const pedir = SU().total(sg, { eventos: ev, fiestas: fi, colchon: cuN, sube: trN }).total;
+    // Cómo se lee (Axel, 2026-12-26: "pulir esa sugerencia a que sea más
+    // como la que pusiste en develop"): el total delante, que es lo que
+    // pone "Use", y debajo de dónde sale, una razón por renglón con su
+    // palabra. Antes era una frase seguida ("Suggested 4 + 2 extra cushion
+    // + 1 rising · to last…") y el total sólo estaba en el botón. La cuenta
+    // entera sigue a la vista (2026-11-30): "sí necesito la sugerencia".
+    //
+    // Pedir lo sugerido o algo más cuenta como seguirla (sugerido.juzgar):
+    // la franja pasa a verde y no vuelve a ofrecer nada. Si es mucho más,
+    // en ámbar, lo dice; la cantidad no se toca.
+    const j = SU().juzgar(q, pedir), n = esc(n2(pedir));
+    const usar = puede && pedir > 0 && j !== 'bien'
+      ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${n}</button>` : '';
+    const titulo = j === 'mucho' ? 'That’s a lot: ' + (pedir > 0 ? esc(n2(q - pedir)) + ' over the suggested ' + n : 'none suggested')
+      : pedir <= 0 ? 'None suggested'
+      : j === 'bien' ? '<i class="ti ti-check" aria-hidden="true"></i> Covers the suggested ' + n
+      : 'Suggested ' + n + (pedir === 1 ? ' bottle' : ' bottles');
+    const cuenta = sg.texto.replace(/^short this week · /, '');
+    const corto = /^short this week · /.test(sg.texto);
+    const mas = (k, cls, t) => (k ? `<span class="m-ord-mas"><b class="${cls}">+ ${esc(n2(k))}</b> ${esc(t)}</span>` : '');
+    return `<div class="m-ord-sg m-ord-un${j === 'mucho' ? ' mucho' : j === 'bien' && pedir > 0 ? ' bien' : ''}"><span><b class="m-ord-un-n">${titulo}</b>${
+      pedir > 0 ? '<b>' + esc(n2(sg.pedir)) + '</b> ' + esc(cuenta) : esc(cuenta.replace(/^to last/, 'What’s on hand is enough to last'))}${
+      corto ? '<span class="m-ord-mas">Short this week: it runs out before this order arrives</span>' : ''}${
+      mas(ev, 'm-ord-evn', 'for the events before the next order')}${
+      mas(fi, 'm-ord-fi', 'for ' + _fiNombre)}${
+      mas(cuN, 'm-ord-cu', 'extra cushion: it ran short ' + (cu && cu.veces > 1 ? cu.veces + ' times, last on ' : 'on ') + (cu ? RT().diaLargo(cu.ultima.d) : ''))}${
+      mas(trN, 'm-ord-tr', tr && tr.tipo === 'sube' ? 'because it’s rising' : 'because its season is starting')}</span>${usar}</div>`;
   }
 
   // ── Lo aprendido de este restaurante (fase 3, Axel 2026-12-14) ─────

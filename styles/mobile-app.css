@@ -8226,4 +8226,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell .m-chip.mpq-offc { border-color: rgba(96,165,250,.55); }
   .m-chip.mpq-offc em { font-style: normal; margin-left: 6px; color: #93c5fd; font-weight: 800; }
   .m-chip.mpq-offc.on em { color: inherit; }
+
+  /* ── La sugerencia de la línea, pulida (Axel, 2026-12-26) ────────────
+   * El total delante y una razón por renglón. En verde cuando lo pedido ya
+   * la cubre; en ámbar cuando es mucho más de lo sugerido. */
+  .m-ord-un { line-height: 1.45; color: #cfe3f3; }
+  .m-ord-un b { color: #fff; }
+  .m-ord-un .m-ord-un-n { display: block; font-size: var(--m-strong); font-weight: 800; line-height: 1.3; }
+  .m-ord-un .m-ord-mas { display: block; }
+  .m-ord-sg b.m-ord-evn { color: #c4b5fd; }
+  .m-ord-un.bien { background: rgba(16,185,129,.12); }
+  .m-ord-un.bien .m-ord-un-n { color: #86efac; }
+  .m-ord-un.mucho { background: rgba(245,158,11,.14); }
+  .m-ord-un.mucho .m-ord-un-n { color: #fcd34d; }
 }

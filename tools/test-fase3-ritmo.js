@@ -154,7 +154,7 @@ grupo('las pantallas');
   prueba('Busy weeks: botón fijo sobre el menú (msSave) y su hoja', /id="msSave"/.test(busy) && /Add a busy week/.test(busy) && /mSheet/.test(busy));
   prueba('Busy weeks: avisa si falta la migración', /one-time database update/.test(busy));
   const ord = leer('src/mobile-orders.js');
-  prueba('la orden: + N for la semana y + N extra cushion', /m-ord-fi/.test(ord) && /extra cushion/.test(ord) && /textoColchon/.test(ord));
+  prueba('la orden: + N for la semana y + N extra cushion', /m-ord-fi/.test(ord) && /extra cushion: it ran short/.test(ord) && /diaLargo\(cu\.ultima\.d\)/.test(ord));
   prueba('la orden: la caja de busy weeks con Add all', /m-ord-fi-b/.test(ord) && /fiestasHtml/.test(ord) && /data-evtodo/.test(ord));
   prueba('la orden: nada cambia una cantidad solo (sigue con Use / Add)', !/\.cantidad\s*=\s*[^=]*_fiN|_cuN[^;]*guardar/.test(ord));
   const pq = leer('src/mobile-pouriq.js');

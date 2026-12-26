@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~225 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~229 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 252 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 253 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 252 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 253 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3075,7 +3075,7 @@ cada evento con SUS invitados, nunca con el promedio):**
   eventos, nunca baja lo que hay) y "Add all". Ya pedido sale "Covered",
   mirando la cantidad de la orden contra sugerido + eventos: aguanta una
   recarga y no suma dos veces. **La sugerencia de la línea cuenta lo de
-  los eventos** ("Suggested 6 + 2 for events", y "Use" a ese total): sin
+  los eventos** ("+ 2 for the events", y "Use" al total): sin
   eso, su "Use 6" deshacía el Add. También en el escritorio (es Open del
   teléfono; estilos generados). **Explicado, opción C** (Axel, 2026-11-30,
   lámina "Events this order covers, explained": "1 extra for 9 events ·
@@ -3568,6 +3568,17 @@ bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
 par no sale en Open, así que su "Not on this order" tampoco. Prueba:
 `test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista
 de paquetes de bar.
+**La franja, pulida (Axel, 2026-12-26):** probó en develop una orden que
+abría vacía con un solo número por producto (#108) y se quitó: "no es tan
+funcional como la pantalla actual". La cantidad sigue abriendo con lo que
+falta para el par y la sugerencia, debajo, con otra forma: el total
+delante ("Suggested 7 bottles", lo que pone "Use") y una razón por
+renglón. **Pedir lo sugerido o algo más cuenta como seguirla** (verde,
+"Covers the suggested 10", sin botón); la mitad más o por encima, y al
+menos 3 botellas de más, sale en ámbar ("That's a lot: 5 over the
+suggested 10"). La regla es una, `sugerido.juzgar(pide, sugiere)` (el
+total también se suma ahí, en `src/sugerido.js`, para que ninguna pantalla
+diga otro); sólo informa. Pruebas: `test-sugerencia` y `test-sugerencia-margen`.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks
