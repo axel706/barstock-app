@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261226-145051",
+    "items": [
+      "Toast bottles are right on a phone's first open",
+      "They wait for each bottle's size before adding up"
+    ]
+  },
+  {
     "build": "20261226-141518",
     "items": [
       "TripleSeat screen says when a bar has no numbers yet",
@@ -197,13 +204,6 @@
     "build": "20261217-212434",
     "items": [
       "Inventory: the Live dot shows whole again"
-    ]
-  },
-  {
-    "build": "20261217-210044",
-    "items": [
-      "Selling fast alert also when it won't last to delivery",
-      "Automatic checks say why nothing was sent"
     ]
   }
 ]
