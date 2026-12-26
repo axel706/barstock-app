@@ -116,8 +116,8 @@
   "h": "bc8d4dab6d3845a1"
  },
  "src/count-insight.js": {
-  "v": "cnt14",
-  "h": "377a2cde82a4613f"
+  "v": "cnt13",
+  "h": "13cf3f1b021e5c7d"
  },
  "src/count-loading.js": {
   "v": "1",
@@ -264,8 +264,8 @@
   "h": "a7c659c40632ee60"
  },
  "src/eventos-pedido.js": {
-  "v": "ep12",
-  "h": "748d6499d7b32b2e"
+  "v": "ep11",
+  "h": "4df826ccdd317703"
  },
  "src/file-import.js": {
   "v": "4",
@@ -388,8 +388,8 @@
   "h": "ba1cbc291ad3324d"
  },
  "src/item-info.js": {
-  "v": "2",
-  "h": "33eefa58fb11702e"
+  "v": "1",
+  "h": "311966f7548eb415"
  },
  "src/item-save.js": {
   "v": "5",
@@ -644,8 +644,8 @@
   "h": "01ee023ea4c084e0"
  },
  "src/par-intelligence.js": {
-  "v": "tienda4",
-  "h": "9ef86a17cd730f3d"
+  "v": "tienda5",
+  "h": "bf611f8032017224"
  },
  "src/par-paso.js": {
   "v": "pp1",
@@ -656,8 +656,8 @@
   "h": "540b654f7dfca1d5"
  },
  "src/pedido.js": {
-  "v": "pd6",
-  "h": "412d349974427f56"
+  "v": "pd5",
+  "h": "343816a7e586aef4"
  },
  "src/perfil.js": {
   "v": "pf1",
@@ -716,8 +716,8 @@
   "h": "9a8a232ab9d6b988"
  },
  "src/run-out.js": {
-  "v": "ro15",
-  "h": "45ea7407f5f0e421"
+  "v": "ro14",
+  "h": "4cb0855eb313b23b"
  },
  "src/running-out.js": {
   "v": "rof6",
@@ -858,10 +858,6 @@
  "src/update-anim.js": {
   "v": "upd8",
   "h": "69d5be60acbf6cf1"
- },
- "src/uso-limpio.js": {
-  "v": "ul1",
-  "h": "2bb1894dd64d4fe9"
  },
  "src/utiles.js": {
   "v": "2",

@@ -321,21 +321,6 @@
     return { avg: m, stdDev: Math.sqrt(v), n: semanas.length };
   }
 
-  // ── Lo que cuenta de cada semana (uso-limpio.js, 2026-12-26) ─────────
-  //
-  // Sin lo que se llevaron las fiestas y sin las semanas muy altas que no
-  // se han repetido. El promedio, la variación y el par salen de aquí, así
-  // que Pour·IQ, la ficha, Edit, el correo, la orden, Running out y los
-  // avisos usan el mismo. Sin el módulo, las semanas tal cual.
-  function loQueCuenta(weekMap, producto) {
-    const L = window.BarStockUsoLimpio;
-    return L && L.limpiar ? L.limpiar(weekMap, { producto }) : { semanas: weekMap, notas: [] };
-  }
-  const prepararLimpio = () => {
-    const L = window.BarStockUsoLimpio;
-    return L && L.preparar ? L.preparar().catch(() => 0) : Promise.resolve(0);
-  };
-
   function usedOf(r) {
     const adj = r.on_hand_end_adjusted;
     if (adj !== null && adj !== undefined && r.on_hand_start !== null && r.on_hand_start !== undefined) {
@@ -523,12 +508,10 @@
     for (const r of rows) {
       if (!byWeek.has(r.week_start)) byWeek.set(r.week_start, usedParaPromedio(r));
     }
-    if (byWeek.size < 4) return { status: 'observing', normalWeeks: byWeek.size };
-    await prepararLimpio();
-    const { semanas: cuentan } = loQueCuenta(byWeek, itemName);
-    const usedValues = Array.from(cuentan.values());
+    const usedValues = Array.from(byWeek.values());
+    if (usedValues.length < 4) return { status: 'observing', normalWeeks: usedValues.length };
 
-    const { avg: avgUsed } = ewmaStats(cuentan);
+    const { avg: avgUsed } = ewmaStats(byWeek);
     const suggestedOptimal = Math.ceil(avgUsed * 1.35);
 
     // El historico plano se conserva para poder DECIR cuanto cambio la
@@ -538,7 +521,7 @@
 
     return {
       status: 'active',
-      normalWeeks: byWeek.size,
+      normalWeeks: usedValues.length,
       avgUsed: Math.round(avgUsed * 10) / 10,
       avgHistorical: Math.round(avgHist * 10) / 10,
       suggestedOptimal
@@ -551,7 +534,6 @@
     try {
       const locationId = await fetchLocationId();
       const results = new Map();
-      const fiestasListas = prepararLimpio();
 
       // Batch fetch all normal snapshots for this location (paginado: ver
       // fetchAllSnapshotRows — sin esto la respuesta se corta en 1000 filas
@@ -610,8 +592,6 @@
         orderedByItem.get(k).set(r.week_start, Number(r.ordered || 0));
       }
 
-      await fiestasListas;
-
       // Calculate adjustment per master item
       for (const row of master || []) {
         const k = `${row.item}||${row.code || ''}`;
@@ -638,11 +618,7 @@
           }
         }
 
-        // Lo que cuenta: sin fiestas ni semanas altas sueltas. `weekMap`
-        // sigue siendo lo usado de verdad (la comparación con lo vendido y
-        // la de una semana con otra van con él).
-        const { semanas: cuentan, notas } = loQueCuenta(weekMap, row.item);
-        const usedValues = Array.from(cuentan.values());
+        const usedValues = Array.from(weekMap.values());
 
         // ── Que tan predecible es este producto ──────────────────────
         // Dos articulos pueden promediar 5 y comportarse distinto: uno
@@ -651,7 +627,7 @@
         //
         // Las dos salen ponderadas y del mismo sitio, para que no midan
         // epocas distintas.
-        const { avg: avgUsed, stdDev } = ewmaStats(cuentan);
+        const { avg: avgUsed, stdDev } = ewmaStats(weekMap);
 
         // La media plana se guarda como contexto, no como alternativa:
         // es lo que permite decir "subio de 0.8 a 5.5" en vez de soltar
@@ -724,8 +700,6 @@
           delta,
           adjustment,
           trendDelta,
-          // Las semanas que no contaron enteras, y por qué (uso-limpio).
-          limpio: notas,
           // Señales nuevas
           stdDev: Math.round(stdDev * 10) / 10,
           cv: Math.round(cv * 100) / 100,

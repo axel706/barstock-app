@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261226-133850",
+    "items": [
+      "Pour·IQ reads the use you actually counted again",
+      "Goals no longer drop after party weeks"
+    ]
+  },
+  {
     "build": "20261226-130534",
     "items": [
       "Product page: Pour·IQ and the par share one card",
@@ -192,12 +199,6 @@
     "build": "20261216-165724",
     "items": [
       "Lighter Tell the team it's low button"
-    ]
-  },
-  {
-    "build": "20261216-155919",
-    "items": [
-      "Live updates wait until you stop scrolling"
     ]
   }
 ]

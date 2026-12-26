@@ -326,19 +326,13 @@
       const a = r && pa && pa.get ? pa.get(r.item + '||' + (r.code || '')) : null;
       return a && a.status === 'active' ? { avg: a.avgUsed, sd: a.stdDev, semanas: a.normalWeeks } : null;
     };
-    // Las fiestas de las últimas semanas, fuera de lo reciente de Toast,
-    // como en Pour·IQ (uso-limpio.js, 2026-12-26).
-    const UL = window.BarStockUsoLimpio;
-    if (UL && UL.preparar) await UL.preparar().catch(() => 0);
-    const lunes = [...new Set(cargados.map(d => sumarDias(d, -((diaSemana(d) + 6) % 7))))];
     const t = Date.now();
     const filas = vivo.filas.map(f => {
       const vende = M.porProducto.get(f.producto) || null;
       const p = porProd.get(f.producto);
       const pouriq = pouriqDe(f.producto);
       const dem = M.suficiente && vende && vende.some(x => x > 0) && P && p
-        ? P.demanda({ pouriq, toast: { porDia: p.porDia || {}, cargados,
-            fiestas: UL && UL.fiestasPorLunes ? UL.fiestasPorLunes(f.producto, lunes) : null }, hoy }) : null;
+        ? P.demanda({ pouriq, toast: { porDia: p.porDia || {}, cargados }, hoy }) : null;
       const med = dem ? dem.porDia : vende;
       const hoyVendido = hoyDe.get(f.producto) || 0;
       const margen = margenDe(f);
