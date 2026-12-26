@@ -1614,3 +1614,47 @@ button.cf-ex{ cursor:pointer; }
 .cf-b-gh{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
   color:#e8eef7; }
 .cf-nota{ text-align:center; font-size:var(--m-meta); color:#7f93a8; padding-bottom:8px; }
+
+/* ── Finish count: "Did some arrive without an order?" (2026-12-26) ──
+   conteo-sube.js, lámina "¿Llegó algo sin orden?" (al cerrar). Ámbar como
+   los avisos de esta pantalla; las salidas son las .cf-opt de siempre y el
+   contador, el de "Received without an order" (stock-in.css). */
+.cs{ margin-top:10px; border-radius:14px; border:1px solid rgba(251,191,36,.38); background:rgba(251,191,36,.08); padding:13px 14px; }
+.cs.ok{ border-color:rgba(52,211,153,.32); background:rgba(52,211,153,.07); }
+.cs.sk{ border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.05); }
+.cs-h{ display:flex; align-items:center; gap:8px; }
+#cfPanel .cs-ab{ flex:1; min-width:0; padding:0; border:0; background:none; box-shadow:none; border-radius:0 !important; text-align:left; font-family:inherit; color:#f1f5f9; cursor:pointer; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.cs-ab b{ display:block; font-size:var(--m-body); font-weight:800; line-height:1.3; }
+.cs-ab small{ display:block; margin-top:3px; font-size:var(--m-small); font-weight:500; color:#a9bace; line-height:1.4; }
+#cfPanel .cs-re{ flex:none; width:40px; height:40px; padding:0; border:1px solid rgba(255,255,255,.16); border-radius:50% !important; background:rgba(255,255,255,.06); color:#cbd5e1; font-size:var(--m-body); cursor:pointer; }
+.cs-n{ flex:none; font-size:var(--m-body); font-weight:800; color:#fcd34d; font-variant-numeric:tabular-nums; }
+.cs-q{ margin:13px 0 9px; font-size:var(--m-strong); font-weight:800; color:#fff; line-height:1.3; }
+.cs-q1{ margin-top:0; }
+.cs .cf-opt:last-child{ margin-bottom:0; }
+.cs .cf-opt small{ color:#a9bace; }
+.cs .si-step{ margin:12px 0 10px; }
+.cs-s{ font-size:var(--m-body); line-height:1.45; color:#cbd5e1; text-align:center; }
+.cs-s b{ color:#6ee7b7; }
+.cs-s.mal b{ color:#fcd34d; }
+.cs-t{ margin-top:4px; font-size:var(--m-small); line-height:1.4; color:#a9bace; text-align:center; }
+.cs-p{ display:flex; gap:9px; margin-top:14px; }
+.cs-p .cf-b{ flex:1; width:auto; margin:0; }
+.cs-p .cf-b[disabled]{ opacity:.4; }
+.cs-w{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:4px 0 11px; }
+.cs-w div{ padding:11px 12px; border-radius:12px; background:rgba(255,255,255,.07); }
+.cs-w span{ display:block; font-size:var(--m-small); color:#a9bace; }
+.cs-w b{ display:block; margin-top:3px; font-size:var(--m-title); font-weight:800; color:#6ee7b7; font-variant-numeric:tabular-nums; }
+.cs-w s{ margin-right:7px; color:#93a4b8; font-size:var(--m-strong); font-weight:700; }
+.cs-r{ display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--m-small); line-height:1.4; color:#a7f3d0; }
+.cs-r > span{ flex:1; }
+.cs.sk .cs-r{ color:#cbd5e1; }
+#cfPanel .cs-c{ flex:none; min-height:44px; margin:-6px 0; padding:0 4px; border:0; background:none; box-shadow:none; color:#7dd3fc; font-family:inherit; font-size:var(--m-small); font-weight:800; cursor:pointer; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.cf-card.bien{ background:rgba(52,211,153,.1); border-color:rgba(52,211,153,.32); }
+.cf-card.bien .cf-card-i, .cf-card.bien .cf-card-t b{ color:#6ee7b7; }
+body.light #cfPanel .cs-ab, body.light .cs-q{ color:#0f172a; }
+body.light .cs-ab small, body.light .cs .cf-opt small, body.light .cs-t, body.light .cs-w span, body.light .cs-s, body.light .cs.sk .cs-r{ color:#475569; }
+body.light .cs-n, body.light .cs-s.mal b{ color:#b45309; }
+body.light .cs-s b, body.light .cs-w b, body.light .cs-r, body.light .cf-card.bien .cf-card-i, body.light .cf-card.bien .cf-card-t b{ color:#047857; }
+body.light .cs-w div{ background:rgba(15,23,42,.05); }
+body.light #cfPanel .cs-c{ color:#0284c7; }
+body.light #cfPanel .cs-re{ border-color:rgba(15,23,42,.16); background:#fff; color:#334155; }

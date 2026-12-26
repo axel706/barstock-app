@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~230 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~232 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 255 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 257 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 255 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 257 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2201,6 +2201,10 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   el 2026-12-07; la siguiente, en Pendientes. Prueba: `test-fiarse-live`
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
+- `fiestas-datos.js` → se pega y corre solo, luego `copy(bsFiestas)` — los
+  datos crudos para medir el consumo de fiestas fuera de la app: día,
+  invitados y tipo de barra de cada una (TripleSeat, sin nombres) y las
+  botellas vendidas por producto y día (Toast, ~4 meses). Sólo en Crown
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
   cada tipo de evento por cada 100 invitados, producto por producto: los
   eventos de ~90 días de TripleSeat (acción `eventos`: día, invitados,
@@ -3589,6 +3593,26 @@ nunca baja el uso por debajo de lo normal de las semanas sin fiestas; la
 gráfica no se toca; y se comparan TODOS los productos de cada restaurante,
 los que bajan también, antes de decir que está bien. Prueba:
 `test-uso-real`.
+**Un conteo que sube sin entrega no es cero uso (Axel, 2026-12-26):** "o no
+conté bien la semana anterior, o llegó algo sin una orden… porque sí hubo
+uso". Sin tabla nueva ni integraciones, lo pregunta Counts:
+- `src/conteo-sube.js`: al cerrar, Finish count junta en UNA tarjeta ("Did
+  some arrive without an order?") los que subieron una botella o más. Yes, N
+  llegaron → se suman a `ordered` de la semana que se cierra; No, I
+  miscounted → corrige el conteo anterior con `savePourFix` y reparte el uso
+  entre las dos; Not sure o nada → no escribe, queda como se contó. Más de 10: una sola pregunta.
+  Se escribe al tocar Close the count, nunca al contestar.
+  **Sin contestar, el promedio no cambia:** se probó poner lo normal en vez
+  del cero y se quitó antes de subirlo. El cero compensa la semana de al
+  lado, que salió inflada por el mismo conteo malo; contra lo vendido en
+  Toast, un vodka de 7 por semana pasaba de 6.7 a 10.2.
+**La línea punteada es de la zona (Axel, 2026-12-26):** `src/marcas-zona.js`
+reparte las abiertas del último conteo por zona, y `count-panel` enseña TODAS
+las de la zona que se está contando y ninguna de otra. Si no se puede saber
+de quién era (zona nueva, dos repartos posibles, conteo sin zonas) no sale
+ninguna: no se inventan. Desde este cambio cada cierre las guarda en el
+teléfono. Sin zonas configuradas, como siempre. Pruebas: `test-conteo-sube`
+y `test-marcas-zona`.
 **De cuánto en cuánto se mueve un par (Axel, 2026-12-26):** depende de lo
 lejos de la meta: faltan 1 a 4, de 1 en 1; 5 a 9, de 2 en 2; 10 o más, de
 3 en 3; subir y bajar, sin pasarse, un paso por semana. A una botella ya

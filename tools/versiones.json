@@ -83,6 +83,10 @@
   "v": "account-wjm-1",
   "h": "a719c7758639f467"
  },
+ "src/conteo-sube.js": {
+  "v": "csu2",
+  "h": "94e47ce677a548a7"
+ },
  "src/copy-prices.js": {
   "v": "2",
   "h": "27ceace68ce02870"
@@ -112,20 +116,20 @@
   "h": "18f3a66fcc1be04f"
  },
  "src/count-finish.js": {
-  "v": "cnt28",
-  "h": "bc8d4dab6d3845a1"
+  "v": "cnt30",
+  "h": "9817c7b2c12684f2"
  },
  "src/count-insight.js": {
-  "v": "cnt13",
-  "h": "13cf3f1b021e5c7d"
+  "v": "cnt16",
+  "h": "3ca4418095221e9c"
  },
  "src/count-loading.js": {
   "v": "1",
   "h": "41c0c43a9558fa03"
  },
  "src/count-panel.js": {
-  "v": "cp17",
-  "h": "2f545bef88d5dca7"
+  "v": "cp18",
+  "h": "278c30f7dcd0bd14"
  },
  "src/count-report.js": {
   "v": "cr9",
@@ -435,6 +439,10 @@
   "v": "lb4",
   "h": "b8b378e57c3a7605"
  },
+ "src/marcas-zona.js": {
+  "v": "mz1",
+  "h": "af42558b9038fa32"
+ },
  "src/marginedge-connect.js": {
   "v": "mec9",
   "h": "66d2922881356ee6"
@@ -644,8 +652,8 @@
   "h": "01ee023ea4c084e0"
  },
  "src/par-intelligence.js": {
-  "v": "tienda5",
-  "h": "bf611f8032017224"
+  "v": "tienda7",
+  "h": "11e4a3c6a6c07864"
  },
  "src/par-paso.js": {
   "v": "pp1",
@@ -936,8 +944,8 @@
   "h": "4a949aa7fd0fefa9"
  },
  "styles/count-panel.css": {
-  "v": "cnt40",
-  "h": "0dccf6a3729dd461"
+  "v": "cnt41",
+  "h": "072b7b24b3c3f721"
  },
  "styles/desk-alta.css": {
   "v": "dal12",

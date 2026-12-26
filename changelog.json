@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-134029",
+    "items": [
+      "Closing a count asks if a bottle arrived without an order",
+      "Or shares the use if last week was miscounted",
+      "Dotted lines while counting now show per zone"
+    ]
+  },
+  {
     "build": "20261226-133850",
     "items": [
       "Pour·IQ reads the use you actually counted again",
@@ -193,12 +201,6 @@
     "build": "20261216-170106",
     "items": [
       "Lighter bottom menu while scrolling"
-    ]
-  },
-  {
-    "build": "20261216-165724",
-    "items": [
-      "Lighter Tell the team it's low button"
     ]
   }
 ]
