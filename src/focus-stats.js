@@ -98,9 +98,12 @@
     const vendorsList = getActiveVendors().filter(v => v !== 'ALL' && v !== 'UNKNOWN');
     let pending = 0, withRows = 0;
     vendorsList.forEach(v => {
-      const rows = getOrderRowsForVendor(v);
+      // Con un solo número (un-numero.js), también lo sugerido sin aceptar.
+      const x = window.BarStockUnNumero ? window.BarStockUnNumero.resumen(v) : null;
+      const rows = x ? x.lineas : getOrderRowsForVendor(v);
       if (!rows.length) return;
       withRows++;
+      if (x) { pending += x.total; return; }
       if (typeof computeOrderSubtotal === 'function') pending += computeOrderSubtotal(rows);
     });
 

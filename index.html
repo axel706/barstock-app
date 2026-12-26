@@ -105,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp396">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp397">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -114,13 +114,13 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf28">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf29">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl4">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
   <link rel="stylesheet" href="styles/desk-sales.css?v=dksa4">
   <link rel="stylesheet" href="styles/desk-inventory.css?v=dki17">
-  <link rel="stylesheet" href="styles/desk-orders.css?v=dko29">
+  <link rel="stylesheet" href="styles/desk-orders.css?v=dko31">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
   <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261225-164155</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261225-194426</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -572,7 +572,7 @@
 <script src="src/rest-paginado.js?v=rp1"></script>
 <script src="src/utiles.js?v=2"></script>
 <script src="src/name-match.js?v=4"></script>
-<script src="src/order-math.js?v=3"></script>
+<script src="src/order-math.js?v=4"></script>
 <script src="src/vendor-rules.js?v=6"></script>
 <script src="src/state.js?v=7"></script>
 <script src="src/no-match.js?v=3"></script>
@@ -599,7 +599,7 @@
 <!-- Saltar la semana sin contar: antes que toast-usage (el LIVE sigue el
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
-<script src="src/focus-stats.js?v=cm7"></script>
+<script src="src/focus-stats.js?v=cm8"></script>
 <script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
@@ -711,6 +711,11 @@
 <script src="src/perfil.js?v=pf1"></script>
 <script src="src/ritmo.js?v=rt1"></script>
 <script src="src/tendencias.js?v=td3"></script>
+<!-- Un solo número por producto en la orden (Axel, 2026-12-26, a prueba en
+     develop): usa sugerencia, ritmo, tendencias y eventos-pedido, y lo usan
+     Orders, el Home, Trends y Pour·IQ. order-math pregunta por él al
+     llamarse. -->
+<script src="src/un-numero.js?v=un1"></script>
 <script src="src/live-diagnostico.js?v=ld4"></script>
 <!-- El reporte de un conteo (Reports › Counts): usa las causas de
      live-diagnostico (justo arriba). Lo pintan desk-counts y el teléfono. -->
@@ -746,7 +751,7 @@
 <script src="src/mobile-costs.js?v=mco4"></script>
 <!-- Pour·IQ en el teléfono (Axel, 2026-12-13): More › Pour·IQ, con la
      revisión una por una al frente. Lee y aplica con PourIqSection. -->
-<script src="src/mobile-pouriq.js?v=mpq5"></script>
+<script src="src/mobile-pouriq.js?v=mpq6"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
@@ -761,12 +766,12 @@
 <script src="src/mobile-locations.js?v=mlc5"></script>
 <!-- El "Do we have…" del Home que se escribe solo; lo despierta el Home. -->
 <script src="src/buscador-vivo.js?v=bviv1"></script>
-<script src="src/mobile-home.js?v=mh115"></script>
-<script src="src/mobile-trends.js?v=mtr5"></script>
+<script src="src/mobile-home.js?v=mh116"></script>
+<script src="src/mobile-trends.js?v=mtr6"></script>
 <script src="src/mobile-search.js?v=m40"></script>
-<script src="src/mobile-cycle.js?v=m9"></script>
+<script src="src/mobile-cycle.js?v=m10"></script>
 <script src="src/mobile-inventory.js?v=m30"></script>
-<script src="src/mobile-orders.js?v=m56"></script>
+<script src="src/mobile-orders.js?v=m57"></script>
 <script src="src/mobile-quick.js?v=mqk9"></script>
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
@@ -947,7 +952,7 @@
      orden de Q-O a la derecha. Tras desk-quick.js, que usa; antes que
      desk-orders.js, que lo monta. -->
 <script src="src/desk-tobuy.js?v=dkt1"></script>
-<script src="src/desk-orders.js?v=dko19"></script>
+<script src="src/desk-orders.js?v=dko20"></script>
 <!-- Después de bsOpenSection/bsCloseSection, que son lo que llama. -->
 <script src="src/desk-shell.js?v=dk21"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más

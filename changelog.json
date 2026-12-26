@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261225-194426",
+    "items": [
+      "Orders: one suggested number per product, with its reason",
+      "Use all adds every suggestion to a vendor's order, with Undo",
+      "Pour·IQ and Trends open the product in its order"
+    ]
+  },
+  {
     "build": "20261225-164155",
     "items": [
       "Orders: search bar and filter button match Inventory",
@@ -186,12 +194,6 @@
     "build": "20261216-153249",
     "items": [
       "Behind-the-scenes: less background work on the phone"
-    ]
-  },
-  {
-    "build": "20261216-152825",
-    "items": [
-      "Faster first paint: the app's font starts loading sooner"
     ]
   }
 ]
