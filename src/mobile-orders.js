@@ -727,8 +727,10 @@
     const pl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
     const dias = x.pp.dias || 7;
     const usual = aprox((x.pp.invitadosSemana || 0) * dias / 7);
-    const sinInv = x.sinMedir.reduce((t, e) => t + e.invitados, 0);
     const uno = (n) => (Number(n) || 0).toFixed(1);
+    // "Lo cubre la orden de siempre" sólo se dice de los que tienen cifras
+    // (Axel, 2026-12-26); de los demás, el aviso de eventos-pedido.avisos.
+    const medidos = x.eventos.length;
     const cuerpo = x.lineas.length ? `
         <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; ${inv} guests</div>
           <small class="m-ord-ev-p">${dias === 7 ? 'Usual week' : 'Usually, in ' + dias + ' days,'} ≈${usual} event guests, already in your order. Only what's above it is extra.</small></div>
@@ -739,14 +741,14 @@
             l.cubierto ? '<i class="m-ord-ev-ok" title="In this order">✓</i>' : puede
               ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}</span></div>`).join('')}
         </div>` : `
-        <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; nothing extra from ${esc(vendor)}</div>
-          <small class="m-ord-ev-p">Your usual order covers what they take from ${esc(vendor)}.</small></div>`;
+        <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; ${medidos ? 'nothing extra from ' + esc(vendor) : inv + ' guests'}</div>${medidos ? `
+          <small class="m-ord-ev-p">Your usual order covers what ${medidos === nEv ? 'they take' : medidos === 1 ? 'the other one takes' : 'the other ' + medidos + ' take'} from ${esc(vendor)}.</small>` : ''}</div>`;
     return `
       <div class="m-ord-pte m-ord-ev">
         <div class="m-ord-ev-k"><img class="m-ord-ev-logo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"><span>${
           esc(diaCorto(x.w.desde))} → ${esc(diaCorto(x.w.hasta))}</span></div>
         ${cuerpo}
-        ${x.sinMedir.length ? `<small class="m-ord-ev-sin">${pl(x.sinMedir.length, 'event')} with a bar not recognized · ${sinInv} guests</small>` : ''}
+        ${EP().avisos(x.sinMedir).map(t => `<small class="m-ord-ev-sin">${esc(t)}</small>`).join('')}
         ${puede && faltan.length ? `<button type="button" class="m-ord-use m-ord-ev-todo" data-evtodo="${esc(JSON.stringify(faltan.map(l => [l.i, l.objetivo])))}">Add all ${
           faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
         ${x.otros.length ? `<small class="m-ord-ev-o">Other vendors: ${x.otros.map(o => `<b>${esc(o.vendor)} +${o.n}</b>`).join(' &middot; ')}</small>` : ''}

@@ -242,6 +242,31 @@
         : n + " couldn't be read" + (cod ? ': TripleSeat answered ' + cod + '.' : '.') };
   }
 
+  // ── La barra que se reconoce pero no tiene cifras ───────────────────
+  // Axel, 2026-12-26, con Cosmopolitan, Uptown y Luxe Brunch de Will's &
+  // Bill's: extra() no les suma nada porque nunca se midieron, y la orden
+  // decía "a bar not recognized" (sí se reconoce) y "Your usual order
+  // covers…" (no se sabe). Sin inventar botellas ("un estimado de 2
+  // botellas no me ayuda en absolutamente nada"), se avisa. Sólo donde la
+  // locación tiene cifras: donde no hay ninguna ya lo dicen las pantallas.
+  function sinNumero(locacion, e) {
+    const C = B().CONSUMO && B().CONSUMO[Number(locacion)];
+    return !!(C && e && e.paquete && !C.paquetes[e.paquete.clave]);
+  }
+  // Los sinMedir de extra(), con sus palabras: los que no tienen cifras,
+  // cada uno con su día y sus invitados, y los que de verdad no se
+  // reconocen. Una frase por cosa, o ninguna.
+  function avisos(sinMedir) {
+    const l = sinMedir || [], sin = l.filter(e => e.paquete), no = l.filter(e => !e.paquete);
+    const out = [];
+    if (sin.length) {
+      const ns = sin.map(e => corto(e.paquete) + ' (' + diaSem(e.dia) + ' ' + Number(String(e.dia).slice(8, 10)) + ', ' + e.invitados + ' guests)');
+      out.push('No numbers yet for ' + (ns.length > 1 ? ns.slice(0, -1).join(', ') + ' and ' + ns[ns.length - 1] : ns[0]) + '. Check this order by hand.');
+    }
+    if (no.length) out.push(no.length + ' event' + (no.length === 1 ? '' : 's') + ' with a bar not recognized · ' + no.reduce((t, e) => t + e.invitados, 0) + ' guests');
+    return out;
+  }
+
   // Refresh: le pide al servidor que vuelva a leer TripleSeat (él decide
   // si la última carga es tan reciente que no hace falta) y olvida lo
   // leído aquí. Devuelve lo que contestó.
@@ -255,7 +280,7 @@
     return r || { ok: false, error: 'TripleSeat did not answer.' };
   }
 
-  const api = { proximos, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  const api = { proximos, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, sinNumero, avisos, etiqueta, corto, delEvento, esLicor, incluye,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();
