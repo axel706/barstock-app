@@ -104,5 +104,21 @@ prueba('Escritorio: la misma fila, sin "Covered"', /Fri 8 Uptown no numbers yet 
 t = txt(desk(home(WB, [CS]).S));
 prueba('Escritorio, con cifras: como antes', /Consumption bar 20 .*Covered by the usual order/.test(t), t);
 
+grupo('5 · La pantalla TripleSeat, en el teléfono y en el escritorio');
+const pieDe = (f) => new Function('EP', 'esc', trozo(f, 'htmlPie') + '\nreturn htmlPie;')(() => EP, esc);
+for (const [donde, f] of [['Teléfono', 'src/mobile-tripleseat.js'], ['Escritorio', 'src/desk-tripleseat.js']]) {
+  const pie = pieDe(f);
+  t = txt(pie(X(WB, [UP, LB])));
+  prueba(donde + ': sólo barras sin cifras', /Extra not known yet No numbers yet for Uptown \(Fri 8, 50 guests\) and Luxe Brunch \(Sat 9, 35 guests\)\. Check your orders by hand\./.test(t) && !/cover|Nothing extra/.test(t), t);
+  t = txt(pie(X(WB, [CS, UP])));
+  prueba(donde + ': con otra que sí tiene, lo cubierto es sólo eso', /Nothing extra.*covers the events that have numbers\. No numbers yet for Uptown/.test(t), t);
+  t = txt(pie(X(WB, [ev('2027-01-06', 'consumo', 'Consumption Bar', 300), UP])));
+  prueba(donde + ': con botellas de más, el aviso debajo', /On top of the usual.*bottles.*No numbers yet for Uptown/.test(t), t);
+  t = txt(pie(X(WB, [CS])));
+  prueba(donde + ': con cifras para todas, como antes', /Nothing extra.*A usual week of events.*the usual order already covers it\.$/.test(t), t);
+  t = txt(pie(X(WB, [NO])));
+  prueba(donde + ': sin reconocer, lo dice y no dice que está cubierta', /Extra not known yet 1 event with a bar not recognized · 30 guests/.test(t) && !/cover/.test(t), t);
+}
+
 console.log('\n' + ok + ' bien, ' + mal + ' mal');
 process.exit(mal ? 1 : 0);

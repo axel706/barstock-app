@@ -80,11 +80,13 @@
     const por = dias.map(d => invDe(es.filter(e => e.dia === d)));
     const max = Math.max(1, ...por);
     const bot = es.reduce((t, e) => { const d = E.delEvento(_res.locacion, e); return t + (d ? d.total : 0); }, 0);
+    // Todos sin cifras: "≈0 bottles" sería inventar un cero (2026-12-26).
+    const sinCifras = es.length && es.every(e => E.sinNumero(_res.locacion, e));
     // UN bloque Tinta (lámina "TripleSeat · the top block", Axel 2026-12-01:
     // A con los títulos de C): suelto sobre el vidrio no se leía como una pieza.
     return `<div class="dktr-cab dktr-bloque">
       <div class="dktr-res">${LOGO}
-        <div class="dktr-cifras"><div><b>${es.length}</b> event${es.length === 1 ? '' : 's'}</div><div><b>${invDe(es)}</b> guests</div><div><b>≈${Math.round(bot)}</b> bottles</div></div>
+        <div class="dktr-cifras"><div><b>${es.length}</b> event${es.length === 1 ? '' : 's'}</div><div><b>${invDe(es)}</b> guests</div><div><b>${sinCifras ? '—' : '≈' + Math.round(bot)}</b> bottles</div></div>
         <small>This week · only DEFINITE events</small></div>
       <div class="dktr-semw"><div class="dktr-semk">Guests per day<span>Tap a day to filter</span></div>
       <div class="dktr-sem">${dias.map((d, k) => `
@@ -107,7 +109,7 @@
         <b class="d">${esc(corto(e.dia))}</b>
         <span class="p"><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(e.paquete ? E.corto(e.paquete.nombre) : 'Bar ?')}</i> ${e.tipo ? tipoHtml(e) : esc(que)}</span>
         <b class="g">${Number(e.invitados) || 0}</b>
-        <span class="bt">${x ? '≈' + Math.round(x.total) + ' btl' : '—'}</span></button>`;
+        <span class="bt">${x ? '≈' + Math.round(x.total) + ' btl' : E.sinNumero(_res.locacion, e) ? 'no numbers' : '—'}</span></button>`;
     }).join('')).join('');
   }
   function htmlDetalle(e) {
@@ -151,10 +153,14 @@
   function htmlPie(x) {
     if (x.estado !== 'listo') return '';
     const ps = x.productos.map(p => ({ p: p.producto, n: Math.round(p.extra) })).filter(p => p.n >= 1);
-    if (!ps.length) return `<div class="dktr-pie"><span class="dktr-pie-t"><b>Nothing extra to order</b><small>A usual week of events: the usual order already covers it.</small></span></div>`;
+    const avisos = (l) => l.map(t => `<small class="dktr-sin">${esc(t)}</small>`).join('');
+    if (!ps.length) {
+      const s = EP().sinExtra(x);
+      return `<div class="dktr-pie"><span class="dktr-pie-t"><b>${esc(s.titulo === 'Nothing extra' ? 'Nothing extra to order' : s.titulo)}</b>${s.texto ? `<small>${esc(s.texto)}</small>` : ''}${avisos(s.avisos)}</span></div>`;
+    }
     const bot = ps.reduce((t, p) => t + p.n, 0);
     return `<div class="dktr-pie"><span class="dktr-pie-t"><b>On top of the usual · ${ps.length} product${ps.length === 1 ? '' : 's'} · ${bot} bottle${bot === 1 ? '' : 's'}</b>
-      <small>${esc(ps.slice(0, 5).map(p => p.p + ' ' + p.n).join(' · '))}${ps.length > 5 ? ' …' : ''}</small></span>
+      <small>${esc(ps.slice(0, 5).map(p => p.p + ' ' + p.n).join(' · '))}${ps.length > 5 ? ' …' : ''}</small>${avisos(EP().avisos(x.sinMedir, 'Check your orders by hand.'))}</span>
       <button type="button" class="dki-cr azul dktr-go" data-orders="1">Go to Orders</button></div>`;
   }
 
