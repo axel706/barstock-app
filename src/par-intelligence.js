@@ -135,6 +135,22 @@
     }
   }
 
+  // Las semanas abiertas que abarcan un Skip this week vigente. La usa el
+  // cierre de aquí abajo y la pregunta de Finish count (conteo-sube.js).
+  async function semanasConSalto(filas) {
+    const con = new Set(), SK = window.BarStockCountSkip;
+    if (!SK || !SK.leer) return con;
+    try {
+      const saltos = (await SK.leer(true)).filter(x => x && !x.undone_at)
+        .map(x => Date.parse(x.skipped_at)).filter(isFinite);
+      for (const ws of new Set(filas.map(x => x.week_start).filter(Boolean))) {
+        const desde = Date.parse(ws + 'T00:00:00Z') - 86400000;
+        if (saltos.some(t => t > desde)) con.add(ws);
+      }
+    } catch (e) { console.warn('[ParIntelligence] saltos:', e && e.message || e); }
+    return con;
+  }
+
   // ─── completeSnapshot ─────────────────────────────────────────────
   // Called at START of applyPendingImport — closes previous cycle
   async function completeSnapshot(master) {
@@ -182,18 +198,7 @@
       // del inicio de su semana (un día de margen: el conteo del domingo
       // abre la semana del lunes). Sin poder leer los saltos, se cierra
       // como siempre.
-      const conSalto = new Set();
-      const SK = window.BarStockCountSkip;
-      if (SK && SK.leer) {
-        try {
-          const saltos = (await SK.leer(true)).filter(x => x && !x.undone_at)
-            .map(x => Date.parse(x.skipped_at)).filter(isFinite);
-          for (const ws of new Set(openSnapshots.map(x => x.week_start).filter(Boolean))) {
-            const desde = Date.parse(ws + 'T00:00:00Z') - 86400000;
-            if (saltos.some(t => t > desde)) conSalto.add(ws);
-          }
-        } catch (e) { console.warn('[ParIntelligence] saltos:', e && e.message || e); }
-      }
+      const conSalto = await semanasConSalto(openSnapshots);
 
       // Patch all open snapshots in parallel
       const patches = [];
@@ -783,6 +788,7 @@
     runCycle,
     saveSnapshot,
     completeSnapshot,
+    semanasConSalto,
     updateSnapshotOrdered,
     reverseSnapshotOrdered,
     calculateParOptimal,
