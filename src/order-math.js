@@ -53,13 +53,7 @@ function isRowPlaced(row){ return Array.isArray(state.placedOrders) && state.pla
 // fuera de su orden (2026-12-05).
 function getOrderRowsForVendor(vendor){
   const v = String(vendor || '').toUpperCase();
-  // Con un solo número por producto (src/un-numero.js), en la orden está
-  // lo que alguien aceptó. Aquí y no en cada pantalla: es lo que ven el
-  // correo, el PDF, el CSV y las cuentas, y una sugerencia sin aceptar no
-  // puede salir en ninguno. Sin ese módulo, lo de siempre.
-  const uno = window.BarStockUnNumero;
   return state.master.filter(r => {
-    if (uno && !uno.dentro(r)) return false;
     const effective = getEffectiveOrder(r);
     const shouldShow = parseNum(effective) > 0;
     return shouldShow && String(r.vendor || '').toUpperCase() === v && !isRowPlaced(r);

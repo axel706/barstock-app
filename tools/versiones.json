@@ -200,8 +200,8 @@
   "h": "26fc5106026f702c"
  },
  "src/desk-orders.js": {
-  "v": "dko20",
-  "h": "c365b041e05d2aa8"
+  "v": "dko19",
+  "h": "cb712ba914927bbb"
  },
  "src/desk-pouriq.js": {
   "v": "dkq1",
@@ -272,8 +272,8 @@
   "h": "3da356dcaf19b516"
  },
  "src/focus-stats.js": {
-  "v": "cm8",
-  "h": "e956e7bf738ebca3"
+  "v": "cm7",
+  "h": "742c56e2e216d681"
  },
  "src/fondo-selector.js": {
   "v": "1",
@@ -484,16 +484,16 @@
   "h": "68c7d5a20ee9c393"
  },
  "src/mobile-cycle.js": {
-  "v": "m10",
-  "h": "29596480b8f49d85"
+  "v": "m9",
+  "h": "b7a324e3fd5cebe9"
  },
  "src/mobile-history.js": {
   "v": "mhis44",
   "h": "9e83a7353499f519"
  },
  "src/mobile-home.js": {
-  "v": "mh116",
-  "h": "e5f2e1b6702d0bf6"
+  "v": "mh115",
+  "h": "42d61edc57242cef"
  },
  "src/mobile-inventory.js": {
   "v": "m30",
@@ -512,12 +512,12 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m57",
-  "h": "2907acd5b5bfaf0a"
+  "v": "m56",
+  "h": "055b328d319963e3"
  },
  "src/mobile-pouriq.js": {
-  "v": "mpq6",
-  "h": "1c2b5dcbc2c94bd6"
+  "v": "mpq5",
+  "h": "85e6492b2991b4e4"
  },
  "src/mobile-quick.js": {
   "v": "mqk9",
@@ -576,8 +576,8 @@
   "h": "238867dd2680f1d7"
  },
  "src/mobile-trends.js": {
-  "v": "mtr6",
-  "h": "d78f9c3728ffe1ac"
+  "v": "mtr5",
+  "h": "dcb04d05a9268490"
  },
  "src/mobile-tripleseat.js": {
   "v": "mt5",
@@ -624,8 +624,8 @@
   "h": "3083ba27ce496743"
  },
  "src/order-math.js": {
-  "v": "4",
-  "h": "1f7ab8b82f562fe3"
+  "v": "3",
+  "h": "d47c41b78f692eb6"
  },
  "src/order-receipts.js": {
   "v": "or12",
@@ -847,10 +847,6 @@
   "v": "tf2",
   "h": "09a1d2d4a5b72744"
  },
- "src/un-numero.js": {
-  "v": "un1",
-  "h": "63e8e8dc913e3a3c"
- },
  "src/update-anim.js": {
   "v": "upd8",
   "h": "69d5be60acbf6cf1"
@@ -952,8 +948,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf29",
-  "h": "78867169d9b9e36c"
+  "v": "dkf28",
+  "h": "fec17c3a6118c08b"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -972,8 +968,8 @@
   "h": "290e56533ecfd6aa"
  },
  "styles/desk-orders.css": {
-  "v": "dko31",
-  "h": "a088fbff1f90a4fe"
+  "v": "dko29",
+  "h": "51d91bff481a2aad"
  },
  "styles/desk-pouriq.css": {
   "v": "dkq1",
@@ -1024,8 +1020,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp397",
-  "h": "7141f436897460af"
+  "v": "mapp396",
+  "h": "9b176b2f2eb983b2"
  },
  "styles/mobile.css": {
   "v": "mob5",

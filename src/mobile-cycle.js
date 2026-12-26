@@ -91,11 +91,9 @@
     try {
       for (const nombre of window.getActiveVendors()) {
         if (nombre === 'UNKNOWN') continue;
-        // Con un solo número (un-numero.js), también lo sugerido sin aceptar.
-        const x = window.BarStockUnNumero ? window.BarStockUnNumero.resumen(nombre) : null;
-        const filas = x ? x.lineas : window.getOrderRowsForVendor(nombre);
+        const filas = window.getOrderRowsForVendor(nombre);
         if (!filas.length) continue;
-        total += x ? x.total : window.computeOrderSubtotal(filas);
+        total += window.computeOrderSubtotal(filas);
         n++;
       }
     } catch (e) { return { n: 0, total: 0 }; }
