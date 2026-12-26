@@ -8226,28 +8226,4 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell .m-chip.mpq-offc { border-color: rgba(96,165,250,.55); }
   .m-chip.mpq-offc em { font-style: normal; margin-left: 6px; color: #93c5fd; font-weight: 800; }
   .m-chip.mpq-offc.on em { color: inherit; }
-
-  /* ── Un solo número por producto (Axel, 2026-12-26, a prueba) ────────
-   * Lámina "Suggestions in the order", opción 1: el bloque azul con "Use
-   * all" y su Undo, y en cada línea la cantidad delante con su porqué, una
-   * razón por renglón. Los colores de cada razón son los de siempre: azul
-   * lo de las Busy weeks, ámbar el colchón, verde lo que sube. */
-  .m-ord-az { background: linear-gradient(135deg, rgba(56,189,248,.2), var(--tinta) 55%), var(--tinta); border-color: rgba(125,211,252,.55); }
-  .m-ord-hecho { display: flex; align-items: center; gap: 8px; font-size: var(--m-body); font-weight: 800; color: #86efac; }
-  :is(#mScreens, #mSheet) .m-ord-hecho button { margin-left: auto; width: auto; height: auto; min-height: 40px; padding: 0 12px; border: 0; background: none;
-    box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: inherit; font-size: var(--m-small); font-weight: 700; color: #7dd3fc; }
-  :is(#mScreens, #mSheet) .m-ord-use.m-ord-todos { width: 100%; min-height: 46px; padding: 10px 12px; background: #fff; color: #172554; font-size: var(--m-body); }
-  .m-ord-enl { display: grid; gap: 10px; }
-  :is(#mScreens, #mSheet) .m-ord-enl .m-ord-ev-ver { text-align: left; line-height: 1.4; white-space: normal; color: #7dd3fc; }
-  .m-ord-enl .m-ord-ev-p { margin-top: 0; }
-  .m-ord-un { line-height: 1.45; color: #cfe3f3; }
-  .m-ord-un b { color: #fff; }
-  .m-ord-un .m-ord-un-n { display: block; font-size: var(--m-strong); font-weight: 800; line-height: 1.3; }
-  .m-ord-mas { display: block; font-style: normal; }
-  .m-ord-sg b.m-ord-evn { color: #c4b5fd; }
-  /* Pour·IQ: de la fila de un par a su línea en la orden. */
-  #mpqCuerpo > .mpq-lead:first-child { margin-top: 12px; }
-  body.m-shell .mpq-fila { flex-wrap: wrap; }
-  #mScreens .mpq-ord { flex: 1 0 100%; width: 100%; height: auto; min-height: 0; padding: 9px 0 0; border: 0; border-top: 1px solid rgba(148,163,184,.16); border-radius: 0 !important;
-    background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-align: left; font: inherit; font-size: var(--m-small); font-weight: 700; color: #7dd3fc; }
 }

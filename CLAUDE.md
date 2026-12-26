@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~229 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~225 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 253 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 252 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 253 suites · ~2620 comprobaciones. Tienen que pasar enteras.
+`npm test` · 252 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3568,24 +3568,6 @@ bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
 par no sale en Open, así que su "Not on this order" tampoco. Prueba:
 `test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista
 de paquetes de bar.
-**Un solo número por producto, A PRUEBA en develop (Axel, 2026-12-26,
-lámina "Suggestions in the order", opción 1; "constrúyela solo en
-develop y si no me gusta la quitamos").** `src/un-numero.js` suma en UN
-número lo que daba "Use": la sugerencia + eventos + Busy weeks + el
-colchón de más (ahora de todo lo del proveedor, no sólo de lo que estaba
-bajo su par) + lo que sube. Lo que gasta menos de una a la semana, y lo
-que no tiene cuenta, se llena hasta su par. **En la orden está sólo lo
-aceptado** (`order_override` > 0): el filtro vive en
-`getOrderRowsForVendor`, así que correo, PDF y CSV no pueden llevar una
-sugerencia sin aceptar; `getEffectiveOrder` no cambia. "Use all" acepta
-lo que falta de un proveedor con un solo pintado y tiene Undo. Los
-bloques de eventos, Busy weeks y Trends con sus Add, "Not on this order"
-y "Auto was N · undo" no salen mientras el módulo esté; lo que está bajo
-su par pero le alcanza va aparte, al final. Home, el ciclo y las cifras
-del escritorio cuentan lo que espera, aceptado o no (`resumen`), y un
-proveedor ya pedido este ciclo no vuelve por lo que no se aceptó. Sin el
-módulo, todo sigue como antes: quitarlo es revertir su commit. Prueba:
-`test-un-numero`.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks

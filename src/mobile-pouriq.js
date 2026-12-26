@@ -270,15 +270,6 @@
     const d = P().datos();
     const cab = cabecera('Full list · ' + nombreLoc(), '', aInicio);
     const chips = d.vendors.length > 1 || _fuera.size ? chipsVend(d.vendors) : '';
-    // "See it in the LOOP order" (un-numero.js): el par es cuánto tener; lo
-    // que hay que comprar ahora está en la orden, con su número.
-    const un = window.BarStockUnNumero;
-    if (un) un.preparar();
-    const irA = (it) => {
-      const r = un && un.listo() && ((window.state && window.state.master) || []).find(x => x && x.item === it.item && x.vendor === it.vendor);
-      if (!r || !un.resumen(r.vendor).lineas.some(l => l.r === r)) return '';
-      return '<button type="button" class="mpq-ord" data-ord="' + esc(r.item) + '" data-ov="' + esc(r.vendor) + '">See it in the ' + esc(r.vendor) + ' order ›</button>';
-    };
     const fila = (it) => {
       const p = it._piq, k = esc(clave(it));
       const d2 = P().diasQueQuedan(it);
@@ -288,7 +279,7 @@
       return '<div class="m-hcard mpq-fila" role="button" tabindex="0" data-fs="' + k + '"><span class="m-hcard-l"><span class="m-hcard-v">' + esc(it.item) + '</span>' +
         '<span class="m-hcard-m">' + esc(vend(it.vendor)) + ' · par ' + p.currentSuggested + ' → <b>' + (p.optimal ?? '—') + '</b> · ' + uso(p.avgUsed) + ' a week</span>' +
         '<span class="mpq-sgs">' + senales(it, 'mpq-sig') + '</span></span>' +
-        '<span class="m-hcard-r">' + der + (puedeCambiar() ? '<button type="button" class="mpq-ap' + (sube(it) ? '' : ' dn') + '" data-ap="' + k + '">' + verbo(it) + '</button>' : '') + '</span>' + irA(it) + '</div>';
+        '<span class="m-hcard-r">' + der + (puedeCambiar() ? '<button type="button" class="mpq-ap' + (sube(it) ? '' : ' dn') + '" data-ap="' + k + '">' + verbo(it) + '</button>' : '') + '</span></div>';
     };
     // ── Las pestañas y los proveedores, pegados bajo el header ──
     //
@@ -314,7 +305,7 @@
         '<button type="button" role="tab" data-dir="over" class="' + (_dir === 'over' ? 'on' : '') + '">To lower<em>' + baja.length + '</em></button></div>' + chips;
     cuerpo.innerHTML =
       (lista.length
-        ? (un ? '<div class="mpq-lead">The par is how many to keep on the shelf. How many to buy now is in the order.</div>' : '') + '<div class="m-lab">' + (_dir === 'under' ? 'Runs out first at the top' : 'Most money freed at the top') + '</div>' + lista.map(fila).join('')
+        ? '<div class="m-lab">' + (_dir === 'under' ? 'Runs out first at the top' : 'Most money freed at the top') + '</div>' + lista.map(fila).join('')
         : '<div class="m-ipie">Nothing ' + (_dir === 'under' ? 'to raise' : 'to lower') + (_vendor === 'ALL' ? '' : ' for ' + esc(vendTxt(_vendor))) + ' this week.</div>') +
       (lista.length && puedeCambiar()
         ? '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="msSave"><i class="ti ti-cards" aria-hidden="true"></i>Review these one by one<em>' + lista.length + '</em></button>' : '');
@@ -324,11 +315,8 @@
     h.querySelectorAll('[data-dir]').forEach(b => { b.onclick = () => { _dir = b.dataset.dir; pintar(); arriba(); }; });
     h.querySelectorAll('#mpqVend [data-v]').forEach(b => { b.onclick = () => { _vendor = b.dataset.v; _hechosAqui = 0; pintar(); arriba(); }; });
     h.querySelectorAll('.mpq-fila').forEach(r => {
-      r.onclick = (ev) => { if (ev.target.closest('[data-ap], [data-ord]')) return; abrirPantalla(r.dataset.fs, _dir); };
+      r.onclick = (ev) => { if (ev.target.closest('[data-ap]')) return; abrirPantalla(r.dataset.fs, _dir); };
       r.onkeydown = (ev) => { if (ev.key === 'Enter' && ev.target === r) abrirPantalla(r.dataset.fs, _dir); };
-    });
-    h.querySelectorAll('.mpq-fila [data-ord]').forEach(b => {
-      b.onclick = () => { const O = window.BarStockMobileOrders; if (O && O.abrirLinea) O.abrirLinea(b.dataset.ov, b.dataset.ord); };
     });
     h.querySelectorAll('.mpq-fila [data-ap]').forEach(b => {
       b.onclick = async (ev) => {
@@ -728,9 +716,6 @@
     puede: () => !!(P() && P().datos),
     montar,
     cabecera: pintarCabecera,
-    // Al leerse lo que hace falta para sugerir (un-numero.js): la lista
-    // gana sus enlaces a la orden.
-    refresh: () => { if (_vista === 'lista' && !_fs && _host && _host.classList.contains('on')) pintar(); },
     _estado: () => ({ vista: _vista, vendor: _vendor, dir: _dir, grupo: _grupo, saltados: [..._saltados], sesion: Object.assign({}, _sesion), pantalla: _fs ? _fs.key : null, ocupado: _ocupado })
   };
 })();
