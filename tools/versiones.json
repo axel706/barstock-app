@@ -188,8 +188,8 @@
   "h": "b35141c10452f085"
  },
  "src/desk-home.js": {
-  "v": "dkh27",
-  "h": "a825d870a1adcd72"
+  "v": "dkh28",
+  "h": "df1676586ec91a20"
  },
  "src/desk-inventory.js": {
   "v": "dki20",
@@ -268,8 +268,8 @@
   "h": "a7c659c40632ee60"
  },
  "src/eventos-pedido.js": {
-  "v": "ep11",
-  "h": "4df826ccdd317703"
+  "v": "ep12",
+  "h": "895dcfc0664ee73d"
  },
  "src/file-import.js": {
   "v": "4",
@@ -500,8 +500,8 @@
   "h": "9e83a7353499f519"
  },
  "src/mobile-home.js": {
-  "v": "mh115",
-  "h": "42d61edc57242cef"
+  "v": "mh116",
+  "h": "fe887961685b1d90"
  },
  "src/mobile-inventory.js": {
   "v": "m31",
@@ -520,8 +520,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m59",
-  "h": "9d8e1b6ebd5fa770"
+  "v": "m60",
+  "h": "24167c5f95d79654"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",

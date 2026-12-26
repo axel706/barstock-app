@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 257 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 258 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2118,7 +2118,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 257 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 258 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -3093,7 +3093,17 @@ cada evento con SUS invitados, nunca con el promedio):**
   `prepararTodos`), y "See the 9 events" (la pantalla TripleSeat, o la
   sección en el escritorio). **Con eventos en la ventana y nada de más
   para el proveedor, el bloque sale igual** ("nothing extra from
-  SOUTHERN"): desaparecer no decía si se habían mirado. La sugerencia
+  SOUTHERN"): desaparecer no decía si se habían mirado. **Una barra
+  reconocida sin cifras se avisa, sin botellas** (Axel, 2026-12-26, con
+  Cosmopolitan, Uptown y Luxe Brunch de Will's & Bill's: salían como "not
+  recognized" y "Your usual order covers…"; probado un estimado, acertaba
+  casi igual que cero y lo rechazó): `eventos-pedido.sinNumero` y
+  `avisos` ("No numbers yet for Uptown (Fri 8, 50 guests). Check this order
+  by hand."), en la orden y en el Home del teléfono y del escritorio.
+  "Lo cubre la orden de siempre" sólo se dice de los eventos con cifras. Un
+  bar que de verdad no se reconoce lo sigue diciendo. El correo
+  (`lib/morning-report.js`) y la pantalla TripleSeat siguen como estaban.
+  Prueba: `test-barra-sin-numero`. La sugerencia
   de cada línea sigue con su cuenta ENTERA a la vista: la versión corta
   con la cuenta detrás de una ⓘ (L2) duró un despliegue (Axel, el mismo
   día: "sí necesito la sugerencia anterior"). En el escritorio la lista iba
