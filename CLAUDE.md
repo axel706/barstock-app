@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~231 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~230 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -3579,28 +3579,16 @@ menos 3 botellas de más, sale en ámbar ("That's a lot: 5 over the
 suggested 10"). La regla es una, `sugerido.juzgar(pide, sugiere)` (el
 total también se suma ahí, en `src/sugerido.js`, para que ninguna pantalla
 diga otro); sólo informa. Pruebas: `test-sugerencia` y `test-sugerencia-margen`.
-**Lo que se usa de verdad, sin fiestas (Axel, 2026-12-26):** Pour·IQ
-subía pares por las fiestas de diciembre ("no es venta continua"). Su
-ejemplo: par 12, la app suma 6 por fiestas y él pide 2 más; usó 20, lo
-normal fue 14. Y su condición: "construye motores que aprendan sin la
-necesidad de integraciones". `src/uso-limpio.js` limpia las semanas de un
-producto ANTES del promedio, y de ahí salen el par, Edit, el correo, la
-orden, Running out, Counts y los avisos (todos leen
-`getPendingAdjustments`; no pongas otra cuenta en una pantalla):
-1. **Sólo con conteos, en cualquier restaurante:** una semana muy alta (más
-que las 8 de antes, que 1.5× su mediana y que su mediana + 2) no cuenta
-entera hasta que se repite, o sea, que la de al lado también lo sea. La
-última espera fuera; una ya pasada cuenta hasta ese tope. Los números, y
-lo que se probó y no se usa, en la cabecera del módulo.
-2. **Si hay TripleSeat,** antes se le resta a cada semana lo de MÁS de sus
-fiestas, con la misma cuenta con que la orden suma las que vienen
-(`eventos-pedido.extra`: lo típico se queda en el promedio). Lee
-`tripleseat_events` una vez cada 12 h; si falla, quedan los conteos.
-Lo usado de verdad no se toca: la gráfica, lo vendido y la tendencia de una
-semana a otra siguen con ello (`limpio` trae las semanas que no contaron
-enteras). Fuera, porque corre en la base: Trends y el perfil de la noche.
-Un conteo que sube sin entrada sigue contando como cero. Prueba:
-`test-uso-limpio`.
+**El uso no se "limpia" (Axel, 2026-12-26):** Pour·IQ, la ficha y la orden
+leen lo CONTADO (`used`), entero. Unas horas en develop (#111) se le
+restaban las fiestas de TripleSeat y las semanas muy altas no contaban: las
+metas caían por debajo de lo que se usaba y la app pedía BAJAR pares de
+productos que se movían cada semana ("eso está muy mal"). Se quitó entero.
+Si se vuelve a intentar: primero como propuesta con números; un ajuste
+nunca baja el uso por debajo de lo normal de las semanas sin fiestas; la
+gráfica no se toca; y se comparan TODOS los productos de cada restaurante,
+los que bajan también, antes de decir que está bien. Prueba:
+`test-uso-real`.
 **De cuánto en cuánto se mueve un par (Axel, 2026-12-26):** depende de lo
 lejos de la meta: faltan 1 a 4, de 1 en 1; 5 a 9, de 2 en 2; 10 o más, de
 3 en 3; subir y bajar, sin pasarse, un paso por semana. A una botella ya
@@ -3613,7 +3601,10 @@ teléfono, con sugerencia, el campo Par vive DENTRO de la tarjeta de Pour·IQ
 ficha", la 2 con el par dentro) y el par no sale dos veces; sin sugerencia,
 el campo de siempre. "Use" sólo pone el número: lo guarda Save, que marca la
 semana (`pasoPourIq` → `par_adjusted_week`) si el par se movió hacia la
-meta. Prueba: `test-par-paso`.
+meta. **El par no mira cuánto hay** (Axel, 2026-12-26: "el par sigue siendo
+independiente de cuánto haya"): con mucho en el estante Pour·IQ sigue
+pidiendo subir si la meta lo dice. No propongas callarlo. Prueba:
+`test-par-paso`.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks

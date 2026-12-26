@@ -63,13 +63,6 @@
     return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
   }
 
-  // Y las mismas semanas que cuentan para el par: sin lo de las fiestas ni
-  // las muy altas que no se han repetido (uso-limpio.js, 2026-12-26).
-  function loQueCuenta(porSemana, producto) {
-    const L = window.BarStockUsoLimpio;
-    return L && L.limpiar ? L.limpiar(porSemana, { producto }).semanas : porSemana;
-  }
-
   // Misma corrección que usa par-intelligence: una fila vieja puede tener
   // `used` calculado antes de una corrección manual, y el valor bueno se
   // reconstruye desde on_hand_end_adjusted.
@@ -173,12 +166,10 @@
       }
     }
 
-    const L = window.BarStockUsoLimpio;
-    if (L && L.preparar) await L.preparar().catch(() => 0);
     const out = {};
     for (const [k, e] of Object.entries(porItem)) {
       out[k] = {
-        semanal: tipico(loQueCuenta(e.porSemana, k)),
+        semanal: tipico(e.porSemana),
         semanas: e.porSemana.size,
         abierto: e.abierto
       };
