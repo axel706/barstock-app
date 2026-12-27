@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-145222",
+    "items": [
+      "Last week vs this order opens and closes with a tap",
+      "It shows bottles sold in Toast and used by your counts",
+      "Closed, it still says if you have enough"
+    ]
+  },
+  {
     "build": "20261227-142911",
     "items": [
       "Last week vs this order counts the whole bar",

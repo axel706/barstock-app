@@ -14,7 +14,9 @@
  *      escritura, y no se repiten.
  *   7. Lo que queda es lo de Inventory (el LIVE), y lo llegado no se suma
  *      dos veces: "Error, no tengo 4.4 woodford".
- *   8. Lo que pinta mobile-orders.
+ *   8. Lo vendido en Toast, al lado, es el número de su pantalla; sin
+ *      Toast no sale.
+ *   9. Lo que pinta mobile-orders.
  *
  * Sin jsdom: los módulos corren en un contexto de vm.
  *   node tools/test-semana-orden.js
@@ -181,14 +183,43 @@ const d = (x) => new Date(x);
   prueba('sin hora de llegada, hasta su factura', (await enApp([ord(null)], F0)).cerca.viene === 3 && (await enApp([ord(null)], { Woodford: LW, Gin: LG })).cerca.viene === 0);
   prueba('CT-1 no es CT-10', (await enApp([ord(null)], { Woodford: Object.assign({}, F0.Woodford, { de: ['CT-10 (invoice) +3'] }), Gin: LG })).cerca.viene === 3);
 
-  grupo('8. En la pantalla');
+  grupo('8. Lo que vendió Toast, al lado ("los dos", 2026-12-27)');
+  // Con el toast-sales de verdad: el número es el de su pantalla.
+  const conToast = async (o) => {
+    const q = app({ ahora: '2026-12-23T12:00:00', abierta: '2026-12-21', filas: [fila('Woodford', 6.8), fila('Gin', 30)], master: bar, ordenes: [ord('2026-12-22T07:00:00')] });
+    const D7 = ['14', '15', '16', '17', '18', '19', '20', '21', '22'].map(x => '2026-12-' + x);
+    q.veces = 0; q.vendio = o.vendio || 4.55;
+    q.BarStockToastUsage = { diaDeNegocio: () => '2026-12-23', ventasDesde: async () => { q.veces++; if (o.falla) throw new Error('x'); return {
+      productos: o.nada ? [] : [{ producto: 'Woodford', porDia: Object.fromEntries(D7.map(x => [x, q.vendio])) }], ventas: [],
+      dias: D7.filter(x => x !== o.falta).map(x => ({ business_date: x, complete: true, closed: true, fetched_at: '2026-12-23T10:00:00Z' })) }; } };
+    vm.runInContext(leer('src/toast-sales.js'), q, { filename: 'toast-sales' });
+    await q.BarStockSemanaOrden.cargar();
+    return q;
+  };
+  const q1 = await conToast({}), r1 = q1.BarStockSemanaOrden.resumen([]);
+  const TSq = q1.BarStockToastSales, pantallaToast = TSq.semanaCal(await TSq.ahora(), 1);
+  prueba('es el total de la pantalla de Toast, de los mismos siete días', pantallaToast.lunes === '2026-12-14' && r1.toast === pantallaToast.total.botellas && Math.abs(r1.toast - 31.85) < 1e-9, r1.toast);
+  prueba('y lo usado sigue saliendo del conteo', r1.usado === 36.8);
+  prueba('no pide Toast otra vez al volver a pintar', (await q1.BarStockSemanaOrden.cargar()) === false && q1.veces === 1);
+  const V1 = await TSq.ahora(), dia1 = V1.dia;
+  V1.dia = (f) => Object.assign(dia1(f), { botellas: 5 });
+  prueba('si allí cambia, aquí también', (await q1.BarStockSemanaOrden.cargar()) === true && q1.BarStockSemanaOrden.resumen([]).toast === 35);
+  prueba('sin ventas, sin cargar un día o si falla, no sale', (await conToast({ nada: true })).BarStockSemanaOrden.resumen([]).toast === null &&
+    (await conToast({ falta: '2026-12-16' })).BarStockSemanaOrden.resumen([]).toast === null && (await conToast({ falla: true })).BarStockSemanaOrden.resumen([]).toast === null);
+  prueba('sin Toast tampoco', x.toast === null);
+
+  grupo('9. En la pantalla');
   const mo = leer('src/mobile-orders.js'), css = leer('styles/mobile-app.css'), html = leer('index.html');
   prueba('el texto que escogió Axel, en un solo sitio', M.TEXTO.bien === 'Enough for another week like last week' && M.TEXTO.mal === 'Not enough for another week like last week' && !/another week like/.test(mo));
   prueba('a media semana, de lo que falta de ella', M.TEXTO.bienResta === 'Enough to finish a week like last week' && /x\.ahora && semVieja\(x\)/.test(mo));
   prueba('ya no hay nada "Not in this total"', !/Not in this total/.test(mo));
   prueba('nunca "you’d have" con una suma', !/you’d have/.test(mo));
+  prueba('cada número con su nombre, y sin Toast las tres de siempre', /sold in Toast/.test(mo) && /used by count/.test(mo) && /x\.toast == null \? `<div><b>\$\{ent\(x\.usado\)\}<\/b>used last week/.test(mo) && css.includes('.m-sv-4'));
   prueba('nada de "Covers N%"', !/covers \$|Covers \d/i.test(mo.slice(mo.indexOf('function semanaHtml'), mo.indexOf('function pintarResumen'))));
   prueba('la tarjeta sale con lista y con todo mandado', (mo.match(/\$\{semanaHtml\(sem\)\}/g) || []).length === 2);
+  prueba('se abre y se cierra, y se recuerda en el teléfono', /<details class="m-trip-car m-sv" id="moSemana"\$\{svAbierta\(\) \? ' open' : ''\}>/.test(mo) && /localStorage\.getItem\(SV_LLAVE\) === '1'/.test(mo) &&
+    /localStorage\.setItem\(SV_LLAVE, d\.open/.test(mo) && (mo.match(/^ +engancharSemana\(host\);/gm) || []).length === 2);
+  prueba('cerrada dice si alcanza y nombra lo que falta', /const corta = x\.bien \?[^;]*x\.cerca[^;]*T\.mal[^;]*x\.faltan\.map/.test(mo) && css.includes('.m-sv[open] .m-sv-corta { display: none; }'));
   prueba('no toca cantidades ni guarda', !/updateFinalOrder|setOrderOverride|PATCH|POST/.test(leer('src/semana-orden.js')));
   prueba('carga antes que mobile-orders y después de sugerencia', html.indexOf('src/semana-orden.js') > html.indexOf('src/sugerencia.js') && html.indexOf('src/semana-orden.js') < html.indexOf('src/mobile-orders.js'));
   prueba('sus estilos existen', ['m-sv-cab', 'm-sv-b', 'm-sv-t', 'm-sv-av'].every(c => css.includes('.' + c)));
