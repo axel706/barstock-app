@@ -71,7 +71,7 @@ async function telefono() {
   w.BarStockVendorDefaults = { getDefaults: async () => ({}) };
   w.BarStockSugerencia = { preparar: async () => {}, antes: () => null, ventana: () => ({ desde: '2026-12-29', hasta: '2027-01-05' }),
     para: (r, a, sem) => ({ pedir: 1, uso: 1, semanal: 1, texto: 'to last', pedirCon: sem == null ? undefined : 3 }) };
-  for (const f of ['dialog', 'bottle-profiles', 'product-hero', 'mobile-shell', 'tendencias', 'mobile-search', 'mobile-trends', 'mobile-orders', 'mobile-tabs']) w.eval(leer('src/' + f + '.js'));
+  for (const f of ['dialog', 'bottle-profiles', 'product-hero', 'mobile-shell', 'tendencias', 'mobile-search', 'mobile-trends', 'sugerido', 'mobile-orders', 'mobile-tabs']) w.eval(leer('src/' + f + '.js'));
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   const M = w.BarStockMobile;
   // Una pantalla cualquiera, con una lista que rueda por dentro y que se

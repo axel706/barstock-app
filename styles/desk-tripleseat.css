@@ -126,5 +126,6 @@
   #dkTrip .dktr-pie-t { min-width: 0; color: #cbd5e1; }
   #dkTrip .dktr-pie-t b { display: block; font-size: 16px; color: #fff; }
   #dkTrip .dktr-pie-t small { display: block; color: #a9bacd; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dkTrip .dktr-pie-t .dktr-sin { white-space: normal; color: #fcd34d; }
   #dkTrip .dktr-pie .dktr-go { margin-left: auto; height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 800; width: auto; flex: none; }
 }

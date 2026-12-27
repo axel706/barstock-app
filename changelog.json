@@ -1,10 +1,72 @@
 [
   {
+    "build": "20261227-004928",
+    "items": [
+      "One suggested order per product, the same on every screen",
+      "Orders compares last week's use with this order",
+      "Pour·IQ and the par together on the product page"
+    ]
+  },
+  {
     "build": "20261226-212740",
     "items": [
       "Locations now compares Net sales with last year",
       "Same weekday and same hour, holidays with holidays",
       "If last year isn't loaded, the card says so"
+    ]
+  },
+  {
+    "build": "20261226-145307",
+    "items": [
+      "A product now shows the same suggested order everywhere",
+      "Extra cushion shows even when a product is at its par",
+      "What you already have covers the extras first"
+    ]
+  },
+  {
+    "build": "20261226-145051",
+    "items": [
+      "Toast bottles are right on a phone's first open",
+      "They wait for each bottle's size before adding up"
+    ]
+  },
+  {
+    "build": "20261226-141518",
+    "items": [
+      "TripleSeat screen says when a bar has no numbers yet",
+      "It no longer reads as covered by the usual order"
+    ]
+  },
+  {
+    "build": "20261226-141233",
+    "items": [
+      "Events with a bar that has no numbers yet now say so",
+      "The order shows which bar and how many guests to check",
+      "They no longer read as covered by the usual order"
+    ]
+  },
+  {
+    "build": "20261226-134029",
+    "items": [
+      "Closing a count asks if a bottle arrived without an order",
+      "Or shares the use if last week was miscounted",
+      "Dotted lines while counting now show per zone"
+    ]
+  },
+  {
+    "build": "20261226-130534",
+    "items": [
+      "Product page: Pour·IQ and the par share one card",
+      "Pars move by 1, 2 or 3, by how far the goal is",
+      "Every screen now shows the same next par"
+    ]
+  },
+  {
+    "build": "20261226-122524",
+    "items": [
+      "Order suggestions show the total first, then the reasons",
+      "Ordering a little more than suggested counts as covered",
+      "A note shows when you order a lot more than suggested"
     ]
   },
   {
@@ -127,73 +189,6 @@
     "items": [
       "Sent and Invoices show which invoice goes with which order",
       "An order can take several invoices: Add invoices"
-    ]
-  },
-  {
-    "build": "20261218-145250",
-    "items": [
-      "Short invoices no longer mark big orders received"
-    ]
-  },
-  {
-    "build": "20261217-213509",
-    "items": [
-      "Any closed count opens the week, whatever the day or hour"
-    ]
-  },
-  {
-    "build": "20261217-212434",
-    "items": [
-      "Inventory: the Live dot shows whole again"
-    ]
-  },
-  {
-    "build": "20261217-210044",
-    "items": [
-      "Selling fast alert also when it won't last to delivery",
-      "Automatic checks say why nothing was sent"
-    ]
-  },
-  {
-    "build": "20261216-171104",
-    "items": [
-      "Do we have bar stays sharp as it docks"
-    ]
-  },
-  {
-    "build": "20261216-170106",
-    "items": [
-      "Lighter bottom menu while scrolling"
-    ]
-  },
-  {
-    "build": "20261216-165724",
-    "items": [
-      "Lighter Tell the team it's low button"
-    ]
-  },
-  {
-    "build": "20261216-155919",
-    "items": [
-      "Live updates wait until you stop scrolling"
-    ]
-  },
-  {
-    "build": "20261216-155544",
-    "items": [
-      "Behind-the-scenes: smoother touch scrolling on the phone"
-    ]
-  },
-  {
-    "build": "20261216-153707",
-    "items": [
-      "Counts on the phone: long reports scroll smoother"
-    ]
-  },
-  {
-    "build": "20261216-153249",
-    "items": [
-      "Behind-the-scenes: less background work on the phone"
     ]
   }
 ]

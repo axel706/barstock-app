@@ -255,7 +255,10 @@
     const alMultiplo = falta > 1e-6 ? Math.ceil((falta - 1e-6) / k) * k : 0;
     const usa = alMultiplo - botellas <= (holgura == null ? Infinity : holgura);
     const pedir = usa ? alMultiplo : botellas;
-    return { pedir, uso, colchon, queda, antes, llegaAntes, llegaDurante, multiplo: usa ? k : 1 };
+    // Lo que sobra al llegar la siguiente, si no hace falta pedir: con eso
+    // se cubren los extras (eventos, reserva…) antes de pedir más.
+    const sobra = falta < 0 ? -falta : 0;
+    return { pedir, uso, colchon, queda, sobra, antes, llegaAntes, llegaDurante, multiplo: usa ? k : 1 };
   }
 
   // ── Cuándo se acaba, para avisar ─────────────────────────────────────

@@ -30,6 +30,7 @@ function montar(conSeccion) {
   }));
   w.insignia = [];
   w.bsUpdatePourIqBadge = (a, b) => w.insignia.push([a, b]);
+  w.eval(leer('src/par-paso.js'));
   w.eval(leer('src/par-intelligence-section.js'));
   return w;
 }

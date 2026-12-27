@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~225 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~232 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 252 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 261 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -187,6 +187,21 @@ quita la app de develop y se vuelve a añadir. Prueba: `test-icono-dev`.
 Un módulo compartido va **antes** que quien lo usa. Funcionaría igual
 después —las llamadas son en tiempo de ejecución—, pero "funciona por
 casualidad" ya mordió una vez y hay tests que congelan el orden.
+
+---
+
+### La semana pasada contra la orden
+
+`src/semana-orden.js` (2026-12-27, lámina "Lo usado contra lo pedido",
+opción 1): la tarjeta "Last week vs this order" arriba de Orders › Open
+(teléfono) y la barra de cada proveedor. Lo usado sale de los CONTEOS
+(`inventory_snapshots`), no de Toast: entra el open bar y sale sin
+integraciones. Lo pedido cuenta lo pendiente y lo ya mandado del ciclo. El
+aviso mira producto por producto (cubre menos del 90 % de lo usado), no
+pedido contra usado: eso avisaba 12 veces en 14 semanas de Crown en vez
+de 3. Sin una semana cerrada justo antes de este conteo (salto, conteo
+sin hacer, resta que no cuadra) NO sale: mejor nada que un número malo. No
+cambia cantidades ni escribe. Prueba: `test-semana-orden`.
 
 ---
 
@@ -2120,7 +2135,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 252 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 261 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2203,6 +2218,10 @@ en la consola: la llamada va dentro de `(async () => { ... })();`.
   el 2026-12-07; la siguiente, en Pendientes. Prueba: `test-fiarse-live`
 - `ensayo-auto.js` → `await bsEnsayo()` — qué enlazaría el automático sin
   enlazarlo
+- `fiestas-datos.js` → se pega y corre solo, luego `copy(bsFiestas)` — los
+  datos crudos para medir el consumo de fiestas fuera de la app: día,
+  invitados y tipo de barra de cada una (TripleSeat, sin nombres) y las
+  botellas vendidas por producto y día (Toast, ~4 meses). Sólo en Crown
 - `eventos.js` → `await bsEventos()` — cuántas botellas de más se lleva
   cada tipo de evento por cada 100 invitados, producto por producto: los
   eventos de ~90 días de TripleSeat (acción `eventos`: día, invitados,
@@ -2510,6 +2529,13 @@ que miente.
 2. La comparación C.
 3. La pantalla de ventas: primero el diseño.
 4. El "deberías tener" en Inventory, la ficha y el Home.
+   **La suma espera al inventario** (2026-12-26): el tamaño de cada
+   botella sale de `state.master` y sin él todo cuenta como 750 ml. En un
+   teléfono recién estrenado la tarjeta sumaba antes de que llegara (411.7
+   en vez de 344.1) y `cerrarPendientes` llegó a guardar así la semana del
+   15 al 22 nov de Crown en `live_expected` (final: no se mueve sola).
+   `ventasDesde` espera ahora al aviso `inventoryUpdated`; si no llega, da
+   error y no un número. Prueba: `test-toast-tamanos`.
 5. Recetas y licor: Tito's va casi todo en cócteles, sin recetas no hay
    estimado. Faltan de Axel las recetas y los pours (Single, Double,
    3oz, UP/RX).
@@ -2615,7 +2641,7 @@ que miente.
    **Pour·IQ** va también en el del lunes (Axel, 2026-11-29, bloque 8 de
    la lámina "more messages for the body"): los pares pendientes con la
    regla de la portada (`focus-stats`: activo y con ajuste), cada uno con
-   el par al que lo llevaría su Apply (`product-weeks.paso`, ±2, no el
+   el par al que lo llevaría su Apply (`par-paso.propuesta`, de 1, 2 o 3, no el
    óptimo) y lo que usa a la semana. Lo reúne `pourIq()` de
    src/morning-report.js; el servidor carga `product-weeks` para eso.
    **Las facturas desde ayer** van al FINAL del de cada día, tras lo que
@@ -3077,8 +3103,8 @@ cada evento con SUS invitados, nunca con el promedio):**
   enteras; menos de media no sale) con "Add" (lo sugerido más lo de los
   eventos, nunca baja lo que hay) y "Add all". Ya pedido sale "Covered",
   mirando la cantidad de la orden contra sugerido + eventos: aguanta una
-  recarga y no suma dos veces. **La sugerencia de la línea cuenta lo de
-  los eventos** ("Suggested 6 + 2 for events", y "Use" a ese total): sin
+  recarga y no suma dos veces (desde el 2026-12-26 mira el número entero, `sugerido.de`). **La sugerencia de la línea cuenta lo de
+  los eventos** ("+ 2 for the events", y "Use" al total): sin
   eso, su "Use 6" deshacía el Add. También en el escritorio (es Open del
   teléfono; estilos generados). **Explicado, opción C** (Axel, 2026-11-30,
   lámina "Events this order covers, explained": "1 extra for 9 events ·
@@ -3092,7 +3118,18 @@ cada evento con SUS invitados, nunca con el promedio):**
   `prepararTodos`), y "See the 9 events" (la pantalla TripleSeat, o la
   sección en el escritorio). **Con eventos en la ventana y nada de más
   para el proveedor, el bloque sale igual** ("nothing extra from
-  SOUTHERN"): desaparecer no decía si se habían mirado. La sugerencia
+  SOUTHERN"): desaparecer no decía si se habían mirado. **Una barra
+  reconocida sin cifras se avisa, sin botellas** (Axel, 2026-12-26, con
+  Cosmopolitan, Uptown y Luxe Brunch de Will's & Bill's: salían como "not
+  recognized" y "Your usual order covers…"; probado un estimado, acertaba
+  casi igual que cero y lo rechazó): `eventos-pedido.sinNumero` y
+  `avisos` ("No numbers yet for Uptown (Fri 8, 50 guests). Check this order
+  by hand."), en la orden y en el Home del teléfono y del escritorio.
+  "Lo cubre la orden de siempre" sólo se dice de los eventos con cifras. Un
+  bar que de verdad no se reconoce lo sigue diciendo. La pantalla
+  TripleSeat, igual (`sinExtra`, su pie). El correo
+  (`lib/morning-report.js`) sigue como estaba.
+  Prueba: `test-barra-sin-numero`. La sugerencia
   de cada línea sigue con su cuenta ENTERA a la vista: la versión corta
   con la cuenta detrás de una ⓘ (L2) duró un despliegue (Axel, el mismo
   día: "sí necesito la sugerencia anterior"). En el escritorio la lista iba
@@ -3571,6 +3608,77 @@ bloque `bs-sin-ordenes`. Un proveedor sin ninguna línea por debajo del
 par no sale en Open, así que su "Not on this order" tampoco. Prueba:
 `test-sugerencia`. Sigue: los eventos (fase 5), cuando esté la lista
 de paquetes de bar.
+**La franja, pulida (Axel, 2026-12-26):** probó en develop una orden que
+abría vacía con un solo número por producto (#108) y se quitó: "no es tan
+funcional como la pantalla actual". La cantidad sigue abriendo con lo que
+falta para el par y la sugerencia, debajo, con otra forma: el total
+delante ("Suggested 7 bottles", lo que pone "Use") y una razón por
+renglón. **Pedir lo sugerido o algo más cuenta como seguirla** (verde,
+"Covers the suggested 10", sin botón); la mitad más o por encima, y al
+menos 3 botellas de más, sale en ámbar ("That's a lot: 5 over the
+suggested 10"). La regla es una, `sugerido.juzgar(pide, sugiere)` (el
+total también se suma ahí, en `src/sugerido.js`, para que ninguna pantalla
+diga otro); sólo informa. Pruebas: `test-sugerencia` y `test-sugerencia-margen`.
+**Una sola sugerencia (paso 1, Axel, 2026-12-26):** quien diga cuánto
+pedir de un producto a su proveedor pregunta a `sugerido.de(r, contexto)`
+y a nadie más: la línea y su "Use", los "Add" y "Add all" de los bloques
+(ponen el número ENTERO y "Add all N" cuenta las botellas que pone), lo que
+está en su par ("Not on this order", ahora también con la reserva de más),
+Trends y "Add to order" de la ficha. Antes cada botón sumaba sus partes y
+el mismo producto pedía 3 en un sitio y 7 en otro. Dos reglas nuevas,
+medidas con los lunes de las dos locaciones (se queda corto menos veces y
+pide menos): lo que sobra en la estantería (`sobra`, de `pedido.cuantoPedir`)
+cubre primero los extras, y lo que gasta menos de una botella a la semana no
+lleva reserva de más. **No son este número, a propósito:** la cantidad con
+que abre la línea (el relleno del par), ni "Order N" de Running out, el
+correo y los avisos (cuánto comprar hoy para llegar al domingo). Prueba:
+`test-una-sugerencia` (sin jsdom).
+**El uso no se "limpia" (Axel, 2026-12-26):** Pour·IQ, la ficha y la orden
+leen lo CONTADO (`used`), entero. Unas horas en develop (#111) se le
+restaban las fiestas de TripleSeat y las semanas muy altas no contaban: las
+metas caían por debajo de lo que se usaba y la app pedía BAJAR pares de
+productos que se movían cada semana ("eso está muy mal"). Se quitó entero.
+Si se vuelve a intentar: primero como propuesta con números; un ajuste
+nunca baja el uso por debajo de lo normal de las semanas sin fiestas; la
+gráfica no se toca; y se comparan TODOS los productos de cada restaurante,
+los que bajan también, antes de decir que está bien. Prueba:
+`test-uso-real`.
+**Un conteo que sube sin entrega no es cero uso (Axel, 2026-12-26):** "o no
+conté bien la semana anterior, o llegó algo sin una orden… porque sí hubo
+uso". Sin tabla nueva ni integraciones, lo pregunta Counts:
+- `src/conteo-sube.js`: al cerrar, Finish count junta en UNA tarjeta ("Did
+  some arrive without an order?") los que subieron una botella o más. Yes, N
+  llegaron → se suman a `ordered` de la semana que se cierra; No, I
+  miscounted → corrige el conteo anterior con `savePourFix` y reparte el uso
+  entre las dos; Not sure o nada → no escribe, queda como se contó. Más de 10: una sola pregunta.
+  Se escribe al tocar Close the count, nunca al contestar.
+  **Sin contestar, el promedio no cambia:** se probó poner lo normal en vez
+  del cero y se quitó antes de subirlo. El cero compensa la semana de al
+  lado, que salió inflada por el mismo conteo malo; contra lo vendido en
+  Toast, un vodka de 7 por semana pasaba de 6.7 a 10.2.
+**La línea punteada es de la zona (Axel, 2026-12-26):** `src/marcas-zona.js`
+reparte las abiertas del último conteo por zona, y `count-panel` enseña TODAS
+las de la zona que se está contando y ninguna de otra. Si no se puede saber
+de quién era (zona nueva, dos repartos posibles, conteo sin zonas) no sale
+ninguna: no se inventan. Desde este cambio cada cierre las guarda en el
+teléfono. Sin zonas configuradas, como siempre. Pruebas: `test-conteo-sube`
+y `test-marcas-zona`.
+**De cuánto en cuánto se mueve un par (Axel, 2026-12-26):** depende de lo
+lejos de la meta: faltan 1 a 4, de 1 en 1; 5 a 9, de 2 en 2; 10 o más, de
+3 en 3; subir y bajar, sin pasarse, un paso por semana. A una botella ya
+está "On par". **La regla vive SOLO en `src/par-paso.js`** (`propuesta(fila,
+par)` da `{ de, a, meta, cada }` o null; también null si ya se movió esta
+semana) y la usan Pour·IQ, la ficha, "Do we have", el Edit del escritorio y
+el correo: antes cada uno decía un número distinto. En la ficha del
+teléfono, con sugerencia, el campo Par vive DENTRO de la tarjeta de Pour·IQ
+(`#miPiq`: la frase, el porqué, el − n + y "Use 14"; lámina "Pour·IQ en la
+ficha", la 2 con el par dentro) y el par no sale dos veces; sin sugerencia,
+el campo de siempre. "Use" sólo pone el número: lo guarda Save, que marca la
+semana (`pasoPourIq` → `par_adjusted_week`) si el par se movió hacia la
+meta. **El par no mira cuánto hay** (Axel, 2026-12-26: "el par sigue siendo
+independiente de cuánto haya"): con mucho en el estante Pour·IQ sigue
+pidiendo subir si la meta lo dice. No propongas callarlo. Prueba:
+`test-par-paso`.
 **El ciclo de cada proveedor (Axel, 2026-12-11):** "la orden siguiente"
 no es siempre la de la semana que viene. Settings › Delivery tiene, bajo
 el día y la hora, una rueda "Ordered": Every week … Every 6 weeks

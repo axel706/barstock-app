@@ -114,7 +114,7 @@
       ' + cushion ' + uno(c.colchon) + ', ' + uno(c.queda) + ' left ' + lleg.dia;
     // semanal: lo de una semana normal, para lo de más de una Busy week
     // (fase 3, ritmo.extraFiesta). No cambia nada de lo de arriba.
-    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto, pedirCon,
+    return { pedir: c.pedir, uso: c.uso, colchon: c.colchon, queda: c.queda, sobra: Number(c.sobra) || 0, llegada: a, siguiente: b, multiplo: c.multiplo, semanas, texto, pedirCon,
       semanal: Number(dem.semanal) || 0 };
   }
 
@@ -179,5 +179,13 @@
       llegaTxt: ca.dia + ' ' + ca.hora, sigTxt: cb.dia + ' ' + cb.hora };
   }
 
-  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada, ventana };
+  // Cada cuántas semanas se le pide (Settings › Delivery); 1 sin leer.
+  // El proveedor puede venir en mayúsculas (semana-orden.js).
+  function ciclo(vendor) {
+    const v = String(vendor || '').toUpperCase(), vd = VD();
+    for (const [k, h] of _horario) if (h && String(k).toUpperCase() === v) return vd && vd.ciclo ? vd.ciclo(h) : 1;
+    return 1;
+  }
+
+  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada, ventana, ciclo };
 })();

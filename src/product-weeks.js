@@ -117,27 +117,9 @@
     return { d, txt: d > 0 ? 'Picking up' : 'Slowing down' };
   }
 
-  // ── El paso de Pour·IQ ───────────────────────────────────────────────
-  //
-  // Un par no salta de golpe: como mucho ±2 por vez. Un óptimo de 9
-  // sobre un par de 1 puede venir de un mes raro, y aplicarlo entero
-  // mete ocho botellas en la siguiente orden. Si resulta que el óptimo
-  // era bueno, la semana que viene vuelve a ofrecer el salto.
-  //
-  // Devuelve null cuando no hay nada que aplicar, y ese null es la
-  // diferencia entre enseñar el botón y no enseñarlo.
-  const TOPE = 2;
-
-  function paso(actual, optimo) {
-    // `null` se comprueba a mano y no con isFinite: Number(null) es 0 y
-    // cero es un optimo LEGITIMO —Pour·IQ puede decir que este producto
-    // no hace falta—, asi que colarlo por isFinite convertia "todavia no
-    // hay opinion" en "bajalo a cero". El boton aparecia solo.
-    if (actual == null || optimo == null) return null;
-    const a = Number(actual), o = Number(optimo);
-    if (!isFinite(a) || !isFinite(o) || a === o) return null;
-    return a > o ? Math.max(o, a - TOPE) : Math.min(o, a + TOPE);
-  }
+  // El paso de Pour·IQ: la regla vive en par-paso.js, una para todas las
+  // pantallas (Axel, 2026-12-26). Aquí sólo se pasa.
+  const paso = (actual, optimo) => window.BarStockParPaso.paso(actual, optimo);
 
   // ── Aplicarlo ────────────────────────────────────────────────────────
   //
@@ -154,6 +136,7 @@
     const id = await locationId();
     if (!id) throw new Error('no se pudo resolver la locacion');
 
+    const dia = new Date().toISOString().slice(0, 10);
     const res = await fetch(
       url + '/rest/v1/inventory_items?location_id=eq.' + id +
       '&item_name=eq.' + encodeURIComponent(r.item),
@@ -164,12 +147,16 @@
         }),
         body: JSON.stringify({
           suggested: destino,
-          par_adjusted_week: new Date().toISOString().slice(0, 10)
+          par_adjusted_week: dia
         })
       });
     if (!res.ok) throw new Error('PATCH inventory_items ' + res.status);
 
     r.suggested = destino;
+    // Marcado como movido esta semana, también aquí: sin esto la pantalla
+    // ofrecía el paso siguiente en cuanto se guardaba éste.
+    r.parAdjustedWeek = dia;
+    if (window.BarStockParPaso) window.BarStockParPaso.anotar(r, destino);
     if (typeof window.computeToOrder === 'function') {
       r.toOrder = window.computeToOrder(r.onHand, destino);
     }
@@ -177,5 +164,5 @@
     return destino;
   }
 
-  window.BarStockProductWeeks = { semanas, usadoDe, rumbo, paso, aplicarPar, TOPE };
+  window.BarStockProductWeeks = { semanas, usadoDe, rumbo, paso, aplicarPar };
 })();

@@ -59,13 +59,13 @@
     return veDinero() ? `<span class="ok">${esc(P().dinero(P().libera(it)))} frees</span>` : '<span class="ok">Too much</span>';
   }
   function faltan(it) {
-    const f = P().pasosQueFaltan(it);
-    return f ? 'then ' + plural(f, 'more week') : 'reaches the target';
+    const f = P().pasosQueFaltan(it) - 1;       // después del de esta semana
+    return f > 0 ? 'then ' + plural(f, 'more week') : 'reaches the target';
   }
   function barra(it) {
     const p = it._piq;
     const total = Math.max(1, Math.abs(p.currentSuggested - (p.optimal ?? p.currentSuggested)));
-    const w = Math.min(100, Math.max(8, 100 / total));
+    const w = Math.min(100, Math.max(8, 100 * Math.abs(p.adjustment || 1) / total));
     return `<span class="mq-bar${sube(it) ? '' : ' dn'}"><i style="width:${w.toFixed(0)}%"></i></span>`;
   }
 
@@ -93,7 +93,7 @@
     else if (st === 'adjusted') {
       const llego = p.optimal == null || Math.abs(p.currentSuggested - p.optimal) <= 1;
       a = 'par now ' + p.currentSuggested + (p.optimal != null ? ' · target ' + p.optimal : '');
-      b = llego ? 'on par' : plural(P().pasosQueFaltan(it) + 1, 'week') + ' to go';
+      b = llego ? 'on par' : plural(P().pasosQueFaltan(it), 'week') + ' to go';
     } else if (st === 'observing') { a = 'par ' + (Number(it.suggested) || 0); b = (p.weeksNormal || 0) + ' of 4 weeks'; }
     else { a = 'par ' + (Number(it.suggested) || 0); b = 'no order in 4 weeks'; }
     return `<div class="dkn-fila mq-lo"><span class="mq-nm"><b>${esc(it.item)}</b></span><span>${esc(vend(it.vendor))}</span><span>${esc(a)}</span><span class="n">${esc(b)}</span></div>`;

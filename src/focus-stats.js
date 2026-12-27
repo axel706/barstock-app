@@ -145,8 +145,10 @@
     master.forEach(row => {
       const par = map.get(`${row.item}||${row.code || ''}`);
       if (!par || par.status !== 'active' || !par.adjustment) return;
+      const PP = window.BarStockParPaso;
+      if (PP && PP.movido(row)) return;            // ya se movió esta semana
       pending++;
-      if (par.adjustment < 0) frees += (parseFloat(row.value) || 0);
+      if (par.adjustment < 0) frees += Math.abs(par.adjustment) * (parseFloat(row.value) || 0);
     });
 
     put('pourIq',

@@ -458,6 +458,46 @@
   // el LIVE (desde el conteo) y "cuándo se acaba" (los últimos 90 días),
   // y por eso vive aquí una vez. `dias` son los días que se cargaron:
   // un día sin fila no es un día sin ventas, es un día que no se sabe.
+  //
+  // ── El tamaño de cada botella sale del inventario: sin él no se suma ──
+  //
+  // Un trago se vuelve botellas dividiendo sus onzas entre el tamaño de
+  // state.master, y lo que no tiene tamaño cuenta como 750 ml. En un
+  // teléfono recién estrenado (o la primera vez que abre una locación) no
+  // hay inventario guardado: la tarjeta Toast Sales sumaba ANTES de que
+  // llegara el de la base, todo salía a 750, y ese número se quedaba media
+  // hora (Crown, 14 al 20 dic 2026: 411.7 en vez de 344.1; un vino de
+  // 1.5 L cuenta doble). Peor: cerrarPendientes (live-expected.js) guardó
+  // así la semana del 15 al 22 nov de Crown, 316 en vez de ~260.
+  //
+  // Ahora la suma espera al inventario (el aviso inventoryUpdated de la
+  // carga de la nube). No añade ninguna lectura: las de Toast salen igual
+  // de pronto y sólo espera la cuenta. Si el inventario no llega, no hay
+  // número: es mejor "Reading sales" que uno inflado. En el servidor
+  // (lib/morning-cron.js) no hay avisos y el inventario ya está puesto.
+  const ESPERA_INVENTARIO_MS = 20000;
+  const maestro = () => (window.state && window.state.master) || [];
+  let _invLeido = false;
+  const E = window.BarStockEvents;
+  // Una locación sin productos también avisa, y es válida: cuenta como leída.
+  if (E && E.on) E.on('inventoryUpdated', (d) => { if (maestro().length || (d && d.source === 'inventory-realtime')) _invLeido = true; });
+  function conInventario() {
+    if (maestro().length || _invLeido || !E || !E.on) return Promise.resolve();
+    return new Promise((si, no) => {
+      let quitar = null;
+      const t = setTimeout(() => { if (quitar) quitar(); no(new Error('The inventory has not loaded yet.')); }, ESPERA_INVENTARIO_MS);
+      quitar = E.on('inventoryUpdated', () => {
+        if (!maestro().length && !_invLeido) return;
+        clearTimeout(t); quitar(); si();
+      });
+    });
+  }
+  function tamanosDe() {
+    const t = {};
+    for (const r of maestro()) if (r && r.item) t[r.item] = r.bottleSizeMl;
+    return t;
+  }
+
   async function ventasDesde(desde) {
     const loc = await window.BarStockInventoryCloud.fetchLocationId();
     const A = almacen();
@@ -477,8 +517,6 @@
     const TR = window.BarStockToastRecipes;
     if (TR && (!TR.datos() || TR.datos().estado !== 'listo')) await TR.cargar();
     const recetas = TR ? TR.recetas() : [];
-    const tamanos = {};
-    for (const r of (window.state && window.state.master) || []) if (r && r.item) tamanos[r.item] = r.bottleSizeMl;
     // Los pours de la locación. Si no se pueden leer (la migración 037 sin
     // correr, un fallo), se sigue con los guardados al emparejar: el LIVE
     // no se queda en blanco por esto.
@@ -489,6 +527,9 @@
       catch (e) { pourDe = null; }
     }
     const casaDe = await casa();
+    // Lo último antes de sumar: los tamaños, con el inventario ya puesto.
+    await conInventario();
+    const tamanos = tamanosDe();
     // `entrada`: lo mismo que entró al cálculo, para quien quiera volver a
     // pasarlo con `detalle` (pour-tries.js) sin leer otra vez.
     return Object.assign({ desde, dias, ventas, entrada: { enlaces, recetas, tamanos, pourDe, casaDe } },
@@ -597,7 +638,7 @@
     return Object.assign({ estado: 'listo', conteo: conteo.toISOString() }, r);
   }
 
-  window.BarStockToastUsage = { calcular, casa, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
+  window.BarStockToastUsage = { calcular, casa, tamanosDe, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
     almacenResumen, borrarAlmacen, DIAS_ALMACEN,
     // Para las pruebas: un almacén de mentira (o null, ninguno) en vez de
     // IndexedDB. tools/test-toast-ventas-almacen.js.
