@@ -354,7 +354,7 @@
       else if (g[0] === 'adjusted') {
         const f = P().pasosQueFaltan(it);
         m = 'par now ' + p.currentSuggested + (p.optimal != null ? ' · target ' + p.optimal : '');
-        der = '<span class="m-hcard-a mpq-big">' + (p.optimal == null || Math.abs(p.currentSuggested - p.optimal) <= 1 ? 'on par' : plural(f + 1, 'wk')) + '</span><span class="m-hcard-m">' + (p.optimal == null || Math.abs(p.currentSuggested - p.optimal) <= 1 ? '' : 'to go') + '</span>';
+        der = '<span class="m-hcard-a mpq-big">' + (p.optimal == null || Math.abs(p.currentSuggested - p.optimal) <= 1 ? 'on par' : plural(f, 'wk')) + '</span><span class="m-hcard-m">' + (p.optimal == null || Math.abs(p.currentSuggested - p.optimal) <= 1 ? '' : 'to go') + '</span>';
       } else if (g[0] === 'observing') {
         m = 'par ' + (Number(it.suggested) || 0);
         der = '<span class="m-hcard-a mpq-big">' + (p.weeksNormal || 0) + ' of 4</span><span class="m-hcard-m">weeks</span>';
@@ -507,8 +507,8 @@
     const total = lista.length + _sesion.up + _sesion.dn + _sesion.sk;
     if (m && m.enBanda) m.enBanda('Review one by one', (_sesion.up + _sesion.dn + _sesion.sk + pos + 1) + ' of ' + total);
     const nuevo = p.currentSuggested + p.adjustment;
-    const pasos = Math.max(1, Math.abs(p.currentSuggested - (p.optimal ?? p.currentSuggested)));
-    const faltan = P().pasosQueFaltan(it);
+    const pasos = Math.max(1, P().pasosQueFaltan(it));
+    const faltan = pasos - 1;                   // después del de esta semana
     const d = P().diasQueQuedan(it);
     const imp = sube(it)
       ? '<div class="mpq-imp2 rd">' + (d !== null ? plural(d, 'day') + ' of stock left' : 'Running low') + '<small>Raise one step now. ' + (faltan ? plural(faltan, 'more week') + ' after this to reach ' + p.optimal : 'This is the last step to the target') + '.</small></div>'

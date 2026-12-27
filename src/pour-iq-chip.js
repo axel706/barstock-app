@@ -35,13 +35,13 @@ function getParChipHtml(row){
     const tip = `Suggested: ${par.currentSuggested} · Never ordered in ${par.normalWeeks} normal weeks · Review this item`;
     return `<span class="par-chip par-chip-review" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ Review</span>`;
   }
-  if(par.adjustment === -1){
+  if(par.adjustment < 0){
     const tip = `Avg used: ${par.avgUsed}/wk · Optimal par: ${par.suggestedOptimal} · Current: ${par.currentSuggested}`;
-    return `<span class="par-chip par-chip-down" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ −1</span>`;
+    return `<span class="par-chip par-chip-down" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ −${-par.adjustment}</span>`;
   }
-  if(par.adjustment === 1){
+  if(par.adjustment > 0){
     const tip = `Avg used: ${par.avgUsed}/wk · Optimal par: ${par.suggestedOptimal} · Current: ${par.currentSuggested}`;
-    return `<span class="par-chip par-chip-up" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ +1</span>`;
+    return `<span class="par-chip par-chip-up" title="${tip}" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ +${par.adjustment}</span>`;
   }
   return `<span class="par-chip par-chip-ok" onclick="openItemInfoModalByKey(event,'${itemKey}')">Pour·IQ™ ✓</span>`;
 }

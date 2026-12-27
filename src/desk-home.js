@@ -546,10 +546,12 @@
       const MAX = 5;
       const filas = t.eventos.slice(0, MAX).map(e => {
         const pk = e.paquete ? corto(e.paquete.nombre) : 'Bar ?';
-        const que = !e.paquete ? 'not recognized' : /open bar$/i.test(e.paquete.nombre) ? 'open bar' : 'bar';
+        const que = !e.paquete ? 'not recognized' : EP && EP.sinNumero && EP.sinNumero(t.locacion, e) ? 'no numbers yet' : /open bar$/i.test(e.paquete.nombre) ? 'open bar' : 'bar';
         return `<div class="dkh-ts-ev"><b>${esc(dia(e.dia))}</b><span><i class="m-hc-pk m-hc-pk-${esc(e.paquete ? e.paquete.clave : 'no')}">${esc(pk)}</i> ${esc(que)}</span><em>${Number(e.invitados) || 0}</em></div>`;
       }).join('');
-      const mas = t.eventos.length > MAX ? `<span class="dkh-vs">and ${t.eventos.length - MAX} more</span>` : '';
+      // Como en el teléfono (Axel, 2026-12-26): el aviso que no cabe, abajo.
+      const masSin = EP && EP.sinNumero ? t.eventos.slice(MAX).filter(e => EP.sinNumero(t.locacion, e)).length : 0;
+      const mas = t.eventos.length > MAX ? `<span class="dkh-vs">and ${t.eventos.length - MAX} more${masSin ? ', ' + masSin + ' with no numbers yet' : ''}</span>` : '';
       cuerpo = `<h3>${t.eventos.length} event${t.eventos.length === 1 ? '' : 's'} <small>· ${t.invitados} guests</small></h3>
         <div class="dkh-ts-evs">${filas}</div>${mas}`;
       botones = `<button type="button" class="dkh-b" data-ts="ver">See events</button>` +

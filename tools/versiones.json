@@ -1,7 +1,7 @@
 {
  "src/add-to-order.js": {
-  "v": "ato6",
-  "h": "d5ca35bf0b7e6a6c"
+  "v": "ato7",
+  "h": "6c5b11144fabac99"
  },
  "src/admin-api.js": {
   "v": "aa1",
@@ -83,6 +83,10 @@
   "v": "account-wjm-1",
   "h": "a719c7758639f467"
  },
+ "src/conteo-sube.js": {
+  "v": "csu2",
+  "h": "94e47ce677a548a7"
+ },
  "src/copy-prices.js": {
   "v": "2",
   "h": "27ceace68ce02870"
@@ -112,20 +116,20 @@
   "h": "18f3a66fcc1be04f"
  },
  "src/count-finish.js": {
-  "v": "cnt28",
-  "h": "bc8d4dab6d3845a1"
+  "v": "cnt30",
+  "h": "9817c7b2c12684f2"
  },
  "src/count-insight.js": {
-  "v": "cnt13",
-  "h": "13cf3f1b021e5c7d"
+  "v": "cnt16",
+  "h": "3ca4418095221e9c"
  },
  "src/count-loading.js": {
   "v": "1",
   "h": "41c0c43a9558fa03"
  },
  "src/count-panel.js": {
-  "v": "cp17",
-  "h": "2f545bef88d5dca7"
+  "v": "cp18",
+  "h": "278c30f7dcd0bd14"
  },
  "src/count-report.js": {
   "v": "cr9",
@@ -184,8 +188,8 @@
   "h": "b35141c10452f085"
  },
  "src/desk-home.js": {
-  "v": "dkh27",
-  "h": "a825d870a1adcd72"
+  "v": "dkh28",
+  "h": "df1676586ec91a20"
  },
  "src/desk-inventory.js": {
   "v": "dki20",
@@ -204,8 +208,8 @@
   "h": "cb712ba914927bbb"
  },
  "src/desk-pouriq.js": {
-  "v": "dkq1",
-  "h": "70d976a15e8dc4b7"
+  "v": "dkq2",
+  "h": "eafdea228c49b71b"
  },
  "src/desk-quick.js": {
   "v": "dkq8",
@@ -240,8 +244,8 @@
   "h": "aabc221d7bf98a2a"
  },
  "src/desk-tripleseat.js": {
-  "v": "dktr6",
-  "h": "bbed53003c04ea0d"
+  "v": "dktr7",
+  "h": "5a5801d0d97a1b17"
  },
  "src/dev-panel.js": {
   "v": "dev1",
@@ -264,16 +268,16 @@
   "h": "a7c659c40632ee60"
  },
  "src/eventos-pedido.js": {
-  "v": "ep11",
-  "h": "4df826ccdd317703"
+  "v": "ep13",
+  "h": "e4edae09ef0b0ea2"
  },
  "src/file-import.js": {
   "v": "4",
   "h": "3da356dcaf19b516"
  },
  "src/focus-stats.js": {
-  "v": "cm7",
-  "h": "742c56e2e216d681"
+  "v": "cm8",
+  "h": "e9665715b9747c7f"
  },
  "src/fondo-selector.js": {
   "v": "1",
@@ -356,8 +360,8 @@
   "h": "4d2a99917e0b4c55"
  },
  "src/inventory-cloud.js": {
-  "v": "account-wjm-5",
-  "h": "c3b2e9f1e899e51f"
+  "v": "account-wjm-6",
+  "h": "04f9f287bd0b7bb7"
  },
  "src/inventory-panel.js": {
   "v": "2",
@@ -392,8 +396,8 @@
   "h": "311966f7548eb415"
  },
  "src/item-save.js": {
-  "v": "4",
-  "h": "ea1a755d322895bd"
+  "v": "5",
+  "h": "cdd854beed5945f6"
  },
  "src/item-shapes.js": {
   "v": "shp2",
@@ -434,6 +438,10 @@
  "src/login-background.js": {
   "v": "lb4",
   "h": "b8b378e57c3a7605"
+ },
+ "src/marcas-zona.js": {
+  "v": "mz1",
+  "h": "af42558b9038fa32"
  },
  "src/marginedge-connect.js": {
   "v": "mec9",
@@ -492,12 +500,12 @@
   "h": "9e83a7353499f519"
  },
  "src/mobile-home.js": {
-  "v": "mh115",
-  "h": "42d61edc57242cef"
+  "v": "mh116",
+  "h": "fe887961685b1d90"
  },
  "src/mobile-inventory.js": {
-  "v": "m30",
-  "h": "6f94cfa1bc8b980c"
+  "v": "m31",
+  "h": "ecc1e96a6c30482e"
  },
  "src/mobile-invoices.js": {
   "v": "miv42",
@@ -512,12 +520,12 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m56",
-  "h": "055b328d319963e3"
+  "v": "m62",
+  "h": "96043447b7b5a9c5"
  },
  "src/mobile-pouriq.js": {
-  "v": "mpq5",
-  "h": "85e6492b2991b4e4"
+  "v": "mpq6",
+  "h": "1e2f117184d0aebb"
  },
  "src/mobile-quick.js": {
   "v": "mqk9",
@@ -532,8 +540,8 @@
   "h": "7ccf594a7c6938bb"
  },
  "src/mobile-search.js": {
-  "v": "m40",
-  "h": "9fb2de6073e41b3c"
+  "v": "m41",
+  "h": "fdde9bdd3098698d"
  },
  "src/mobile-settings.js": {
   "v": "mset27",
@@ -576,16 +584,16 @@
   "h": "238867dd2680f1d7"
  },
  "src/mobile-trends.js": {
-  "v": "mtr5",
-  "h": "dcb04d05a9268490"
+  "v": "mtr6",
+  "h": "f1d2898a644a7fb2"
  },
  "src/mobile-tripleseat.js": {
-  "v": "mt5",
-  "h": "7f65758fee37962f"
+  "v": "mt6",
+  "h": "b6959819911f133f"
  },
  "src/morning-report.js": {
-  "v": "mr8j",
-  "h": "d04c4c6445460d13"
+  "v": "mr9a",
+  "h": "5a4111953d96891a"
  },
  "src/name-match.js": {
   "v": "4",
@@ -640,20 +648,24 @@
   "h": "ee4d433ce95e2f88"
  },
  "src/par-intelligence-section.js": {
-  "v": "3",
-  "h": "8babc864b03b8a76"
+  "v": "4",
+  "h": "01ee023ea4c084e0"
  },
  "src/par-intelligence.js": {
-  "v": "tienda2",
-  "h": "9358f51b210ec7f4"
+  "v": "tienda7",
+  "h": "11e4a3c6a6c07864"
+ },
+ "src/par-paso.js": {
+  "v": "pp1",
+  "h": "84fc87b7365d1f40"
  },
  "src/pdf-cabecera.js": {
   "v": "1",
   "h": "540b654f7dfca1d5"
  },
  "src/pedido.js": {
-  "v": "pd5",
-  "h": "343816a7e586aef4"
+  "v": "pd6",
+  "h": "58fc4ae143fd3bf1"
  },
  "src/perfil.js": {
   "v": "pf1",
@@ -672,8 +684,8 @@
   "h": "5dbcb4bf230dbb04"
  },
  "src/pour-iq-chip.js": {
-  "v": "1",
-  "h": "7bf85604f761a09e"
+  "v": "2",
+  "h": "434da285b5db9f57"
  },
  "src/pour-tries.js": {
   "v": "pt2",
@@ -684,8 +696,8 @@
   "h": "76b2c954c7070584"
  },
  "src/product-weeks.js": {
-  "v": "pw2",
-  "h": "8ba200f0fb6d9c56"
+  "v": "pw3",
+  "h": "f98a317be43d5800"
  },
  "src/qrcode.js": {
   "v": "qr1",
@@ -726,6 +738,10 @@
  "src/sections.js": {
   "v": "7",
   "h": "d659db8254cd3a0a"
+ },
+ "src/semana-orden.js": {
+  "v": "so2",
+  "h": "37ef7d2dc4ce3c65"
  },
  "src/sesion-rest.js": {
   "v": "sr2",
@@ -772,8 +788,12 @@
   "h": "c33a2c68133baf7a"
  },
  "src/sugerencia.js": {
-  "v": "sg9",
-  "h": "225ded7537b59df2"
+  "v": "sg11",
+  "h": "850dd8680acb919d"
+ },
+ "src/sugerido.js": {
+  "v": "su2",
+  "h": "262768e0b8f8b6e5"
  },
  "src/supabase-client.js": {
   "v": "sbc2",
@@ -812,12 +832,12 @@
   "h": "629caf690ad028d8"
  },
  "src/toast-sales.js": {
-  "v": "ts8e",
-  "h": "3704708599172424"
+  "v": "ts8f",
+  "h": "441ca7f6bf464f01"
  },
  "src/toast-usage.js": {
-  "v": "tu13",
-  "h": "60829622af125336"
+  "v": "tu14",
+  "h": "a80a1a8f33733ca5"
  },
  "src/toast-wine-panel.js": {
   "v": "twp1",
@@ -928,8 +948,8 @@
   "h": "4a949aa7fd0fefa9"
  },
  "styles/count-panel.css": {
-  "v": "cnt40",
-  "h": "0dccf6a3729dd461"
+  "v": "cnt41",
+  "h": "072b7b24b3c3f721"
  },
  "styles/desk-alta.css": {
   "v": "dal12",
@@ -948,8 +968,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf28",
-  "h": "fec17c3a6118c08b"
+  "v": "dkf33",
+  "h": "c6f11c9a6f4c44b6"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -996,8 +1016,8 @@
   "h": "c47cee3487530e44"
  },
  "styles/desk-tripleseat.css": {
-  "v": "dktr5",
-  "h": "003fee526ed114d4"
+  "v": "dktr6",
+  "h": "de3cd63daba2e1d4"
  },
  "styles/dialog.css": {
   "v": "dlg4",
@@ -1020,8 +1040,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp396m",
-  "h": "38af6b3ac21ddb5d"
+  "v": "mapp404",
+  "h": "8d1bae496002eea5"
  },
  "styles/mobile.css": {
   "v": "mob5",

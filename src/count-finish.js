@@ -197,6 +197,8 @@
     _ins = null;
     _zonas = null;
     _exp = null;
+    _sube = null;
+    _cerrando = false;
     $('cfPanel').classList.add('on');
     render();
   }
@@ -215,13 +217,20 @@
   //
   // `_vista` es el único estado nuevo. El resto de la pantalla —el modo
   // keep/zero, el commit, el cierre— no cambia.
-  let _vista = '';        // '' | 'movers' | 'raros' | 'faltan' | 'zonas'
+  let _vista = '';        // '' | 'movers' | 'sube' | 'raros' | 'faltan' | 'zonas'
   let _ins = null;        // lo que devolvió BarStockCountInsight
   let _zonas = null;      // { filas, sinZona, estado }
   let _busca = '';        // el filtro de la lista de los que faltan
   // Lo que esperaba el LIVE (live-expected.previo): null sin pedir,
   // 'cargando', false si no se pudo, o el objeto.
   let _exp = null;
+  // Lo que subió sin entrega (conteo-sube.js): null sin pedir, 'cargando',
+  // false si no hay nada que preguntar, o el historial (para lo normal).
+  let _sube = null;
+  const CSU = () => window.BarStockConteoSube;
+  // Mientras se guarda y con el conteo ya cerrado, un aviso que llega tarde
+  // no puede volver a pintar el resumen encima.
+  let _cerrando = false;
 
   const n2 = (x) => String(Math.round((Number(x) || 0) * 100) / 100);
 
@@ -283,7 +292,7 @@
   // Repintar sin relanzar las cargas. `render()` las dispara; esto sólo
   // vuelve a dibujar con lo que ya hay.
   function repintar() {
-    if (!$('cfPanel') || !$('cfPanel').classList.contains('on')) return;
+    if (_cerrando || !$('cfPanel') || !$('cfPanel').classList.contains('on')) return;
     pintar();
   }
 
@@ -300,6 +309,33 @@
     try { _exp = await LE.previo((window.state && window.state.master) || []); }
     catch (e) { console.warn('[conteo] sin lo esperado del LIVE', e); _exp = false; }
     repintar();
+  }
+
+  // ── Lo que subió sin entrega (Axel, 2026-12-26) ─────────────────────
+  //
+  // En segundo plano, como los demás avisos. Si no se puede leer, no se
+  // pregunta y el conteo se cierra como siempre.
+  async function cargarSube() {
+    if (!CSU()) { _sube = false; return; }
+    _sube = 'cargando';
+    try {
+      const hay = await CSU().preparar();
+      const I = window.BarStockCountInsight;
+      _sube = hay ? (I && I.historial ? await I.historial() : {}) : false;
+    } catch (e) { console.warn('[conteo] lo que subió sin entrega', e); _sube = false; }
+    repintar();
+  }
+  function subidos() {
+    if (!_sube || _sube === 'cargando') return [];
+    return CSU().lista(contadoSesion(), (item) => { const h = _sube[item]; return h && h.semanas >= 3 ? h.semanal : null; });
+  }
+  // Lejos del LIVE, sin lo que ya pregunta la tarjeta de arriba: un
+  // producto no sale en dos listas de la misma pantalla.
+  function lejosDelLive() {
+    const c = compararCon(contadoSesion());
+    if (!c) return c;
+    const ya = new Set(subidos().map(x => x.item));
+    return ya.size ? Object.assign({}, c, { lista: c.lista.filter(x => !ya.has(x.item)) }) : c;
   }
 
   // La comparación con lo contado. `contado(item)` → número o null.
@@ -356,6 +392,7 @@
     pintar();
     // En segundo plano, y sólo una vez por apertura.
     if (_exp === null) cargarEsperado();
+    if (_sube === null) cargarSube();
     if (_ins === null) cargarInsight();
     if (_zonas === null) cargarZonas().catch(e => console.warn('[zonas] cierre', e));
   }
@@ -369,7 +406,8 @@
     const T = {
       movers: ['Moves every week', (_ins && _ins.faltan.length || 0) + ' not counted'],
       raros:  ['Does not look right', (_ins && _ins.raros.length || 0) + ' to check'],
-      esperado: ['Far from Live', ((compararCon(contadoSesion()) || { lista: [] }).lista.length) + ' to check'],
+      sube: _vista === 'sube' ? CSU().titulo(subidos()) : null,
+      esperado: ['Far from Live', ((lejosDelLive() || { lista: [] }).lista.length) + ' to check'],
       faltan: ['What is missing', S().summary().missing + ' of ' + S().summary().total],
       zonas:  ['By zone', (_zonas && _zonas.filas.length || 0) + ' zones']
     };
@@ -384,6 +422,7 @@
     const b = $('cfBody');
     if (!b) return;
     if (_vista === 'movers')      { vistaMovers(b); return; }
+    if (_vista === 'sube')        { vistaSube(b);   return; }
     if (_vista === 'raros')       { vistaRaros(b);  return; }
     if (_vista === 'esperado')    { vistaEsperado(b); return; }
     if (_vista === 'faltan')      { vistaFaltan(b); return; }
@@ -454,10 +493,11 @@
     // Con lo que esperaba el LIVE, la tarjeta nueva sustituye a la vieja
     // ("do not look right", que estimaba con el uso de siempre, de antes
     // de Toast). Sin Toast en esta locación, se queda la vieja.
-    const cmp = compararCon(contadoSesion());
+    const cmp = lejosDelLive();
     const conVivo = !!(cmp && cmp.hayToast);
     const nEsp = conVivo ? cmp.lista.length : 0;
     const nRar = !conVivo && _ins && _ins.listo ? _ins.raros.length : 0;
+    const sub = subidos(), tSub = sub.length ? CSU().tarjeta(sub) : null;
     const nZon = _zonas ? _zonas.filas.length : 0;
 
     b.innerHTML = `
@@ -473,6 +513,8 @@
           nMov + ' fast mover' + (nMov === 1 ? '' : 's') + ' not counted',
           _ins.faltan.slice(0, 3).map(x => esc(x.item) + ' ' + x.semanal.toFixed(1) + '/wk')
             .join(' · ')) : ''}
+
+      ${tSub ? tarjeta('sube', tSub.tono, tSub.ico, tSub.t, tSub.s) : ''}
 
       ${nEsp ? tarjeta('esperado', 'urge', 'activity',
           nEsp + ' count' + (nEsp === 1 ? '' : 's') + ' far from what Live expected',
@@ -587,13 +629,42 @@
     });
   }
 
+  // ── Lo que subió sin entrega ─────────────────────────────────────────
+  //
+  // Las palabras, las cuentas y lo contestado viven en conteo-sube.js.
+  // Contestar no escribe nada: se aplica en commit().
+  function vistaSube(b) {
+    const xs = subidos(), C = CSU(), quedan = C.faltan(xs);
+    b.innerHTML = C.html(xs) + `<div class="cf-pie">
+      <button class="cf-b ${quedan ? 'cf-b-gh' : 'cf-b-go'}" id="cfVolver" type="button">${quedan ? 'Back' : 'Done'}</button></div>`;
+    colgarPie(b);
+    b.querySelectorAll('button').forEach(x => {
+      if (!Object.keys(x.dataset).some(k => k.indexOf('cs') === 0)) return;
+      x.onclick = () => {
+        const recontar = (item) => {
+          const row = ((window.state && window.state.master) || []).find(m => m.item === item);
+          if (row && window.BarStockCountPanel) window.BarStockCountPanel.open(row, () => repintar());
+        };
+        const alto = b.scrollTop;
+        if (C.tocar(x, xs, recontar)) { pintar(); b.scrollTop = alto; }
+      };
+    });
+    const n = b.querySelector('#csN');
+    if (n) {
+      n.onfocus = () => { try { n.select(); } catch (e) {} };
+      n.oninput = () => { n.value = n.value.replace(/[^0-9]/g, '').slice(0, 4); };
+      n.onchange = () => { C.escribir(n.value); const alto = b.scrollTop; pintar(); b.scrollTop = alto; };
+      n.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); n.blur(); } };
+    }
+  }
+
   // ── Lejos de lo que esperaba el LIVE ─────────────────────────────────
   //
   // Lo que falta primero, después lo que sobra; dentro, por dinero. Tocar
   // uno abre SU panel de conteo con lo que ya se había puesto; al volver,
   // se compara otra vez: si ya cuadra, desaparece solo.
   function vistaEsperado(b) {
-    const cmp = compararCon(contadoSesion());
+    const cmp = lejosDelLive();
     const lista = cmp ? cmp.lista : [];
     const cortos = lista.filter(x => x.dif < 0), sobran = lista.filter(x => x.dif > 0);
     const fila = (x) => filaEsperado(x, lista.indexOf(x), true);
@@ -774,6 +845,10 @@
   async function commit() {
     const s = S().summary();
     const master = (window.state && state.master) || [];
+    // Lo contestado de lo que subió, con lo contado, que está en la sesión.
+    const sube = subidos();
+    let subeMal = [];
+    _cerrando = true;
     $('cfBody').innerHTML = `<div class="cf-status">Backing up…</div>`;
 
     try {
@@ -837,6 +912,9 @@
         }
         // Con 'keep' no se toca: conserva el valor que ya tenia.
       });
+      // De qué zona es cada abierta, para la línea punteada del que viene
+      // (marcas-zona.js). En este dispositivo; si falla, el conteo sigue.
+      const reparto = () => { try { if (window.BarStockMarcasZona) window.BarStockMarcasZona.guardar([...counted]); } catch (e) { console.warn('[conteo] marcas por zona', e); } };
 
       // Recalcular lo que depende del on hand, o la pantalla quedaria
       // diciendo cosas viejas hasta la siguiente importacion.
@@ -867,6 +945,13 @@
       const yaHayCiclo = await cicloYaCorrio();
       try {
         if (window.BarStockParIntelligence && !yaHayCiclo) {
+          // Lo que llegó sin orden y lo mal contado la semana pasada, ANTES
+          // de cerrar la semana: runCycle calcula lo usado con esto. Si algo
+          // no se guarda, ese producto queda como se contó y se dice abajo.
+          if (sube.length && CSU().porEscribir(sube).length) {
+            $('cfBody').innerHTML = `<div class="cf-status">Saving your answers…</div>`;
+            subeMal = await CSU().guardar(sube);
+          }
           // Camino 3 de 3 para abrir ciclo, y el que llegó tarde: este
           // paso faltaba, y por eso el panel lateral de órdenes se
           // quedaba clavado en la orden de la semana anterior. Ahora la
@@ -899,7 +984,9 @@
       // La sesion se vacia SOLO despues de que todo lo anterior salio
       // bien. Vaciarla antes y fallar al guardar seria perder el conteo
       // entero sin forma de recuperarlo.
+      reparto();
       S().clear((window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '');
+      if (CSU()) CSU().olvidar();
 
       // `weekly_reset_at` acaba de moverse: hay que releerla y repintar
       // el boton del ciclo. Sin esto el boton seguia ofreciendo "Load the
@@ -1047,6 +1134,9 @@
         </div>
         ${compara ? `<div class="cf-vs">${esc(compara)}</div>` : ''}
 
+        ${subeMal.length ? `<div class="cf-warn">Your answer did not save for ${subeMal.map(x => esc(x.item)).join(', ')}.
+          ${subeMal.length === 1 ? 'It stays' : 'They stay'} as counted. The count itself is fine.</div>` : ''}
+
         ${primeraVez ? `
           <div class="cf-first">
             This is your first closed week here. From the next one on, the
@@ -1127,6 +1217,7 @@
       // intacto en el dispositivo y se puede reintentar. Y se enseña el
       // error de verdad, porque en un telefono no hay consola.
       console.warn('conteo: fallo al cerrar', e);
+      _cerrando = false;
       $('cfBody').innerHTML = `
         <div class="cf-warn">Could not close the count. Nothing was lost — your count is still saved on this phone.</div>
         <div class="cf-err">${esc(e.message || String(e))}</div>

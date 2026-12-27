@@ -1891,7 +1891,8 @@
     const inv = evs.reduce((s, e) => s + (Number(e.invitados) || 0), 0);
     const x = evs.length ? EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs }) : { estado: 'listo', productos: [] };
     const nExtra = x.estado === 'listo' ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
-    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo', desde, hasta, sinLeer: EP.sinLeer(_evHome, desde, hasta) };
+    // sinMedir: con alguno, no se sabe si la orden de siempre los cubre.
+    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo' && !(x.sinMedir || []).length, locacion: _evHome.locacion, desde, hasta, sinLeer: EP.sinLeer(_evHome, desde, hasta) };
   }
 
   function tarjetaEventos() {
@@ -1905,10 +1906,12 @@
     const filas = evs.map(e => {
       const nombre = e.paquete ? e.paquete.nombre : '';
       return { dia: diaTxt(e.dia), clave: e.paquete ? e.paquete.clave : '', inv: Number(e.invitados) || 0,
-        pk: e.paquete ? EP.corto(nombre) : 'Bar ?', resto: !e.paquete ? 'not recognized' : /open bar$/i.test(nombre) ? 'open bar' : 'bar' };
+        pk: e.paquete ? EP.corto(nombre) : 'Bar ?', resto: !e.paquete ? 'not recognized' : EP.sinNumero(S.locacion, e) ? 'no numbers yet' : /open bar$/i.test(nombre) ? 'open bar' : 'bar' };
     });
     const nExtra = S.nExtra;
     const mas = filas.length - 3;
+    // Un aviso que cae fuera de las tres filas se dice abajo.
+    const masSin = evs.slice(3).filter(e => EP.sinNumero(S.locacion, e)).length;
     return {
       fase: 'eventos',
       soloTelefono: true,
@@ -1919,7 +1922,7 @@
       k: '<img class="m-hero-tslogo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"> This week',
       kr: diaTxt(evs[0].dia).slice(0, 3) + (evs.length > 1 && evs[evs.length - 1].dia !== evs[0].dia ? '–' + diaTxt(evs[evs.length - 1].dia).slice(0, 3) : ''),
       libre: HC.eventos({ titulo: evs.length + (evs.length === 1 ? ' event' : ' events'), sub: '· ' + inv + ' guests', filas }),
-      vs: mas > 0 ? 'and ' + mas + ' more' : nExtra ? '' : S.medido ? 'Covered by the usual order' : '',
+      vs: mas > 0 ? 'and ' + mas + ' more' + (masSin ? ', ' + masSin + ' with no numbers yet' : '') : nExtra ? '' : S.medido ? 'Covered by the usual order' : '',
       // "See events" abre la semana en una pantalla (mobile-tripleseat.js,
       // lámina "Events · the week on one screen", B + C); lo de más sigue
       // llevando a Orders, en blanco.
@@ -2702,7 +2705,11 @@
       const nExtra = x.estado === 'listo' ? x.productos.reduce((t, p) => t + (Math.round(p.extra) >= 1 ? Math.round(p.extra) : 0), 0) : 0;
       const rot = (d) => MES[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
       const etiqueta = rot(W.lunes) + ' – ' + (W.lunes.slice(5, 7) === W.fin.slice(5, 7) ? Number(W.fin.slice(8)) : rot(W.fin));
-      const pill = semana.length ? `<em class="m-ts-pill m-tj-pv">≈${Math.round(bot)} bottles${!dia && nExtra ? ' · ' + nExtra + ' extra to order' : ''}</em>` : '';
+      // Las botellas son sólo de los que tienen cifras (Axel, 2026-12-26):
+      // con todos sin ellas, "≈0 bottles" sería inventar un cero.
+      const sinN = evs.filter(e => EP.sinNumero(R.locacion, e)).length, conN = evs.length - sinN;
+      const pill = sinN && !conN ? '<em class="m-ts-pill m-tj-pv">no numbers yet</em>'
+        : semana.length ? `<em class="m-ts-pill m-tj-pv">≈${Math.round(bot)} bottles${sinN ? ' from ' + conN + ' event' + (conN === 1 ? '' : 's') : ''}${!dia && nExtra ? ' · ' + nExtra + ' extra to order' : ''}</em>` : '';
       // Cuándo los leyó el SERVIDOR (tripleseat_sync), no este teléfono: la
       // tabla se llena una vez al día. Si la última carga falló, se dice:
       // lo que se ve es lo de la carga buena de antes.
@@ -2726,7 +2733,7 @@
           const b = btl(e);
           return `<div class="m-ts-r m-tj-r m-tj-re"><span class="n"><span class="m-tj-d">${esc(diaCorto(e.dia))}</span>${e.paquete
             ? `<i class="m-hc-pk m-tj-pk m-hc-pk-${esc(e.paquete.clave)}">${esc(EP.corto(e.paquete.nombre))}</i>` : '<i class="m-hc-pk m-tj-pk m-hc-pk-no">Bar ?</i>'}${e.tipo ? `<span class="m-tj-ty">${esc(e.tipo)}</span>` : ''}</span>
-            <span class="v"><b>${Number(e.invitados) || 0}</b><small>${b ? '≈' + Math.round(b) + ' btl' : '—'}</small></span></div>`;
+            <span class="v"><b>${Number(e.invitados) || 0}</b><small>${b ? '≈' + Math.round(b) + ' btl' : EP.sinNumero(R.locacion, e) ? 'no numbers yet' : '—'}</small></span></div>`;
         });
       }
       // Lo que TripleSeat no dejó leer se dice: sin eventos, en lugar de

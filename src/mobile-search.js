@@ -599,7 +599,8 @@
   // distintos y callarse uno confunde:
   //   · todavía mirando  → lo dice, y cuántas semanas le faltan
   //   · ya coincide      → no aparece nada; no hay nada que decir
-  //   · hay salto        → el botón, topado a ±2 por paso
+  //   · hay salto        → el botón, con el paso de esta semana (par-paso.js)
+  //   · ya se movió      → tampoco: un paso por semana
   function bloqueIQ(r, par) {
     const W = window.BarStockProductWeeks;
     if (!W) return '';
@@ -612,15 +613,16 @@
           sem + ' of ' + SEMANAS_PARA_FIAR + ' weeks</div>'
         : '';
     }
-    const destino = W.paso(Number(r.suggested), opt);
-    if (destino === null) return '';
+    const x = window.BarStockParPaso ? window.BarStockParPaso.propuesta(r, par) : null;
+    if (!x) return '';
+    const destino = x.a;
 
     // Si el tope recorta el salto, se dice: un botón que pone 3 cuando
     // arriba se lee "says 6" parece que se equivocó.
     const recortado = destino !== opt;
     return '<div class="m-iqb">' +
       '<div class="m-iqb-t">Pour·IQ says the par should be ' + opt +
-        (recortado ? ' · max ' + W.TOPE + ' per step' : '') + '</div>' +
+        (recortado ? ' · ' + x.cada + ' at a time' : '') + '</div>' +
       '<button type="button" class="m-iqb-b" id="msIQ" data-to="' + destino + '">' +
         'Apply → ' + destino + '</button>' +
     '</div>';

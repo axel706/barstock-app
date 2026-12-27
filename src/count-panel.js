@@ -492,14 +492,41 @@
   }
 
   // La lectura de esta misma botella en el conteo anterior, si la hay.
-  // Se guarda una fraccion por botella abierta y se casan por posicion:
-  // la primera con la primera. No es perfecto —nadie garantiza que la
-  // botella 1 de hoy sea la botella 1 de la semana pasada— pero con una
-  // sola abierta, que es el caso normal, siempre acierta.
-  function antesDe(i) {
-    const v = _row && Array.isArray(_row.lastOpens) ? _row.lastOpens[i] : null;
-    const n = Number(v);
-    return isFinite(n) && n > 0 ? redondearAPaso(n) : null;
+  // Se guarda una fraccion por botella abierta. SIN zonas configuradas se
+  // casan por posicion, la primera con la primera, como siempre.
+  //
+  // ── Con zonas, las de ESTA zona (Axel, 2026-12-26) ───────────────────
+  //
+  // "No distingue de zonas y creo que deberia ser por zonas." Un Tito's en
+  // 0.4 en Main Bar salia tambien en el closet y en la cava. Ahora salen
+  // las abiertas que hubo de ese producto en la zona donde estas, y TODAS
+  // a la vez: con tres en la barra nadie sabe cual se coge primero. Sin
+  // nada de esa zona —zona nueva, producto que no estaba ahi, conteo viejo
+  // sin zona— no hay linea. De donde sale: marcas-zona.js.
+  function zonaDe() {
+    const Z = window.BarStockZones;
+    if (!Z || !Z.activas || !Z.activas()) return null;
+    if (_editIdx !== null) { const p = passes()[_editIdx]; return (p && p.zona) || ''; }
+    return Z.paraPasada() || '';
+  }
+  function marcas() {
+    const z = zonaDe(), M = window.BarStockMarcasZona;
+    if (z === null || !M) {
+      const n = Number(_row && Array.isArray(_row.lastOpens) ? _row.lastOpens[_active] : null);
+      return isFinite(n) && n > 0 ? [redondearAPaso(n)] : [];
+    }
+    return M.de(_row.item, z, _row.lastOpens).map(redondearAPaso).filter(n => n > 0);
+  }
+  // Con cual se compara la botella activa: la marca mas cercana que no
+  // sea ya de otra botella de esta zona puesta en ese mismo nivel. Con una
+  // sola marca, siempre esa.
+  function marcaCerca(ms, frac) {
+    if (ms.length < 2) return ms.length ? ms[0] : null;
+    const libres = ms.slice(), z = zonaDe();
+    const otras = _opens.filter((_, i) => i !== _active);
+    passes().forEach((p, i) => { if (i !== _editIdx && (p.zona || '') === z) otras.push(...(p.opens || [])); });
+    for (const o of otras) { const i = libres.indexOf(redondearAPaso(o)); if (i >= 0 && libres.length > 1) libres.splice(i, 1); }
+    return libres.reduce((a, b) => (Math.abs(b - frac) < Math.abs(a - frac) ? b : a));
   }
 
   // La comparacion en palabras. "Same as last week" no es un adorno:
@@ -518,8 +545,12 @@
   //
   // Vacio pero presente: CSS no puede reservar sitio para un elemento
   // que no existe.
-  function compararConAntes(antes, ahora) {
+  //
+  // Con varias marcas en la zona y la botella sin tocar se dicen todas:
+  // todavia no se sabe cual es.
+  function compararConAntes(antes, ahora, ms) {
     if (antes === null) return '<em class="cp-cmp"></em>';
+    if (ms && ms.length > 1 && ahora === 0) return `<em class="cp-cmp cp-last">last count ${ms.map(n => n.toFixed(2)).join(' &middot; ')}</em>`;
     const d = Math.round((ahora - antes) * 100) / 100;
     if (Math.abs(d) < 0.001) {
       return `<em class="cp-cmp cp-same"><i class="ti ti-equal" aria-hidden="true"></i> same as last count</em>`;
@@ -553,8 +584,9 @@
     // botella no bajaria nunca.
     //
     // La marca informa; la decision sigue siendo del dedo.
-    const antes = antesDe(_active);
-    const yAntes = antes === null ? null : P().heightFor(key, antes);
+    const ms = marcas();
+    const antes = marcaCerca(ms, frac);
+    const ysAntes = Array.from(new Set(ms)).map(m => P().heightFor(key, m));
 
     host.innerHTML = `
       <div class="cp-stage" id="cpStage">
@@ -569,10 +601,10 @@
           <line class="cp-fullline" x1="14" y1="${yToPx(key, prof.yFull)}"
                 x2="${VB.w - 14}" y2="${yToPx(key, prof.yFull)}"
                 stroke-width="1" stroke-dasharray="3 4"/>
-          ${yAntes === null ? '' : `
-          <line class="cp-lastline" x1="8" y1="${yToPx(key, yAntes)}"
-                x2="${VB.w - 8}" y2="${yToPx(key, yAntes)}"
-                stroke-width="1.4" stroke-dasharray="5 4"/>`}
+          ${ysAntes.map(ya => `
+          <line class="cp-lastline" x1="8" y1="${yToPx(key, ya)}"
+                x2="${VB.w - 8}" y2="${yToPx(key, ya)}"
+                stroke-width="1.4" stroke-dasharray="5 4"/>`).join('')}
 
           <!-- ── La línea de arrastre, DENTRO del SVG ──────────────
                Era un div colocado a mano: se leía el alto del visor
@@ -604,7 +636,7 @@
         ${whichLabel()}
         <b>${frac.toFixed(2)}</b>
         <small>${ml} ml · drag the line</small>
-        ${compararConAntes(antes, frac)}
+        ${compararConAntes(antes, frac, ms)}
       </div>
       ${shapeIsSet(_row) ? '' :
         `<div class="cp-hint">Bottle shape not set — using a generic one.</div>`}`;
@@ -975,6 +1007,11 @@
 
     $('cpPanel').classList.add('on');
     paintAll();
+
+    // Lo de la semana pasada por zona se lee una vez, con el primer
+    // producto. Al llegar se repinta, salvo a mitad de un arrastre.
+    const M = window.BarStockMarcasZona, Z = window.BarStockZones;
+    if (M && Z) M.preparar().then(hay => { if (hay && _row && !_dragging && $('cpPanel').classList.contains('on')) paintBottle(); });
   }
 
   function finish(save) {
@@ -1010,6 +1047,9 @@
   // Ya lo cubre el observador del visor, pero esto repinta la silueta
   // entera —no sólo la línea— y hace falta al girar el teléfono.
   window.addEventListener('resize', () => { if ($('cpPanel')?.classList.contains('on')) paintBottle(); });
+
+  // Cambiar de zona con el panel abierto cambia sus marcas.
+  window.addEventListener('barstock-zona', () => { if (_row && $('cpPanel')?.classList.contains('on')) paintBottle(); });
 
   window.BarStockCountPanel = { open, close };
 })();

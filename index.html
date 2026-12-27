@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="styles/admin.css?v=adm3">
   <link rel="stylesheet" href="styles/weekly-cycle.css?v=cyc5">
   <link rel="stylesheet" href="styles/scan-count.css?v=scan19">
-  <link rel="stylesheet" href="styles/count-panel.css?v=cnt40">
+  <link rel="stylesheet" href="styles/count-panel.css?v=cnt41">
   <link rel="stylesheet" href="styles/stock-in.css?v=si2">
   <link rel="stylesheet" href="styles/dialog.css?v=dlg4">
   <link rel="stylesheet" href="styles/toolbar-pills.css?v=pill5">
@@ -105,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp396m">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp404">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -114,7 +114,7 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf28">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf33">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl5">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -123,7 +123,7 @@
   <link rel="stylesheet" href="styles/desk-orders.css?v=dko29">
   <link rel="stylesheet" href="styles/desk-transfers.css?v=dktx1">
   <link rel="stylesheet" href="styles/desk-locations.css?v=dklc2">
-  <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr5">
+  <link rel="stylesheet" href="styles/desk-tripleseat.css?v=dktr6">
   <link rel="stylesheet" href="styles/desk-counts.css?v=dkn8">
   <link rel="stylesheet" href="styles/desk-costs.css?v=dkx1">
   <link rel="stylesheet" href="styles/desk-pouriq.css?v=dkq1">
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261226-212740</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261227-004928</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -580,10 +580,10 @@
 <script src="src/order-export.js?v=3"></script>
 <script src="src/data-tools.js?v=5"></script>
 <script src="src/file-import.js?v=4"></script>
-<script src="src/item-save.js?v=4"></script>
+<script src="src/item-save.js?v=5"></script>
 <script src="src/vendor-panel.js?v=2"></script>
 <script src="src/inventory-panel.js?v=2"></script>
-<script src="src/pour-iq-chip.js?v=1"></script>
+<script src="src/pour-iq-chip.js?v=2"></script>
 <script src="src/render.js?v=8"></script>
 <script src="src/copy-prices.js?v=2"></script>
 <script src="src/apariencia.js?v=3"></script>
@@ -599,14 +599,15 @@
 <!-- Saltar la semana sin contar: antes que toast-usage (el LIVE sigue el
      salto hacia atrás) y que mobile-home (su tarjeta). -->
 <script src="src/count-skip.js?v=sk3"></script>
-<script src="src/focus-stats.js?v=cm7"></script>
+<script src="src/focus-stats.js?v=cm8"></script>
 <script src="src/toast.js?v=t7"></script>
 <script src="src/empty-state.js"></script>
 <script src="src/inventory-row.js?v=ir1"></script>
 <script src="src/inventory-realtime.js?v=rt8"></script>
-<script src="src/inventory-cloud.js?v=account-wjm-5"></script>
-<script src="src/par-intelligence.js?v=tienda2"></script>
-<script src="src/par-intelligence-section.js?v=3"></script>
+<script src="src/inventory-cloud.js?v=account-wjm-6"></script>
+<script src="src/par-paso.js?v=pp1"></script>
+<script src="src/par-intelligence.js?v=tienda7"></script>
+<script src="src/par-intelligence-section.js?v=4"></script>
 <!-- El logo dibujado, para PDF y canvas. Va antes que los dos que lo
      usan: email-order y email-cost-report. -->
 <script src="src/brand-logo.js?v=bl1"></script>
@@ -626,7 +627,10 @@
 <script src="src/item-edit.js?v=ie3"></script>
 <script src="src/weekly-cycle.js?v=wc14"></script>
 <script src="src/count-session.js?v=cnt22"></script>
-<script src="src/count-panel.js?v=cp17"></script>
+<!-- La línea punteada de cada zona: la pide count-panel al contar y la
+     guarda count-finish al cerrar. -->
+<script src="src/marcas-zona.js?v=mz1"></script>
+<script src="src/count-panel.js?v=cp18"></script>
 <script src="src/barcode-fix.js?v=bf5"></script>
 <script src="src/dialog.js?v=dlg3"></script>
 <!-- Undo restart de Counts (Axel, 2026-12-21): después de count-skip,
@@ -634,7 +638,7 @@
      mobile-counts y desk-counts, que lo pintan. -->
 <script src="src/deshacer-reinicio.js?v=dr1"></script>
 <script src="src/stock-in.js?v=si1"></script>
-<script src="src/add-to-order.js?v=ato6"></script>
+<script src="src/add-to-order.js?v=ato7"></script>
 <script src="src/dormant-items.js?v=dorm1"></script>
 <script src="src/zones.js?v=zon9"></script>
 <script src="src/settings-zones.js?v=zon2"></script>
@@ -649,7 +653,7 @@
      eventos que vienen: después de dev-panel, que hace la llamada de
      Refresh a TripleSeat. -->
 <script src="src/bar-packages.js?v=bp8"></script>
-<script src="src/eventos-pedido.js?v=ep11"></script>
+<script src="src/eventos-pedido.js?v=ep13"></script>
 <script src="src/toast-panel.js?v=tp3"></script>
 <script src="src/toast-pours.js?v=tp1"></script>
 <!-- Los licores de la casa (Settings › Toast › House spirits): antes que las
@@ -671,7 +675,7 @@
      Las pantallas se REGISTRAN en el armazon; no hay ninguna lista
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
-<script src="src/toast-usage.js?v=tu13"></script>
+<script src="src/toast-usage.js?v=tu14"></script>
 <script src="src/mobile-shell.js?v=msh44"></script>
 <!-- El fondo elegido, en el acto (2026-12-14). Antes sólo se ponía en el
      `load` y tras preguntarle a Supabase, y mientras tanto se veía la
@@ -703,11 +707,14 @@
 <script src="src/mobile-to-buy.js?v=tb10"></script>
 <script src="src/transfers.js?v=tr3"></script>
 <script src="src/live-stock.js?v=ls11g"></script>
-<script src="src/pedido.js?v=pd5"></script>
+<script src="src/pedido.js?v=pd6"></script>
 <script src="src/run-out.js?v=ro14"></script>
 <script src="src/home-orden.js?v=ho5"></script>
 <script src="src/live-cache.js?v=lc15"></script>
-<script src="src/sugerencia.js?v=sg9"></script>
+<script src="src/sugerencia.js?v=sg11"></script>
+<!-- El total sugerido y si lo pedido lo sigue, una sola regla. Antes que
+     mobile-orders. -->
+<script src="src/sugerido.js?v=su2"></script>
 <script src="src/perfil.js?v=pf1"></script>
 <script src="src/ritmo.js?v=rt1"></script>
 <script src="src/tendencias.js?v=td3"></script>
@@ -726,9 +733,9 @@
 <script src="src/count-export.js?v=2"></script>
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
-<script src="src/toast-sales.js?v=ts8e"></script>
+<script src="src/toast-sales.js?v=ts8f"></script>
 <script src="src/locaciones-hoy.js?v=lh6"></script>
-<script src="src/morning-report.js?v=mr8j"></script>
+<script src="src/morning-report.js?v=mr9a"></script>
 <script src="src/ventas-ano.js?v=va2"></script>
 <script src="src/mobile-sales.js?v=msl9"></script>
 <!-- La cabecera de producto que comparten la ficha de busqueda y la
@@ -746,27 +753,30 @@
 <script src="src/mobile-costs.js?v=mco4"></script>
 <!-- Pour·IQ en el teléfono (Axel, 2026-12-13): More › Pour·IQ, con la
      revisión una por una al frente. Lee y aplica con PourIqSection. -->
-<script src="src/mobile-pouriq.js?v=mpq5"></script>
+<script src="src/mobile-pouriq.js?v=mpq6"></script>
 <script src="src/product-hero.js?v=ph18"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
      del conteo de cierre y el tope de ±2 viven aqui y en ningun otro
      sitio. -->
-<script src="src/product-weeks.js?v=pw2"></script>
+<script src="src/product-weeks.js?v=pw3"></script>
 <script src="src/band-dock.js?v=dock21"></script>
 <script src="src/mobile-running-out.js?v=mro14"></script>
 <!-- TripleSeat: la semana de eventos en una pantalla (la abre la
      tarjeta del Home): antes de mobile-home, que la usa. -->
-<script src="src/mobile-tripleseat.js?v=mt5"></script>
+<script src="src/mobile-tripleseat.js?v=mt6"></script>
 <script src="src/mobile-locations.js?v=mlc5"></script>
 <!-- El "Do we have…" del Home que se escribe solo; lo despierta el Home. -->
 <script src="src/buscador-vivo.js?v=bviv1"></script>
-<script src="src/mobile-home.js?v=mh115"></script>
-<script src="src/mobile-trends.js?v=mtr5"></script>
-<script src="src/mobile-search.js?v=m40"></script>
+<script src="src/mobile-home.js?v=mh116"></script>
+<script src="src/mobile-trends.js?v=mtr6"></script>
+<script src="src/mobile-search.js?v=m41"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
-<script src="src/mobile-inventory.js?v=m30"></script>
-<script src="src/mobile-orders.js?v=m56"></script>
+<script src="src/mobile-inventory.js?v=m31"></script>
+<!-- Lo usado la semana pasada contra lo que se pide (Open): la cuenta. Usa
+     week, cycle, rest-paginado y sugerencia; antes que mobile-orders. -->
+<script src="src/semana-orden.js?v=so2"></script>
+<script src="src/mobile-orders.js?v=m62"></script>
 <script src="src/mobile-quick.js?v=mqk9"></script>
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
@@ -793,8 +803,10 @@
      registra /sw.js sólo al encenderlos. Después de mobile-notif. -->
 <script src="src/mobile-alerts.js?v=malr6"></script>
 <script src="src/count-resume.js?v=cnt12"></script>
-<script src="src/count-insight.js?v=cnt13"></script>
-<script src="src/count-finish.js?v=cnt28"></script>
+<script src="src/count-insight.js?v=cnt16"></script>
+<!-- "Did some arrive without an order?": lo pinta y lo aplica count-finish. -->
+<script src="src/conteo-sube.js?v=csu2"></script>
+<script src="src/count-finish.js?v=cnt30"></script>
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
@@ -907,7 +919,7 @@
 <script src="src/desk-locations.js?v=dklc2"></script>
 <!-- TripleSeat del escritorio: la sección (antes de desk-shell.js, que
      vigila las secciones al montar). Las cuentas, de eventos-pedido.js. -->
-<script src="src/desk-tripleseat.js?v=dktr6"></script>
+<script src="src/desk-tripleseat.js?v=dktr7"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
 <script src="src/desk-counts.js?v=dkn12"></script>
@@ -920,7 +932,7 @@
      #pourIqSection (la tabla de siempre sigue ahí, en ⋯ › Classic
      view). Los datos y el aplicar, de par-intelligence-section.js.
      Antes de desk-shell.js. -->
-<script src="src/desk-pouriq.js?v=dkq1"></script>
+<script src="src/desk-pouriq.js?v=dkq2"></script>
 <!-- Sales del escritorio: lo de toast-sales.js y las cuentas de
      mobile-sales.js (más arriba) en su .section-card. También antes de
      desk-shell.js. -->
@@ -952,7 +964,7 @@
 <script src="src/desk-shell.js?v=dk21"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh27"></script>
+<script src="src/desk-home.js?v=dkh28"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
 <script src="src/desk-alta.js?v=dal16"></script>

@@ -182,8 +182,63 @@
     return vs;
   }
 
+  // ── La semana pasada contra esta orden (Axel, 2026-12-27, lámina "Lo
+  // usado contra lo pedido", opción 1) ───────────────────────────────────
+  //
+  // Arriba de Open, lo usado la semana pasada, lo que se pide y lo que hay
+  // de todos los proveedores juntos; y en la tarjeta de cada uno, la misma
+  // comparación en una barra (la raya blanca es lo usado). La cuenta vive en
+  // semana-orden.js; aquí sólo se pinta. No cambia ninguna cantidad. Sin una
+  // semana de fiar, o sin nada pedido, no sale nada.
+  const SO = () => window.BarStockSemanaOrden;
+  function semanaDeOpen(vs) {
+    if (!SO()) return null;
+    SO().cargar().then(hay => { if (hay && _sec === 'open' && !_vendor && !_esc) refresh(); });
+    const pend = [];
+    for (const v of vs) for (const r of v.filas) pend.push({ item: r.item, vendor: v.nombre, n: cantidad(r) });
+    return SO().resumen(pend);
+  }
+  const ent = (n) => Math.round(num(n)).toLocaleString('en-US');
+  const uno1 = (n) => String(Math.round(num(n) * 10) / 10);
+  const usoYTendria = (f) => 'you used ' + uno1(f.usado) + ' and you’d have ' + uno1(f.tendra);
+  function semanaHtml(x) {
+    if (!x) return '';
+    const R = RT(), T = SO().TEXTO;
+    const li = (cls, ico, t) => `<div class="m-sv-r${cls}"><i class="ti ti-${ico}" aria-hidden="true"></i><span>${t}</span></div>`;
+    const nombres = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
+    // Al día siguiente del conteo ya se ha vendido: se dice de qué día es.
+    const viejo = R.diaNY() > R.masDias(x.contado, 1);
+    const todo = x.porMandar < 0.5;
+    const filas = [];
+    if (x.mandado > 0 && !todo) filas.push(li('', 'send', `<b>${ent(x.mandado)}</b> already sent (${esc(x.mandados.map(titular).join(', '))}), <b>${ent(x.porMandar)}</b> to go`));
+    filas.push(x.bien ? li(' bien', 'check', `<b>${esc(T.bien)}</b>`)
+      : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYTendria(f) + '.').join(' ')));
+    if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYTendria(x.cerca)}`));
+    if (x.fiestas) filas.push(li('', 'users', `Parties: <b>${ent(x.fiestas.pasada)}</b> guests last week, <b>${ent(x.fiestas.esta)}</b> this week`));
+    if (x.resto.n >= 0.5) {
+      const p = x.resto.vendors.slice(0, 3).map(v => esc(titular(v)));
+      if (x.resto.vendors.length > 3) p.push('other vendors');
+      if (x.resto.sinProveedor >= 0.5) p.push('items with no vendor');
+      filas.push(li('', 'dots', `Not in this total: ${ent(x.resto.n)} used from ${nombres(p) || 'other items'}`));
+    }
+    return `
+      <div class="m-trip-car m-sv" id="moSemana">
+        <div class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small></div>
+        <div class="m-tsc-cifs"><div><b>${ent(x.usado)}</b>used last week</div><div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
+        ${filas.join('')}
+      </div>`;
+  }
+  function barraHtml(b) {
+    if (!b) return '';
+    const T = Math.max(b.pide + b.hay, b.usado, 1) * 1.01, pc = (n) => (n / T * 100).toFixed(1) + '%';
+    return `<span class="m-sv-v"><span class="m-sv-b" aria-hidden="true"><i class="o" style="width:${pc(b.pide)}"></i><i class="h" style="width:${pc(b.hay)}"></i><u style="left:${pc(b.usado)}"></u></span>
+          <span class="m-sv-t"><span class="o"><b>${ent(b.pide)}</b> ordering</span><span class="h"><b>${ent(b.hay)}</b> on hand</span><span class="u"><b>${ent(b.usado)}</b> used${b.semanas === 2 ? ', 2 wks' : ''}</span></span>${
+      b.falta ? `<span class="m-sv-av">${esc(SO().TEXTO.mal)}. ${esc(b.falta.item)}: ${usoYTendria(b.falta)}.</span>` : ''}</span>`;
+  }
+
   function pintarResumen(host) {
     const vs = listaResumen();
+    const sem = semanaDeOpen(vs);
     const nLoop = puentes('LOOP').length;
     const total = vs.reduce((s, v) => s + v.total, 0);
 
@@ -196,7 +251,10 @@
       // Quick order también aquí (Axel, 2026-12-21, lámina "Quick order ·
       // always there, any vendor"): con nada que pedir era justo cuando
       // no salía, y un store run no espera a que algo baje del par.
+      // Con todo mandado, el resumen de la semana se queda arriba: es
+      // cuando está entero.
       host.innerHTML = `
+        ${semanaHtml(sem)}
         <div class="m-nada">
           <span class="m-nada-i${n.bien ? ' bien' : ''}">
             <i class="ti ${n.icono}" aria-hidden="true"></i>
@@ -223,8 +281,9 @@
            proveedor, que es donde se repasa antes de mandar. -->
       ${''}
       ${baseHtml()}
-      ${vs.map((v, i) => `
-        <button type="button" class="m-ordv${v.sinPrecio ? ' aviso' : ''}" data-v="${i}" style="--vc:${colorDe(v.nombre)}">
+      ${semanaHtml(sem)}
+      ${vs.map((v, i) => { const b = sem && v.filas.length ? sem.porVendor.get(String(v.nombre).toUpperCase()) : null; return `
+        <button type="button" class="m-ordv${v.sinPrecio ? ' aviso' : ''}${b ? ' con-sv' : ''}" data-v="${i}" style="--vc:${colorDe(v.nombre)}">
           ${logo(v.nombre)}
           <span class="m-ordv-l">
             <span class="m-ordv-n">${esc(v.nombre)}</span>
@@ -234,7 +293,8 @@
           </span>
           <b>${totalDe(v)}</b>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
-        </button>`).join('')}
+          ${barraHtml(b)}
+        </button>`; }).join('')}
       ${botonRun()}`;
     engancharRun(host);
 
@@ -336,6 +396,7 @@
   // y el horario del proveedor leídos: la primera vez se piden y, al
   // llegar, se repinta UNA vez (si no, cada pintado pediría otro).
   const S = () => window.BarStockSugerencia;
+  const SU = () => window.BarStockSugerido;
   const _sugListo = new Set();
   function prepararSugerencia(vendor) {
     if (!S() || _sugListo.has(vendor)) return;
@@ -343,27 +404,65 @@
     S().preparar(vendor).then(() => { if (_vendor === vendor) repintar(); }).catch(() => {});
   }
   const sugerencia = (r) => (S() && _sugListo.has(r.vendor) ? S().para(r) : null);
+  // El número entero de una fila, con sus partes (sugerido.de): el único
+  // que enseñan la línea, los bloques y lo que está en su par. Lo de su
+  // proveedor (ventana, eventos, semanas, lo que faltó) se prepara una vez
+  // por pintado (pintarDetalle); con otro proveedor, al momento.
+  let _cx = null;
+  const entero = (r) => (sugerencia(r) ? SU().de(r, _cx && _cx.vendor === r.vendor ? _cx : undefined) : null);
+  // Lo que pone un Add y si ya está: el número entero, sin bajar lo que ya
+  // hay. Sin sugerencia (sin horario o sin uso conocido) sólo queda lo de
+  // más del bloque, sobre lo que ya lleva la línea.
+  function meta(r, n) {
+    const q = cantidad(r), d = entero(r);
+    const t = d ? d.total : n;
+    return { q, total: t, objetivo: d ? Math.max(q, t) : q + n, cubierto: q >= t };
+  }
+  const yaOk = (l) => `<i class="m-ord-ev-ok" title="${l.q > 0 ? 'In this order' : 'What’s on hand covers it'}">✓</i>`;
+  const anade = (ls) => ls.reduce((t, l) => t + Math.max(0, l.objetivo - l.q), 0);
   function sugHtml(r, q, puede) {
     const sg = sugerencia(r);
     if (!sg) return '';
-    // Lo de los eventos va dentro (2026-11-29): sin eso, tras "Add" del
-    // bloque de eventos la línea decía "Use 6" y ese botón lo deshacía.
-    // Lo de las Busy weeks y la reserva de más (fase 3, 2026-12-14),
-    // igual: "Use" es el total.
-    const ev = _evN.get(r.item) || 0, fi = _fiN.get(r.item) || 0;
-    const cu = _cuN.get(r.item), cuN = cu ? cu.n : 0;
-    // Lo que está subiendo, o su temporada que empieza (Trends).
-    const tr = _trN.get(r.item), trN = tr ? tr.n : 0;
-    const pedir = num(sg.pedir) + ev + fi + cuN + trN;
-    // La cuenta entera a la vista (Axel, 2026-11-30): la versión corta con
-    // la cuenta detrás de una ⓘ (L2) duró un despliegue; "sí necesito la
-    // sugerencia anterior".
-    return `<div class="m-ord-sg"><span>Suggested <b>${esc(n2(sg.pedir))}</b>${ev ? ` <b>+ ${ev} for events</b>` : ''}${
-      fi ? ` <b class="m-ord-fi">+ ${fi} for ${esc(_fiNombre)}</b>` : ''}${
-      cuN ? ` <b class="m-ord-cu">+ ${cuN} extra cushion</b>` : ''}${
-      trN ? ` <b class="m-ord-tr">+ ${trN} ${tr.tipo === 'sube' ? 'rising' : 'for its season'}</b>` : ''} &middot; ${esc(sg.texto)}</span>${
-      puede && pedir !== q ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${esc(n2(pedir))}</button>` : ''}</div>${
-      cuN ? `<div class="m-ord-cuw"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${esc(RT().textoColchon(cu, r.vendor))}</div>` : ''}`;
+    // Todo va dentro (los eventos, las Busy weeks, la reserva de más y lo
+    // que sube): "Use" es el total, el mismo que pone cualquier Add de esta
+    // pantalla y el de Trends (sugerido.de, 2026-12-26).
+    const d = entero(r), pedir = d.total;
+    // Cómo se lee (Axel, 2026-12-26: "pulir esa sugerencia a que sea más
+    // como la que pusiste en develop"): el total delante, que es lo que
+    // pone "Use", y debajo de dónde sale, una razón por renglón con su
+    // palabra. Antes era una frase seguida ("Suggested 4 + 2 extra cushion
+    // + 1 rising · to last…") y el total sólo estaba en el botón. La cuenta
+    // entera sigue a la vista (2026-11-30): "sí necesito la sugerencia".
+    //
+    // Pedir lo sugerido o algo más cuenta como seguirla (sugerido.juzgar):
+    // la franja pasa a verde y no vuelve a ofrecer nada. Si es mucho más,
+    // en ámbar, lo dice; la cantidad no se toca.
+    const j = SU().juzgar(q, pedir), n = esc(n2(pedir));
+    const usar = puede && pedir > 0 && j !== 'bien'
+      ? `<button type="button" class="m-ord-use" data-use="${master().indexOf(r)}" data-n="${pedir}">Use ${n}</button>` : '';
+    const titulo = j === 'mucho' ? 'That’s a lot: ' + (pedir > 0 ? esc(n2(q - pedir)) + ' over the suggested ' + n : 'none suggested')
+      : pedir <= 0 ? 'None suggested'
+      : j === 'bien' ? '<i class="ti ti-check" aria-hidden="true"></i> Covers the suggested ' + n
+      : 'Suggested ' + n + (pedir === 1 ? ' bottle' : ' bottles');
+    const cuenta = sg.texto.replace(/^short this week · /, '');
+    const corto = /^short this week · /.test(sg.texto);
+    return `<div class="m-ord-sg m-ord-un${j === 'mucho' ? ' mucho' : j === 'bien' && pedir > 0 ? ' bien' : ''}"><span><b class="m-ord-un-n">${titulo}</b>${
+      pedir > 0 ? '<b>' + esc(n2(sg.pedir)) + '</b> ' + esc(cuenta) : esc(cuenta.replace(/^to last/, 'What’s on hand is enough to last'))}${
+      corto ? '<span class="m-ord-mas">Short this week: it runs out before this order arrives</span>' : ''}${
+      partes(d)}</span>${usar}</div>`;
+  }
+
+  // De dónde sale el número: la frase de siempre, y una razón por renglón
+  // de lo que va de más. En la línea y en lo que está en su par.
+  const porque = (d) => d.total === d.base ? d.sg.texto
+    : d.sg.texto.replace(/to last/, num(d.base) > 0 ? n2(d.base) + ' to last' : 'what’s on hand is enough to last');
+  function partes(d) {
+    const cu = d.cu, tr = d.tr;
+    const mas = (k, cls, t) => (k ? `<span class="m-ord-mas"><b class="${cls}">+ ${esc(n2(k))}</b> ${esc(t)}</span>` : '');
+    return mas(d.eventos, 'm-ord-evn', 'for the events before the next order') +
+      mas(d.fiestas, 'm-ord-fi', 'for ' + _fiNombre) +
+      mas(d.colchon, 'm-ord-cu', 'extra cushion: it ran short ' + (cu && cu.veces > 1 ? cu.veces + ' times, last on ' : 'on ') + (cu ? RT().diaLargo(cu.ultima.d) : '')) +
+      mas(d.sube, 'm-ord-tr', tr && tr.tipo === 'sube' ? 'because it’s rising' : 'because its season is starting');
   }
 
   // ── Lo aprendido de este restaurante (fase 3, Axel 2026-12-14) ─────
@@ -387,18 +486,9 @@
       .then(() => { _rtListo = true; _rtPidiendo = false; if (_vendor) repintar(); })
       .catch(() => { _rtPidiendo = false; });
   }
-  let _fiN = new Map(), _cuN = new Map(), _fiNombre = '';
+  let _fiNombre = '';
   // El enlace a Busy weeks, sólo a quien puede abrir Settings › Delivery.
   const puedeAjustes = () => { const G = window.BarStockGuest; return !G || !G.puede || G.puede('ajustes_locacion'); };
-  function reservaDe(v) {
-    const m = new Map();
-    const p = RT() && _rtListo ? RT().perfil() : null;
-    if (!p) return m;
-    const x = RT().colchonExtra(p, v.nombre);
-    if (!x.size) return m;
-    for (const r of v.filas) { const c = x.get(RT().norm(r.item)); if (c) m.set(r.item, c); }
-    return m;
-  }
   function fiestasDe(v) {
     if (!RT() || !_rtListo || !S() || !S().ventana || !_sugListo.has(v.nombre)) return null;
     const w = S().ventana(v.nombre);
@@ -411,10 +501,7 @@
       if (!sg) continue;
       const mas = RT().extraFiesta(sg.semanal, fs), n = Math.round(mas);
       if (n < 1) continue;
-      const cu = _cuN.get(r.item);
-      const base = num(sg.pedir) + (_evN.get(r.item) || 0) + (cu ? cu.n : 0), q = cantidad(r);
-      lineas.push({ r, i: master().indexOf(r), producto: r.item, uso: num(sg.uso), mas, n,
-        objetivo: Math.max(q, base) + n, cubierto: q >= base + n });
+      lineas.push(Object.assign({ r, i: master().indexOf(r), producto: r.item, uso: num(sg.uso), mas, n }, meta(r, n)));
     }
     return { w, fiestas: fs, lineas };
   }
@@ -438,7 +525,7 @@
           <div class="m-ord-ev-th"><span>From ${esc(vendor)}</span> <span>${esc(col)}</span> <span>Busier</span> <span>Extra</span></div>
           ${x.lineas.map(l => `
           <div class="m-ord-ev-f"><b>${esc(l.producto)}</b> <span>${uno(l.uso)}</span> <span>+${uno(l.mas)}</span> <span class="m-ord-ev-x"><em>+${l.n}</em> ${
-            l.cubierto ? '<i class="m-ord-ev-ok" title="In this order">✓</i>' : puede
+            l.cubierto ? yaOk(l) : puede
               ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}</span></div>`).join('')}
         </div>` : `
         <small class="m-ord-ev-p">Nothing on this order sells enough for it to add a bottle.</small>`;
@@ -450,7 +537,7 @@
           <small class="m-ord-ev-p">${esc(p)}</small></div>
         ${cuerpo}
         ${puede && faltan.length ? `<button type="button" class="m-ord-use m-ord-ev-todo" data-evtodo="${esc(JSON.stringify(faltan.map(l => [l.i, l.objetivo])))}">Add all ${
-          faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
+          anade(faltan)}</button>` : ''}
         ${_esc || !puedeAjustes() ? '' : '<button type="button" class="m-ord-ev-ver" data-busyver>Busy weeks ›</button>'}
       </div>`;
   }
@@ -471,7 +558,6 @@
     TR().cargar().then(() => { _trListo = true; _trPidiendo = false; if (_vendor && TR().guardado()) repintar(); })
       .catch(() => { _trPidiendo = false; });
   }
-  let _trN = new Map();
   function tendenciasDe(v, fuera) {
     if (!TR() || !TR().guardado() || !_sugListo.has(v.nombre)) return null;
     const no = new Set(fuera), sube = [], temporada = [];
@@ -480,13 +566,11 @@
       const sg = sugerencia(r);
       const x = sg ? TR().extraDe(r, sg) : null;
       if (!x || x.n == null) continue;
-      const cu = _cuN.get(r.item), q = cantidad(r);
       // La reserva de más ya es margen para lo mismo: no se suma dos veces.
-      const n = Math.max(0, x.n - (cu ? cu.n : 0));
+      const n = entero(r).sube;
       if (!n && x.tipo === 'temporada') continue;
-      const base = num(sg.pedir) + (_evN.get(r.item) || 0) + (_fiN.get(r.item) || 0) + (cu ? cu.n : 0);
-      (x.tipo === 'sube' ? sube : temporada).push({ r, i: master().indexOf(r), producto: r.item, tipo: x.tipo, n, q,
-        siempre: x.siempre, ahora: x.ahora, u: x.u, t: x.t, objetivo: Math.max(q, base) + n, cubierto: q >= base + n });
+      (x.tipo === 'sube' ? sube : temporada).push(Object.assign({ r, i: master().indexOf(r), producto: r.item, tipo: x.tipo, n,
+        siempre: x.siempre, ahora: x.ahora, u: x.u, t: x.t }, meta(r, n)));
     }
     sube.sort((a, b) => (b.u.veces || 99) - (a.u.veces || 99));
     return sube.length || temporada.length ? { sube, temporada } : null;
@@ -639,15 +723,12 @@
   // veces. El par no se toca. Sin cifras de la locación, sin bloque.
   const EP = () => window.BarStockEventosPedido;
   let _ev = null, _evT = 0, _evPidiendo = false;
-  // Lo de los eventos de cada producto del proveedor abierto, para que la
-  // sugerencia de su línea lo cuente (lo pone pintarDetalle).
-  let _evN = new Map();
   function prepararEventos() {
     if (!EP() || _evPidiendo || (_ev && Date.now() - _evT < 15 * 60 * 1000)) return;
     _evPidiendo = true;
-    // 16 días: la siguiente entrega de un proveedor semanal puede caer a
-    // dos semanas de hoy.
-    EP().proximos({ dias: 16 }).then(r => { _ev = r; _evT = Date.now(); _evPidiendo = false; if (_vendor) repintar(); })
+    // Los lee sugerido.js, para que su número y este bloque salgan de los
+    // mismos eventos.
+    SU().eventos().then(r => { _ev = r; _evT = Date.now(); _evPidiendo = false; if (_vendor) repintar(); })
       .catch(() => { _evPidiendo = false; });
   }
   function eventosDe(vendor) {
@@ -665,9 +746,7 @@
     prepararTodos();
     const lineas = pp.lineas.map(l => {
       const r = filas.find(x => x.item === l.producto);
-      const sg = sugerencia(r);
-      const base = sg ? num(sg.pedir) : 0, q = cantidad(r);
-      return Object.assign({ r, i: master().indexOf(r), objetivo: Math.max(q, base) + l.n, cubierto: q >= base + l.n }, l);
+      return Object.assign({ r, i: master().indexOf(r) }, meta(r, l.n), l);
     });
     return { w, pp, eventos: pp.eventos, sinMedir: pp.sinMedir, lineas, otros: eventosOtros(vendor) };
   }
@@ -707,8 +786,10 @@
     const pl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
     const dias = x.pp.dias || 7;
     const usual = aprox((x.pp.invitadosSemana || 0) * dias / 7);
-    const sinInv = x.sinMedir.reduce((t, e) => t + e.invitados, 0);
     const uno = (n) => (Number(n) || 0).toFixed(1);
+    // "Lo cubre la orden de siempre" sólo se dice de los que tienen cifras
+    // (Axel, 2026-12-26); de los demás, el aviso de eventos-pedido.avisos.
+    const medidos = x.eventos.length;
     const cuerpo = x.lineas.length ? `
         <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; ${inv} guests</div>
           <small class="m-ord-ev-p">${dias === 7 ? 'Usual week' : 'Usually, in ' + dias + ' days,'} ≈${usual} event guests, already in your order. Only what's above it is extra.</small></div>
@@ -716,19 +797,19 @@
           <div class="m-ord-ev-th"><span>From ${esc(vendor)}</span> <span>Events</span> <span>Usual</span> <span>Extra</span></div>
           ${x.lineas.map(l => `
           <div class="m-ord-ev-f"><b>${esc(l.producto)}</b> <span>${uno(l.eventos)}</span> <span>${uno(l.tipico)}</span> <span class="m-ord-ev-x"><em>+${l.n}</em> ${
-            l.cubierto ? '<i class="m-ord-ev-ok" title="In this order">✓</i>' : puede
+            l.cubierto ? yaOk(l) : puede
               ? `<button type="button" class="m-ord-use m-ord-ev-add" data-use="${l.i}" data-n="${l.objetivo}">Add</button>` : ''}</span></div>`).join('')}
         </div>` : `
-        <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; nothing extra from ${esc(vendor)}</div>
-          <small class="m-ord-ev-p">Your usual order covers what they take from ${esc(vendor)}.</small></div>`;
+        <div><div class="m-ord-ev-h">${pl(nEv, 'event')} &middot; ${medidos ? 'nothing extra from ' + esc(vendor) : inv + ' guests'}</div>${medidos ? `
+          <small class="m-ord-ev-p">Your usual order covers what ${medidos === nEv ? 'they take' : medidos === 1 ? 'the other one takes' : 'the other ' + medidos + ' take'} from ${esc(vendor)}.</small>` : ''}</div>`;
     return `
       <div class="m-ord-pte m-ord-ev">
         <div class="m-ord-ev-k"><img class="m-ord-ev-logo" src="assets/brands/tripleseat.png" width="800" height="200" alt="TripleSeat"><span>${
           esc(diaCorto(x.w.desde))} → ${esc(diaCorto(x.w.hasta))}</span></div>
         ${cuerpo}
-        ${x.sinMedir.length ? `<small class="m-ord-ev-sin">${pl(x.sinMedir.length, 'event')} with a bar not recognized · ${sinInv} guests</small>` : ''}
+        ${EP().avisos(x.sinMedir).map(t => `<small class="m-ord-ev-sin">${esc(t)}</small>`).join('')}
         ${puede && faltan.length ? `<button type="button" class="m-ord-use m-ord-ev-todo" data-evtodo="${esc(JSON.stringify(faltan.map(l => [l.i, l.objetivo])))}">Add all ${
-          faltan.reduce((t, l) => t + l.n, 0)}</button>` : ''}
+          anade(faltan)}</button>` : ''}
         ${x.otros.length ? `<small class="m-ord-ev-o">Other vendors: ${x.otros.map(o => `<b>${esc(o.vendor)} +${o.n}</b>`).join(' &middot; ')}</small>` : ''}
         <button type="button" class="m-ord-ev-ver" data-evver>See the ${pl(nEv, 'event')} ›</button>
       </div>`;
@@ -742,9 +823,9 @@
     return master().filter(r => r && r.vendor === v.nombre && !dentro.has(r) && !no.has(r) &&
       !(r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined && Number(r.orderOverride) === 0) &&
       !(hay('isRowPlaced') && window.isRowPlaced(r)))
-      .map(r => ({ r, sg: sugerencia(r) }))
-      .filter(x => x.sg && x.sg.pedir > 0)
-      .sort((a, b) => b.sg.pedir - a.sg.pedir);
+      .map(r => ({ r, d: entero(r) }))
+      .filter(x => x.d && x.d.total > 0)
+      .sort((a, b) => b.d.total - a.d.total);
   }
 
   function pintarDetalle(host) {
@@ -757,19 +838,14 @@
     const fuera = excluidas(v.nombre);
     prepararSugerencia(v.nombre);
     prepararEventos();
-    const evx = eventosDe(v.nombre);
-    _evN = new Map(evx ? evx.lineas.map(l => [l.producto, l.n]) : []);
-    // Fase 3: la reserva de más antes que las Busy weeks (lo de las
-    // semanas se suma encima de todo lo demás para su "Add").
     prepararRitmo();
-    _cuN = reservaDe(v);
-    const fix = fiestasDe(v);
-    _fiN = new Map(fix ? fix.lineas.map(l => [l.producto, l.n]) : []);
-    _fiNombre = fix ? (fix.fiestas.length === 1 ? fix.fiestas[0].nombre : 'busy weeks') : '';
-    // Trends, lo último: su "Add" se suma encima de todo lo demás.
     prepararTendencias();
+    // Lo de este proveedor, una vez para todo el pintado (sugerido.js).
+    _cx = SU() && SU().contexto ? SU().contexto(v.nombre) : null;
+    const evx = eventosDe(v.nombre);
+    const fix = fiestasDe(v);
+    _fiNombre = fix ? (fix.fiestas.length === 1 ? fix.fiestas[0].nombre : 'busy weeks') : '';
     const trx = tendenciasDe(v, fuera);
-    _trN = new Map(trx ? trx.sube.concat(trx.temporada).filter(l => l.n).map(l => [l.producto, l]) : []);
     const extra = noEnLaOrden(v, fuera);
 
     // El mismo orden que el escritorio: lo más urgente arriba. Repasar
@@ -816,16 +892,16 @@
 
       ${extra.length ? `
         <div class="m-ord-k">Not on this order &middot; BarStock would add ${extra.length}</div>
-        ${extra.map(({ r, sg }) => {
+        ${extra.map(({ r, d }) => {
           const i = master().indexOf(r);
           return `
             <div class="m-ord-l m-ord-extra" data-i="${i}">
               <div class="m-ord-l-top">
                 <span class="m-ord-l-n">${esc(r.item)}</span>
-                <button type="button" class="m-ord-use m-ord-add-sg" data-use="${i}" data-n="${sg.pedir}">Add ${esc(n2(sg.pedir))}</button>
+                <button type="button" class="m-ord-use m-ord-add-sg" data-use="${i}" data-n="${d.total}">Add ${esc(n2(d.total))}</button>
               </div>
               <div class="m-ord-l-s">${n2(r.onHand)} of ${n2(r.suggested)} on hand &middot; ${num(r.onHand) > num(r.suggested) ? 'above' : 'at'} par</div>
-              <div class="m-ord-why">${esc(sg.texto)}</div>
+              <div class="m-ord-why">${esc(porque(d))}${partes(d)}</div>
             </div>`;
         }).join('')}` : ''}
 

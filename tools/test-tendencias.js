@@ -179,7 +179,7 @@ function telefono(trends, o) {
   v.idas = [];
   v.BarStockMobile = Object.assign({ register(d) { pant[d.id] = d; }, refrescarBadges() {}, ir(x) { v.idas.push(x); }, volver() { v.idas.push('<'); } }, require('./lib-cabecera'));
   v.BarStockMobileSearch = { abrirItem: (x) => v.idas.push('item ' + x) };
-  for (const f of ['tendencias', 'mobile-trends', 'mobile-orders', 'mobile-tabs']) v.eval(leer('src/' + f + '.js'));
+  for (const f of ['tendencias', 'mobile-trends', 'sugerido', 'mobile-orders', 'mobile-tabs']) v.eval(leer('src/' + f + '.js'));
   v.document.dispatchEvent(new v.Event('DOMContentLoaded'));
   const host = (id) => { const h = v.document.createElement('div'); h.className = 'm-screen on'; h.dataset.screen = id; v.document.body.appendChild(h); return h; };
   return { v, pant, host, T: v.BarStockTendencias };
@@ -301,7 +301,7 @@ grupo('la orden: el bloque verde');
   prueba('un bloque, con lo de ese proveedor', !!bl && h.querySelectorAll('.m-ord-tr-b').length === 1 && /Rising now\s*since Dec 7 1 product from LOOP sells far above its usual/.test(txt(bl)), txt(bl));
   prueba('Usual, Now y Extra', /Bulleit Bourbon 0\.8 3 \+2 Add/.test(txt(bl)), txt(bl));
   const l = Array.from(h.querySelectorAll('#moList .m-ord-l')).find(x => /Bulleit/.test(txt(x)));
-  prueba('la línea: "Suggested 1 + 2 rising" y Use 3', /Suggested 1 \+ 2 rising ·/.test(txt(l)) && /Use 3/.test(txt(l)), txt(l));
+  prueba('la línea: "Suggested 3 bottles", 1 y "+ 2 because it’s rising", y Use 3', /Suggested 3 bottles ?1 to last.*\+ 2 because it’s rising/.test(txt(l)) && /Use 3/.test(txt(l)), txt(l));
   prueba('las demás líneas, como siempre', !/rising/.test(txt(Array.from(h.querySelectorAll('#moList .m-ord-l')).find(x => /Woodford/.test(txt(x))))));
   prueba('nada cambió solo', v.guardados.length === 0);
   bl.querySelector('[data-use]').click(); await esperar(5);

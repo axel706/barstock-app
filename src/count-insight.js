@@ -300,7 +300,7 @@
   function invalidate() { _cache = null; }
 
   window.BarStockCountInsight = {
-    analizar, invalidate,
+    analizar, invalidate, historial,
     MIN_SEMANAS, ALTA_ROTACION, DESVIO_ABS, DESVIO_REL
   };
 })();

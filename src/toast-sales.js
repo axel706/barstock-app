@@ -288,7 +288,7 @@
     if (_datos && _de === hoy && Date.now() - _en < VIVO_MS) return Promise.resolve(_datos);
     if (_pidiendo) return _pidiendo;
     _pidiendo = U.ventasDesde(sumarDias(hoy, -DIAS_HISTORIA)).then(h => {
-      const base = { productos: h.productos, ventas: h.ventas, dias: h.dias, hoy };
+      const base = { productos: h.productos, ventas: h.ventas, dias: h.dias, hoy, tamanos: h.entrada && h.entrada.tamanos };
       _datos = Object.assign({ hoy, base }, resumir(base));
       _en = Date.now(); _de = hoy;
       return _datos;
@@ -378,6 +378,18 @@
   // guardado para que la próxima lectura lo traiga.
   function olvidar() { _datos = null; _en = 0; _de = ''; }
   if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('toastSalesUpdated', olvidar);
+
+  // Lo sumado con el inventario guardado en el teléfono puede llevar un
+  // tamaño de botella viejo: si el de la base trae otro, lo guardado se
+  // olvida en vez de quedarse media hora. Sólo si cambió un tamaño: un
+  // conteo avisa muchas veces y no cambia ninguno.
+  function tamanoCambio() {
+    const U = window.BarStockToastUsage, a = _datos && _datos.base && _datos.base.tamanos;
+    if (!a || !U || !U.tamanosDe) return;
+    const b = U.tamanosDe();
+    if (Object.keys(b).some(k => (Number(a[k]) || 0) !== (Number(b[k]) || 0))) olvidar();
+  }
+  if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', tamanoCambio);
 
   window.BarStockToastSales = { resumir, masVendido, fuera, semanaDe, ahora, MIN_MUESTRAS, SEMANA, semanaConHoy, sincronizarHoy,
     semanaCal, semanasAtras, etiquetaSemana,

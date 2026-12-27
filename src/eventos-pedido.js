@@ -242,6 +242,43 @@
         : n + " couldn't be read" + (cod ? ': TripleSeat answered ' + cod + '.' : '.') };
   }
 
+  // ── La barra que se reconoce pero no tiene cifras ───────────────────
+  // Axel, 2026-12-26, con Cosmopolitan, Uptown y Luxe Brunch de Will's &
+  // Bill's: extra() no les suma nada porque nunca se midieron, y la orden
+  // decía "a bar not recognized" (sí se reconoce) y "Your usual order
+  // covers…" (no se sabe). Sin inventar botellas ("un estimado de 2
+  // botellas no me ayuda en absolutamente nada"), se avisa. Sólo donde la
+  // locación tiene cifras: donde no hay ninguna ya lo dicen las pantallas.
+  function sinNumero(locacion, e) {
+    const C = B().CONSUMO && B().CONSUMO[Number(locacion)];
+    return !!(C && e && e.paquete && !C.paquetes[e.paquete.clave]);
+  }
+  // Los sinMedir de extra(), con sus palabras: los que no tienen cifras,
+  // cada uno con su día y sus invitados, y los que de verdad no se
+  // reconocen. Una frase por cosa, o ninguna.
+  // `fin`: qué hacer, según la pantalla que lo dice.
+  function avisos(sinMedir, fin) {
+    const l = sinMedir || [], sin = l.filter(e => e.paquete), no = l.filter(e => !e.paquete);
+    const out = [];
+    if (sin.length) {
+      const ns = sin.map(e => corto(e.paquete) + ' (' + diaSem(e.dia) + ' ' + Number(String(e.dia).slice(8, 10)) + ', ' + e.invitados + ' guests)');
+      out.push('No numbers yet for ' + (ns.length > 1 ? ns.slice(0, -1).join(', ') + ' and ' + ns[ns.length - 1] : ns[0]) + '. ' + (fin || 'Check this order by hand.'));
+    }
+    if (no.length) out.push(no.length + ' event' + (no.length === 1 ? '' : 's') + ' with a bar not recognized · ' + no.reduce((t, e) => t + e.invitados, 0) + ' guests');
+    return out;
+  }
+
+  // El pie de la pantalla TripleSeat cuando no hay nada de más, en el
+  // teléfono y en el escritorio (extra() de la semana): que la orden de
+  // siempre lo cubre sólo se dice de los eventos con cifras.
+  function sinExtra(x) {
+    const sin = x.sinMedir || [], con = (x.medidos || []).length;
+    if (!sin.length) return { titulo: 'Nothing extra', texto: 'A usual week of events, and the usual order already covers it.', avisos: [] };
+    const av = avisos(sin, 'Check your orders by hand.');
+    if (con) return { titulo: 'Nothing extra', texto: 'The usual order already covers the events that have numbers.', avisos: av };
+    return { titulo: 'Extra not known yet', texto: '', avisos: av };
+  }
+
   // Refresh: le pide al servidor que vuelva a leer TripleSeat (él decide
   // si la última carga es tan reciente que no hace falta) y olvida lo
   // leído aquí. Devuelve lo que contestó.
@@ -255,7 +292,7 @@
     return r || { ok: false, error: 'TripleSeat did not answer.' };
   }
 
-  const api = { proximos, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, etiqueta, corto, delEvento, esLicor, incluye,
+  const api = { proximos, refrescar, extra, semana, sinLeer, paqueteDe, paraProveedor, sinNumero, avisos, sinExtra, etiqueta, corto, delEvento, esLicor, incluye,
     _espera: 800, _olvidar: () => memo.clear() };
   window.BarStockEventosPedido = api;
 })();

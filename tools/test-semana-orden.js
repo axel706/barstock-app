@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+/*
+ * ── La semana pasada contra esta orden ────────────────────────────────
+ *
+ * src/semana-orden.js y su tarjeta en Orders › Open (Axel, 2026-12-27,
+ * lámina "Lo usado contra lo pedido", opción 1). Lo que se protege:
+ *   1. Qué semana vale, y que sin una de fiar no hay número (conteo
+ *      saltado, semana sin contar, salto, conteo que no cuadra).
+ *   2. Mandar una orden no cambia el total.
+ *   3. El aviso mira producto por producto, no el total.
+ *   4. Dos semanas en la barra de quien se pide cada dos.
+ *   5. Lo de fuera del total se dice, y nada se cuenta dos veces.
+ *   6. Funciona sin Toast y sin TripleSeat, con dos lecturas y ninguna
+ *      escritura, y no se repiten.
+ *   7. Lo que pinta mobile-orders.
+ *
+ * Sin jsdom: los módulos corren en un contexto de vm.
+ *   node tools/test-semana-orden.js
+ */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const RAIZ = path.join(__dirname, '..');
+let ok = 0, mal = 0;
+const prueba = (n, c, d) => { if (c) { ok++; console.log('  ok   ' + n); } else { mal++; console.log('  MAL  ' + n + (d !== undefined ? '   → ' + d : '')); } };
+const grupo = (t) => console.log('\n' + t);
+const leer = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+
+function app(o) {
+  o = o || {};
+  const w = { console: { warn() {} }, Math, JSON, Intl, Promise, Map, Set, String, Number, encodeURIComponent };
+  const AHORA = new Date(o.ahora || '2026-12-21T10:30:00').getTime();
+  w.Date = class extends Date { constructor(...a) { a.length ? super(...a) : super(AHORA); } static now() { return AHORA; } };
+  w.window = w;
+  w.pedidas = [];
+  w.BARSTOCK_CONFIG = { LOCATION_NAME: 'Bar', SUPABASE_URL: 'http://x', SUPABASE_KEY: 'k' };
+  w.state = { master: o.master || [], orderHistory: o.ordenes || [] };
+  w.fetch = async (u, x) => { w.pedidas.push([(x && x.method) || 'GET', u]); return { ok: true, json: async () => (o.abierta ? [{ week_start: o.abierta }] : []) }; };
+  w.BarStockRest = { leerTodo: async (r) => { w.pedidas.push(['GET', r]); return r.startsWith('tripleseat') ? o.eventos || [] : o.filas || []; } };
+  w.BarStockInventoryCloud = { fetchLocationId: async () => 'loc' };
+  w.BarStockCycle = { startedAt: () => (o.reset === null ? null : new Date(o.reset || '2026-12-21T00:47:00')) };
+  w.BarStockWeeklyCycle = { estado: () => o.estado || 'done' };
+  if (o.ts) w.BarStockBarPackages = { locacionDe: () => 15361 };
+  if (o.salto) w.BarStockCountSkip = { modo: () => 'live' };
+  if (o.ciclos) w.BarStockSugerencia = { ciclo: (v) => o.ciclos[v] || 1 };
+  vm.createContext(w);
+  for (const m of ['week', 'semana-orden']) vm.runInContext(leer('src/' + m + '.js'), w, { filename: m });
+  return w;
+}
+const fila = (item, used, ws, mas) => Object.assign({ item_name: item, used, week_start: ws || '2026-12-14' }, mas);
+const d = (x) => new Date(x);
+
+(async () => {
+  const M = app().BarStockSemanaOrden;
+  grupo('1. Qué semana vale');
+  const base = { abierta: '2026-12-21', filas: [fila('A', 5)], hoy: d('2026-12-21T10:00:00'), reset: d('2026-12-21T00:47:00') };
+  const s1 = M.semanaDe(base);
+  prueba('la de justo antes del conteo, con sus fechas', s1 && s1.ws === '2026-12-14' && s1.fin === '2026-12-20' && s1.usado.get('A') === 5);
+  prueba('contado el domingo por la noche también', !!M.semanaDe(Object.assign({}, base, { hoy: d('2026-12-20T22:00:00'), reset: d('2026-12-20T19:00:00') })));
+  prueba('el domingo siguiente todavía vale', !!M.semanaDe(Object.assign({}, base, { hoy: d('2026-12-27T12:00:00') })));
+  prueba('el lunes siguiente sin contar, no', !M.semanaDe(Object.assign({}, base, { hoy: d('2026-12-28T09:00:00') })));
+  prueba('conteo saltado (dos semanas en una fila), no', !M.semanaDe(Object.assign({}, base, { filas: [fila('A', 9, '2026-12-07')] })));
+  prueba('el ciclo es más nuevo que lo contado, no', !M.semanaDe(Object.assign({}, base, { abierta: '2026-12-14', filas: [fila('A', 5, '2026-12-07')], hoy: d('2026-12-20T20:00:00'), reset: d('2026-12-20T19:00:00') })));
+  prueba('sin conteos, no', !M.semanaDe(Object.assign({}, base, { filas: [] })) && !M.semanaDe(Object.assign({}, base, { abierta: null })));
+  prueba('lo que subió sin entregas pasa del 25 %, no', !M.semanaDe(Object.assign({}, base, { filas: [fila('A', 10), fila('B', -3)] })));
+  const s2 = M.semanaDe(Object.assign({}, base, { filas: [fila('A', 10), fila('B', -1)] }));
+  prueba('si es poco, sí, y lo negativo no resta', s2 && s2.usado.get('A') === 10 && !s2.usado.has('B'));
+  prueba('un cierre corregido a mano manda', M.semanaDe(Object.assign({}, base, { filas: [fila('A', 9, null, { on_hand_start: 10, ordered: 2, on_hand_end_adjusted: 5 })] })).usado.get('A') === 7);
+
+  grupo('2. Mandar una orden no cambia el total');
+  const master = [{ item: 'Vodka', vendor: 'LOOP', onHand: 3 }, { item: 'Gin', vendor: 'LOOP', onHand: 40 }, { item: 'Vino', vendor: 'Wine Merchant', onHand: 20 },
+    { item: 'Ron', vendor: 'TRIAGE', onHand: 4 }, { item: 'Suelto', vendor: 'UNKNOWN', onHand: 1 }];
+  const sem = { ws: '2026-12-14', fin: '2026-12-20', abierta: '2026-12-21', usado: new Map([['Vodka', 4], ['Gin', 30], ['Vino', 25], ['Ron', 2], ['Suelto', 1], ['Borrado', 3]]), usado2: new Map([['Gin', 20]]) };
+  const P = [{ item: 'Vodka', vendor: 'LOOP', n: 6 }, { item: 'Vino', vendor: 'WINE MERCHANT', n: 10 }];
+  const antes = M.cuenta({ sem, master, pendiente: P });
+  const luego = M.cuenta({ sem, master, pendiente: [P[1]], mandado: [P[0]] });
+  prueba('usado, pide y hay son los mismos', antes.usado === 59 && antes.pide === 16 && antes.hay === 63 && ['usado', 'pide', 'hay'].every(k => antes[k] === luego[k]), JSON.stringify([antes.usado, antes.pide, antes.hay]));
+  prueba('y dice lo mandado y lo que falta', luego.mandado === 6 && luego.porMandar === 10 && luego.mandados.join() === 'LOOP' && antes.mandado === 0);
+  prueba('sin nada pedido no hay tarjeta', M.cuenta({ sem, master }) === null);
+
+  grupo('3. El aviso, producto por producto');
+  prueba('alcanza: "Enough…"', antes.bien && !antes.faltan.length && antes.cerca === null);
+  const usado = new Map([['Vodka', 16], ['Gin', 75]]);
+  const corto = M.cuenta({ sem: Object.assign({}, sem, { usado }), master: [master[0], { item: 'Gin', vendor: 'LOOP', onHand: 202 }], pendiente: [{ item: 'Gin', vendor: 'LOOP', n: 78 }] });
+  prueba('un total holgado no tapa la botella que falta', !corto.bien && corto.hay === 205 && corto.faltan[0].item === 'Vodka' && corto.faltan[0].tendra === 3, JSON.stringify(corto.faltan));
+  prueba('y sale en su proveedor', corto.porVendor.get('LOOP').falta.item === 'Vodka');
+  const cerca = M.cuenta({ sem: Object.assign({}, sem, { usado: new Map([['Vodka', 6.8], ['Gin', 75]]) }), master, pendiente: [{ item: 'Vodka', vendor: 'LOOP', n: 1 }, { item: 'Gin', vendor: 'LOOP', n: 40 }] });
+  prueba('uno solo justo se nombra sin cambiar el veredicto', cerca.bien && cerca.cerca.item === 'Vodka' && cerca.cerca.tendra === 4);
+  const casi = M.cuenta({ sem: Object.assign({}, sem, { usado: new Map([['Gin', 36]]) }), master: [{ item: 'Gin', vendor: 'LOOP', onHand: 0 }], pendiente: [{ item: 'Gin', vendor: 'LOOP', n: 35 }] });
+  prueba('35 para 36 no se nombra', casi.bien && !casi.cerca);
+  const tr = M.cuenta({ sem: Object.assign({}, sem, { usado }), master: [master[0], master[1]], pendiente: [{ item: 'Gin', vendor: 'LOOP', n: 78 }], entro: [{ item: 'Vodka', vendor: 'TRANSFER', n: 13 }] });
+  prueba('lo recibido por transfer cubre, pero no es pedido', tr.bien && tr.pide === 78);
+
+  grupo('4. Cada dos semanas');
+  const dos = M.cuenta({ sem, master, pendiente: P, ciclo: (v) => (v === 'LOOP' ? 2 : 1) });
+  prueba('su barra lleva las dos', dos.porVendor.get('LOOP').usado === 54 && dos.porVendor.get('LOOP').semanas === 2);
+  prueba('el total sigue siendo de una', dos.usado === 59 && dos.porVendor.get('WINE MERCHANT').semanas === 1);
+
+  grupo('5. Lo de fuera');
+  prueba('se dice de quién es', antes.resto.n === 6 && antes.resto.vendors.join() === 'TRIAGE' && antes.resto.sinProveedor === 4, JSON.stringify(antes.resto));
+  const otro = M.cuenta({ sem, master, mandado: [{ item: 'Vino', vendor: 'LOOP', n: 3 }] });
+  prueba('un vino pedido a LOOP cuenta en su proveedor', otro.porVendor.has('WINE MERCHANT') && !otro.porVendor.has('LOOP'));
+
+  grupo('6. Lo leído');
+  const ordenes = [{ vendor: 'LOOP', createdAt: '2026-12-21T09:00:00', items: [{ item: 'Vodka', finalOrder: 6 }] },
+    { vendor: 'LOOP', createdAt: '2026-12-14T09:00:00', items: [{ item: 'Vodka', finalOrder: 99 }] }];
+  const filas = [fila('Vodka', 4), fila('Gin', 30), fila('Vino', 25)];
+  const w = app({ abierta: '2026-12-21', filas, master, ordenes });
+  prueba('antes de leer, nada', w.BarStockSemanaOrden.resumen([P[1]]) === null);
+  const [a, b] = await Promise.all([w.BarStockSemanaOrden.cargar(), w.BarStockSemanaOrden.cargar()]);
+  const x = w.BarStockSemanaOrden.resumen([P[1]]);
+  prueba('sin Toast ni TripleSeat sale igual, sin fiestas', a && b && x && x.pide === 16 && x.usado === 59 && x.fiestas === null, x && x.pide);
+  prueba('sólo cuenta las órdenes de este ciclo', x.mandado === 6);
+  prueba('dos lecturas, ninguna escritura, y nada de Toast ni TripleSeat', w.pedidas.length === 2 && w.pedidas.every(p => p[0] === 'GET' && /inventory_snapshots/.test(p[1])), JSON.stringify(w.pedidas));
+  prueba('volver a pintar no lee otra vez', (await w.BarStockSemanaOrden.cargar()) === false && w.pedidas.length === 2);
+  const t = app({ abierta: '2026-12-21', filas, master, ordenes, ts: true, eventos: [{ dia: '2026-12-18', invitados: 90 }, { dia: '2026-12-23', invitados: 40 }] });
+  await t.BarStockSemanaOrden.cargar();
+  const xt = t.BarStockSemanaOrden.resumen([]);
+  prueba('con TripleSeat, los invitados de cada semana', xt.fiestas.pasada === 90 && xt.fiestas.esta === 40);
+  const t0 = app({ abierta: '2026-12-21', filas, master, ordenes, ts: true });
+  await t0.BarStockSemanaOrden.cargar();
+  prueba('con TripleSeat y sin eventos, sin la línea', t0.BarStockSemanaOrden.resumen([]).fiestas === null);
+  for (const [n, o] of [['contando', { estado: 'counting' }], ['sin conteo', { estado: 'step2' }], ['semana saltada', { salto: true }]]) {
+    const q = app(Object.assign({ abierta: '2026-12-21', filas, master, ordenes }, o));
+    await q.BarStockSemanaOrden.cargar();
+    prueba(n + ': sin tarjeta', q.BarStockSemanaOrden.resumen(P) === null);
+  }
+  const v = app({ abierta: '2026-12-14', filas, master, ordenes, reset: '2026-12-14T00:10:00' });
+  await v.BarStockSemanaOrden.cargar();
+  prueba('si lo contado ya no vale, ni se pide lo usado', v.pedidas.length === 1 && v.BarStockSemanaOrden.resumen(P) === null);
+
+  grupo('7. En la pantalla');
+  const mo = leer('src/mobile-orders.js'), css = leer('styles/mobile-app.css'), html = leer('index.html');
+  prueba('el texto que escogió Axel, en un solo sitio', M.TEXTO.bien === 'Enough for another week like last week' && M.TEXTO.mal === 'Not enough for another week like last week' && !/another week like/.test(mo));
+  prueba('nada de "Covers N%"', !/covers \$|Covers \d/i.test(mo.slice(mo.indexOf('function semanaHtml'), mo.indexOf('function pintarResumen'))));
+  prueba('la tarjeta sale con lista y con todo mandado', (mo.match(/\$\{semanaHtml\(sem\)\}/g) || []).length === 2);
+  prueba('no toca cantidades ni guarda', !/updateFinalOrder|setOrderOverride|PATCH|POST/.test(leer('src/semana-orden.js')));
+  prueba('carga antes que mobile-orders y después de sugerencia', html.indexOf('src/semana-orden.js') > html.indexOf('src/sugerencia.js') && html.indexOf('src/semana-orden.js') < html.indexOf('src/mobile-orders.js'));
+  prueba('sus estilos existen', ['m-sv-cab', 'm-sv-b', 'm-sv-t', 'm-sv-av'].every(c => css.includes('.' + c)));
+
+  console.log('\n' + ok + ' bien, ' + mal + ' mal');
+  process.exit(mal ? 1 : 0);
+})();

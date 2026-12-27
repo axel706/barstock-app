@@ -22,6 +22,7 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const T = () => window.BarStockTendencias;
   const S = () => window.BarStockSugerencia;
+  const SU = () => window.BarStockSugerido;
   const M = () => window.BarStockMobile;
   const hay = (f) => typeof window[f] === 'function';
   const master = () => (window.state && Array.isArray(window.state.master)) ? window.state.master : [];
@@ -90,15 +91,18 @@
       }
       return { n: null, html: '' };
     }
-    const q = cantidad(r), pedir = num(sg.pedir);
-    if (_puestos.has(r.item) && q >= pedir + x.n) return { n: x.n, html: ya(_puestos.get(r.item) + ' added to the ' + v + ' order') };
-    if (colocada(r)) return { n: x.n, html: ya('This cycle’s ' + v + ' order is already placed') };
-    if (q > 0 && q >= pedir + x.n) return { n: x.n, html: ya('The ' + v + ' order already covers it') };
-    if (!x.n && !pedir) return { n: 0, html: ya('What you have on hand covers it') };
-    if (!ajustable(r)) return { n: x.n, html: '' };
-    const meta = Math.max(q, pedir) + x.n, mas = meta - q;
-    if (mas < 1) return { n: x.n, html: ya('The ' + v + ' order already covers it') };
-    return { n: x.n, html: '<button type="button" class="m-ord-use m-tr-add" data-item="' + esc(r.item) + '" data-n="' + meta + '" data-mas="' + mas + '">Add ' +
+    // El número de la orden, el mismo de su línea (sugerido.de): lo de la
+    // semana, los eventos, la reserva y lo que sube. Lo de más de aquí es
+    // su parte. Antes Trends sumaba sólo la base y lo que sube, y el mismo
+    // producto pedía 7 aquí y 9 en su orden.
+    const d = SU().de(r), q = cantidad(r), meta = d.total, n = d.sube;
+    if (_puestos.has(r.item) && q >= meta) return { n, html: ya(_puestos.get(r.item) + ' added to the ' + v + ' order') };
+    if (colocada(r)) return { n, html: ya('This cycle’s ' + v + ' order is already placed') };
+    if (!meta) return { n, html: ya('What you have on hand covers it') };
+    if (q >= meta) return { n, html: ya('The ' + v + ' order already covers it') };
+    if (!ajustable(r)) return { n, html: '' };
+    const mas = meta - q;
+    return { n, html: '<button type="button" class="m-ord-use m-tr-add" data-item="' + esc(r.item) + '" data-n="' + meta + '" data-mas="' + mas + '">Add ' +
       mas + ' to the ' + v + ' order</button>' };
   }
   function tarjeta(u) {
@@ -177,7 +181,8 @@
     const vs = [...new Set(c.subiendo.map(u => (master().find(r => r && r.item === u.producto) || {}).vendor).filter(v => v && !_listos.has(v)))];
     if (!vs.length) return;
     _preparando = true;
-    Promise.all(vs.map(v => S().preparar(v).catch(() => {}))).then(() => {
+    // Con todo lo del número entero (eventos, Busy weeks, lo que faltó).
+    SU().preparar(vs).then(() => {
       vs.forEach(v => _listos.add(v));
       _preparando = false;
       if (alaVista()) pintar();
