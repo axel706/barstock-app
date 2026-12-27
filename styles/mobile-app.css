@@ -4267,6 +4267,14 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-sv-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
     font-size: var(--m-body); font-weight: 800; color: #fff; }
   .m-sv-cab small { flex: 0 0 auto; font-size: var(--m-small); font-weight: 600; color: #a9bacd; }
+  /* Se abre y se cierra. Cerrada enseña si alcanza; abierta, eso mismo va
+   * abajo con su detalle, y no dos veces. Se toca todo lo de arriba. */
+  .m-sv > summary { display: block; list-style: none; cursor: pointer; margin: -13px -15px; padding: 13px 15px; }
+  .m-sv > summary::-webkit-details-marker { display: none; }
+  .m-sv-cab > span { flex: 1; min-width: 0; }
+  .m-sv-cab > .ti { flex: 0 0 auto; align-self: center; font-size: 1.15em; line-height: 1; color: #a9bacd; transition: transform .2s; }
+  .m-sv[open] .m-sv-cab > .ti { transform: rotate(180deg); }
+  .m-sv[open] .m-sv-corta { display: none; }
   /* Con Toast son cuatro cifras: de dos en dos, que en tres no caben. */
   .m-sv .m-sv-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .m-sv-r { display: flex; gap: 8px; align-items: flex-start; margin-top: 11px;

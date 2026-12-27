@@ -237,10 +237,28 @@
     const T = SO().TEXTO, resta = x.ahora && semVieja(x);
     return { bien: resta ? T.bienResta : T.bien, mal: resta ? T.malResta : T.mal };
   }
+  // Se abre y se cierra (Axel, 2026-12-27: "hazla colapsable, porque con
+  // todos estos números se está haciendo muy grande"), como el aviso de
+  // conteos de aquí arriba. Cerrada la primera vez, y luego como la dejó
+  // en este teléfono. Cerrada siempre dice si alcanza y qué no.
+  const SV_LLAVE = 'bs-orders-semana';
+  let _svAbierta = null;
+  function svAbierta() {
+    if (_svAbierta === null) try { _svAbierta = localStorage.getItem(SV_LLAVE) === '1'; } catch (e) { _svAbierta = false; }
+    return _svAbierta;
+  }
+  function engancharSemana(host) {
+    const d = host.querySelector('#moSemana');
+    if (d) d.addEventListener('toggle', () => {
+      if (d.open === _svAbierta) return;
+      _svAbierta = d.open;
+      try { localStorage.setItem(SV_LLAVE, d.open ? '1' : '0'); } catch (e) {}
+    });
+  }
   function semanaHtml(x) {
     if (!x) return '';
     const R = RT(), T = veredicto(x);
-    const li = (cls, ico, t) => `<div class="m-sv-r${cls}"><i class="ti ti-${ico}" aria-hidden="true"></i><span>${t}</span></div>`;
+    const li = (cls, ico, t) => `<span class="m-sv-r${cls}"><i class="ti ti-${ico}" aria-hidden="true"></i><span>${t}</span></span>`;
     const viejo = semVieja(x);
     const todo = x.porMandar < 0.5;
     const filas = [];
@@ -250,14 +268,19 @@
       : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYQueda(f) + '.').join(' ')));
     if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYQueda(x.cerca)}`));
     if (x.fiestas) filas.push(li('', 'users', `Parties: <b>${ent(x.fiestas.pasada)}</b> guests last week, <b>${ent(x.fiestas.esta)}</b> this week`));
+    const corta = x.bien ? li(' bien', 'check', `<b>${esc(T.bien)}</b>`) + (x.cerca ? li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short`) : '')
+      : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item)).join(', '));
     return `
-      <div class="m-trip-car m-sv" id="moSemana">
-        <div class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small></div>
+      <details class="m-trip-car m-sv" id="moSemana"${svAbierta() ? ' open' : ''}>
+        <summary>
+          <span class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small><i class="ti ti-chevron-down" aria-hidden="true"></i></span>
+          <span class="m-sv-corta">${corta}</span>
+        </summary>
         <div class="m-tsc-cifs${x.toast == null ? '' : ' m-sv-4'}">${x.toast == null ? `<div><b>${ent(x.usado)}</b>used last week</div>`
           // Con un decimal, como en la pantalla de Toast: es el mismo número.
           : `<div><b>${uno1(x.toast)}</b>sold in Toast</div><div><b>${uno1(x.usado)}</b>used by count</div>`}<div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${x.ahora ? ' now' : viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
         ${filas.join('')}
-      </div>`;
+      </details>`;
   }
   function barraHtml(b, x) {
     if (!b) return '';
@@ -297,6 +320,7 @@
         ${botonRun()}`;
       engancharRun(host);
       engancharConteos(host);
+      engancharSemana(host);
       return;
     }
 
@@ -335,6 +359,7 @@
       b.onclick = () => { _vendor = vs[Number(b.dataset.v)].nombre; repintar(); };
     });
     engancharBase(host);
+    engancharSemana(host);
   }
 
   // Se llamó "Log a store run" mientras creíamos que sólo apuntaba una

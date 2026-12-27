@@ -210,6 +210,8 @@ que no se pidió: lo que hay es la suma de On the shelf del Home
 ("on the shelf marca 802"). El aviso sólo juzga a quien se le pidió. Con
 Toast sale también lo vendido ("sold in Toast"), el MISMO total de su
 pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count").
+Se abre y se cierra (`<details>`): empieza cerrada, recuerda en el teléfono
+cómo se dejó (`bs-orders-semana`) y cerrada siempre dice si alcanza.
 Prueba: `test-semana-orden`.
 
 ### Faltan conteos: "Suggestions are less precise"

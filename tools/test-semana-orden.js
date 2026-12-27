@@ -217,6 +217,9 @@ const d = (x) => new Date(x);
   prueba('cada número con su nombre, y sin Toast las tres de siempre', /sold in Toast/.test(mo) && /used by count/.test(mo) && /x\.toast == null \? `<div><b>\$\{ent\(x\.usado\)\}<\/b>used last week/.test(mo) && css.includes('.m-sv-4'));
   prueba('nada de "Covers N%"', !/covers \$|Covers \d/i.test(mo.slice(mo.indexOf('function semanaHtml'), mo.indexOf('function pintarResumen'))));
   prueba('la tarjeta sale con lista y con todo mandado', (mo.match(/\$\{semanaHtml\(sem\)\}/g) || []).length === 2);
+  prueba('se abre y se cierra, y se recuerda en el teléfono', /<details class="m-trip-car m-sv" id="moSemana"\$\{svAbierta\(\) \? ' open' : ''\}>/.test(mo) && /localStorage\.getItem\(SV_LLAVE\) === '1'/.test(mo) &&
+    /localStorage\.setItem\(SV_LLAVE, d\.open/.test(mo) && (mo.match(/^ +engancharSemana\(host\);/gm) || []).length === 2);
+  prueba('cerrada dice si alcanza y nombra lo que falta', /const corta = x\.bien \?[^;]*x\.cerca[^;]*T\.mal[^;]*x\.faltan\.map/.test(mo) && css.includes('.m-sv[open] .m-sv-corta { display: none; }'));
   prueba('no toca cantidades ni guarda', !/updateFinalOrder|setOrderOverride|PATCH|POST/.test(leer('src/semana-orden.js')));
   prueba('carga antes que mobile-orders y después de sugerencia', html.indexOf('src/semana-orden.js') > html.indexOf('src/sugerencia.js') && html.indexOf('src/semana-orden.js') < html.indexOf('src/mobile-orders.js'));
   prueba('sus estilos existen', ['m-sv-cab', 'm-sv-b', 'm-sv-t', 'm-sv-av'].every(c => css.includes('.' + c)));

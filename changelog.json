@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-144923",
+    "items": [
+      "Last week vs this order opens and closes with a tap",
+      "Closed, it still says if you have enough",
+      "It stays the way you left it"
+    ]
+  },
+  {
     "build": "20261227-144110",
     "items": [
       "Last week vs this order shows bottles sold in Toast",
@@ -209,13 +217,6 @@
     "items": [
       "Fix an invoice line right from its order",
       "Choose: only that line, or every invoice"
-    ]
-  },
-  {
-    "build": "20261220-121434",
-    "items": [
-      "Desktop Sent and Invoices cards match the phone",
-      "Desktop shows what's on the invoice, not the order"
     ]
   }
 ]
