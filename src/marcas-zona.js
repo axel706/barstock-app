@@ -33,7 +33,7 @@
   // Sin zonas configuradas no cambia nada: la línea es la de siempre. No es
   // Realtime, no escribe en la base y no hay tabla nueva.
 
-  const LS_PREVIO = 'bs_zonas_previas_', LS_EXACTO = 'bs_abiertas_zona_';
+  const LS_PREVIO = 'bs_zonas_previas_', LS_EXACTO = 'bs_abiertas_zona_', LS_TAM = 'bs_abiertas_tam_';
   const TOPE = 8;                         // más abiertas que esto no se reparten
   const cfg = () => window.BARSTOCK_CONFIG || {};
   const clave = (p) => p + (cfg().ACCOUNT_ID || 'acc') + '__' + (cfg().LOCATION_NAME || 'loc');
@@ -132,10 +132,35 @@
     return k ? r[k].slice() : [];
   }
 
+  // ── De qué tamaño era cada abierta (2026-12-27) ──────────────────────
+  //
+  // last_opens guarda fracciones sueltas: 0.40 no dice si era la de litro
+  // o la de 750. Al cerrar, este dispositivo apunta el tamaño de cada una
+  // si hubo de más de uno. Sin apunte (cerró otro teléfono, o un conteo de
+  // antes) se supone que eran del que se ordena, que es lo que se contaba.
+  function deTamano(item, marcas, abiertas, ml, orden) {
+    const xs = Array.isArray(marcas) ? marcas.map(Number) : [];
+    const ap = (leerLS(clave(LS_TAM)) || {})[item];
+    if (!ap || !iguales(ap.map(a => a[0]), (abiertas || []).map(Number))) return ml === orden ? xs : [];
+    const quedan = ap.filter(a => a[1] === ml).map(a => cien(a[0]));
+    return xs.filter(n => { const i = quedan.indexOf(cien(n)); if (i < 0) return false; quedan.splice(i, 1); return true; });
+  }
+  function guardarTam(items) {
+    const k = clave(LS_TAM), todo = leerLS(k) || {};
+    for (const item of items || []) {
+      const row = ((window.state && window.state.master) || []).find(r => r.item === item);
+      const orden = Number(row && row.bottleSizeMl) || 750, ap = [];
+      for (const p of S().passesOf(item)) for (const n of p.opens || []) if (n > 0) ap.push([n, Number(p.sizeMl) || orden]);
+      if (ap.some(a => a[1] !== orden)) todo[item] = ap; else delete todo[item];
+    }
+    guardarLS(k, todo);
+  }
+
   // ── Al cerrar el conteo ──────────────────────────────────────────────
   // El reparto exacto de lo contado. Una pasada sin zona deja el producto
   // fuera: no se sabe dónde estaba. Lo no contado conserva el suyo.
   function guardar(items) {
+    if (S()) guardarTam(items);
     if (!Z() || !Z().activas() || !S()) return;
     const k = clave(LS_EXACTO), todo = leerLS(k) || {};
     for (const item of items || []) {
@@ -153,6 +178,6 @@
     _previo = null; _de = null;
   }
 
-  window.BarStockMarcasZona = { repartir, armarPrevio, preparar, de, guardar,
+  window.BarStockMarcasZona = { repartir, armarPrevio, preparar, de, deTamano, guardar,
     _poner: (previo) => { _previo = previo; _de = clave(LS_PREVIO); _t = Date.now(); } };
 })();

@@ -7644,6 +7644,18 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   /* La fila de la botella va dentro de su caja, sin marco propio. */
   #mScreens .m-ed .m-botrow { margin: -4px 0 0; padding: 0 6px 8px 0; background: none; border: 0; }
+  /* La caja "Sizes" de la ficha: un renglón por tamaño (tamanos.js). */
+  .m-tam-f { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px 6px 2px; }
+  .m-tam-f + .m-tam-f { border-top: 1px solid rgba(255,255,255,.16); }
+  .m-tam-f > b { flex: 0 0 74px; font-size: var(--m-strong); font-weight: 800; color: #fff; }
+  .m-tam-f > span { flex: 1; min-width: 0; font-size: var(--m-body); font-weight: 700; color: #fff; }
+  .m-tam-f em { font-style: normal; color: #6ee7b7; }
+  .m-tam-f small { display: block; margin-top: 2px; font-size: var(--m-small); font-weight: 500; color: #cbd5e1; }
+  #mScreens .m-tam-x { flex: 0 0 44px; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #94a3b8; font-size: var(--m-strong); }
+  #mScreens .m-tam-mas { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 0 2px; border: 0; border-top: 1px solid rgba(255,255,255,.16); border-radius: 0 !important; background: none; box-shadow: none; color: #7dd3fc; font-size: var(--m-body); font-weight: 800; }
+  .m-tam-l { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 8px; border-top: 1px solid rgba(255,255,255,.16); }
+  #mScreens .m-tam-c { min-height: 44px; padding: 0 15px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); box-shadow: none; color: #f1f5f9; font-size: var(--m-body); font-weight: 700; }
+  .m-tam .m-nerr:empty { display: none; }
   .m-ed .m-ed-sem { margin-top: calc(var(--m-base) * 1.2); }
   body.m-shell .m-ed .m-iqline { margin: 8px 0 0; }
   /* Lo usado cada semana (opción C): barras que se tocan, el número de

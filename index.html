@@ -92,7 +92,7 @@
   <link rel="stylesheet" href="styles/admin.css?v=adm3">
   <link rel="stylesheet" href="styles/weekly-cycle.css?v=cyc5">
   <link rel="stylesheet" href="styles/scan-count.css?v=scan19">
-  <link rel="stylesheet" href="styles/count-panel.css?v=cnt41">
+  <link rel="stylesheet" href="styles/count-panel.css?v=cnt42">
   <link rel="stylesheet" href="styles/stock-in.css?v=si2">
   <link rel="stylesheet" href="styles/dialog.css?v=dlg4">
   <link rel="stylesheet" href="styles/toolbar-pills.css?v=pill5">
@@ -105,7 +105,7 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp408">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp409">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261227-144923</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261227-150955</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -627,10 +627,13 @@
 <script src="src/item-edit.js?v=ie3"></script>
 <script src="src/weekly-cycle.js?v=wc14"></script>
 <script src="src/count-session.js?v=cnt22"></script>
+<!-- Los tamaños de cada producto (tabla item_sizes, migración 065): los
+     usan el panel de conteo y la ficha. Sin la tabla no cambia nada. -->
+<script src="src/tamanos.js?v=tm1"></script>
 <!-- La línea punteada de cada zona: la pide count-panel al contar y la
      guarda count-finish al cerrar. -->
-<script src="src/marcas-zona.js?v=mz1"></script>
-<script src="src/count-panel.js?v=cp18"></script>
+<script src="src/marcas-zona.js?v=mz2"></script>
+<script src="src/count-panel.js?v=cp19"></script>
 <script src="src/barcode-fix.js?v=bf5"></script>
 <script src="src/dialog.js?v=dlg3"></script>
 <!-- Undo restart de Counts (Axel, 2026-12-21): después de count-skip,
@@ -772,7 +775,7 @@
 <script src="src/mobile-trends.js?v=mtr6"></script>
 <script src="src/mobile-search.js?v=m41"></script>
 <script src="src/mobile-cycle.js?v=m9"></script>
-<script src="src/mobile-inventory.js?v=m31"></script>
+<script src="src/mobile-inventory.js?v=m32"></script>
 <!-- Lo usado la semana pasada contra lo que se pide (Open): la cuenta. Usa
      week, cycle, rest-paginado y sugerencia; antes que mobile-orders. -->
 <script src="src/semana-orden.js?v=so6"></script>
@@ -817,7 +820,7 @@
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal10"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
-<script src="src/scan-count.js?v=scan23"></script>
+<script src="src/scan-count.js?v=scan24"></script>
 
 
 <script src="src/repintar.js?v=4"></script>

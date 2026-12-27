@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 262 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 264 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -228,6 +228,24 @@ dentro de "Count skipped", no en otra caja. Sale de `count_sessions`,
 `cycle_periods` y `count_skips`: sin integraciones, sin escribir nada. El
 destello sólo mueve `transform`, cada 6 s, y no pasa con reducir
 movimiento. Prueba: `test-conteos-faltan`.
+
+### Un producto, varios tamaños
+
+`src/tamanos.js` (2026-12-27, lámina "Un producto, varios tamaños",
+opción 1). Un producto se guarda UNA vez y su unidad es la botella que se
+ORDENA (`bottle_size_ml`): on hand, par y órdenes van en ella, y una de
+750 vale 0.75 de una de litro. Sus otros tamaños salen de `item_sizes`
+(migración 065, caja "Sizes" de la ficha del teléfono) y de los códigos
+de barras que ya dicen el suyo. **Sin la 065 corrida no cambia nada**: ni
+botones ni caja. En el panel de conteo, con dos o más, sale una fila de
+botones: por nombre viene marcado el que se ordena, escaneando el del
+código. Cada botón guarda lo suyo y un Next guarda una pasada por tamaño.
+La punteada de un tamaño no sale sobre otro (`marcas-zona.deTamano`).
+**No se rellena solo el `size_ml` de los códigos**: null significa "el del
+producto" y unas 100 etiquetas de tamaño parecen estar mal; fijarlas
+dejaría el error clavado. Falta: órdenes, facturas y precios por tamaño,
+traspasos y unir dos repetidos (plan en los archivos del proyecto).
+Pruebas: `test-tamanos`, `test-contar-tamanos`.
 
 ---
 
@@ -2161,7 +2179,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 262 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 264 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

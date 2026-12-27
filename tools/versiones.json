@@ -132,8 +132,8 @@
   "h": "41c0c43a9558fa03"
  },
  "src/count-panel.js": {
-  "v": "cp18",
-  "h": "278c30f7dcd0bd14"
+  "v": "cp19",
+  "h": "7bd58416eea02deb"
  },
  "src/count-report.js": {
   "v": "cr9",
@@ -444,8 +444,8 @@
   "h": "b8b378e57c3a7605"
  },
  "src/marcas-zona.js": {
-  "v": "mz1",
-  "h": "af42558b9038fa32"
+  "v": "mz2",
+  "h": "7c57cd76d0faa566"
  },
  "src/marginedge-connect.js": {
   "v": "mec9",
@@ -508,8 +508,8 @@
   "h": "fe887961685b1d90"
  },
  "src/mobile-inventory.js": {
-  "v": "m31",
-  "h": "ecc1e96a6c30482e"
+  "v": "m32",
+  "h": "b404a8651573ca73"
  },
  "src/mobile-invoices.js": {
   "v": "miv42",
@@ -736,8 +736,8 @@
   "h": "d8503d7594d13c88"
  },
  "src/scan-count.js": {
-  "v": "scan23",
-  "h": "9a66be8df7bb0c50"
+  "v": "scan24",
+  "h": "a0a9751fbd1df860"
  },
  "src/sections.js": {
   "v": "7",
@@ -802,6 +802,10 @@
  "src/supabase-client.js": {
   "v": "sbc2",
   "h": "4a6b94d386791c2e"
+ },
+ "src/tamanos.js": {
+  "v": "tm1",
+  "h": "e54690dd8411a46e"
  },
  "src/tendencias.js": {
   "v": "td3",
@@ -952,8 +956,8 @@
   "h": "4a949aa7fd0fefa9"
  },
  "styles/count-panel.css": {
-  "v": "cnt41",
-  "h": "072b7b24b3c3f721"
+  "v": "cnt42",
+  "h": "2c43ea72a00e3062"
  },
  "styles/desk-alta.css": {
   "v": "dal12",
@@ -1044,8 +1048,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp408",
-  "h": "9d954c4bb9e296b0"
+  "v": "mapp409",
+  "h": "361c179820309fb4"
  },
  "styles/mobile.css": {
   "v": "mob5",
