@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-140850",
+    "items": [
+      "Last week vs this order shows what is left now",
+      "On hand is the same number as Inventory, sales taken off",
+      "Orders say when suggestions are less precise"
+    ]
+  },
+  {
     "build": "20261227-004928",
     "items": [
       "One suggested order per product, the same on every screen",

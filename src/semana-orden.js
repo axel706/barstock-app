@@ -15,7 +15,23 @@
   //   pide    lo pendiente de Open MÁS lo ya mandado en este ciclo: al
   //           mandar una orden sale de la lista, y sin esto el total
   //           bajaría solo con cada envío.
-  //   hay     el on hand del conteo, el mismo del que sale la orden.
+  //   hay     lo que queda AHORA: el mismo número de Inventory (el LIVE).
+  //           Sin ventas de Toast desde el conteo, el on hand del conteo.
+  //
+  // ── Lo que queda ahora, no lo del conteo (Axel, 2026-12-27) ──────────
+  //
+  // "Error, no tengo 4.4 woodford". La tarjeta decía "you'd have 4.4": lo
+  // contado el lunes (1.4) más lo pedido ese día (3), sin restar los 28
+  // tragos vendidos hasta el domingo. Inventory decía ≈1.2. Al pedir, recién
+  // contado, era verdad; cada día que pasaba lo era menos, y en todos los
+  // productos y en el total. Ahora cada producto trae su fila del LIVE
+  // (contado + llegado − vendido) y sólo se le suma lo que NO ha llegado:
+  // lo llegado ya va dentro.
+  //
+  // El aviso no cambia de criterio: ¿lo del conteo más la orden da para una
+  // semana como la pasada? A media semana es lo vendido desde el conteo más
+  // lo que queda y lo que viene. Comparar lo que queda un sábado con una
+  // semana ENTERA lo pondría en rojo todos los sábados.
   //
   // ── El aviso mira producto por producto ──────────────────────────────
   //
@@ -57,7 +73,11 @@
   // of another week like that" era "muy confuso").
   const TEXTO = {
     bien: 'Enough for another week like last week',
-    mal: 'Not enough for another week like last week'
+    mal: 'Not enough for another week like last week',
+    // Pasado el día siguiente al conteo ya no es "otra semana": se dice de
+    // lo que falta de ésta.
+    bienResta: 'Enough to finish a week like last week',
+    malResta: 'Not enough to finish a week like last week'
   };
 
   // ── La semana que vale, o por qué no hay ─────────────────────────────
@@ -102,19 +122,34 @@
   // sem: semanaDe(). master: las filas del inventario. pendiente y mandado:
   // [{ item, vendor, n }]. entro: igual, lo recibido por transfer (hay
   // botellas, pero no son un pedido). ciclo: (vendor) → semanas.
+  // vivo: null, o (fila del maestro) → su fila del LIVE { live, llego,
+  // vendido, verificado }; camino: lo mandado que aún no está en ese LIVE.
   // → { ws, fin, usado, pide, hay, mandado, porMandar, mandados, bien,
-  //     faltan, cerca, resto, porVendor } o null.
-  function cuenta({ sem, master, pendiente, mandado, entro, ciclo }) {
+  //     faltan, cerca, resto, porVendor, ahora } o null. `ahora`: hay es lo
+  // que queda ahora, no lo contado.
+  function cuenta({ sem, master, pendiente, mandado, entro, ciclo, vivo, camino }) {
     if (!sem) return null;
-    const de = new Map(), hay = new Map();
+    const de = new Map(), hay = new Map(), fila = new Map();
     for (const r of master || []) {
       if (!r || !r.item) continue;
       if (!de.has(r.item)) de.set(r.item, mayus(r.vendor));
       hay.set(r.item, (hay.get(r.item) || 0) + Math.max(0, num(r.onHand)));
+      const f = vivo && vivo(r);
+      if (f) fila.set(r.item, f);
     }
+    // Sin nada vendido en Toast desde el conteo (o sin Toast) no se sabe lo
+    // que queda: se enseña lo contado, y con su fecha.
+    // Con Toast vale en cuanto algo se mueve: el martes por la mañana llegó
+    // la orden y aún no hay ventas, e Inventory ya enseña lo llegado.
+    const enToast = (f) => num(f.vendido) > 0 || !!(f.med && f.med.some(n => n > 0));
+    const filasV = [...fila.values()];
+    const ahora = filasV.some(enToast) && filasV.some(f => num(f.vendido) > 0 || num(f.llego) !== 0);
+    const contado = new Map(hay);
+    if (ahora) for (const [item, f] of fila) hay.set(item, Math.max(0, num(f.live)));
     const pide = new Map(), llego = new Map(), vs = new Map();
-    const V = (v) => vs.get(v) || (vs.set(v, { usado: 0, usado2: 0, pide: 0, mandado: 0, hay: 0, cubre: 0, faltan: [] }), vs.get(v));
+    const V = (v) => vs.get(v) || (vs.set(v, { usado: 0, usado2: 0, pide: 0, mandado: 0, viene: 0, hay: 0, cubre: 0, faltan: [] }), vs.get(v));
     const sumar = (m, k, n) => m.set(k, (m.get(k) || 0) + n);
+    const viene = new Map();
     // Cada botella cuenta en SU proveedor, aunque se pidiera a otro (una
     // Quick order a LOOP con un vino de Wine Merchant): lo usado y lo que
     // hay están en el suyo.
@@ -123,13 +158,33 @@
       if (!(n > 0) || sinProv(v)) return;
       sumar(pide, l.item, n);
       const x = V(v);
-      x.pide += n; if (yaMandado) x.mandado += n;
+      x.pide += n; if (yaMandado) x.mandado += n; else { sumar(viene, l.item, n); x.viene += n; }
     };
     for (const l of mandado || []) poner(l, true);
     for (const l of pendiente || []) poner(l, false);
     for (const l of entro || []) if (num(l.n) > 0) sumar(llego, l.item, num(l.n));
+    for (const l of camino || []) {
+      if (!(num(l.n) > 0)) continue;
+      sumar(viene, l.item, num(l.n));
+      const v = de.get(l.item) || mayus(l.vendor);
+      if (vs.has(v)) vs.get(v).viene += num(l.n);
+    }
     // Sin nada pedido no hay orden con que comparar.
     if (!vs.size) return null;
+
+    // Lo que hay para la semana de un producto, desde el conteo. `queda` y
+    // `viene`, si se sabe lo que queda ahora (se vendió en Toast, o alguien
+    // lo miró en la estantería); si no, lo contado y lo pedido.
+    const para = (item) => {
+      const f = fila.get(item), n = contado.get(item) || 0;
+      if (!f) return { total: n + (pide.get(item) || 0) + (llego.get(item) || 0), contado: n, pedido: pide.get(item) || 0 };
+      const va = viene.get(item) || 0, live = Math.max(0, num(f.live)), sabe = (ahora && enToast(f)) || !!f.verificado;
+      // Lo gastado: lo de Toast; sin Toast, lo que dice quien lo miró.
+      const gastado = num(f.vendido) > 0 ? num(f.vendido) : f.verificado ? Math.max(0, n + num(f.llego) - live) : 0;
+      return Object.assign({ total: gastado + live + va, contado: n, pedido: pide.get(item) || 0,
+        // Pedido y ya facturado sin ello: no está ni viene.
+        entro: num(f.llego) + va }, sabe ? { queda: live, viene: va } : null);
+    };
 
     for (const [item, v] of de) if (vs.has(v)) vs.get(v).hay += hay.get(item);
     const resto = { n: 0, vendors: new Map(), sinProveedor: 0 };
@@ -140,10 +195,10 @@
         if (sinProv(v)) resto.sinProveedor += u; else sumar(resto.vendors, v, u);
         continue;
       }
-      const x = vs.get(v), tendra = (hay.get(item) || 0) + (pide.get(item) || 0) + (llego.get(item) || 0);
+      const x = vs.get(v), p = para(item), tendra = p.total;
       x.usado += u;
       x.cubre += Math.min(u, tendra);
-      if (u - tendra >= FALTA_MIN && tendra < u * CUBRE) x.faltan.push({ item, vendor: v, usado: u, tendra });
+      if (u - tendra >= FALTA_MIN && tendra < u * CUBRE) x.faltan.push(Object.assign({ item, vendor: v, usado: u, tendra }, p));
     }
     if (sem.usado2) for (const [item, u] of sem.usado2) { const x = vs.get(de.get(item)); if (x) x.usado2 += u; }
 
@@ -157,13 +212,15 @@
       const doble = !!sem.usado2 && num(ciclo && ciclo(v)) === 2;
       const mal = x.faltan.length > 0 && x.cubre < x.usado * CUBRE;
       porVendor.set(v, { usado: doble ? x.usado + x.usado2 : x.usado, semanas: doble ? 2 : 1, pide: x.pide, hay: x.hay,
+        // Lo que se suma a lo que hay: lo llegado ya va en lo que queda.
+        viene: ahora ? x.viene : x.pide,
         falta: mal ? x.faltan[0] : null });
       for (const k of Object.keys(t)) t[k] += x[k];
       if (x.mandado > 0) mandados.push(v);
       if (mal) faltan.push(x.faltan[0]); else cerca.push(...x.faltan.slice(0, 1));
     }
     cerca.sort((a, b) => (b.usado - b.tendra) - (a.usado - a.tendra));
-    return Object.assign(t, { ws: sem.ws, fin: sem.fin, abierta: sem.abierta, porMandar: t.pide - t.mandado, mandados,
+    return Object.assign(t, { ws: sem.ws, fin: sem.fin, abierta: sem.abierta, ahora, porMandar: t.pide - t.mandado, mandados,
       bien: !faltan.length, faltan, cerca: cerca[0] || null,
       resto: { n: resto.n, sinProveedor: resto.sinProveedor,
         vendors: [...resto.vendors].filter(([, n]) => n >= 0.5).sort((a, b) => b[1] - a[1]).map(([v]) => v) },
@@ -242,14 +299,34 @@
     // Contando, o sin conteo todavía, lo que hay está a medias.
     if (CW && CW.estado && CW.estado() !== 'done') return null;
     if (SK && SK.modo && SK.modo()) return null;
-    const mandado = [], entro = [];
+    // El LIVE aún se está leyendo: se espera, que enseñar lo contado y al
+    // momento otra cifra es peor. Si no se pudo leer, contesta sin filas.
+    const LC = window.BarStockLiveCache;
+    if (LC && LC.listo && !LC.listo()) return null;
+    const vivo = LC && LC.fila ? LC.fila : null;
+    const mandado = [], entro = [], camino = [];
+    const T = Date.now(), porItem = new Map();
+    if (vivo) for (const r of (window.state && window.state.master) || []) if (r && r.item && !porItem.has(r.item)) porItem.set(r.item, vivo(r));
     for (const o of (window.state && window.state.orderHistory) || []) {
-      if (!o || o.deleted || !(new Date(o.createdAt || o.date) >= ini)) continue;
+      if (!o || o.deleted) continue;
+      const deAhora = new Date(o.createdAt || o.date) >= ini;
+      // Lo que aún no está en el LIVE: lo que llega después; lo que no tiene
+      // hora de llegada, hasta su factura; y lo que acaba de llegar, que el
+      // LIVE guardado (30 minutos) todavía no sabe.
+      const llega = o.arrivesAt ? new Date(o.arrivesAt).getTime() : NaN;
+      if (llega > T || (deAhora && (isNaN(llega) || T - llega < 35 * 60e3))) {
+        const po = String(o.poNumber || '');
+        for (const i of o.items || []) {
+          const f = porItem.get(i.item);
+          if (llega > T || !(po && f && (f.de || []).some(t => String(t).startsWith(po + ' ')))) camino.push({ item: i.item, vendor: o.vendor, n: i.finalOrder });
+        }
+      }
+      if (!deAhora) continue;
       const a = mayus(o.vendor) === 'TRANSFER' ? entro : mandado;
       for (const i of o.items || []) a.push({ item: i.item, vendor: o.vendor, n: i.finalOrder });
     }
     const S = window.BarStockSugerencia;
-    const x = cuenta({ sem, master: (window.state && window.state.master) || [], pendiente, mandado, entro,
+    const x = cuenta({ sem, master: (window.state && window.state.master) || [], pendiente, mandado, entro, vivo, camino,
       ciclo: (v) => (S && S.ciclo ? S.ciclo(v) : 1) });
     if (x) { x.fiestas = sem.fiestas || null; x.contado = W().key(ini); }
     return x;
