@@ -42,6 +42,15 @@
   // Home (live-cache.botellas): fila a fila, también un producto repetido o
   // un LIVE en negativo. Lo usado y lo pedido, también de todo.
   //
+  // ── Lo que vendió Toast, al lado (Axel, 2026-12-27: "Los dos") ───────
+  //
+  // "¿De dónde está sacando 412? […] la pantalla de Toast dice 344.1". Son
+  // dos medidas: lo que bajó en los conteos y lo que Toast cobró (no le pone
+  // botellas al open bar ni a un trago sin receta). Se enseñan las dos, cada
+  // una con su nombre. La de Toast es la MISMA de su pantalla
+  // (toast-sales.semanaCal), no otra suma; sin Toast, con la semana a medio
+  // cargar o si no son los mismos siete días, no sale. No entra en el aviso.
+  //
   // ── El aviso mira producto por producto ──────────────────────────────
   //
   // Comparar sólo "usé 101, pido 54" avisaba 12 veces en 14 semanas de
@@ -257,6 +266,28 @@
       return x.pasada || x.esta ? x : null;
     } catch (e) { return null; }
   }
+  // Las botellas de esa semana en la pantalla de Toast, o null.
+  async function enToast(sem) {
+    const TS = window.BarStockToastSales;
+    if (!sem || !TS || !TS.ahora || !TS.semanaCal) return null;
+    try {
+      const V = await TS.ahora();
+      for (let k = 0; V && k <= 3; k++) {
+        const s = TS.semanaCal(V, k);
+        if (!s || s.lunes < sem.ws) return null;
+        if (s.lunes === sem.ws) return s.dias.every(d => d.cargado) && s.total.botellas > 0 ? s.total.botellas : null;
+      }
+    } catch (e) { console.warn('[semana-orden] sin lo vendido en Toast', e && e.message || e); }
+    return null;
+  }
+  // Se mira cada vez: Toast guarda lo suyo, y si allí cambia (una receta, un
+  // Sync), aquí tiene que cambiar igual. → true si cambió.
+  async function ponerToast() {
+    const r = _r, n = await enToast(r);
+    if (!r || r !== _r || r.toast === n) return false;
+    r.toast = n;
+    return true;
+  }
   async function leer() {
     const R = window.BarStockRest, IC = window.BarStockInventoryCloud;
     if (!R || !IC || !IC.fetchLocationId) return null;
@@ -275,14 +306,15 @@
       '&on_hand_end=not.is.null&used=neq.0' +
       '&select=item_name,week_start,used,ordered,on_hand_start,on_hand_end_adjusted&order=id.asc');
     const sem = semanaDe(Object.assign({ filas }, op));
-    if (sem) sem.fiestas = await fiestas(sem);
+    if (sem) [sem.fiestas, sem.toast] = await Promise.all([fiestas(sem), enToast(sem)]);
     return sem;
   }
   // Una lectura en vuelo aunque se pinte muchas veces. → true si hay algo
   // nuevo que pintar.
   function cargar() {
     const k = clave();
-    if (!k || vale()) return Promise.resolve(false);
+    if (!k) return Promise.resolve(false);
+    if (vale()) return ponerToast();
     if (_p && _pDe === k) return _p;
     _pDe = k;
     const p = _p = leer().catch(e => { console.warn('[semana-orden] no se pudo leer la semana pasada', e && e.message || e); return null; })
@@ -334,7 +366,7 @@
     const S = window.BarStockSugerencia;
     const x = cuenta({ sem, master: (window.state && window.state.master) || [], pendiente, mandado, entro, vivo, camino,
       ciclo: (v) => (S && S.ciclo ? S.ciclo(v) : 1) });
-    if (x) { x.fiestas = sem.fiestas || null; x.contado = W().key(ini); }
+    if (x) { x.fiestas = sem.fiestas || null; x.toast = sem.toast == null ? null : sem.toast; x.contado = W().key(ini); }
     return x;
   }
 

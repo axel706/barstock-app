@@ -207,7 +207,9 @@ del LIVE que enseña Inventory, y sólo se le suma lo que no ha llegado
 sin restar lo vendido). Sin ventas de Toast, lo contado y con su fecha.
 Los tres números son de TODA la barra, con lo que no tiene proveedor y lo
 que no se pidió: lo que hay es la suma de On the shelf del Home
-("on the shelf marca 802"). El aviso sólo juzga a quien se le pidió.
+("on the shelf marca 802"). El aviso sólo juzga a quien se le pidió. Con
+Toast sale también lo vendido ("sold in Toast"), el MISMO total de su
+pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count").
 Prueba: `test-semana-orden`.
 
 ### Faltan conteos: "Suggestions are less precise"

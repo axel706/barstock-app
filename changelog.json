@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-144110",
+    "items": [
+      "Last week vs this order shows bottles sold in Toast",
+      "It's the same number as the Toast screen",
+      "Next to it, what your counts say was used"
+    ]
+  },
+  {
     "build": "20261227-142308",
     "items": [
       "Last week vs this order counts the whole bar",
@@ -208,12 +216,6 @@
     "items": [
       "Desktop Sent and Invoices cards match the phone",
       "Desktop shows what's on the invoice, not the order"
-    ]
-  },
-  {
-    "build": "20261219-140406",
-    "items": [
-      "Invoices cards look like Sent: same size, in words"
     ]
   }
 ]

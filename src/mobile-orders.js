@@ -253,7 +253,9 @@
     return `
       <div class="m-trip-car m-sv" id="moSemana">
         <div class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small></div>
-        <div class="m-tsc-cifs"><div><b>${ent(x.usado)}</b>used last week</div><div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${x.ahora ? ' now' : viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
+        <div class="m-tsc-cifs${x.toast == null ? '' : ' m-sv-4'}">${x.toast == null ? `<div><b>${ent(x.usado)}</b>used last week</div>`
+          // Con un decimal, como en la pantalla de Toast: es el mismo número.
+          : `<div><b>${uno1(x.toast)}</b>sold in Toast</div><div><b>${uno1(x.usado)}</b>used by count</div>`}<div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${x.ahora ? ' now' : viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
         ${filas.join('')}
       </div>`;
   }
