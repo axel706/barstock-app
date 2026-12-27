@@ -254,6 +254,7 @@
       // Con todo mandado, el resumen de la semana se queda arriba: es
       // cuando está entero.
       host.innerHTML = `
+        ${n.bien ? soloConteos() : ''}
         ${semanaHtml(sem)}
         <div class="m-nada">
           <span class="m-nada-i${n.bien ? ' bien' : ''}">
@@ -264,6 +265,7 @@
         </div>
         ${botonRun()}`;
       engancharRun(host);
+      engancharConteos(host);
       return;
     }
 
@@ -335,7 +337,8 @@
   const SK = () => window.BarStockCountSkip;
   function baseHtml() {
     const m = SK() && SK().modo ? SK().modo() : null;
-    if (!m) return '';
+    if (!m) return soloConteos();
+    const faltan = conteosHtml();
     return `
       <div class="m-ord-salto">
         <div class="m-sx-tabs" id="moBase" role="tablist" aria-label="Order from">
@@ -344,11 +347,55 @@
         </div>
         <div class="m-ord-salto-t"><b>Count skipped.</b> ${m === 'live'
           ? 'Quantities use Live: the last count, plus deliveries, minus Toast sales.'
-          : 'Quantities are the full par, as if everything were at 0.'}</div>
+          : 'Quantities are the full par, as if everything were at 0.'}${faltan}</div>
       </div>`;
+  }
+
+  // ── Faltan conteos (Axel, 2026-12-27, lámina "Aviso de conteos en la
+  // orden", opción 3) ────────────────────────────────────────────────
+  // Una línea arriba de Open y de cada proveedor que se abre al tocarla y
+  // dice qué semanas faltaron. Con la semana saltada va DENTRO del aviso
+  // "Count skipped": dos cajas ámbar seguidas eran la misma noticia. La
+  // cuenta y los textos, en conteos-faltan.js.
+  //
+  // El destello (.m-ord-ct-luz) pasa cada 6 s. Cada cantidad que cambia
+  // repinta la orden entera y con eso lo volvería a empezar: con el retraso
+  // negativo sacado del reloj sigue por donde iba.
+  const CF = () => window.BarStockConteosFaltan;
+  const LUZ_S = 6;
+  let _ctAbierto = false;
+  function conteosHtml() {
+    if (!CF()) return '';
+    CF().cargar().then(cambia => { if (cambia && !escribiendo()) refresh(); });
+    const x = CF().leido();
+    if (!x) return '';
+    const T = CF().TEXTO;
+    return `
+      <details class="m-ord-ct"${_ctAbierto ? ' open' : ''}>
+        <summary>
+          <span class="m-ord-ct-luz" style="animation-delay:-${(Date.now() / 1000 % LUZ_S).toFixed(2)}s" aria-hidden="true"></span>
+          <i class="ti ti-alert-triangle" aria-hidden="true"></i><span class="m-ord-ct-n">${esc(T.linea(x))}</span><i class="ti ti-chevron-down" aria-hidden="true"></i>
+        </summary>
+        <div class="m-ord-ct-d">
+          <div class="m-ord-ct-w">${x.semanas.map(s => `<span class="${s.ok ? 'si' : 'no'}"><i class="ti ti-${s.ok ? 'check' : 'x'}" role="img" aria-label="${s.ok ? 'Counted' : 'No count'}"></i>${esc(T.dia(s.dia))}</span>`).join('')}</div>
+          <div>${esc(T.porque(x))} <strong>${esc(T.animo(x))}</strong></div>
+        </div>
+      </details>`;
+  }
+  // Sin la semana saltada, en su propia caja (la misma de "Count skipped").
+  function soloConteos() {
+    const h = conteosHtml();
+    return h ? `<div class="m-ord-salto"><div class="m-ord-salto-t m-ord-ct-solo">${h}</div></div>` : '';
+  }
+  // Con el teclado abierto en una cantidad no se repinta: se pondrá en el
+  // siguiente pintado.
+  const escribiendo = () => { const a = document.activeElement; return !!(a && a.tagName === 'INPUT' && a.closest && a.closest('.m-ord-l')); };
+  function engancharConteos(host) {
+    host.querySelectorAll('.m-ord-ct').forEach(d => { d.addEventListener('toggle', () => { _ctAbierto = d.open; }); });
   }
   let _esperaLive = null;
   function engancharBase(host) {
+    engancharConteos(host);
     host.querySelectorAll('[data-base]').forEach(b => {
       b.onclick = () => {
         SK().fijarModo(b.dataset.base);

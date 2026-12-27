@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 261 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 262 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -202,6 +202,21 @@ pedido contra usado: eso avisaba 12 veces en 14 semanas de Crown en vez
 de 3. Sin una semana cerrada justo antes de este conteo (salto, conteo
 sin hacer, resta que no cuadra) NO sale: mejor nada que un número malo. No
 cambia cantidades ni escribe. Prueba: `test-semana-orden`.
+
+### Faltan conteos: "Suggestions are less precise"
+
+`src/conteos-faltan.js` (2026-12-27, lámina "Aviso de conteos en la
+orden", opción 3 con un destello naranja): en Orders › Open y en cada
+orden, teléfono y escritorio, una línea que se abre cuando **faltan 2 o
+más de los últimos 4 conteos semanales**; se quita sola con 3 de 4.
+Saltar la semana es una falta; la semana de ahora sin contar todavía no;
+antes del primer conteo no se debe nada. Dos y no una: una falta suelta
+cambia 1 de cada 5 sugerencias, contar una semana sí y una no deja sin
+sugerencia a casi la mitad (medido con Crown). Con la semana saltada va
+dentro de "Count skipped", no en otra caja. Sale de `count_sessions`,
+`cycle_periods` y `count_skips`: sin integraciones, sin escribir nada. El
+destello sólo mueve `transform`, cada 6 s, y no pasa con reducir
+movimiento. Prueba: `test-conteos-faltan`.
 
 ---
 
@@ -2135,7 +2150,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 261 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 262 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

@@ -4373,6 +4373,38 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * lista o "Review and send" del detalle) se separaba con su propio
    * margin-bottom y quedaba pegado al aviso (Axel, en el teléfono). */
   body.m-shell .m-ord-salto + :is(.m-ordv, #moList, .m-ord-enviar) { margin-top: 12px; }
+  /* ── Faltan conteos (2026-12-27, lámina "Aviso de conteos en la
+   * orden", opción 3) ──────────────────────────────────────────────
+   * Una línea que se abre. Con la semana saltada es la franja de abajo de
+   * "Count skipped", de borde a borde; si no, la caja entera. El destello
+   * la recorre moviendo SOLO `transform` (lo hace la GPU, sin repintar la
+   * lista al rodar) y se para al abrirla. Su @keyframes y el de reducir
+   * movimiento van fuera del @media, al final: el escritorio los usa. */
+  .m-ord-salto-t { overflow: hidden; }
+  .m-ord-ct { margin: 10px -12px -10px; border-top: 1px solid rgba(251,191,36,.28); }
+  .m-ord-ct-solo > .m-ord-ct { margin: -10px -12px; border-top: 0; }
+  .m-ord-ct summary { position: relative; overflow: hidden; list-style: none; cursor: pointer;
+    display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 8px 12px;
+    font-size: var(--m-small); font-weight: 750; line-height: 1.35; color: #fcd34d; }
+  .m-ord-ct summary::-webkit-details-marker { display: none; }
+  .m-ord-ct summary .ti { position: relative; flex: 0 0 auto; font-size: 1.35em; line-height: 1; transition: transform .2s; }
+  .m-ord-ct-n { position: relative; flex: 1; min-width: 0; }
+  .m-ord-ct[open] summary .ti-chevron-down { transform: rotate(180deg); }
+  .m-ord-ct-luz { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; pointer-events: none;
+    background: linear-gradient(100deg, rgba(249,115,22,0), rgba(251,146,60,.55) 50%, rgba(249,115,22,0));
+    transform: translateX(-110%); animation: m-ord-ct-pasa 6s linear infinite; }
+  .m-ord-ct[open] .m-ord-ct-luz { display: none; }
+  .m-ord-ct-d { padding: 2px 12px 12px; }
+  .m-ord-ct-d strong { color: #fff; font-weight: 750; }
+  .m-ord-ct-w { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; max-width: 460px; }
+  .m-ord-ct-w span { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px;
+    border-radius: 11px; font-weight: 700; line-height: 1.2; color: #dbe7f3; background: rgba(255,255,255,.06); }
+  .m-ord-ct-w .ti { font-size: var(--m-title); line-height: 1; }
+  .m-ord-ct-w .si .ti { color: #86efac; }
+  .m-ord-ct-w .no { color: #fcd34d; background: rgba(251,191,36,.13); }
+  .m-ord-salto + #moSemana { margin-top: 12px; }
+  /* "Nothing to order" con el aviso arriba: ya no ocupa la pantalla. */
+  .m-ord-salto + .m-nada { min-height: 0; padding-top: 40px; }
   .m-ord-pte { margin-top: 16px; padding: 16px; border-radius: 18px; display: grid; gap: 14px;
     background: linear-gradient(135deg, rgba(245,158,11,.16), var(--tinta) 55%), var(--tinta);
     border: 1px solid rgba(245,176,65,.5); }
@@ -8302,3 +8334,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ord-un.mucho { background: rgba(245,158,11,.14); }
   .m-ord-un.mucho .m-ord-un-n { color: #fcd34d; }
 }
+
+/* El destello del aviso de conteos (.m-ord-ct-luz, arriba): fuera del @media
+ * porque también lo usa Orders del escritorio (desk-ficha.css). Cruza en
+ * 1.4 s y descansa el resto de los 6. */
+@keyframes m-ord-ct-pasa {
+  0% { transform: translateX(-110%); animation-timing-function: ease-in-out; }
+  24%, 100% { transform: translateX(230%); }
+}
+@media (prefers-reduced-motion: reduce) { .m-ord-ct-luz { animation: none !important; display: none; } }
