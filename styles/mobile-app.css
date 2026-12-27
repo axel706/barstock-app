@@ -7552,7 +7552,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ed-piq.on {
     margin-top: calc(var(--m-base) * 1.2); padding: 14px 14px 15px; border-radius: 16px;
     border: 1.5px solid rgba(125,211,252,.6);
-    background: linear-gradient(135deg, rgba(56,189,248,.3), rgba(15,23,42,.62) 60%);
+    background: linear-gradient(135deg, rgba(56,189,248,.3), var(--tinta) 60%);
   }
   .m-ed-piq-k { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: var(--m-small); font-weight: 800; color: #7dd3fc; }
   .m-ed-piq-k i { font-size: 1.25em; }

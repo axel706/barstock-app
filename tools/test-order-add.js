@@ -83,8 +83,16 @@ function montar(opts) {
     if (r && w.supportsManualFinalOrder(r.vendor)) r.orderOverride = Math.max(0, Number(v) || 0);
   };
 
-  const src = fs.readFileSync(path.join(RAIZ, 'src/add-to-order.js'), 'utf8');
   global.window = w; global.document = w.document;
+  // El número sugerido, con el sugerido.js de verdad: aquí sólo se imita
+  // lo que él lee de la app (sugerencia.para, por producto). Sin
+  // `sugiere`, como cuando un proveedor no tiene horario: no hay número.
+  if (o.sugiere) {
+    w.BarStockSugerencia = { preparar: async () => {}, ventana: () => null,
+      para: (r) => r.item in o.sugiere ? { pedir: o.sugiere[r.item], semanal: 2, sobra: 0 } : null };
+    new Function(fs.readFileSync(path.join(RAIZ, 'src/sugerido.js'), 'utf8'))();
+  }
+  const src = fs.readFileSync(path.join(RAIZ, 'src/add-to-order.js'), 'utf8');
   new Function(src)();
   // En el navegador el script va al final del body y init() lo dispara
   // DOMContentLoaded. jsdom ya tiene el documento listo cuando llegamos
@@ -167,8 +175,17 @@ console.log('\nla lista');
 
   // Un producto con to order 0 es justo el caso que motivo todo esto:
   // hoy no aparece en la tabla y habia que hacer una orden aparte.
-  ok('el elegible enseña su to order 0 sin esconderlo',
-     /to order 0/i.test(textoDe(f.find(x => /Casa Noble/.test(textoDe(x))))));
+  // Desde el paso 1 de "una sola sugerencia" (2026-12-26) el renglón ya no
+  // dice "to order" ni llama "suggested" al par: dice par, y suggested es
+  // lo que sugiere la orden.
+  const casa = (w2) => textoDe(filas(w2).find(x => /Casa Noble/.test(textoDe(x))));
+  ok('sin sugerencia que dar, el elegible sale con lo que hay y su par, sin inventarla',
+     /on hand 2 · par 3/i.test(casa(w)) && !/suggested/i.test(casa(w)), casa(w));
+  const abre = (sugiere) => { const x = montar({ master: clon(), tab: 'SOUTHERN', sugiere }); x.BarStockAddToOrder.open(); return casa(x); };
+  const cero = abre({ 'Casa Noble': 0 });
+  ok('el elegible enseña su suggested 0 sin esconderlo', /par 3 · suggested 0/i.test(cero), cero);
+  const dos = abre({ 'Casa Noble': 2 });
+  ok('   y con sugerencia, su número, que no es el par', /par 3 · suggested 2/i.test(dos), dos);
 }
 
 console.log('\nbuscar');
