@@ -5,7 +5,7 @@
   //
   // La pantalla de locaciones (Axel, 2026-12-02, tarjeta C2 sobre lámina)
   // enseña de cada restaurante al que tienes acceso lo vendido HOY hasta
-  // su último Sync: Net sales con su "vs usual" a esta misma hora, Liquor
+  // su último Sync: Net sales contra el año pasado a esta misma hora, Liquor
   // & wine, el porcentaje con la barra partida y, si hay fiestas, el total
   // de sus contratos. Aquí viven las cuentas y la lectura; la pantalla del
   // teléfono y la ventana del escritorio sólo pintan lo que sale de aquí.
@@ -30,8 +30,8 @@
   const SIN_CATEGORIA = '(no sales category)';
   const LICOR = /liquor|spirit|cocktail|wine|banquet\s*bev/i;
   const CERVEZA = /beer|draught|draft/i;
-  // "Lo normal a esta hora": los mismos días de la semana de las últimas
-  // ocho semanas, cerrados y completos. Con menos de tres no hay "usual":
+  // "Lo normal a esta hora" (el "usual" de la parte de licor y vino): los
+  // mismos días de la semana de las últimas ocho semanas, cerrados y completos. Con menos de tres no hay "usual":
   // una sola semana rara lo sería todo.
   const SEMANAS = 8;
   const MIN_DIAS = 3;
@@ -116,16 +116,61 @@
       year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms - CORTE_H * 3600e3));
   }
 
+  // ── Net sales contra el año pasado ───────────────────────────────────
+  //
+  // Axel, 2026-12-26, con una captura de esta pantalla: "Se supone que
+  // debería comparar contra el año pasado". La píldora iba contra los
+  // últimos ocho sábados y no lo decía. Ahora va contra el día pareja de
+  // Sold en el Home (`pareja` de ventas-ano: 364 días antes, y un festivo
+  // contra ese festivo): UNA regla para las dos pantallas. La semana es la
+  // suma de las parejas de sus días. El día a medias se corta a la hora de
+  // su Sync, también el del año pasado.
+  //
+  // Nunca se rellena: con un solo día pareja sin cargar (sin fila,
+  // incompleto o sin totales) no hay porcentaje, y se dice que falta.
+  //   { estado: 'listo', anio, net, dif, festivo }  dif: +0.09 = 9 % más
+  //   { estado: 'falta', anio, faltan, de }   días sin cargar, de cuántos
+  //   { estado: 'cerrado', anio }             ese día no abrió
+  //   null                                    sin ventas este año, o aún
+  //                                           no había abierto a esa hora
+  const parejaDe = (f) => {
+    const V = window.BarStockVentasAno;
+    return V && V.pareja ? V.pareja(f) : null;
+  };
+  function contraAno(dias, fechas, net, aMedias, hm) {
+    const ps = fechas.map(parejaDe);
+    if (!ps.length || ps.some(p => !p || !p.fecha)) return null;
+    const anio = ps[0].fecha.slice(0, 4);
+    let antes = 0, entero = 0, faltan = 0;
+    ps.forEach((p, i) => {
+      const d = (dias || []).find(x => x && x.business_date === p.fecha);
+      const todo = d && d.closed && d.complete !== false ? partir(d.totals) : null;
+      if (!todo) { faltan++; return; }
+      entero += todo.net;
+      antes += fechas[i] === aMedias ? (hastaHora(d.totals, hm) || { net: 0 }).net : todo.net;
+    });
+    if (faltan) return { estado: 'falta', anio, faltan, de: ps.length };
+    // Sin ventas este año (un lunes cerrado, Navidad) un "↘100%" no dice
+    // nada; y antes de la hora a la que abrió el año pasado no hay con qué
+    // dividir.
+    if (!(net > 0)) return null;
+    if (!(entero > 0)) return { estado: 'cerrado', anio };
+    if (!(antes > 0)) return null;
+    return { estado: 'listo', anio, net: c2(antes), dif: net / antes - 1,
+      festivo: ps.length === 1 ? ps[0].festivo : null };
+  }
+
   // ── La cuenta de una locación, sin red ───────────────────────────────
   //
   // `dias`: sus filas de toast_sales_days (business_date, closed,
   // complete, fetched_at, totals). `hoy`: el día de negocio. Devuelve:
   //   { estado: 'sinHoy' }       nada de Toast hoy todavía (o sin totales)
   //   { estado: 'listo', sincronizado, cerrado, net, licor, cerveza, otro,
-  //     parteLicor, usual: { net, parteLicor, dias } | null, vsUsual }
-  // `vsUsual` es la parte (+0.09 = 9 % más) de Net sales contra lo normal
-  // de ese día de la semana A LA HORA del último Sync; null si no hay
-  // usual. Con el día cerrado, la hora es el día entero.
+  //     parteLicor, usual: { net, parteLicor, dias } | null, ano }
+  // `usual` es lo normal de ese día de la semana A LA HORA del último Sync
+  // (la pantalla enseña su parte de licor y vino); `ano`, Net sales contra
+  // el año pasado (`contraAno`), a esa misma hora. Con el día cerrado, la
+  // hora es el día entero.
   function calcular(dias, hoy) {
     const fila = (dias || []).find(d => d && d.business_date === hoy);
     const hoyP = fila ? partir(fila.totals) : null;
@@ -152,9 +197,9 @@
       };
     }
     const parteLicor = hoyP.net > 0 ? hoyP.licor / hoyP.net : null;
-    const vsUsual = usual && usual.net > 0 ? hoyP.net / usual.net - 1 : null;
+    const ano = cerrado || hm ? contraAno(dias, [hoy], hoyP.net, cerrado ? null : hoy, hm) : null;
     return Object.assign({ estado: 'listo', sincronizado: fila.fetched_at || null, cerrado }, hoyP,
-      { parteLicor, usual, vsUsual });
+      { parteLicor, usual, ano });
   }
 
   // Los eventos de hoy de una locación, de lo que da la acción `eventos`:
@@ -177,12 +222,19 @@
   // ── La lectura ───────────────────────────────────────────────────────
 
   // `hasta`: sólo para una semana pasada (la de hoy no tiene nada después).
-  async function leerDias(locId, hoy, hasta) {
+  // `fechas`: los días que se van a enseñar; de cada uno se lee también su
+  // pareja del año pasado, y sólo ésa (no el año entero). Si una de las dos
+  // lecturas falla, falla la tarjeta: decir "2025 not loaded" sería mentir.
+  async function leerDias(locId, hoy, hasta, fechas) {
     const R = window.BarStockRest;
     if (!R || !R.leerTodo) throw new Error('The app is not fully loaded yet.');
-    return R.leerTodo('toast_sales_days?location_id=eq.' + locId + '&business_date=gte.' + sumarDias(hoy, -7 * SEMANAS) +
-      (hasta ? '&business_date=lte.' + hasta : '') +
-      '&select=business_date,closed,complete,fetched_at,totals&order=business_date.asc');
+    const de = 'toast_sales_days?location_id=eq.' + locId;
+    const que = '&select=business_date,closed,complete,fetched_at,totals&order=business_date.asc';
+    const ps = [...new Set((fechas || []).map(parejaDe).filter(p => p && p.fecha).map(p => p.fecha))];
+    const [estos, antes] = await Promise.all([
+      R.leerTodo(de + '&business_date=gte.' + sumarDias(hoy, -7 * SEMANAS) + (hasta ? '&business_date=lte.' + hasta : '') + que),
+      ps.length ? R.leerTodo(de + '&business_date=in.(' + ps.join(',') + ')' + que) : []]);
+    return (estos || []).concat(antes || []);
   }
 
   // Los eventos de hoy salen de `tripleseat_events` (migración 050), que
@@ -222,7 +274,7 @@
     const out = { id: loc.id, nombre: loc.name, hoy, toast: null, eventos: null };
     const conToast = !!String(loc.toast_restaurant_guid || '').trim();
     const pToast = !conToast ? Promise.resolve({ estado: 'sinToast' })
-      : leerDias(loc.id, hoy).then(d => calcular(d, hoy), e => ({ estado: 'error', error: String((e && e.message) || e) }));
+      : leerDias(loc.id, hoy, null, [hoy]).then(d => calcular(d, hoy), e => ({ estado: 'error', error: String((e && e.message) || e) }));
     const pEv = leerEventos(loc.name, hoy).catch(e => ({ estado: 'error', error: String((e && e.message) || e) }));
     [out.toast, out.eventos] = await Promise.all([pToast, pEv]);
     return out;
@@ -279,12 +331,12 @@
   const semanaDe = (lunes) => [0, 1, 2, 3, 4, 5, 6].map(i => sumarDias(lunes, i));
 
   // La semana de una locación, de lunes a domingo, hasta hoy si es la de
-  // hoy. Su "vs usual" es contra la mediana de sus OCHO semanas
-  // anteriores sumadas sobre los MISMOS días (y, si hoy va a medias, con
-  // hoy a la hora de su último Sync, como `calcular`). Una semana de
-  // antes sólo cuenta si tiene TODOS sus días cargados y cerrados: un día
-  // sin fila es un día sin cargar, no uno sin ventas (el lunes cerrado sí
-  // tiene su fila, en 0).
+  // hoy. Su `ano` es contra las parejas del año pasado de esos MISMOS días,
+  // y su `usual`, la mediana de sus OCHO semanas anteriores (los dos, si
+  // hoy va a medias, con hoy a la hora de su último Sync, como `calcular`).
+  // Una semana de antes sólo cuenta si tiene TODOS sus días cargados y
+  // cerrados: un día sin fila es un día sin cargar, no uno sin ventas (el
+  // lunes cerrado sí tiene su fila, en 0).
   function calcularSemana(dias, lunes, hoy) {
     const filaDe = (f) => (dias || []).find(d => d && d.business_date === f);
     const domingo = sumarDias(lunes, 6);
@@ -292,15 +344,16 @@
     if (fin < lunes) return { estado: 'sinHoy' };
     const rango = semanaDe(lunes).filter(f => f <= fin);
     const o = { net: 0, licor: 0, cerveza: 0, otro: 0 };
-    let con = 0, abiertos = 0;
+    const cargados = [];
+    let abiertos = 0;
     for (const f of rango) {
       const p = filaDe(f) ? partir(filaDe(f).totals) : null;
       if (!p) continue;
-      con++;
+      cargados.push(f);
       if (p.net > 0) abiertos++;
       for (const k of Object.keys(o)) o[k] += p[k];
     }
-    if (!con) return { estado: 'sinHoy' };
+    if (!cargados.length) return { estado: 'sinHoy' };
     for (const k of Object.keys(o)) o[k] = c2(o[k]);
 
     const ult = filaDe(fin);
@@ -329,7 +382,7 @@
     const completa = fin === domingo && rango.every(f => filaDe(f) && filaDe(f).closed);
     return Object.assign({ estado: 'listo', semana: true, desde: lunes, hasta: fin, completa, abiertos,
       sincronizado: fin === hoy && ult ? ult.fetched_at || null : null, cerrado: completa }, o,
-      { parteLicor: o.net > 0 ? o.licor / o.net : null, usual, vsUsual: usual && usual.net > 0 ? o.net / usual.net - 1 : null });
+      { parteLicor: o.net > 0 ? o.licor / o.net : null, usual, ano: !aMedias || hm ? contraAno(dias, cargados, o.net, aMedias ? hoy : null, hm) : null });
   }
 
   // Lo leído de una semana de una locación: { id, nombre, lunes, hoy,
@@ -341,7 +394,7 @@
     const conToast = !!String(loc.toast_restaurant_guid || '').trim();
     const out = { id: loc.id, nombre: loc.name, lunes, hoy, dias: null, toastError: null, sinToast: !conToast, ev: null };
     const pToast = !conToast ? Promise.resolve(null)
-      : leerDias(loc.id, lunes, domingo < hoy ? domingo : null).then(d => { out.dias = d || []; },
+      : leerDias(loc.id, lunes, domingo < hoy ? domingo : null, semanaDe(lunes).filter(f => f <= hoy)).then(d => { out.dias = d || []; },
         e => { out.toastError = String((e && e.message) || e); });
     const pEv = leerListaEventos(loc.name, lunes, domingo).then(r => { out.ev = r; },
       e => { out.ev = { estado: 'error', error: String((e && e.message) || e) }; });

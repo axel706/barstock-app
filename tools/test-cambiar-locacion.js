@@ -14,6 +14,8 @@
  *   5. ↻ sincroniza ESA locación; la de aquí avisa a la app
  *      (toastSalesUpdated). Sync all, sólo las que tienen Toast, y un
  *      fallo dice lo que contestó el servidor.
+ *   10. Net sales dice contra qué año va ("vs 2025") y, sin ese año
+ *      cargado, "2025 not loaded" (Axel, 2026-12-26).
  *   6. El orden de carga y el CSS: después de lo que usa; .m-lhoy en la
  *      regla que esconde lo de debajo, #lhSync en el cristal de Done.
  *
@@ -55,6 +57,8 @@ function montar(op) {
     s.lecturas.push(r); if (op.lento) await new Promise(() => {});
     if (/^tripleseat_sync/.test(r)) return [{ fetched_at: '2026-12-01T11:00:00Z' }];
     if (/^tripleseat_events/.test(r)) return op.sinEventos || !/ts_location=eq\.15361/.test(r) ? [] : [{ dia: HOY, estado: 'DEFINITE', invitados: 40, contrato: 1950 }];
+    // Las parejas del año pasado se piden aparte (business_date=in.(…)).
+    if (/business_date=in\./.test(r)) return /eq\.a&/.test(r) ? op.anoPasado || [] : [];
     return /eq\.a&/.test(r) ? [fila] : [];
   } };
   w.BarStockDevPanel = { llamar: async (p, a, pa) => {
@@ -74,7 +78,7 @@ function montar(op) {
   if (op.home) w.BarStockMobileHome = { locaciones: () => [
     { locationId: 'a', name: 'The Crown Tavern', toastRestaurantGuid: 'g1' },
     { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }] };
-  for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/mobile-cambiar-locacion.js']) w.eval(leer(f));
+  for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/ventas-ano.js', 'src/mobile-cambiar-locacion.js']) w.eval(leer(f));
   return { w, s, C: w.BarStockMobileCambiar };
 }
 const tarjetas = (w) => [...w.document.querySelectorAll('.m-lh-car:not(.m-lh-sem)')];
@@ -274,7 +278,7 @@ grupo('7. el escritorio: la píldora con el logo y la ventana en lista');
     { locationId: 'h', name: 'Harvest Seasonal', toastRestaurantGuid: null }];
   w.BarStockLocationAccess = { getActiveLocationName: () => 'The Crown Tavern', setActiveLocationName: (n) => { s.activa = n; },
     getAllowedLocations: async () => { s.pedidas = (s.pedidas || 0) + 1; return todas.slice(0, s.locs); } };
-  for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/mobile-cambiar-locacion.js', 'src/desk-cambiar-locacion.js']) w.eval(leer(f));
+  for (const f of ['src/mobile-locations.js', 'src/locaciones-hoy.js', 'src/ventas-ano.js', 'src/mobile-cambiar-locacion.js', 'src/desk-cambiar-locacion.js']) w.eval(leer(f));
   await espera(20); // jsdom aún está "loading": se monta con DOMContentLoaded
   const D = w.document, K = w.BarStockDeskCambiar;
   const chip = D.getElementById('bsLocChip');
@@ -367,6 +371,26 @@ grupo('9. sin "Money": sólo las locaciones, sin tarjetas (Axel, 2026-12-03)');
   prueba('   sin la semana, sin títulos de columnas, sin Sync', !D2.querySelector('#dkCambia .dkl-sem, #dkCambia .dkl-tit, #dkCambia [data-sync]') && D2.getElementById('dklSync').hidden);
   prueba('   la cabeza no habla de syncs', !/sync/i.test(D2.querySelector('#dkCambia .dkl-cab > span').textContent));
   prueba('   y no se lee Toast', !m.s.lecturas.some(r => /toast_sales|tripleseat/.test(r)));
+}
+
+grupo('10. Net sales contra el año pasado, y contra qué año (Axel, 2026-12-26)');
+{
+  // "Contra qué periodo está comparando en ese dato?": la píldora no lo
+  // decía. El miércoles 2 de diciembre va con el miércoles 3 de 2025.
+  const antes = (food) => [{ business_date: '2025-12-03', closed: true, complete: true, fetched_at: 'x', totals: { cats: { Food: cat({ 12: food, 20: 9000 }) } } }];
+  const caja = async (op) => { const m = montar(op); m.C.abrir(); await espera(20); const x = tarjetas(m.w)[0].querySelector('.m-lh-c'); m.C.cerrar(); return x; };
+  const sube = await caja({ anoPasado: antes(3280) });
+  prueba('arriba: la píldora verde y "vs 2025", a la hora del Sync', /↗25% vs 2025/.test(sube.textContent) && !!sube.querySelector('.m-lh-ano .m-lh-pil.up'), sube.textContent);
+  const baja = await caja({ anoPasado: antes(8200) });
+  prueba('abajo: la roja', /↘50% vs 2025/.test(baja.textContent) && !!baja.querySelector('.m-lh-pil.dn'), baja.textContent);
+  const igual = await caja({ anoPasado: antes(4100) });
+  prueba('igual: "= 2025"', /= 2025/.test(igual.textContent) && !!igual.querySelector('.m-lh-pil.eq'), igual.textContent);
+  const falta = await caja({});
+  prueba('sin ese día cargado: "2025 not loaded", sin píldora', /2025 not loaded/.test(falta.textContent) && !falta.querySelector('.m-lh-pil'), falta.textContent);
+  prueba('nada dice ya "= usual"; el usual de licor y vino se queda', !/= usual/.test(leer('src/mobile-cambiar-locacion.js') + leer('src/desk-cambiar-locacion.js')) &&
+    /<em>usual /.test(leer('src/mobile-cambiar-locacion.js')) && /<em>usual /.test(leer('src/desk-cambiar-locacion.js')));
+  prueba('el escritorio pinta la misma línea, no otra cuenta', /M\.contraAno\(t\.ano, 'dkl'\)/.test(leer('src/desk-cambiar-locacion.js')) && /#dkCambia \.dkl-ano \{/.test(leer('styles/desk-cambiar-locacion.css')));
+  prueba('en un renglón: se achica en vez de partir, y la caja no crece', /\.m-lh-ano \{[^}]*white-space: nowrap;[^}]*font-size: min\(var\(--m-meta\), calc\(\(100cqi - 12px\) \/ var\(--ancho, 7\.7\)\)\)/.test(leer('styles/mobile-app.css')));
 }
 
 grupo('6. orden de carga y CSS');

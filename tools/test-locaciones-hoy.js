@@ -9,7 +9,7 @@
  *      cuentan (medido contra el Sales Summary de Toast).
  *   2. Liquor & wine = licor, cócteles, vino y Banquet Beverage (el open
  *      bar); la cerveza, aparte.
- *   3. "vs usual" compara con los mismos días de la semana A LA HORA del
+ *   3. "usual" (la parte de licor y vino) compara con los mismos días de la semana A LA HORA del
  *      último Sync, no con el día entero; la madrugada es el final del
  *      día. Sin tres días de antes, no hay usual: no se inventa.
  *   4. Sin nada de Toast hoy, lo dice ("sinHoy"), no enseña $0.
@@ -18,6 +18,9 @@
  *   6. Una locación que falla no tumba a las demás.
  *   7. Sync all sólo pide las locaciones con Toast, y dice lo que contestó
  *      el servidor de cada una.
+ *   9. Net sales va contra el AÑO PASADO (Axel, 2026-12-26), con la pareja
+ *      de Sold en el Home y a la misma hora; sin ese día cargado lo dice,
+ *      nunca vuelve a "usual" ni a un porcentaje a medias.
  *
  *   node tools/test-locaciones-hoy.js
  */
@@ -57,7 +60,7 @@ w.BarStockDevPanel = { llamar: async (prov, accion, params) => {
   llamadas.push({ prov, accion, params });
   return respuestaLlamar(prov, accion, params);
 } };
-w.eval(fs.readFileSync(path.join(RAIZ, 'src/locaciones-hoy.js'), 'utf8'));
+for (const f of ['src/locaciones-hoy.js', 'src/ventas-ano.js']) w.eval(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
 const L = w.BarStockLocacionesHoy;
 
 const horas = (m) => { const a = new Array(24).fill(0); for (const [h, v] of Object.entries(m)) a[h] = v; return a; };
@@ -88,7 +91,7 @@ const hoyFila = { business_date: HOY, closed: false, complete: true, fetched_at:
   Liquor: cat({ 14: 400 }), Food: cat({ 12: 1100 }), Beer: cat({ 13: 50 }), Deposits: cat({ 11: 100 }),
   '(no sales category)': cat({ 12: 500 }) } } };
 
-grupo('3. "vs usual" a la hora del último Sync');
+grupo('3. lo normal, a la hora del último Sync');
 {
   const dias = [
     Object.assign({ business_date: '2026-11-03' }, pasado(1000)),
@@ -103,12 +106,11 @@ grupo('3. "vs usual" a la hora del último Sync');
   const r = L.calcular(dias, HOY);
   prueba('hoy: Net sales y Liquor & wine', r.estado === 'listo' && r.net === 1650 && r.licor === 400, JSON.stringify(r));
   prueba('lo normal a las 4 PM: la mediana de los martes, sin lo de después ni la madrugada', r.usual && r.usual.net === 1350 && r.usual.dias === 4, JSON.stringify(r.usual));
-  prueba('vs usual = hoy contra eso', Math.abs(r.vsUsual - (1650 / 1350 - 1)) < 1e-9, r.vsUsual);
   prueba('la parte de licor y vino, la de hoy y la normal', Math.abs(r.parteLicor - 400 / 1650) < 1e-9 && Math.abs(r.usual.parteLicor - 300 / 1350) < 1e-9, JSON.stringify([r.parteLicor, r.usual.parteLicor]));
   prueba('dice cuándo se sincronizó', r.sincronizado === '2026-12-01T21:00:00Z' && r.cerrado === false);
 
   const pocos = L.calcular([dias[0], dias[1], hoyFila], HOY);
-  prueba('con menos de tres martes, sin usual: no se inventa', pocos.usual === null && pocos.vsUsual === null && pocos.net === 1650, JSON.stringify(pocos));
+  prueba('con menos de tres martes, sin usual: no se inventa', pocos.usual === null && pocos.net === 1650, JSON.stringify(pocos));
 
   // La hora en curso entra a prorrata: a las 4:30, la mitad de lo de las 4.
   const media = L.calcular(dias.map(d => d.business_date === HOY ? Object.assign({}, d, { fetched_at: '2026-12-01T21:30:00Z' }) : d), HOY);
@@ -196,7 +198,7 @@ grupo('8. días y semanas de antes (lámina "Locations · past days", C)');
   for (let k = 1; k <= 8; k++) dias = dias.concat(sem('2026-11-23', 900, k));
   const r = L.calcularSemana(dias, '2026-11-23', HOY);
   prueba('una semana pasada: la suma de sus siete días', r.estado === 'listo' && r.semana && r.net === 7000 && r.licor === 1400 && r.completa && r.abiertos === 7, JSON.stringify(r));
-  prueba('   contra la mediana de sus ocho semanas de antes', r.usual && r.usual.net === 6300 && r.usual.dias === 8 && Math.abs(r.vsUsual - (7000 / 6300 - 1)) < 1e-9, JSON.stringify(r.usual));
+  prueba('   contra la mediana de sus ocho semanas de antes', r.usual && r.usual.net === 6300 && r.usual.dias === 8, JSON.stringify(r.usual));
   // Tres semanas de antes con un día sin cargar: no cuentan (un día sin
   // fila no es un día sin ventas).
   const huecos = dias.filter(x => !['2026-11-17', '2026-11-03', '2026-10-27'].includes(x.business_date));
@@ -208,7 +210,7 @@ grupo('8. días y semanas de antes (lámina "Locations · past days", C)');
   for (let k = 1; k <= 8; k++) hoyDias = hoyDias.concat([d(mas('2026-11-30', -7 * k), 900), d(mas(HOY, -7 * k), 900)]);
   const h = L.calcularSemana(hoyDias, '2026-11-30', HOY);
   prueba('la semana de hoy: hasta hoy, con su hora de Sync', h.net === 1800 && h.hasta === HOY && !h.completa && h.sincronizado === '2026-12-01T21:00:00Z', JSON.stringify(h));
-  prueba('   y lo normal, el martes de antes también hasta las 4 PM', h.usual.net === 1620 && Math.abs(h.vsUsual - (1800 / 1620 - 1)) < 1e-9, JSON.stringify(h.usual));
+  prueba('   y lo normal, el martes de antes también hasta las 4 PM', h.usual.net === 1620, JSON.stringify(h.usual));
   prueba('una semana sin nada cargado no es $0', L.calcularSemana([], '2026-11-23', HOY).estado === 'sinHoy');
 
   // Lo leído y lo que enseña cada tarjeta.
@@ -236,6 +238,55 @@ grupo('8. días y semanas de antes (lámina "Locations · past days", C)');
   const t3 = L.tira([{ dias: conMiercoles }], '2026-11-30', HOY);
   prueba('   con lo normal de ese día de la semana', t3[2].futuro && t3[2].usual === 1200 && t3[2].net === null, JSON.stringify(t3[2]));
   eventosTabla = [];
+}
+
+grupo('9. Net sales contra el año pasado (Axel, 2026-12-26)');
+{
+  const d = (f, food12, licor20, op) => Object.assign({ business_date: f, closed: true, complete: true, fetched_at: 'x',
+    totals: { cats: { Food: cat({ 12: food12 }), Liquor: cat({ 20: licor20 }), '(no sales category)': cat({ 12: 777 }) } } }, op || {});
+  const abierto = { closed: false, fetched_at: '2026-12-27T00:30:00Z' };   // 7:30 PM en Nueva York
+  const S = '2026-12-26', P = '2025-12-27';   // sábado con sábado
+  const casi = (a, b) => Math.abs(a - b) < 1e-9;
+
+  const r = L.calcular([d(S, 1500, 0, abierto), d(P, 1000, 600)], S);
+  prueba('un sábado, contra el sábado del año pasado A LA HORA del Sync', r.ano && r.ano.estado === 'listo' && r.ano.anio === '2025' && r.ano.net === 1000 && casi(r.ano.dif, .5), JSON.stringify(r.ano));
+  const c = L.calcular([d(S, 1500, 500), d(P, 1000, 600)], S);
+  prueba('   con el día cerrado, contra el día entero', c.ano.net === 1600 && casi(c.ano.dif, .25), JSON.stringify(c.ano));
+  const V = w.BarStockVentasAno;
+  prueba('   la pareja es la de Sold en el Home', V.pareja(S).fecha === P);
+
+  // Navidad 2026 (viernes) va con Navidad 2025 (jueves), no con el 26.
+  const nav = L.calcular([d('2026-12-25', 900, 0), d('2025-12-25', 600, 0), d('2025-12-26', 9000, 0)], '2026-12-25');
+  prueba('un festivo, contra el mismo festivo', nav.ano.net === 600 && nav.ano.festivo === 'Christmas', JSON.stringify(nav.ano));
+
+  // Con ocho sábados normales y sin el año pasado: "usual" para el licor,
+  // y de Net sales, que falta. Nunca un porcentaje contra otra cosa.
+  const usuales = [1, 2, 3, 4].map(k => { const x = new Date(S + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 7 * k); return d(x.toISOString().slice(0, 10), 2000, 0); });
+  const sin = L.calcular(usuales.concat(d(S, 1500, 0, abierto)), S);
+  prueba('sin ese día cargado: lo dice, y no vuelve a "usual"', sin.usual && sin.ano.estado === 'falta' && sin.ano.anio === '2025' && sin.ano.dif === undefined, JSON.stringify(sin.ano));
+  prueba('   un día incompleto, abierto o sin totales tampoco cuenta', [{ complete: false }, { closed: false }, { totals: null }]
+    .every(op => L.calcular([d(S, 1500, 0), d(P, 1000, 600, op)], S).ano.estado === 'falta'));
+  prueba('ese día no abrió el año pasado: "cerrado", no un infinito', L.calcular([d(S, 1500, 0), d(P, 0, 0)], S).ano.estado === 'cerrado');
+  prueba('sin ventas este año no hay "↘100%"', L.calcular([d(S, 0, 0), d(P, 1000, 0)], S).ano === null);
+  prueba('a una hora en la que el año pasado aún no vendía: nada', L.calcular([d(S, 50, 0, abierto), d(P, 0, 600)], S).ano === null);
+
+  // La semana del 21: la suma de las parejas de sus días. El miércoles 23
+  // va con el 17 (su pareja sería Nochebuena).
+  const sem = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'].map(f => d(f, 200, 0)).concat(d(S, 200, 0, abierto));
+  const ps = ['2025-12-22', '2025-12-23', '2025-12-17', '2025-12-24', '2025-12-25'].map(f => d(f, 100, 0)).concat(d(P, 100, 900));
+  const wk = L.calcularSemana(sem.concat(ps), '2026-12-21', S);
+  prueba('la semana: las parejas de sus días, y hoy a la hora de su Sync', wk.ano.estado === 'listo' && wk.ano.net === 600 && casi(wk.ano.dif, 1), JSON.stringify(wk.ano));
+  const hueco = L.calcularSemana(sem.concat(ps.slice(1)), '2026-12-21', S);
+  prueba('   con un solo día sin cargar, no se compara: dice cuántos faltan', hueco.ano.estado === 'falta' && hueco.ano.faltan === 1 && hueco.ano.de === 6, JSON.stringify(hueco.ano));
+  const manana = L.calcularSemana(sem.slice(0, 5).concat(ps), '2026-12-21', S);
+  prueba('   sin el primer Sync de hoy, los días que ya hay', manana.ano.estado === 'listo' && manana.ano.net === 500, JSON.stringify(manana.ano));
+
+  // Lo que se lee: las parejas de los días de esa semana, no el año.
+  lecturas = []; falla = {}; filasDe = {};
+  await L.leerSemana({ id: 'c1', name: 'The Crown Tavern', toast_restaurant_guid: 'g1' }, '2026-12-21', { hoy: S });
+  const suyas = lecturas.filter(x => /business_date=in\./.test(x));
+  prueba('lee sólo los días pareja, y ninguno de un día que no llega', suyas.length === 1 &&
+    /business_date=in\.\(2025-12-22,2025-12-23,2025-12-17,2025-12-24,2025-12-25,2025-12-27\)/.test(suyas[0]), lecturas.join(' | '));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

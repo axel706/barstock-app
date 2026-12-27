@@ -5200,6 +5200,13 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-lh-c.liq b { color: #fcd34d; }
   .m-lh-c.ev { background: rgba(167,139,250,.1); border-color: rgba(167,139,250,.3); }
   .m-lh-c.ev b { color: #c4b5fd; }
+  /* Contra qué año va la píldora ("vs 2025"), al lado y en un renglón: en
+     un tercio de tarjeta se achica lo justo (como la cifra: `--ancho` es
+     lo que mide el texto en em de Manrope; 12px, el padding de la
+     píldora) en vez de partir, para que la caja no crezca. */
+  .m-lh-ano { display: block; margin-top: 2px; white-space: nowrap; line-height: 1.3; color: #a9bacd;
+    font-size: min(var(--m-meta), calc((100cqi - 12px) / var(--ancho, 7.7))); }
+  .m-lh-ano .m-lh-pil { margin-top: 2px; padding-inline: 6px; font-size: 1em; }
   .m-lh-pil { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: var(--m-meta); font-weight: 800; }
   .m-lh-pil.up { color: #86efac; background: rgba(52,211,153,.14); }
   .m-lh-pil.dn { color: #fca5a5; background: rgba(248,113,113,.14); }
