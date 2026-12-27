@@ -12,7 +12,9 @@
  *   5. Lo de fuera del total se dice, y nada se cuenta dos veces.
  *   6. Funciona sin Toast y sin TripleSeat, con dos lecturas y ninguna
  *      escritura, y no se repiten.
- *   7. Lo que pinta mobile-orders.
+ *   7. Lo que queda es lo de Inventory (el LIVE), y lo llegado no se suma
+ *      dos veces: "Error, no tengo 4.4 woodford".
+ *   8. Lo que pinta mobile-orders.
  *
  * Sin jsdom: los módulos corren en un contexto de vm.
  *   node tools/test-semana-orden.js
@@ -127,9 +129,52 @@ const d = (x) => new Date(x);
   await v.BarStockSemanaOrden.cargar();
   prueba('si lo contado ya no vale, ni se pide lo usado', v.pedidas.length === 1 && v.BarStockSemanaOrden.resumen(P) === null);
 
-  grupo('7. En la pantalla');
+  grupo('7. Lo que queda ahora ("no tengo 4.4 woodford", 2026-12-27)');
+  // Lo de Crown aquel domingo: 1.4 contadas, 3 pedidas y llegadas, 3.17 vendidas.
+  const bar = [{ item: 'Woodford', vendor: 'LOOP', onHand: 1.4 }, { item: 'Gin', vendor: 'LOOP', onHand: 40 }];
+  const LW = { live: 1.23, llego: 3, vendido: 3.17, de: ['CT-1 (invoice) +3'] }, LG = { live: 30, llego: 0, vendido: 10, de: [] };
+  const vivo = (f) => (r) => f[r.item] || null;
+  const semW = Object.assign({}, sem, { usado: new Map([['Woodford', 6.8], ['Gin', 30]]) });
+  const pidio = [{ item: 'Woodford', vendor: 'LOOP', n: 3 }];
+  const ya = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: LW, Gin: LG }) });
+  prueba('dice lo que queda, no lo contado más lo pedido', ya.cerca.item === 'Woodford' && ya.cerca.queda === 1.23 && ya.cerca.viene === 0, JSON.stringify(ya.cerca));
+  prueba('el total es lo de Inventory, no lo del conteo', ya.ahora === true && Math.abs(ya.hay - 31.23) < 1e-9 && Math.abs(ya.porVendor.get('LOOP').hay - 31.23) < 1e-9, ya.hay);
+  prueba('lo llegado no se suma otra vez en la barra', ya.porVendor.get('LOOP').viene === 0 && ya.pide === 3);
+  prueba('el veredicto es el del día de la orden', ya.bien === M.cuenta({ sem: semW, master: bar, mandado: pidio }).bien && Math.abs(ya.cerca.tendra - 4.4) < 1e-9);
+  const camino = M.cuenta({ sem: semW, master: bar, mandado: pidio, camino: pidio, pendiente: [{ item: 'Woodford', vendor: 'LOOP', n: 1 }],
+    vivo: vivo({ Woodford: { live: 0.4, llego: 0, vendido: 1, de: [] }, Gin: LG }) });
+  prueba('lo que viene y lo pendiente, aparte', camino.cerca.queda === 0.4 && camino.cerca.viene === 4 && camino.porVendor.get('LOOP').viene === 4 && camino.pide === 4, JSON.stringify(camino.cerca));
+  const neg = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: -2, llego: 0, vendido: 3.4, de: [] }, Gin: LG }) });
+  prueba('un LIVE en negativo cuenta como cero', neg.hay === 30 && neg.cerca.queda === 0);
+  const sinT = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: 4.4, llego: 3, vendido: 0, de: [] }, Gin: { live: 40, llego: 0, vendido: 0, de: [] } }) });
+  prueba('sin ventas de Toast, lo contado y con su fecha', sinT.ahora === false && sinT.hay === 41.4 && sinT.cerca.queda === undefined && sinT.cerca.contado === 1.4 && sinT.porVendor.get('LOOP').viene === 3, JSON.stringify(sinT.cerca));
+  const noVino = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: 1.4, llego: 0, vendido: 0, de: [] }, Gin: LG }) });
+  prueba('pedido y facturado sin ello: se sabe que no entró', noVino.faltan[0].pedido === 3 && noVino.faltan[0].entro === 0 && noVino.faltan[0].tendra === 1.4 && /but the invoice has/.test(leer('src/mobile-orders.js')));
+  const martes = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: 4.4, llego: 3, vendido: 0, de: [], med: [0, 0, 1, 1, 1, 2, 2] }, Gin: { live: 40, llego: 0, vendido: 0, de: [], med: [0, 0, 1, 1, 1, 2, 2] } }) });
+  prueba('con Toast, lo llegado antes de la primera venta ya cuenta, como en Inventory', martes.ahora === true && martes.hay === 44.4 && martes.cerca.queda === 4.4);
+  const visto = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: 0.5, llego: 3, vendido: 0, verificado: { n: 0.5 }, de: [] } }) });
+  prueba('y si alguien miró la estantería, lo que vio', visto.cerca.queda === 0.5);
+  // Con la app entera: qué está en el LIVE y qué no.
+  const enApp = async (ords, f, listo) => {
+    const q = app({ ahora: '2026-12-23T12:00:00', abierta: '2026-12-21', filas: [fila('Woodford', 6.8), fila('Gin', 30)], master: bar, ordenes: ords });
+    q.BarStockLiveCache = { listo: () => listo !== false, fila: vivo(f) };
+    await q.BarStockSemanaOrden.cargar();
+    return q.BarStockSemanaOrden.resumen([]);
+  };
+  const ord = (arrivesAt, po) => ({ vendor: 'LOOP', createdAt: '2026-12-21T11:00:00', arrivesAt, poNumber: po || 'CT-1', items: [{ item: 'Woodford', finalOrder: 3 }] });
+  const F0 = { Woodford: { live: 0.4, llego: 0, vendido: 1, de: [] }, Gin: LG };
+  prueba('mientras se lee el LIVE, ninguna cifra', (await enApp([ord('2026-12-22T07:00:00')], F0, false)) === null);
+  prueba('lo que ya llegó no viene', (await enApp([ord('2026-12-22T07:00:00')], { Woodford: LW, Gin: LG })).cerca.viene === 0);
+  prueba('lo que llega después, sí', (await enApp([ord('2026-12-23T16:00:00')], F0)).cerca.viene === 3);
+  prueba('lo recién llegado que el LIVE no sabe, también', (await enApp([ord('2026-12-23T11:50:00')], F0)).cerca.viene === 3);
+  prueba('sin hora de llegada, hasta su factura', (await enApp([ord(null)], F0)).cerca.viene === 3 && (await enApp([ord(null)], { Woodford: LW, Gin: LG })).cerca.viene === 0);
+  prueba('CT-1 no es CT-10', (await enApp([ord(null)], { Woodford: Object.assign({}, F0.Woodford, { de: ['CT-10 (invoice) +3'] }), Gin: LG })).cerca.viene === 3);
+
+  grupo('8. En la pantalla');
   const mo = leer('src/mobile-orders.js'), css = leer('styles/mobile-app.css'), html = leer('index.html');
   prueba('el texto que escogió Axel, en un solo sitio', M.TEXTO.bien === 'Enough for another week like last week' && M.TEXTO.mal === 'Not enough for another week like last week' && !/another week like/.test(mo));
+  prueba('a media semana, de lo que falta de ella', M.TEXTO.bienResta === 'Enough to finish a week like last week' && /x\.ahora && semVieja\(x\)/.test(mo));
+  prueba('nunca "you’d have" con una suma', !/you’d have/.test(mo));
   prueba('nada de "Covers N%"', !/covers \$|Covers \d/i.test(mo.slice(mo.indexOf('function semanaHtml'), mo.indexOf('function pintarResumen'))));
   prueba('la tarjeta sale con lista y con todo mandado', (mo.match(/\$\{semanaHtml\(sem\)\}/g) || []).length === 2);
   prueba('no toca cantidades ni guarda', !/updateFinalOrder|setOrderOverride|PATCH|POST/.test(leer('src/semana-orden.js')));

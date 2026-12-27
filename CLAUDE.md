@@ -201,7 +201,11 @@ aviso mira producto por producto (cubre menos del 90 % de lo usado), no
 pedido contra usado: eso avisaba 12 veces en 14 semanas de Crown en vez
 de 3. Sin una semana cerrada justo antes de este conteo (salto, conteo
 sin hacer, resta que no cuadra) NO sale: mejor nada que un número malo. No
-cambia cantidades ni escribe. Prueba: `test-semana-orden`.
+cambia cantidades ni escribe. **Lo que hay es lo que queda AHORA**, la fila
+del LIVE que enseña Inventory, y sólo se le suma lo que no ha llegado
+(2026-12-27, "Error, no tengo 4.4 woodford": sumaba el conteo y la orden
+sin restar lo vendido). Sin ventas de Toast, lo contado y con su fecha.
+Prueba: `test-semana-orden`.
 
 ### Faltan conteos: "Suggestions are less precise"
 

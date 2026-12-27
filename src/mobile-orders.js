@@ -191,29 +191,64 @@
   // semana-orden.js; aquí sólo se pinta. No cambia ninguna cantidad. Sin una
   // semana de fiar, o sin nada pedido, no sale nada.
   const SO = () => window.BarStockSemanaOrden;
-  function semanaDeOpen(vs) {
-    if (!SO()) return null;
-    SO().cargar().then(hay => { if (hay && _sec === 'open' && !_vendor && !_esc) refresh(); });
+  // Lo que queda es el mismo número de Inventory (Axel, 2026-12-27: "Error,
+  // no tengo 4.4 woodford"), así que se repinta cuando el LIVE cambia. Sólo
+  // si la tarjeta diría otra cosa: el LIVE también avisa por lo que aquí no
+  // se ve, y repintar por repintar mueve la lista bajo el dedo.
+  let _semVista = '', _semOye = false;
+  const huella = (x) => JSON.stringify(x && [x, [...x.porVendor]]);
+  function semanaPend(vs) {
     const pend = [];
     for (const v of vs) for (const r of v.filas) pend.push({ item: r.item, vendor: v.nombre, n: cantidad(r) });
     return SO().resumen(pend);
   }
+  function semanaDeOpen(vs) {
+    if (!SO()) return null;
+    const enOpen = () => _sec === 'open' && !_vendor && !_esc, L = window.BarStockLiveCache;
+    SO().cargar().then(hay => { if (hay && enOpen()) refresh(); });
+    if (L && L.alCambiar && !_semOye) {
+      _semOye = true;
+      L.alCambiar(() => {
+        const host = pantalla();
+        if (enOpen() && host && host.classList.contains('on') && huella(semanaPend(listaResumen())) !== _semVista) refresh();
+      });
+    }
+    if (L && L.cargar) L.cargar();
+    const x = semanaPend(vs);
+    _semVista = huella(x);
+    return x;
+  }
   const ent = (n) => Math.round(num(n)).toLocaleString('en-US');
   const uno1 = (n) => String(Math.round(num(n) * 10) / 10);
-  const usoYTendria = (f) => 'you used ' + uno1(f.usado) + ' and you’d have ' + uno1(f.tendra);
+  // Lo que queda ahora, o sin saberlo lo contado y lo pedido: nunca su suma
+  // como si aún estuviera en la barra.
+  const usoYQueda = (f) => {
+    const uso = 'you used ' + uno1(f.usado) + ' last week';
+    if (f.queda == null) {
+      const corto = f.entro != null && f.pedido - f.entro >= 0.05;
+      return uso + ', counted ' + uno1(f.contado) + ' and ordered ' + (f.pedido >= 0.05 ? uno1(f.pedido) : 'none') + (corto ? ', but the invoice has ' + uno1(f.entro) : '');
+    }
+    return uso + (f.viene >= 0.05 ? ', have ≈' + f.queda.toFixed(1) + ' left and ' + uno1(f.viene) + ' coming' : ' and have ≈' + f.queda.toFixed(1) + ' left');
+  };
+  // Al día siguiente del conteo ya se ha vendido: se dice de qué día es, y
+  // el veredicto es de lo que falta de esta semana, no de otra entera.
+  const semVieja = (x) => RT().diaNY() > RT().masDias(x.contado, 1);
+  function veredicto(x) {
+    const T = SO().TEXTO, resta = x.ahora && semVieja(x);
+    return { bien: resta ? T.bienResta : T.bien, mal: resta ? T.malResta : T.mal };
+  }
   function semanaHtml(x) {
     if (!x) return '';
-    const R = RT(), T = SO().TEXTO;
+    const R = RT(), T = veredicto(x);
     const li = (cls, ico, t) => `<div class="m-sv-r${cls}"><i class="ti ti-${ico}" aria-hidden="true"></i><span>${t}</span></div>`;
     const nombres = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
-    // Al día siguiente del conteo ya se ha vendido: se dice de qué día es.
-    const viejo = R.diaNY() > R.masDias(x.contado, 1);
+    const viejo = semVieja(x);
     const todo = x.porMandar < 0.5;
     const filas = [];
     if (x.mandado > 0 && !todo) filas.push(li('', 'send', `<b>${ent(x.mandado)}</b> already sent (${esc(x.mandados.map(titular).join(', '))}), <b>${ent(x.porMandar)}</b> to go`));
     filas.push(x.bien ? li(' bien', 'check', `<b>${esc(T.bien)}</b>`)
-      : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYTendria(f) + '.').join(' ')));
-    if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYTendria(x.cerca)}`));
+      : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYQueda(f) + '.').join(' ')));
+    if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYQueda(x.cerca)}`));
     if (x.fiestas) filas.push(li('', 'users', `Parties: <b>${ent(x.fiestas.pasada)}</b> guests last week, <b>${ent(x.fiestas.esta)}</b> this week`));
     if (x.resto.n >= 0.5) {
       const p = x.resto.vendors.slice(0, 3).map(v => esc(titular(v)));
@@ -224,16 +259,16 @@
     return `
       <div class="m-trip-car m-sv" id="moSemana">
         <div class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small></div>
-        <div class="m-tsc-cifs"><div><b>${ent(x.usado)}</b>used last week</div><div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
+        <div class="m-tsc-cifs"><div><b>${ent(x.usado)}</b>used last week</div><div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${x.ahora ? ' now' : viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
         ${filas.join('')}
       </div>`;
   }
-  function barraHtml(b) {
+  function barraHtml(b, x) {
     if (!b) return '';
-    const T = Math.max(b.pide + b.hay, b.usado, 1) * 1.01, pc = (n) => (n / T * 100).toFixed(1) + '%';
-    return `<span class="m-sv-v"><span class="m-sv-b" aria-hidden="true"><i class="o" style="width:${pc(b.pide)}"></i><i class="h" style="width:${pc(b.hay)}"></i><u style="left:${pc(b.usado)}"></u></span>
-          <span class="m-sv-t"><span class="o"><b>${ent(b.pide)}</b> ordering</span><span class="h"><b>${ent(b.hay)}</b> on hand</span><span class="u"><b>${ent(b.usado)}</b> used${b.semanas === 2 ? ', 2 wks' : ''}</span></span>${
-      b.falta ? `<span class="m-sv-av">${esc(SO().TEXTO.mal)}. ${esc(b.falta.item)}: ${usoYTendria(b.falta)}.</span>` : ''}</span>`;
+    const T = Math.max(b.viene + b.hay, b.usado, 1) * 1.01, pc = (n) => (n / T * 100).toFixed(1) + '%';
+    return `<span class="m-sv-v"><span class="m-sv-b" aria-hidden="true"><i class="o" style="width:${pc(b.viene)}"></i><i class="h" style="width:${pc(b.hay)}"></i><u style="left:${pc(b.usado)}"></u></span>
+          <span class="m-sv-t"><span class="o"><b>${ent(b.viene)}</b> ordering</span><span class="h"><b>${ent(b.hay)}</b> on hand</span><span class="u"><b>${ent(b.usado)}</b> used${b.semanas === 2 ? ', 2 wks' : ''}</span></span>${
+      b.falta ? `<span class="m-sv-av">${esc(veredicto(x).mal)}. ${esc(b.falta.item)}: ${usoYQueda(b.falta)}.</span>` : ''}</span>`;
   }
 
   function pintarResumen(host) {
@@ -295,7 +330,7 @@
           </span>
           <b>${totalDe(v)}</b>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
-          ${barraHtml(b)}
+          ${barraHtml(b, sem)}
         </button>`; }).join('')}
       ${botonRun()}`;
     engancharRun(host);

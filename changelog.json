@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-132700",
+    "items": [
+      "Last week vs this order shows what is left now",
+      "On hand is the same number as Inventory, sales taken off",
+      "A product running short says how many are left"
+    ]
+  },
+  {
     "build": "20261227-121200",
     "items": [
       "Orders say when suggestions are less precise",
@@ -205,12 +213,6 @@
     "items": [
       "Sent says in words if each invoice matches its order",
       "Every Sent and Invoices card is the same size"
-    ]
-  },
-  {
-    "build": "20261219-122321",
-    "items": [
-      "Locations: big Net sales figures show in full"
     ]
   }
 ]
