@@ -9,7 +9,7 @@
  *   2. Mandar una orden no cambia el total.
  *   3. El aviso mira producto por producto, no el total.
  *   4. Dos semanas en la barra de quien se pide cada dos.
- *   5. Lo de fuera del total se dice, y nada se cuenta dos veces.
+ *   5. Los tres números son de toda la barra, y lo que hay es On the shelf.
  *   6. Funciona sin Toast y sin TripleSeat, con dos lecturas y ninguna
  *      escritura, y no se repiten.
  *   7. Lo que queda es lo de Inventory (el LIVE), y lo llegado no se suma
@@ -74,7 +74,7 @@ const d = (x) => new Date(x);
   const P = [{ item: 'Vodka', vendor: 'LOOP', n: 6 }, { item: 'Vino', vendor: 'WINE MERCHANT', n: 10 }];
   const antes = M.cuenta({ sem, master, pendiente: P });
   const luego = M.cuenta({ sem, master, pendiente: [P[1]], mandado: [P[0]] });
-  prueba('usado, pide y hay son los mismos', antes.usado === 59 && antes.pide === 16 && antes.hay === 63 && ['usado', 'pide', 'hay'].every(k => antes[k] === luego[k]), JSON.stringify([antes.usado, antes.pide, antes.hay]));
+  prueba('usado, pide y hay son los mismos', antes.usado === 65 && antes.pide === 16 && antes.hay === 68 && ['usado', 'pide', 'hay'].every(k => antes[k] === luego[k]), JSON.stringify([antes.usado, antes.pide, antes.hay]));
   prueba('y dice lo mandado y lo que falta', luego.mandado === 6 && luego.porMandar === 10 && luego.mandados.join() === 'LOOP' && antes.mandado === 0);
   prueba('sin nada pedido no hay tarjeta', M.cuenta({ sem, master }) === null);
 
@@ -94,12 +94,23 @@ const d = (x) => new Date(x);
   grupo('4. Cada dos semanas');
   const dos = M.cuenta({ sem, master, pendiente: P, ciclo: (v) => (v === 'LOOP' ? 2 : 1) });
   prueba('su barra lleva las dos', dos.porVendor.get('LOOP').usado === 54 && dos.porVendor.get('LOOP').semanas === 2);
-  prueba('el total sigue siendo de una', dos.usado === 59 && dos.porVendor.get('WINE MERCHANT').semanas === 1);
+  prueba('el total sigue siendo de una', dos.usado === 65 && dos.porVendor.get('WINE MERCHANT').semanas === 1);
 
-  grupo('5. Lo de fuera');
-  prueba('se dice de quién es', antes.resto.n === 6 && antes.resto.vendors.join() === 'TRIAGE' && antes.resto.sinProveedor === 4, JSON.stringify(antes.resto));
+  grupo('5. Toda la barra ("on the shelf marca 802", 2026-12-27)');
+  const Vs = (x, k) => [...x.porVendor.values()].reduce((n, b) => n + b[k], 0);
+  prueba('cuenta también a quien no se le pide, lo sin proveedor y lo ya borrado', antes.usado === 65 && antes.hay === 68 && antes.porVendor.get('TRIAGE').hay === 4 && antes.porVendor.get('').usado === 4, JSON.stringify([...antes.porVendor]));
+  prueba('el total es la suma de sus partes', Vs(antes, 'hay') === antes.hay && Vs(antes, 'usado') === antes.usado && Vs(antes, 'pide') === antes.pide);
+  const suelto = M.cuenta({ sem, master, pendiente: P.concat({ item: 'Suelto', vendor: 'LOOP', n: 2 }) });
+  prueba('lo pedido sin proveedor también cuenta', suelto.pide === 18 && suelto.usado === 65);
+  const sinT5 = M.cuenta({ sem: Object.assign({}, sem, { usado: new Map([['Ron', 9], ['Gin', 5]]) }), master, pendiente: P });
+  prueba('el aviso sólo juzga a quien se le pidió', sinT5.bien && !sinT5.cerca);
   const otro = M.cuenta({ sem, master, mandado: [{ item: 'Vino', vendor: 'LOOP', n: 3 }] });
-  prueba('un vino pedido a LOOP cuenta en su proveedor', otro.porVendor.has('WINE MERCHANT') && !otro.porVendor.has('LOOP'));
+  prueba('un vino pedido a LOOP cuenta en su proveedor', otro.porVendor.get('WINE MERCHANT').pide === 3 && otro.porVendor.get('LOOP').pide === 0);
+  // La misma suma que live-cache.botellas (On the shelf): fila a fila.
+  const rep = [{ item: 'Fireball', vendor: 'LOOP', onHand: 3 }, { item: 'Fireball', vendor: 'LOOP', onHand: 3 }, { item: 'Effen', vendor: 'LOOP', onHand: 1 }, { item: 'Triage', vendor: 'TRIAGE', onHand: 20 }, { item: 'Nada', vendor: '', onHand: 2 }];
+  const lr = { Fireball: { live: 3, vendido: 0, llego: 0 }, Effen: { live: -0.2, vendido: 1.2, llego: 0 }, Triage: { live: 15, vendido: 5, llego: 0 } };
+  const estante = M.cuenta({ sem, master: rep, pendiente: [{ item: 'Effen', vendor: 'LOOP', n: 1 }], vivo: (r) => lr[r.item] || null });
+  prueba('lo que hay es On the shelf, con el repetido y el negativo', Math.abs(estante.hay - (3 + 3 - 0.2 + 15 + 2)) < 1e-9, estante.hay);
 
   grupo('6. Lo leído');
   const ordenes = [{ vendor: 'LOOP', createdAt: '2026-12-21T09:00:00', items: [{ item: 'Vodka', finalOrder: 6 }] },
@@ -145,7 +156,7 @@ const d = (x) => new Date(x);
     vivo: vivo({ Woodford: { live: 0.4, llego: 0, vendido: 1, de: [] }, Gin: LG }) });
   prueba('lo que viene y lo pendiente, aparte', camino.cerca.queda === 0.4 && camino.cerca.viene === 4 && camino.porVendor.get('LOOP').viene === 4 && camino.pide === 4, JSON.stringify(camino.cerca));
   const neg = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: -2, llego: 0, vendido: 3.4, de: [] }, Gin: LG }) });
-  prueba('un LIVE en negativo cuenta como cero', neg.hay === 30 && neg.cerca.queda === 0);
+  prueba('un LIVE en negativo suma como en On the shelf, y de él quedan cero', neg.hay === 28 && neg.cerca.queda === 0);
   const sinT = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: 4.4, llego: 3, vendido: 0, de: [] }, Gin: { live: 40, llego: 0, vendido: 0, de: [] } }) });
   prueba('sin ventas de Toast, lo contado y con su fecha', sinT.ahora === false && sinT.hay === 41.4 && sinT.cerca.queda === undefined && sinT.cerca.contado === 1.4 && sinT.porVendor.get('LOOP').viene === 3, JSON.stringify(sinT.cerca));
   const noVino = M.cuenta({ sem: semW, master: bar, mandado: pidio, vivo: vivo({ Woodford: { live: 1.4, llego: 0, vendido: 0, de: [] }, Gin: LG }) });
@@ -174,6 +185,7 @@ const d = (x) => new Date(x);
   const mo = leer('src/mobile-orders.js'), css = leer('styles/mobile-app.css'), html = leer('index.html');
   prueba('el texto que escogió Axel, en un solo sitio', M.TEXTO.bien === 'Enough for another week like last week' && M.TEXTO.mal === 'Not enough for another week like last week' && !/another week like/.test(mo));
   prueba('a media semana, de lo que falta de ella', M.TEXTO.bienResta === 'Enough to finish a week like last week' && /x\.ahora && semVieja\(x\)/.test(mo));
+  prueba('ya no hay nada "Not in this total"', !/Not in this total/.test(mo));
   prueba('nunca "you’d have" con una suma', !/you’d have/.test(mo));
   prueba('nada de "Covers N%"', !/covers \$|Covers \d/i.test(mo.slice(mo.indexOf('function semanaHtml'), mo.indexOf('function pintarResumen'))));
   prueba('la tarjeta sale con lista y con todo mandado', (mo.match(/\$\{semanaHtml\(sem\)\}/g) || []).length === 2);
