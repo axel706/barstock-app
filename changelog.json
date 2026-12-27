@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261226-200546",
+    "items": [
+      "Locations now compares Net sales with last year",
+      "Same weekday and same hour, holidays with holidays",
+      "If last year isn't loaded, the card says so"
+    ]
+  },
+  {
     "build": "20261226-145307",
     "items": [
       "A product now shows the same suggested order everywhere",
@@ -200,12 +208,6 @@
     "build": "20261218-145250",
     "items": [
       "Short invoices no longer mark big orders received"
-    ]
-  },
-  {
-    "build": "20261217-213509",
-    "items": [
-      "Any closed count opens the week, whatever the day or hour"
     ]
   }
 ]

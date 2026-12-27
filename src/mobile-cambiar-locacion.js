@@ -7,7 +7,7 @@
   // La píldora de locación del Home abría una hoja con los nombres. Ahora
   // abre una PANTALLA (fija, como Counts y TripleSeat) con una tarjeta por
   // locación a la que se tiene acceso y lo de HOY hasta el último Sync:
-  // Net sales con su "vs usual" (a esta hora), Liquor & wine, Events de
+  // Net sales contra el año pasado (a esta hora), Liquor & wine, Events de
   // TripleSeat si los hay, y la parte de licor y vino con su barra. La de
   // aquí va primero, con su borde verde. Sin Toast (Harvest), una fila
   // que sólo se abre. Tocar una tarjeta abre esa locación (recarga, como
@@ -186,11 +186,26 @@
   let _el = null, _c = null, _quitarIrse = null;
 
   // ── Pintar ──
-  function pildora(v) {
-    if (v == null) return '';
-    const p = Math.round(v * 100);
-    if (p === 0) return '<span class="m-lh-pil eq">= usual</span>';
-    return '<span class="m-lh-pil ' + (p > 0 ? 'up' : 'dn') + '">' + (p > 0 ? '↗' : '↘') + Math.abs(p) + '%</span>';
+  // Net sales contra el año pasado (Axel, 2026-12-26: "se supone que
+  // debería comparar contra el año pasado"): la píldora de siempre y, al
+  // lado, contra qué año, como Sold en el Home ("vs 2025"). Sin ese año
+  // cargado no hay píldora y se dice, en vez de volver a "usual". `pre`:
+  // las clases de quien pinta (m-lh en el teléfono, dkl en el escritorio).
+  function contraAno(a, pre) {
+    if (!a) return '';
+    const linea = (html, titulo, em) => '<span class="' + pre + '-ano"' + (em ? ' style="--ancho:' + em + '"' : '') + (titulo ? ' title="' + esc(titulo) + '"' : '') + '>' + html + '</span>';
+    if (a.estado === 'cerrado') return linea('closed in ' + a.anio);
+    if (a.estado === 'falta') {
+      return linea(a.anio + (a.faltan < a.de ? ' incomplete' : ' not loaded'),
+        a.de > 1 ? a.faltan + ' of ' + a.de + ' days of ' + a.anio + ' are not loaded from Toast' : 'That day of ' + a.anio + ' is not loaded from Toast');
+    }
+    const p = Math.round(a.dif * 100);
+    const pil = (c, t) => '<span class="' + pre + '-pil ' + c + '">' + t + '</span>';
+    return linea(p === 0 ? pil('eq', '= ' + a.anio)
+      : pil(p > 0 ? 'up' : 'dn', (p > 0 ? '↗' : '↘') + Math.abs(p) + '%') + ' vs ' + a.anio,
+      usd(a.net) + ' ' + (a.festivo ? 'on ' + a.festivo + ' ' : 'in ') + a.anio,
+      // Con dos cifras, "↗44% vs 2025" mide 7 em; con tres, 7.7 (el CSS).
+      Math.abs(p) < 100 ? 7 : 0);
   }
   // La cifra de una caja, entera (Axel, 2026-12-19, lámina "Net sales
   // that fits", A): con seis dígitos ($101,523) no cabía en su tercio de
@@ -216,7 +231,7 @@
         (ev.invitados ? ' · ' + ev.invitados + ' guests' : '') + '</small></div>'
       : '';
     return '<div class="m-lh-cajas' + (conEv ? '' : ' dos') + '">' +
-      '<div class="m-lh-c"><span class="m-lh-k">Net sales</span>' + cifra(usd(t.net)) + pildora(t.vsUsual) + '</div>' +
+      '<div class="m-lh-c"><span class="m-lh-k">Net sales</span>' + cifra(usd(t.net)) + contraAno(t.ano, 'm-lh') + '</div>' +
       '<div class="m-lh-c liq"><span class="m-lh-k">Liquor &amp; wine</span>' + cifra(usd(t.licor)) + '</div>' +
       evCaja + '</div>';
   }
@@ -405,6 +420,6 @@
 
   window.BarStockMobileCambiar = { abrir, cerrar, abierta: () => !!_el,
     // Lo que comparte con la ventana del escritorio.
-    controlador, veDinero, abrirLocacion, aqui, conToast, hora, usd, pct, leyenda, rotulo, tiraHtml,
+    controlador, veDinero, abrirLocacion, aqui, conToast, hora, usd, pct, contraAno, leyenda, rotulo, tiraHtml,
     _estado: () => (_c ? { locs: _c.locs, datos: _c.datos, sync: _c.sync, errSync: _c.errSync } : {}) };
 })();

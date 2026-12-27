@@ -172,8 +172,8 @@
   "h": "96fce0e4970ce209"
  },
  "src/desk-cambiar-locacion.js": {
-  "v": "dcl4",
-  "h": "92c68fd87adfb873"
+  "v": "dcl5",
+  "h": "1b59738dbd52d455"
  },
  "src/desk-costs.js": {
   "v": "dkx3",
@@ -424,8 +424,8 @@
   "h": "c54a2e67068545a1"
  },
  "src/locaciones-hoy.js": {
-  "v": "lh5",
-  "h": "3b5a6017c5a486ed"
+  "v": "lh6",
+  "h": "3123e289515c75cf"
  },
  "src/location-access.js": {
   "v": "active-location-6",
@@ -480,8 +480,8 @@
   "h": "160e86b86fa42f98"
  },
  "src/mobile-cambiar-locacion.js": {
-  "v": "mcl7",
-  "h": "2eb7fea8e11af433"
+  "v": "mcl8",
+  "h": "8428cee8e4676435"
  },
  "src/mobile-costs.js": {
   "v": "mco4",
@@ -952,8 +952,8 @@
   "h": "d0cccf26fd69767e"
  },
  "styles/desk-cambiar-locacion.css": {
-  "v": "dcl4",
-  "h": "9f70d012d75a60d9"
+  "v": "dcl5",
+  "h": "a0044a0999d52fe0"
  },
  "styles/desk-costs.css": {
   "v": "dkx1",
@@ -1036,8 +1036,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp401",
-  "h": "d8a0a583ec1c72e5"
+  "v": "mapp402",
+  "h": "54b965dc58faa07a"
  },
  "styles/mobile.css": {
   "v": "mob5",

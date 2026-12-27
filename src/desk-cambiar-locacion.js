@@ -53,12 +53,6 @@
   }
 
   // ── La ventana ──
-  function pildoraVs(v) {
-    if (v == null) return '';
-    const p = Math.round(v * 100);
-    if (p === 0) return '<span class="dkl-pil eq">= usual</span>';
-    return '<span class="dkl-pil ' + (p > 0 ? 'up' : 'dn') + '">' + (p > 0 ? '↗' : '↘') + Math.abs(p) + '%</span>';
-  }
   function fila(l) {
     const M = MC();
     const d = _c.datos[l.id];
@@ -97,7 +91,7 @@
       const l2 = t.net > 0 ? t.licor / t.net : 0, c2 = t.net > 0 ? t.cerveza / t.net : 0;
       const w = (x) => (Math.max(0, x) * 100).toFixed(1) + '%';
       cuerpo =
-        '<div class="dkl-cel"><b class="dkl-num">' + M.usd(t.net) + '</b>' + pildoraVs(t.vsUsual) + '</div>' +
+        '<div class="dkl-cel"><b class="dkl-num">' + M.usd(t.net) + '</b>' + M.contraAno(t.ano, 'dkl') + '</div>' +
         '<div class="dkl-cel"><b class="dkl-num liq">' + M.usd(t.licor) + '</b></div>' +
         '<div class="dkl-cel">' + (conEv
           ? '<b class="dkl-num ev">' + (ev.contrato > 0 ? M.usd(ev.contrato) : '—') + '</b><small>' + ev.n + ' event' + (ev.n === 1 ? '' : 's') +

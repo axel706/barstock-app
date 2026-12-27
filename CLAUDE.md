@@ -387,7 +387,9 @@ pasado, sólo las que tienen sus 14 días; con menos de 4, "No trend yet" y
 la del año pasado tal cual) y Liquor & wine contra una semana normal;
 debajo el año, licor y vino y el mes HASTA AYER, y el Net de cada mes con
 la raya del año pasado sólo donde está entero. **El año pasado sólo está
-desde el 16 de diciembre de 2025** (Toast contesta un año atrás): nada se
+desde el 16 de diciembre de 2025** en Crown (la carga del 16 de diciembre
+de 2026 pidió 365 días; en W&B se cortó guardando el 20 de enero de 2026 y
+Jockey sólo tiene desde el 12 de junio): nada se
 compara contra lo que no está, se dice, y se llena solo. Sólo con
 "Money" (es todo dinero). Se lee al entrar en la pestaña (unas 700 filas
 de `toast_sales_days`, paginadas). Las cuentas, `src/ventas-ano.js`, con
@@ -2497,7 +2499,8 @@ que miente.
 **El orden acordado:**
 1. Guardar las ventas diarias de Toast, con la historia hacia atrás.
    Migración 028 corrida (`toast_sales`, `toast_sales_days`). Toast
-   contesta hasta un año atrás (comprobado: 2025-11-01). Se guarda lo
+   contesta al menos un año atrás (comprobado: 2025-11-01; su documentación
+   no pone límite). Se guarda lo
    que dijo Toast, sólo bebida, sin texto libre; las botellas se
    calculan al leer. Acción `sync` en `lib/toast.js` y
    `bsToastHistoria` en `tools/toast.js`. Cargados 90 días (Axel
@@ -4350,10 +4353,18 @@ sí va. Prueba: el último grupo de `test-tripleseat-api`. **Paso 4c, las
 cifras de hoy (hecho, sin pantalla):** `src/locaciones-hoy.js`
 (`BarStockLocacionesHoy`). `calcular(dias, hoy)` da de la fila de hoy Net
 sales, Liquor & wine (licor, cócteles, vino y Banquet Beverage), cerveza y
-lo demás, y "vs usual" contra la MEDIANA de los mismos días de la semana
-(hasta 8, cerrados y completos, con totales; con menos de 3, sin usual) A
-LA HORA del último Sync (la hora en curso a prorrata; la madrugada es el
-final del día); con el día cerrado, contra el día entero. Sin fila de hoy
+lo demás; el "usual" de la parte de licor y vino, contra la MEDIANA de los
+mismos días de la semana (hasta 8, cerrados y completos, con totales; con
+menos de 3, sin usual) A LA HORA del último Sync (la hora en curso a
+prorrata; la madrugada es el final del día); con el día cerrado, contra el
+día entero. **Net sales va contra el AÑO PASADO** (Axel, 2026-12-26, "se
+supone que debería comparar contra el año pasado"; antes iba contra ese
+"usual" y la píldora no lo decía): `ano`, con la `pareja` de Sold en el
+Home (ventas-ano: 364 días antes, un festivo con su festivo) y a la misma
+hora; la semana, la suma de las parejas de sus días. La píldora dice "vs
+2025"; con un solo día pareja sin cargar no hay porcentaje: "2025 not
+loaded" (o "2025 incomplete" en la semana), nunca vuelve a "usual".
+`leerDias` pide aparte sólo esos días pareja. Sin fila de hoy
 o sin totales, `sinHoy`: no enseña $0. `deLocacion`/`deTodas` leen ocho
 semanas de `toast_sales_days` y los eventos DEFINITE de hoy de TripleSeat
 (la suma de `contrato`, uno sin él aparte) y nunca lanzan: cada locación
@@ -4446,8 +4457,8 @@ teléfono, la tira de la tarjeta de Toast (sus clases `.m-ts-sem`,
 la semana y el total de TODAS las locaciones, y una barra por día. Tocar
 un día pone ese día en cada tarjeta; otra vez, o tocar la semana, la
 semana entera de CADA locación; lo que aún no llega va apagado a la
-altura de lo normal. De entrada, hoy (lo de siempre). La semana de una
-locación (`calcularSemana`) va contra la mediana de sus ocho semanas de
+altura de lo normal. De entrada, hoy (lo de siempre). El "usual" de la
+semana de una locación (`calcularSemana`) es la mediana de sus ocho semanas de
 antes sobre los MISMOS días (hoy a medias, a la hora de su Sync), y una
 semana de antes cuenta sólo con TODOS sus días cargados y cerrados: un
 día sin fila es un día sin cargar (el lunes cerrado sí tiene fila). Se
