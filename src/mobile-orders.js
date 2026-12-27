@@ -241,21 +241,15 @@
     if (!x) return '';
     const R = RT(), T = veredicto(x);
     const li = (cls, ico, t) => `<div class="m-sv-r${cls}"><i class="ti ti-${ico}" aria-hidden="true"></i><span>${t}</span></div>`;
-    const nombres = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
     const viejo = semVieja(x);
     const todo = x.porMandar < 0.5;
     const filas = [];
-    if (x.mandado > 0 && !todo) filas.push(li('', 'send', `<b>${ent(x.mandado)}</b> already sent (${esc(x.mandados.map(titular).join(', '))}), <b>${ent(x.porMandar)}</b> to go`));
+    const a = x.mandados.filter(Boolean).map(titular).join(', ');
+    if (x.mandado > 0 && !todo) filas.push(li('', 'send', `<b>${ent(x.mandado)}</b> already sent${a ? ' (' + esc(a) + ')' : ''}, <b>${ent(x.porMandar)}</b> to go`));
     filas.push(x.bien ? li(' bien', 'check', `<b>${esc(T.bien)}</b>`)
       : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYQueda(f) + '.').join(' ')));
     if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYQueda(x.cerca)}`));
     if (x.fiestas) filas.push(li('', 'users', `Parties: <b>${ent(x.fiestas.pasada)}</b> guests last week, <b>${ent(x.fiestas.esta)}</b> this week`));
-    if (x.resto.n >= 0.5) {
-      const p = x.resto.vendors.slice(0, 3).map(v => esc(titular(v)));
-      if (x.resto.vendors.length > 3) p.push('other vendors');
-      if (x.resto.sinProveedor >= 0.5) p.push('items with no vendor');
-      filas.push(li('', 'dots', `Not in this total: ${ent(x.resto.n)} used from ${nombres(p) || 'other items'}`));
-    }
     return `
       <div class="m-trip-car m-sv" id="moSemana">
         <div class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small></div>

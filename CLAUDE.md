@@ -205,6 +205,9 @@ cambia cantidades ni escribe. **Lo que hay es lo que queda AHORA**, la fila
 del LIVE que enseña Inventory, y sólo se le suma lo que no ha llegado
 (2026-12-27, "Error, no tengo 4.4 woodford": sumaba el conteo y la orden
 sin restar lo vendido). Sin ventas de Toast, lo contado y con su fecha.
+Los tres números son de TODA la barra, con lo que no tiene proveedor y lo
+que no se pidió: lo que hay es la suma de On the shelf del Home
+("on the shelf marca 802"). El aviso sólo juzga a quien se le pidió.
 Prueba: `test-semana-orden`.
 
 ### Faltan conteos: "Suggestions are less precise"
