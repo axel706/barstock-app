@@ -520,8 +520,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m61",
-  "h": "9842031bc03a6f09"
+  "v": "m62",
+  "h": "96043447b7b5a9c5"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",
@@ -739,6 +739,10 @@
   "v": "7",
   "h": "d659db8254cd3a0a"
  },
+ "src/semana-orden.js": {
+  "v": "so2",
+  "h": "37ef7d2dc4ce3c65"
+ },
  "src/sesion-rest.js": {
   "v": "sr2",
   "h": "86e3b9e15135ed82"
@@ -784,8 +788,8 @@
   "h": "c33a2c68133baf7a"
  },
  "src/sugerencia.js": {
-  "v": "sg10",
-  "h": "b8a7bec2ae38d335"
+  "v": "sg11",
+  "h": "850dd8680acb919d"
  },
  "src/sugerido.js": {
   "v": "su2",
@@ -964,8 +968,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf32",
-  "h": "df9709ed081e2dee"
+  "v": "dkf33",
+  "h": "c6f11c9a6f4c44b6"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1036,8 +1040,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp403",
-  "h": "3eb77a4bd4d1af2b"
+  "v": "mapp404",
+  "h": "8d1bae496002eea5"
  },
  "styles/mobile.css": {
   "v": "mob5",

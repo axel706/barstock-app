@@ -179,5 +179,13 @@
       llegaTxt: ca.dia + ' ' + ca.hora, sigTxt: cb.dia + ' ' + cb.hora };
   }
 
-  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada, ventana };
+  // Cada cuántas semanas se le pide (Settings › Delivery); 1 sin leer.
+  // El proveedor puede venir en mayúsculas (semana-orden.js).
+  function ciclo(vendor) {
+    const v = String(vendor || '').toUpperCase(), vd = VD();
+    for (const [k, h] of _horario) if (h && String(k).toUpperCase() === v) return vd && vd.ciclo ? vd.ciclo(h) : 1;
+    return 1;
+  }
+
+  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada, ventana, ciclo };
 })();

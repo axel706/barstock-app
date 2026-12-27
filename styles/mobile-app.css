@@ -4259,6 +4259,41 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ordv > b { font-size: var(--m-title); font-weight: 800; color: #fff; flex: 0 0 auto; }
   .m-ordv.aviso > b { color: #fcd34d; }
 
+  /* ── La semana pasada contra esta orden (Open; semana-orden.js) ────
+   * Axel, 2026-12-27, lámina "Lo usado contra lo pedido", opción 1. La
+   * tarjeta es la de TripleSeat y Toast (.m-trip-car, .m-tsc-cifs), y en
+   * cada proveedor una barra: azul lo que se pide, gris lo que hay, y la
+   * raya blanca lo usado. */
+  .m-sv-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: var(--m-body); font-weight: 800; color: #fff; }
+  .m-sv-cab small { flex: 0 0 auto; font-size: var(--m-small); font-weight: 600; color: #a9bacd; }
+  .m-sv-r { display: flex; gap: 8px; align-items: flex-start; margin-top: 11px;
+    font-size: var(--m-small); line-height: 1.4; color: #c9d6e5; }
+  .m-sv-r > .ti { flex: 0 0 auto; font-size: 1.25em; line-height: 1.12; color: #a9bacd; }
+  .m-sv-r b { color: #fff; font-weight: 750; }
+  .m-sv-r.bien > .ti, .m-sv-r.bien b { color: #86efac; }
+  .m-sv-r.mal > .ti, .m-sv-r.mal b { color: #fcd34d; }
+  #moSemana + * { margin-top: 12px; }
+  /* "Nothing to order", con todo mandado: ya no ocupa la pantalla entera. */
+  #moSemana + div { min-height: 0; padding-top: 40px; }
+  body.m-shell .m-ordv.con-sv { flex-wrap: wrap; row-gap: 11px; }
+  .m-sv-v { flex: 1 0 100%; display: block; min-width: 0; text-align: left; }
+  .m-sv-b { position: relative; display: flex; height: 9px; border-radius: 6px; background: rgba(255,255,255,.08); }
+  .m-sv-b i { display: block; height: 100%; }
+  .m-sv-b .o { background: #38bdf8; border-radius: 6px 0 0 6px; }
+  .m-sv-b .h { background: rgba(186,214,240,.34); border-radius: 0 6px 6px 0; }
+  .m-sv-b u { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px;
+    background: #fff; box-shadow: 0 0 0 1.5px rgba(8,15,28,.75); }
+  .m-sv-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; margin-top: 9px;
+    font-size: var(--m-small); font-weight: 600; color: #c9d6e5; }
+  .m-sv-t > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .m-sv-t > span::before { content: ""; width: 9px; height: 9px; border-radius: 3px; }
+  .m-sv-t > .o::before { background: #38bdf8; }
+  .m-sv-t > .h::before { background: rgba(186,214,240,.55); }
+  .m-sv-t > .u::before { width: 3px; height: 13px; border-radius: 2px; background: #fff; }
+  .m-sv-t b { color: #fff; font-weight: 800; font-size: var(--m-body); }
+  .m-sv-av { display: block; margin-top: 9px; font-size: var(--m-small); line-height: 1.4; font-weight: 650; color: #fcd34d; white-space: normal; }
+
   /* ── Una línea del pedido ───────────────────────────────────────── */
 
   .m-ord-l {

@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 259 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 261 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -187,6 +187,21 @@ quita la app de develop y se vuelve a añadir. Prueba: `test-icono-dev`.
 Un módulo compartido va **antes** que quien lo usa. Funcionaría igual
 después —las llamadas son en tiempo de ejecución—, pero "funciona por
 casualidad" ya mordió una vez y hay tests que congelan el orden.
+
+---
+
+### La semana pasada contra la orden
+
+`src/semana-orden.js` (2026-12-27, lámina "Lo usado contra lo pedido",
+opción 1): la tarjeta "Last week vs this order" arriba de Orders › Open
+(teléfono) y la barra de cada proveedor. Lo usado sale de los CONTEOS
+(`inventory_snapshots`), no de Toast: entra el open bar y sale sin
+integraciones. Lo pedido cuenta lo pendiente y lo ya mandado del ciclo. El
+aviso mira producto por producto (cubre menos del 90 % de lo usado), no
+pedido contra usado: eso avisaba 12 veces en 14 semanas de Crown en vez
+de 3. Sin una semana cerrada justo antes de este conteo (salto, conteo
+sin hacer, resta que no cuadra) NO sale: mejor nada que un número malo. No
+cambia cantidades ni escribe. Prueba: `test-semana-orden`.
 
 ---
 
@@ -2120,7 +2135,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 259 suites · ~2580 comprobaciones. Tienen que pasar enteras.
+`npm test` · 261 suites · ~2580 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

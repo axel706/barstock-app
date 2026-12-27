@@ -3161,6 +3161,10 @@
   #dkoDet .m-ordv.aviso > b {
     color: #fcd34d;
   }
+  #dkoDet .m-ordv.con-sv {
+    flex-wrap: wrap;
+    row-gap: 11px;
+  }
   #dkoDet .m-ord-l {
     padding: 12px;
     margin-bottom: 8px;

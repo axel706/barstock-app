@@ -182,8 +182,63 @@
     return vs;
   }
 
+  // ── La semana pasada contra esta orden (Axel, 2026-12-27, lámina "Lo
+  // usado contra lo pedido", opción 1) ───────────────────────────────────
+  //
+  // Arriba de Open, lo usado la semana pasada, lo que se pide y lo que hay
+  // de todos los proveedores juntos; y en la tarjeta de cada uno, la misma
+  // comparación en una barra (la raya blanca es lo usado). La cuenta vive en
+  // semana-orden.js; aquí sólo se pinta. No cambia ninguna cantidad. Sin una
+  // semana de fiar, o sin nada pedido, no sale nada.
+  const SO = () => window.BarStockSemanaOrden;
+  function semanaDeOpen(vs) {
+    if (!SO()) return null;
+    SO().cargar().then(hay => { if (hay && _sec === 'open' && !_vendor && !_esc) refresh(); });
+    const pend = [];
+    for (const v of vs) for (const r of v.filas) pend.push({ item: r.item, vendor: v.nombre, n: cantidad(r) });
+    return SO().resumen(pend);
+  }
+  const ent = (n) => Math.round(num(n)).toLocaleString('en-US');
+  const uno1 = (n) => String(Math.round(num(n) * 10) / 10);
+  const usoYTendria = (f) => 'you used ' + uno1(f.usado) + ' and you’d have ' + uno1(f.tendra);
+  function semanaHtml(x) {
+    if (!x) return '';
+    const R = RT(), T = SO().TEXTO;
+    const li = (cls, ico, t) => `<div class="m-sv-r${cls}"><i class="ti ti-${ico}" aria-hidden="true"></i><span>${t}</span></div>`;
+    const nombres = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
+    // Al día siguiente del conteo ya se ha vendido: se dice de qué día es.
+    const viejo = R.diaNY() > R.masDias(x.contado, 1);
+    const todo = x.porMandar < 0.5;
+    const filas = [];
+    if (x.mandado > 0 && !todo) filas.push(li('', 'send', `<b>${ent(x.mandado)}</b> already sent (${esc(x.mandados.map(titular).join(', '))}), <b>${ent(x.porMandar)}</b> to go`));
+    filas.push(x.bien ? li(' bien', 'check', `<b>${esc(T.bien)}</b>`)
+      : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYTendria(f) + '.').join(' ')));
+    if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYTendria(x.cerca)}`));
+    if (x.fiestas) filas.push(li('', 'users', `Parties: <b>${ent(x.fiestas.pasada)}</b> guests last week, <b>${ent(x.fiestas.esta)}</b> this week`));
+    if (x.resto.n >= 0.5) {
+      const p = x.resto.vendors.slice(0, 3).map(v => esc(titular(v)));
+      if (x.resto.vendors.length > 3) p.push('other vendors');
+      if (x.resto.sinProveedor >= 0.5) p.push('items with no vendor');
+      filas.push(li('', 'dots', `Not in this total: ${ent(x.resto.n)} used from ${nombres(p) || 'other items'}`));
+    }
+    return `
+      <div class="m-trip-car m-sv" id="moSemana">
+        <div class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small></div>
+        <div class="m-tsc-cifs"><div><b>${ent(x.usado)}</b>used last week</div><div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
+        ${filas.join('')}
+      </div>`;
+  }
+  function barraHtml(b) {
+    if (!b) return '';
+    const T = Math.max(b.pide + b.hay, b.usado, 1) * 1.01, pc = (n) => (n / T * 100).toFixed(1) + '%';
+    return `<span class="m-sv-v"><span class="m-sv-b" aria-hidden="true"><i class="o" style="width:${pc(b.pide)}"></i><i class="h" style="width:${pc(b.hay)}"></i><u style="left:${pc(b.usado)}"></u></span>
+          <span class="m-sv-t"><span class="o"><b>${ent(b.pide)}</b> ordering</span><span class="h"><b>${ent(b.hay)}</b> on hand</span><span class="u"><b>${ent(b.usado)}</b> used${b.semanas === 2 ? ', 2 wks' : ''}</span></span>${
+      b.falta ? `<span class="m-sv-av">${esc(SO().TEXTO.mal)}. ${esc(b.falta.item)}: ${usoYTendria(b.falta)}.</span>` : ''}</span>`;
+  }
+
   function pintarResumen(host) {
     const vs = listaResumen();
+    const sem = semanaDeOpen(vs);
     const nLoop = puentes('LOOP').length;
     const total = vs.reduce((s, v) => s + v.total, 0);
 
@@ -196,7 +251,10 @@
       // Quick order también aquí (Axel, 2026-12-21, lámina "Quick order ·
       // always there, any vendor"): con nada que pedir era justo cuando
       // no salía, y un store run no espera a que algo baje del par.
+      // Con todo mandado, el resumen de la semana se queda arriba: es
+      // cuando está entero.
       host.innerHTML = `
+        ${semanaHtml(sem)}
         <div class="m-nada">
           <span class="m-nada-i${n.bien ? ' bien' : ''}">
             <i class="ti ${n.icono}" aria-hidden="true"></i>
@@ -223,8 +281,9 @@
            proveedor, que es donde se repasa antes de mandar. -->
       ${''}
       ${baseHtml()}
-      ${vs.map((v, i) => `
-        <button type="button" class="m-ordv${v.sinPrecio ? ' aviso' : ''}" data-v="${i}" style="--vc:${colorDe(v.nombre)}">
+      ${semanaHtml(sem)}
+      ${vs.map((v, i) => { const b = sem && v.filas.length ? sem.porVendor.get(String(v.nombre).toUpperCase()) : null; return `
+        <button type="button" class="m-ordv${v.sinPrecio ? ' aviso' : ''}${b ? ' con-sv' : ''}" data-v="${i}" style="--vc:${colorDe(v.nombre)}">
           ${logo(v.nombre)}
           <span class="m-ordv-l">
             <span class="m-ordv-n">${esc(v.nombre)}</span>
@@ -234,7 +293,8 @@
           </span>
           <b>${totalDe(v)}</b>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
-        </button>`).join('')}
+          ${barraHtml(b)}
+        </button>`; }).join('')}
       ${botonRun()}`;
     engancharRun(host);
 

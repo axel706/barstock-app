@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-004142",
+    "items": [
+      "Orders compares last week's use with this order",
+      "A bar on each vendor: ordering, on hand and used",
+      "It warns when a product won't last another week"
+    ]
+  },
+  {
     "build": "20261226-213309",
     "items": [
       "Locations now compares Net sales with last year",
@@ -202,12 +210,6 @@
     "items": [
       "Sent and Invoices show which invoice goes with which order",
       "An order can take several invoices: Add invoices"
-    ]
-  },
-  {
-    "build": "20261218-145250",
-    "items": [
-      "Short invoices no longer mark big orders received"
     ]
   }
 ]
