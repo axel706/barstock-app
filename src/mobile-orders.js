@@ -1656,6 +1656,7 @@
     const cuerpo = {
       to: para,
       vendor: orden.vendor,
+      poNumber: orden.poNumber || '',
       items,
       totalUnits: orden.totalUnits,
       subtotal: orden.subtotal,

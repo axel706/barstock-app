@@ -85,7 +85,7 @@
         window.BarStockToast.show('Not in the CSV, no LOOP number: ' + fuera.map(i => i.item + ' (' + i.finalOrder + ')').join(', '));
       }
     } else {
-      await exportVendorJpgFromRows(order.vendor, order.items, order.filename || `vendor_order_${String(order.vendor||'').toLowerCase().replace(/\s+/g,'_')}.jpg`);
+      await exportVendorJpgFromRows(order.vendor, order.items, order.filename || `vendor_order_${String(order.vendor||'').toLowerCase().replace(/\s+/g,'_')}.jpg`, order.poNumber);
       setStatus(`Vendor JPG re-exported for ${order.vendor}.`);
     }
   }

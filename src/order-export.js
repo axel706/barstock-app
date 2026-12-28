@@ -108,7 +108,9 @@ function exportCurrentVendorXlsx(){
   const tab = activeVendorTab;
   hecho(exportXlsx(`${currentVendorFilenameStem()}.xlsx`, rows), `Vendor XLSX exported for ${tab}.`);
 }
-async function generateVendorJpgCanvas(vendor, rows){
+// `numero`: el de la orden ya mandada (CT-0257). El Export de una que aún no
+// se manda no lo tiene, y entonces no sale nada: ni la etiqueta vacía.
+async function generateVendorJpgCanvas(vendor, rows, numero){
   const safeRows = (rows || []).filter(r => parseNum(r.finalOrder !== undefined ? r.finalOrder : getEffectiveOrder(r)) > 0);
   const totalBottles = safeRows.reduce((sum, r) => sum + parseNum(r.finalOrder !== undefined ? r.finalOrder : getEffectiveOrder(r)), 0);
   const editedCount = safeRows.filter(r => supportsManualFinalOrder(r.vendor) && r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined).length;
@@ -132,6 +134,7 @@ async function generateVendorJpgCanvas(vendor, rows){
         </div>
         <div style="text-align:right;">
           <div style="font-size:20px;font-weight:800;color:#0f172a;">${escapeHtml(vendor === 'ALL' ? vendorLabel() : vendor)}</div>
+          ${numero ? `<div style="font-size:16px;font-weight:700;color:#0f172a;">${escapeHtml(numero)}</div>` : ''}
           <div style="color:#64748b;">${safeRows.length} code${safeRows.length===1?'':'s'} | ${fmt(totalBottles)} bottle${Number(totalBottles)===1?'':'s'} | ${editedCount} edited</div>
         </div>
       </div>
@@ -158,8 +161,8 @@ async function generateVendorJpgCanvas(vendor, rows){
   return canvas;
 }
 
-async function exportVendorJpgFromRows(vendor, rows, filename){
-  const canvas = await generateVendorJpgCanvas(vendor, rows);
+async function exportVendorJpgFromRows(vendor, rows, filename, numero){
+  const canvas = await generateVendorJpgCanvas(vendor, rows, numero);
   const a = document.createElement('a');
   a.href = canvas.toDataURL('image/jpeg', 0.95);
   a.download = filename;

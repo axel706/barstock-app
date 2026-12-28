@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-133827",
+    "items": [
+      "Orders: the vendor PDF shows the order number again",
+      "The number is also in the email subject and the JPG"
+    ]
+  },
+  {
     "build": "20261228-125951",
     "items": [
       "Counts: export every pour test as a PDF",
@@ -211,13 +218,6 @@
     "build": "20261220-131910",
     "items": [
       "Home search: brighter, and bottle names type themselves"
-    ]
-  },
-  {
-    "build": "20261220-130139",
-    "items": [
-      "Desktop Add invoices: Link button fixed at the bottom",
-      "Desktop Add invoices header matches the order"
     ]
   }
 ]

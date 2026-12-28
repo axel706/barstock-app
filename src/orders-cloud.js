@@ -157,6 +157,14 @@
     if (!vendorOrderId) {
       throw new Error('No se recibió el id de vendor_orders');
     }
+    // El número, a la orden que tiene en la mano quien la acaba de colocar.
+    // Sólo se guardaba en la nube, y Review and send hace el PDF con ESA
+    // orden, no con la releída: desde que existe (2026-10-30) el proveedor
+    // recibía "PURCHASE ORDER" sin número, y en Sent sí se veía (Axel,
+    // 2026-12-28: "Las ordenes estan saliendo sin el numero de orden").
+    // El que contestó la nube, y sólo ya guardada: uno pedido para una
+    // orden que no llegó a existir no se imprime.
+    order.poNumber = String(orderRows[0].po_number || poNumber);
 
     // limpiar items previos de esa orden si existían
     const delRes = await fetch(
