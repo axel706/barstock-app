@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261228-112219</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261228-123927</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -739,7 +739,11 @@
      toast-usage (su `detalle`). -->
 <script src="src/pour-tries.js?v=pt2"></script>
 <script src="src/pdf-cabecera.js?v=1"></script>
-<script src="src/count-export.js?v=2"></script>
+<script src="src/count-export.js?v=3"></script>
+<!-- El PDF de todas las pruebas de pour (Axel, 2026-12-28), en el menú de
+     Export de Counts. Usa pour-tries, count-report, pdf-cabecera y
+     count-export (todos arriba); antes que quien lo abre. -->
+<script src="src/pour-tests-pdf.js?v=1"></script>
 <script src="src/live-expected.js?v=le4"></script>
 <script src="src/running-out.js?v=rof6"></script>
 <script src="src/toast-sales.js?v=ts8f"></script>
@@ -822,7 +826,7 @@
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
-<script src="src/mobile-counts.js?v=mc8"></script>
+<script src="src/mobile-counts.js?v=mc9"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
 <script src="src/mobile-alta.js?v=mal10"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
@@ -934,7 +938,7 @@
 <script src="src/desk-tripleseat.js?v=dktr7"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
-<script src="src/desk-counts.js?v=dkn12"></script>
+<script src="src/desk-counts.js?v=dkn13"></script>
 <!-- Reports › Costs del escritorio, con el diseño nuevo: dentro de
      #costReportSection (el Cost Report de siempre sigue ahí, en ⋯ ›
      Classic report). Los datos y el aprobar, de mobile-costs.js (más

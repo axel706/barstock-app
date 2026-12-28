@@ -116,8 +116,8 @@
   "h": "dc33fa95dc27364a"
  },
  "src/count-export.js": {
-  "v": "2",
-  "h": "18f3a66fcc1be04f"
+  "v": "3",
+  "h": "1e263bc5e17ad327"
  },
  "src/count-finish.js": {
   "v": "cnt30",
@@ -184,8 +184,8 @@
   "h": "9086caceda0fe908"
  },
  "src/desk-counts.js": {
-  "v": "dkn12",
-  "h": "4271ef25e0b42b5f"
+  "v": "dkn13",
+  "h": "afd726060f5ae813"
  },
  "src/desk-header.js": {
   "v": "dkc16",
@@ -496,8 +496,8 @@
   "h": "248c503655907064"
  },
  "src/mobile-counts.js": {
-  "v": "mc8",
-  "h": "68c7d5a20ee9c393"
+  "v": "mc9",
+  "h": "ed081577efd4801b"
  },
  "src/mobile-cycle.js": {
   "v": "m9",
@@ -694,6 +694,10 @@
  "src/pour-iq-chip.js": {
   "v": "2",
   "h": "434da285b5db9f57"
+ },
+ "src/pour-tests-pdf.js": {
+  "v": "1",
+  "h": "db6301071bc797c7"
  },
  "src/pour-tries.js": {
   "v": "pt2",

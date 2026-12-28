@@ -59,6 +59,7 @@ const USOS = {
   'src/order-export.js': ['xlsx', 'canvas', 'pdf'],
   'src/file-import.js': ['xlsx'],
   'src/count-export.js': ['pdf', 'xlsx'],
+  'src/pour-tests-pdf.js': ['pdf'],
   'src/cost-report.js': ['pdf'],
   'src/email-order.js': ['pdf']
 };

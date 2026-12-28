@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 268 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 269 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -1545,6 +1545,20 @@ sección de hoy vive tal cual dentro del armazón.
   shelf" sigue en dólares, como en la pantalla). En el PDF sólo va lo que
   dibuja su letra (`pdfTxt`: → y − pasan a ASCII). Prueba:
   `test-count-export`.
+  **Todas las pruebas de pour, en PDF** (Axel, 2026-12-28; el botón,
+  opción 1 de la lámina): "Pour tests · all N" en ese mismo menú, bajo
+  "Every count" porque no son del conteo abierto; sin ninguna prueba no
+  sale. `src/pour-tests-pdf.js`. Las tablas las devolvió ("se siente como
+  un excel impreso"): eligió la mezcla, un BLOQUE por producto con su
+  barra oscura, cada prueba en tres pasos (The count, The change, The next
+  count) con sus fechas y el bloque del color del resultado, o con la
+  orilla punteada si no lo hay. El resultado de una abierta no está en la
+  base: sale de `cicloQueJuzga` y `veredicto`, los de la tarjeta. Los demás
+  ingredientes son los de HOY (la prueba sólo guarda la línea que cambió)
+  y el pie lo dice. Un producto no se parte entre hojas salvo que tenga más
+  pruebas que una. Los datos se piden al ABRIR el menú: la hoja de
+  compartir del iPhone gasta el toque si se espera después. Prueba:
+  `test-pour-tests-pdf`.
 - **LOS PIES DEL ESCRITORIO: UNA barra de cristal** (Axel, 2026-11-26,
   lámina "Quick order & To buy · the footer", A: "ese pie está HORRIBLE";
   "aplícalo a TODAS las pantallas que llevan barras de ese estilo"). Open
@@ -2236,7 +2250,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 268 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 269 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

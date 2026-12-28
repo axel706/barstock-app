@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-123927",
+    "items": [
+      "Counts: export every pour test as a PDF",
+      "Every test is in it, with or without a result"
+    ]
+  },
+  {
     "build": "20261228-112219",
     "items": [
       "Orders: add products from any vendor to any order",
@@ -214,13 +221,6 @@
     "items": [
       "Counts: a product's week shows its dates",
       "Pour chips light only when they match"
-    ]
-  },
-  {
-    "build": "20261221-145635",
-    "items": [
-      "Quick order shows up even when Open is empty",
-      "Quick order adds products from any vendor"
     ]
   }
 ]

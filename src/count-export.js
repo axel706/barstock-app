@@ -411,5 +411,5 @@
     if (L) { L.preparar('pdf'); L.preparar('xlsx'); }
   }
 
-  window.BarStockCountExport = { OPCIONES, exportar, preparar, pdf, excel, hojaProductos, partes, usado, porQue, nombreBase, pdfTxt };
+  window.BarStockCountExport = { OPCIONES, exportar, preparar, entregar, pdf, excel, hojaProductos, partes, usado, porQue, nombreBase, pdfTxt };
 })();

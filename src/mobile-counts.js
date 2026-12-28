@@ -37,6 +37,8 @@
   const U = () => window.BarStockUndoRestart;
   const PT = () => window.BarStockPourTries;
   const A = () => window.BarStockCountArreglo;
+  // El PDF de todas las pruebas de pour, en la misma hoja de Export.
+  const TP = () => window.BarStockPourTestsPdf;
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,6 +74,8 @@
   async function cargarLista() {
     const g = ++_gen;
     _cargando = true; _error = ''; pintar();
+    // Cuántas pruebas hay, para la hoja de Export (sin ninguna, no sale).
+    if (TP()) TP().mirar();
     try { const b = await CR().lista(); if (g !== _gen) return; _base = b; }
     catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
     _cargando = false; pintar();
@@ -194,6 +198,10 @@
     // Mientras se elige PDF o Excel, sus librerías ya vienen en camino
     // (src/librerias.js: no se cargan al abrir la app).
     if (X.preparar) X.preparar();
+    // Las pruebas de pour, aparte y con su título: no son de este conteo,
+    // son de todos (Axel, 2026-12-28, opción 1 de la lámina).
+    const base = _base, n = TP() ? TP().cuantas() : 0, tp = n ? TP().opcion(n) : null;
+    if (n) TP().preparar(base);
     const hoja = document.createElement('div');
     hoja.className = 'm-sheet';
     // El id: las reglas de la hoja se apoyan en él para ganarle al radio
@@ -204,6 +212,8 @@
         <div class="m-sheet-grip"></div>
         <div class="m-sheet-t">Export ${esc(dia(rep.fecha, true))}</div>
         ${X.OPCIONES.map(o => `<button type="button" class="m-sheet-op" data-exp="${esc(o.k)}"><span><i class="ti ${esc(o.icon)}" aria-hidden="true"></i> ${esc(o.label)}</span></button>`).join('')}
+        ${tp ? `<div class="m-sheet-t">${esc(TP().TITULO)}</div>
+        <button type="button" class="m-sheet-op" data-exp="pruebas"><span><i class="ti ${esc(tp.icon)}" aria-hidden="true"></i> ${esc(tp.label)}</span></button>` : ''}
       </div>`;
     document.body.appendChild(hoja);
     const cerrarH = () => hoja.remove();
@@ -214,7 +224,7 @@
       // abre desde un gesto del usuario.
       op.onclick = () => {
         cerrarH();
-        X.exportar(rep, op.dataset.exp).catch(e => {
+        (op.dataset.exp === 'pruebas' ? TP().exportar(base) : X.exportar(rep, op.dataset.exp)).catch(e => {
           if (window.BarStockToast) window.BarStockToast.show('Could not export: ' + ((e && e.message) || e));
         });
       };
