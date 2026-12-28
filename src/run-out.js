@@ -302,7 +302,9 @@
     const vivo = await L.ahora();
     if (vivo.estado !== 'listo') return { estado: vivo.estado, error: vivo.error };
     const hoy = U.diaDeNegocio(Date.now());
-    const h = await (U.ventasCompartidas || U.ventasDesde)(sumarDias(hoy, -DIAS_HISTORIA));
+    const de = sumarDias(hoy, -DIAS_HISTORIA);
+    // Si Pour·IQ las acaba de leer (uso-llegado.js), ésas.
+    const h = await ((U.tomarVentas && U.tomarVentas(de)) || U.ventasDesde(de));
     const M = medianas(h.productos, h.dias);
     // Lo vendido HOY por producto, de la misma lectura: es lo que el LIVE
     // ya restó si hoy se cargó (los dos leen toast_sales igual).

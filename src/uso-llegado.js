@@ -34,8 +34,11 @@
   //
   // Si la factura es de la semana siguiente, al contar no estaban: tampoco
   // son uso de la semana en que se pidieron, y sí entrada de aquélla en que
-  // llegaron. Se nota en que ésa sale negativa (subió sin pedir nada); si
-  // no, no se mueve. Con esa semana aún abierta vale la fecha.
+  // llegaron. Se nota en que ésa sale negativa (subió sin pedir nada), o en
+  // que alguien ya las apuntó en ella: contestó "Yes" a "Did some arrive
+  // without an order?" (conteo-sube.js) o usó Received without an order, y
+  // su `ordered` trae más de lo que piden sus órdenes; ahí no se suman otra
+  // vez. Si no, no se mueve. Con esa semana aún abierta vale la fecha.
   //
   // Sin MarginEdge no hay facturas: no cambia nada.
 
@@ -81,21 +84,34 @@
     return m;
   }
 
+  // Lo que piden las órdenes, por semana y producto (con los traspasos).
+  function pedidoDe(R) {
+    const m = new Map();
+    for (const o of R.ordenes || []) {
+      if (!o) continue;
+      const ws = semanaDe(o.created_at);
+      for (const i of R.repartido.get(String(o.id)) || []) { const c = ws + '|' + R.norm(i.item); m.set(c, (m.get(c) || 0) + num(i.pedido)); }
+    }
+    return m;
+  }
+
   // Las filas con usado_llegado donde cambia; las demás, las mismas.
   // vendido: (item, ws) → lo de Toast esa semana, 0 si no lo vende o no hay.
   function corregirCon(filas, R, vendido) {
     const m = R && R.norm ? faltas(R) : null;
     if (!m || !m.size) return filas || [];
     const sem = (x) => String(x.week_start).slice(0, 10), clave = (ws, x) => ws + '|' + R.norm(x.item_name || '');
-    const cerradas = new Map(), entra = new Map();
-    for (const x of filas || []) if (x && x.used != null) cerradas.set(clave(sem(x), x), usadoDe(x));
+    const cerradas = new Map(), entra = new Map(), pedido = pedidoDe(R);
+    for (const x of filas || []) if (x && x.used != null) cerradas.set(clave(sem(x), x), { u: usadoDe(x), o: num(x.ordered) });
     // Lo que llegó tarde, si la semana en que llegó lo confirma.
     for (const [c, d] of m) {
       const k = c.slice(c.indexOf('|'));
       for (const t of d.tarde) {
-        const u = cerradas.get(t.ws + k);
-        if (u !== undefined && !(u < -OJO)) continue;
+        const s = cerradas.get(t.ws + k);
+        const apuntadas = !!s && s.o - (pedido.get(t.ws + k) || 0) >= t.n - OJO;
+        if (s && !apuntadas && !(s.u < -OJO)) continue;
         d.falta += t.n;
+        if (apuntadas) continue;
         entra.set(t.ws + k, (entra.get(t.ws + k) || 0) + t.n);
       }
     }

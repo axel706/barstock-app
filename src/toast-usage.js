@@ -537,17 +537,19 @@
   }
 
   // La misma lectura para dos que la piden seguidos: uso-llegado.js (Pour·IQ,
-  // al abrir y en el correo) y run-out.js, que viene detrás. El segundo se la
-  // lleva y la siguiente vuelve a leer, así que nadie ve ventas viejas.
+  // al abrir y en el correo) la hace y run-out.js, que viene detrás, se la
+  // lleva (tomarVentas). La siguiente vuelve a leer: nadie ve ventas viejas.
   const COMPARTE_MS = 60 * 1000;
   let _compartida = null;
-  async function ventasCompartidas(desde) {
-    const loc = await window.BarStockInventoryCloud.fetchLocationId(), x = _compartida;
-    if (x && x.loc === loc && x.desde === desde && Date.now() - x.en < COMPARTE_MS) { _compartida = null; return x.p; }
-    const p = ventasDesde(desde);
-    _compartida = { loc, desde, en: Date.now(), p };
-    p.catch(() => { if (_compartida && _compartida.p === p) _compartida = null; });
+  const locAbierta = () => (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
+  function ventasCompartidas(desde) {
+    const p = ventasDesde(desde), x = _compartida = { loc: locAbierta(), desde, en: Date.now(), p };
+    p.catch(() => { if (_compartida === x) _compartida = null; });
     return p;
+  }
+  function tomarVentas(desde) {
+    const x = _compartida; _compartida = null;
+    return x && x.loc === locAbierta() && x.desde === desde && Date.now() - x.en < COMPARTE_MS ? x.p : null;
   }
   if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('toastSalesUpdated', () => { _compartida = null; });
 
@@ -653,7 +655,7 @@
     return Object.assign({ estado: 'listo', conteo: conteo.toISOString() }, r);
   }
 
-  window.BarStockToastUsage = { calcular, casa, tamanosDe, ventasDesde, ventasCompartidas, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
+  window.BarStockToastUsage = { calcular, casa, tamanosDe, ventasDesde, ventasCompartidas, tomarVentas, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
     almacenResumen, borrarAlmacen, DIAS_ALMACEN,
     // Para las pruebas: un almacén de mentira (o null, ninguno) en vez de
     // IndexedDB. tools/test-toast-ventas-almacen.js.

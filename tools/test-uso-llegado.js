@@ -68,10 +68,13 @@ const R = (o) => Object.assign({ norm, enlazadas: new Set((o.ordenes || []).map(
   prueba('esas líneas salen de la factura de esa orden, no de otras', sn.size === 1 && JSON.stringify(sn.get('o1')) === '[{"n":4,"precio":19.99}]', JSON.stringify([...sn]));
 
   grupo('4. Lo que llega después del cierre');
-  const tarde = (sig) => de([fila('Triple Sec', 12.1, 24, 7.2, '2026-12-14')].concat(sig || []), R({ ordenes: [orden('a', '2026-12-14')], repartido: new Map([['a', [it('Triple Sec', 24, 24, { ultimaFactura: Date.parse('2026-12-22T05:00:00Z') }), it('Gin', 1, 1)]]]) }));
+  const tarde = (sig, otras) => de([fila('Triple Sec', 12.1, 24, 7.2, '2026-12-14')].concat(sig || []), R({ ordenes: [orden('a', '2026-12-14')].concat(otras ? [orden('b', '2026-12-22')] : []), repartido: new Map([['a', [it('Triple Sec', 24, 24, { ultimaFactura: Date.parse('2026-12-22T05:00:00Z') }), it('Gin', 1, 1)]], ['b', otras || []]]) }));
   const t1 = tarde(fila('Triple Sec', 7.2, 0, 25.2, '2026-12-21'));
   prueba('no es uso de la semana en que se pidió, y entra en la que llegó', t1.get('Triple Sec|2026-12-14') === 4.9 && t1.get('Triple Sec|2026-12-21') === 6, JSON.stringify([...t1]));
   prueba('si aquella semana no sale negativa, ya estaban contadas', tarde(fila('Triple Sec', 7.2, 0, 2, '2026-12-21')).get('Triple Sec|2026-12-14') === 28.9);
+  const t2 = tarde(fila('Triple Sec', 7.2, 24, 25.2, '2026-12-21'));
+  prueba('contestó "Yes, 24" en Counts: se quitan de la anterior y no se suman dos veces', t2.get('Triple Sec|2026-12-14') === 4.9 && t2.get('Triple Sec|2026-12-21') === 6, JSON.stringify([...t2]));
+  prueba('pero lo que pidió esa semana no es eso', tarde(fila('Triple Sec', 7.2, 24, 25.2, '2026-12-21'), [it('Triple Sec', 24, 24)]).get('Triple Sec|2026-12-14') === 28.9);
   prueba('con esa semana abierta vale la fecha', tarde().get('Triple Sec|2026-12-14') === 4.9);
 
   grupo('5. Pour·IQ con la historia de Crown');
@@ -119,7 +122,7 @@ const R = (o) => Object.assign({ norm, enlazadas: new Set((o.ordenes || []).map(
   await L.ahora();
   prueba('una factura nueva se vuelve a leer', leidas === 3);
   const tu = leer('src/toast-usage.js');
-  prueba('run-out se lleva las ventas que leyó Pour·IQ', /U\.ventasCompartidas \|\| U\.ventasDesde/.test(leer('src/run-out.js')) && /_compartida = null; return x\.p;/.test(tu) && Number((leer('src/run-out.js').match(/DIAS_HISTORIA = (\d+)/) || [])[1]) === Number((leer('src/uso-llegado.js').match(/DIAS_TOAST = (\d+)/) || [])[1]));
+  prueba('run-out se lleva las ventas que leyó Pour·IQ', /U\.tomarVentas && U\.tomarVentas\(de\)/.test(leer('src/run-out.js')) && /_compartida = null;\s+return x && x\.loc/.test(tu) && Number((leer('src/run-out.js').match(/DIAS_HISTORIA = (\d+)/) || [])[1]) === Number((leer('src/uso-llegado.js').match(/DIAS_TOAST = (\d+)/) || [])[1]));
 
   console.log('\n' + ok + ' bien, ' + mal + ' mal');
   process.exit(mal ? 1 : 0);

@@ -230,7 +230,7 @@ Los recibos sueltos casados por nombre no valen: habrían borrado el uso de
 dos semanas de Crown. Se queda si la factura las trae con otro nombre, si
 sin ellas da menos de cero o si Toast cuadra mejor con ellas. No lee dos
 veces: comparte las facturas del LIVE (`leerReparto`) y las ventas de
-run-out (`ventasCompartidas`). Fuera quedan las cuentas hechas en la base:
+run-out (`ventasCompartidas`, `tomarVentas`). Fuera quedan las cuentas hechas en la base:
 `weekly_usage` (059), `product_trends` "usos" (064, sólo lo que Toast no
 vende) y el perfil (057). Prueba: `test-uso-llegado`.
 
