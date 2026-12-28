@@ -44,8 +44,8 @@
   "h": "c530ca4f88f51a40"
  },
  "src/barcode-fix.js": {
-  "v": "bf5",
-  "h": "da46c96aa58bbf6d"
+  "v": "bf6",
+  "h": "4de10292c1929921"
  },
  "src/bartender-id.js": {
   "v": "bid1",
@@ -132,8 +132,8 @@
   "h": "41c0c43a9558fa03"
  },
  "src/count-panel.js": {
-  "v": "cp19",
-  "h": "7bd58416eea02deb"
+  "v": "cp20",
+  "h": "51100f0efe438b31"
  },
  "src/count-report.js": {
   "v": "cr9",

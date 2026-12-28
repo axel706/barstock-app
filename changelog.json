@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261227-204347",
+    "items": [
+      "Fixing a barcode mid-count keeps each bottle's size",
+      "Moved bottles keep their zone too"
+    ]
+  },
+  {
     "build": "20261227-150955",
     "items": [
       "Counts: pick the size when a product comes in two sizes",
@@ -211,13 +218,6 @@
     "build": "20261220-131910",
     "items": [
       "Home search: brighter, and bottle names type themselves"
-    ]
-  },
-  {
-    "build": "20261220-130139",
-    "items": [
-      "Desktop Add invoices: Link button fixed at the bottom",
-      "Desktop Add invoices header matches the order"
     ]
   }
 ]

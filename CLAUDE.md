@@ -241,6 +241,8 @@ botones ni caja. En el panel de conteo, con dos o más, sale una fila de
 botones: por nombre viene marcado el que se ordena, escaneando el del
 código. Cada botón guarda lo suyo y un Next guarda una pasada por tamaño.
 La punteada de un tamaño no sale sobre otro (`marcas-zona.deTamano`).
+Al corregir un código a mitad del conteo (`barcode-fix.js`), lo que se
+mueve al producto bueno lleva el tamaño y la zona de cada pasada.
 **No se rellena solo el `size_ml` de los códigos**: null significa "el del
 producto" y unas 100 etiquetas de tamaño parecen estar mal; fijarlas
 dejaría el error clavado. Falta: órdenes, facturas y precios por tamaño,

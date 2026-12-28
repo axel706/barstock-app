@@ -491,13 +491,15 @@
       if (!_upc || !window.BarStockBarcodeFix || !_row) return;
       // El cuarto argumento es el tamaño de ESTE codigo, para que la
       // pantalla pueda ofrecer corregirlo y no solo reasignar el producto.
-      window.BarStockBarcodeFix.open(_upc, _row, (nuevoRow) => {
+      window.BarStockBarcodeFix.open(_upc, _row, (nuevoRow, ml) => {
         // El código apunta ya a otro producto. Si además se movió lo
         // contado, este panel está mirando un artículo que ya no es el
         // que se estaba contando: se cierra y se vuelve al escáner.
         finish(false);
         if (nuevoRow && window.BarStockCountPanel) {
-          setTimeout(() => open(nuevoRow, _onNext, null), 60);
+          // Sin el tamaño, la de 1 L recién escaneada contaba como la
+          // que se ordena.
+          setTimeout(() => open(nuevoRow, _onNext, null, ml), 60);
         }
         // El tamaño del CÓDIGO, no el del botón que se esté mirando.
       }, _sizeAbrio);
