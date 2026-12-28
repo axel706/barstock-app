@@ -54,7 +54,7 @@ function vendorSoftColor(vendor){
 function getWeeklyOrderSections(){
   const rows = state.master
     .map(r => ({
-      vendor: r.vendor,
+      vendor: ordenaA(r),
       item: r.item,
       quantity: Math.max(0, parseNum(getEffectiveOrder(r)))
     }))
@@ -79,7 +79,7 @@ function exportXlsx(filename, rows){
 }
 function exportLoopCsvFromRows(rows, filename='loop_upload.csv'){
   const normalized = rows
-    .filter(r => String(r.vendor||'').toUpperCase() === 'LOOP' && /^\d+$/.test(String(r.code || '').trim()))
+    .filter(vaEnCsvDeLoop)
     .map(r => ({ catRefId: String(r.code).trim(), Quantity: Math.max(0, parseNum(r.finalOrder !== undefined ? r.finalOrder : getEffectiveOrder(r))) }))
     .filter(r => r.Quantity > 0);
   if(!normalized.length){

@@ -21,7 +21,7 @@ function getCurrentVendorRows(){
   return state.master.filter(r => {
     const effective = getEffectiveOrder(r);
     const shouldShow = parseNum(effective) > 0;
-    const matchesVendor = (activeVendorTab==='ALL' || r.vendor===activeVendorTab);
+    const matchesVendor = (activeVendorTab==='ALL' || ordenaA(r)===activeVendorTab);
     const matchesSearch = !q || r.itemNorm.includes(q) || normalizeName(r.code).includes(q) || normalizeName(r.vendor).includes(q);
     return shouldShow && matchesVendor && matchesSearch && !isRowPlaced(r);
   });

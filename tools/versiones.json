@@ -1,7 +1,7 @@
 {
  "src/add-to-order.js": {
-  "v": "ato7",
-  "h": "6c5b11144fabac99"
+  "v": "ato8",
+  "h": "9b8f3fe75d9b6975"
  },
  "src/admin-api.js": {
   "v": "aa1",
@@ -64,8 +64,8 @@
   "h": "517747cc3ecfebd6"
  },
  "src/bottle-search.js": {
-  "v": "bs6",
-  "h": "ff57d54aba958c0e"
+  "v": "bs7",
+  "h": "0091f99e1696f8f0"
  },
  "src/brand-logo.js": {
   "v": "bl1",
@@ -148,8 +148,8 @@
   "h": "ea7d2855ab41ad1d"
  },
  "src/count-skip.js": {
-  "v": "sk3",
-  "h": "d738b9a3c86709ab"
+  "v": "sk4",
+  "h": "61eeadac127f1a0e"
  },
  "src/cycle-open.js": {
   "v": "cyo2",
@@ -160,8 +160,8 @@
   "h": "3991723bda1e1f2b"
  },
  "src/data-tools.js": {
-  "v": "5",
-  "h": "6702916e30736435"
+  "v": "6",
+  "h": "2b9492a69d2bc045"
  },
  "src/deshacer-reinicio.js": {
   "v": "dr1",
@@ -364,20 +364,20 @@
   "h": "4d2a99917e0b4c55"
  },
  "src/inventory-cloud.js": {
-  "v": "account-wjm-6",
-  "h": "04f9f287bd0b7bb7"
+  "v": "account-wjm-7",
+  "h": "ba5db3f6634a5c16"
  },
  "src/inventory-panel.js": {
   "v": "2",
   "h": "eeb07dd4bf92b7cc"
  },
  "src/inventory-realtime.js": {
-  "v": "rt8",
-  "h": "597e980d62869597"
+  "v": "rt9",
+  "h": "3988cd009764f36a"
  },
  "src/inventory-row.js": {
-  "v": "ir1",
-  "h": "d3649d41b8f03f37"
+  "v": "ir2",
+  "h": "4b244af116a70c68"
  },
  "src/inventory-value.js": {
   "v": "iv3",
@@ -508,8 +508,8 @@
   "h": "9e83a7353499f519"
  },
  "src/mobile-home.js": {
-  "v": "mh116",
-  "h": "fe887961685b1d90"
+  "v": "mh117",
+  "h": "05d20fe590664b39"
  },
  "src/mobile-inventory.js": {
   "v": "m32",
@@ -528,8 +528,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m69",
-  "h": "df695c593b454ead"
+  "v": "m70",
+  "h": "c9cf8134913034b3"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",
@@ -592,8 +592,8 @@
   "h": "238867dd2680f1d7"
  },
  "src/mobile-trends.js": {
-  "v": "mtr6",
-  "h": "f1d2898a644a7fb2"
+  "v": "mtr7",
+  "h": "e231d11bf91deeae"
  },
  "src/mobile-tripleseat.js": {
   "v": "mt6",
@@ -632,16 +632,16 @@
   "h": "d713593c4b01957c"
  },
  "src/order-export.js": {
-  "v": "3",
-  "h": "810db30f50efe655"
+  "v": "4",
+  "h": "b96604daf9180551"
  },
  "src/order-history-ui.js": {
-  "v": "ohu3",
-  "h": "3083ba27ce496743"
+  "v": "ohu4",
+  "h": "35b1f753d93c97b8"
  },
  "src/order-math.js": {
-  "v": "3",
-  "h": "d47c41b78f692eb6"
+  "v": "4",
+  "h": "1ededfde486167f4"
  },
  "src/order-receipts.js": {
   "v": "or13",
@@ -800,8 +800,8 @@
   "h": "93f094de19159f5c"
  },
  "src/sugerido-guardado.js": {
-  "v": "sgu2",
-  "h": "73f1bb83949c51b9"
+  "v": "sgu3",
+  "h": "bf0ef74e053f9132"
  },
  "src/sugerido.js": {
   "v": "su2",
@@ -912,8 +912,8 @@
   "h": "57ea255c8edafeb5"
  },
  "src/vendor-panel.js": {
-  "v": "2",
-  "h": "c08656cd813ca14c"
+  "v": "3",
+  "h": "eaba855fe88becb3"
  },
  "src/vendor-rules.js": {
   "v": "6",
@@ -948,8 +948,8 @@
   "h": "acfe3934f04e2f4b"
  },
  "styles/add-to-order.css": {
-  "v": "ato3",
-  "h": "95431add91aae7e7"
+  "v": "ato4",
+  "h": "231a7555099dd702"
  },
  "styles/admin.css": {
   "v": "adm3",
@@ -988,8 +988,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf35",
-  "h": "5ee7c415360c9ceb"
+  "v": "dkf36",
+  "h": "2a0f00f3f3c1bdb5"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1060,8 +1060,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp409",
-  "h": "361c179820309fb4"
+  "v": "mapp410",
+  "h": "341cdd6badc094d6"
  },
  "styles/mobile.css": {
   "v": "mob5",

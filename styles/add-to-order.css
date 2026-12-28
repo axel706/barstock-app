@@ -67,6 +67,11 @@ body.light .ato-list { border-color: rgba(15, 23, 42, .1); }
 body.light .ato-row { border-top-color: rgba(15, 23, 42, .06); }
 .ato-row:first-child { border-top: none; }
 .ato-row:hover { background: rgba(255, 255, 255, .04); }
+/* De quién es cada grupo: lo del proveedor de la orden y "Other vendors". */
+.ato-g {
+  padding: 12px 11px 6px; font-size: var(--m-meta); font-weight: 800;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--sub);
+}
 body.light .ato-row:hover { background: rgba(15, 23, 42, .04); }
 
 .ato-row.sel {

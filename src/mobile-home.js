@@ -1203,7 +1203,8 @@
     if (typeof window.isRowPlaced !== 'function') return [];
     const s = new Set();
     for (const r of master()) {
-      const v = String(r.vendor || '').toUpperCase();
+      // El proveedor al que se le pidió, que puede no ser el del producto.
+      const v = typeof window.ordenaA === 'function' ? window.ordenaA(r) : String(r.vendor || '').toUpperCase();
       if (!v || v === 'UNKNOWN') continue;
       try { if (window.isRowPlaced(r)) s.add(v); } catch (e) {}
     }

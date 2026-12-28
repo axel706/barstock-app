@@ -44,7 +44,8 @@
     try {
       const vendor = orden && orden.vendor;
       if (!vendor || orden.quickOrder || orden.is_quick || !M() || !SG() || !SG().entrada || !SU() || !PD() || !window.BarStockWeek) return null;
-      const filas = ((window.state && window.state.master) || []).filter(r => r && r.item && r.vendor === vendor);
+      const filas = ((window.state && window.state.master) || []).filter(r => r && r.item && r.vendor === vendor &&
+        !(typeof window.vaConOtro === 'function' && window.vaConOtro(r)));
       const pedido = new Map();
       for (const x of orden.items || []) pedido.set(x.item, num(pedido.get(x.item)) + num(x.finalOrder));
       const cx = SU().contexto(vendor), pa = window.parAdjustments, lineas = [];

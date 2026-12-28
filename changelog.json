@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261228-111229",
+    "items": [
+      "Orders: add products from any vendor to any order",
+      "Each product is on one order only, never ordered twice",
+      "LOOP: Review lists the lines that are not in the CSV"
+    ]
+  },
+  {
     "build": "20261228-032206",
     "items": [
       "Orders: extra cushion adds only what really ran short",
@@ -213,13 +221,6 @@
     "items": [
       "Quick order shows up even when Open is empty",
       "Quick order adds products from any vendor"
-    ]
-  },
-  {
-    "build": "20261221-140006",
-    "items": [
-      "Review the order: one back, the total once, one Add",
-      "Place & send sits above the bottom menu"
     ]
   }
 ]

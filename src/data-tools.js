@@ -58,7 +58,8 @@ async function resetOnHand(opc){
       ...r,
       onHand: 0,
       toOrder: computeToOrder(0, r.suggested),
-      orderOverride: ''
+      orderOverride: '',
+      orderVendor: ''
     }));
     state.noMatches = [];
     compareSelection = [];

@@ -47,7 +47,16 @@
     // `detalle(p)`: una segunda línea bajo el nombre (categoría,
     // proveedor, cuántas hay), para distinguir dos botellas parecidas.
     const det = (p) => (o.detalle ? `<small class="m-bus-det">${esc(o.detalle(p) || '')}</small>` : '');
-    return todos.slice(0, MAX_RES).map(p =>
+    // `grupo(p)`: un título cuando cambia (la orden: lo del proveedor y
+    // "Other vendors"). Los productos ya vienen en ese orden.
+    let g0 = null;
+    const cab = (p) => {
+      const g = o.grupo ? o.grupo(p) : null;
+      if (!g || g === g0) return '';
+      g0 = g;
+      return `<div class="m-bus-g">${esc(g)}</div>`;
+    };
+    return todos.slice(0, MAX_RES).map(p => cab(p) +
       `<button type="button" class="m-tl-res${p === o.actual ? ' on' : ''}" data-p="${esc(p)}">${esc(p)}${det(p)}</button>`).join('') +
       (todos.length > MAX_RES ? `<div class="m-tw-p">${todos.length - MAX_RES} more · keep typing</div>` : '');
   }
