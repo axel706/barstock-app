@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 269 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 270 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -268,6 +268,18 @@ columna `BarStockInventoryRow.mezcla` es false y todo sigue como antes. El
 código es de su proveedor: al CSV de LOOP sólo va lo de LOOP con número
 (`vaEnCsvDeLoop`; lo demás se avisa en Review) y el correo a otro va sin él.
 Prueba: `test-otro-vendor`.
+
+### El número de la orden
+
+`persistOrderToSupabase` lo pide, lo guarda y **lo deja en la orden que le
+pasaron** (`order.poNumber`): el PDF se hace con esa, no con la releída.
+Del 2026-10-30 al 12-28 no lo dejaba y todo lo mandado desde Review and
+send salió sin número (en Sent sí se veía). Quien haga un documento de una
+orden recién colocada lo toma de ahí; nunca pide otro ni lo busca por
+proveedor en el historial. Va en el PDF, en el asunto del correo y en el
+JPG de una orden mandada; sin número no sale ni la etiqueta. El CSV de LOOP
+no lo lleva: sus dos columnas son las que pide LOOP. Prueba:
+`test-numero-de-orden`.
 
 ### Faltan conteos: "Suggestions are less precise"
 
@@ -2250,7 +2262,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 269 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 270 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

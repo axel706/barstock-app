@@ -368,7 +368,7 @@
     modal.classList.remove('hidden');
 
     try {
-      const canvas = await generateVendorJpgCanvas(vendor, rows);
+      const canvas = await generateVendorJpgCanvas(vendor, rows, _emailOrderContext.type === 'history' ? _emailOrderContext.order.poNumber : '');
       const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
       _emailOrderJpgBase64 = dataUrl.split(',')[1];
       if (preview) {
@@ -484,6 +484,7 @@
       const payload = {
         to: toEmails,
         vendor: data.vendor,
+        poNumber: data.poNumber || '',
         items: data.items,
         totalUnits: data.totalUnits,
         subtotal: data.subtotal,

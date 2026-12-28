@@ -268,8 +268,8 @@
   "h": "0ac43b8a76f9670d"
  },
  "src/email-order.js": {
-  "v": "eo10",
-  "h": "a7c659c40632ee60"
+  "v": "eo11",
+  "h": "e3fa03daacd99cf6"
  },
  "src/eventos-pedido.js": {
   "v": "ep13",
@@ -528,8 +528,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m70",
-  "h": "c9cf8134913034b3"
+  "v": "m71",
+  "h": "e0d78df1372f63b1"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",
@@ -632,12 +632,12 @@
   "h": "d713593c4b01957c"
  },
  "src/order-export.js": {
-  "v": "4",
-  "h": "b96604daf9180551"
+  "v": "5",
+  "h": "01a0735f801f1630"
  },
  "src/order-history-ui.js": {
-  "v": "ohu4",
-  "h": "35b1f753d93c97b8"
+  "v": "ohu5",
+  "h": "719825b214255b0c"
  },
  "src/order-math.js": {
   "v": "4",
@@ -648,8 +648,8 @@
   "h": "50d74a7a720a2a58"
  },
  "src/orders-cloud.js": {
-  "v": "oc5",
-  "h": "354fa86ca974767e"
+  "v": "oc6",
+  "h": "1cf923b39c336b0b"
  },
  "src/orders-realtime.js": {
   "v": "1",
@@ -688,8 +688,8 @@
   "h": "a939cd4f945d2119"
  },
  "src/place-order.js": {
-  "v": "po3",
-  "h": "b4df815d6a7f6a03"
+  "v": "po4",
+  "h": "fee5fb2fa2c5ef19"
  },
  "src/pour-iq-chip.js": {
   "v": "2",

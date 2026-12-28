@@ -144,7 +144,7 @@
             }
           } else {
             if (typeof exportVendorJpgFromRows === 'function') {
-              await exportVendorJpgFromRows(vendorAtStart, rows, order.filename);
+              await exportVendorJpgFromRows(vendorAtStart, rows, order.filename, order.poNumber);
             }
           }
         }

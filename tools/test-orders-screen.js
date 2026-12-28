@@ -106,6 +106,8 @@ function pantalla(extra) {
   w.persistOrderToSupabase = async (o) => {
     if (w.__fallarGuardado) throw new Error('cloud down');
     w.__guardadas.push(o);
+    // Como orders-cloud.js: el número que dio la nube, en la misma orden.
+    o.poNumber = 'CT-0257';
   };
   w.__recargado = 0;
   // ── Fiel a lo que pasa de verdad, y esto importa ─────────────────
@@ -966,6 +968,10 @@ console.log('\ny despues manda el correo con el PDF adjunto');
   // El del escritorio. Dos generadores = dos pedidos distintos segun
   // desde donde se mando.
   ok('al generador del escritorio', w.__pdfPedidos[0].vendor === 'SOUTHERN');
+  // La orden que se manda es la que se guardó, con su número (Axel,
+  // 2026-12-28: salían sin él). El resto, en test-numero-de-orden.js.
+  ok('con el numero que dio la nube', w.__pdfPedidos[0].resumen.poNumber === 'CT-0257',
+     w.__pdfPedidos[0].resumen.poNumber);
 
   ok('se llamo al endpoint de siempre', w.__enviados.length === 1 &&
      /\/api\/send-order$/.test(w.__enviados[0].url), (w.__enviados[0] || {}).url);

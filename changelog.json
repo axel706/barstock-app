@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-133700",
+    "items": [
+      "Orders: the vendor PDF shows the order number again",
+      "The number is also in the email subject and the JPG"
+    ]
+  },
+  {
     "build": "20261228-123927",
     "items": [
       "Counts: export every pour test as a PDF",
@@ -214,13 +221,6 @@
       "New in More: Trends, what is rising and what has a season",
       "Orders show what is rising, with Usual, Now and Extra",
       "Each product shows its year, month by month"
-    ]
-  },
-  {
-    "build": "20261221-194311",
-    "items": [
-      "Counts: a product's week shows its dates",
-      "Pour chips light only when they match"
     ]
   }
 ]

@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
 
   try {
-    const { to, cc, replyTo, vendor, items, totalUnits, subtotal, locationName, jpgBase64, pdfBase64, filename, fromName, senderName: senderNameFromBody, senderEmail, vendorNote } = req.body || {};
+    const { to, cc, replyTo, vendor, items, totalUnits, subtotal, locationName, jpgBase64, pdfBase64, filename, fromName, senderName: senderNameFromBody, senderEmail, vendorNote, poNumber } = req.body || {};
 
     if (!to || !vendor || !items?.length) {
       return res.status(400).json({ ok: false, error: "Missing required fields" });
@@ -27,7 +27,10 @@ module.exports = async function handler(req, res) {
     const toList = normalizeEmails(to);
     const ccList = normalizeEmails(cc);
 
-    const subject = `Order for ${vendor} - ${new Date().toLocaleDateString()}`;
+    // Con el número de la orden al final (2026-12-28), para que el
+    // proveedor la encuentre sin abrir el PDF. Sin número, el de siempre.
+    const numero = typeof poNumber === 'string' ? poNumber.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    const subject = `Order for ${vendor} - ${new Date().toLocaleDateString()}${numero ? ' - ' + numero : ''}`;
     const safeFilename = filename || `${vendor.toLowerCase().replace(/\s+/g, '_')}_order.pdf`;
     const loc = locationName || 'BarStock';
     const senderName = senderNameFromBody || fromName || loc;
