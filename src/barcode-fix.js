@@ -87,6 +87,27 @@
   function sizeOrden() { return Number(_rowActual && _rowActual.bottleSizeMl) || 750; }
   function sizeHoy()   { return Number(_sizeMl) || sizeOrden(); }
 
+  // ── De qué tamaño son las botellas que cambian de producto ───────────
+  //
+  // Una de 1 L sigue siendo de 1 L aunque el código estuviera en el
+  // producto que no era (2026-12-27: al mover lo contado se perdía, y al
+  // cerrar contaba como la que se ordena del bueno). El tamaño se sabe si
+  // lo dice la pasada o el código, o si el equivocado viene en varios:
+  // ahí sin tamaño propio es "el que se ordena", marcado a la vista. Con
+  // uno solo nadie lo dijo, lo puso el producto que no era: manda el del
+  // bueno, como siempre, y no se le inventa uno al código.
+  function deVarios() {
+    const base = Number(_rowActual && _rowActual.bottleSizeMl) || 0, T = window.BarStockTamanos;
+    if (!base) return false;
+    return !!(T && T.de(_rowActual).length > 1) ||
+      !!(S() && S().passesOf(_rowActual.item).some(p => Number(p.sizeMl) && Number(p.sizeMl) !== base));
+  }
+  // El tamaño en el producto bueno. null: el que ese producto ordena.
+  function tamEn(ml, destino) {
+    const n = Number(ml) || (deVarios() ? sizeOrden() : 0);
+    return n && n !== (Number(destino && destino.bottleSizeMl) || 750) ? n : null;
+  }
+
   // ── Tres salidas, y la nueva va primero ──────────────────────────────
   //
   // "Otro producto" y "olvidar el codigo" ya existian. Lo que no tenia
@@ -193,11 +214,14 @@
     if (typeof window.setStatus === 'function') {
       window.setStatus(`Barcode now counts as ${fmtSize(Number(ml))}.`);
     }
-    cerrar(_rowActual);
+    // El panel vuelve a abrirse: que cuente ya con el tamaño nuevo.
+    releerTamanos();
+    cerrar(_rowActual, valor);
   }
+  function releerTamanos() { const T = window.BarStockTamanos; if (T) T.cargar(true); }
 
   // ── Guardar el cambio ────────────────────────────────────────────────
-  async function escribir(itemName, code) {
+  async function escribir(itemName, code, ml) {
     const { url, key, account } = cfg();
     if (!url || !key) throw new Error('No cloud config');
 
@@ -231,6 +255,8 @@
         upc: String(_upc),
         item_name: itemName,
         code: code || null,
+        // Sólo si se sabe: sin la columna, el que tenga se queda como está.
+        ...(ml ? { size_ml: ml } : {}),
         created_by: window.__bsUserEmail || null
       }])
     });
@@ -243,9 +269,12 @@
     if (!destino) return;
 
     body(`<div class="bf-status"><i class="ti ti-loader" aria-hidden="true"></i> Saving…</div>`, true);
+    const tam = tamEn(_sizeMl, destino), delCodigo = Number(_sizeMl) || tam;
     try {
-      await escribir(destino.item, destino.code || '');
+      await escribir(destino.item, destino.code || '', delCodigo);
       window.BarStockScanCount?.forget?.(_upc, destino);
+      if (delCodigo) window.BarStockScanCount?.setLearnedSize?.(_upc, delCodigo);
+      releerTamanos();
     } catch (e) {
       body(`<div class="bf-status bf-bad">Could not save the change.</div>
             <div class="bf-err">${esc(e.message || String(e))}</div>
@@ -257,12 +286,12 @@
     // ¿Hay algo contado bajo el producto equivocado? Si no, esto termina
     // aquí: preguntar por un conteo que no existe es una pantalla de más.
     const prev = S() && S().get(_rowActual ? _rowActual.item : '');
-    if (!prev) { cerrar(destino); return; }
+    if (!prev) { cerrar(destino, tam); return; }
 
-    paintStep2(destino, prev);
+    paintStep2(destino, prev, tam);
   }
 
-  function paintStep2(destino, prev) {
+  function paintStep2(destino, prev, tam) {
     const total = S().bottlesFor(_rowActual.item, Number(_rowActual.bottleSizeMl) || 750);
     const sell = Number(prev.sealed) || 0;
     const abiertas = (prev.opens || []);
@@ -297,12 +326,12 @@
         Only what you counted in this session moves. Nothing already closed is touched.
       </div>`, true);
 
-    $('bfMove').onclick = () => mover(destino, prev);
-    $('bfLeave').onclick = () => cerrar(destino);
+    $('bfMove').onclick = () => mover(destino, prev, tam);
+    $('bfLeave').onclick = () => cerrar(destino, tam);
   }
 
   // ── Mover el conteo ──────────────────────────────────────────────────
-  function mover(destino, prev) {
+  function mover(destino, prev, tam) {
     const s = S();
 
     // ── Las pasadas viajan enteras ─────────────────────────────────────
@@ -316,10 +345,13 @@
     // partes, que es justo para lo que existe.
     //
     // Ahora cada pasada del producto equivocado se añade como pasada al
-    // destino. Lo que se contó en tres sitios sigue siendo tres líneas.
+    // destino. Lo que se contó en tres sitios sigue siendo tres líneas,
+    // cada una con su tamaño y su zona.
     const pasadas = (prev && prev.passes) || [];
     if (pasadas.length) {
-      pasadas.forEach(p => s.addPass(destino.item, p.sealed, p.opens));
+      // Los tamaños antes de añadir nada: tamEn() mira las pasadas de aquí.
+      const suyos = pasadas.map(p => tamEn(p.sizeMl, destino));
+      pasadas.forEach((p, i) => s.addPass(destino.item, p.sealed, p.opens, suyos[i], p.zona));
     } else {
       // Sin pasadas —una sesión vieja ya migrada no debería llegar aquí,
       // pero si llega— se mueve lo que haya como una sola.
@@ -330,7 +362,7 @@
     if (typeof window.setStatus === 'function') {
       window.setStatus(`Count moved to '${destino.item}'.`);
     }
-    cerrar(destino);
+    cerrar(destino, tam);
   }
 
   async function olvidar() {
@@ -371,13 +403,15 @@
     paintStep1();
   }
 
-  function cerrar(destino) {
+  // `ml`: de qué tamaño es la botella que se tiene en la mano, para el
+  // panel que se abre después.
+  function cerrar(destino, ml) {
     const bg = $('bfBg');
     if (bg) bg.classList.add('hidden');
     const cb = _onDone;
     _upc = null; _rowActual = null; _onDone = null; _sizeMl = null;
     if (typeof window.render === 'function') window.render();
-    if (cb) cb(destino || null);
+    if (cb) cb(destino || null, ml || null);
   }
 
   function build() {

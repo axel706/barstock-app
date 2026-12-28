@@ -16,7 +16,9 @@
  *      dos veces: "Error, no tengo 4.4 woodford".
  *   8. Lo vendido en Toast, al lado, es el número de su pantalla; sin
  *      Toast no sale.
- *   9. Lo que pinta mobile-orders.
+ *      Con el domingo leído pero sin cerrar (contar esa noche) sí sale.
+ *   9. Lo pedido que su factura no trae no se usó.
+ *  10. Lo que pinta mobile-orders.
  *
  * Sin jsdom: los módulos corren en un contexto de vm.
  *   node tools/test-semana-orden.js
@@ -186,12 +188,12 @@ const d = (x) => new Date(x);
   grupo('8. Lo que vendió Toast, al lado ("los dos", 2026-12-27)');
   // Con el toast-sales de verdad: el número es el de su pantalla.
   const conToast = async (o) => {
-    const q = app({ ahora: '2026-12-23T12:00:00', abierta: '2026-12-21', filas: [fila('Woodford', 6.8), fila('Gin', 30)], master: bar, ordenes: [ord('2026-12-22T07:00:00')] });
-    const D7 = ['14', '15', '16', '17', '18', '19', '20', '21', '22'].map(x => '2026-12-' + x);
+    const q = app({ ahora: o.ahora || '2026-12-23T12:00:00', abierta: '2026-12-21', filas: [fila('Woodford', 6.8), fila('Gin', 30)], master: bar, ordenes: [ord('2026-12-22T07:00:00')] });
+    const D7 = ['14', '15', '16', '17', '18', '19', '20', '21', '22'].map(x => '2026-12-' + x).filter(x => !o.hoy || x <= o.hoy);
     q.veces = 0; q.vendio = o.vendio || 4.55;
-    q.BarStockToastUsage = { diaDeNegocio: () => '2026-12-23', ventasDesde: async () => { q.veces++; if (o.falla) throw new Error('x'); return {
+    q.BarStockToastUsage = { diaDeNegocio: () => o.hoy || '2026-12-23', ventasDesde: async () => { q.veces++; if (o.falla) throw new Error('x'); return {
       productos: o.nada ? [] : [{ producto: 'Woodford', porDia: Object.fromEntries(D7.map(x => [x, q.vendio])) }], ventas: [],
-      dias: D7.filter(x => x !== o.falta).map(x => ({ business_date: x, complete: true, closed: true, fetched_at: '2026-12-23T10:00:00Z' })) }; } };
+      dias: D7.filter(x => x !== o.falta).map(x => ({ business_date: x, complete: x !== o.aMedias, closed: x !== o.abierto && x !== o.aMedias, fetched_at: '2026-12-23T10:00:00Z' })) }; } };
     vm.runInContext(leer('src/toast-sales.js'), q, { filename: 'toast-sales' });
     await q.BarStockSemanaOrden.cargar();
     return q;
@@ -207,14 +209,62 @@ const d = (x) => new Date(x);
   prueba('sin ventas, sin cargar un día o si falla, no sale', (await conToast({ nada: true })).BarStockSemanaOrden.resumen([]).toast === null &&
     (await conToast({ falta: '2026-12-16' })).BarStockSemanaOrden.resumen([]).toast === null && (await conToast({ falla: true })).BarStockSemanaOrden.resumen([]).toast === null);
   prueba('sin Toast tampoco', x.toast === null);
+  // El caso de Axel: contó el domingo por la noche, y ese día Toast lo cierra
+  // de madrugada. Salía sólo lo del conteo.
+  const noche = { ahora: '2026-12-21T01:00:00', hoy: '2026-12-20', abierto: '2026-12-20' };
+  const qn = await conToast(noche), rn = qn.BarStockSemanaOrden.resumen([]), Tn = qn.BarStockToastSales;
+  prueba('contando el domingo por la noche ya sale, y es el de su pantalla', rn.ws === '2026-12-14' && rn.toast !== null && rn.toast === Tn.semanaCal(await Tn.ahora(), 0).total.botellas && Math.abs(rn.toast - 31.85) < 1e-9, rn.toast);
+  prueba('y el lunes temprano, antes de cerrar ese día, también', Math.abs((await conToast({ ahora: '2026-12-21T09:00:00', hoy: '2026-12-21', abierto: '2026-12-20' })).BarStockSemanaOrden.resumen([]).toast - 31.85) < 1e-9);
+  prueba('con un día leído a medias, no', (await conToast({ ahora: noche.ahora, hoy: noche.hoy, aMedias: '2026-12-20' })).BarStockSemanaOrden.resumen([]).toast === null);
 
-  grupo('9. En la pantalla');
+  grupo('9. Lo pedido que no llegó no se usó (Crown, Dec 21 – 27)');
+  const norm = (t) => String(t).trim().toLowerCase();
+  const orden = (id, created_at, vendor) => ({ id, created_at, vendor: vendor || 'SOUTHERN' });
+  const it = (item, pedido, recibido) => ({ item, pedido, recibido });
+  const L = (item, ini, ped, fin) => fila(item, ini + ped - fin, '2026-12-14', { on_hand_start: ini, ordered: ped, on_hand_end_adjusted: null });
+  const semana = [L('Triple Sec', 12.1, 24, 7.2), L('Smirnoff', 5, 12, 6), L('Mozart', 1.1, 3, 1.35), L('Browne', 5.3, 4, 2), L('Sin Factura', 1, 6, 2), L('Pasado', 9, 2, 1), L('Vino T', 3, 2, 1)];
+  const reparto = { norm, ordenes: [orden('a', '2026-12-14T11:00:00'), orden('b', '2026-12-15T11:00:00', 'LOOP'), orden('c', '2026-12-08T11:00:00'), orden('t', '2026-12-16T11:00:00', 'TRANSFER')],
+    repartido: new Map([['a', [it('TRIPLE SEC', 24, 0), it('Smirnoff', 12, 12), it('Mozart', 3, 0), it('Browne', 4, 0)]], ['b', [it('Sin Factura', 6, 0)]],
+      ['c', [it('Pasado', 2, 0), it('Otro', 1, 1)]], ['t', [it('Vino T', 2, 0), it('Otro', 1, 1)]]]) };
+  const toastDe = (o) => (i) => o[i] || 0;
+  const quita = (R, v) => new Map(M.sinLoQueFalto(semana, R, v).map(f => [f.item_name, Math.round(f.used * 100) / 100]));
+  const u9 = quita(reparto, toastDe({ 'Triple Sec': 5.5, Smirnoff: 11, Browne: 7.4 }));
+  prueba('24 pedidas que no vinieron: de 28.9 a 4.9', u9.get('Triple Sec') === 4.9, u9.get('Triple Sec'));
+  prueba('lo que sí llegó no cambia', u9.get('Smirnoff') === 11);
+  prueba('si sin ellas da menos de cero, es que llegaron con otro nombre', u9.get('Mozart') === 2.75, u9.get('Mozart'));
+  prueba('si con ellas cuadra con Toast, también', u9.get('Browne') === 7.3, u9.get('Browne'));
+  prueba('sin factura todavía, la orden cuenta entera', u9.get('Sin Factura') === 5);
+  prueba('una orden de otra semana, o un transfer, no quita nada', u9.get('Pasado') === 10 && u9.get('Vino T') === 4);
+  const conPrecio = (precio, l) => quita(Object.assign({}, reparto, { repartido: new Map([['a', [Object.assign(it('Triple Sec', 24, 0), { precio }), it('Smirnoff', 12, 12)]]]), sinNombre: new Map([['a', [l]]]) }), null).get('Triple Sec');
+  prueba('si la factura trae las mismas botellas con un nombre que la app no conoce, tampoco se quita', conPrecio(4.49, { n: 24, precio: 4.49 }) === 28.9);
+  prueba('pero otra cantidad u otro precio no es la misma', conPrecio(4.49, { n: 1, precio: 4.49 }) === 4.9 && conPrecio(4.49, { n: 24, precio: 54.99 }) === 4.9);
+  const RCw = app(); vm.runInContext(leer('src/order-receipts.js'), RCw, { filename: 'order-receipts' });
+  const fs2 = [{ order_id: 'f1', product_id: 1, quantity: 6, unit_price: 10 }, { order_id: 'f1', product_id: 2, quantity: 4, unit_price: 19.99 }, { order_id: 'f2', product_id: 3, quantity: 4, unit_price: 19.99 }];
+  const rs2 = RCw.BarStockOrderReceipts.recibosDe(fs2, [{ product_id: 1, item_name: 'Gin' }], new Map([['f1', 'o1']]), []);
+  const sn = RCw.BarStockOrderReceipts.sinNombre(fs2, rs2, new Map([['f1', 'o1']]));
+  prueba('esas líneas salen de la factura de esa orden, no de otras', sn.size === 1 && JSON.stringify(sn.get('o1')) === '[{"n":4,"precio":19.99}]', JSON.stringify([...sn]));
+  const u0 = quita(reparto, null);
+  prueba('funciona sin Toast', u0.get('Triple Sec') === 4.9 && u0.get('Smirnoff') === 11 && u0.get('Mozart') === 2.75);
+  prueba('sin facturas, todo como siempre', quita({ norm, ordenes: reparto.ordenes, repartido: new Map() }, null).get('Triple Sec') === 28.9 && quita(null, null).get('Triple Sec') === 28.9);
+  prueba('lo guardado no se toca', Math.abs(semana[0].used - 28.9) < 1e-9);
+  const conR = async (R) => {
+    const q = app({ abierta: '2026-12-21', filas: semana, master: [{ item: 'Triple Sec', vendor: 'SOUTHERN', onHand: 7.2 }] });
+    if (R) { q.BarStockOrderReceipts = { norm }; q.BarStockLive = { reparto: () => R }; }
+    await q.BarStockSemanaOrden.cargar();
+    return q.BarStockSemanaOrden.resumen([{ item: 'Triple Sec', vendor: 'SOUTHERN', n: 2 }]);
+  };
+  const c0 = await conR(null), c1 = await conR(reparto);
+  prueba('la tarjeta y la barra lo usan, y el aviso deja de ser falso', Math.abs(c0.usado - c1.usado - 24 - 4) < 1e-9 && !c0.bien && c0.faltan[0].item === 'Triple Sec' && c1.bien, JSON.stringify([c0.usado, c1.usado, c1.faltan]));
+  const live = leer('src/live-stock.js');
+  prueba('el reparto es el que ya leyó el LIVE, y de esta locación', /alRepartir\(\{ ordenes: datos\.recortadas, repartido, sinNombre/.test(live) && /_reparto\.loc === locAbierta\(\)/.test(live) && !/order-receipts|invoice/.test(leer('src/semana-orden.js').replace(/\/\/.*/g, '')));
+
+  grupo('10. En la pantalla');
   const mo = leer('src/mobile-orders.js'), css = leer('styles/mobile-app.css'), html = leer('index.html');
   prueba('el texto que escogió Axel, en un solo sitio', M.TEXTO.bien === 'Enough for another week like last week' && M.TEXTO.mal === 'Not enough for another week like last week' && !/another week like/.test(mo));
   prueba('a media semana, de lo que falta de ella', M.TEXTO.bienResta === 'Enough to finish a week like last week' && /x\.ahora && semVieja\(x\)/.test(mo));
   prueba('ya no hay nada "Not in this total"', !/Not in this total/.test(mo));
   prueba('nunca "you’d have" con una suma', !/you’d have/.test(mo));
-  prueba('cada número con su nombre, y sin Toast las tres de siempre', /sold in Toast/.test(mo) && /used by count/.test(mo) && /x\.toast == null \? `<div><b>\$\{ent\(x\.usado\)\}<\/b>used last week/.test(mo) && css.includes('.m-sv-4'));
+  prueba('cada número con su nombre, y sin Toast las tres de siempre', /sold in Toast/.test(mo) && /used by count/.test(mo) && /x\.toast == null \? `<div><b>\$\{ent\(x\.usado\)\}<\/b>used \$\{esc\(cuando\)\}/.test(mo) && /sold in Toast \$\{esc\(cuando\)\}/.test(mo) && css.includes('.m-sv-4'));
   prueba('nada de "Covers N%"', !/covers \$|Covers \d/i.test(mo.slice(mo.indexOf('function semanaHtml'), mo.indexOf('function pintarResumen'))));
   prueba('la tarjeta sale con lista y con todo mandado', (mo.match(/\$\{semanaHtml\(sem\)\}/g) || []).length === 2);
   prueba('se abre y se cierra, y se recuerda en el teléfono', /<details class="m-trip-car m-sv" id="moSemana"\$\{svAbierta\(\) \? ' open' : ''\}>/.test(mo) && /localStorage\.getItem\(SV_LLAVE\) === '1'/.test(mo) &&

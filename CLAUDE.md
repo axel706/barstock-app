@@ -209,7 +209,11 @@ Los tres números son de TODA la barra, con lo que no tiene proveedor y lo
 que no se pidió: lo que hay es la suma de On the shelf del Home
 ("on the shelf marca 802"). El aviso sólo juzga a quien se le pidió. Con
 Toast sale también lo vendido ("sold in Toast"), el MISMO total de su
-pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count").
+pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count"); basta con
+que el domingo esté leído, aunque Toast lo cierre de madrugada: se cuenta
+esa noche. A lo usado se le quita lo pedido que su factura no trae (24
+Triple Sec que no vinieron contaban como usadas), sólo al enseñarlo: ni la
+semana guardada ni Pour·IQ cambian. Sin factura, la orden cuenta entera.
 Se abre y se cierra (`<details>`): empieza cerrada, recuerda en el teléfono
 cómo se dejó (`bs-orders-semana`) y cerrada siempre dice si alcanza.
 Prueba: `test-semana-orden`.
@@ -241,6 +245,8 @@ botones ni caja. En el panel de conteo, con dos o más, sale una fila de
 botones: por nombre viene marcado el que se ordena, escaneando el del
 código. Cada botón guarda lo suyo y un Next guarda una pasada por tamaño.
 La punteada de un tamaño no sale sobre otro (`marcas-zona.deTamano`).
+Al corregir un código a mitad del conteo (`barcode-fix.js`), lo que se
+mueve al producto bueno lleva el tamaño y la zona de cada pasada.
 **No se rellena solo el `size_ml` de los códigos**: null significa "el del
 producto" y unas 100 etiquetas de tamaño parecen estar mal; fijarlas
 dejaría el error clavado. Falta: órdenes, facturas y precios por tamaño,
