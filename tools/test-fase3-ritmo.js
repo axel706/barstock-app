@@ -68,22 +68,22 @@ grupo('1 · el ritmo de un proveedor');
 grupo('2 · más reserva en lo que se quedó corto');
 {
   const p = { compras: [
-    { d: '2026-12-09', producto: 'Pistachio  Liqueur', cant: 2, casa: 'SOUTHERN', motivo: 'no_alcanzaba' },
-    { d: '2026-11-25', producto: 'pistachio liqueur', cant: 1, casa: 'SOUTHERN', motivo: 'no_alcanzaba' },
+    { d: '2026-12-09', producto: 'Pistachio  Liqueur', cant: 6, quedaria: -2, casa: 'SOUTHERN', motivo: 'no_alcanzaba' },
+    { d: '2026-11-25', producto: 'pistachio liqueur', cant: 1, quedaria: -1.5, casa: 'SOUTHERN', motivo: 'no_alcanzaba' },
     { d: '2026-12-10', producto: 'Tito’s', cant: 3, casa: 'SOUTHERN', motivo: 'alcanzaba' },
-    { d: '2026-12-10', producto: 'Kamora', cant: 2, casa: 'BREAKTHRU', motivo: 'no_alcanzaba' },
-    { d: '2026-09-01', producto: 'Old one', cant: 5, casa: 'SOUTHERN', motivo: 'no_alcanzaba' }
+    { d: '2026-12-10', producto: 'Kamora', cant: 2, quedaria: -1, casa: 'BREAKTHRU', motivo: 'no_alcanzaba' },
+    { d: '2026-09-01', producto: 'Old one', cant: 5, quedaria: -3, casa: 'SOUTHERN', motivo: 'no_alcanzaba' }
   ] };
   const m = R.colchonExtra(p, 'Southern', HOY);
   const x = m.get('pistachio liqueur');
   prueba('sólo lo que no llegaba al camión de ESE proveedor, 8 semanas', m.size === 1 && !!x, [...m.keys()].join(', '));
-  prueba('lo de más es lo que faltó de media cada vez (3 en 2 veces → 2)', x && x.n === 2 && x.veces === 2 && x.unidades === 3);
+  prueba('lo de más es lo que faltó de media cada vez, no lo comprado (2 y 1 en 2 veces → 2)', x && x.n === 2 && x.veces === 2 && x.unidades === 3);
   prueba('la frase cuenta las veces y la última',
-    R.textoColchon(x, 'SOUTHERN') === 'Extra cushion: it ran short 2 times before its Southern order arrived. The last time, 2 were bought between orders on Wed Dec 9.',
+    R.textoColchon(x, 'SOUTHERN') === 'Extra cushion: it ran short 2 times before its Southern order arrived. The last time, about 2 were missing, and 6 were bought between orders on Wed Dec 9.',
     R.textoColchon(x, 'SOUTHERN'));
   const una = R.colchonExtra({ compras: [p.compras[0]] }, 'Southern', HOY).get('pistachio liqueur');
   prueba('…y con una sola vez, como en la lámina',
-    R.textoColchon(una, 'SOUTHERN') === 'Extra cushion: it ran short before the last Southern order arrived. 2 were bought between orders on Wed Dec 9.');
+    R.textoColchon(una, 'SOUTHERN') === 'Extra cushion: it ran short before the last Southern order arrived. About 2 were missing, and 6 were bought between orders on Wed Dec 9.');
   prueba('el nombre se compara como lo guarda el perfil', R.norm(' Tito’s   Vodka ') === "tito's vodka");
 }
 

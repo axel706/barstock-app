@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 265 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 267 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -233,6 +233,25 @@ veces: comparte las facturas del LIVE (`leerReparto`) y las ventas de
 run-out (`ventasCompartidas`, `tomarVentas`). Fuera quedan las cuentas hechas en la base:
 `weekly_usage` (059), `product_trends` "usos" (064, sólo lo que Toast no
 vende) y el perfil (057). Prueba: `test-uso-llegado`.
+
+### Lo sugerido se guarda, y el margen que aprende (escondido)
+
+**La reserva de más ("extra cushion") suma lo que FALTÓ, no lo que se
+compró** (`ritmo.colchonExtra`, Axel, 2026-12-28: "de esas 6 extras que
+traje sólo usé 1.3"). Sale de `quedaria` del perfil (057): por debajo de
+cero, eso faltó; entre 0 y 1 se compró por si acaso y suma cero, pero esa
+vez cuenta en la media. Prueba: `test-lo-que-falto`.
+
+Al mandar una orden, `src/sugerido-guardado.js` guarda en
+`order_suggestions` (067) lo que se sugirió por producto y lo que habría
+dicho `src/margen.js`, un solo margen por producto según cuánto falló la
+app con él. Al cerrar un conteo (`runCycle`) queda cada uno corto, justo o
+de más. **Todo escondido**: nada en pantalla, ninguna cantidad cambia, y la
+app no lo enciende sola; se decide tras 4 lunes con conteo
+(`docs/plan-margen.md`). La foto se toma ANTES de guardar la orden (después
+ya "viene" y saldría cero). Sin la 067 no pasa nada. No se aprende ni se
+juzga con semanas sin conteo a los siete días o cuya resta no cuadra.
+Prueba: `test-margen`.
 
 ### Faltan conteos: "Suggestions are less precise"
 

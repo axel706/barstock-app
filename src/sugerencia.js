@@ -73,13 +73,12 @@
     return { dia: v('weekday'), hora: (v('hour') + ':' + v('minute')).replace(':00', '') + ' ' + v('dayPeriod') };
   }
 
-  // → { pedir, uso, colchon, queda, llegada, siguiente, texto } o null.
-  //
-  // siFuera (Trends, 2026-12-25; tendencias.extraDe): botellas a la
-  // semana. Con él sale además `pedirCon`: lo que haría falta pedir si
-  // cada semana fuera como ésa, con el mismo colchón y lo mismo en la
-  // estantería. Nunca menos que `pedir`, y `pedir` no cambia.
-  function para(r, ahora, siFuera) {
+  // Todo lo que entra en la cuenta de un producto: su demanda y la vuelta
+  // de su proveedor (lo que hay, lo que viene, cuándo llega ésta y la
+  // siguiente). Aparte para que el margen que aprende (margen.js) haga la
+  // suya con LO MISMO y sólo cambie el margen. → { t, a, b, horario, fila,
+  // dem, vuelta } o null.
+  function entrada(r, ahora) {
     const p = P(), vd = VD(), lc = LC();
     if (!p || !vd || !r || !r.vendor) return null;
     const horario = _horario.get(r.vendor);
@@ -93,8 +92,22 @@
     if (!dem) return null;
     const stock = lc && lc.cuanto ? lc.cuanto(r) : Number(r.onHand) || 0;
     const viene = ((fila && fila.viene) || []).map(v => ({ cuando: Date.parse(v.cuando), n: Number(v.n) || 0 }));
-    const cuenta = (d) => p.cuantoPedir(Object.assign({ dem: d, stock, viene, ahora: t, llegada: Date.parse(a), siguiente: Date.parse(b) },
-      p.redondeoPara({ vendor: r.vendor, vino: !!(fila && fila.vino) })));
+    return { t, a, b, horario, fila, dem, vuelta: Object.assign({ stock, viene, ahora: t, llegada: Date.parse(a), siguiente: Date.parse(b) },
+      p.redondeoPara({ vendor: r.vendor, vino: !!(fila && fila.vino) })) };
+  }
+
+  // → { pedir, uso, colchon, queda, llegada, siguiente, texto } o null.
+  //
+  // siFuera (Trends, 2026-12-25; tendencias.extraDe): botellas a la
+  // semana. Con él sale además `pedirCon`: lo que haría falta pedir si
+  // cada semana fuera como ésa, con el mismo colchón y lo mismo en la
+  // estantería. Nunca menos que `pedir`, y `pedir` no cambia.
+  function para(r, ahora, siFuera) {
+    const p = P(), vd = VD();
+    const e = entrada(r, ahora);
+    if (!e) return null;
+    const { t, a, b, horario, dem } = e;
+    const cuenta = (d) => p.cuantoPedir(Object.assign({ dem: d }, e.vuelta));
     const c = cuenta(dem);
     const k = Number(siFuera) > dem.semanal && dem.semanal > 0 ? Number(siFuera) / dem.semanal : 1;
     const pedirCon = siFuera == null ? undefined
@@ -187,5 +200,5 @@
     return 1;
   }
 
-  window.BarStockSugerencia = { preparar, olvidar, para, antes, llegada, ventana, ciclo };
+  window.BarStockSugerencia = { preparar, olvidar, entrada, para, antes, llegada, ventana, ciclo };
 })();

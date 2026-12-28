@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-032206",
+    "items": [
+      "Orders: extra cushion adds only what really ran short",
+      "Bottles bought just in case don't raise the next order"
+    ]
+  },
+  {
     "build": "20261228-013931",
     "items": [
       "Pour·IQ: bottles that never arrived no longer raise pars",
@@ -213,12 +220,6 @@
     "items": [
       "Review the order: one back, the total once, one Add",
       "Place & send sits above the bottom menu"
-    ]
-  },
-  {
-    "build": "20261221-120252",
-    "items": [
-      "Counts: undo a cycle restart made by mistake"
     ]
   }
 ]
