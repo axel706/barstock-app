@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-013013",
+    "items": [
+      "Pour·IQ: bottles that never arrived no longer raise pars",
+      "Order suggestions use the same corrected usage"
+    ]
+  },
+  {
     "build": "20261228-011216",
     "items": [
       "Orders: last week shows what Toast sold, count night too",
@@ -212,13 +219,6 @@
     "build": "20261221-120252",
     "items": [
       "Counts: undo a cycle restart made by mistake"
-    ]
-  },
-  {
-    "build": "20261221-105315",
-    "items": [
-      "Counts: recipes behind what keeps coming out off",
-      "Try a pour for a week; the next count judges it"
     ]
   }
 ]

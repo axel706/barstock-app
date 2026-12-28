@@ -536,6 +536,21 @@
       calcular(ventas, enlaces, recetas, tamanos, pourDe, casaDe));
   }
 
+  // La misma lectura para dos que la piden seguidos: uso-llegado.js (Pour·IQ,
+  // al abrir y en el correo) y run-out.js, que viene detrás. El segundo se la
+  // lleva y la siguiente vuelve a leer, así que nadie ve ventas viejas.
+  const COMPARTE_MS = 60 * 1000;
+  let _compartida = null;
+  async function ventasCompartidas(desde) {
+    const loc = await window.BarStockInventoryCloud.fetchLocationId(), x = _compartida;
+    if (x && x.loc === loc && x.desde === desde && Date.now() - x.en < COMPARTE_MS) { _compartida = null; return x.p; }
+    const p = ventasDesde(desde);
+    _compartida = { loc, desde, en: Date.now(), p };
+    p.catch(() => { if (_compartida && _compartida.p === p) _compartida = null; });
+    return p;
+  }
+  if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('toastSalesUpdated', () => { _compartida = null; });
+
   // Los licores de la casa de la locación (toast-house.js). Si no se
   // pueden leer (la migración 052 sin correr, un fallo), sólo cuentan las
   // botellas de cada receta, como antes: el LIVE no se queda en blanco.
@@ -638,7 +653,7 @@
     return Object.assign({ estado: 'listo', conteo: conteo.toISOString() }, r);
   }
 
-  window.BarStockToastUsage = { calcular, casa, tamanosDe, ventasDesde, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
+  window.BarStockToastUsage = { calcular, casa, tamanosDe, ventasDesde, ventasCompartidas, ventasEntre, fraccionDia, desdeElConteo, ultimoConteo, diaDeNegocio, ML_POR_OZ, ML_SIN_TAMANO, CORTE_H,
     almacenResumen, borrarAlmacen, DIAS_ALMACEN,
     // Para las pruebas: un almacén de mentira (o null, ninguno) en vez de
     // IndexedDB. tools/test-toast-ventas-almacen.js.

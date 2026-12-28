@@ -226,11 +226,10 @@
   async function armarFilas({ master, uso, conteo, inicioCiclo, ahora: hasta, alRepartir }) {
     const c = window.BARSTOCK_CONFIG || {};
     const locId = await window.BarStockInventoryCloud.fetchLocationId();
-    const datos = await RC().leer({ url: c.SUPABASE_URL, key: c.SUPABASE_KEY, locId });
-    const dueno = new Map(datos.manuales.map(m => [String(m.order_id), String(m.vendor_order_id)]));
-    const recibos = RC().recibosDe(datos.facturas, datos.enlaces, dueno, master);
-    const repartido = RC().repartir({ recortadas: datos.recortadas, lineas: datos.lineas, recibos,
-      inicioCiclo: inicioCiclo || 0 });
+    // Si Pour·IQ acaba de leerlas (leerReparto), son ésas: una vez.
+    const datos = await tomarLeidas(locId, () => RC().leer({ url: c.SUPABASE_URL, key: c.SUPABASE_KEY, locId }));
+    const { recibos, r: elReparto } = repartoDe(datos, master, inicioCiclo);
+    const repartido = elReparto.repartido;
     // Las verificaciones desde el conteo (stock-checks.js). Si no se
     // pueden leer (la migración 042 sin correr, un fallo), el LIVE sigue
     // sin ellas y se dice: no puede quedarse en blanco por esto.
@@ -252,7 +251,7 @@
           .map(t => ({ item: t.from_item, n: Number(t.qty) || 0, cuando: t.moved_at, a: TR.nombreDe(locs, t.to_location) }));
       } catch (e) { console.warn('[live] sin transfers:', e && e.message || e); salidas = []; }
     }
-    if (alRepartir) alRepartir({ ordenes: datos.recortadas, repartido, sinNombre: RC().sinNombre ? RC().sinNombre(datos.facturas, recibos, dueno) : new Map() });
+    if (alRepartir) alRepartir(elReparto);
     const U = window.BarStockToastUsage;
     const horas = new Map((uso.dias || []).map(d => [d.business_date, d && d.hours && d.hours.q]));
     return calcular({
@@ -289,6 +288,51 @@
   let _reparto = null;
   const locAbierta = () => (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
   const reparto = () => (_reparto && _reparto.loc === locAbierta() ? _reparto : null);
+
+  // Las órdenes y facturas, repartidas: lo que llegó de cada línea, las
+  // líneas de factura sin producto y qué órdenes tienen factura enlazada.
+  function repartoDe(datos, master, inicioCiclo) {
+    const dueno = new Map(datos.manuales.map(m => [String(m.order_id), String(m.vendor_order_id)]));
+    const recibos = RC().recibosDe(datos.facturas, datos.enlaces, dueno, master);
+    const repartido = RC().repartir({ recortadas: datos.recortadas, lineas: datos.lineas, recibos,
+      inicioCiclo: inicioCiclo || 0 });
+    return { recibos, r: { ordenes: datos.recortadas, repartido, enlazadas: new Set(dueno.values()),
+      sinNombre: RC().sinNombre ? RC().sinNombre(datos.facturas, recibos, dueno) : new Map() } };
+  }
+
+  // Lo mismo para quien lo necesita ANTES del primer LIVE (Pour·IQ al
+  // abrir, y el correo). Lo leído se queda para el LIVE que viene detrás,
+  // que lo usa una vez: no se piden las facturas dos veces. Un aviso de
+  // factura u orden nueva lo tira.
+  const LEIDAS_MS = 60 * 1000;
+  let _leidas = null, _enCurso = null, _vuela = null;
+  function tomarLeidas(locId, leer) {
+    const x = _leidas; _leidas = null;
+    if (x && x.locId === locId && Date.now() - x.en < LEIDAS_MS) return x.p.catch(leer);
+    // La que está leyendo el LIVE le sirve a Pour·IQ si llega mientras.
+    const v = _vuela = { locId, p: leer() };
+    const fin = () => { if (_vuela === v) _vuela = null; };
+    v.p.then(fin, fin);
+    return v.p;
+  }
+  async function leerReparto() {
+    if (reparto()) return reparto();
+    const loc = locAbierta();
+    if (_enCurso && _enCurso.loc === loc) return _enCurso.p;
+    const p = (async () => {
+      const c = window.BARSTOCK_CONFIG || {}, locId = await window.BarStockInventoryCloud.fetchLocationId();
+      const vuela = _vuela && _vuela.locId === locId;
+      const lee = vuela ? _vuela.p : RC().leer({ url: c.SUPABASE_URL, key: c.SUPABASE_KEY, locId });
+      if (!vuela) _leidas = { locId, en: Date.now(), p: lee };
+      const datos = await lee;
+      return repartoDe(datos, (window.state && window.state.master) || [], await inicioReparto()).r;
+    })();
+    _enCurso = { loc, p };
+    try { return await p; } finally { if (_enCurso && _enCurso.p === p) _enCurso = null; }
+  }
+  if (window.BarStockEvents && window.BarStockEvents.on) {
+    for (const ev of ['invoicesUpdated', 'ordersUpdated']) window.BarStockEvents.on(ev, () => { _leidas = null; });
+  }
 
   async function ahora() {
     const loc = locAbierta();
@@ -384,5 +428,5 @@
     });
   }
 
-  window.BarStockLive = { calcular, ahora, reparto, entre, diaADia, inicioReparto };
+  window.BarStockLive = { calcular, ahora, reparto, leerReparto, entre, diaADia, inicioReparto };
 })();

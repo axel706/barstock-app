@@ -48,7 +48,7 @@ function app(o) {
   if (o.salto) w.BarStockCountSkip = { modo: () => 'live' };
   if (o.ciclos) w.BarStockSugerencia = { ciclo: (v) => o.ciclos[v] || 1 };
   vm.createContext(w);
-  for (const m of ['week', 'semana-orden']) vm.runInContext(leer('src/' + m + '.js'), w, { filename: m });
+  for (const m of ['week', 'uso-llegado', 'semana-orden']) vm.runInContext(leer('src/' + m + '.js'), w, { filename: m });
   return w;
 }
 const fila = (item, used, ws, mas) => Object.assign({ item_name: item, used, week_start: ws || '2026-12-14' }, mas);
@@ -217,46 +217,16 @@ const d = (x) => new Date(x);
   prueba('y el lunes temprano, antes de cerrar ese día, también', Math.abs((await conToast({ ahora: '2026-12-21T09:00:00', hoy: '2026-12-21', abierto: '2026-12-20' })).BarStockSemanaOrden.resumen([]).toast - 31.85) < 1e-9);
   prueba('con un día leído a medias, no', (await conToast({ ahora: noche.ahora, hoy: noche.hoy, aMedias: '2026-12-20' })).BarStockSemanaOrden.resumen([]).toast === null);
 
-  grupo('9. Lo pedido que no llegó no se usó (Crown, Dec 21 – 27)');
-  const norm = (t) => String(t).trim().toLowerCase();
-  const orden = (id, created_at, vendor) => ({ id, created_at, vendor: vendor || 'SOUTHERN' });
-  const it = (item, pedido, recibido) => ({ item, pedido, recibido });
-  const L = (item, ini, ped, fin) => fila(item, ini + ped - fin, '2026-12-14', { on_hand_start: ini, ordered: ped, on_hand_end_adjusted: null });
-  const semana = [L('Triple Sec', 12.1, 24, 7.2), L('Smirnoff', 5, 12, 6), L('Mozart', 1.1, 3, 1.35), L('Browne', 5.3, 4, 2), L('Sin Factura', 1, 6, 2), L('Pasado', 9, 2, 1), L('Vino T', 3, 2, 1)];
-  const reparto = { norm, ordenes: [orden('a', '2026-12-14T11:00:00'), orden('b', '2026-12-15T11:00:00', 'LOOP'), orden('c', '2026-12-08T11:00:00'), orden('t', '2026-12-16T11:00:00', 'TRANSFER')],
-    repartido: new Map([['a', [it('TRIPLE SEC', 24, 0), it('Smirnoff', 12, 12), it('Mozart', 3, 0), it('Browne', 4, 0)]], ['b', [it('Sin Factura', 6, 0)]],
-      ['c', [it('Pasado', 2, 0), it('Otro', 1, 1)]], ['t', [it('Vino T', 2, 0), it('Otro', 1, 1)]]]) };
-  const toastDe = (o) => (i) => o[i] || 0;
-  const quita = (R, v) => new Map(M.sinLoQueFalto(semana, R, v).map(f => [f.item_name, Math.round(f.used * 100) / 100]));
-  const u9 = quita(reparto, toastDe({ 'Triple Sec': 5.5, Smirnoff: 11, Browne: 7.4 }));
-  prueba('24 pedidas que no vinieron: de 28.9 a 4.9', u9.get('Triple Sec') === 4.9, u9.get('Triple Sec'));
-  prueba('lo que sí llegó no cambia', u9.get('Smirnoff') === 11);
-  prueba('si sin ellas da menos de cero, es que llegaron con otro nombre', u9.get('Mozart') === 2.75, u9.get('Mozart'));
-  prueba('si con ellas cuadra con Toast, también', u9.get('Browne') === 7.3, u9.get('Browne'));
-  prueba('sin factura todavía, la orden cuenta entera', u9.get('Sin Factura') === 5);
-  prueba('una orden de otra semana, o un transfer, no quita nada', u9.get('Pasado') === 10 && u9.get('Vino T') === 4);
-  const conPrecio = (precio, l) => quita(Object.assign({}, reparto, { repartido: new Map([['a', [Object.assign(it('Triple Sec', 24, 0), { precio }), it('Smirnoff', 12, 12)]]]), sinNombre: new Map([['a', [l]]]) }), null).get('Triple Sec');
-  prueba('si la factura trae las mismas botellas con un nombre que la app no conoce, tampoco se quita', conPrecio(4.49, { n: 24, precio: 4.49 }) === 28.9);
-  prueba('pero otra cantidad u otro precio no es la misma', conPrecio(4.49, { n: 1, precio: 4.49 }) === 4.9 && conPrecio(4.49, { n: 24, precio: 54.99 }) === 4.9);
-  const RCw = app(); vm.runInContext(leer('src/order-receipts.js'), RCw, { filename: 'order-receipts' });
-  const fs2 = [{ order_id: 'f1', product_id: 1, quantity: 6, unit_price: 10 }, { order_id: 'f1', product_id: 2, quantity: 4, unit_price: 19.99 }, { order_id: 'f2', product_id: 3, quantity: 4, unit_price: 19.99 }];
-  const rs2 = RCw.BarStockOrderReceipts.recibosDe(fs2, [{ product_id: 1, item_name: 'Gin' }], new Map([['f1', 'o1']]), []);
-  const sn = RCw.BarStockOrderReceipts.sinNombre(fs2, rs2, new Map([['f1', 'o1']]));
-  prueba('esas líneas salen de la factura de esa orden, no de otras', sn.size === 1 && JSON.stringify(sn.get('o1')) === '[{"n":4,"precio":19.99}]', JSON.stringify([...sn]));
-  const u0 = quita(reparto, null);
-  prueba('funciona sin Toast', u0.get('Triple Sec') === 4.9 && u0.get('Smirnoff') === 11 && u0.get('Mozart') === 2.75);
-  prueba('sin facturas, todo como siempre', quita({ norm, ordenes: reparto.ordenes, repartido: new Map() }, null).get('Triple Sec') === 28.9 && quita(null, null).get('Triple Sec') === 28.9);
-  prueba('lo guardado no se toca', Math.abs(semana[0].used - 28.9) < 1e-9);
+  grupo('9. Lo pedido que no llegó no se usó (uso-llegado.js, su prueba es test-uso-llegado)');
   const conR = async (R) => {
-    const q = app({ abierta: '2026-12-21', filas: semana, master: [{ item: 'Triple Sec', vendor: 'SOUTHERN', onHand: 7.2 }] });
-    if (R) { q.BarStockOrderReceipts = { norm }; q.BarStockLive = { reparto: () => R }; }
+    const q = app({ abierta: '2026-12-21', filas: [fila('Triple Sec', 28.9, null, { ordered: 24 }), fila('Smirnoff', 11, null, { ordered: 12 })], master: [{ item: 'Triple Sec', vendor: 'SOUTHERN', onHand: 7.2 }] });
+    if (R) { q.BarStockOrderReceipts = { norm: (t) => String(t).toLowerCase() }; q.BarStockLive = { reparto: () => R }; }
     await q.BarStockSemanaOrden.cargar();
     return q.BarStockSemanaOrden.resumen([{ item: 'Triple Sec', vendor: 'SOUTHERN', n: 2 }]);
   };
-  const c0 = await conR(null), c1 = await conR(reparto);
-  prueba('la tarjeta y la barra lo usan, y el aviso deja de ser falso', Math.abs(c0.usado - c1.usado - 24 - 4) < 1e-9 && !c0.bien && c0.faltan[0].item === 'Triple Sec' && c1.bien, JSON.stringify([c0.usado, c1.usado, c1.faltan]));
-  const live = leer('src/live-stock.js');
-  prueba('el reparto es el que ya leyó el LIVE, y de esta locación', /alRepartir\(\{ ordenes: datos\.recortadas, repartido, sinNombre/.test(live) && /_reparto\.loc === locAbierta\(\)/.test(live) && !/order-receipts|invoice/.test(leer('src/semana-orden.js').replace(/\/\/.*/g, '')));
+  const c0 = await conR(null), c1 = await conR({ ordenes: [{ id: 'a', vendor: 'SOUTHERN', created_at: '2026-12-14T11:00:00' }], enlazadas: new Set(['a']),
+    repartido: new Map([['a', [{ item: 'TRIPLE SEC', pedido: 24, recibido: 0 }, { item: 'Smirnoff', pedido: 12, recibido: 12 }]]]) });
+  prueba('la tarjeta y la barra lo usan, y el aviso deja de ser falso', Math.abs(c0.usado - c1.usado - 24) < 1e-9 && !c0.bien && c0.faltan[0].item === 'Triple Sec' && c1.bien, JSON.stringify([c0.usado, c1.usado, c1.faltan]));
 
   grupo('10. En la pantalla');
   const mo = leer('src/mobile-orders.js'), css = leer('styles/mobile-app.css'), html = leer('index.html');

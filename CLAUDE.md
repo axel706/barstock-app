@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~232 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~236 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -211,12 +211,28 @@ que no se pidió: lo que hay es la suma de On the shelf del Home
 Toast sale también lo vendido ("sold in Toast"), el MISMO total de su
 pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count"); basta con
 que el domingo esté leído, aunque Toast lo cierre de madrugada: se cuenta
-esa noche. A lo usado se le quita lo pedido que su factura no trae (24
-Triple Sec que no vinieron contaban como usadas), sólo al enseñarlo: ni la
-semana guardada ni Pour·IQ cambian. Sin factura, la orden cuenta entera.
+esa noche.
 Se abre y se cierra (`<details>`): empieza cerrada, recuerda en el teléfono
 cómo se dejó (`bs-orders-semana`) y cerrada siempre dice si alcanza.
 Prueba: `test-semana-orden`.
+
+### Lo que nunca llegó no es uso
+
+`src/uso-llegado.js` (2026-12-28, "la aplicación no debería contarlo como
+uso porque nunca llegaron"). `used` es inicio + pedido − final, y 24 Triple
+Sec que no vinieron salían como usadas: Pour·IQ subía su meta de 22 a 39 y
+la orden sugería 42 en vez de 21. Se quita AL LEER, con una función para
+todos: par-intelligence (pares, sugerencias, Running out, correo, avisos),
+product-weeks, item-info, count-insight y semana-orden. **Quien lea `used`
+para aprender pasa las filas por `corregir()`.** `inventory_snapshots` no
+se toca. Sólo con prueba: factura ENLAZADA que traiga la mitad de la orden.
+Los recibos sueltos casados por nombre no valen: habrían borrado el uso de
+dos semanas de Crown. Se queda si la factura las trae con otro nombre, si
+sin ellas da menos de cero o si Toast cuadra mejor con ellas. No lee dos
+veces: comparte las facturas del LIVE (`leerReparto`) y las ventas de
+run-out (`ventasCompartidas`). Fuera quedan las cuentas hechas en la base:
+`weekly_usage` (059), `product_trends` "usos" (064, sólo lo que Toast no
+vende) y el perfil (057). Prueba: `test-uso-llegado`.
 
 ### Faltan conteos: "Suggestions are less precise"
 

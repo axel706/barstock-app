@@ -59,8 +59,9 @@ async function openItemInfoModal(idx) {
     var locData = await locRes.json();
     var locationId = locData[0] && locData[0].id;
     if (locationId) {
-      var snapRes = await fetch(url + '/rest/v1/inventory_snapshots?location_id=eq.' + locationId + '&item_name=eq.' + encodeURIComponent(r.item) + '&order=week_start.desc&select=week_start,used,ordered,on_hand_start,on_hand_end_adjusted,is_event_week', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      var snapRes = await fetch(url + '/rest/v1/inventory_snapshots?location_id=eq.' + locationId + '&item_name=eq.' + encodeURIComponent(r.item) + '&order=week_start.desc&select=item_name,week_start,used,ordered,on_hand_start,on_hand_end_adjusted,is_event_week', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
       snapshots = await snapRes.json();
+      if (window.BarStockUsoLlegado) snapshots = await window.BarStockUsoLlegado.corregir(snapshots);
       var ordRes = await fetch(url + '/rest/v1/vendor_order_items?item_name=eq.' + encodeURIComponent(r.item) + '&order=created_at.desc&limit=10&select=quantity,unit_price,line_total', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
       orderHistory = await ordRes.json();
     }
@@ -75,7 +76,7 @@ async function openItemInfoModal(idx) {
   // OVER/UNDER compara contra las ultimas 10 ORDENES, asi que el consumo
   // tiene que mirar una ventana parecida. Ahora que snapshots trae todas
   // las semanas, sin este recorte el numero se iria creciendo solo.
-  var usedValues = snapshots.filter(function(s){ return s.used != null; }).slice(0, 12).map(function(s){ return Number(s.used); });
+  var usedValues = snapshots.filter(function(s){ return s.used != null; }).slice(0, 12).map(function(s){ return Number(s.usado_llegado != null ? s.usado_llegado : s.used); });
   var totalUsed = usedValues.reduce(function(a,b){ return a+b; }, 0);
   var overUnder = totalOrdered - totalUsed;
   var trendStr = trendDelta !== null ? ((trendDelta >= 0 ? '\u2191 +' : '\u2193 ') + trendDelta) : '\u2014';
@@ -109,6 +110,7 @@ async function openItemInfoModal(idx) {
   }
 
   function usedReal(s) {
+    if (s.usado_llegado != null) return Number(s.usado_llegado);
     var adj = s.on_hand_end_adjusted;
     if (adj !== null && adj !== undefined && s.on_hand_start !== null && s.on_hand_start !== undefined) {
       return Number(s.on_hand_start || 0) + Number(s.ordered || 0) - Number(adj);

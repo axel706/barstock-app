@@ -302,7 +302,7 @@
     const vivo = await L.ahora();
     if (vivo.estado !== 'listo') return { estado: vivo.estado, error: vivo.error };
     const hoy = U.diaDeNegocio(Date.now());
-    const h = await U.ventasDesde(sumarDias(hoy, -DIAS_HISTORIA));
+    const h = await (U.ventasCompartidas || U.ventasDesde)(sumarDias(hoy, -DIAS_HISTORIA));
     const M = medianas(h.productos, h.dias);
     // Lo vendido HOY por producto, de la misma lectura: es lo que el LIVE
     // ya restó si hoy se cargó (los dos leen toast_sales igual).
