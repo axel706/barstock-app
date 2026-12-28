@@ -48,8 +48,28 @@
   // dos medidas: lo que bajó en los conteos y lo que Toast cobró (no le pone
   // botellas al open bar ni a un trago sin receta). Se enseñan las dos, cada
   // una con su nombre. La de Toast es la MISMA de su pantalla
-  // (toast-sales.semanaCal), no otra suma; sin Toast, con la semana a medio
-  // cargar o si no son los mismos siete días, no sale. No entra en el aviso.
+  // (toast-sales.semanaCal), no otra suma; sin Toast, con un día sin leer
+  // o si no son los mismos siete días, no sale. No entra en el aviso.
+  //
+  // Con el último día leído pero sin cerrar sí sale (Axel, 2026-12-28: "lo
+  // que debería estar reflejando es ese uso de 266.4, no 340"). Se cuenta
+  // el domingo por la noche y Toast cierra ese día de madrugada: pedirlo
+  // cerrado escondía el número justo al hacer la orden, y quedaba sólo el
+  // del conteo. Es lo que dice la pantalla de Toast en ese momento.
+  //
+  // ── Lo pedido que no llegó no se usó (Axel, 2026-12-28) ──────────────
+  //
+  // Lo usado es inicio + pedido − final, y de 24 Triple Sec pedidas que no
+  // vinieron salían 28.9 usadas con 5.5 vendidas. Si la orden ya tiene
+  // factura, lo que ésta no trae se quita: el MISMO reparto de Sent y del
+  // LIVE (order-receipts). Sin factura la orden cuenta entera, como
+  // siempre: no se sabe. Y a veces sí llegaron, facturadas con otro nombre
+  // (4 Chablis de $19.99 vinieron como 4 "Salvestrin" de $19.99): se nota en
+  // que la factura trae las mismas botellas, a un precio parecido, con un
+  // nombre que la app no conoce; en que sin ellas la cuenta da menos de cero;
+  // o en que se aleja de lo que Toast vendió (un Browne con 7.4 vendidas:
+  // 7.3 con ellas, 3.3 sin ellas). Entonces se deja como estaba. La semana
+  // guardada no se toca.
   //
   // ── El aviso mira producto por producto ──────────────────────────────
   //
@@ -86,6 +106,8 @@
                                // …y que sean más del 10 % de lo que usó: 35
                                // para algo que usó 36 no es quedarse corto.
   const RUIDO_MAX = 0.25;      // lo que "subió" sin entregas, contra lo usado
+  const PARECIDO = 0.3;        // el precio de lo que vino con otro nombre
+  const OJO = 0.15;            // lo que se va al ojo de un conteo a otro
 
   // Los textos, en un solo sitio (los escogió Axel, 2026-12-27: "Covers 99%
   // of another week like that" era "muy confuso").
@@ -106,6 +128,39 @@
     return adj !== null && adj !== undefined && x.on_hand_start !== null && x.on_hand_start !== undefined
       ? num(x.on_hand_start) + num(x.ordered) - num(adj) : num(x.used);
   };
+  // Lo pedido en la semana `ws` que su factura no trae: Map nombre → n. Los
+  // nombres, por norm(): la orden puede escribirlo de otra forma.
+  function noLlego(ws, R) {
+    const m = new Map();
+    if (!R || !R.repartido || !W()) return m;
+    for (const o of R.ordenes || []) {
+      if (!o || mayus(o.vendor) === 'TRANSFER' || W().cycleWeekKey(new Date(o.created_at)) !== ws) continue;
+      const items = R.repartido.get(String(o.id)) || [];
+      if (!items.some(i => num(i.recibido) > 0)) continue;
+      const sueltas = (R.sinNombre && R.sinNombre.get(String(o.id))) || [];
+      for (const i of items) {
+        const f = num(i.pedido) - num(i.recibido), k = R.norm(i.item), p = num(i.precio);
+        const otro = p > 0 && sueltas.some(l => l.n === f && Math.abs(l.precio - p) <= p * PARECIDO);
+        if (f > 0 && !otro) m.set(k, (m.get(k) || 0) + f);
+      }
+    }
+    return m;
+  }
+  // Las filas con lo usado sin lo que no llegó. vendido: (item, ws) → lo de
+  // Toast esa semana, o 0 si no lo vende o no hay Toast.
+  function sinLoQueFalto(filas, R, vendido) {
+    const de = new Map();
+    if (!R || !R.norm) return filas || [];
+    return (filas || []).map(x => {
+      const ws = String(x.week_start).slice(0, 10);
+      if (!de.has(ws)) de.set(ws, noLlego(ws, R));
+      const u = usadoCrudo(x), falta = u > 0 && x.item_name ? Math.min(de.get(ws).get(R.norm(x.item_name)) || 0, num(x.ordered)) : 0;
+      if (!(falta > 0) || u - falta < -OJO) return x;
+      const v = vendido ? num(vendido(x.item_name, ws)) : 0;
+      if (v > 0 && Math.abs(u - v) < Math.abs(u - falta - v)) return x;
+      return Object.assign({}, x, { used: Math.max(0, u - falta), on_hand_end_adjusted: null });
+    });
+  }
   // Las cerradas que van justo antes de `ws` (7 días; se deja uno de
   // margen: hay semanas viejas de Crown que empiezan en martes).
   function cerradaAntes(filas, ws) {
@@ -272,10 +327,13 @@
     if (!sem || !TS || !TS.ahora || !TS.semanaCal) return null;
     try {
       const V = await TS.ahora();
+      sem.base = (V && V.base) || null;
       for (let k = 0; V && k <= 3; k++) {
         const s = TS.semanaCal(V, k);
         if (!s || s.lunes < sem.ws) return null;
-        if (s.lunes === sem.ws) return s.dias.every(d => d.cargado) && s.total.botellas > 0 ? s.total.botellas : null;
+        if (s.lunes !== sem.ws) continue;
+        const leidos = new Set(((V.base && V.base.dias) || []).filter(d => d && d.complete).map(d => d.business_date));
+        return s.dias.every(d => d.cargado || leidos.has(d.fecha)) && s.total.botellas > 0 ? s.total.botellas : null;
       }
     } catch (e) { console.warn('[semana-orden] sin lo vendido en Toast', e && e.message || e); }
     return null;
@@ -306,6 +364,8 @@
       '&on_hand_end=not.is.null&used=neq.0' +
       '&select=item_name,week_start,used,ordered,on_hand_start,on_hand_end_adjusted&order=id.asc');
     const sem = semanaDe(Object.assign({ filas }, op));
+    // Para rehacerla sin lo que no llegó cuando se sepa (resumen).
+    if (sem) Object.assign(sem, { filas, op });
     if (sem) [sem.fiestas, sem.toast] = await Promise.all([fiestas(sem), enToast(sem)]);
     return sem;
   }
@@ -328,6 +388,20 @@
     return p;
   }
   const leida = () => (_clave && _clave === clave() ? _r : null);
+
+  // La semana sin lo que no llegó, una vez por reparto. Sin él (sin leer el
+  // LIVE, o sin facturas), tal cual.
+  let _con = null;
+  function conLoQueLlego(sem) {
+    const L = window.BarStockLive, RC = window.BarStockOrderReceipts, R = L && L.reparto && L.reparto();
+    if (!R || !RC || !RC.norm || !sem.filas) return sem;
+    if (_con && _con.sem === sem && _con.R === R && _con.base === sem.base) return _con.s;
+    const porDia = new Map(((sem.base && sem.base.productos) || []).map(p => [p.producto, p.porDia || {}]));
+    const vendido = (item, ws) => Object.entries(porDia.get(item) || {}).reduce((t, [f, b]) => t + (f >= ws && f <= masDias(ws, 6) ? num(b) : 0), 0);
+    const s = semanaDe(Object.assign({}, sem.op, { filas: sinLoQueFalto(sem.filas, Object.assign({ norm: RC.norm }, R), vendido) })) || sem;
+    _con = { sem, R, base: sem.base, s };
+    return s;
+  }
 
   // ── Con lo de la app ─────────────────────────────────────────────────
   // pendiente: las líneas de Open (mobile-orders), [{ item, vendor, n }].
@@ -364,11 +438,11 @@
       for (const i of o.items || []) a.push({ item: i.item, vendor: o.vendor, n: i.finalOrder });
     }
     const S = window.BarStockSugerencia;
-    const x = cuenta({ sem, master: (window.state && window.state.master) || [], pendiente, mandado, entro, vivo, camino,
+    const x = cuenta({ sem: conLoQueLlego(sem), master: (window.state && window.state.master) || [], pendiente, mandado, entro, vivo, camino,
       ciclo: (v) => (S && S.ciclo ? S.ciclo(v) : 1) });
     if (x) { x.fiestas = sem.fiestas || null; x.toast = sem.toast == null ? null : sem.toast; x.contado = W().key(ini); }
     return x;
   }
 
-  window.BarStockSemanaOrden = { TEXTO, semanaDe, cuenta, cargar, leida, resumen };
+  window.BarStockSemanaOrden = { TEXTO, semanaDe, sinLoQueFalto, cuenta, cargar, leida, resumen };
 })();

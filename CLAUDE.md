@@ -209,7 +209,11 @@ Los tres números son de TODA la barra, con lo que no tiene proveedor y lo
 que no se pidió: lo que hay es la suma de On the shelf del Home
 ("on the shelf marca 802"). El aviso sólo juzga a quien se le pidió. Con
 Toast sale también lo vendido ("sold in Toast"), el MISMO total de su
-pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count").
+pantalla (`toast-sales.semanaCal`), junto a lo usado ("used by count"); basta con
+que el domingo esté leído, aunque Toast lo cierre de madrugada: se cuenta
+esa noche. A lo usado se le quita lo pedido que su factura no trae (24
+Triple Sec que no vinieron contaban como usadas), sólo al enseñarlo: ni la
+semana guardada ni Pour·IQ cambian. Sin factura, la orden cuenta entera.
 Se abre y se cierra (`<details>`): empieza cerrada, recuerda en el teléfono
 cómo se dejó (`bs-orders-semana`) y cerrada siempre dice si alcanza.
 Prueba: `test-semana-orden`.

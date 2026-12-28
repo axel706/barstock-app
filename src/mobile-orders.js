@@ -268,17 +268,20 @@
       : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item) + ': ' + usoYQueda(f) + '.').join(' ')));
     if (x.bien && x.cerca) filas.push(li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short: ${usoYQueda(x.cerca)}`));
     if (x.fiestas) filas.push(li('', 'users', `Parties: <b>${ent(x.fiestas.pasada)}</b> guests last week, <b>${ent(x.fiestas.esta)}</b> this week`));
+    // Las fechas también junto al número: con ellas sólo arriba, Axel leyó
+    // la semana de al lado (2026-12-28).
+    const cuando = R.rango(x.ws, x.fin);
     const corta = x.bien ? li(' bien', 'check', `<b>${esc(T.bien)}</b>`) + (x.cerca ? li('', 'bottle', `<b>${esc(x.cerca.item)}</b> could run short`) : '')
       : li(' mal', 'alert-triangle', `<b>${esc(T.mal)}.</b> ` + x.faltan.map(f => esc(f.item)).join(', '));
     return `
       <details class="m-trip-car m-sv" id="moSemana"${svAbierta() ? ' open' : ''}>
         <summary>
-          <span class="m-sv-cab"><span>Last week vs this order</span><small>${esc(R.rango(x.ws, x.fin))}</small><i class="ti ti-chevron-down" aria-hidden="true"></i></span>
+          <span class="m-sv-cab"><span>Last week vs this order</span><small>${esc(cuando)}</small><i class="ti ti-chevron-down" aria-hidden="true"></i></span>
           <span class="m-sv-corta">${corta}</span>
         </summary>
-        <div class="m-tsc-cifs${x.toast == null ? '' : ' m-sv-4'}">${x.toast == null ? `<div><b>${ent(x.usado)}</b>used last week</div>`
+        <div class="m-tsc-cifs${x.toast == null ? '' : ' m-sv-4'}">${x.toast == null ? `<div><b>${ent(x.usado)}</b>used ${esc(cuando)}</div>`
           // Con un decimal, como en la pantalla de Toast: es el mismo número.
-          : `<div><b>${uno1(x.toast)}</b>sold in Toast</div><div><b>${uno1(x.usado)}</b>used by count</div>`}<div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${x.ahora ? ' now' : viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
+          : `<div><b>${uno1(x.toast)}</b>sold in Toast ${esc(cuando)}</div><div><b>${uno1(x.usado)}</b>used by count</div>`}<div><b>${ent(x.pide)}</b>${todo ? 'ordered' : 'ordering now'}</div><div><b>${ent(x.hay)}</b>on hand${x.ahora ? ' now' : viejo ? ' ' + esc(R.mesDia(x.contado)) : ''}</div></div>
         ${filas.join('')}
       </details>`;
   }

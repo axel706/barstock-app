@@ -424,8 +424,8 @@
   "h": "5553ac0c221b7938"
  },
  "src/live-stock.js": {
-  "v": "ls11g",
-  "h": "c54a2e67068545a1"
+  "v": "ls12",
+  "h": "602d591375a5113c"
  },
  "src/locaciones-hoy.js": {
   "v": "lh6",
@@ -524,8 +524,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m67",
-  "h": "3b7036958d08a82e"
+  "v": "m68",
+  "h": "32fb2aae882a0701"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",
@@ -640,8 +640,8 @@
   "h": "d47c41b78f692eb6"
  },
  "src/order-receipts.js": {
-  "v": "or12",
-  "h": "6aeba22fbcebea57"
+  "v": "or13",
+  "h": "50d74a7a720a2a58"
  },
  "src/orders-cloud.js": {
   "v": "oc5",
@@ -744,8 +744,8 @@
   "h": "d659db8254cd3a0a"
  },
  "src/semana-orden.js": {
-  "v": "so6",
-  "h": "850cb121225a8672"
+  "v": "so7",
+  "h": "b0c7e9e8dda58d52"
  },
  "src/sesion-rest.js": {
   "v": "sr2",

@@ -223,7 +223,7 @@
   // pedidos y las facturas. La usan ahora() (el LIVE de la app) y
   // entre() (el de un ciclo que se cierra, para el esperado): el mismo
   // cálculo, o el esperado y el "≈" de Inventory dirían cosas distintas.
-  async function armarFilas({ master, uso, conteo, inicioCiclo, ahora: hasta }) {
+  async function armarFilas({ master, uso, conteo, inicioCiclo, ahora: hasta, alRepartir }) {
     const c = window.BARSTOCK_CONFIG || {};
     const locId = await window.BarStockInventoryCloud.fetchLocationId();
     const datos = await RC().leer({ url: c.SUPABASE_URL, key: c.SUPABASE_KEY, locId });
@@ -252,6 +252,7 @@
           .map(t => ({ item: t.from_item, n: Number(t.qty) || 0, cuando: t.moved_at, a: TR.nombreDe(locs, t.to_location) }));
       } catch (e) { console.warn('[live] sin transfers:', e && e.message || e); salidas = []; }
     }
+    if (alRepartir) alRepartir({ ordenes: datos.recortadas, repartido, sinNombre: RC().sinNombre ? RC().sinNombre(datos.facturas, recibos, dueno) : new Map() });
     const U = window.BarStockToastUsage;
     const horas = new Map((uso.dias || []).map(d => [d.business_date, d && d.hours && d.hours.q]));
     return calcular({
@@ -282,7 +283,15 @@
     return ini ? ini.getTime() : 0;
   }
 
+  // Cuánto llegó de cada orden en el último LIVE leído, para quien mira una
+  // semana ya cerrada (semana-orden.js) sin leer todas las facturas otra
+  // vez. null si aún no se ha leído el de esta locación.
+  let _reparto = null;
+  const locAbierta = () => (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
+  const reparto = () => (_reparto && _reparto.loc === locAbierta() ? _reparto : null);
+
   async function ahora() {
+    const loc = locAbierta();
     const U = window.BarStockToastUsage;
     if (!U) return { estado: 'error', error: 'The Toast usage module is not loaded.' };
     const uso = await U.desdeElConteo();
@@ -296,7 +305,8 @@
     // ciclo leído salía otro número. Si no se puede leer, sigue sin él,
     // como antes.
     const filas = await armarFilas({ master: (window.state && window.state.master) || [], uso,
-      conteo: uso.conteo, inicioCiclo: await inicioReparto() });
+      conteo: uso.conteo, inicioCiclo: await inicioReparto(),
+      alRepartir: (r) => { _reparto = Object.assign({ loc }, r); } });
     return { estado: 'listo', conteo: uso.conteo, desde: uso.desde, dias: uso.dias,
       filas, sinConvertir: uso.sinConvertir };
   }
@@ -374,5 +384,5 @@
     });
   }
 
-  window.BarStockLive = { calcular, ahora, entre, diaADia, inicioReparto };
+  window.BarStockLive = { calcular, ahora, reparto, entre, diaADia, inicioReparto };
 })();

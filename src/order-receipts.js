@@ -411,6 +411,22 @@
     return resultado;
   }
 
+  // Las líneas que no casan con ninguna botella de la app, por orden: Map
+  // orden.id → [{ n, precio }]. Después de repartir. Un producto que la orden
+  // da por no llegado puede ser una de ellas con otro nombre: el Chablis de
+  // Crown vino facturado "Salvestrin Cavaso" (semana-orden.js).
+  function sinNombre(facturas, recibos, dueno) {
+    const casadas = new Set((recibos || []).map(r => r.fila)), de = new Map(dueno || []), m = new Map();
+    for (const r of recibos || []) if (r.orden && r.factId && !de.has(r.factId)) de.set(r.factId, r.orden);
+    for (const f of facturas || []) {
+      const o = casadas.has(f) ? '' : de.get(String(f.order_id || ''));
+      if (!o) continue;
+      if (!m.has(o)) m.set(o, []);
+      m.get(o).push({ n: Number(f.quantity) || 0, precio: Number(f.unit_price) || 0 });
+    }
+    return m;
+  }
+
   // ── Las facturas registradas ciertos días (correo de la mañana) ─────
   //
   // Axel, 2026-11-29, bloque 4 de la lámina: "Invoices since yesterday".
@@ -562,6 +578,6 @@
     return t.split(/\s+/).slice(0, 2).join(' ');
   }
 
-  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA,
+  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, sinNombre, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA,
     facturasPorOrden, proveedorCorto };
 })();
