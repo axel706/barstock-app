@@ -34,6 +34,8 @@
   const CR = () => window.BarStockCountReport;
   const PT = () => window.BarStockPourTries;
   const A = () => window.BarStockCountArreglo;
+  // El PDF de todas las pruebas de pour, en el mismo menú de Export.
+  const TP = () => window.BarStockPourTestsPdf;
   const DH = () => window.BarStockDeskHeader;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,6 +112,8 @@
   async function cargarLista() {
     const g = ++_gen;
     _cargando = true; _error = ''; pintar();
+    // Cuántas pruebas hay, para el menú de Export (sin ninguna, no sale).
+    if (TP()) TP().mirar();
     try { const b = await CR().lista(); if (g !== _gen) return; _base = b; }
     catch (e) { if (g !== _gen) return; _error = (e && e.message) || String(e); }
     _cargando = false; pintar();
@@ -449,8 +453,14 @@
         const rep = _rep;
         // Sus librerías, en camino mientras se elige (src/librerias.js).
         if (X.preparar) X.preparar();
+        const mal = (e) => avisar('Could not export: ' + ((e && e.message) || e));
+        // Las pruebas de pour van aparte, con su título: no son de este
+        // conteo, son de todos (Axel, 2026-12-28, opción 1 de la lámina).
+        const base = _base, n = TP() ? TP().cuantas() : 0;
+        if (n) TP().preparar(base);
+        const pruebas = n ? [{ h: TP().TITULO }, Object.assign(TP().opcion(n), { fn: () => TP().exportar(base).catch(mal) })] : [];
         D.menu(t, [{ h: 'Export ' + dia(rep.fecha, true) }].concat(X.OPCIONES.map(o => ({ icon: o.icon, label: o.label,
-          fn: () => X.exportar(rep, o.k).catch(e => avisar('Could not export: ' + ((e && e.message) || e))) }))));
+          fn: () => X.exportar(rep, o.k).catch(mal) })), pruebas));
       }
     },
     alEscribir(ev) {
