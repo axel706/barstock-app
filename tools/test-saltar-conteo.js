@@ -153,7 +153,7 @@ const fila = (o) => Object.assign({ id: 1, skipped_at: SALTO, prev_reset_at: DOM
     // index.html; desde la fase 2 de docs/plan-index.md, en src/order-math.js).
     const html = leer('src/order-math.js');
     const trozo = (n) => { const m = new RegExp('function ' + n + '\\(row\\)\\{[\\s\\S]*?\\n\\}').exec(html); return m ? m[0] : ''; };
-    const fuente = trozo('getEffectiveOrder') + '\n' + trozo('autoOrder');
+    const fuente = trozo('getEffectiveOrder') + '\n' + trozo('ordenaA') + '\n' + trozo('autoOrder');
     prueba('order-math.js tiene autoOrder y getEffectiveOrder la usa', /autoOrder\(row\)/.test(trozo('getEffectiveOrder')) && !!trozo('autoOrder'));
     const { w } = entorno({ saltos: [fila()] });
     await w.BarStockCountSkip.leer();

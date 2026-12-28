@@ -155,8 +155,14 @@
   function aMano(r) {
     return r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined;
   }
+  // En la orden de quién va, y si no es la de su proveedor (order-math.js;
+  // Axel, 2026-12-28, lámina "Otro vendor en la orden", opción 1).
+  const orden = (r) => (hay('ordenaA') ? window.ordenaA(r) : String((r && r.vendor) || '').toUpperCase());
+  const ajena = (r) => hay('vaConOtro') && !!window.vaConOtro(r);
+  // Sin la columna order_vendor (068) no se ofrece mezclar.
+  const mezcla = () => !!(window.BarStockInventoryRow && window.BarStockInventoryRow.mezcla) && hay('moverALaOrden');
   function ajustable(r) {
-    return hay('supportsManualFinalOrder') ? !!window.supportsManualFinalOrder(r.vendor) : false;
+    return hay('supportsManualFinalOrder') ? !!window.supportsManualFinalOrder(orden(r)) : false;
   }
 
   // ── Resumen ──────────────────────────────────────────────────────────
@@ -488,7 +494,7 @@
   function excluidas(vendor) {
     if (!hay('isRowPlaced')) return master().filter(() => false);
     return master().filter(r =>
-      r.vendor === vendor &&
+      orden(r) === String(vendor).toUpperCase() &&
       Number(r.orderOverride) === 0 && r.orderOverride !== '' && r.orderOverride !== null &&
       auto(r) > 0 &&
       !window.isRowPlaced(r));
@@ -507,8 +513,11 @@
   function prepararSugerencia(vendor) {
     if (!S() || _sugListo.has(vendor)) return;
     _sugListo.add(vendor);
-    S().preparar(vendor).then(() => { if (_vendor === vendor) repintar(); }).catch(() => {});
+    S().preparar(vendor).then(() => { if (_vendor === vendor || _otros.has(vendor)) repintar(); }).catch(() => {});
   }
+  // Los proveedores de las líneas ajenas de la orden abierta: la sugerencia
+  // de cada una sale de SU horario, y al llegar también se repinta.
+  let _otros = new Set();
   const sugerencia = (r) => (S() && _sugListo.has(r.vendor) ? S().para(r) : null);
   // El número entero de una fila, con sus partes (sugerido.de): el único
   // que enseñan la línea, los bloques y lo que está en su par. Lo de su
@@ -668,7 +677,7 @@
     if (!TR() || !TR().guardado() || !_sugListo.has(v.nombre)) return null;
     const no = new Set(fuera), sube = [], temporada = [];
     for (const r of master()) {
-      if (!r || !r.item || r.vendor !== v.nombre || no.has(r) || (hay('isRowPlaced') && window.isRowPlaced(r))) continue;
+      if (!r || !r.item || r.vendor !== v.nombre || ajena(r) || no.has(r) || (hay('isRowPlaced') && window.isRowPlaced(r))) continue;
       const sg = sugerencia(r);
       const x = sg ? TR().extraDe(r, sg) : null;
       if (!x || x.n == null) continue;
@@ -758,7 +767,7 @@
     if (!S() || !S().antes) return [];
     const loop = esLoop(vendor);
     return master().filter(r => r && r.item && r.vendor && num(r.suggested) > 0 && _sugListo.has(r.vendor) &&
-        String(r.vendor).toUpperCase() !== 'UNKNOWN' && (loop ? !esLoop(r.vendor) : r.vendor === vendor) && !enLista(r.item))
+        String(r.vendor).toUpperCase() !== 'UNKNOWN' && !ajena(r) && (loop ? !esLoop(r.vendor) : r.vendor === vendor) && !enLista(r.item))
       .map(r => ({ r, x: S().antes(r) }))
       .filter(p => p.x)
       .sort((a, b) => a.x.fin.en - b.x.fin.en);
@@ -841,7 +850,7 @@
     if (!EP() || !EP().paraProveedor || !_ev || !S() || !S().ventana || !_sugListo.has(vendor)) return null;
     const w = S().ventana(vendor);
     if (!w) return null;
-    const filas = master().filter(r => r && r.item && r.vendor === vendor);
+    const filas = master().filter(r => r && r.item && r.vendor === vendor && !ajena(r));
     const pp = EP().paraProveedor(_ev, { desde: w.desde, hasta: w.hasta, nombres: new Set(filas.map(r => r.item)) });
     // Con eventos en la ventana, el bloque sale AUNQUE no pidan nada de más
     // a este proveedor (Axel, 2026-11-30): desaparecer no decía si se
@@ -864,7 +873,7 @@
       if (ov === vendor || !_sugListo.has(ov)) continue;
       const w = S().ventana(ov);
       if (!w) continue;
-      const nombres = new Set(master().filter(r => r && r.vendor === ov).map(r => r.item));
+      const nombres = new Set(master().filter(r => r && r.vendor === ov && !ajena(r)).map(r => r.item));
       const pp = EP().paraProveedor(_ev, { desde: w.desde, hasta: w.hasta, nombres });
       const n = pp ? pp.lineas.reduce((t, l) => t + l.n, 0) : 0;
       if (n > 0) out.push({ vendor: ov, n });
@@ -926,7 +935,7 @@
   function noEnLaOrden(v, fuera) {
     if (!S() || !_sugListo.has(v.nombre) || !ajustable({ vendor: v.nombre })) return [];
     const dentro = new Set(v.filas), no = new Set(fuera);
-    return master().filter(r => r && r.vendor === v.nombre && !dentro.has(r) && !no.has(r) &&
+    return master().filter(r => r && r.vendor === v.nombre && !ajena(r) && !dentro.has(r) && !no.has(r) &&
       !(r.orderOverride !== '' && r.orderOverride !== null && r.orderOverride !== undefined && Number(r.orderOverride) === 0) &&
       !(hay('isRowPlaced') && window.isRowPlaced(r)))
       .map(r => ({ r, d: entero(r) }))
@@ -943,6 +952,8 @@
     if (!v) { _vendor = null; if (_esc) { host.innerHTML = ''; return; } return pintarResumen(host); }
     const fuera = excluidas(v.nombre);
     prepararSugerencia(v.nombre);
+    _otros = new Set(v.filas.filter(ajena).map(r => r.vendor).filter(x => x && x !== 'UNKNOWN'));
+    _otros.forEach(prepararSugerencia);
     prepararEventos();
     prepararRitmo();
     prepararTendencias();
@@ -953,6 +964,9 @@
     _fiNombre = fix ? (fix.fiestas.length === 1 ? fix.fiestas[0].nombre : 'busy weeks') : '';
     const trx = tendenciasDe(v, fuera);
     const extra = noEnLaOrden(v, fuera);
+    // Lo suyo que esta semana va en la orden de otro: aquí ya no se pide,
+    // y se dice dónde está para que nadie lo pida dos veces.
+    const idos = master().filter(r => r && r.vendor === v.nombre && ajena(r) && cantidad(r) > 0);
 
     // El mismo orden que el escritorio: lo más urgente arriba. Repasar
     // un pedido es mirar las primeras líneas, así que el orden ES la
@@ -1010,6 +1024,22 @@
               <div class="m-ord-why">${esc(porque(d))}${partes(d)}</div>
             </div>`;
         }).join('')}` : ''}
+
+      ${idos.length ? `
+        <div class="m-ord-fuera m-ord-idos">
+          <div class="m-ord-fuera-h">
+            On another vendor’s order · ${idos.length}
+          </div>
+          ${idos.map(r => {
+            const ya = hay('isRowPlaced') && window.isRowPlaced(r);
+            return `
+              <div class="m-ord-fl">
+                <span class="m-ord-fl-n">${esc(r.item)}</span>
+                <small>${n2(cantidad(r))} ${ya ? 'ordered with' : 'on'} ${esc(orden(r))}</small>
+                ${ya ? '' : `<button type="button" class="m-ord-volver" data-regresa="${master().indexOf(r)}">Bring back</button>`}
+              </div>`;
+          }).join('')}
+        </div>` : ''}
 
       ${fuera.length ? `
         <div class="m-ord-fuera">
@@ -1076,6 +1106,9 @@
         if (hay('resetFinalOrder')) { window.resetFinalOrder(Number(b.dataset.volver)); repintar(); }
       };
     });
+    host.querySelectorAll('[data-regresa]').forEach(b => {
+      b.onclick = () => { if (hay('devolverASuOrden')) { window.devolverASuOrden(Number(b.dataset.regresa)); repintar(); } };
+    });
     enganchar(host);
     // A la línea que se acaba de elegir con el +, y se suelta la marca
     // para el siguiente pintado.
@@ -1097,6 +1130,11 @@
   // colocado ya. Lo elegido entra con 1 ("la cantidad se ajusta desde
   // ahí", con el −/+ de su línea) y se marca; lo que ya estaba en la
   // orden no cambia de cantidad: sólo se va a su línea.
+  //
+  // Desde el 2026-12-28 también lo de los demás proveedores, debajo de lo
+  // suyo ("Other vendors"): entra con la cantidad que llevaba en su orden y
+  // sale de ella (order-math.moverALaOrden). Lo ya colocado este ciclo, con
+  // quien sea, no se ofrece.
   let _recien = null;   // la línea recién añadida o elegida, para marcarla
   function buscarParaAnadir(v) {
     const B = window.BarStockBottleSearch;
@@ -1106,7 +1144,9 @@
     }
     const V = String(v.nombre).toUpperCase();
     const placed = (r) => hay('isRowPlaced') && window.isRowPlaced(r);
-    const suyos = master().filter(r => r && r.item && String(r.vendor || '').toUpperCase() === V && !placed(r));
+    const suyo = (r) => String(r.vendor || '').toUpperCase() === V;
+    const suyos = master().filter(r => r && r.item && (suyo(r) || mezcla()) && !placed(r))
+      .sort((a, b) => (suyo(b) - suyo(a)) || a.item.localeCompare(b.item));
     const dentro = new Set(v.filas.map(r => r.item));
     const porNombre = new Map(suyos.map(r => [r.item, r]));
     B.abrir({
@@ -1118,22 +1158,25 @@
       // Recipes hacen igual). Sin esto LOOP abría en "Type to search."
       // con 82 productos detrás (vídeo de Axel, 2026-11-22).
       verTodo: true,
-      productos: suyos.map(r => r.item).sort((a, b) => a.localeCompare(b)),
+      productos: suyos.map(r => r.item),
+      grupo: mezcla() ? (p) => (suyo(porNombre.get(p)) ? v.nombre : 'Other vendors') : null,
       detalle: (p) => {
         const r = porNombre.get(p);
         if (!r) return '';
         return dentro.has(p) ? 'in this order · ' + n2(cantidad(r)) + ' to order'
-          : [r.category, n2(r.onHand) + ' on hand', 'par ' + n2(r.suggested)].filter(Boolean).join(' · ');
+          : [suyo(r) ? r.category : r.vendor === 'UNKNOWN' ? 'No vendor' : r.vendor, n2(r.onHand) + ' on hand', 'par ' + n2(r.suggested),
+            ajena(r) ? 'on the ' + orden(r) + ' order' : ''].filter(Boolean).join(' · ');
       },
       alElegir: (p) => {
         if (B.cerrar) B.cerrar();
         const r = porNombre.get(p);
         if (!r) return;
-        if (!dentro.has(p) && hay('updateFinalOrder')) window.updateFinalOrder(master().indexOf(r), 1);
         const nueva = !dentro.has(p);
+        if (nueva && (!suyo(r) || ajena(r))) window.moverALaOrden(master().indexOf(r), v.nombre);
+        else if (nueva && hay('updateFinalOrder')) window.updateFinalOrder(master().indexOf(r), 1);
         _recien = { item: p, nueva };
         repintar();   // pinta la línea marcada y suelta _recien
-        if (nueva && window.BarStockToast) window.BarStockToast.show('Added 1 · ' + p);
+        if (nueva && window.BarStockToast) window.BarStockToast.show('Added ' + n2(cantidad(r)) + ' · ' + p);
       }
     });
   }
@@ -1266,6 +1309,17 @@
     if (_revisar && _vendor === vendor) repintar();
   }
 
+  // Lo que no entra en el CSV de LOOP, que es sólo números suyos: antes se
+  // quedaba fuera sin decirlo. Se dice antes de colocar y después, que es
+  // cuando se sube el archivo y hay que ponerlo a mano.
+  function sinCsvHtml(filas) {
+    if (!hay('vaEnCsvDeLoop')) return '';
+    const f = (filas || []).filter(r => cantidad(r) > 0 && !window.vaEnCsvDeLoop(r)), una = f.length === 1;
+    if (!f.length) return '';
+    return `<div class="m-rev-fallo duda m-rev-sincsv"><b>${f.length} ${una ? 'line is' : 'lines are'} not in the CSV:</b> ${
+      f.map(r => esc(r.item) + ' (' + n2(cantidad(r)) + ')').join(', ')}. ${una ? 'It has' : 'They have'} no LOOP number. Add ${una ? 'it' : 'them'} by hand on LOOP’s site.</div>`;
+  }
+
   function pintarEnviado(host) {
     const e = _enviado;
     host.innerHTML = `
@@ -1275,7 +1329,8 @@
         <div class="m-rev-ok-s">${n2(e.botellas)} bottles${veDinero() ? ' · ' + money(e.total) : ''}</div>
         ${e.csv ? `<div class="m-rev-ok-n">${e.bajado
           ? 'The order is placed and its CSV (<b>loop_upload.csv</b>) is in your downloads, ready to upload to LOOP.'
-          : 'The order is placed, but the CSV did not download. Get it from Export › LOOP (upload ready).'}</div>` : `
+          : e.vacio ? 'The order is placed. There is no CSV: no line has a LOOP number.'
+          : 'The order is placed, but the CSV did not download. Get it from Export › LOOP (upload ready).'}</div>${sinCsvHtml(e.filas)}` : `
         <div class="m-rev-ok-m">${e.to.map(x => esc(x)).join('<br>')}</div>
         <div class="m-rev-ok-n">${e.reenvio
           ? 'The email is on its way again with the PDF attached. Nothing else changed.'
@@ -1349,6 +1404,7 @@
       <div class="m-rev-enviar">
         <div class="m-rev-enviar-h">Place this order</div>
         <div class="m-rev-ok-n">LOOP orders go out as a CSV to upload, not by email. Placing it saves the order and downloads <b>loop_upload.csv</b>.</div>
+        ${sinCsvHtml(v.filas)}
         ${_colocando ? `
           <div class="m-rev-pasos">
             <div class="${_paso > 1 ? 'ok' : 'go'}">${_paso > 1 ? '✓' : '●'} Saving the order</div>
@@ -1573,7 +1629,11 @@
     try { if (window.BarStockSenderProfile)
       perfil = (await window.BarStockSenderProfile.getProfile()) || {}; } catch (e) {}
 
-    const pdf = await E.generarPdf(orden.vendor, orden.items, {
+    // El código es del proveedor del producto: a otro no le dice nada, o le
+    // dice otra botella (order-math.esDeOtro). La orden guardada no cambia.
+    const items = hay('esDeOtro')
+      ? orden.items.map(it => (window.esDeOtro(it, orden.vendor) ? Object.assign({}, it, { code: '' }) : it)) : orden.items;
+    const pdf = await E.generarPdf(orden.vendor, items, {
       location: loc,
       vendor: orden.vendor,
       poNumber: orden.poNumber || '',
@@ -1596,7 +1656,7 @@
     const cuerpo = {
       to: para,
       vendor: orden.vendor,
-      items: orden.items,
+      items,
       totalUnits: orden.totalUnits,
       subtotal: orden.subtotal,
       locationName: loc,
@@ -1776,14 +1836,17 @@
       if (csv) {
         _paso = 2;
         repintar();
-        let bajado = true;
+        // Sin una sola línea con número de LOOP no hay archivo que bajar.
+        const vacio = hay('vaEnCsvDeLoop') && !orden.items.some(window.vaEnCsvDeLoop);
+        let bajado = !vacio;
         try {
           await alMenos(PASO_MS, Promise.resolve());
-          if (hay('exportLoopCsvFromRows')) window.exportLoopCsvFromRows(orden.items, orden.filename);
+          if (vacio) { /* se dice en la pantalla de colocada */ }
+          else if (hay('exportLoopCsvFromRows')) window.exportLoopCsvFromRows(orden.items, orden.filename);
           else bajado = false;
         } catch (e) { bajado = false; console.error('[orders] el CSV de LOOP no se descargó', e); }
         _colocando = false; _paso = 0; _colocada = null;
-        _enviado = { vendor: v.nombre, to: [], botellas: orden.totalUnits, total: orden.subtotal, csv: true, bajado };
+        _enviado = { vendor: v.nombre, to: [], botellas: orden.totalUnits, total: orden.subtotal, csv: true, bajado, vacio, filas: orden.items };
         repintar();
         return;
       }
@@ -1880,11 +1943,11 @@
           <span class="m-ord-l-n">${esc(r.item)}</span>
           ${recien && _recien.nueva ? '<span class="m-ord-added">added</span>' : marca}
           ${ajustable(r) ? `<button type="button" class="m-ord-x" data-fuera="${i}"
-                                    aria-label="Leave out of this order">
+                                    aria-label="${ajena(r) ? 'Back to the ' + esc(r.vendor) + ' order' : 'Leave out of this order'}">
                               <i class="ti ti-x" aria-hidden="true"></i>
                             </button>` : ''}
         </div>
-        <div class="m-ord-l-s">${SK() && SK().modo() ? esc(SK().deDonde(r)) + ' · par ' + n2(r.suggested) : n2(r.onHand) + ' of ' + n2(r.suggested) + ' on hand'}${
+        <div class="m-ord-l-s">${ajena(r) ? `<b class="m-ord-aj" style="color:${colorDe(r.vendor)}">${esc(r.vendor === 'UNKNOWN' ? 'No vendor' : r.vendor)}</b> &middot; ` : ''}${SK() && SK().modo() ? esc(SK().deDonde(r)) + ' · par ' + n2(r.suggested) : n2(r.onHand) + ' of ' + n2(r.suggested) + ' on hand'}${
           conPrecio ? ' · ' + money(precio) + ' each'
                     : ' · won’t count toward the total'}</div>
 
@@ -1955,7 +2018,9 @@
       const guardar = (valor) => {
         if (!hay('updateFinalOrder')) return;
         _fallos.delete(clave(master()[i] || {}));
-        window.updateFinalOrder(i, valor);
+        // Una línea de otro proveedor no se "deja fuera": vuelve a la suya.
+        if (!(valor > 0) && ajena(master()[i])) window.devolverASuOrden(i);
+        else window.updateFinalOrder(i, valor);
         repintar();
       };
 

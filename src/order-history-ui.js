@@ -79,6 +79,11 @@
     if (order.exportType === 'loop_csv') {
       exportLoopCsvFromRows(order.items, order.filename || 'loop_upload.csv');
       setStatus(`LOOP upload-ready CSV re-exported from History.`);
+      // Lo que no entra en el CSV se dice: es lo que hay que poner a mano.
+      const fuera = (order.items || []).filter(i => Number(i.finalOrder) > 0 && !vaEnCsvDeLoop(i));
+      if (fuera.length && window.BarStockToast) {
+        window.BarStockToast.show('Not in the CSV, no LOOP number: ' + fuera.map(i => i.item + ' (' + i.finalOrder + ')').join(', '));
+      }
     } else {
       await exportVendorJpgFromRows(order.vendor, order.items, order.filename || `vendor_order_${String(order.vendor||'').toLowerCase().replace(/\s+/g,'_')}.jpg`);
       setStatus(`Vendor JPG re-exported for ${order.vendor}.`);

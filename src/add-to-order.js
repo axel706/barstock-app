@@ -31,6 +31,7 @@
   let _sel = null;      // indice en state.master
   let _qty = 1;
   let _q = '';
+  let _tocada = false;  // la cantidad la puso él, no la elección
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
@@ -91,6 +92,14 @@
   // tienes. Lo que ya esta en la orden y lo ya colocado se quedan en la
   // lista pero bloqueados, porque verlos ahi contesta la pregunta
   // "¿ya lo pedi?" sin salir del panel.
+  //
+  // Desde el 2026-12-28 salen tambien los de los demas proveedores, debajo
+  // ("Other vendors"): se van con la cantidad que llevaban a esta orden y
+  // salen de la suya (order-math.moverALaOrden). Sin la columna
+  // order_vendor (068), solo los del proveedor, como siempre.
+  const mezcla = () => !!(window.BarStockInventoryRow && window.BarStockInventoryRow.mezcla) && typeof window.moverALaOrden === 'function';
+  const deV = (r, v) => String(r.vendor || '').toUpperCase() === v;
+  const orden = (r) => (typeof window.ordenaA === 'function' ? window.ordenaA(r) : String(r.vendor || '').toUpperCase());
   function candidatos() {
     const v = vendorActivo();
     const master = (window.state && window.state.master) || [];
@@ -99,7 +108,7 @@
     const out = [];
     for (let i = 0; i < master.length; i++) {
       const r = master[i];
-      if (!r || String(r.vendor || '').toUpperCase() !== v) continue;
+      if (!r || !(deV(r, v) || mezcla())) continue;
 
       if (q) {
         const heno = (String(r.item || '') + ' ' + String(r.code || '')).toLowerCase();
@@ -107,14 +116,15 @@
       }
 
       const colocado = typeof window.isRowPlaced === 'function' && window.isRowPlaced(r);
-      const yaVa = !colocado &&
+      const yaVa = !colocado && orden(r) === v &&
         typeof window.getEffectiveOrder === 'function' &&
         num(window.getEffectiveOrder(r)) > 0;
 
-      out.push({ idx: i, row: r, colocado, yaVa });
+      out.push({ idx: i, row: r, colocado, yaVa, otro: !deV(r, v) });
     }
 
     out.sort((a, b) => {
+      if (a.otro !== b.otro) return a.otro ? 1 : -1;
       const libreA = (a.colocado || a.yaVa) ? 1 : 0;
       const libreB = (b.colocado || b.yaVa) ? 1 : 0;
       if (libreA !== libreB) return libreA - libreB;
@@ -167,7 +177,7 @@
       </div>
       <div class="ato-note">
         Sets the final order for that product. The automatic quantity
-        stays untouched — <b>Auto</b> still puts it back.
+        stays untouched — <b>Auto</b> still puts it back.${mezcla() ? ' From another vendor, it comes off that vendor’s order.' : ''}
       </div>`;
 
     paintList();
@@ -183,7 +193,7 @@
       _q = s.value; _sel = null;
       if (_q.trim()) {
         const libre = candidatos().find(c => !c.colocado && !c.yaVa);
-        if (libre) _sel = libre.idx;
+        if (libre) elegir(libre.idx);
       }
       paintList();
     };
@@ -192,7 +202,7 @@
         e.preventDefault();
         if (_sel === null) {
           const libres = candidatos().filter(c => !c.colocado && !c.yaVa);
-          if (libres.length) { _sel = libres[0].idx; paintList(); }
+          if (libres.length) { elegir(libres[0].idx); paintList(); }
         } else {
           guardar();
         }
@@ -200,13 +210,14 @@
     };
 
     const q = $('atoQty');
-    $('atoMinus').onclick = () => { _qty = Math.max(1, _qty - 1); q.value = _qty; };
-    $('atoPlus').onclick  = () => { _qty = Math.min(999, _qty + 1); q.value = _qty; };
+    $('atoMinus').onclick = () => { _tocada = true; _qty = Math.max(1, _qty - 1); q.value = _qty; };
+    $('atoPlus').onclick  = () => { _tocada = true; _qty = Math.min(999, _qty + 1); q.value = _qty; };
     q.onfocus = () => { try { q.select(); } catch (e) {} };
     q.oninput = () => {
       let limpio = q.value.replace(/[^0-9]/g, '');
       if (limpio && Number(limpio) > 999) limpio = '999';
       if (limpio !== q.value) q.value = limpio;
+      _tocada = true;
       _qty = Number(limpio) || 0;
     };
     q.onblur = () => { _qty = Math.max(1, Number(q.value) || 1); q.value = _qty; };
@@ -214,6 +225,19 @@
     $('atoGo').onclick = guardar;
 
     try { s.focus(); } catch (e) {}
+  }
+
+  // Lo de otro proveedor abre con lo que llevaba en su orden (o lo que falta
+  // para su par); lo de éste, con 1, como siempre. Lo que él haya puesto en
+  // la casilla no se toca.
+  function elegir(idx) {
+    _sel = idx;
+    if (_tocada) return;
+    const r = ((window.state && window.state.master) || [])[idx];
+    const v = vendorActivo(), lleva = r && mezcla() && !(deV(r, v) && orden(r) === v);
+    _qty = !lleva ? 1 : Math.max(1, num(window.getEffectiveOrder(r)) || num(typeof window.autoOrder === 'function' ? window.autoOrder(r) : r.toOrder));
+    const q = $('atoQty');
+    if (q) q.value = _qty;
   }
 
   function paintList() {
@@ -230,7 +254,17 @@
     }
 
     const SU = window.BarStockSugerido;
-    const cx = SU && SU.contexto ? SU.contexto(cands[0].row.vendor) : undefined;
+    // Lo de cada proveedor, una vez (sugerido.js).
+    const cxs = new Map();
+    const cxDe = (v) => { if (!cxs.has(v)) cxs.set(v, SU && SU.contexto ? SU.contexto(v) : undefined); return cxs.get(v); };
+    const v = vendorActivo(), hayOtros = mezcla();
+    let g0 = null;
+    const grupo = (c) => {
+      const g = c.otro ? 'Other vendors' : v;
+      if (!hayOtros || g === g0) return '';
+      g0 = g;
+      return `<div class="ato-g">${esc(g)}</div>`;
+    };
     list.innerHTML = cands.map(c => {
       const r = c.row;
       const off = c.colocado || c.yaVa;
@@ -245,11 +279,14 @@
       } else {
         // "suggested" es lo que sugiere la orden (sugerido.de), no el par:
         // aquí llamaba así al par, y en la orden es otra cosa.
-        const d = SU && SU.de ? SU.de(r, cx) : null;
-        sub = `${esc(r.code || '—')} · on hand ${fmt(r.onHand)} · par ${fmt(r.suggested)}` +
+        const d = SU && SU.de && r.vendor !== 'UNKNOWN' ? SU.de(r, cxDe(r.vendor)) : null;
+        // De otro proveedor: de quién es, y en qué orden está si lo está.
+        const en = num(window.getEffectiveOrder(r));
+        const va = orden(r) !== v && en > 0 ? ` · ${fmt(en)} on the ${esc(orden(r))} order` : '';
+        sub = `${c.otro ? esc(r.vendor === 'UNKNOWN' ? 'No vendor' : r.vendor) : esc(r.code || '—')}${va} · on hand ${fmt(r.onHand)} · par ${fmt(r.suggested)}` +
               (d ? ` · suggested ${fmt(d.total)}` : '');
       }
-      return `<div class="ato-row${off ? ' off' : ''}${sel ? ' sel' : ''}"
+      return grupo(c) + `<div class="ato-row${off ? ' off' : ''}${sel ? ' sel' : ''}"
                    data-idx="${c.idx}" data-off="${off ? 1 : 0}">
         <div style="display:flex;align-items:center;gap:8px">
           <div style="flex:1;min-width:0">
@@ -264,7 +301,7 @@
     list.querySelectorAll('.ato-row').forEach(el => {
       el.onclick = () => {
         if (el.dataset.off === '1') return;
-        _sel = Number(el.dataset.idx);
+        elegir(Number(el.dataset.idx));
         paintList();
       };
     });
@@ -289,7 +326,8 @@
 
     // Repetir la comprobacion aqui, no solo al pintar: entre que se abrio
     // el panel y el clic pudo entrar una sincronizacion de la nube.
-    if (!vendorSirve(row.vendor)) {
+    const v = vendorActivo(), llevar = mezcla() && !(deV(row, v) && orden(row) === v);
+    if (!llevar && !vendorSirve(row.vendor)) {
       const n = $('atoBody') && $('atoBody').querySelector('.ato-note');
       if (n) n.innerHTML = `<span class="ato-bad">'${esc(row.vendor)}' doesn't take a manual final order.</span>`;
       return;
@@ -302,14 +340,15 @@
       return;
     }
 
-    window.updateFinalOrder(_sel, qty);
+    if (llevar) window.moverALaOrden(_sel, v, qty);
+    else window.updateFinalOrder(_sel, qty);
     cerrar();
   }
 
   function cerrar() {
     const bg = $('atoBg');
     if (bg) bg.classList.add('hidden');
-    _sel = null; _qty = 1; _q = '';
+    _sel = null; _qty = 1; _q = ''; _tocada = false;
     // Se suelta al cerrar: si se quedara puesto, el boton del
     // escritorio añadiría al proveedor que se miró en el telefono.
     _forzado = null;
@@ -328,7 +367,7 @@
     const v = vendorActivo();
     if (!v || v === 'ALL' || v === 'UNKNOWN' || !vendorSirve(v)) { _forzado = null; return false; }
     build();
-    _sel = null; _qty = 1; _q = '';
+    _sel = null; _qty = 1; _q = ''; _tocada = false;
     $('atoBg').classList.remove('hidden');
     paint();
     // Lo que hace falta para el número sugerido (horario, LIVE, eventos…):

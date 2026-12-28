@@ -654,7 +654,7 @@ return (async () => {
   const roto = (de, a) => nuevo({ cambiar: (s) => { if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, a); } });
   const a = roto('return frac >= 0.60 ?', 'return frac >= 0.50 ?');
   ok('redondear en 0.50 en vez de 0.60 se nota', a.roundOnHand(2.55) !== 2);
-  const b = roto("return shouldShow && String(r.vendor || '').toUpperCase() === v && !isRowPlaced(r);", "return shouldShow && String(r.vendor || '').toUpperCase() === v;");
+  const b = roto("return shouldShow && ordenaA(r) === v && !isRowPlaced(r);", "return shouldShow && ordenaA(r) === v;");
   ok('olvidar lo colocado se nota', b.getOrderRowsForVendor('LOOP').length !== 1);
   const c = roto('const qty = effectiveFinalOrder(row);', 'const qty = parseNum(row.toOrder);');
   ok('un subtotal que ignora la cantidad a mano se nota',
@@ -668,7 +668,7 @@ return (async () => {
   h.toggleCompareSelection('a'); h.toggleCompareSelection('b'); h.toggleCompareSelection('c');
   ok('dejar elegir tres órdenes se nota', leer(h, 'compareSelection').length !== 2);
   const k = cargar({ estado: ESTADO, antes(w) { w.XLSX = { utils: { json_to_sheet: (f) => { w.__hoja = f; return {}; }, sheet_to_csv: () => '' } }; w.URL.createObjectURL = () => ''; w.URL.revokeObjectURL = () => {}; },
-    cambiar: (s) => { const de = "String(r.vendor||'').toUpperCase() === 'LOOP' && /^\\d+$/"; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, "/^\\d+$/"); } });
+    cambiar: (s) => { const de = '.filter(vaEnCsvDeLoop)'; if (!s.includes(de)) throw new Error('no está: ' + de); return s.replace(de, ".filter(r => /^\\d+$/.test(String(r.code || '')))"); } });
   k.HTMLAnchorElement.prototype.click = () => {};
   k.exportLoopCsvFromRows(k.state.master.concat([{ vendor: 'SOUTHERN', code: '555', item: 'Z', finalOrder: 4 }]));
   ok('mandar a LOOP lo de otro proveedor se nota', k.__hoja.length !== 2);

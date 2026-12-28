@@ -134,7 +134,9 @@
   // Antes esto solo vivia en el navegador, asi que se perdia al cambiar de
   // navegador y cada vez que el inventario se recargaba desde la nube.
   // value === '' | null  => limpia el override (vuelve a automatico)
-  async function setOrderOverride({ code, item, value }) {
+  // `orderVendor` (068): en la orden de quién va; '' es la de su proveedor.
+  // Sólo se manda cuando viene.
+  async function setOrderOverride({ code, item, value, orderVendor }) {
     const { url, key } = getConfig();
     const locationId = await fetchLocationId();
 
@@ -153,7 +155,8 @@
         Authorization: `Bearer ${key}`,
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify({ order_override: clean })
+      body: JSON.stringify(Object.assign({ order_override: clean },
+        orderVendor === undefined ? {} : { order_vendor: String(orderVendor || '').trim().toUpperCase() || null }))
     });
 
     if (!res.ok) {
@@ -167,11 +170,17 @@
   // ─── clearAllOrderOverrides ──────────────────────────────────────
   // Se llama al importar un conteo nuevo y al hacer Reset on hand:
   // cada ciclo semanal arranca limpio.
+  //
+  // Con ellos, en la orden de quién iba cada producto (068): también era de
+  // la semana pasada. Se intenta siempre y no según lo que se leyó al
+  // abrir: si otro equipo ya lo usa, aquí también hay que limpiarlo. Sin la
+  // columna, se limpia lo de antes.
   async function clearAllOrderOverrides() {
     const { url, key } = getConfig();
     const locationId = await fetchLocationId();
+    const F = window.BarStockInventoryRow;
 
-    const res = await fetch(
+    const limpiar = (que) => fetch(
       `${url}/rest/v1/inventory_items?location_id=eq.${locationId}`,
       {
         method: 'PATCH',
@@ -181,13 +190,18 @@
           Authorization: `Bearer ${key}`,
           Prefer: 'return=minimal'
         },
-        body: JSON.stringify({ order_override: null })
+        body: JSON.stringify(que)
       }
     );
 
+    let res = await limpiar({ order_override: null, order_vendor: null });
     if (!res.ok) {
-      const txt = await res.text();
-      throw new Error('Error clearing order_override: ' + txt);
+      let txt = await res.text();
+      if (F && F.faltaOrden && F.faltaOrden(txt)) {
+        res = await limpiar({ order_override: null });
+        if (!res.ok) txt = await res.text();
+      }
+      if (!res.ok) throw new Error('Error clearing order_override: ' + txt);
     }
 
     return true;

@@ -3766,6 +3766,9 @@
     background: rgba(56,189,248,.12);
     border: 1px solid rgba(125,211,252,.35);
   }
+  #dkoDet .m-ord-aj {
+    font-weight: 700;
+  }
   #dkoDet .m-ord-use.m-tr-add {
     width: 100%;
     min-height: 42px;

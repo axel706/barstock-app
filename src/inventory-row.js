@@ -16,6 +16,14 @@
                'order_override,par_adjusted_week,bottle_size_ml,bottle_shape,' +
                'created_at,last_opens';
 
+  // En la orden de quién va (migración 068). Aparte de COLS: sin la columna
+  // la lectura entera fallaría, así que quien la quiere la pide y, si no
+  // está, lee sin ella. `mezcla` dice si está: sin ella la app no ofrece
+  // productos de otro proveedor y todo sigue como antes.
+  const COL_ORDEN = 'order_vendor';
+  const faltaOrden = (txt) => /order_vendor/.test(String(txt || '')) &&
+    /column|schema cache|PGRST204|42703/i.test(String(txt || ''));
+
   function deNube(r) {
     const onHand = Number(r.on_hand || 0);
     const suggested = Number(r.suggested || 0);
@@ -52,9 +60,10 @@
       // para el siguiente, no dato de calculo.
       lastOpens: Array.isArray(r.last_opens) ? r.last_opens.map(Number) : null,
       toOrder: typeof computeToOrder === 'function' ? computeToOrder(onHand, suggested) : 0,
-      orderOverride: override
+      orderOverride: override,
+      orderVendor: String(r.order_vendor || '').trim().toUpperCase()
     };
   }
 
-  window.BarStockInventoryRow = { COLS, deNube };
+  window.BarStockInventoryRow = { COLS, COL_ORDEN, faltaOrden, mezcla: false, deNube };
 })();

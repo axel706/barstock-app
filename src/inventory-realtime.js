@@ -48,6 +48,9 @@
 
   // Huella de la ultima carga, para no redibujar cuando nada cambio
   let _lastStamp = null;
+  // Cuándo se vio que falta order_vendor (068): se vuelve a mirar a los 10
+  // minutos, no en cada recarga.
+  let _sinOrden = 0;
 
   async function loadInventoryFromSupabase() {
     // Esqueleto solo cuando no hay NADA que mostrar todavia (primer login,
@@ -77,7 +80,8 @@
     // contrasta el total con el que dice el servidor. Si no cuadra, se
     // lanza; quien llama ya sabe tratar un fallo de carga, y fallar es
     // infinitamente mejor que escribir medio inventario encima.
-    const COLS = window.BarStockInventoryRow.COLS;
+    const FILA = window.BarStockInventoryRow;
+    let conOrden = !!FILA.COL_ORDEN && Date.now() - _sinOrden > 600e3;
     const PAGINA = 1000;
     const H = { apikey: BARSTOCK_RT_KEY, Authorization: `Bearer ${BARSTOCK_RT_KEY}` };
 
@@ -86,11 +90,17 @@
     for (let p = 0; p < 40; p++) {
       const res = await fetch(
         `${BARSTOCK_RT_URL}/rest/v1/inventory_items?location_id=eq.${locationId}` +
-        `&select=${COLS}&order=item_name.asc&limit=${PAGINA}&offset=${p * PAGINA}`,
+        `&select=${FILA.COLS}${conOrden ? ',' + FILA.COL_ORDEN : ''}&order=item_name.asc&limit=${PAGINA}&offset=${p * PAGINA}`,
         { headers: Object.assign({ Prefer: 'count=exact' }, H) }
       );
       if (!res.ok) {
-        throw new Error('inventory_items respondio ' + res.status + ': ' + (await res.text()));
+        const txt = await res.text();
+        if (conOrden && FILA.faltaOrden(txt)) {
+          conOrden = false; _sinOrden = Date.now();
+          rows = []; esperados = null; p = -1;   // desde la primera página, sin ella
+          continue;
+        }
+        throw new Error('inventory_items respondio ' + res.status + ': ' + txt);
       }
       // El total REAL, que es con lo que se comprueba al final. Viene en
       // la cabecera como "0-999/1234".
@@ -120,13 +130,17 @@
     //
     // La huella incluye lo que se dibuja. Si cambia algo de verdad, cambia
     // la cadena y la recarga sigue su curso.
+    FILA.mezcla = conOrden;
     const stamp = rows.map(r => [
       r.code, r.item_name, r.vendor, r.on_hand, r.suggested,
       r.value, r.order_override, r.par_adjusted_week,
       // Sin estos dos, asignar forma y tamaño no cambiaria la huella y
       // la recarga se saltaria entera: state.master se quedaria con los
       // valores viejos hasta recargar la pagina a mano.
-      r.bottle_size_ml, r.bottle_shape
+      r.bottle_size_ml, r.bottle_shape,
+      // Y sin éste, pasar un producto a otra orden en el teléfono no se
+      // vería en el escritorio: se podría pedir dos veces.
+      r.order_vendor
     ].join('')).sort().join('');
 
     if (stamp === _lastStamp && Array.isArray(state.master) && state.master.length) {

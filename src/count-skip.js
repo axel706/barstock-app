@@ -184,7 +184,7 @@
       // Los ajustes a mano eran de la orden de la semana pasada.
       if (IC.clearAllOrderOverrides) await IC.clearAllOrderOverrides();
       if (window.state && Array.isArray(window.state.master)) {
-        window.state.master = window.state.master.map(x => Object.assign({}, x, { orderOverride: '' }));
+        window.state.master = window.state.master.map(x => Object.assign({}, x, { orderOverride: '', orderVendor: '' }));
         if (typeof window.saveState === 'function') window.saveState();
       }
     } catch (e) {

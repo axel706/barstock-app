@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 267 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 268 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -252,6 +252,22 @@ app no lo enciende sola; se decide tras 4 lunes con conteo
 ya "viene" y saldría cero). Sin la 067 no pasa nada. No se aprende ni se
 juzga con semanas sin conteo a los siete días o cuya resta no cuadra.
 Prueba: `test-margen`.
+
+### Productos de otro proveedor en una orden
+
+Axel, 2026-12-28, lámina "Otro vendor en la orden", opción 1: el + de
+cualquier orden ofrece también lo de los demás ("Other vendors") y la línea
+va mezclada con las suyas, con su proveedor en color. `vendor` es de quién
+ES el producto y no cambia; `orderVendor` (`inventory_items.order_vendor`,
+migración 068, que corre Axel) es en la orden de quién VA esta semana.
+**Quien arme órdenes pregunta `ordenaA(r)` (order-math), no `r.vendor`**; y
+la sugerencia sigue saliendo de `r.vendor`, con su horario. Se mueve, no se
+copia (`moverALaOrden`, `devolverASuOrden`): está en una sola orden, y en la
+suya sale "On another vendor's order". Se vacía con `order_override`. Sin la
+columna `BarStockInventoryRow.mezcla` es false y todo sigue como antes. El
+código es de su proveedor: al CSV de LOOP sólo va lo de LOOP con número
+(`vaEnCsvDeLoop`; lo demás se avisa en Review) y el correo a otro va sin él.
+Prueba: `test-otro-vendor`.
 
 ### Faltan conteos: "Suggestions are less precise"
 
@@ -2220,7 +2236,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 265 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 268 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

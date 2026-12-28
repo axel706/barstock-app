@@ -136,7 +136,11 @@ function reconcileImportedState(raw){
       vendor: String(r?.vendor || inferVendor(r?.code) || 'UNKNOWN').trim().toUpperCase(),
       value: clampNonNegative(r?.value),
       toOrder: clampNonNegative(r?.toOrder),
-      orderOverride: (r?.orderOverride === '' || r?.orderOverride === null || r?.orderOverride === undefined) ? '' : clampNonNegative(r?.orderOverride)
+      orderOverride: (r?.orderOverride === '' || r?.orderOverride === null || r?.orderOverride === undefined) ? '' : clampNonNegative(r?.orderOverride),
+      // En la orden de quién va (068). Sin esto, al abrir la app y hasta que
+      // carga la nube, lo movido a otra orden salía en la de su proveedor:
+      // también lo ya mandado, que se podría pedir otra vez.
+      ...(r?.orderVendor ? { orderVendor: String(r.orderVendor).trim().toUpperCase() } : {})
     })).filter(r => r.itemNorm),
     noMatches: noMatches.map(r => ({ rawItem: String(r?.rawItem || r?.item || '').trim(), count: clampNonNegative(r?.count) })).filter(r => r.rawItem),
     orderHistory: orderHistory.map(order => ({

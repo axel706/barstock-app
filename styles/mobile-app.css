@@ -4926,6 +4926,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     background: rgba(255,255,255,.025); border-bottom: 1px solid rgba(255,255,255,.07);
   }
   .m-qk-res .s u { text-decoration: none; font-weight: 700; color: #c3d2e2; }
+  /* Lo mismo en el buscador del + de una orden (2026-12-28), y el nombre
+   * del proveedor en la línea que viene de otro: su color lo pone
+   * vendor-logo.js. */
+  .m-bus-g {
+    margin-top: 14px; padding: 0 4px 6px; font-size: var(--m-meta); font-weight: 800;
+    letter-spacing: .07em; text-transform: uppercase; color: #8fa3b8;
+  }
+  .m-bus-g:first-child { margin-top: 4px; }
+  .m-ord-aj { font-weight: 700; }
 
   /* La botella elegida, en lugar del buscador. */
   .m-qk-elegido {

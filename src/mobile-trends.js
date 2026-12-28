@@ -29,7 +29,9 @@
   const num = (x) => Number(x) || 0;
   const nombreLoc = () => (window.BARSTOCK_CONFIG && window.BARSTOCK_CONFIG.LOCATION_NAME) || '';
   const cantidad = (r) => (hay('getEffectiveOrder') ? num(window.getEffectiveOrder(r)) : num(r.toOrder));
-  const ajustable = (r) => (hay('supportsManualFinalOrder') ? !!window.supportsManualFinalOrder(r.vendor) : false);
+  // En la orden de quién va (order-math.ordenaA).
+  const orden = (r) => (hay('ordenaA') ? window.ordenaA(r) : r.vendor);
+  const ajustable = (r) => (hay('supportsManualFinalOrder') ? !!window.supportsManualFinalOrder(orden(r)) : false);
   const colocada = (r) => hay('isRowPlaced') && !!window.isRowPlaced(r);
 
   let _host = null, _tab = 'sube';
@@ -83,11 +85,11 @@
     if (!r) return { n: null, html: '' };
     const sg = S() && _listos.has(r.vendor) ? S().para(r) : null;
     const x = sg ? T().extraDe(r, sg) : null;
-    const v = esc(r.vendor || '');
+    const v = esc(orden(r) || '');
     const ya = (t) => '<div class="m-tr-ya">✓ ' + t + '</div>';
     if (!x || x.n == null) {
       if (S() && _listos.has(r.vendor) && S().ventana && !S().ventana(r.vendor)) {
-        return { n: null, html: '<div class="m-tr-no">No extra yet: ' + (v || 'its vendor') + ' has no delivery day in Settings.</div>' };
+        return { n: null, html: '<div class="m-tr-no">No extra yet: ' + (esc(r.vendor || '') || 'its vendor') + ' has no delivery day in Settings.</div>' };
       }
       return { n: null, html: '' };
     }

@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261228-112944",
+    "items": [
+      "Orders: add products from any vendor to any order",
+      "Each product is on one order only, never ordered twice",
+      "LOOP: Review lists the lines that are not in the CSV"
+    ]
+  },
+  {
     "build": "20261228-032348",
     "items": [
       "Orders: extra cushion adds only what really ran short",
@@ -210,13 +218,6 @@
     "items": [
       "Fix an invoice line right from its order",
       "Choose: only that line, or every invoice"
-    ]
-  },
-  {
-    "build": "20261220-121434",
-    "items": [
-      "Desktop Sent and Invoices cards match the phone",
-      "Desktop shows what's on the invoice, not the order"
     ]
   }
 ]
