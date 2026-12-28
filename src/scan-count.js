@@ -1168,6 +1168,7 @@
     if (window.BarStockCountSession) window.BarStockCountSession.resume();
     times = []; lastCode = ''; frames = 0; stats();
     loadLearned();   // sin await: que la camara no espere a la red
+    if (window.BarStockTamanos) window.BarStockTamanos.cargar();   // ni la lista a los tamaños
 
     // Las zonas igual: se pintan vacias y aparecen cuando llega la
     // lista. Esperarlas retrasaria el arranque de la camara por una tira

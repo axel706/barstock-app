@@ -99,6 +99,18 @@
   // pasa al contar por nombre, y es lo correcto.
   let _sizeMl = null;
   let _sizeAbrio = null;   // el del codigo que abrio el panel
+  // ── Los tamaños del producto (Axel, 2026-12-27, opción 1) ─────────
+  //
+  // Contando por NOMBRE no hay código que diga el tamaño, así que un
+  // Captain Morgan de 750 contaba como el litro que se ordena. Con dos
+  // tamaños o más sale una fila de botones (tamanos.js); con uno, nada.
+  //
+  // Cada botón guarda LO SUYO: 2 de litro, tocar 750, 1 de 750, y Next
+  // guarda las dos pasadas. Cambiar de botón no convierte lo que ya se
+  // puso ni lo borra: si no, contar los dos tamaños pedía salir, buscar
+  // el producto otra vez y entrar de nuevo, y él cuenta escribiendo
+  // porque es lo más rápido.
+  let _porTam = {};        // ml → { sealed, opens, active }: lo de los botones que NO se ven
   let _banked = 0;         // lo ya guardado en pasadas anteriores
   let _sheet = false;      // la hoja de detalle está abierta
 
@@ -175,6 +187,62 @@
     return _sealed + _opens.reduce((a, b) => a + b, 0);
   }
 
+  // ── Los botones de tamaño ────────────────────────────────────────────
+  // Los del producto más el que se está contando, si el código trajo uno
+  // que nadie había puesto. Menos de dos: no hay entre qué elegir.
+  function tamanos() {
+    const T = window.BarStockTamanos;
+    if (!T || !_row) return [];
+    const xs = T.de(_row).map(t => t.ml);
+    if (xs.length && !xs.includes(sizeOf(_row))) xs.push(sizeOf(_row));
+    return xs.length > 1 ? xs : [];
+  }
+  function sumaDe(d) { return (Number(d.sealed) || 0) + (d.opens || []).reduce((a, b) => a + (Number(b) || 0), 0); }
+  // Mililitros puestos en los otros botones, sin guardar todavía.
+  function mlOtrosTam() {
+    return Object.keys(_porTam).reduce((a, ml) => a + sumaDe(_porTam[ml]) * Number(ml), 0);
+  }
+  function tocarTam(ml) {
+    const ahora = sizeOf(_row);
+    if (ml === ahora) return;
+    // El campo de selladas puede tener el foco: su blur llega DESPUÉS de
+    // este toque y pondría su número en el tamaño nuevo.
+    const se = $('cpSealed');
+    if (se && document.activeElement === se) se.blur();
+    // Corrigiendo una pasada sí es cambiarle el tamaño: es la misma
+    // botella, que se había puesto con el tamaño equivocado.
+    if (_editIdx === null) {
+      _porTam[ahora] = { sealed: _sealed, opens: _opens.slice(), active: _active };
+      const d = _porTam[ml] || { sealed: 0, opens: [0], active: 0 };
+      delete _porTam[ml];
+      _sealed = d.sealed;
+      _opens = d.opens.length ? d.opens.slice() : [0];
+      _active = Math.max(0, Math.min(d.active, _opens.length - 1));
+    }
+    // El que se ordena se guarda como siempre, sin tamaño propio.
+    _sizeMl = ml === sizeOrden(_row) ? null : ml;
+    $('cpSub').innerHTML = subText(_row);
+    paintAll();
+  }
+  function paintTam() {
+    const host = $('cpTam');
+    if (!host) return;
+    const xs = tamanos();
+    host.hidden = !xs.length;
+    if (!xs.length) { host.innerHTML = ''; return; }
+    const ahora = sizeOf(_row), orden = sizeOrden(_row);
+    const delCodigo = _upc && _editIdx === null ? Number(_sizeAbrio) || 0 : 0;
+    host.innerHTML = `<div class="cp-tam-f" role="group" aria-label="Bottle size">${xs.map(ml => {
+      const n = _editIdx !== null ? 0 : ml === ahora ? total() : _porTam[ml] ? sumaDe(_porTam[ml]) : 0;
+      return `<button type="button" class="cp-tam-b${ml === ahora ? ' on' : ''}" data-tam="${ml}" aria-pressed="${ml === ahora}">
+        ${ml === delCodigo ? '<i class="ti ti-barcode" aria-hidden="true"></i>' : ''}<b>${esc(fmtSize(ml))}</b>${n ? `<span>${esc(fmtNum(n))}</span>` : ''}</button>`;
+    }).join('')}</div>
+      <div class="cp-tam-n">${ahora === orden ? 'The size you order.'
+        : (ahora === delCodigo ? 'The barcode says <b>' + esc(fmtSize(ahora)) + '</b>. It' : 'Each one') +
+          ' counts as <b>' + esc(fmtNum(ahora / orden)) + '</b> of a ' + esc(fmtSize(orden)) + '.'}</div>`;
+    host.querySelectorAll('[data-tam]').forEach(b => { b.onclick = () => tocarTam(Number(b.dataset.tam)); });
+  }
+
   // La línea bajo el nombre. Estaba escrita dentro de open(), y al poder
   // cambiar la silueta sin cerrar el panel había que poder rehacerla: si
   // se cambia el tamaño de 750 a 1000, la cabecera tiene que decirlo sin
@@ -198,6 +266,8 @@
     } else if (_again) {
       tail = ' · <b class="cp-again">scan ' + (passes().length + 1) + '</b>';
     }
+    // Con los botones de tamaño a la vista, decirlo otra vez aquí sobra.
+    if (tamanos().length) return (esc(was) + tail).replace(/^ · /, '');
     return size + esc(was) + tail;
   }
 
@@ -255,6 +325,7 @@
           <div class="cp-sub" id="cpSub"></div>
         </div>
       </div>
+      <div class="cp-tam" id="cpTam" hidden></div>
 
       <!-- ── La botella manda ────────────────────────────────────────
            Esta pantalla se abre una vez por artículo: en un conteo
@@ -377,6 +448,7 @@
       // No se repinta el campo mientras se escribe —eso movería el
       // cursor—, solo lo que depende de el.
       paintTotales();
+      paintTam();
     };
 
     // Vacío es cero, no "sin valor". Y Enter cierra el teclado en vez de
@@ -427,7 +499,8 @@
         if (nuevoRow && window.BarStockCountPanel) {
           setTimeout(() => open(nuevoRow, _onNext, null), 60);
         }
-      }, _sizeMl);
+        // El tamaño del CÓDIGO, no el del botón que se esté mirando.
+      }, _sizeAbrio);
     };
   }
 
@@ -509,13 +582,19 @@
     if (_editIdx !== null) { const p = passes()[_editIdx]; return (p && p.zona) || ''; }
     return Z.paraPasada() || '';
   }
+  //
+  // Con varios tamaños, sólo las de ESTE: el 0.40 de la botella de litro
+  // sobre la de 750 es la marca de otra botella (marcas-zona.deTamano).
   function marcas() {
     const z = zonaDe(), M = window.BarStockMarcasZona;
+    const varios = tamanos().length > 0 && M && M.deTamano;
+    const suyas = (xs) => varios ? M.deTamano(_row.item, xs, _row.lastOpens, sizeOf(_row), sizeOrden(_row)) : xs;
     if (z === null || !M) {
-      const n = Number(_row && Array.isArray(_row.lastOpens) ? _row.lastOpens[_active] : null);
+      const xs = varios ? suyas(_row && _row.lastOpens) : (_row && _row.lastOpens);
+      const n = Number(Array.isArray(xs) ? xs[_active] : null);
       return isFinite(n) && n > 0 ? [redondearAPaso(n)] : [];
     }
-    return M.de(_row.item, z, _row.lastOpens).map(redondearAPaso).filter(n => n > 0);
+    return suyas(M.de(_row.item, z, _row.lastOpens)).map(redondearAPaso).filter(n => n > 0);
   }
   // Con cual se compara la botella activa: la marca mas cercana que no
   // sea ya de otra botella de esta zona puesta en ese mismo nivel. Con una
@@ -524,7 +603,7 @@
     if (ms.length < 2) return ms.length ? ms[0] : null;
     const libres = ms.slice(), z = zonaDe();
     const otras = _opens.filter((_, i) => i !== _active);
-    passes().forEach((p, i) => { if (i !== _editIdx && (p.zona || '') === z) otras.push(...(p.opens || [])); });
+    passes().forEach((p, i) => { if (i !== _editIdx && (p.zona || '') === z && passSize(p) === sizeOf(_row)) otras.push(...(p.opens || [])); });
     for (const o of otras) { const i = libres.indexOf(redondearAPaso(o)); if (i >= 0 && libres.length > 1) libres.splice(i, 1); }
     return libres.reduce((a, b) => (Math.abs(b - frac) < Math.abs(a - frac) ? b : a));
   }
@@ -755,6 +834,7 @@
     if (se && document.activeElement !== se) se.value = String(_sealed);
 
     paintTotales();
+    paintTam();
     paintOpens();
     if (_sheet) paintSheet();
   }
@@ -774,7 +854,7 @@
     // se ordenan— 2.625, no 3. El numero grande va en la unidad del
     // inventario y los ml quedan debajo, que es donde se comprueba.
     const orden = sizeOrden(_row);
-    const mlOtras = mlGuardados();
+    const mlOtras = mlGuardados() + mlOtrosTam();
     const mlAhora = total() * sizeOf(_row);
     const mlGran  = mlOtras + mlAhora;
     const gran    = orden ? mlGran / orden : 0;
@@ -784,9 +864,11 @@
 
     // Los ml solo aparecen cuando hay mas de un formato en juego. Con
     // todo del mismo tamaño no aportan nada y solo roban sitio.
-    const mezcla = passes().some(p => passSize(p) !== orden) || sizeOf(_row) !== orden;
+    // Con los botones de tamaño se dice de qué son las botellas del total:
+    // "2.15 bottles of 1 L" se contrasta con el estante; "2,150 ml", no.
+    const mezcla = passes().some(p => passSize(p) !== orden) || sizeOf(_row) !== orden || mlOtrosTam() > 0;
     const mlEl = $('cpMl');
-    if (mlEl) mlEl.textContent = (mezcla && mlGran) ? fmtMl(mlGran) : '';
+    if (mlEl) mlEl.textContent = !(mezcla && mlGran) ? '' : tamanos().length ? 'bottles of ' + fmtSize(orden) : fmtMl(mlGran);
 
     // ── El total como puerta ───────────────────────────────────────────
     //
@@ -903,6 +985,7 @@
     _sizeMl = Number(p.sizeMl) || null;
     if (!_opens.length) _opens = [0];
     _active = 0;
+    _porTam = {};
     closeSheet();
     $('cpSub').innerHTML = subText(_row);
     $('cpPanel').classList.add('cp-fixing-on');
@@ -936,6 +1019,7 @@
     _sealed = 0;
     _opens = [0];
     _active = 0;
+    _porTam = {};
     // Al salir de corregir se vuelve al tamaño con el que se abrio el
     // panel —el del codigo escaneado—, no al de la pasada que se estaba
     // tocando.
@@ -967,6 +1051,7 @@
     // El tamaño del codigo escaneado. Sin el manda el del producto.
     _sizeMl = Number(sizeMl) || null;
     _sizeAbrio = _sizeMl;
+    _porTam = {};
     _active = -1;
 
     // El panel SIEMPRE abre en blanco, haya o no conteo previo. Lo ya
@@ -1010,6 +1095,14 @@
 
     // Lo de la semana pasada por zona se lee una vez, con el primer
     // producto. Al llegar se repinta, salvo a mitad de un arrastre.
+    // Los tamaños salen de lo último leído; si acaba de cambiar algo, al
+    // llegar aparece la fila. No se espera: abrir tiene que ser inmediato.
+    const T = window.BarStockTamanos;
+    if (T) { const de = JSON.stringify(tamanos()); T.cargar().then(() => {
+      if (_row !== row || _dragging || JSON.stringify(tamanos()) === de) return;
+      $('cpSub').innerHTML = subText(_row); paintAll();
+    }); }
+
     const M = window.BarStockMarcasZona, Z = window.BarStockZones;
     if (M && Z) M.preparar().then(hay => { if (hay && _row && !_dragging && $('cpPanel').classList.contains('on')) paintBottle(); });
   }
@@ -1025,15 +1118,21 @@
         // abrir un producto, mirarlo y dar Next no lo marca como contado.
         // La zona activa del escaner. Vacia si la funcion esta apagada,
         // y entonces la pasada se guarda sin zona, como siempre.
-        const Z = window.BarStockZones;
-        S().addPass(_row.item, _sealed, _opens, _sizeMl, Z ? Z.paraPasada() : '');
+        const Z = window.BarStockZones, zona = Z ? Z.paraPasada() : '';
+        // Lo de los otros tamaños primero, cada uno en su pasada: las que
+        // están vacías no dejan rastro.
+        for (const ml of Object.keys(_porTam)) {
+          const d = _porTam[ml];
+          S().addPass(_row.item, d.sealed, d.opens, Number(ml) === sizeOrden(_row) ? null : Number(ml), zona);
+        }
+        S().addPass(_row.item, _sealed, _opens, _sizeMl, zona);
       }
     }
     closeSheet();
     $('cpPanel').classList.remove('on');
     $('cpPanel').classList.remove('cp-fixing-on');
     const cb = _onNext;
-    _row = null; _onNext = null; _upc = null; _editIdx = null; _sizeMl = null;
+    _row = null; _onNext = null; _upc = null; _editIdx = null; _sizeMl = null; _porTam = {};
     if (cb) cb(save);
   }
 
@@ -1041,7 +1140,7 @@
     const el = $('cpPanel');
     if (el) { el.classList.remove('on'); el.classList.remove('cp-fixing-on'); }
     closeSheet();
-    _row = null; _onNext = null; _upc = null; _editIdx = null; _sizeMl = null;
+    _row = null; _onNext = null; _upc = null; _editIdx = null; _sizeMl = null; _porTam = {};
   }
 
   // Ya lo cubre el observador del visor, pero esto repinta la silueta

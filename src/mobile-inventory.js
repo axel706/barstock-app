@@ -117,6 +117,58 @@
       <i class="ti ti-chevron-right" aria-hidden="true"></i>`;
   }
 
+  // ── La caja "Sizes" (Axel, 2026-12-27, opción 1) ─────────────────────
+  //
+  // Los tamaños en que viene el producto, para escogerlos al contar. El
+  // que se ordena sale primero y se cambia arriba, en Bottle: hay un solo
+  // sitio donde se cambia. Los demás se añaden y se quitan aquí y se
+  // guardan al tocarlos, como la botella, no con Save. Uno que vino de su
+  // código de barras no lleva ✕: se quitaría aquí y volvería a salir.
+  //
+  // Sin la tabla (migración 065) la caja no existe (tamanos.js).
+  function cajaTamanos(r, abierta) {
+    const T = window.BarStockTamanos;
+    if (!T || !T.hay() || !(num(r.bottleSizeMl) > 0)) return '';
+    const base = num(r.bottleSizeMl), xs = T.de(r), ya = xs.map(t => t.ml);
+    return `<fieldset class="m-ed-caja m-tam">
+      <legend class="m-ed-lab">Sizes</legend>
+      ${xs.map(t => `<div class="m-tam-f"><b>${esc(T.txt(t.ml))}</b>
+        <span>${t.orden ? '<em>You order this one</em>' : 'Counts as ' + esc(String(T.vale(t.ml, base))) + ' of a ' + esc(T.txt(base))}${
+          t.codigo ? '<small>From its barcode</small>' : ''}</span>
+        ${t.puesto && !t.codigo ? `<button type="button" class="m-tam-x" data-tamx="${t.ml}" aria-label="Remove ${esc(T.txt(t.ml))}"><i class="ti ti-x" aria-hidden="true"></i></button>` : ''}</div>`).join('')}
+      ${abierta ? `<div class="m-tam-l">${T.LISTA.filter(ml => !ya.includes(ml)).map(ml =>
+          `<button type="button" class="m-tam-c" data-tam="${ml}">${esc(T.txt(ml))}</button>`).join('')}</div>`
+        : '<button type="button" class="m-tam-mas" id="miTamMas"><i class="ti ti-plus" aria-hidden="true"></i>Add a size</button>'}
+      <div class="m-nerr" id="miTamErr"></div>
+    </fieldset>`;
+  }
+  function engancharTamanos(host, r, sigue) {
+    const T = window.BarStockTamanos;
+    if (!host || !T) return;
+    let abierta = false, ocupado = false;
+    const pintar = () => {
+      host.innerHTML = cajaTamanos(r, abierta);
+      const mas = host.querySelector('#miTamMas');
+      if (mas) mas.onclick = () => { abierta = true; pintar(); };
+      const hacer = async (fn) => {
+        if (ocupado) return;
+        ocupado = true;
+        let mal = '';
+        try { await fn(); abierta = false; } catch (e) { mal = String((e && e.message) || e); }
+        ocupado = false;
+        if (!sigue()) return;
+        pintar();
+        const er = host.querySelector('#miTamErr');
+        if (er && mal) er.textContent = 'Not saved: ' + mal;
+      };
+      host.querySelectorAll('[data-tam]').forEach(b => { b.onclick = () => hacer(() => T.agregar(r.item, Number(b.dataset.tam))); });
+      host.querySelectorAll('[data-tamx]').forEach(b => { b.onclick = () => hacer(() => T.quitar(r.item, Number(b.dataset.tamx))); });
+    };
+    pintar();
+    T.cargar(true).then(() => { if (sigue() && !ocupado && !abierta) pintar(); });
+    return pintar;
+  }
+
   function parDe(r) {
     const m = window.parAdjustments;
     if (!m || !m.size) return null;
@@ -644,6 +696,8 @@
           <button type="button" class="m-botrow" id="miBottle">${filaBotella(r)}</button>
         </fieldset>
 
+        <div id="miTam"></div>
+
         <!-- Las últimas semanas (Axel, 2026-11-13, opción C): para decidir
              el par. Se llena después, sin esperar a la consulta; sin
              historia, no sale. -->
@@ -770,9 +824,12 @@
       BP.open(r, () => {
         const f = q('#miBottle');
         if (f) f.innerHTML = filaBotella(r);
+        if (repintarTam && q('#miTam')) repintarTam();
         pintarHero(p);
       });
     };
+
+    const repintarTam = engancharTamanos(q('#miTam'), r, () => !!q('#miTam'));
 
     pintarSemanasEd(q('#miSem'), r, p, () => Number(q('#miPar').value) || 0);
 

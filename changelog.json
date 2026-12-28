@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261227-203116",
+    "items": [
+      "Counts: pick the size when a product comes in two sizes",
+      "Both sizes add up to one count, by name or by barcode",
+      "Shows up once sizes are turned on for your account"
+    ]
+  },
+  {
     "build": "20261227-145222",
     "items": [
       "Last week vs this order opens and closes with a tap",
@@ -206,13 +214,6 @@
     "build": "20261219-122321",
     "items": [
       "Locations: big Net sales figures show in full"
-    ]
-  },
-  {
-    "build": "20261218-231716",
-    "items": [
-      "Sent and Invoices show which invoice goes with which order",
-      "An order can take several invoices: Add invoices"
     ]
   }
 ]
