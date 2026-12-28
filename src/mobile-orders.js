@@ -1710,8 +1710,13 @@
       // que decide cómo se guarda una orden en este teléfono.
       if (_extra) Object.assign(orden, _extra);
 
+      // Lo que la app sugería, antes de que esta orden cuente como "viene".
+      const G = window.BarStockSugeridoGuardado, sugeria = G ? G.foto(orden) : null;
+
       try {
         await alMenos(PASO_MS, window.persistOrderToSupabase(orden));
+        // Ya guardada: se apunta sin esperarlo (sugerido-guardado.js).
+        if (sugeria) G.guardar(sugeria);
 
         // Una orden rápida (una compra en la tienda) también suma a lo
         // pedido, a la semana en que se compró (Axel, 2026-12-11): lo

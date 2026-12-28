@@ -447,6 +447,10 @@
   "v": "mz2",
   "h": "7c57cd76d0faa566"
  },
+ "src/margen.js": {
+  "v": "mg1",
+  "h": "25ac3296f4d33dba"
+ },
  "src/marginedge-connect.js": {
   "v": "mec9",
   "h": "66d2922881356ee6"
@@ -524,8 +528,8 @@
   "h": "f0a5f0ca9dfc93d8"
  },
  "src/mobile-orders.js": {
-  "v": "m68",
-  "h": "32fb2aae882a0701"
+  "v": "m69",
+  "h": "df695c593b454ead"
  },
  "src/mobile-pouriq.js": {
   "v": "mpq6",
@@ -656,8 +660,8 @@
   "h": "01ee023ea4c084e0"
  },
  "src/par-intelligence.js": {
-  "v": "llego1",
-  "h": "7547f7deee73b508"
+  "v": "marg2",
+  "h": "fe76cc3fadb0ea55"
  },
  "src/par-paso.js": {
   "v": "pp1",
@@ -684,8 +688,8 @@
   "h": "a939cd4f945d2119"
  },
  "src/place-order.js": {
-  "v": "po2",
-  "h": "5dbcb4bf230dbb04"
+  "v": "po3",
+  "h": "b4df815d6a7f6a03"
  },
  "src/pour-iq-chip.js": {
   "v": "2",
@@ -724,8 +728,8 @@
   "h": "74c28e8244ffdb29"
  },
  "src/ritmo.js": {
-  "v": "rt1",
-  "h": "9a8a232ab9d6b988"
+  "v": "rt2",
+  "h": "3eb8ade6c202afb3"
  },
  "src/run-out.js": {
   "v": "ro16",
@@ -792,8 +796,12 @@
   "h": "c33a2c68133baf7a"
  },
  "src/sugerencia.js": {
-  "v": "sg11",
-  "h": "850dd8680acb919d"
+  "v": "sg12",
+  "h": "93f094de19159f5c"
+ },
+ "src/sugerido-guardado.js": {
+  "v": "sgu2",
+  "h": "73f1bb83949c51b9"
  },
  "src/sugerido.js": {
   "v": "su2",

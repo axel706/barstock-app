@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-032348",
+    "items": [
+      "Orders: extra cushion adds only what really ran short",
+      "Bottles bought just in case don't raise the next order"
+    ]
+  },
+  {
     "build": "20261228-014019",
     "items": [
       "Pour·IQ: bottles that never arrived no longer raise pars",
@@ -210,12 +217,6 @@
     "items": [
       "Desktop Sent and Invoices cards match the phone",
       "Desktop shows what's on the invoice, not the order"
-    ]
-  },
-  {
-    "build": "20261219-140406",
-    "items": [
-      "Invoices cards look like Sent: same size, in words"
     ]
   }
 ]

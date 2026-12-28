@@ -14,7 +14,8 @@
   //   2. Más reserva en lo que se quedó corto: un producto que hubo que
   //      comprar entre órdenes porque no llegaba al camión de su
   //      proveedor (compras[].motivo = 'no_alcanzaba') lleva en la orden
-  //      de ESE proveedor lo que faltó de media cada vez.
+  //      de ESE proveedor lo que faltó de media cada vez (lo que faltó, no
+  //      lo que se compró: 2026-12-28).
   //   3. Busy weeks: semanas que se espera vender más (migración 059).
   //      Una orden que tiene que durar a través de una lleva lo
   //      proporcional: días dentro / 7 × lo de una semana × el %. Después
@@ -104,41 +105,55 @@
   //
   // De compras[] del perfil: lo que se compró entre órdenes y, sin
   // comprarlo, no llegaba al camión de su proveedor (`casa`). Sólo las
-  // últimas 8 semanas (lo que mira el perfil). Lo de más es lo que se
-  // compró de media cada vez que faltó: "faltaron 2" → "+ 2".
-  // → Map(nombre normalizado → { n, veces, unidades, ultima: { d, cant } })
+  // últimas 8 semanas (lo que mira el perfil).
+  //
+  // Lo de más es lo que FALTÓ de media cada vez, no lo que se compró
+  // (Axel, 2026-12-28, con Tito's: 4 que había + 8 de la orden, compró 6
+  // en la tienda y "de esas 6 extras que traje sólo usé 1.3"). Antes
+  // sumaba las 6 y la orden siguiente salía inflada ocho semanas: en
+  // Crown, 98 botellas compradas en 34 veces cuando faltaban unas 34.
+  //
+  // Lo que faltó sale de `quedaria` (057): lo que habría quedado al llegar
+  // el camión sin esa compra. Por debajo de cero, eso faltó, y nunca más
+  // de lo que se compró. Entre 0 y 1 se compró por si acaso ("no
+  // alcanzaba" es menos de una botella): no faltó nada, pero esa vez SÍ
+  // cuenta en la media, porque es una orden que llegó.
+  // → Map(nombre normalizado → { n, veces, unidades, ultima: { d, cant, falto } }),
+  //   sólo con lo que faltó de verdad alguna vez. `veces` y `ultima`, las
+  //   de esas veces; `unidades`, lo que faltó en total.
+  const falto = (c) => (c.quedaria == null || !(Number(c.quedaria) < 0) ? 0 : Math.min(Number(c.cant) || 0, -Number(c.quedaria)));
   function colchonExtra(p, vendor, ahora) {
-    const out = new Map();
+    const todo = new Map(), out = new Map();
     const desde = masDias(diaNY(ahora), -56);
     for (const c of (p && p.compras) || []) {
       if (!c || c.motivo !== 'no_alcanzaba' || prov(c.casa) !== prov(vendor) || !c.d || String(c.d) < desde) continue;
-      const k = norm(c.producto);
-      const x = out.get(k) || { veces: 0, unidades: 0, dias: new Set(), ultima: null };
-      const cant = Number(c.cant) || 0;
-      x.unidades += cant;
-      x.dias.add(String(c.d));
-      if (!x.ultima || String(c.d) > x.ultima.d) x.ultima = { d: String(c.d), cant };
-      else if (String(c.d) === x.ultima.d) x.ultima.cant += cant;
-      out.set(k, x);
+      const k = norm(c.producto), d = String(c.d);
+      if (!todo.has(k)) todo.set(k, new Map());
+      const dias = todo.get(k), x = dias.get(d) || { d, cant: 0, falto: 0 };
+      x.cant += Number(c.cant) || 0;
+      x.falto += falto(c);
+      dias.set(d, x);
     }
-    for (const [k, x] of out) {
-      x.veces = x.dias.size;
-      delete x.dias;
-      x.n = Math.max(1, Math.ceil(x.unidades / x.veces - 1e-6));
-      out.set(k, x);
+    for (const [k, dias] of todo) {
+      const cortas = [...dias.values()].filter(x => x.falto > 0).sort((a, b) => (a.d < b.d ? -1 : 1));
+      if (!cortas.length) continue;
+      const unidades = cortas.reduce((t, x) => t + x.falto, 0);
+      out.set(k, { n: Math.ceil(unidades / dias.size - 1e-6), veces: cortas.length, unidades, ultima: cortas[cortas.length - 1] });
     }
     return out;
   }
   // "Extra cushion: it ran short before the last Southern order arrived.
-  // 2 were bought between orders on Wed Dec 9."
+  // About 1.3 were missing, and 6 were bought between orders on Wed Dec 9."
   function textoColchon(x, vendor) {
     if (!x) return '';
     const v = String(vendor || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
     const cuando = x.veces > 1
-      ? 'it ran short ' + x.veces + ' times before its ' + v + ' order arrived. The last time, '
-      : 'it ran short before the last ' + v + ' order arrived. ';
-    const n = Math.round(x.ultima.cant * 10) / 10;
-    return 'Extra cushion: ' + cuando + n + (n === 1 ? ' was' : ' were') + ' bought between orders on ' + diaLargo(x.ultima.d) + '.';
+      ? 'it ran short ' + x.veces + ' times before its ' + v + ' order arrived. The last time, about '
+      : 'it ran short before the last ' + v + ' order arrived. About ';
+    const uno = (n) => Math.max(0.1, Math.round(n * 10) / 10);
+    const f = uno(x.ultima.falto), n = uno(x.ultima.cant);
+    return 'Extra cushion: ' + cuando + f + (f === 1 ? ' was' : ' were') + ' missing, and ' + n + (n === 1 ? ' was' : ' were') +
+      ' bought between orders on ' + diaLargo(x.ultima.d) + '.';
   }
 
   // ── 4. Fuera del ciclo (Pour·IQ) ────────────────────────────────────

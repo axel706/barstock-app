@@ -69,7 +69,11 @@
         throw new Error('persistOrderToSupabase unavailable');
       }
 
+      // Lo que la app sugería, antes de que esta orden cuente como "viene".
+      const G = window.BarStockSugeridoGuardado, sugeria = G ? G.foto(order) : null;
       await window.persistOrderToSupabase(order);
+      // Ya guardada: se apunta sin esperarlo (sugerido-guardado.js).
+      if (sugeria) G.guardar(sugeria);
 
       // Par Intelligence — update ordered qty in snapshot
       if (window.BarStockParIntelligence) {

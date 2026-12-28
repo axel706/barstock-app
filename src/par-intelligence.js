@@ -326,6 +326,11 @@
     return { avg: m, stdDev: Math.sqrt(v), n: semanas.length };
   }
 
+  // Lo usado semana a semana, de la más vieja a la más nueva: [[lunes, n]].
+  // Lo mismo que promedia ewmaStats, para quien aprende del error de cada
+  // semana y no sólo de la media (margen.js). Sin leer nada más.
+  const porSemana = (m) => (m ? Array.from(m).sort((a, b) => (a[0] < b[0] ? -1 : 1)) : []);
+
   function usedOf(r) {
     // Sin lo pedido que nunca llegó (uso-llegado.js).
     if (r.usado_llegado != null) return Number(r.usado_llegado);
@@ -343,6 +348,10 @@
   async function runCycle(master) {
     await completeSnapshot(master);
     await saveSnapshot(master);
+    // ¿Acertó lo que se sugirió? Un rato después y sin esperarlo: el conteo
+    // no depende de esto (sugerido-guardado.js, 2026-12-28).
+    const G = window.BarStockSugeridoGuardado;
+    if (G) G.trasConteo();
   }
 
 
@@ -611,7 +620,7 @@
         const orderedMap = orderedByItem.get(k);
 
         if (!weekMap || weekMap.size < 4) {
-          results.set(k, { status: 'observing', normalWeeks: weekMap?.size || 0 });
+          results.set(k, { status: 'observing', normalWeeks: weekMap?.size || 0, semanas: porSemana(weekMap) });
           continue;
         }
 
@@ -624,6 +633,7 @@
             results.set(k, {
               status: 'never_ordered',
               normalWeeks: weekMap.size,
+              semanas: porSemana(weekMap),
               currentSuggested: current
             });
             continue;
@@ -705,6 +715,7 @@
         results.set(k, {
           status: 'active',
           normalWeeks: weekMap.size,
+          semanas: porSemana(weekMap),
           avgUsed: Math.round(avgUsed * 10) / 10,
           avgHistorical: Math.round(avgHistorical * 10) / 10,
           suggestedOptimal,
