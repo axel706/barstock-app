@@ -67,6 +67,7 @@
   // `used` calculado antes de una corrección manual, y el valor bueno se
   // reconstruye desde on_hand_end_adjusted.
   function usedOf(r) {
+    if (r.usado_llegado != null) return Number(r.usado_llegado);   // uso-llegado.js
     const adj = r.on_hand_end_adjusted;
     if (adj !== null && adj !== undefined && r.on_hand_start !== null && r.on_hand_start !== undefined) {
       return Number(r.on_hand_start || 0) + Number(r.ordered || 0) - Number(adj);
@@ -139,6 +140,7 @@
                    '. Sin el, la pantalla de cierre dira que es la primera semana.');
     }
 
+    if (window.BarStockUsoLlegado) filas = await window.BarStockUsoLlegado.corregir(filas);
     const porItem = {};
     for (const r of filas) {
       const k = r.item_name;

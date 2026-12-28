@@ -72,7 +72,7 @@
         '&item_name=eq.' + encodeURIComponent(item) +
         '&is_event_week=eq.false&used=not.is.null' +
         '&order=week_start.desc&limit=' + n +
-        '&select=week_start,used,on_hand_start,ordered,on_hand_end_adjusted',
+        '&select=item_name,week_start,used,on_hand_start,ordered,on_hand_end_adjusted',
         { headers: cab(key) });
       if (!res.ok) return [];
       filas = await res.json();
@@ -81,6 +81,8 @@
       return [];
     }
     if (!Array.isArray(filas)) return [];
+    // Lo pedido que nunca llegó no se usó: el mismo número de Pour·IQ.
+    if (window.BarStockUsoLlegado) filas = await window.BarStockUsoLlegado.corregir(filas);
 
     // Si alguien corrigió el conteo de cierre de esa semana, el consumo
     // se recalcula: lo que había + lo que entró - lo corregido. Sin
@@ -95,6 +97,7 @@
   // allí aparte, la gráfica y la herramienta acabarían diciendo dos
   // consumos distintos del mismo producto.
   function usadoDe(x) {
+    if (x.usado_llegado != null) return Math.max(0, Number(x.usado_llegado));
     const adj = x.on_hand_end_adjusted;
     const usado = (adj !== null && adj !== undefined && x.on_hand_start !== null)
       ? Number(x.on_hand_start || 0) + Number(x.ordered || 0) - Number(adj)

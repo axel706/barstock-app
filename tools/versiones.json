@@ -124,8 +124,8 @@
   "h": "9817c7b2c12684f2"
  },
  "src/count-insight.js": {
-  "v": "cnt16",
-  "h": "3ca4418095221e9c"
+  "v": "cnt17",
+  "h": "45fb0892b5a79db9"
  },
  "src/count-loading.js": {
   "v": "1",
@@ -396,8 +396,8 @@
   "h": "ba1cbc291ad3324d"
  },
  "src/item-info.js": {
-  "v": "1",
-  "h": "311966f7548eb415"
+  "v": "2",
+  "h": "6d422245df998d12"
  },
  "src/item-save.js": {
   "v": "5",
@@ -424,8 +424,8 @@
   "h": "5553ac0c221b7938"
  },
  "src/live-stock.js": {
-  "v": "ls12",
-  "h": "602d591375a5113c"
+  "v": "ls14",
+  "h": "c86108adc78bacd1"
  },
  "src/locaciones-hoy.js": {
   "v": "lh6",
@@ -656,8 +656,8 @@
   "h": "01ee023ea4c084e0"
  },
  "src/par-intelligence.js": {
-  "v": "tienda7",
-  "h": "11e4a3c6a6c07864"
+  "v": "llego1",
+  "h": "7547f7deee73b508"
  },
  "src/par-paso.js": {
   "v": "pp1",
@@ -700,8 +700,8 @@
   "h": "76b2c954c7070584"
  },
  "src/product-weeks.js": {
-  "v": "pw3",
-  "h": "f98a317be43d5800"
+  "v": "pw4",
+  "h": "11bf71897d30f840"
  },
  "src/qrcode.js": {
   "v": "qr1",
@@ -728,8 +728,8 @@
   "h": "9a8a232ab9d6b988"
  },
  "src/run-out.js": {
-  "v": "ro14",
-  "h": "4cb0855eb313b23b"
+  "v": "ro16",
+  "h": "9e34c41bce7a0a51"
  },
  "src/running-out.js": {
   "v": "rof6",
@@ -744,8 +744,8 @@
   "h": "d659db8254cd3a0a"
  },
  "src/semana-orden.js": {
-  "v": "so7",
-  "h": "b0c7e9e8dda58d52"
+  "v": "so8",
+  "h": "dda056723bc45ede"
  },
  "src/sesion-rest.js": {
   "v": "sr2",
@@ -844,8 +844,8 @@
   "h": "441ca7f6bf464f01"
  },
  "src/toast-usage.js": {
-  "v": "tu14",
-  "h": "a80a1a8f33733ca5"
+  "v": "tu16",
+  "h": "b6d30b255c2e1b1d"
  },
  "src/toast-wine-panel.js": {
   "v": "twp1",
@@ -878,6 +878,10 @@
  "src/update-anim.js": {
   "v": "upd8",
   "h": "69d5be60acbf6cf1"
+ },
+ "src/uso-llegado.js": {
+  "v": "ul3",
+  "h": "501654244c398b77"
  },
  "src/utiles.js": {
   "v": "2",

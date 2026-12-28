@@ -327,6 +327,8 @@
   }
 
   function usedOf(r) {
+    // Sin lo pedido que nunca llegó (uso-llegado.js).
+    if (r.usado_llegado != null) return Number(r.usado_llegado);
     const adj = r.on_hand_end_adjusted;
     if (adj !== null && adj !== undefined && r.on_hand_start !== null && r.on_hand_start !== undefined) {
       return Number(r.on_hand_start || 0) + Number(r.ordered || 0) - Number(adj);
@@ -546,9 +548,14 @@
       const { url, key } = getConfig();
       // on_hand_end se trae para detectar quiebres: una semana que cerro en
       // cero es una semana en la que te quedaste sin producto.
-      const allRows = await fetchAllSnapshotRows(
+      const leidas = await fetchAllSnapshotRows(
         `${url}/rest/v1/inventory_snapshots?location_id=eq.${locationId}&is_event_week=eq.false&used=not.is.null&select=id,item_name,code,used,week_start,on_hand_end,on_hand_start,ordered,on_hand_end_adjusted`
       );
+
+      // Lo pedido que nunca llegó no es uso (Axel, 2026-12-28): 24 Triple
+      // Sec que no vinieron subían su meta de 22 a 39.
+      const UL = window.BarStockUsoLlegado;
+      const allRows = UL ? await UL.corregir(leidas) : leidas;
 
       // Group by item
       const byItem = new Map();
