@@ -112,6 +112,25 @@ console.log('2 · de vuelta a la suya');
   prueba('elegida en su propia orden, vuelve', w.de('Pinot Noir').orderVendor === '' && /Pinot Noir:8/.test(w.orden('WINE MERCHANT')));
 }
 
+console.log('2 · al abrir la app, antes de que cargue la nube');
+{
+  // Lo guardado en el teléfono, leído por el state.js de verdad.
+  const abrir = (guardado) => {
+    const w = app(); delete w.state;
+    w.clampNonNegative = (v) => Math.max(0, w.parseNum(v)); w.inferVendor = () => 'UNKNOWN'; w.navigator = { userAgent: 'iPhone' };
+    w.localStorage = { getItem: (k) => (/^crown_inventory_v14_/.test(k) ? guardado : null), setItem() {}, removeItem() {} };
+    vm.runInContext(leer('src/state.js'), w);
+    return w;
+  };
+  const w = app();
+  w.moverALaOrden(w.i('Pinot Noir'), 'LOOP', 6);
+  let a = abrir(JSON.stringify(w.state));
+  igual('lo movido sigue en la orden de LOOP, con su cantidad', [a.orden('LOOP'), a.orden('WINE MERCHANT')], ["Tito's:5,Triple Sec:4,Pinot Noir:6", '']);
+  w.mandar('LOOP'); a = abrir(JSON.stringify(w.state));
+  igual('y ya mandado, no sale por pedir en ninguna', [a.orden('LOOP'), a.orden('WINE MERCHANT')], ['', '']);
+  prueba('lo que no se movió se guarda como siempre', !('orderVendor' in a.de('Campari')));
+}
+
 console.log('3 · la orden, en teléfono y escritorio');
 {
   const w = app({ mas: ['mobile-orders'] });
@@ -141,6 +160,7 @@ console.log('3 · la orden, en teléfono y escritorio');
   prueba('lo ya mandado, con quien sea, no se ofrece', b && !b.productos.includes('Pinot Noir') && !b.productos.includes("Tito's"), b && b.productos);
   const s = sin(leer('src/add-to-order.js'));
   prueba('el recuadro del escritorio: los mismos dos grupos, y mueve en vez de copiar', /'Other vendors'/.test(s) && /if \(llevar\) window\.moverALaOrden\(_sel, v, qty\)/.test(s));
+  prueba('sin la columna, el recuadro nunca mueve: ni si el proveedor cambia con él abierto', /lleva = r && mezcla\(\) &&/.test(s) && /llevar = mezcla\(\) &&/.test(s));
   prueba('Export y la orden de la semana miran en qué orden va', /ordenaA\(r\)===activeVendorTab/.test(leer('src/vendor-panel.js')) && w.getWeeklyOrderSections().find(x => x.vendor === 'LOOP').items.some(x => x.item === 'Pinot Noir'));
 }
 

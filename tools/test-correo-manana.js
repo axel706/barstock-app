@@ -85,6 +85,15 @@ async function llamar(o) {
   return res;
 }
 
+// Un reloj fijo. Los lunes el correo hace una cosa más (refresca Trends con la
+// semana recién cerrada): con la fecha del día, esta prueba fallaba los lunes.
+const FechaReal = Date;
+const ponerHora = (iso) => {
+  const dif = FechaReal.parse(iso) - FechaReal.now();
+  global.Date = class extends FechaReal { constructor(...a) { if (a.length) super(...a); else super(FechaReal.now() + dif); } static now() { return FechaReal.now() + dif; } };
+};
+const MARTES = '2026-12-29T13:05:00Z', LUNES = '2026-12-28T13:05:00Z';
+
 (async () => {
 
 grupo('un día movido');
@@ -462,6 +471,7 @@ grupo('cada mañana, solo: Vercel lo manda al reply-to');
   // módulos de src/ que usa la app, corridos en el servidor: no hay una
   // segunda copia del cálculo.
   const C = require(path.join(RAIZ, 'lib/morning-cron.js'));
+  ponerHora(MARTES);
   const SB = 'https://sb.test';
   Object.assign(process.env, { SUPABASE_URL: SB, SUPABASE_SERVICE_ROLE_KEY: 'srv', TOAST_RESTAURANT_GUID: 'guid-crown', RESEND_API_KEY: 'k-test' });
   let ajustes = [{ location_id: 'loc-1', reply_to_email: 'axel@crown.test', morning_recipients: 'gm@crown.test, bar@crown.test' }];
@@ -502,6 +512,15 @@ grupo('cada mañana, solo: Vercel lo manda al reply-to');
     pedidas.filter(p => p.u.startsWith(SB)).every(p => p.llave === 'srv' || p.llave === 'Bearer srv'), [...new Set(pedidas.map(p => p.u.split('?')[0]))].join(', '));
   prueba('y sólo LEE: ni una escritura', pedidas.every(p => p.metodo === 'GET'), pedidas.filter(p => p.metodo !== 'GET').map(p => p.metodo + ' ' + p.u).join(' | '));
   prueba('dice a quién y qué', r.body.enviados === 1 && r.body.locaciones[0].to === 'axel@crown.test, gm@crown.test, bar@crown.test' && typeof r.body.locaciones[0].asunto === 'string', JSON.stringify(r.body).slice(0, 300));
+
+  // El lunes, lo mismo más una llamada: Trends con la semana que cerró.
+  ponerHora(LUNES);
+  enviados.length = 0; pedidas.length = 0;
+  r = await llamarCron('Bearer cron-ok');
+  const escribe = pedidas.filter(p => p.metodo !== 'GET');
+  prueba('el lunes, además, refresca Trends una vez; y nada más', escribe.length === 1 && escribe[0].metodo === 'POST' && /\/rest\/v1\/rpc\/refresh_product_trends$/.test(escribe[0].u), escribe.map(p => p.metodo + ' ' + p.u).join(' | '));
+  prueba('y el correo sale igual', enviados.length === 1 && r.code === 200 && !!r.body.trends, JSON.stringify(r.body).slice(0, 300));
+  ponerHora(MARTES);
 
   ajustes = [{ location_id: 'loc-1', reply_to_email: '', morning_recipients: 'gm@crown.test' }];
   enviados.length = 0;
@@ -562,6 +581,7 @@ grupo('cada mañana, solo: Vercel lo manda al reply-to');
   r = await llamarCron('Bearer cron-ok');
   prueba('ayer sin cargar: sí manda (no se sabe si se abrió)', enviados.length === 1, JSON.stringify(r.body).slice(0, 300));
   global.fetch = fetchViejo;
+  global.Date = FechaReal;
 
   const v = JSON.parse(require('fs').readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
   const cr = (v.crons || []).find(c => /provider=report/.test(c.path) && /cron=morning/.test(c.path));

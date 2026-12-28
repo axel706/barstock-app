@@ -55,6 +55,15 @@ function ctxConFormas(master) {
   return ctx;
 }
 
+// Un reloj fijo. Los lunes el correo hace una cosa más (refresca Trends con la
+// semana recién cerrada): con la fecha del día, esta prueba fallaba los lunes.
+const FechaReal = Date;
+const ponerHora = (iso) => {
+  const dif = FechaReal.parse(iso) - FechaReal.now();
+  global.Date = class extends FechaReal { constructor(...a) { if (a.length) super(...a); else super(FechaReal.now() + dif); } static now() { return FechaReal.now() + dif; } };
+};
+const MARTES = '2026-12-29T13:05:00Z', LUNES = '2026-12-28T13:05:00Z';
+
 (async () => {
 
 grupo('1. la silueta de cada botella, sin bottle-profiles en el widget');
@@ -156,6 +165,7 @@ grupo('5. el correo de las 8 AM');
 {
   const C = require(path.join(RAIZ, 'lib/morning-cron.js'));
   const llamar = async () => { const res = res0(); await C.cronManana({ method: 'GET', headers: { authorization: 'Bearer cron-ok' }, query: {} }, res); return res; };
+  ponerHora(MARTES);
   widgetFilas = []; pedidas = []; enviados.length = 0;
   let r = await llamar();
   prueba('sin fila de widget: el correo sale y no escribe nada', enviados.length === 1 && !escrituras().length, escrituras().map(p => p.metodo + ' ' + p.u).join(' | '));
@@ -165,6 +175,12 @@ grupo('5. el correo de las 8 AM');
   prueba('con fila: guarda en la suya, en la corrida "morning"', enviados.length === 1 && parches().length === 1 && /location_id=eq\.loc-1/.test(p.u) && p.cuerpo && p.cuerpo.run === 'morning',
     JSON.stringify(p.cuerpo || null).slice(0, 200));
   prueba('y no escribe nada más', escrituras().length === 1, escrituras().map(p => p.metodo + ' ' + p.u).join(' | '));
+  // El lunes, una llamada más: Trends con la semana que cerró.
+  ponerHora(LUNES); pedidas = []; enviados.length = 0;
+  await llamar();
+  prueba('el lunes, además, refresca Trends una vez; y nada más', enviados.length === 1 && parches().length === 1 && escrituras().length === 2 &&
+    escrituras().filter(p => p.metodo === 'POST' && /\/rpc\/refresh_product_trends$/.test(p.u)).length === 1, escrituras().map(p => p.metodo + ' ' + p.u).join(' | '));
+  ponerHora(MARTES);
   prueba('la respuesta lo dice', r.body && r.body.locaciones[0].widget && r.body.widget === 1, JSON.stringify(r.body).slice(0, 300));
   reply = ''; pedidas = []; enviados.length = 0;
   r = await llamar();
@@ -174,6 +190,7 @@ grupo('5. el correo de las 8 AM');
   r = await llamar();
   patchFalla = false;
   prueba('si guardar el widget falla, el correo sale igual', enviados.length === 1 && r.body.locaciones[0].widget && r.body.locaciones[0].widget.ok === false, JSON.stringify(r.body).slice(0, 300));
+  global.Date = FechaReal;
 }
 
 grupo('6. cada hora de la noche');

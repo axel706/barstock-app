@@ -1,7 +1,7 @@
 {
  "src/add-to-order.js": {
-  "v": "ato8",
-  "h": "9b8f3fe75d9b6975"
+  "v": "ato9",
+  "h": "e8729cd3d672f01b"
  },
  "src/admin-api.js": {
   "v": "aa1",
@@ -784,8 +784,8 @@
   "h": "43aad43c52e3fcbf"
  },
  "src/state.js": {
-  "v": "7",
-  "h": "fcdeadc1d1cee033"
+  "v": "8",
+  "h": "d998ad2d093278c1"
  },
  "src/stock-checks.js": {
   "v": "sc1",

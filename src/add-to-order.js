@@ -234,7 +234,7 @@
     _sel = idx;
     if (_tocada) return;
     const r = ((window.state && window.state.master) || [])[idx];
-    const v = vendorActivo(), lleva = r && !(deV(r, v) && orden(r) === v);
+    const v = vendorActivo(), lleva = r && mezcla() && !(deV(r, v) && orden(r) === v);
     _qty = !lleva ? 1 : Math.max(1, num(window.getEffectiveOrder(r)) || num(typeof window.autoOrder === 'function' ? window.autoOrder(r) : r.toOrder));
     const q = $('atoQty');
     if (q) q.value = _qty;
@@ -326,7 +326,7 @@
 
     // Repetir la comprobacion aqui, no solo al pintar: entre que se abrio
     // el panel y el clic pudo entrar una sincronizacion de la nube.
-    const v = vendorActivo(), llevar = !(deV(row, v) && orden(row) === v);
+    const v = vendorActivo(), llevar = mezcla() && !(deV(row, v) && orden(row) === v);
     if (!llevar && !vendorSirve(row.vendor)) {
       const n = $('atoBody') && $('atoBody').querySelector('.ato-note');
       if (n) n.innerHTML = `<span class="ato-bad">'${esc(row.vendor)}' doesn't take a manual final order.</span>`;
