@@ -211,7 +211,13 @@
     _ventana = null;
     document.removeEventListener('keydown', alTeclado);
   }
-  function alTeclado(ev) { if (ev.key === 'Escape') cerrarVentana(); }
+  function alTeclado(ev) {
+    if (ev.key !== 'Escape') return;
+    // Con el buscador de botellas encima, Escape cierra sólo ése.
+    const B = window.BarStockDeskBotella;
+    if (B && B.abierta && B.abierta()) return B.cerrar();
+    cerrarVentana();
+  }
   // ── Review prices, DENTRO de la ventana (Axel, 2026-11-25) ──────────
   //
   // La primera versión mandaba a Settings › What came in, y Axel lo
@@ -223,7 +229,7 @@
   // prices". La cuenta y el guardado son los de marginedge-purchases
   // (calcularPrecios, aplicarPrecios): los mismos que usan la campana y
   // What came in.
-  let _vista = 'resumen';         // 'resumen' | 'precios'
+  let _vista = 'resumen';         // 'resumen' | 'precios' | 'arreglar'
   let _precios = null;            // null = leyendo · { cambios } · { error }
   let _aplicando = null;          // null · { n, tot } · { hecho, ok, problemas } · { error }
 
@@ -234,14 +240,63 @@
     try {
       if (!P || !P.calcularPrecios) throw new Error('Prices are not loaded.');
       const r = await P.calcularPrecios();
-      _precios = { cambios: (r && r.cambios) || [] };
+      _precios = { cambios: (r && r.cambios) || [], conArreglos: !!(r && r.conArreglos) };
     } catch (e) { _precios = { error: String((e && e.message) || e) }; }
     pintarVentana();
   }
 
+  // Los que no cuadran no entran en "Update N prices" (Axel, 2026-12-28,
+  // lámina "Arreglar un precio una sola vez", opción 1): van aparte, con
+  // lo que la app cree que pasó. price-fix.js decide cuáles y guarda la
+  // respuesta; sin él o sin su tabla, todos son buenos, como antes.
+  const PF = () => window.BarStockPriceFix;
+  function separados() {
+    const todos = (_precios && _precios.cambios) || [];
+    return PF() ? PF().separar(todos) : { buenos: todos, malos: [] };
+  }
+  const arreglados = () => (PF() && _precios && _precios.conArreglos ? PF().hechos() : []);
+  let _arreglando = null;         // { c, volver, alGuardar }
+
+  // Tras arreglar o deshacer: la lista se calcula otra vez con las mismas
+  // facturas y lo que se acaba de decir.
+  async function releerPrecios() {
+    const r = await window.BarStockMarginEdgePurchases.calcularPrecios({ guardadas: true });
+    _precios = { cambios: r.cambios || [], conArreglos: !!r.conArreglos };
+    _vista = 'precios'; _arreglando = null; _aplicando = null;
+    pintarVentana();
+  }
+  function arreglar(c, op) {
+    _arreglando = Object.assign({ c, volver: () => { _vista = 'precios'; _arreglando = null; pintarVentana(); }, alGuardar: releerPrecios }, op || {});
+    _vista = 'arreglar';
+    pintarVentana();
+  }
+  // Desde otra pantalla (la tarjeta de precios de Sent, Settings): la
+  // lista entera, o un solo precio, que al guardar cierra la ventana.
+  function verPreciosDe(c, alGuardar) {
+    abrirVentana();
+    if (!c) return verPrecios();
+    arreglar(c, { volver: cerrarVentana, alGuardar: async (h) => {
+      cerrarVentana();
+      if (window.BarStockToast) window.BarStockToast.show(h.c.item + ': ' + h.texto + '.');
+      if (alGuardar) await alGuardar(h);
+    } });
+  }
+  function pintarArreglar(caja) {
+    const A = _arreglando;
+    caja.innerHTML = '<button type="button" class="dkg-x" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>' +
+      '<h3><button type="button" class="dkg-atras" aria-label="Back"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>Fix this price</h3><div class="dkg-pf"></div>';
+    caja.querySelector('.dkg-x').onclick = cerrarVentana;
+    caja.querySelector('.dkg-atras').onclick = A.volver;
+    PF().pantalla(caja.querySelector('.dkg-pf'), A.c, {
+      clases: { titulo: 'dkg-s', guardar: 'dkg-b dkg-am' },
+      buscar: (o) => { const B = window.BarStockDeskBotella; if (B && B.abrir) B.abrir(o); },
+      alGuardar: A.alGuardar
+    });
+  }
+
   async function actualizarPrecios() {
     const P = window.BarStockMarginEdgePurchases;
-    const cambios = (_precios && _precios.cambios) || [];
+    const cambios = separados().buenos;
     if (!P || !P.aplicarPrecios || !cambios.length || (_aplicando && !_aplicando.error && !_aplicando.hecho)) return;
     _aplicando = { n: 0, tot: cambios.length };
     pintarVentana();
@@ -278,34 +333,76 @@
         A.problemas ? `<br>${A.problemas} could not be saved.` : ''}</div>
         <div class="dkg-bs"><button type="button" class="dkg-b" data-accion="atras">Done</button></div>`;
     }
-    const cambios = _precios.cambios;
-    if (!cambios.length) return cab + '<p class="dkg-s">Every price already matches its latest invoice.</p>';
+    const { buenos: cambios, malos } = separados(), hechos = arreglados(), con = !!(PF() && _precios.conArreglos);
+    if (!cambios.length && !malos.length && !hechos.length) return cab + '<p class="dkg-s">Every price already matches its latest invoice.</p>';
     const corriendo = A && !A.error && !A.hecho;
-    return cab + `
-      <p class="dkg-s">From the latest invoice of each item</p>
+    const fila = (c) => `<span class="dkg-pr-n"><b>${esc(c.item)}</b><small>${esc(c.vendor || '')}${c.factura ? ' · invoice ' + esc(c.factura) : ''}${c.fecha ? ' · ' + esc(c.fecha) : ''}</small></span>
+          <span class="dkg-pr-v ${c.precio > c.antes ? 'up' : 'dn'}">${dinero(c.antes)} → <b>${dinero(c.precio)}</b><small>${pct(c) > 0 ? '+' : ''}${pct(c)}%</small></span>`;
+    return cab + `<div class="dkg-todo">
       ${A && A.error ? `<div class="dkg-r dkg-am"><span>${esc(A.error)}</span></div>` : ''}
-      <div class="dkg-lista">${cambios.map(c => `
-        <div class="dkg-pr">
-          <span class="dkg-pr-n"><b>${esc(c.item)}</b><small>${esc(c.vendor || '')}${c.factura ? ' · invoice ' + esc(c.factura) : ''}${c.fecha ? ' · ' + esc(c.fecha) : ''}</small></span>
-          <span class="dkg-pr-v ${c.precio > c.antes ? 'up' : 'dn'}">${dinero(c.antes)} → <b>${dinero(c.precio)}</b><small>${pct(c) > 0 ? '+' : ''}${pct(c)}%</small></span>
-        </div>`).join('')}</div>
+      ${cambios.length ? `
+      <p class="dkg-s">${malos.length ? 'Ready to update' : 'From the latest invoice of each item'}</p>
+      <div class="dkg-lista">${cambios.map((c, i) => con
+        ? `<button type="button" class="dkg-pr dkg-pr-b" data-pf-abrir="b${i}"${corriendo ? ' disabled' : ''}>${fila(c)}</button>`
+        : `<div class="dkg-pr">${fila(c)}</div>`).join('')}</div>
       <div class="dkg-bs">
         <button type="button" class="dkg-b dkg-am" data-accion="actualizar"${corriendo ? ' disabled' : ''}>${
           corriendo ? 'Updating… ' + A.n + ' of ' + A.tot : 'Update ' + cambios.length + (cambios.length === 1 ? ' price' : ' prices')}</button>
       </div>
-      <p class="dkg-s">Only these change. Everything else keeps the price you typed — nothing is cleared.</p>`;
+      <p class="dkg-s">${con ? (cambios.length === 1 ? 'Is it wrong? Click it to fix it.' : 'Is one of them wrong? Click it to fix it.')
+        : 'Only these change. Everything else keeps the price you typed — nothing is cleared.'}</p>` : ''}
+      ${malos.length || hechos.length ? `
+      <p class="dkg-s dkg-sep">${malos.length ? 'Needs a fix' : 'Fixed'}</p>
+      <div class="dkg-lista dkg-malos">${hechos.map((h, i) => `
+        <div class="dkg-pr pf-hecho"><i class="ti ti-circle-check-filled" aria-hidden="true"></i><span class="dkg-pr-n"><b>${esc(h.c.item)}</b><small>${esc(h.texto)}</small></span>
+          <button type="button" class="dkg-b" data-pf-undo="${i}">Undo</button></div>`).join('')}${malos.map((c, i) => `
+        <div class="dkg-pr pf-raro">${fila(c)}
+          <div class="pf-pista"><i class="ti ti-bulb" aria-hidden="true"></i><span>${esc(c.pista)}</span></div>
+          <div class="pf-pie">${c.propuesta
+            ? `<button type="button" class="dkg-b" data-pf-abrir="m${i}">Something else</button><button type="button" class="dkg-b dkg-am" data-pf-si="${i}">${esc(c.si)}</button>`
+            : `<button type="button" class="dkg-b dkg-am" data-pf-abrir="m${i}">Fix it</button>`}</div></div>`).join('')}</div>` : ''}
+    </div>`;
+  }
+
+  function engancharArreglos(caja) {
+    const { buenos, malos } = separados(), hechos = arreglados();
+    caja.querySelectorAll('[data-pf-abrir]').forEach(b => {
+      const k = b.dataset.pfAbrir;
+      b.onclick = () => arreglar((k[0] === 'b' ? buenos : malos)[Number(k.slice(1))]);
+    });
+    const ocupado = async (b, texto, que) => {
+      const era = b.textContent, f = b.closest('.dkg-pr'), v = f.querySelector('.pf-err');
+      if (v) v.remove();
+      b.disabled = true; b.textContent = texto;
+      try { await que(); await releerPrecios(); }
+      catch (e) { b.disabled = false; b.textContent = era; f.insertAdjacentHTML('beforeend', '<div class="pf-err" role="alert">' + esc(String((e && e.message) || e)) + '</div>'); }
+    };
+    caja.querySelectorAll('[data-pf-si]').forEach(b => {
+      const c = malos[Number(b.dataset.pfSi)];
+      b.onclick = () => ocupado(b, 'Saving…', () => PF().resolver(c, c.propuesta));
+    });
+    caja.querySelectorAll('[data-pf-undo]').forEach(b => { b.onclick = () => ocupado(b, 'Undoing…', () => hechos[Number(b.dataset.pfUndo)].deshacer()); });
   }
 
   function pintarVentana() {
     const M = MH();
     if (!_ventana || !M) return;
+    if (_vista === 'arreglar' && _arreglando) {
+      // El avance de un Sync repinta la ventana: lo que se está eligiendo
+      // aquí no se puede perder por eso.
+      const caja = _ventana.querySelector('.dkg-box');
+      if (caja._arreglando !== _arreglando) { caja._arreglando = _arreglando; pintarArreglar(caja); }
+      return;
+    }
     if (_vista === 'precios') {
       const caja = _ventana.querySelector('.dkg-box');
+      caja._arreglando = null;
       caja.innerHTML = htmlPrecios();
       caja.querySelector('.dkg-x').onclick = cerrarVentana;
       caja.querySelectorAll('[data-accion="atras"]').forEach(b => { b.onclick = () => { _vista = 'resumen'; pintarVentana(); }; });
       const up = caja.querySelector('[data-accion="actualizar"]');
       if (up) up.onclick = actualizarPrecios;
+      if (_precios && _precios.cambios && !(_aplicando && _aplicando.hecho)) engancharArreglos(caja);
       return;
     }
     const G = M.estadoGasto ? M.estadoGasto() : {};
@@ -1126,5 +1223,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(() => arrancar(0), 0));
   else setTimeout(() => arrancar(0), 0);
 
-  window.BarStockDeskHome = { pintar, montar, cifraDiag, abrirVentana, cerrarVentana, editar, _mover: mover, _releer: () => { _pref = leerPref(); }, _diag: (d) => { _diag = d; } };
+  window.BarStockDeskHome = { pintar, montar, cifraDiag, abrirVentana, cerrarVentana, verPrecios: verPreciosDe, editar, _mover: mover, _releer: () => { _pref = leerPref(); }, _diag: (d) => { _diag = d; } };
 })();

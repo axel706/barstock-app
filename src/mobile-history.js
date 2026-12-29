@@ -240,7 +240,7 @@
             item: r ? r.item : '',
             numero: l.invoice_number || '',
             vendor: l.vendor_name || '',
-            soloAqui: !!l.item_linea
+            soloAqui: !!l.item_linea && !l.item_empaque
           });
         }
       }
@@ -311,7 +311,7 @@
       if (!porProducto.has(pid)) porProducto.set(pid, []);
       porProducto.get(pid).push({ factura: String(l.order_id || ''), numero: l.invoice_number || '',
         vendor: l.vendor_name || '', nombre: l.vendor_item_name || '', qty: Number(l.quantity) || 0,
-        propia: !!l.item_linea });
+        propia: !!l.item_linea && !l.item_empaque });
     }
     _datos = { ordenes: detalles, porFactura: FX.porFactura, porProducto, locId, cuando: Date.now() };
     return _datos;
@@ -759,10 +759,27 @@
           item: fila.item,
           actual: Number(fila.value) || 0,
           // Al céntimo, como la campana: es lo que se va a escribir.
-          factura: Math.round(i.precioFactura * 100) / 100
+          factura: Math.round(i.precioFactura * 100) / 100,
+          linea: i.filaPrecio || null
         } : null;
       })
-      .filter(c => c && Math.abs(c.factura - c.actual) > CAMBIO_MIN);
+      .filter(c => c && Math.abs(c.factura - c.actual) > CAMBIO_MIN && !(c.linea && c.linea.precio_no));
+
+    // Los que no cuadran no van en el botón: se arreglan (price-fix.js,
+    // Axel 2026-12-28), con la misma regla y la misma pantalla que la
+    // campana. Sin la tabla de arreglos, todos juntos como siempre.
+    const PF = window.BarStockPriceFix, PM = window.BarStockMarginEdgePurchases, LLi = window.BarStockInvoiceLineLinks;
+    const conArreglos = !!(PF && PM && PM.deLinea && LLi && LLi.hay && LLi.hay());
+    const nombres = conArreglos ? master.map(r => r && r.item).filter(Boolean) : [];
+    for (const c of cambios) {
+      if (!conArreglos || !c.linea) continue;
+      const x = Object.assign({ item: c.item, antes: c.actual, precio: c.factura, fecha: c.linea.invoice_date || '', factura: c.linea.invoice_number || o.factura || '',
+        vendor: c.linea.vendor_name || o.vendor || '', caja: Number(c.linea.unit_price) > 0 ? Math.max(1, Math.round(Number(c.linea.unit_price) / c.factura)) : 0 }, PM.deLinea(c.linea));
+      const n = Math.abs(x.cantidad), pedido = (o.items.find(i => i.filaPrecio === c.linea) || {}).pedido || 0;
+      Object.assign(x, PF.explicar(x, { productos: nombres, pedidas: new Map([[PF.claveDe(x), n ? pedido : 0]]) }));
+      if (x.malo) c.arreglo = x;
+    }
+    const sanos = cambios.filter(c => !c.arreglo), porArreglar = cambios.filter(c => c.arreglo);
 
     // En el escritorio cada línea lleva también su dinero recibido, y la
     // lista sus títulos (lámina "Sent · desktop": Ordered, Received,
@@ -878,15 +895,22 @@
             '<div class="m-hprec-h">' + cambios.length +
               (cambios.length === 1 ? ' price is different' : ' prices are different') +
               ' on this invoice</div>' +
-            cambios.map(c =>
+            sanos.map(c =>
               '<div class="m-hprec-l"><span class="n">' + esc(c.item) + '</span>' +
                 '<span class="v ' + (c.factura > c.actual ? 'up' : 'dn') + '">' +
                   money(c.actual) + ' → <b>' + money(c.factura) + '</b></span>' +
               '</div>').join('') +
-            '<button type="button" class="m-hprec-go" id="mhPrec">Update ' +
-              cambios.length + (cambios.length === 1 ? ' price' : ' prices') + '</button>' +
-            '<div class="m-hprec-n">Changes what each bottle is worth from now on. ' +
-              'It does not touch this order.</div>' +
+            (sanos.length
+              ? '<button type="button" class="m-hprec-go" id="mhPrec">Update ' +
+                  sanos.length + (sanos.length === 1 ? ' price' : ' prices') + '</button>' +
+                '<div class="m-hprec-n">Changes what each bottle is worth from now on. ' +
+                  'It does not touch this order.</div>'
+              : '') +
+            porArreglar.map((c, k) =>
+              '<div class="m-hprec-l m-hprec-mal"><span class="n">' + esc(c.item) + '<small>' + esc(c.arreglo.pista) + '</small></span>' +
+                '<span class="v ' + (c.factura > c.actual ? 'up' : 'dn') + '">' +
+                  money(c.actual) + ' → <b>' + money(c.factura) + '</b></span>' +
+                '<button type="button" class="m-hprec-fix" data-pfix="' + k + '">Fix</button></div>').join('') +
           '</div>'
         : '') +
 
@@ -914,6 +938,16 @@
     const fijo = host.querySelector(':scope > .m-det-fijo');
     if (fijo && !_esc && window.BarStockBandDock && window.BarStockBandDock.fijar) window.BarStockBandDock.fijar(fijo);
 
+    host.querySelectorAll('[data-pfix]').forEach(b => {
+      b.onclick = () => PF.abrir(porArreglar[Number(b.dataset.pfix)].arreglo, async () => {
+        const id = o.id;
+        await cargar();
+        _orden = (_datos.ordenes.find(y => y.id === id)) || null;
+        pintar(host);
+        if (!_orden) cambioDeNivel();
+      });
+    });
+
     const bp = host.querySelector('#mhPrec');
     if (bp) bp.onclick = async () => {
       const P = window.BarStockMarginEdgePurchases;
@@ -921,7 +955,7 @@
       bp.disabled = true;
       try {
         const r = await P.aplicarPrecios(
-          cambios.map(c => ({ item: c.item, precio: c.factura, antes: c.actual,
+          sanos.map(c => ({ item: c.item, precio: c.factura, antes: c.actual,
                               factura: o.factura, vendor: o.vendor })),
           (n, tot) => { bp.textContent = 'Updating… ' + n + ' of ' + tot; });
         bp.textContent = r.ok + ' updated';
@@ -944,7 +978,7 @@
       } catch (e) {
         // El botón vuelve. Un "Updating…" eterno no dice si funcionó.
         bp.disabled = false;
-        bp.textContent = 'Update ' + cambios.length + ' prices';
+        bp.textContent = 'Update ' + sanos.length + ' prices';
         if (window.BarStockToast) window.BarStockToast.show(String(e && e.message || e));
       }
     };

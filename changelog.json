@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-232516",
+    "items": [
+      "Prices: fix a wrong invoice price once, it stays fixed",
+      "Good prices update together, wrong ones wait apart"
+    ]
+  },
+  {
     "build": "20261228-222525",
     "items": [
       "Prices: a case on an invoice counts as its bottles",
@@ -213,13 +220,6 @@
     "items": [
       "Trends: every number says bottles a week",
       "Seasons compares the months with the rest of the year"
-    ]
-  },
-  {
-    "build": "20261225-132215",
-    "items": [
-      "Trends: Seasons shows anything that rises in certain months",
-      "Each card says if the rise is over or still going"
     ]
   }
 ]

@@ -4043,6 +4043,34 @@
   #dkOrd[data-vista="sent"] .m-hprec-go {
     border-radius: 11px !important;
   }
+  #dkOrd[data-vista="sent"] .m-hprec-mal {
+    align-items: center;
+  }
+  #dkOrd[data-vista="sent"] .m-hprec-l.m-hprec-mal .n {
+    white-space: normal;
+  }
+  #dkOrd[data-vista="sent"] .m-hprec-mal .n small {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--m-meta);
+    line-height: 1.4;
+    color: #fde68a;
+  }
+  #dkOrd[data-vista="sent"] .m-hprec-fix {
+    flex: none;
+    min-height: 40px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--m-small);
+    font-weight: 800;
+    color: #04283d;
+    background: #38bdf8;
+    border: 0;
+  }
+  #dkOrd[data-vista="sent"] .m-hprec-fix {
+    border-radius: 11px !important;
+  }
   #dkOrd[data-vista="sent"] .m-hprec-n {
     margin-top: 9px;
     font-size: var(--m-meta);

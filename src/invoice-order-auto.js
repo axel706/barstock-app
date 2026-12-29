@@ -172,7 +172,7 @@
       // importes cuenta todo.
       f.total += n(l.quantity) * n(l.unit_price);
       // La botella de esa línea, si se dijo a mano (invoice-line-links.js).
-      const it = l.item_linea || nombre.get(String(l.product_id));
+      const it = l.sin_botella ? '' : l.item_linea || nombre.get(String(l.product_id));
       if (it) f.items.add(norm(it)); else f.sinEnlace++;
       if (!f.fecha && l.invoice_date) f.fecha = l.invoice_date;
     }

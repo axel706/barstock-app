@@ -105,16 +105,16 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp410">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp411">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
   <link rel="stylesheet" href="styles/desk-shell.css?v=dk23">
-  <link rel="stylesheet" href="styles/desk-home.css?v=dkh25">
+  <link rel="stylesheet" href="styles/desk-home.css?v=dkh26">
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf36">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf37">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl5">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -522,7 +522,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261228-222525</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261228-232516</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -647,8 +647,8 @@
 <script src="src/settings-zones.js?v=zon2"></script>
 <script src="src/settings-integrations.js?v=si13"></script>
 <script src="src/marginedge-match.js?v=mem18"></script>
-<script src="src/marginedge-purchases.js?v=mep9"></script>
-<script src="src/marginedge-unclaimed.js?v=meu1"></script>
+<script src="src/marginedge-purchases.js?v=mep10"></script>
+<script src="src/marginedge-unclaimed.js?v=meu2"></script>
 <script src="src/marginedge-connect.js?v=mec9"></script>
 <script src="src/dev-panel.js?v=dev1"></script>
 <script src="src/tripleseat-panel.js?v=tsp8"></script>
@@ -702,8 +702,9 @@
      el asistente (desk-alta.js) va con el escritorio, más abajo. -->
 <script src="src/alta-locacion.js?v=alt12"></script>
 <!-- La botella de UNA línea de factura (062): Fix, en Sent. -->
-<script src="src/invoice-line-links.js?v=ill1"></script>
-<script src="src/order-receipts.js?v=or14"></script>
+<script src="src/invoice-line-links.js?v=ill2"></script>
+<script src="src/price-fix.js?v=pf1"></script>
+<script src="src/order-receipts.js?v=or15"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
 <script src="src/num-pad.js?v=np4"></script>
@@ -800,9 +801,9 @@
 <script src="src/mobile-tabs.js?v=m19"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
-<script src="src/invoice-order-auto.js?v=ioa8"></script>
-<script src="src/mobile-history.js?v=mhis44"></script>
-<script src="src/mobile-invoices.js?v=miv42"></script>
+<script src="src/invoice-order-auto.js?v=ioa9"></script>
+<script src="src/mobile-history.js?v=mhis45"></script>
+<script src="src/mobile-invoices.js?v=miv43"></script>
 <script src="src/mobile-toast-wine.js?v=mtw2"></script>
 <script src="src/mobile-toast-liquor.js?v=mtq6"></script>
 <script src="src/mobile-toast-pours.js?v=mtp1"></script>
@@ -814,7 +815,7 @@
 <script src="src/mobile-cambiar-locacion.js?v=mcl8"></script>
 <script src="src/mobile-settings.js?v=mset27"></script>
 <script src="src/mobile-busy.js?v=mbw1"></script>
-<script src="src/mobile-notif.js?v=mnf14"></script>
+<script src="src/mobile-notif.js?v=mnf15"></script>
 <!-- Los avisos al teléfono (More › Notifications › Alerts, 2026-12-13):
      registra /sw.js sólo al encenderlos. Después de mobile-notif. -->
 <script src="src/mobile-alerts.js?v=malr6"></script>
@@ -980,7 +981,7 @@
 <script src="src/desk-shell.js?v=dk21"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh28"></script>
+<script src="src/desk-home.js?v=dkh29"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
 <script src="src/desk-alta.js?v=dal16"></script>

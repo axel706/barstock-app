@@ -597,3 +597,66 @@ body.light #dkGasto .dkg-pr-v { color: #334155; }
 body.light #dkGasto .dkg-pr-v.up small { color: #b91c1c; }
 body.light #dkGasto .dkg-pr-v.dn small { color: #15803d; }
 body.light #dkGasto .dkg-ok i { color: #16a34a; }
+
+/* ── Un precio que no cuadra (price-fix.js, 2026-12-28) ──────────────
+   Lámina "Arreglar un precio una sola vez", opción 1: los buenos con su
+   botón, los que hay que arreglar debajo y "Fix this price" en la misma
+   ventana. */
+#dkGasto .dkg-todo { display: flex; flex-direction: column; gap: 10px; max-height: min(72vh, 640px); overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+#dkGasto .dkg-todo .dkg-lista { max-height: none; overflow: visible; }
+#dkGasto .dkg-sep { margin-top: 6px; }
+#dkGasto button.dkg-pr-b {
+  width: 100%; text-align: left; font: inherit; font-size: 13px; color: inherit; cursor: pointer;
+  background: transparent; border: 0; border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 0 !important;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#dkGasto button.dkg-pr-b:first-child { border-top: 0; }
+#dkGasto button.dkg-pr-b:hover { background: rgba(255, 255, 255, .05); }
+#dkGasto :is(.dkg-pr-b, .pf-op-b, .pf-pk, .pf-n button, .pf-sg button):focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+#dkGasto :is(.pf-raro, .pf-hecho) { flex-wrap: wrap; }
+#dkGasto :is(.pf-raro, .pf-hecho) .dkg-pr-n { flex: 1; }
+#dkGasto .pf-hecho > i { font-size: 20px; color: #4ade80; }
+#dkGasto .pf-hecho .dkg-pr-n small { white-space: normal; }
+#dkGasto .pf-pista { flex: 1 0 100%; display: flex; gap: 7px; align-items: center; font-size: 12.5px; color: #fde68a; }
+#dkGasto .pf-pista i { font-size: 16px; color: #fbbf24; }
+#dkGasto .pf-pie { flex: 1 0 100%; display: flex; justify-content: flex-end; gap: 8px; }
+#dkGasto .dkg-pf { display: flex; flex-direction: column; gap: 10px; max-height: min(72vh, 640px); overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+#dkGasto .pf-linea { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); font-size: 13px; }
+#dkGasto .pf-linea span { min-width: 0; } #dkGasto .pf-linea > b { flex: none; }
+#dkGasto :is(.pf-linea, .pf-op-b) small { display: block; font-size: 11.5px; font-weight: 400; color: #a9bacd; }
+#dkGasto .pf-cj { border-radius: 12px; background: rgba(255, 255, 255, .06); padding: 0 12px; }
+#dkGasto .pf-op { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; border-top: 1px solid rgba(255, 255, 255, .08); }
+#dkGasto .pf-op:first-child { border-top: 0; }
+#dkGasto .pf-op-b {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 0; text-align: left; cursor: pointer;
+  font: inherit; font-size: 13px; color: inherit; background: transparent; border: 0; border-radius: 8px !important;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#dkGasto .pf-op-b > i { flex: none; font-size: 20px; color: #a9bacd; } #dkGasto .pf-op.on .pf-op-b > i { color: #f59e0b; }
+#dkGasto .pf-n { flex: none; display: flex; align-items: center; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; }
+#dkGasto .pf-n b { min-width: 22px; text-align: center; font-size: 13px; }
+#dkGasto :is(.pf-n, .pf-sg) button { background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#dkGasto .pf-n button { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 9px !important; } #dkGasto .pf-n button:disabled { opacity: .35; cursor: default; }
+#dkGasto .pf-sg { flex: 1 0 100%; display: flex; gap: 4px; padding: 3px; margin: 0 0 9px 30px; max-width: calc(100% - 30px); box-sizing: border-box; border-radius: 10px; background: rgba(255, 255, 255, .08); }
+#dkGasto .pf-sg button { flex: 1; padding: 6px; font-size: 12px; font-weight: 700; color: #cbd5e1; border-radius: 8px !important; }
+#dkGasto .pf-sg button.on { background: #f59e0b; color: #1f1300; }
+#dkGasto .pf-pk {
+  flex: 1 0 100%; display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px 30px; max-width: calc(100% - 30px); padding: 8px 12px; cursor: pointer;
+  font: inherit; font-size: 13px; text-align: left; color: inherit; background: transparent; border: 1px solid rgba(245, 158, 11, .6); border-radius: 10px !important;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#dkGasto .pf-fin { font-size: 12.5px; line-height: 1.45; color: #cbd5e1; }
+#dkGasto .pf-err { flex: 1 0 100%; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; color: #fecaca; background: rgba(239, 68, 68, .14); }
+#dkGasto .pf-ok { display: flex; justify-content: flex-end; }
+/* El buscador de botellas (desk-botella.js) se abre ENCIMA de esta ventana. */
+body:has(#dkGasto) #dkvBus { z-index: 9100; }
+body.light #dkGasto button.dkg-pr-b { border-top-color: rgba(15, 23, 42, .08); } body.light #dkGasto button.dkg-pr-b:hover { background: rgba(15, 23, 42, .04); }
+body.light #dkGasto .pf-hecho > i { color: #16a34a; }
+body.light #dkGasto .pf-pista { color: #92400e; } body.light #dkGasto .pf-pista i { color: #b45309; }
+body.light #dkGasto :is(.pf-linea, .pf-cj) { background: rgba(15, 23, 42, .05); }
+body.light #dkGasto .pf-op { border-top-color: rgba(15, 23, 42, .08); }
+body.light #dkGasto :is(.pf-linea, .pf-op-b) small { color: #475569; }
+body.light #dkGasto .pf-op-b > i { color: #64748b; } body.light #dkGasto .pf-op.on .pf-op-b > i { color: #b45309; }
+body.light #dkGasto .pf-n { border-color: rgba(15, 23, 42, .2); }
+body.light #dkGasto .pf-sg { background: rgba(15, 23, 42, .07); } body.light #dkGasto .pf-sg button:not(.on) { color: #334155; }
+body.light #dkGasto .pf-fin { color: #334155; } body.light #dkGasto .pf-err { color: #991b1b; }

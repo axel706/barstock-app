@@ -4841,6 +4841,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-hprec { border-radius: 14px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-hprec-go { border-radius: 11px !important; }
 
+  /* El que no cuadra (price-fix.js): qué cree la app que pasó, y Fix. */
+  .m-hprec-mal { align-items: center; }
+  .m-hprec-l.m-hprec-mal .n { white-space: normal; }
+  .m-hprec-mal .n small { display: block; margin-top: 2px; font-size: var(--m-meta); line-height: 1.4; color: #fde68a; }
+  body.m-shell .m-hprec-fix {
+    flex: none; min-height: 40px; padding: 6px 14px; cursor: pointer;
+    font-family: inherit; font-size: var(--m-small); font-weight: 800;
+    color: #04283d; background: #38bdf8; border: 0;
+  }
+  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-hprec-fix { border-radius: 11px !important; }
+
   .m-hprec-n { margin-top: 9px; font-size: var(--m-meta); color: #8fa3b8; line-height: 1.5; }
   .m-htot small { font-weight: 500; color: #8fa3b8; }
 
@@ -5950,6 +5961,50 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   body.m-shell .m-nf-aplicar:disabled { background: rgba(255,255,255,.12); color: #8fa3b8; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-nf-aplicar { border-radius: 14px !important; }
+
+  /* ── Un precio que no cuadra (price-fix.js, 2026-12-28) ───────────
+   *
+   * Lámina "Arreglar un precio una sola vez", opción 1: los buenos con
+   * su botón, y aparte los que hay que arreglar, cada uno con lo que la
+   * app cree que pasó. "Fix this price" va en este mismo panel. */
+  body.m-shell #mNotifPanel .m-nf-pr-b { width: 100%; box-sizing: border-box; font-family: inherit; text-align: left; cursor: pointer; color: inherit; border-radius: 15px !important;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .m-nf-lab.sep { margin-top: 20px; }
+  .m-nf-pr.pf-raro { flex-wrap: wrap; border-color: rgba(252,211,77,.38); }
+  .pf-hecho > i { flex: none; font-size: var(--m-title); color: #6ee7b7; }
+  .m-nf-pr.pf-hecho { flex-wrap: wrap; }
+  .m-nf-pr.pf-hecho .m-nf-pr-n > span { white-space: normal; }
+  body.m-shell #mNotifPanel .pf-hecho .m-nf-no { min-height: 44px; }
+  #mNotifPanel .pf-pista { flex: 1 0 100%; display: flex; gap: 8px; align-items: center; font-size: var(--m-small); line-height: 1.4; color: #fde68a; }
+  #mNotifPanel .pf-pista > i { flex: none; font-size: var(--m-strong); color: #fcd34d; } #mNotifPanel .pf-pista > span { flex: 1; min-width: 0; }
+  #mNotifPanel .pf-pie { flex: 1 0 100%; display: flex; gap: 8px; }
+  body.m-shell #mNotifPanel .pf-pie button { flex: 1; align-self: stretch; min-height: 44px; padding: 6px 8px; font-size: var(--m-small); border-radius: 12px !important; }
+  #mNotifPanel .pf-linea { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 15px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+  #mNotifPanel .pf-linea > span { flex: 1; min-width: 0; } #mNotifPanel .pf-linea > b { flex: none; font-size: var(--m-small); color: #eef4fb; }
+  #mNotifPanel :is(.pf-linea span, .pf-op-b span) b { display: block; font-size: var(--m-small); font-weight: 700; color: #eef4fb; }
+  #mNotifPanel :is(.pf-linea, .pf-op-b) small { display: block; margin-top: 2px; font-size: var(--m-meta); font-weight: 400; line-height: 1.4; color: #a9bacd; }
+  #mNotifPanel .pf-linea + .m-nf-lab { margin-top: 14px; }
+  #mNotifPanel .pf-cj { padding: 2px 13px; border-radius: 15px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+  #mNotifPanel .pf-op { display: flex; flex-wrap: wrap; align-items: center; gap: 0 11px; border-top: 1px solid rgba(255,255,255,.09); }
+  #mNotifPanel .pf-op:first-child { border-top: 0; }
+  body.m-shell #mNotifPanel .pf-op :is(button) { font-family: inherit; color: inherit; cursor: pointer; background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.m-shell #mNotifPanel .pf-op .pf-op-b { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 11px; padding: 8px 0; text-align: left; border-radius: 0 !important; }
+  #mNotifPanel .pf-op-b > i { flex: none; font-size: var(--m-title); color: #8fa3b8; } #mNotifPanel .pf-op.on .pf-op-b > i { color: #38bdf8; }
+  #mNotifPanel .pf-op-b > span { flex: 1; min-width: 0; }
+  #mNotifPanel .pf-n { flex: none; display: flex; align-items: center; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; }
+  body.m-shell #mNotifPanel .pf-n button { width: 40px; height: 44px; padding: 0; display: grid; place-items: center; font-size: var(--m-strong); color: #7dd3fc; border-radius: 11px !important; }
+  body.m-shell #mNotifPanel .pf-n button:disabled { opacity: .35; }
+  #mNotifPanel .pf-n b { min-width: 24px; text-align: center; font-size: var(--m-body); color: #eef4fb; }
+  #mNotifPanel .pf-sg { flex: 1 0 100%; box-sizing: border-box; max-width: calc(100% - 34px); display: flex; gap: 4px; padding: 3px; margin: 0 0 10px 34px; border-radius: 12px; background: rgba(255,255,255,.08); }
+  body.m-shell #mNotifPanel .pf-sg button { flex: 1; min-height: 40px; padding: 6px 4px; font-size: var(--m-meta); font-weight: 700; color: #c3d2e2; border-radius: 9px !important; }
+  body.m-shell #mNotifPanel .pf-sg button.on { background: #38bdf8; color: #04283d; }
+  body.m-shell #mNotifPanel .pf-op .pf-pk { flex: 1 0 100%; box-sizing: border-box; max-width: calc(100% - 34px); min-height: 46px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin: 0 0 10px 34px; padding: 8px 12px; text-align: left; font-size: var(--m-small); color: #eef4fb; border: 1px solid rgba(56,189,248,.5); border-radius: 12px !important; }
+  #mNotifPanel .pf-pk i { color: #7dd3fc; font-size: var(--m-strong); }
+  #mNotifPanel .pf-ok { margin-top: 10px; }
+  #mNotifPanel .pf-fin { margin: 12px 2px 0; font-size: var(--m-small); line-height: 1.45; color: #d7e3ef; }
+  #mNotifPanel .pf-err { flex: 1 0 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; border-radius: 12px; font-size: var(--m-small); line-height: 1.5; color: #fecaca;
+    background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); }
 
   .m-nf-nota { margin-top: 10px; font-size: var(--m-meta); color: #8fa3b8; line-height: 1.5; }
   .m-nf-err {
@@ -7857,6 +7912,8 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 0; background: none;
   }
   body:has(#mSheet.m-bus:not(.m-bus-sale)) :is(#mScreens, #mBand, #mTabs, #mFloor, #mDock, #mPull) { visibility: hidden; }
+  /* …y el panel de la campana: Fix this price elige la botella aquí. */
+  body:has(#mSheet.m-bus) > :is(#mNotifPanel, #mNotifBack) { visibility: hidden; }
   /* Saliendo de un botón (el + de una orden de Open, Axel 2026-11-22):
    * la página se abre en un agujero que crece desde el botón (por él se
    * ve el fondo de verdad de la app) y el buscador, recortado al mismo
@@ -7957,12 +8014,12 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* Facturas: actualizar precios de Sent; en Invoices, enlazar a una
    * orden, elegir o cambiar botella, "Not mine", desenlazar, buscar y
    * esconder; y la campana (revisar y aplicar precios, descartar). */
-  html.bs-sin-facturas #mScreens :is(#mhPrec, .m-hprec-n),
+  html.bs-sin-facturas #mScreens :is(#mhPrec, .m-hprec-n, .m-hprec-fix),
   /* … y en Sent, ligar facturas a la orden y soltarlas (2026-12-18). */
   html.bs-sin-facturas #mScreens :is(#mhAddInv, .m-enl-x),
   html.bs-sin-facturas #mScreens :is(#miOrdOn, #miOrdOff, #miOrdNone, .m-iatar-s, .m-ichg, .m-isug, .m-irow2, .m-ibus, .m-idanger),
   html.bs-sin-facturas #moCuerpo :is([data-otra], [data-no], [data-unlink]),
-  html.bs-sin-facturas #mNotifPanel :is(.m-nf-go, #mnfGo, .m-nf-nota, .m-nf-x),
+  html.bs-sin-facturas #mNotifPanel :is(.m-nf-go, #mnfGo, .m-nf-nota, .m-nf-x, .pf-pie, .pf-hecho .m-nf-no),
   /* Toast: Wine from Toast (su raíz es .m-tw sin .m-tl ni .m-rc) y
    * Liquor from Toast: confirmar, ignorar, deshacer y "Confirm all". */
   html.bs-sin-toast #mScreens .m-tw:not(.m-tl):not(.m-rc) :is(.m-tw-acts, #mTwTodas),
@@ -7975,6 +8032,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * vista, quieto. La cantidad de una línea de orden, el vino elegido
    * para cada artículo de Toast, la botella de cada licor. */
   html.bs-sin-ordenes #mScreens .m-ord-q input,
+  html.bs-sin-facturas #mNotifPanel .m-nf-pr-b,
   html.bs-sin-toast #mScreens .m-tw:not(.m-tl):not(.m-rc) .m-tw-elige,
   html.bs-sin-toast #mScreens .m-tl .m-tl-fila {
     pointer-events: none;

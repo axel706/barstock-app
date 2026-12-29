@@ -263,7 +263,9 @@
     const porEmpaque = new Map(), porProducto = new Map();
     for (const f of facturas || []) {
       const p = Number(f.unit_price) || 0;
-      if (!(p > 0) || !f.product_id) continue;
+      // Una línea que alguien arregló a mano no enseña nada de las demás:
+      // un "esta vez son 4" no hace de 4 el empaque.
+      if (!(p > 0) || !f.product_id || f.botellas_linea) continue;
       const pid = String(f.product_id);
       if (!porProducto.has(pid)) porProducto.set(pid, []);
       porProducto.get(pid).push({ f, p, emp: String(f.packaging_id || ''), nom: sinCaja(f.vendor_item_name) });
@@ -285,6 +287,8 @@
     });
     porEmpaque.forEach(v => v.sort((a, b) => b.peso - a.peso));
     return (f) => {
+      // Lo que dijo una persona gana sobre todo (invoice-line-links.js).
+      if (f.botellas_linea) return f.botellas_linea;
       const n = cajaDelNombre(f.vendor_item_name);
       if (n) return n;
       const p = Number(f.unit_price) || 0;
@@ -304,7 +308,7 @@
     // Recibido por artículo y por día. La orden reclama lo recibido
     // desde su fecha en adelante: una factura anterior pertenece a una
     // orden anterior.
-    const itemDe = (f) => f.item_linea || deQuien.get(String(f.product_id));
+    const itemDe = (f) => f.sin_botella ? '' : f.item_linea || deQuien.get(String(f.product_id));
     const cajaDe = leerCajas(facturas, itemDe, (it) => precioDe.get(it) || 0);
     const recibos = [];
     for (const f of facturas || []) {
@@ -433,6 +437,9 @@
         let conPrecio = false;
         let precioFactura = 0;
         let factura = '';
+        // La línea de la que sale `precioFactura`: Sent arregla desde ella
+        // un precio que está mal (price-fix.js).
+        let filaPrecio = null;
         // La fecha de la última factura que casó con esta línea: el LIVE
         // la usa para saber si el pedido llegó antes del conteo.
         let ultimaFactura = 0;
@@ -464,7 +471,7 @@
           // línea viene sin precio se cae al tuyo para esa línea: un
           // cero ahí restaría del total y diría que llegó más barato
           // de lo que llegó.
-          if (r.precio > 0) { dinero += r.qty * r.precio; conPrecio = true; precioFactura = r.precio; }
+          if (r.precio > 0) { dinero += r.qty * r.precio; conPrecio = true; precioFactura = r.precio; filaPrecio = r.fila || null; }
           else { dinero += r.qty * (Number(l.unit_price) || 0); }
           if (!factura && r.factura) factura = r.factura;
           if (r.fecha && r.fecha > ultimaFactura) ultimaFactura = r.fecha;
@@ -481,6 +488,7 @@
           dinero,
           conPrecio,
           precioFactura,
+          filaPrecio,
           factura,
           ultimaFactura
         };
