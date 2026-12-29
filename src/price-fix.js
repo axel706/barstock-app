@@ -86,6 +86,21 @@
     return t && t.length <= 16 ? t : '';
   }
 
+  // ── La línea no nombra a tu botella ──────────────────────────────────
+  //
+  // "Di Amore Amaretto" contando como Disaronno en Crown: la otra no está
+  // en su inventario, así que otraBotella no tiene a quién señalar. Sólo
+  // se mira cuando el precio YA no cuadra y ninguna cuenta de botellas lo
+  // explica: un nombre distinto con un precio normal no molesta a nadie.
+  // Lo que identifica a la botella es su primera palabra (la marca).
+  // Devuelve esa palabra como la escribe él, o '' si la línea la dice;
+  // con las cuatro primeras letras basta ("Dekuyp" es DeKuyper).
+  function marcaAusente(nombre, item) {
+    const N = palabras(nombre), m = palabras(item).find(w => w.length >= 3);
+    if (!m || !N.length || N.some(w => w === m || (w.length >= 4 && w.slice(0, 4) === m.slice(0, 4)))) return '';
+    return String(item).split(/\s+/).find(w => palabras(w).includes(m)) || '';
+  }
+
   // ── Cuántas botellas ─────────────────────────────────────────────────
   const LETRAS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
   const enLetras = (n) => LETRAS[n] || String(n);
@@ -141,6 +156,11 @@
         return Object.assign(r, { pista: 'It looks like a case. ' + cuenta, si: 'Yes, a case of ' + n,
           propuesta: { tipo: 'varias', n, siempre: true } });
       }
+    }
+    const marca = c.confirmada ? '' : marcaAusente(c.nombre, c.item);
+    if (marca) {
+      return Object.assign(r, { porNombre: true, pista: 'The invoice says ' + c.nombre + '.',
+        si: marca.length <= 14 ? 'Not ' + marca : 'Not my bottle', propuesta: { tipo: 'otra', item: '' } });
     }
     const v = c.precio > c.antes ? c.precio / c.antes : 0;
     r.pista = v ? 'That’s ' + (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + ' times your price.' : 'That’s less than half your price.';
@@ -391,5 +411,5 @@
     if (D && D.verPrecios) D.verPrecios(c || null, alGuardar || null);
   }
 
-  window.BarStockPriceFix = { resolver, hechos, pantalla, describir, guardados, quitar, abrir, raro, otraBotella, explicar, examinar, separar, claveDe, corto, palabras };
+  window.BarStockPriceFix = { marcaAusente, resolver, hechos, pantalla, describir, guardados, quitar, abrir, raro, otraBotella, explicar, examinar, separar, claveDe, corto, palabras };
 })();
