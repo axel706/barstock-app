@@ -53,6 +53,9 @@ comment on table public.invoice_fixes is
 alter table public.invoice_fixes enable row level security;
 revoke all on public.invoice_fixes from anon, authenticated;
 grant select, insert, update, delete on public.invoice_fixes to authenticated;
+-- El correo de la mañana la lee desde el servidor. Hoy Supabase da este
+-- permiso solo; dicho aquí, el correo no depende de eso.
+grant select on public.invoice_fixes to service_role;
 
 drop policy if exists invoice_fixes_read on public.invoice_fixes;
 create policy invoice_fixes_read on public.invoice_fixes for select to authenticated

@@ -1,6 +1,6 @@
 [
   {
-    "build": "20261228-232516",
+    "build": "20261228-233523",
     "items": [
       "Prices: fix a wrong invoice price once, it stays fixed",
       "Good prices update together, wrong ones wait apart"

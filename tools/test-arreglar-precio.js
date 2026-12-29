@@ -113,7 +113,7 @@ const items = (cs) => cs.map(c => c.item).sort();
     prueba('Mr Boston: con lo que pidió la orden', b.pista === 'You ordered 4 and the invoice says 1. Four at $5.99 is $23.96.' && b.si === 'Yes, 4 bottles', b.pista + ' / ' + b.si);
     prueba('…y propone que valga sólo para esa factura', b.propuesta.tipo === 'varias' && b.propuesta.n === 4 && b.propuesta.siempre === false, b.propuesta);
     prueba('Casamigos: el nombre es el del Blanco, aunque el precio no asuste', c.pista === 'The invoice says ' + BLA + '.' && c.si === 'Yes, it’s Blanco' && c.propuesta.item === BLA, c);
-    prueba('Di Amore por Disaronno: no sabe por qué, y no inventa', d.malo && !d.propuesta && d.pista === 'That’s less than half your price.', d.pista);
+    prueba('Di Amore por Disaronno: dice el nombre, aunque no esté en su inventario', d.malo && d.pista === 'The invoice says Di Amore Amaretto.' && d.si === 'Not Disaronno', d.pista + ' / ' + d.si);
   }
 
   grupo('sin orden enlazada');
@@ -198,11 +198,16 @@ const items = (cs) => cs.map(c => c.item).sort();
   grupo('"It’s another bottle", y no la tiene');
   {
     const db = base(), a = app(db);
-    await a.PF.resolver((await a.lista()).de('Disaronno'), { tipo: 'otra', item: '' });
+    const c0 = (await a.lista()).de('Disaronno');
+    const h0 = await a.PF.resolver(c0, c0.propuesta);
+    db.lineas.push(L({ order_id: '601', product_id: 'amare', packaging_id: 'a', vendor_item_name: 'Di Amore Amaretto', invoice_date: '2026-12-27', unit_price: 12.49 }));
+    prueba('un toque basta, y dice lo que hizo', db.fixes.length === 1 && db.fixes[0].item_name === '' && db.fixes[0].order_id === '' && h0.texto === 'Not one of your bottles from now on', db.fixes);
     const x = app(db), LL = x.w.BarStockInvoiceLineLinks, m = await LL.leer({ url: 'https://db.test', key: 'k', locId: 'loc' });
     const l = LL.marcar(db.lineas.map(y => Object.assign({}, y)), m);
     prueba('no cuenta como ninguna botella suya', !x.w.BarStockOrderReceipts.recibosDe(l, ENLACES, null, x.w.state.master).some(r => r.item === 'Disaronno'));
-    prueba('ni propone precio', !(await x.lista()).de('Disaronno'));
+    prueba('ni propone precio, tampoco con la factura siguiente a otro', !(await x.lista()).de('Disaronno'));
+    await h0.deshacer();
+    prueba('Undo la vuelve a preguntar', db.fixes.length === 0 && (await app(db).lista()).de('Disaronno').malo);
   }
 
   grupo('"The price is right"');
@@ -254,6 +259,12 @@ const items = (cs) => cs.map(c => c.item).sort();
     prueba('una subida del 60 % entra con las buenas', !PF.raro(20, 32) && !PF.raro(32, 20));
     prueba('al doble, no', PF.raro(10, 20) && PF.raro(20, 10));
     prueba('un producto sin precio todavía, tampoco', !PF.raro(0, 30));
+    const E = (item, nombre, antes, precio) => PF.explicar({ item, nombre, antes, precio, unidad: precio, cantidad: 1 }, { productos: [item] });
+    prueba('otro nombre con un precio normal no se para', !E('Disaronno Amaretto', 'Di Amore Amaretto', 33.99, 30.99).malo);
+    const dao = E('Daou Paso Robles Cabernet Sauvignon', 'Daou Vineyards Reserve Cabernet', 11.99, 27.99);
+    prueba('si la línea dice su marca, sigue sin inventar', dao.malo && !dao.propuesta && dao.pista === 'That’s 2.3 times your price.', dao);
+    prueba('una caja sigue siendo una caja aunque el nombre no cuadre', E('Tomatin 12', 'Highland Single Malt', 10, 80).propuesta.n === 8);
+    prueba('una marca cortada en la factura es la misma', PF.marcaAusente('Dekuyp Peach Schnapps', 'DeKuyper Peachtree') === '' && PF.marcaAusente('Bailey Irish Cream', "Bailey's Irish Cream") === '');
     const inv = ['Absolut Vodka', 'Absolut Citron Vodka', "Bailey's Irish Cream", "Bailey's Chocolate Liqueur", 'Bulleit Bourbon', 'Bulleit Rye', 'Revivalist Gin'];
     prueba('Absolut Citron en la Absolut', PF.otraBotella('Absolut Citron Vodka', 'Absolut Vodka', inv) === 'Absolut Citron Vodka');
     prueba('Bulleit Rye en el Bourbon', PF.otraBotella('Bulleit Straight Rye Whiskey', 'Bulleit Bourbon', inv) === 'Bulleit Rye');
@@ -274,6 +285,7 @@ const items = (cs) => cs.map(c => c.item).sort();
     const sql = fuente('database/migrations/069_invoice_fixes.sql');
     prueba('la 069 no toca Realtime ni otra tabla', !/publication/i.test(sql.replace(/^--.*$/gm, '')) && !/(update|delete from|insert into|alter table) (?!public\.invoice_fixes|on public\.invoice_fixes|to authenticated)public/i.test(sql.replace(/^--.*$/gm, '')));
     prueba('y cada quien sólo sus locaciones', (sql.match(/user_location_access/g) || []).length >= 5 && /enable row level security/.test(sql));
+    prueba('el correo la puede leer desde el servidor', /grant select on public\.invoice_fixes to service_role;/.test(sql));
     prueba('el teléfono y el escritorio usan la misma pantalla', ['src/mobile-notif.js', 'src/desk-home.js'].every(f => /pantalla\(/.test(fuente(f)) && /PF\(?\)?\.separar|\.separar\(/.test(fuente(f))));
   }
 
