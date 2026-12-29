@@ -192,8 +192,8 @@
   "h": "b35141c10452f085"
  },
  "src/desk-home.js": {
-  "v": "dkh28",
-  "h": "df1676586ec91a20"
+  "v": "dkh29",
+  "h": "e2ab882b33386bc8"
  },
  "src/desk-inventory.js": {
   "v": "dki20",
@@ -384,12 +384,12 @@
   "h": "bce6a953dff7e271"
  },
  "src/invoice-line-links.js": {
-  "v": "ill1",
-  "h": "f124380eb8e7d42d"
+  "v": "ill2",
+  "h": "287a10bb0c80fbda"
  },
  "src/invoice-order-auto.js": {
-  "v": "ioa8",
-  "h": "511a8ad295a96023"
+  "v": "ioa9",
+  "h": "7b7ace151e4e8ab0"
  },
  "src/item-edit.js": {
   "v": "ie3",
@@ -460,12 +460,12 @@
   "h": "4db7d45f23a3b5a8"
  },
  "src/marginedge-purchases.js": {
-  "v": "mep9",
-  "h": "baa354f660cdf8b7"
+  "v": "mep10",
+  "h": "51f8d03337d5abab"
  },
  "src/marginedge-unclaimed.js": {
-  "v": "meu1",
-  "h": "3bfe9d90f53448a5"
+  "v": "meu2",
+  "h": "02a88c4590de16a7"
  },
  "src/menus.js": {
   "v": "2",
@@ -504,8 +504,8 @@
   "h": "b7a324e3fd5cebe9"
  },
  "src/mobile-history.js": {
-  "v": "mhis44",
-  "h": "9e83a7353499f519"
+  "v": "mhis45",
+  "h": "f7481a3698db7414"
  },
  "src/mobile-home.js": {
   "v": "mh117",
@@ -516,16 +516,16 @@
   "h": "b404a8651573ca73"
  },
  "src/mobile-invoices.js": {
-  "v": "miv42",
-  "h": "b7944a75eb8da53c"
+  "v": "miv43",
+  "h": "30100e9cab2c7f03"
  },
  "src/mobile-locations.js": {
   "v": "mlc5",
   "h": "a4103bd644ed6326"
  },
  "src/mobile-notif.js": {
-  "v": "mnf14",
-  "h": "f0a5f0ca9dfc93d8"
+  "v": "mnf15",
+  "h": "68b713aaa8a6d5fb"
  },
  "src/mobile-orders.js": {
   "v": "m71",
@@ -644,8 +644,8 @@
   "h": "1ededfde486167f4"
  },
  "src/order-receipts.js": {
-  "v": "or14",
-  "h": "b99a1e9ce90548ad"
+  "v": "or15",
+  "h": "f3ec5ba86e6dc254"
  },
  "src/orders-cloud.js": {
   "v": "oc6",
@@ -702,6 +702,10 @@
  "src/pour-tries.js": {
   "v": "pt2",
   "h": "ffd3e54116233943"
+ },
+ "src/price-fix.js": {
+  "v": "pf1",
+  "h": "937e5d6d505a427a"
  },
  "src/product-hero.js": {
   "v": "ph18",
@@ -992,16 +996,16 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf36",
-  "h": "2a0f00f3f3c1bdb5"
+  "v": "dkf37",
+  "h": "bb7367e56edbee20"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
   "h": "bc5fd5084ddc1404"
  },
  "styles/desk-home.css": {
-  "v": "dkh25",
-  "h": "0edbca4fcbc440db"
+  "v": "dkh26",
+  "h": "38fc9fbc658269b2"
  },
  "styles/desk-inventory.css": {
   "v": "dki17",
@@ -1064,8 +1068,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp410",
-  "h": "341cdd6badc094d6"
+  "v": "mapp411",
+  "h": "4f626670c6befc7f"
  },
  "styles/mobile.css": {
   "v": "mob5",

@@ -263,12 +263,18 @@
   // día cambia cómo se reconoce una caja, cambia en los dos. De paso
   // vale aquí la botella que se dijo para una sola línea (Fix, en Sent),
   // que esta pantalla tampoco miraba.
-  async function calcularPrecios() {
+  //
+  // `guardadas`: con las líneas que ya se leyeron, para volver a calcular
+  // tras arreglar un precio (price-fix.js) sin bajar otra vez todas las
+  // facturas. Lo dicho de cada línea SÍ se lee de nuevo.
+  let _leidas = null;
+  async function calcularPrecios(op) {
     const { url, key } = cfg();
     const locId = await locationId();
     if (!url || !key || !locId) throw new Error('No location.');
 
-    const [lineas, enlaces] = await Promise.all([
+    const reusar = op && op.guardadas && _leidas && _leidas.locId === locId;
+    const [lineas, enlaces] = reusar ? [_leidas.lineas, _leidas.enlaces] : await Promise.all([
       // Con desempate: dos facturas del mismo día sin él salían en el
       // orden que quisiera la base, y el precio "de la última" cambiaba
       // de una carga a otra.
@@ -279,24 +285,36 @@
       leerTodo(url, key,
         `marginedge_links?location_id=eq.${locId}&select=product_id,item_name&order=product_id.asc`)
     ]);
+    _leidas = { locId, lineas, enlaces };
     const LL = window.BarStockInvoiceLineLinks;
+    let arreglos = null;
     if (LL && lineas.length) {
-      try { LL.marcar(lineas, await LL.leer({ url, key, locId })); } catch (e) {}
+      let dichas = null;
+      try { dichas = await LL.leer({ url, key, locId }); LL.marcar(lineas, dichas); } catch (e) {}
+      arreglos = (dichas && dichas.arreglos) || null;
+      // Sin saber qué se arregló no se propone nada: un precio ya
+      // corregido volvería a entrar en "Update prices" con los buenos.
+      if (arreglos && arreglos.fallo) throw new Error('Could not read the price fixes: ' + arreglos.fallo);
     }
 
     // Orden ascendente por fecha, así que la última que escribe cada
     // artículo es la factura más reciente.
     const ultimo = new Map();
+    const quieto = new Set();   // su última factura "is wrong": se queda su precio
     for (const r of window.BarStockOrderReceipts.recibosDe(lineas, enlaces, null, (window.state && state.master) || [])) {
       const l = r.fila;
       if (precioDeLinea(l) === null) continue;
       const precio = Math.round(r.precio * 100) / 100;
       if (!(precio > 0)) continue;
+      if (l.precio_no) { quieto.add(r.item); continue; }
+      quieto.delete(r.item);
       ultimo.set(r.item, { item: r.item, precio, fecha: l.invoice_date || '',
                            factura: l.invoice_number || '', vendor: l.vendor_name || '',
                            // De una caja: cuántas trae y lo que costó.
                            caja: r.caja > 1 ? r.caja : 0,
-                           precioCaja: r.caja > 1 ? Number(l.unit_price) : 0 });
+                           precioCaja: r.caja > 1 ? Number(l.unit_price) : 0,
+                           // La línea, para poder arreglarla (price-fix.js).
+                           ...deLinea(l) });
     }
 
     const master = (window.state && state.master) || [];
@@ -305,14 +323,62 @@
     const cambios = [];
     for (const [item, d] of ultimo) {
       if (!actual.has(item)) continue;                    // ya no está en inventario
+      if (quieto.has(item)) continue;                     // esa factura está mal
       const antes = actual.get(item);
       if (Math.abs(antes - d.precio) < 0.005) continue;   // ya es el mismo
       cambios.push(Object.assign({ antes }, d));
     }
     cambios.sort((a, b) => Math.abs(b.precio - b.antes) - Math.abs(a.precio - a.antes));
 
-    return { cambios, conPrecio: ultimo.size,
+    // Los que no cuadran, con lo que la app cree que pasó. Sólo si la
+    // respuesta se puede guardar (069): sin eso, la lista de siempre.
+    const PF = window.BarStockPriceFix;
+    const conArreglos = !!(PF && arreglos && arreglos.hay);
+    if (conArreglos) await PF.examinar(cambios, contexto(lineas, locId, url, key));
+
+    return { cambios, conArreglos, conPrecio: ultimo.size,
              sinTocar: Math.max(0, master.length - ultimo.size) };
+  }
+
+  // Lo de una línea de factura que hace falta para arreglar su precio.
+  function deLinea(l) {
+    return {
+      pid: String(l.product_id || ''), emp: String(l.packaging_id || ''), orden: String(l.order_id || ''),
+      nombre: l.vendor_item_name || '', unidad: Number(l.unit_price) || 0, cantidad: Number(l.quantity) || 0,
+      // Ya se dijo con qué botella cuenta: no se pregunta otra vez.
+      confirmada: !!l.item_linea,
+      // …y se dijo para esta línea sola (Fix, en Sent).
+      propia: !!l.item_linea && !l.item_empaque
+    };
+  }
+
+  // Con qué se explica un precio raro: el inventario, cómo salió ese mismo
+  // empaque en las demás facturas y lo que pidió la orden de la factura.
+  function contexto(lineas, locId, url, key) {
+    return {
+      productos: ((window.state && state.master) || []).map(r => r && r.item).filter(Boolean),
+      otras: (c) => (lineas || []).filter(l => String(l.product_id) === c.pid && String(l.packaging_id || '') === c.emp &&
+        String(l.order_id) !== c.orden && !l.botellas_linea && Number(l.unit_price) > 0).map(l => Number(l.unit_price)),
+      pedidas: async (cs) => {
+        const PF = window.BarStockPriceFix, RC = window.BarStockOrderReceipts, m = new Map();
+        const lista = (xs) => xs.map(x => encodeURIComponent(x)).join(',');
+        const facturas = [...new Set(cs.map(c => c.orden).filter(Boolean))];
+        if (!facturas.length) return m;
+        const ligas = await leerTodo(url, key, `invoice_order_links?location_id=eq.${locId}` +
+          `&order_id=in.(${lista(facturas)})&select=order_id,vendor_order_id&order=order_id.asc`);
+        // Sin "none" (Unlink): no es una orden y vendor_order_id es uuid.
+        const ordenes = [...new Set(ligas.map(x => String(x.vendor_order_id || '')).filter(x => x && x !== 'none'))];
+        if (!ordenes.length) return m;
+        const items = await leerTodo(url, key, `vendor_order_items?vendor_order_id=in.(${lista(ordenes)})` +
+          `&select=vendor_order_id,item_name,quantity&order=item_name.asc`);
+        for (const c of cs) {
+          const o = (ligas.find(x => String(x.order_id) === c.orden) || {}).vendor_order_id;
+          const it = o && items.find(x => String(x.vendor_order_id) === String(o) && RC.mismoNombre(x.item_name, c.item));
+          if (it) m.set(PF.claveDe(c), Number(it.quantity) || 0);
+        }
+        return m;
+      }
+    };
   }
 
   // ── De seis en seis, no de una en una ─────────────────────────────
@@ -385,6 +451,11 @@
   function pintarPrecios(res) {
     const host = document.getElementById('mepBody');
     if (!host) return;
+    // Los que no cuadran no van en el botón (price-fix.js): se arreglan en
+    // la ventana de precios. Sin su tabla, todos son buenos.
+    const PF = window.BarStockPriceFix;
+    const { buenos, malos } = PF ? PF.separar(res.cambios) : { buenos: res.cambios, malos: [] };
+    if (PF && res.conArreglos) pintarArreglados(host);
 
     if (!res.cambios.length) {
       host.innerHTML = '<div class="mem-empty" style="color:#15803d">' +
@@ -397,23 +468,33 @@
     const flecha = c => c.precio > c.antes
       ? '<span style="color:#fca5a5">↑</span>'
       : '<span style="color:#6ee7b7">↓</span>';
+    const fila = (c) =>
+        '<div class="mem-row"><div class="mem-mine"><b>' + esc(c.item) + '</b>' +
+        '<span>' + esc(c.vendor || '') +
+          (c.factura ? ' · invoice ' + esc(c.factura) : '') +
+          (c.fecha ? ' · ' + esc(c.fecha) : '') + (c.pista ? '<br><b style="font-weight:600">' + esc(c.pista) + '</b>' : '') + '</span></div>' +
+        '<div class="mep-nums">' +
+          '<div class="mep-n"><b>' + dinero(c.antes) + '</b><span>now</span></div>' +
+          '<div class="mep-n"><b>' + flecha(c) + ' ' + dinero(c.precio) +
+            '</b><span>invoice</span></div>' +
+        '</div></div>';
 
     host.innerHTML =
       '<div class="mem-note">Only items that appear on an invoice change. The ' +
       'other <b>' + res.sinTocar + '</b> keep the price you typed — nothing ' +
       'is cleared.</div>' +
-      res.cambios.map(c =>
-        '<div class="mem-row"><div class="mem-mine"><b>' + esc(c.item) + '</b>' +
-        '<span>' + esc(c.vendor || '') +
-          (c.factura ? ' · invoice ' + esc(c.factura) : '') +
-          (c.fecha ? ' · ' + esc(c.fecha) : '') + '</span></div>' +
-        '<div class="mep-nums">' +
-          '<div class="mep-n"><b>' + dinero(c.antes) + '</b><span>now</span></div>' +
-          '<div class="mep-n"><b>' + flecha(c) + ' ' + dinero(c.precio) +
-            '</b><span>invoice</span></div>' +
-        '</div></div>').join('') +
-      '<div style="margin-top:14px"><button type="button" id="mepPrecGo" ' +
-      'class="success ui-control">Update ' + res.cambios.length + ' prices</button></div>';
+      buenos.map(fila).join('') +
+      (buenos.length ? '<div style="margin-top:14px"><button type="button" id="mepPrecGo" ' +
+      'class="success ui-control">Update ' + buenos.length + (buenos.length === 1 ? ' price' : ' prices') + '</button></div>' : '') +
+      (malos.length ? '<div class="mem-note" style="margin-top:18px"><b>' + malos.length + (malos.length === 1 ? ' price needs' : ' prices need') +
+        ' a fix.</b> Fix it once and it does not come back.</div>' + malos.map(fila).join('') +
+        '<div style="margin-top:14px"><button type="button" id="mepPrecFix" class="ui-control">Fix ' + (malos.length === 1 ? 'it' : 'them') + '</button></div>' : '');
+
+    const fx = document.getElementById('mepPrecFix');
+    if (fx) fx.onclick = () => {
+      if (typeof window.closeSettingsModal === 'function') window.closeSettingsModal();
+      PF.abrir();
+    };
 
     const b = document.getElementById('mepPrecGo');
     if (b) b.onclick = async () => {
@@ -421,7 +502,7 @@
       // Pase lo que pase, el botón vuelve. Un "Updating…" eterno no
       // dice si funcionó, si falló o si sigue trabajando.
       try {
-        const r = await aplicarPrecios(res.cambios, (n, tot) => {
+        const r = await aplicarPrecios(buenos, (n, tot) => {
           b.textContent = 'Updating… ' + n + ' of ' + tot;
         });
         host.innerHTML =
@@ -436,11 +517,39 @@
         }
       } catch (e) {
         b.disabled = false;
-        b.textContent = 'Update ' + res.cambios.length + ' prices';
+        b.textContent = 'Update ' + buenos.length + ' prices';
         host.insertAdjacentHTML('afterbegin',
           '<div class="mem-err">' + esc(String(e && e.message || e)) + '</div>');
       }
     };
+  }
+
+  // Lo arreglado una vez y para siempre, debajo de la lista: el Undo de la
+  // campana sólo dura mientras la app sigue abierta, y un arreglo
+  // equivocado tiene que poder quitarse un mes después.
+  async function pintarArreglados(host) {
+    const PF = window.BarStockPriceFix;
+    let filas = [];
+    await null;                              // la lista, primero
+    const lista = host.firstElementChild;
+    try { filas = await PF.guardados(); } catch (e) { return; }
+    if (!lista || !lista.isConnected) return;   // ya se fue a otra pestaña
+    const viejo = document.getElementById('mepFijos');
+    if (viejo) viejo.remove();
+    if (!filas.length) return;
+    const d = document.createElement('div');
+    d.id = 'mepFijos';
+    d.innerHTML = '<div class="mem-note" style="margin-top:18px"><b>Fixed before.</b> Undo one and its price is asked again.</div>' +
+      filas.map((f, i) => '<div class="mem-row"><div class="mem-mine"><b>' + esc(f.line_name || 'Product ' + f.product_id) + '</b><div class="small">' + esc(PF.describir(f)) +
+        '</div></div><button type="button" class="ui-control" data-fijo="' + i + '">Undo</button></div>').join('');
+    host.appendChild(d);
+    d.querySelectorAll('[data-fijo]').forEach(b => {
+      b.onclick = async () => {
+        b.disabled = true;
+        try { await PF.quitar(filas[Number(b.dataset.fijo)]); await verPrecios(); }
+        catch (e) { b.disabled = false; d.insertAdjacentHTML('afterbegin', '<div class="mem-err">' + esc(String(e && e.message || e)) + '</div>'); }
+      };
+    });
   }
 
   // ── El historial de precios ─────────────────────────────────────────
@@ -959,7 +1068,7 @@
     // Se exporta en vez de copiarse: si mañana cambia qué precio
     // vale —el de la última factura, el medio, el del proveedor
     // habitual— cambia aquí y lo ven los tres sitios.
-    calcularPrecios, aplicarPrecios,
+    calcularPrecios, aplicarPrecios, deLinea,
     _precioDeLinea: precioDeLinea, _pct: pct
   };
 

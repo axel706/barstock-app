@@ -239,6 +239,13 @@
     if (!Array.isArray(filas) || !filas.length) {
       throw new Error('The link did not save. Nothing was changed.');
     }
+    // Si un arreglo de precio decía otra botella para este producto, manda
+    // la elección de ahora (invoice-line-links.js). El enlace ya está: si
+    // esto fallara, se dice, pero no se deshace.
+    const LL = window.BarStockInvoiceLineLinks;
+    if (LL && LL.soltarBotella) {
+      try { await LL.soltarBotella({ url, key, locId, productId }); } catch (e) { console.warn('[marginedge] arreglo sin soltar', e); }
+    }
     return true;
   }
 

@@ -108,12 +108,12 @@
   // El cálculo NO se repite aquí: lo hace el módulo de compras, que es
   // su dueño. Dos reglas de "qué precio vale" acabarían diciendo cosas
   // distintas en la campana y en la lista.
-  async function preciosPendientes() {
+  async function preciosPendientes(op) {
     const P = window.BarStockMarginEdgePurchases;
     if (!P || typeof P.calcularPrecios !== 'function') return [];
 
     let r = null;
-    try { r = await P.calcularPrecios(); } catch (e) { return []; }
+    try { r = await P.calcularPrecios(op); } catch (e) { return []; }
     const cambios = (r && r.cambios) || [];
     if (!cambios.length) return [];
 
@@ -159,7 +159,8 @@
       // mueve el valor del inventario. La prueba cazó que aquí había
       // puesto `grandes`, que es lo contrario de lo que dice el
       // comentario de arriba.
-      cambios
+      cambios,
+      conArreglos: !!r.conArreglos
     }];
   }
 
@@ -180,7 +181,7 @@
     }));
   }
 
-  async function cargar() {
+  async function cargar(op) {
     const { url, key } = cfg();
     const locId = await locationId();
     if (!url || !key || !locId) { _avisos = fallosApp(); return _avisos; }
@@ -196,7 +197,7 @@
     // Los pendientes van ANTES: son una tarea, y los de `precios` son
     // un recibo de algo que ya hiciste.
     let esperando = [];
-    try { esperando = await preciosPendientes(); } catch (e) {}
+    try { esperando = await preciosPendientes(op); } catch (e) {}
 
     // Los transfers por confirmar (transfer-confirm.js, lámina C), arriba
     // de todo: son algo que hay que hacer y otra locación espera. No se
@@ -278,7 +279,12 @@
   // Un nivel más adentro cambia el título y aparece el chevron A LA
   // IZQUIERDA de él, en la misma fila. Es el mismo patrón que usan
   // todas las pantallas desde que se recuperó ese renglón.
-  function titulo(texto, conVolver) {
+  // `_dentro`: hay una lista o un precio abierto dentro del panel. Una
+  // lectura que termina tarde (la de abrir, o un refresco) no puede sacar
+  // de ahí a quien ya entró.
+  let _dentro = false;
+  function titulo(texto, conVolver, atrasA) {
+    _dentro = !!conVolver;
     const cab = document.querySelector('.m-nf-panel .m-nf-h');
     if (!cab) return;
     cab.innerHTML =
@@ -293,7 +299,7 @@
         '<i class="ti ti-x" aria-hidden="true"></i></button>';
 
     const atras = cab.querySelector('#mnfBack');
-    if (atras) atras.onclick = () => pintarPanel();
+    if (atras) atras.onclick = () => (atrasA ? atrasA() : pintarPanel());
     const x = cab.querySelector('#mNotifX');
     if (x) x.onclick = cerrar;
   }
@@ -381,32 +387,84 @@
     const caja = document.getElementById('mNotifBody');
     if (!caja) return;
 
-    const cambios = aviso.cambios || [];
+    // Los que no cuadran van aparte y NO entran en el botón (Axel,
+    // 2026-12-28, lámina "Arreglar un precio una sola vez", opción 1). Sin
+    // price-fix o sin su tabla, `malos` va vacío y la lista es la de antes.
+    const PF = window.BarStockPriceFix;
+    const todos = aviso.cambios || [];
+    const { buenos: cambios, malos } = PF ? PF.separar(todos) : { buenos: todos, malos: [] };
+    const hechos = PF && aviso.conArreglos ? PF.hechos() : [];
+    const conArreglo = !!(PF && aviso.conArreglos);
     const pct = (c) => Math.round(((c.precio - c.antes) / c.antes) * 100);
 
     // El chevron va en la cabecera que ya existe, a la izquierda del
     // título — no en un renglón propio. Gastar una fila entera en un
     // botón de volver es el patrón viejo que la app dejó atrás, y hay
     // una prueba que lo vigila.
-    titulo(cambios.length + (cambios.length === 1 ? ' price' : ' prices'), true);
+    titulo(todos.length + (todos.length === 1 ? ' price' : ' prices'), true);
+
+    const fila = (c) =>
+      '<span class="m-nf-pr-n"><b>' + esc(c.item) + '</b>' +
+        '<span>' + esc(c.vendor || '') +
+          (c.factura ? ' · invoice ' + esc(c.factura) : '') +
+          (c.fecha ? ' · ' + esc(c.fecha) : '') + '</span></span>' +
+      '<span class="m-nf-pr-v ' + (c.precio > c.antes ? 'up' : 'dn') + '">' +
+        dinero(c.antes) + ' → <b>' + dinero(c.precio) + '</b>' +
+        '<span>' + (pct(c) > 0 ? '+' : '') + pct(c) + '%</span></span>';
 
     caja.innerHTML =
-      '<div class="m-nf-lab">FROM THE LATEST INVOICE OF EACH ITEM</div>' +
-      cambios.map(c =>
-        '<div class="m-nf-pr">' +
-          '<span class="m-nf-pr-n"><b>' + esc(c.item) + '</b>' +
-            '<span>' + esc(c.vendor || '') +
-              (c.factura ? ' · invoice ' + esc(c.factura) : '') +
-              (c.fecha ? ' · ' + esc(c.fecha) : '') + '</span></span>' +
-          '<span class="m-nf-pr-v ' + (c.precio > c.antes ? 'up' : 'dn') + '">' +
-            dinero(c.antes) + ' → <b>' + dinero(c.precio) + '</b>' +
-            '<span>' + (pct(c) > 0 ? '+' : '') + pct(c) + '%</span></span>' +
-        '</div>').join('') +
-      '<button type="button" class="m-nf-aplicar" id="mnfGo">' +
-        'Update ' + cambios.length + (cambios.length === 1 ? ' price' : ' prices') +
-      '</button>' +
-      '<div class="m-nf-nota">Only these change. Everything else keeps the price ' +
-        'you typed — nothing is cleared.</div>';
+      (cambios.length
+        ? '<div class="m-nf-lab">' + (malos.length ? 'READY TO UPDATE' : 'FROM THE LATEST INVOICE OF EACH ITEM') + '</div>' +
+          cambios.map((c, i) => conArreglo
+            ? '<button type="button" class="m-nf-pr m-nf-pr-b" data-pf-abrir="b' + i + '">' + fila(c) + '</button>'
+            : '<div class="m-nf-pr">' + fila(c) + '</div>').join('') +
+          '<button type="button" class="m-nf-aplicar" id="mnfGo">' +
+            'Update ' + cambios.length + (cambios.length === 1 ? ' price' : ' prices') +
+          '</button>' +
+          '<div class="m-nf-nota">' + (conArreglo
+            ? (cambios.length === 1 ? 'Is it wrong? Tap it to fix it.' : 'Is one of them wrong? Tap it to fix it.')
+            : 'Only these change. Everything else keeps the price ' +
+              'you typed — nothing is cleared.') + '</div>'
+        : '') +
+      (malos.length || hechos.length
+        ? '<div class="m-nf-lab' + (cambios.length ? ' sep' : '') + '">' + (malos.length ? 'NEEDS A FIX' : 'FIXED') + '</div>' +
+          hechos.map((h, i) =>
+            '<div class="m-nf-pr pf-hecho"><i class="ti ti-circle-check-filled" aria-hidden="true"></i>' +
+              '<span class="m-nf-pr-n"><b>' + esc(h.c.item) + '</b><span>' + esc(h.texto) + '</span></span>' +
+              '<button type="button" class="m-nf-no" data-pf-undo="' + i + '">Undo</button></div>').join('') +
+          malos.map((c, i) =>
+            '<div class="m-nf-pr pf-raro">' + fila(c) +
+              '<div class="pf-pista"><i class="ti ti-bulb" aria-hidden="true"></i><span>' + esc(c.pista) + '</span></div>' +
+              '<div class="pf-pie">' + (c.propuesta
+                ? '<button type="button" class="m-nf-no" data-pf-abrir="m' + i + '">Something else</button>' +
+                  '<button type="button" class="m-nf-go" data-pf-si="' + i + '">' + esc(c.si) + '</button>'
+                : '<button type="button" class="m-nf-go" data-pf-abrir="m' + i + '">Fix it</button>') + '</div></div>').join('')
+        : '') +
+      (!todos.length && !hechos.length ? '<div class="m-nf-vacio"><i class="ti ti-circle-check" aria-hidden="true"></i>Every price matches its latest invoice.</div>' : '');
+
+    // ── Arreglar uno ─────────────────────────────────────────────────
+    caja.querySelectorAll('[data-pf-abrir]').forEach(b => {
+      const k = b.dataset.pfAbrir, c = (k[0] === 'b' ? cambios : malos)[Number(k.slice(1))];
+      b.onclick = () => arreglar(c, () => pintarPrecios(aviso), () => releerPrecios(aviso));
+    });
+    const errorEn = (b, e) => {
+      const f = b.closest('.m-nf-pr'), v = f && f.querySelector('.pf-err');
+      if (v) v.remove();
+      if (f) f.insertAdjacentHTML('beforeend', '<div class="pf-err" role="alert">' + esc(String((e && e.message) || e)) + '</div>');
+    };
+    const ocupado = async (b, texto, que) => {
+      const era = b.textContent;
+      b.disabled = true; b.textContent = texto;
+      try { await que(); await releerPrecios(aviso); }
+      catch (e) { b.disabled = false; b.textContent = era; errorEn(b, e); }
+    };
+    caja.querySelectorAll('[data-pf-si]').forEach(b => {
+      const c = malos[Number(b.dataset.pfSi)];
+      b.onclick = () => ocupado(b, 'Saving…', () => PF.resolver(c, c.propuesta));
+    });
+    caja.querySelectorAll('[data-pf-undo]').forEach(b => {
+      b.onclick = () => ocupado(b, 'Undoing…', () => hechos[Number(b.dataset.pfUndo)].deshacer());
+    });
 
     const go = caja.querySelector('#mnfGo');
     if (go) go.onclick = async () => {
@@ -453,6 +511,55 @@
           '<div class="m-nf-err">' + esc(String(e && e.message || e)) + '</div>');
       }
     };
+  }
+
+  // "Fix this price", en el mismo panel (price-fix.js).
+  function arreglar(c, volver, guardado) {
+    const caja = document.getElementById('mNotifBody');
+    if (!caja || !c) return;
+    titulo('Fix this price', true, volver);
+    caja.scrollTop = 0;
+    window.BarStockPriceFix.pantalla(caja, c, {
+      clases: { titulo: 'm-nf-lab', guardar: 'm-nf-aplicar' },
+      buscar: (o) => {
+        const B = window.BarStockBottleSearch;
+        if (!B || !B.abrir) return;
+        B.abrir(Object.assign({}, o, {
+          alElegir: (p) => { B.cerrar(); o.alElegir(p); },
+          alPie: (id) => { B.cerrar(); o.alPie(id); }
+        }));
+      },
+      alGuardar: guardado
+    });
+  }
+
+  // Tras arreglar o deshacer: la lista se calcula otra vez con las mismas
+  // facturas y lo que se acaba de decir. Un precio arreglado puede volver
+  // como un cambio normal ($84 la caja son $7.00) y entra en los buenos.
+  async function releerPrecios(aviso) {
+    const r = await window.BarStockMarginEdgePurchases.calcularPrecios({ guardadas: true });
+    aviso.cambios = r.cambios; aviso.conArreglos = r.conArreglos;
+    if (document.getElementById('mNotifBody')) pintarPrecios(aviso);
+    try { await cargar({ guardadas: true }); } catch (e) {}
+    pintarNumero();
+  }
+
+  // Desde otra pantalla (la tarjeta de precios de Sent, Settings): la
+  // lista entera, o "Fix this price" de uno solo, que al guardar se cierra.
+  async function verPrecios(c, alGuardar) {
+    if (!_abierto) await abrir();
+    if (c) {
+      arreglar(c, cerrar, async (h) => {
+        cerrar();
+        if (window.BarStockToast) window.BarStockToast.show(h.c.item + ': ' + h.texto + '.');
+        if (alGuardar) await alGuardar(h);
+        refrescar();
+      });
+      return;
+    }
+    const P = window.BarStockMarginEdgePurchases;
+    const r = await P.calcularPrecios();
+    if (_abierto) pintarPrecios({ cambios: r.cambios, conArreglos: r.conArreglos });
   }
 
   // ── Bloquear el documento mientras el panel está abierto ───────────
@@ -580,8 +687,9 @@
 
     document.addEventListener('keydown', escTecla, true);
 
+    _dentro = false;
     await cargar();
-    pintarPanel();
+    if (!_dentro) pintarPanel();
     pintarNumero();
   }
 
@@ -608,7 +716,7 @@
   async function refrescar() {
     try { await cargar(); } catch (e) {}
     pintarNumero();
-    if (_abierto) pintarPanel();
+    if (_abierto && !_dentro) pintarPanel();
   }
 
   function esMovil() {
@@ -622,7 +730,7 @@
     refrescar();
   }
 
-  window.BarStockMobileNotif = { refrescar, abrir, cerrar, cuantos: () => _avisos.length, _cargar: cargar, UMBRAL };
+  window.BarStockMobileNotif = { refrescar, abrir, verPrecios, cerrar, cuantos: () => _avisos.length, _cargar: cargar, UMBRAL };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();

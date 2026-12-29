@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~236 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~240 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 271 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 272 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2262,7 +2262,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 271 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 272 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2487,6 +2487,23 @@ sale de marginedge_invoice_lines" de arriba):
   EMPAQUE (`product_id` + `packaging_id`) por lo que digan las propias
   facturas: el nombre, el mismo producto facturado por botella, o el
   inventario. Nada se guarda. Prueba: `test-precios-por-caja`.
+- **Un precio de factura que está mal se arregla UNA vez** (Axel,
+  2026-12-28: ignorarlo "no lo arregla ni hace que desaparezca, ahí va a
+  estar por siempre"; lámina "Arreglar un precio una sola vez", opción
+  1). En la campana, en Review prices del escritorio, en la tarjeta de
+  precios de Sent y en Settings › Prices, los que no cuadran (el doble o
+  la mitad, o el nombre de otra botella suya) NO entran en "Update N
+  prices": van aparte, `price-fix.js` dice qué cree que pasó y él lo
+  confirma. Cuatro respuestas: varias botellas (sólo esta factura, o
+  siempre), otra botella (o ninguna), la factura está mal, el precio está
+  bien. Se guardan en `invoice_fixes` (migración 069, por
+  `product_id` + `packaging_id`, y `order_id` si es una sola factura; no
+  va en Realtime) y las lee `invoice-line-links.js`, así que las siguen
+  los precios, el LIVE, Sent, Invoices, el enlace automático y el correo.
+  Sin la tabla, la lista es la de siempre. Lo que muerde: "esta vez son
+  4" no puede volverse "siempre" (Mr Boston: 4 × $5.99 capturado como 1 a
+  $23.96 con el empaque de la botella suelta), y si lo guardado no se
+  puede leer no se propone ningún precio. Prueba: `test-arreglar-precio`.
 - **Antes de su hora de entrega, un pedido sigue en camino aunque ya
   tenga factura** (con lo que dice la factura). Hasta el 2026-11-19 la
   factura que entraba antes de la entrega lo hacía desaparecer: ni

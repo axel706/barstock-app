@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-232632",
+    "items": [
+      "Prices: fix a wrong invoice price once, it stays fixed",
+      "Good prices update together, wrong ones wait apart"
+    ]
+  },
+  {
     "build": "20261228-222646",
     "items": [
       "Prices: a case on an invoice counts as its bottles",
@@ -212,13 +219,6 @@
     "build": "20261221-120252",
     "items": [
       "Counts: undo a cycle restart made by mistake"
-    ]
-  },
-  {
-    "build": "20261221-105315",
-    "items": [
-      "Counts: recipes behind what keeps coming out off",
-      "Try a pour for a week; the next count judges it"
     ]
   }
 ]

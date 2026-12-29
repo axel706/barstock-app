@@ -519,7 +519,7 @@
         `marginedge_invoice_lines?location_id=eq.${locId}` +
         `&or=(invoice_date.gte.${d},invoice_date.is.null)` +
         `&select=order_id,line_no,invoice_date,invoice_number,vendor_name,status,` +
-        `product_id,vendor_item_name,unit_price,quantity,line_price` +
+        `product_id,packaging_id,vendor_item_name,unit_price,quantity,line_price` +
         `&order=order_id.asc,line_no.asc`),
       opcional(`marginedge_links?location_id=eq.${locId}&select=product_id,item_name&order=product_id.asc`),
       opcional(`marginedge_not_mine?location_id=eq.${locId}&select=product_id&order=product_id.asc`),
@@ -628,11 +628,14 @@
         continue;
       }
 
-      const deLinea = (porLinea && LL && porLinea.get(LL.clave(id, pid))) || '';
-      const item = deLinea || dueno.get(pid) || '';
+      // Lo que se dijo de la línea: su botella (Fix, en Sent) o la de su
+      // empaque (Fix this price); '' = no es ninguna de las tuyas.
+      const dicho = (porLinea && LL) ? LL.deLinea(l, porLinea) : { propia: '' };
+      const deLinea = dicho.propia;
+      const item = dicho.item === '' ? '' : dicho.item || dueno.get(pid) || '';
       // Descartado no es lo mismo que suelto: dijiste que no es tuyo,
       // así que no vuelve a pedir atención.
-      const suelto = !item && !descartado.has(pid);
+      const suelto = !item && dicho.item !== '' && !descartado.has(pid);
       if (suelto) f.sueltas++;
       f.total += Number(l.line_price) || 0;
       f.unidades += Number(l.quantity) || 0;
@@ -824,7 +827,7 @@
           // detalle que enseñar.
           _viejas = await leerPaginado(url, key,
             `marginedge_invoice_lines?location_id=eq.${locId}&invoice_date=lt.${desdeCiclo()}` +
-            `&select=order_id,product_id,vendor_item_name,invoice_date,invoice_number,` +
+            `&select=order_id,product_id,packaging_id,vendor_item_name,invoice_date,invoice_number,` +
             `vendor_name,unit_price,line_price,quantity,status` +
             `&order=invoice_date.desc`);
         }
