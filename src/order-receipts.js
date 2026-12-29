@@ -89,7 +89,7 @@
     try {
       facturas = await leerTodo(url, key,
         `marginedge_invoice_lines?location_id=eq.${locId}` +
-        `&select=order_id,product_id,quantity,unit_price,invoice_date,created_date,invoice_number,vendor_name,vendor_item_name` +
+        `&select=order_id,product_id,packaging_id,quantity,unit_price,invoice_date,created_date,invoice_number,vendor_name,vendor_item_name` +
         `&order=order_id.asc`);
       enlaces = await leerTodo(url, key,
         `marginedge_links?location_id=eq.${locId}` +
@@ -205,18 +205,93 @@
   // y suma tal cual. Lo que dice el nombre gana: el precio del producto
   // puede estar mal (Triage House estaba a $66, el de la caja).
   const CAJAS = [6, 12, 24];
-  function botellasPorUnidad(nombre, precioLinea, precioBotella) {
+  const EN_EL_NOMBRE = [/\b(?:case|cs)\s*(?:\/|of)\s*(\d{1,3})\b/i, /\b(\d{1,3})\s*\/\s*(?:case|cs)\b/i];
+  function cajaDelNombre(nombre) {
     const t = String(nombre || '');
-    const m = /\b(?:case|cs)\s*(?:\/|of)\s*(\d{1,3})\b/i.exec(t) || /\b(\d{1,3})\s*\/\s*(?:case|cs)\b/i.exec(t);
+    const m = EN_EL_NOMBRE[0].exec(t) || EN_EL_NOMBRE[1].exec(t);
     const n = m ? Number(m[1]) : 1;
-    if (n >= 2 && n <= 48) return n;
+    return n >= 2 && n <= 48 ? n : 0;
+  }
+  function cajaDelPrecio(precioLinea, precioBotella) {
     const p = Number(precioLinea) || 0, b = Number(precioBotella) || 0;
-    if (p > 0 && b > 0) {
-      const r = p / b;
-      const c = CAJAS.find(k => Math.abs(r / k - 1) <= 0.10);
-      if (c) return c;
+    if (!(p > 0 && b > 0)) return 0;
+    return CAJAS.find(k => Math.abs(p / b / k - 1) <= 0.10) || 0;
+  }
+  function botellasPorUnidad(nombre, precioLinea, precioBotella) {
+    return cajaDelNombre(nombre) || cajaDelPrecio(precioLinea, precioBotella) || 1;
+  }
+
+  // ── Lo que las facturas ya dijeron de cada empaque ───────────────────
+  //
+  // Axel, 2026-12-28, Will's & Bill's: la pantalla de precios proponía
+  // Triage a $66 y $72, el precio de la caja, y no se podía aplicar
+  // ningún otro cambio sin tragarse ésos. Dos fallos en uno:
+  //
+  //   · calcularPrecios leía `unit_price` en crudo: la regla de arriba
+  //     sólo la usaban las cantidades (desde el 2026-11-22).
+  //   · Y con la regla sola no basta. Blood Orange no dice "case" en su
+  //     nombre: su caja sólo se sabe comparando con el precio del
+  //     inventario, y en cuanto alguien aplicaba los $72, 72 / 72 = 1 y
+  //     la línea pasaba a ser una botella. El precio malo borraba la
+  //     única pista de que era malo.
+  //
+  // MarginEdge no dice qué trae un empaque, pero cada empaque tiene su
+  // id (`packaging_id`) y no cambia. Así que basta que UNA factura diga
+  // cuántas trae para saberlo en todas las de ese producto con ese
+  // empaque. Lo dice, por este orden:
+  //
+  //   1. el nombre de la línea ("[case/12]");
+  //   2. el mismo producto, con el MISMO nombre, facturado también por
+  //      botella: la Blood Orange va a $72 de Thistle Finch y a $6 en
+  //      los transfers, con otro empaque. Exige el mismo nombre para que
+  //      una botellita y una de 750 no se tomen por botella y caja. No
+  //      depende del inventario, así que aguanta un precio mal puesto;
+  //   3. el precio del inventario, como siempre. Una vez que cuadró en
+  //      una factura vale para la siguiente aunque el precio se mueva:
+  //      una caja que pasa de $72 a $84 son $7 la botella, no $84.
+  //
+  // Nada se guarda: la memoria son las propias facturas. Y una línea de
+  // ese empaque a un precio de otro orden (menos de 0.6 o más de 1.7
+  // veces el de la línea que lo dijo) no se cree: algo cambió.
+  //
+  // Devuelve linea → botellas por unidad. `precioDeItem(item)` es el del
+  // inventario; `itemDe(linea)`, la botella de la línea.
+  const mismoEmpaque = (f) => String(f.product_id || '') + '|' + String(f.packaging_id || '');
+  const sinCaja = (t) => norm(EN_EL_NOMBRE.reduce((x, re) => x.replace(re, ' '), String(t || '')));
+  const deSuOrden = (p, q) => p > 0 && q > 0 && p / q >= 0.6 && p / q <= 1.7;
+  function leerCajas(facturas, itemDe, precioDeItem) {
+    const porEmpaque = new Map(), porProducto = new Map();
+    for (const f of facturas || []) {
+      const p = Number(f.unit_price) || 0;
+      if (!(p > 0) || !f.product_id) continue;
+      const pid = String(f.product_id);
+      if (!porProducto.has(pid)) porProducto.set(pid, []);
+      porProducto.get(pid).push({ f, p, emp: String(f.packaging_id || ''), nom: sinCaja(f.vendor_item_name) });
     }
-    return 1;
+    porProducto.forEach(ls => {
+      for (const { f, p, emp, nom } of ls) {
+        if (!emp) continue;
+        let n = cajaDelNombre(f.vendor_item_name), peso = n ? 3 : 0;
+        if (!n && nom) {
+          const suelta = ls.find(o => o.emp && o.emp !== emp && o.nom === nom && !cajaDelNombre(o.f.vendor_item_name) && cajaDelPrecio(p, o.p));
+          if (suelta) { n = cajaDelPrecio(p, suelta.p); peso = 2; }
+        }
+        if (!n && itemDe && precioDeItem) { n = cajaDelPrecio(p, precioDeItem(itemDe(f))); peso = n ? 1 : 0; }
+        if (!n) continue;
+        const k = mismoEmpaque(f);
+        if (!porEmpaque.has(k)) porEmpaque.set(k, []);
+        porEmpaque.get(k).push({ n, p, peso });
+      }
+    });
+    porEmpaque.forEach(v => v.sort((a, b) => b.peso - a.peso));
+    return (f) => {
+      const n = cajaDelNombre(f.vendor_item_name);
+      if (n) return n;
+      const p = Number(f.unit_price) || 0;
+      const v = f.packaging_id ? (porEmpaque.get(mismoEmpaque(f)) || []).find(x => deSuOrden(p, x.p)) : null;
+      if (v) return v.n;
+      return cajaDelPrecio(p, precioDeItem && itemDe ? precioDeItem(itemDe(f)) : 0) || 1;
+    };
   }
 
   // factura → recibos por artículo. `dueno` es factura → orden (los
@@ -229,15 +304,19 @@
     // Recibido por artículo y por día. La orden reclama lo recibido
     // desde su fecha en adelante: una factura anterior pertenece a una
     // orden anterior.
+    const itemDe = (f) => f.item_linea || deQuien.get(String(f.product_id));
+    const cajaDe = leerCajas(facturas, itemDe, (it) => precioDe.get(it) || 0);
     const recibos = [];
     for (const f of facturas || []) {
-      const item = f.item_linea || deQuien.get(String(f.product_id));
+      const item = itemDe(f);
       if (!item) continue;
       // En botellas, que es en lo que cuenta el inventario: 45 cajas de
       // 12 son 540 a $5.50, el mismo dinero que la línea.
-      const n = botellasPorUnidad(f.vendor_item_name, f.unit_price, precioDe.get(item));
+      const n = cajaDe(f);
       recibos.push({
         item,
+        // Las botellas que trae cada unidad de la línea (1: por botella).
+        caja: n,
         // De qué factura sale, y si esa factura está reservada para una
         // orden concreta. Sin esto el reparto no puede distinguir "este
         // recibo es de cualquiera" de "este es de esa orden y de nadie
@@ -578,6 +657,6 @@
     return t.split(/\s+/).slice(0, 2).join(' ');
   }
 
-  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, repartir, sinNombre, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA,
+  window.BarStockOrderReceipts = { leer, recibosDe, botellasPorUnidad, leerCajas, repartir, sinNombre, resumenFacturas, leerTodo, norm, mismoNombre, fechaFactura, MAX_ORDENES, PAGINA, SIN_ORDEN, COBERTURA_MINIMA,
     facturasPorOrden, proveedorCorto };
 })();

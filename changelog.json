@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-222646",
+    "items": [
+      "Prices: a case on an invoice counts as its bottles",
+      "Triage no longer shows the case price as a bottle price"
+    ]
+  },
+  {
     "build": "20261228-133827",
     "items": [
       "Orders: the vendor PDF shows the order number again",
@@ -212,12 +219,6 @@
     "items": [
       "Counts: recipes behind what keeps coming out off",
       "Try a pour for a week; the next count judges it"
-    ]
-  },
-  {
-    "build": "20261220-131910",
-    "items": [
-      "Home search: brighter, and bottle names type themselves"
     ]
   }
 ]

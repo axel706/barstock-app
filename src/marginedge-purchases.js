@@ -254,32 +254,49 @@
     return Math.round(p * 100) / 100;
   }
 
+  // ── El precio de la BOTELLA, no el de la unidad de la factura ───────
+  //
+  // Axel, 2026-12-28: Thistle Finch factura por caja y esta pantalla
+  // proponía Triage a $72. Los precios se leían en crudo mientras las
+  // cantidades ya pasaban por la regla de las cajas. Ahora los dos salen
+  // de las mismas líneas leídas igual (order-receipts.recibosDe): si un
+  // día cambia cómo se reconoce una caja, cambia en los dos. De paso
+  // vale aquí la botella que se dijo para una sola línea (Fix, en Sent),
+  // que esta pantalla tampoco miraba.
   async function calcularPrecios() {
     const { url, key } = cfg();
     const locId = await locationId();
     if (!url || !key || !locId) throw new Error('No location.');
 
     const [lineas, enlaces] = await Promise.all([
+      // Con desempate: dos facturas del mismo día sin él salían en el
+      // orden que quisiera la base, y el precio "de la última" cambiaba
+      // de una carga a otra.
       leerTodo(url, key,
         `marginedge_invoice_lines?location_id=eq.${locId}` +
-        `&select=product_id,unit_price,quantity,invoice_date,invoice_number,vendor_name` +
-        `&order=invoice_date.asc`),
+        `&select=order_id,line_no,product_id,packaging_id,vendor_item_name,unit_price,quantity,invoice_date,invoice_number,vendor_name` +
+        `&order=invoice_date.asc,order_id.asc,line_no.asc`),
       leerTodo(url, key,
         `marginedge_links?location_id=eq.${locId}&select=product_id,item_name&order=product_id.asc`)
     ]);
-
-    const deQuien = new Map(enlaces.map(e => [String(e.product_id), e.item_name || '']));
+    const LL = window.BarStockInvoiceLineLinks;
+    if (LL && lineas.length) {
+      try { LL.marcar(lineas, await LL.leer({ url, key, locId })); } catch (e) {}
+    }
 
     // Orden ascendente por fecha, así que la última que escribe cada
     // artículo es la factura más reciente.
     const ultimo = new Map();
-    for (const l of lineas) {
-      const item = deQuien.get(String(l.product_id));
-      if (!item) continue;
-      const precio = precioDeLinea(l);
-      if (precio === null) continue;
-      ultimo.set(item, { item, precio, fecha: l.invoice_date || '',
-                         factura: l.invoice_number || '', vendor: l.vendor_name || '' });
+    for (const r of window.BarStockOrderReceipts.recibosDe(lineas, enlaces, null, (window.state && state.master) || [])) {
+      const l = r.fila;
+      if (precioDeLinea(l) === null) continue;
+      const precio = Math.round(r.precio * 100) / 100;
+      if (!(precio > 0)) continue;
+      ultimo.set(r.item, { item: r.item, precio, fecha: l.invoice_date || '',
+                           factura: l.invoice_number || '', vendor: l.vendor_name || '',
+                           // De una caja: cuántas trae y lo que costó.
+                           caja: r.caja > 1 ? r.caja : 0,
+                           precioCaja: r.caja > 1 ? Number(l.unit_price) : 0 });
     }
 
     const master = (window.state && state.master) || [];
