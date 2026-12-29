@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 270 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 271 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2262,7 +2262,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 270 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 271 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios
@@ -2477,6 +2477,16 @@ sale de marginedge_invoice_lines" de arriba):
   ser el de la botella: Triage a $66 (el de la caja) hacía las 540 valer
   $35 mil. Prueba: `test-factura-cajas`. La protección de "4× el precio
   de la botella → a revisar" sigue sin construir.
+- **El precio de la factura también es por botella** (Axel, 2026-12-28:
+  "el precio de las facturas es por case no por producto… no podemos
+  aplicar ningún cambio de precios porque esos vienen incluidos").
+  `calcularPrecios` leía `unit_price` en crudo y proponía Triage a $66 y
+  $72. Ahora sale de `recibosDe`, como las cantidades. Y la caja ya no
+  depende sólo del precio del inventario, que con los $72 aplicados la
+  dejaba de ver: `order-receipts.leerCajas` recuerda cuántas trae cada
+  EMPAQUE (`product_id` + `packaging_id`) por lo que digan las propias
+  facturas: el nombre, el mismo producto facturado por botella, o el
+  inventario. Nada se guarda. Prueba: `test-precios-por-caja`.
 - **Antes de su hora de entrega, un pedido sigue en camino aunque ya
   tenga factura** (con lo que dice la factura). Hasta el 2026-11-19 la
   factura que entraba antes de la entrega lo hacía desaparecer: ni

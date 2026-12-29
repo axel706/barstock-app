@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261228-222525",
+    "items": [
+      "Prices: a case on an invoice counts as its bottles",
+      "Triage no longer shows the case price as a bottle price"
+    ]
+  },
+  {
     "build": "20261228-133700",
     "items": [
       "Orders: the vendor PDF shows the order number again",
@@ -213,14 +220,6 @@
     "items": [
       "Trends: Seasons shows anything that rises in certain months",
       "Each card says if the rise is over or still going"
-    ]
-  },
-  {
-    "build": "20261225-130217",
-    "items": [
-      "New in More: Trends, what is rising and what has a season",
-      "Orders show what is rising, with Usual, Now and Extra",
-      "Each product shows its year, month by month"
     ]
   }
 ]
