@@ -106,7 +106,7 @@ prueba('el punto en em', /\.m-logo \.m-logo-dot[^{]*\{[^}]*width:\s*\.22em/s.tes
 // la marca.
 const logo = (limpio.match(/\.m-logo \{[^}]*\}/s) || [''])[0];
 prueba('el wordmark de la banda no escala',
-  /font-size:\s*30px/.test(logo), logo.replace(/\s+/g, ' ').slice(0, 80));
+  /font-size:\s*26px/.test(logo), logo.replace(/\s+/g, ' ').slice(0, 80));
 
 const auth = leer('auth').replace(/\/\*[\s\S]*?\*\//g, '');
 const logoAuth = (auth.match(/\.auth-brand-type\{[^}]*\}/s) || [''])[0];
