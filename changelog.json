@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-135500",
+    "items": [
+      "Own bottle shapes: Canyon Oaks, Cinzano, Kamora",
+      "Also Canal Grando, Pedro Morales, Aviary, High Note",
+      "Pick them on the product, under Bottle"
+    ]
+  },
+  {
     "build": "20261230-134000",
     "items": [
       "The default bottle is slimmer, with no brand on it",
@@ -213,14 +221,6 @@
     "items": [
       "TripleSeat screen says when a bar has no numbers yet",
       "It no longer reads as covered by the usual order"
-    ]
-  },
-  {
-    "build": "20261226-141233",
-    "items": [
-      "Events with a bar that has no numbers yet now say so",
-      "The order shows which bar and how many guests to check",
-      "They no longer read as covered by the usual order"
     ]
   }
 ]

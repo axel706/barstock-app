@@ -301,6 +301,20 @@
     [/\bnino\s*ardevi\b(?=[\s\S]*\bprosecco\b)/i, 'nino_ardevi'],
     [/\bphillips\b(?=[\s\S]*\btriple\s*sec\b)/i,    'phillips'],
 
+    // La tanda 16 (2026-12-30), tambien ANTES que las varietales. Los dos
+    // Canyon Oaks y los dos Cinzano comparten vidrio y cada uno lleva su
+    // etiqueta. Canyon Oaks es la de 1.5 L: la de 750 es otra botella. De Canal Grando, el
+    // Pinot Grigio: su Prosecco va en otra. De Cinzano, no el 1757.
+    [/\bcanyon\s*oaks\b(?=[\s\S]*\bcab(ernet)?\b)(?![\s\S]*\b750\b)/i, 'canyon_oaks_cabernet'],
+    [/\bcanyon\s*oaks\b(?=[\s\S]*\bchardonnay\b)(?![\s\S]*\b750\b)/i, 'canyon_oaks_chardonnay'],
+    [/\bcinzano\b(?=[\s\S]*\b(sweet|rosso)\b)(?![\s\S]*\b1757\b)/i, 'cinzano_rosso'],
+    [/\bcinzano\b(?=[\s\S]*\bdry\b)(?![\s\S]*\b1757\b)/i, 'cinzano_extra_dry'],
+    [/\bkamora\b/i,                               'kamora'],
+    [/\bcanal\s*grando\b(?=[\s\S]*\bpinot\b)/i, 'canal_grando'],
+    [/\bpedro\s*morales\b(?=[\s\S]*\b(white|silver|blanco)\b)/i, 'pedro_morales'],
+    [/\baviary\b(?=[\s\S]*\bcab(ernet)?\b)(?![\s\S]*\breserve\b)/i, 'aviary'],
+    [/\bhigh\s*note\b(?=[\s\S]*\bmalbec\b)/i,  'high_note'],
+
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
     // en esa regla de abajo y se contaban con una botella mas ancha y de
