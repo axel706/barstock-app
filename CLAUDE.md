@@ -46,7 +46,7 @@ dices"). Di lo que hiciste y lo que sigue, nada más.
 Axel trabaja en `develop`. Producción despliega desde `main`.
 
 Si eres una sesión en la nube: **trabaja en una rama y haz push ahí.** No
-toques `main`. El merge a producción lo decide él.
+toques `main` sin su sí. El merge a producción lo decide él.
 
 Si eres una sesión local en su máquina: **tú no corres git.** Le das el
 bloque entero y lo corre él. Sólo lecturas: `git --no-optional-locks
@@ -2150,6 +2150,48 @@ Note Malbec (`high_note`), de 750. En Kamora, Pedro Morales, Aviary y High Note
 no se ve la línea del líquido: el lleno es el 95 % del volumen. Prueba: el
 grupo de la tanda 16 de `test-silueta-marcas`.
 
+**La tanda 17** (lámina del 2026-12-30): diez de Crown, "dale prioridad a
+Eagle Rare y Colonel Taylor". Eagle Rare 10 (`eagle_rare`) y E.H. Taylor Small
+Batch (`eh_taylor`), las dos con vidrio grueso en la base; The Arborist
+(`arborist`); English Market Gin de Mr. Boston (`mr_boston_gin`, 1 L);
+Labouré-Roi Chardonnay (`laboure_roi`); Mirabeau Forever Summer (`mirabeau`);
+el Pistachio de Fabrizia (`fabrizia_pistachio`: Axel, "uso Fabrizia"); Combier
+Mûre de 700 ml (`combier_mure`); CrossBarn (`crossbarn`) y Heinz Eifel Shine
+(`heinz_eifel`). Prueba: el grupo de la tanda 17 de `test-silueta-marcas`.
+
+**El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
+part of the bottle is glass, so there's not even liquid on that bottom part…
+it should start above that line"; y "there's math behind that… our 30 % full
+now, it's not going to be the same"). `base: [centro, orilla]` en el perfil:
+la altura donde acaba el vidrio macizo y empieza el licor, en el eje y en la
+pared. El fondo por dentro es una sonrisa (Eagle Rare) o un arco (Dad's Hat);
+entre los dos números, una parábola. El CERO es lo más bajo de ese piso: de él
+salen la integral (`volumeTo`, `fractionAt`, `heightFor`), el tope del
+arrastre (`floorOf`) y los tres dibujos (`liquidFor` y `baseFor`: conteo,
+producto y Home). Lleno sigue siendo 1. **Nunca se dibuja como una marca**:
+una raya ahí parece una etiqueta, y el licor quedaba pintado dentro del
+vidrio.
+   - Lo guardado (`last_opens`, `on_hand`, un conteo a medias) es una fracción
+     y NO se toca: el mismo 0.30 se dibuja un poco más arriba. A la misma
+     altura real la lectura baja (Eagle Rare, de 30 % a 23 %; Dad's Hat, a
+     28 %), así que el primer conteo tras el cambio lee un poco menos en una
+     botella abierta que nadie tocó.
+   - La llevan, medidas en foto: `eagle_rare`, `eh_taylor`, `dads_hat`,
+     `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,
+     `whistlepig`, `botanist`, `blade_and_bow`, `ciroc`, `casa_noble`, `toki`,
+     `glenfiddich` y `elijah_craig`.
+   - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
+     paso del conteo (0.05).
+   - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
+     licor y vidrio claros sin línea que se vea (`patron`, `beefeater`,
+     `v360`, `revivalist`, `stateside`, `nikka_coffey`), vidrio oscuro,
+     opaco o esmerilado (`don_julio`, `don_julio_blanco`, `don_julio_anejo`,
+     `montenegro`, `grey_goose`, `belvedere`, `hendricks`, `nolets`,
+     `milagro`), y las que la foto es de otra versión de la botella
+     (`chivas`, `courvoisier`, `disaronno`). Se resuelven con una foto suya
+     del fondo.
+   Prueba: `test-silueta-base`.
+
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
 2026-12-30 el vidrio de Phillips Triple Sec, literal y SIN marcas (Axel: "el
 puro shape […] quítale obviamente etiquetas de ninguna marca […] elimina el
@@ -2157,77 +2199,151 @@ actual y reemplázalo por este nuevo"). Misma clave: ningún producto guardado
 se toca. La fracción a cada altura se mueve 0.015 como mucho. Una genérica
 nunca lleva marcas.
 
-**El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
-"los dibujos deben ser precisos y calcados en proporción con la real
-[…] si las pones más arriba, más abajo, más grandes o más pequeñas,
-vamos a mentir" sobre lo lleno que está). Las marcas son la regla con
-la que se cuenta: una etiqueta corrida es un conteo mal hecho.
+**El estándar para dibujar botellas** (Axel, 2026-12-30, tras las tandas 15
+y 16: el proceso de dibujarlas y de entregar la lámina "debe ser el estándar
+para dibujar las botellas de aquí en adelante"). Reemplaza al de la tanda 1.
+La razón es la de siempre: las marcas son la regla con la que se cuenta, y
+una etiqueta corrida es un conteo mal hecho ("los dibujos deben ser precisos
+y calcados en proporción con la real"). Los pasos, en orden; `T` es
+`tools/marcas` y todo se hace en una carpeta de trabajo FUERA del repo.
 
-1. **Cada marca se mide en la foto**, con `tools/marcas/` (las fotos
-   viven en el scratchpad, nunca en el repo: es público). La silueta y
-   la foto tienen la misma proporción, así que una altura o un ángulo
-   medido en la foto vale igual en el dibujo. `cajas.json` en la
-   carpeta de la tanda: la caja de la botella en cada foto.
-   - `rejilla.py`: una franja ampliada con rejilla del 1 %: para NOMBRAR
-     lo que hay. Las cifras salen de las demás (a ojo sobre la foto
-     entera, Grey Goose salía 0.02–0.03 corrido).
-   - `renglones.py`: cada renglón de texto de una franja, con su alto,
-     su grueso y su largo (comparado con el vidrio de encima, para que
-     la sombra de los lados no cuente).
-   - `cortes.py`: los bordes en una columna; con tres columnas se ve si
-     un borde va recto, inclinado o curvo.
-   - `muestra.py`: el color a una altura, para dárselo a `color.py` y
-     `borde.py`.
-   - `color.py`: los dos bordes de una etiqueta o banda por su color,
-     altura e inclinación (Red Label 19°, Aperol 14°).
-   - `borde.py`: la forma de un borde de color columna por columna, con
-     su inclinación y su flecha (el `arco`), descartando lo que no es
-     borde.
-   - `bordes.py`: candidatos de bordes horizontales (ruidoso: se mira
-     encima antes de creerlo).
-   - `trazos.py`: los trazos que Axel hace sobre la lámina, pasados a
-     alturas con las barras rosas de las dos imágenes.
-   - `calcar.py`: el contorno de una marca sacado de la foto, por
-     color (RGB, `hsv:` por tono, o los dos sumados con `+`), listo para
-     pegar como `{tipo: 'dibujo', puntos}`. Deja `calco-<clave>.png`
-     para mirarlo antes de creérselo. `--envuelve` para lo que da la
-     vuelta a la botella: mide sólo su borde de arriba y el de abajo,
-     cada uno dentro del ancho de la botella A SU ALTURA, y lleva los
-     lados a ±1.15 (la silueta lo recorta). `--espejo izq|der` calca la
-     mitad limpia y la refleja cuando la sombra muerde un lado.
-   - `encima.js`: el dibujo ENCIMA de la foto a la misma escala.
-   - `lamina.js`: la lámina de la tanda (foto, dibujo, encima).
-2. **Lo que se comprueba en cada botella, encima de la foto**, antes de
-   enseñarla: la altura de arriba y de abajo de cada etiqueta, su ancho,
-   su inclinación (`rot`, o `pend` si cada borde va por su lado) y su
-   curva (`arco`); cada renglón de texto sobre su renglón, del grueso de
-   sus letras, con sus palabras y su curva; sellos en su sitio (`x`) y
-   con su forma (`forma`). Lo que no se pueda medir, se dice en la
-   lámina; no se rellena a ojo.
-   **Una marca por renglón**: los renglones de una marca se reparten a
-   partes iguales en su alto, así que cada renglón medido es su propia
-   marca `texto` con su banda exacta, `g` su grueso y `ancho` como parte
-   del ancho de la botella A ESA ALTURA (`radiusAt`). Un texto en arco
-   se coloca por la altura de sus PUNTAS: el centro sube la flecha
-   (MALIBU salió alto por centrarlo en el medio).
-   Lo que es plano en el vidrio (impreso) cuenta; lo grabado en relieve,
-   los dibujos sueltos y las firmas no van, y la lámina lo dice. **Salvo
-   lo GRANDE** (Axel, 2026-11-24, al revisar la tanda 3): un dibujo o un
-   relieve que domina la botella es referencia y va —el venado de
-   Glenfiddich, TULLAMORE / HEART of IRELAND—. Un dibujo va con SU
-   contorno, sacado de la foto (`tipo: 'dibujo'`, `puntos`; el venado,
-   de sus píxeles dorados): dos óvalos "no se parecían".
-   Una etiqueta que no es un rectángulo se dibuja en sus piezas (el
-   escudo de Chivas y sus dos cintas, cada una con su ancho y su arco).
-   El texto de una cinta va DENTRO de ella y sigue su línea media;
-   medidos aparte, cada uno con su curva, no quedaba centrado.
-3. **La inclinación de un trazo a mano no es la de la etiqueta**
-   (Bacardí: su etiqueta de abajo salió inclinada por el trazo y es
-   recta). Una inclinación se confirma en la foto o se pregunta.
-4. **Lámina antes que main**: la tanda va a `develop` y a main sólo
-   cuando Axel la aprueba sobre la lámina.
+*0. Qué hace falta.* Una vez por máquina: `imagemagick xvfb xdotool
+gir1.2-webkit2-4.1 python3-gi` del sistema; `pillow numpy scipy scikit-image
+beautifulsoup4 fonttools cairosvg` de Python; `terser` por `npx`. Si la
+sesión no puede instalarlos, se pide. **Las fotos y las láminas nunca van al
+repo: es público.** En los datos tampoco va ninguna palabra real de una
+etiqueta: sólo cuántas letras tiene cada una.
 
-Prueba: `test-silueta-marcas`.
+*1. Qué botellas.* De la locación que diga Axel: las que están en uso (con on
+hand o par) y se cuentan con una silueta genérica o sin ninguna
+(`inventory_items.bottle_shape`, `item_shapes`; sólo lecturas). Se le proponen
+ordenadas por lo que más se mueve, unas diez por lote, y él elige.
+
+*2. La foto, y que sea LA SUYA.* Una de frente, entera, de fondo claro y de
+1000 px de alto o más si la hay: la destilería o el importador, y si no, una
+tienda. Antes de medir se comprueba:
+   - **El código de barras** (`item_barcodes`) contra el de la página de la
+     foto. Dice la marca, el tamaño y a veces la versión: así salió que la
+     ginebra Mr. Boston de Crown es de 1 L y su Combier Mûre la botella nueva
+     de 700 ml, las dos guardadas como 750. Un producto sin marca en el nombre
+     ("Pistachio Liqueur") se busca en sus facturas; si hay dos, se pregunta.
+   - **El tamaño**: la de 1.5 L o la de 1 L suele ser otra botella que la de
+     750. Se dibuja la que él tiene.
+   - **La etiqueta de hoy**: dos fotos distintas del mismo producto pueden ser
+     dos épocas. Va la actual, y la nota de la lámina dice cuál es.
+   Si no hay foto fiable NO se dibuja a ojo: se dice cuál falta y se le pide
+   una de frente (Villa Brici de 1.5 L). Un tamaño mal guardado se le dice; no
+   se cambia.
+
+*3. El contorno.* `T/fondo.py` deja en blanco lo de alrededor.
+`T/contorno.py CARPETA mira` enseña los anchos por fila; con eso se escribe
+`contorno.json` (boca, base, umbral; el pie a mano, que la sombra engaña al
+borde) y `T/contorno.py CARPETA` escribe `perfiles.json` (`asp`, `p`,
+`yFull`), `cajas.json` y la foto limpia `<clave>_l.png`. La clave es la que
+llevará la silueta. El lleno (`yFull`) es la línea del líquido VISTA en la
+foto; si no se ve (vidrio oscuro, etiqueta en el cuello), el 95 % del volumen
+de ese contorno, y se dice. **El fondo se mira aparte, ampliado**: si abajo hay
+vidrio macizo, sin licor, de más del 3 % del alto, se mide dónde empieza el
+licor en el centro y en la pared y va en `base` (arriba, "El vidrio grueso de
+la base"); nunca como marca. Si la foto no deja verlo, se dice cuál. Dos
+productos en el mismo vidrio lo copian literal
+(`vidrio: 'otra_clave'`). El contorno se mira encima de la foto antes de
+seguir.
+
+*4. Cada marca, medida.* `T/rejilla.py` amplía una franja con su rejilla: se
+recorre la botella ENTERA, de la base a la tapa, y se apunta cada elemento con
+su altura (0 la base, 1 la boca), de dónde a dónde va y su grueso. Lo que no
+se lee bien sale de `renglones.py` (los renglones de una franja), `cortes.py`
+(bordes en una columna), `color.py` y `borde.py` (los bordes de una etiqueta
+por su color, con inclinación y curva; `muestra.py` da el color). Lo que tiene
+forma propia se CALCA: `calcar-tono.py` (por lo oscuro, lo claro o lo
+saturado: un nombre manuscrito, un águila blanca) o `calcar.py` (por un color,
+con espejo o envolviendo). Se escribe `marcas.js` (el formato, en la cabecera
+de `T/escribe.js`) y `node T/escribe.js CARPETA <n.º de tanda>` lo mete en
+`src/bottle-profiles.js` entre sus señales; se repite cuantas veces haga
+falta. Las reglas:
+   - **No falta ningún elemento** de la etiqueta, del cuello ni de la tapa:
+     rayas, sellos, iconos, escudos, firmas, el relieve del vidrio y la letra
+     chica. Lo que no se lee ni en la foto grande es lo único que queda fuera,
+     y la nota lo dice. (Antes lo grabado, los dibujos sueltos y las firmas no
+     iban: ya no es así.)
+   - **Lo tenue se dibuja igual que lo demás** (Axel, la X de Triage Blood
+     Orange: "Es muy tenue, pero está ahí"; "va a ir igual").
+   - **Las letras y los logos grandes, a su tamaño real** y en su propia marca
+     (`justo`): la X de Vanilla, la Z de CINZANO, la C de COMBIER.
+   - **El nombre del sabor o de la uva, en su propio renglón**, donde está.
+   - Una marca por renglón, con la altura de cada punta (así sale su
+     inclinación) y su curva (`sag`). Una palabra mucho más ancha o más angosta
+     que las demás va en su propia marca. Lo que se lee de lado, `m.lado`.
+   - Una etiqueta que no es un rectángulo va por su contorno (`m.d`); la que da
+     la vuelta, con los lados a ±1.15.
+   - Nada se rellena a ojo, y una inclinación se confirma en la foto.
+
+*5. Elemento por elemento, encima de la foto.* `ALTO=1500 node T/encima.js
+CARPETA clave…` pinta el contorno y las marcas sobre la foto a la misma escala
+(`enc-<clave>.png`). Se recorre otra vez la foto de arriba abajo y, por cada
+cosa que se ve, se comprueba que está dibujada, en su sitio, a su tamaño, con
+su inclinación y su curva; y que el nivel empieza ENCIMA del vidrio de la base
+(la raya naranja), no en el suelo. Lo que no cae se corrige y se vuelve a pintar. Esto
+va ANTES de la lámina: los fallos los encuentra quien dibuja, no Axel.
+
+*6. Conectarla.* La regla del nombre en `BY_NAME` de `src/bottle-assign.js`,
+antes que las de la uva y las genéricas, con el nombre como está en su
+inventario y dejando fuera lo que va en otra botella (otra uva, otro tamaño, el
+Reserve). Un grupo nuevo en `tools/test-silueta-marcas.js`, como el de la tanda
+16: forma válida, contorno sin muescas, sin palabras reales, nada fuera de la
+botella, cada nombre de su inventario va a la suya y sus parecidos no. Un
+párrafo de la tanda aquí arriba. Y BUILD, `changelog.json`, el `?v=` de los
+archivos tocados y `node tools/versiones.js`. En una rama propia, desde
+develop.
+
+*7. La lámina.* Con las pantallas REALES de la app, nunca imitadas: se abre la
+app de esa rama con datos inventados, se le saca el marcado y el CSS de
+verdad, y con su mismo motor de dibujo se arma un solo HTML. En una carpeta con
+`cajas.json`, las fotos `_l.png` y `lote.json` (`titulo`, `descripcion`,
+`fotos: [alto, calidad]` y por producto `k`, `n`, `item`, `code`, `vendor`,
+`oh`, `par`, `value`, `category`, `hoy: [silueta, ml]`, `nue: [silueta, ml]` y
+`nota`; `sinbase: 2` si ya está en la app y sólo gana el vidrio de la base, 1
+si es nueva y lo lleva; los datos, los de su inventario):
+```
+bash T/lamina/prepara.sh .       los iconos y las letras, una vez por lote
+node T/lamina/captura.js .       las pantallas, con la silueta de hoy y la nueva
+python3 T/lamina/arma.py .       escribe lamina.html
+node T/lamina/revisa.js .        cada pantalla en WebKit, 440 de ancho, en hojas
+node T/lamina/revisa.js . 375 667    y en el teléfono chico
+```
+   Lo que lleva, y así se queda: pantalla completa en el teléfono; cuatro vistas,
+   **Count** (el panel de conteo con la línea que se arrastra), **Product** (la
+   ficha) y **Photo** (la foto real, y al lado la misma con el dibujo encima),
+   y **Numbers** (en las de base de vidrio: qué lee la misma altura antes y
+   ahora);
+   el interruptor **Today / New** para comparar con la silueta de hoy; una
+   pastilla por botella; y una nota corta de qué foto es y qué no se vio. Los
+   textos en inglés, como la app. **Un archivo de unos 300 KB como mucho** (se
+   baja `fotos`): los pesados no abren en su iPhone. Se miran todas las hojas,
+   sin errores de JavaScript y sin desborde a los lados, antes de entregarla.
+   Se entrega como página PRIVADA (un artifact) y con el enlace. Si pide un
+   cambio, se actualiza la misma página: un lote, un enlace.
+
+*8. A la app.* En este orden, y nada antes que lo anterior:
+   1. Axel mira la lámina y la aprueba. **Hasta entonces nada va a develop.**
+   2. Las pruebas completas (`npm test`), UNA vez, en la rama. Antes sólo las
+      de siluetas, mientras se dibuja.
+   3. Si pasan, develop.
+   4. A main cuando él lo pida (puede pedir los dos a la vez): directo, **sin
+      volver a correr las pruebas**. Sólo se comprueba con un diff que el
+      código es el mismo que pasó ("solo tienes que correr las pruebas una vez.
+      Si las corres y pasan, subes a Develop. Y cuando te pida que lo mandes a
+      main, solo lo mandas directo").
+   5. Se comprueba que el despliegue quedó en vivo y se le dice.
+   6. **Las siluetas se las pone él a sus productos**, y los tamaños también
+      (Inventory › producto › Bottle: "Eso lo hago yo"). Ni SQL ni cambios de
+      datos.
+
+Lo de antes que sigue valiendo: `calcar.py --envuelve` y `--espejo izq|der`, y
+`trazos.py` para lo que Axel dibuja a mano sobre una lámina (la inclinación de
+su trazo no es la de la etiqueta: Bacardí). `T/lamina.js` es la lámina vieja,
+ya no se usa. Prueba: `test-silueta-marcas`.
 
 **El par no salta de golpe:** ±2 por paso (`BarStockProductWeeks.paso`). Un
 óptimo de 9 sobre un par de 1 puede venir de un mes raro.
@@ -2375,6 +2491,10 @@ veces:
 ## Las pruebas
 
 `npm test` · 274 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+
+**Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
+tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin
+repetirlas: basta un diff que diga que el código es igual.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

@@ -52,16 +52,16 @@
   "h": "0b68227978ffd408"
  },
  "src/bottle-assign.js": {
-  "v": "btl39",
-  "h": "c5f1a5fed034e823"
+  "v": "btl40",
+  "h": "1190d5419f1587c5"
  },
  "src/bottle-picker.js": {
   "v": "btl11",
   "h": "1546554e950801ee"
  },
  "src/bottle-profiles.js": {
-  "v": "btl72",
-  "h": "5a041068e7698bf3"
+  "v": "btl74",
+  "h": "4fa5f81ecad299a8"
  },
  "src/bottle-search.js": {
   "v": "bs7",
@@ -132,8 +132,8 @@
   "h": "41c0c43a9558fa03"
  },
  "src/count-panel.js": {
-  "v": "cp20",
-  "h": "51100f0efe438b31"
+  "v": "cp21",
+  "h": "d1c4c1f6b3e451a8"
  },
  "src/count-report.js": {
   "v": "cr9",
@@ -300,8 +300,8 @@
   "h": "2da28439156da2b8"
  },
  "src/home-cartas.js": {
-  "v": "hc5",
-  "h": "8888733a5d9f4c1c"
+  "v": "hc6",
+  "h": "4e50bf7261701cbb"
  },
  "src/home-orden.js": {
   "v": "ho5",
@@ -724,8 +724,8 @@
   "h": "db01896eaba3dedb"
  },
  "src/product-hero.js": {
-  "v": "ph18",
-  "h": "76b2c954c7070584"
+  "v": "ph19",
+  "h": "8b7325ea3200e83b"
  },
  "src/product-weeks.js": {
   "v": "pw4",
@@ -992,8 +992,8 @@
   "h": "4a949aa7fd0fefa9"
  },
  "styles/count-panel.css": {
-  "v": "cnt42",
-  "h": "2c43ea72a00e3062"
+  "v": "cnt43",
+  "h": "2b796a220bc58ea7"
  },
  "styles/desk-alta.css": {
   "v": "dal12",
