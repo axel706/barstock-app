@@ -790,6 +790,11 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   const grandes = (k) => B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.y[1] - m.y[0] > 0.04);
   prueba('Blood Orange y Vanilla: el nombre del sabor, a su tamaño, encima de VODKA',
     ['triage_blood_orange', 'triage_vanilla'].every(k => grandes(k).length === 2 && grandes(k)[0].y[0] > grandes(k)[1].y[1]));
+  // La botella por defecto (2026-12-30): el vidrio de Phillips, sin marcas, y
+  // la misma para lo que no tiene forma.
+  const F = B.PROFILES.phillips;
+  for (const k of ['vodka', 'generic']) prueba(k + ': el vidrio de Phillips, sin marcas de nadie',
+    B.PROFILES[k].asp === F.asp && B.PROFILES[k].yFull === F.yFull && JSON.stringify(B.PROFILES[k].p) === JSON.stringify(F.p) && !B.PROFILES[k].marcas);
   // Nino Ardevi: el vino llega debajo de la cinta negra, no a la cápsula.
   prueba('Nino Ardevi: el lleno, por debajo de la cinta del cuello', B.PROFILES.nino_ardevi.yFull < 0.7);
 }

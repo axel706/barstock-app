@@ -94,9 +94,15 @@
       p: [[0,0.23], [0.0131,0.7498], [0.0401,0.9847], [0.0705,1], [0.1019,1], [0.1332,1], [0.1646,1], [0.196,1], [0.2273,1], [0.2587,1], [0.2901,1], [0.3214,1], [0.3527,0.9997], [0.3839,0.9823], [0.4151,0.9552], [0.4464,0.9158], [0.4776,0.867], [0.5089,0.8088], [0.54,0.7341], [0.5712,0.6425], [0.6025,0.5531], [0.6338,0.4748], [0.6649,0.4094], [0.696,0.3666], [0.7273,0.3377], [0.7586,0.3164], [0.7898,0.3052], [0.8211,0.2989], [0.8523,0.2949], [0.883,0.3124], [0.9133,0.3611], [0.9445,0.3507], [0.9755,0.3228], [1,0.2449]]
     },
     vodka: {
-      name: 'Vodka · Gin · Rum · Tequila', asp: 3.41, yFull: 0.756, pourable: true,
-      // Recta de base a hombro. El caballo de batalla.
-      p: [[0,0.835], [0.0165,0.9803], [0.0472,0.985], [0.0787,0.985], [0.1102,0.985], [0.1417,0.985], [0.1731,0.985], [0.2046,0.985], [0.2361,0.985], [0.2676,0.985], [0.299,0.985], [0.3305,0.985], [0.362,0.985], [0.3935,0.985], [0.4249,0.985], [0.4564,0.985], [0.4879,0.985], [0.5193,0.985], [0.5508,0.985], [0.5823,0.985], [0.6129,0.9705], [0.6426,0.8605], [0.6734,0.6595], [0.7036,0.4849], [0.7333,0.4172], [0.7645,0.4127], [0.7959,0.4042], [0.8273,0.3908], [0.8588,0.3761], [0.8902,0.3638], [0.9215,0.3574], [0.953,0.357], [0.9843,0.3565], [1,0.282]]
+      name: 'Vodka · Gin · Rum · Tequila', asp: 3.555, yFull: 0.754, pourable: true,
+      // El caballo de batalla, y el respaldo de lo que no tiene forma
+      // (`generic`). Desde el 2026-12-30 es el vidrio de Phillips Triple Sec
+      // (tanda 15), copiado literal y SIN sus marcas: Axel pidió "el puro
+      // shape […] quítale etiquetas de ninguna marca" en lugar del de antes,
+      // recto y un 4 % más ancho. Se cambió bajo la misma clave, así que
+      // ningún producto guardado se toca; la fracción a cada altura se mueve
+      // 0.015 como mucho.
+      p: [[0,0.3017], [0.0059,0.615], [0.0138,0.802], [0.0191,0.868], [0.0257,0.9118], [0.0415,0.9563], [0.06,0.965], [0.105,0.958], [0.2,0.967], [0.35,0.984], [0.47,0.999], [0.5738,1], [0.6014,0.9624], [0.6265,0.8851], [0.6535,0.7339], [0.6812,0.5123], [0.6983,0.4424], [0.7154,0.4218], [0.8867,0.3491], [0.9117,0.3468], [0.9387,0.3723], [0.9895,0.3532], [0.9934,0.3369], [1,0.2586]]
     },
     whiskey: {
       name: 'Whiskey · Bourbon', asp: 3.05, yFull: 0.788, pourable: true,
@@ -3942,10 +3948,10 @@
     },
     // El respaldo cuando un artículo todavía no tiene forma asignada.
     // Es la geometría de `vodka`, que es la botella más neutra del
-    // catálogo: recta de base a hombro. No aparece en el selector — a
+    // catálogo. No aparece en el selector — a
     // nadie se le ofrece elegir "genérica" cuando puede elegir la suya.
     generic: {
-      name: 'Generic bottle', asp: 3.41, yFull: 0.756, pourable: true, hidden: true,
+      name: 'Generic bottle', asp: 3.555, yFull: 0.754, pourable: true, hidden: true,
       p: null                                   // se copia de vodka más abajo
     },
 
