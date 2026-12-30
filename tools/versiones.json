@@ -535,9 +535,13 @@
   "v": "mpq6",
   "h": "1e2f117184d0aebb"
  },
+ "src/mobile-preguntas-mas.js": {
+  "v": "mpregm1",
+  "h": "8c58e711b2cc11f0"
+ },
  "src/mobile-preguntas.js": {
-  "v": "mpreg3",
-  "h": "479fc3957aa04566"
+  "v": "mpreg4",
+  "h": "a95039cb77cb971c"
  },
  "src/mobile-quick.js": {
   "v": "mqk9",
@@ -708,8 +712,8 @@
   "h": "ffd3e54116233943"
  },
  "src/preguntas.js": {
-  "v": "preg1",
-  "h": "6016c2ba29e3f9bd"
+  "v": "preg2",
+  "h": "c65b573b1205a5ee"
  },
  "src/price-fix.js": {
   "v": "pf2",

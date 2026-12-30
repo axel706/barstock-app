@@ -24,6 +24,8 @@
   // falte es una pregunta sin contestar, y cada una que sobre, una que
   // podría contestarse mal.
   //
+  // Las que se entienden y no se pueden contestar salen como 'luego'.
+  //
   // Se probó con 230 preguntas en inglés y español escritas como en un
   // turno, y no con las que uno pondría de ejemplo: tools/test-preguntas.js
   // guarda las que no pueden volver a leerse mal.
@@ -37,7 +39,7 @@
 
   const V = {
     VENDER: set('uso usamos usaron usado usando fue fueron go went gone mueve mueven revenue ingresos ingreso facturado made hicimos sell sold sells selling sales sale venta ventas vendi vendio vendimos vendido vendidos vendida vendidas vendieron vende vendemos venden vendiste vendo vendiendo move moved poured pour pours serve served movio movimos salio salieron salen'),
-    ORDENAR: set('order ordered orders ordering orden ordenes ordena ordenar ordene ordenamos ordenado pedir pedi pedimos pedido pedidos pido pida pides compre bought buy buying comprar compramos compra compro reorder'),
+    ORDENAR: set('pide pideme ordename order ordered orders ordering orden ordenes ordena ordenar ordene ordenamos ordenado pedir pedi pedimos pedido pedidos pido pida pides compre bought buy buying comprar compramos compra compro reorder'),
     PRECIO: set('price prices priced cost costs costing cuesta cuestan cuestas costo costos precio precios pago pagamos pagando pay paying paid caro cara expensive cheap cheaper cheapest barato'),
     GASTAR: set('pagado invertido invertimos bill billed owe debemos spend spent spending gaste gastamos gastado gasto gastos gastando'),
     ACABA: set('acabo acabaron acabado acabarse termino terminaron finish finished gone acaba acabar acabe acabando acaban acabara termina terminar terminando terminan dura durar durara lasts alcanza alcanzar alcanzan alcanzara enough suficiente'),
@@ -51,28 +53,33 @@
     CORTO: set('corto cortos corta faltando short shorts faltante faltantes falto faltaron shortage variance perdimos lost missing over sobro'),
     CONTEO: set('count counts counted conteo conteos contamos contado conte conto counting inventory inventario'),
     EVENTO: set('party parties event events fiesta fiestas evento eventos guests guest invitados banquet banquete banquetes reservas booked'),
-    RECETA: set('recipe recipes receta recetas lleva llevan uses use used ingredients ingredientes ingrediente contiene hace hacen made make usa usan drinks cocktails cocktail cocteles coctel tragos'),
+    RECETA: set('pongo echo pone recipe recipes receta recetas lleva llevan uses use used ingredients ingredientes ingrediente contiene hace hacen made make usa usan drinks cocktails cocktail cocteles coctel tragos'),
     SUBE: set('summer winter verano invierno spring fall primavera otono disparo dispara spike spiking trend trends trending tendencia tendencias subiendo sube suben temporada season seasonal hot popular creciendo rising'),
     TOP: set('top best mejor mejores bestseller bestsellers seller sellers most'),
     PEOR: set('worst least peor peores slowest slow lento lentos moved'),
-    COMPARA: set('vs versus compared compare comparado comparada comparison contra than'),
+    COMPARA: set('better beat ahead behind worse vs versus compared compare comparado comparada comparison contra than'),
     CAMBIO: set('change changed changes cambio cambiaron cambios went gone subio subieron bajo bajaron increase increased up higher aumento'),
     HAY: set('have hay tenemos tengo tienen quedan queda left stock any still hand tiene has queda quedaron'),
     PAR: set('par pars'),
     META: set('budget presupuesto'),
     ANADIR: set('agregale add agrega agregar agregame anade anadir pon ponle ponme ponlo mete metele put suma'),
     AVISA: set('tell avisa avisale dile avisar report reporta notify'),
-    TRANSFER: set('transfer transfers transferir transferencia transfiere send manda mandale mandar pasa pasale mueve mover sent mandamos'),
+    TRANSFER: set('mande mandaron mando enviamos envie prestamos prestaron transfer transfers transferir transferencia transfiere send manda mandale mandar pasa pasale mueve mover sent mandamos'),
     CAMBIA: set('change cambia cambiar sube subir raise lower set'),
     ABRE: set('open abre abrir go show muestra muestrame ver ensename enseñame ve take llevame'),
     LICOR: set('liquor licor spirits'),
     VINO: set('wine vino wines vinos'),
+    QUIETO: set('moving moverse movido movida movidos muerto muertos dead sitting dust polvo collecting parado parada parados paradas quieto quieta quietos quietas'),
+    PRUEBA: set('test tests testing prueba pruebas probando'),
+    BARATO: set('cheap cheaper cheapest barato barata economico'),
+    REPITE: set('keeps keep repite repiten always siempre streak seguidas seguidos'),
+    HORA: set('hora horas hour hours busiest'),
     PORC: set('% percent percentage porcentaje porciento cogs'),
     ESTANTE: set('shelf estante valor value worth vale'),
     // Lo que la app no guarda: quién vendió, sueldos, la cocina, el clima.
-    IMPOSIBLE: set('profit profits profitable ganancia ganancias gane ganamos margin margen utilidad weather clima lluvia rain nieve snow tips tip propina propinas bartender bartenders mesero meseros mesera server servers waiter waitress staff empleado empleados employee schedule horario horarios shift shifts turno turnos food comida cocina kitchen burger burgers wings alitas fries papas robo robando stole stealing steal steals robaron roba customers customer clientes cliente rating reviews review quejas venderemos vendere predict prediccion forecast pronostico trabaja works working clean beer cerveza beers cervezas renta rent hora hour'),
+    IMPOSIBLE: set('lose losing profit profits profitable ganancia ganancias gane ganamos margin margen utilidad weather clima lluvia rain nieve snow tips tip propina propinas bartender bartenders mesero meseros mesera server servers waiter waitress staff empleado empleados employee schedule horario horarios shift shifts turno turnos food comida cocina kitchen burger burgers wings alitas fries papas robo robando stole stealing steal steals robaron roba customers customer clientes cliente rating reviews review quejas venderemos vendere predict prediccion forecast pronostico trabaja works working clean beer cerveza beers cervezas renta rent'),
     // Palabras corrientes que no cambian la pregunta.
-    RELLENO: set('al anda andan ahorita rn tendran tendra presten preste presta casi vayan down will kill oz drink some sobra came same net anyone anybody someone alguien private privada personas persona people gente pa good bien dame rapido fast quick quickly encuentro find extra far goes thru through sure think creo hacer done get gets give gives me into over every estado estar tan asi algun ningun ninguna lot lots kind type tipo tipos clase havent hasnt didnt dont doesnt isnt arent cant wont im ive weve theres thats were wasnt lets yet also tambien pero but if si full lleno entero whole entire house casa barra bars tavern place mil grand diff difference diferencia check checar revisar mira necesitas ocupo ocupamos toca tocaba tengan tenga teniamos had kiero cuantaz knto cto cta ctas the a an of de del la el los las lo le un una unos unas i we you my our nosotros yo mi mis nuestro is are was am be been do does did to for in on at from by with y and o or en con por para q que ke k cual cuales what whats which how much many cuanto cuanta cuantos cuantas cuant hows it its this that these those este esta esto estos estas ese esa eso there here aqui ahi please porfa porfavor favor se nos les no not ya ahora right now currently ha he hemos all todo toda todos todas total totals need needs necesito necesitamos necesita should debo deberia quiero want can puedo puede podemos could decir say said about sobre like como bottle bottles botella botellas btl btls case cases caja cajas bar just solo out thing things cosa cosas product productos producto item items money dinero bucks dolares $ last ultima ultimo ultimas ultimos past pasada pasado previous since desde hasta until till til before antes after despues next proxima proximo per so van va voy ir vamos going long tiempo time times veces vez everything anything something algo nada alguna alguno more mas less menos list lista estan estamos usual usually normal normalmente day days dia dias week weeks semana semanas month months mes meses year years ano anos today hoy yesterday ayer tonight tonite noche night anoche weekend finde fin tomorrow manana morning ytd running run runs ran runnin goin gonna screen pantalla reporte reportes each cada uno one two dos tres average promedio es son era hubo sin mucho muchos muy too tanto otra otro again team equipo off back lately recently recientemente ultimamente pq xq x d aun todavia deja dejame ok hey oye amount cantidad number numero stuff vendor proveedor location locacion restaurant restaurante other otros otras ones them they ellos deliverys orderd dime hizo order2 products week2')
+    RELLENO: set('ocupada ocupado occupied tough estuvo tal us factura facturas invoice invoices peak busy worth al anda andan ahorita rn tendran tendra presten preste presta casi vayan down will kill oz drink some sobra came same net anyone anybody someone alguien private privada personas persona people gente pa good bien dame rapido fast quick quickly encuentro find extra far goes thru through sure think creo hacer done get gets give gives me into over every estado estar tan asi algun ningun ninguna lot lots kind type tipo tipos clase havent hasnt didnt dont doesnt isnt arent cant wont im ive weve theres thats were wasnt lets yet also tambien pero but if si full lleno entero whole entire house casa barra bars tavern place mil grand diff difference diferencia check checar revisar mira necesitas ocupo ocupamos toca tocaba tengan tenga teniamos had kiero cuantaz knto cto cta ctas the a an of de del la el los las lo le un una unos unas i we you my our nosotros yo mi mis nuestro is are was am be been do does did to for in on at from by with y and o or en con por para q que ke k cual cuales what whats which how much many cuanto cuanta cuantos cuantas cuant hows it its this that these those este esta esto estos estas ese esa eso there here aqui ahi please porfa porfavor favor se nos les no not ya ahora right now currently ha he hemos all todo toda todos todas total totals need needs necesito necesitamos necesita should debo deberia quiero want can puedo puede podemos could decir say said about sobre like como bottle bottles botella botellas btl btls case cases caja cajas bar just solo out thing things cosa cosas product productos producto item items money dinero bucks dolares $ last ultima ultimo ultimas ultimos past pasada pasado previous since desde hasta until till til before antes after despues next proxima proximo per so van va voy ir vamos going long tiempo time times veces vez everything anything something algo nada alguna alguno more mas less menos list lista estan estamos usual usually normal normalmente day days dia dias week weeks semana semanas month months mes meses year years ano anos today hoy yesterday ayer tonight tonite noche night anoche weekend finde fin tomorrow manana morning ytd running run runs ran runnin goin gonna screen pantalla reporte reportes each cada uno one two dos tres average promedio es son era hubo sin mucho muchos muy too tanto otra otro again team equipo off back lately recently recientemente ultimamente pq xq x d aun todavia deja dejame ok hey oye amount cantidad number numero stuff vendor proveedor location locacion restaurant restaurante other otros otras ones them they ellos deliverys orderd dime hizo order2 products week2')
   };
   const MES = { jan: 0, january: 0, enero: 0, feb: 1, february: 1, febrero: 1, mar: 2, march: 2, marzo: 2, apr: 3, april: 3, abril: 3, may: 4, mayo: 4,
     jun: 5, june: 5, junio: 5, jul: 6, july: 6, julio: 6, aug: 7, august: 7, agosto: 7, sep: 8, sept: 8, september: 8, septiembre: 8,
@@ -81,7 +88,9 @@
     thursday: 4, thu: 4, thurs: 4, jueves: 4, friday: 5, fri: 5, viernes: 5, saturday: 6, sat: 6, sabado: 6 };
   const FEST = set('christmas navidad thanksgiving halloween nye eve newyears');
   const LOC = { crown: 'The Crown Tavern', wb: "Will's & Bill's", wills: "Will's & Bill's", bills: "Will's & Bill's", jockey: 'The Jockey Tavern' };
-  const CAT = set('vodka gin rum ron tequila mezcal bourbon whiskey whisky scotch rye brandy cognac liqueur wine wines vino vinos liquor licor prosecco cabernet chardonnay merlot riesling');
+  // Las clases que son una categoría del inventario: se suman enteras.
+  const CLASES = set('ginebra vodka gin rum ron tequila mezcal bourbon whiskey whisky scotch rye brandy cognac liqueur');
+  const CAT = set('ginebra vodka gin rum ron tequila mezcal bourbon whiskey whisky scotch rye brandy cognac liqueur wine wines vino vinos liquor licor prosecco cabernet chardonnay merlot riesling');
 
   // Cuántas letras hay que cambiar para ir de una palabra a otra.
   function dist(a, b) {
@@ -305,7 +314,7 @@
     let cand = [], duda = null, raras = [];
     const c = (l) => prod.filter(p => l.every(x => p.t.some(y => pega(x, y))));
     // "will" y "long" están en nombres de vinos y en media pregunta.
-    const enProd = (x) => x !== 'will' && x !== 'long' && prod.some(p => p.t.some(y => pega(x, y)));
+    const enProd = (x) => x !== 'will' && x !== 'long' && x !== 'us' && prod.some(p => p.t.some(y => pega(x, y)));
     const suelta = (l) => l.filter(x => !usados.has(x) && enProd(x) && !CAT.has(x) && !conocido(x) && x.length > 1);
     const buscarEn = (l) => {
       const de = suelta(l);
@@ -395,13 +404,63 @@
       }
     }
 
+    // ── Lo que se pide hacer ──
+    // Nada se hace al preguntar: la respuesta enseña el botón.
+    const PANT = [['prueba', /pour tests?|prueba|test/], ['costs', /costs?|costos?/], ['trends', /trend|tendencia/], ['transfers', /transfer/], ['pouriq', /pour ?iq|piq/],
+      ['tripleseat', /part(y|ies)|events?|fiestas?|eventos?|tripleseat/], ['conteos', /counts?|conteos?/], ['sent', /sent|enviad/], ['facturas', /invoices?|facturas?/],
+      ['orders', /orders?|orden(es)?|pedidos?/], ['toast', /sales|ventas|toast/], ['running', /running|acab/], ['alerts', /alerts?|alertas?|avisos/], ['settings', /settings|ajustes|configuracion/],
+      ['quick', /quick/], ['inventory', /inventory|inventario/], ['home', /home|inicio/]];
+    const accion = () => {
+      const nums = w.filter(x => /^\d+$/.test(x) && !cand.some(p => p.t.includes(x))).map(Number);
+      const hace = has('TRANSFER') && (loc || fr(/ transfer/)) ? 'transferir'
+        : has('PAR') ? 'par' : has('AVISA') ? 'avisar' : has('ABRE') && !sujeto() ? 'abrir' : 'anadir';
+      const pantalla = hace === 'abrir' ? (PANT.find(x => x[1].test(t)) || [null])[0] : null;
+      if (hace === 'abrir') return { tipo: pantalla ? 'accion' : 'no', hace, pantalla, raras: [], casi: 'accion', pregunta: true, productos: [] };
+      if (duda && !productos.length) return { tipo: 'quisiste', de: 'accion', opciones: duda.slice(0, 5), per };
+      if (productos.length > 1 && !fijo) return { tipo: 'cual', de: 'accion', opciones: productos, per };
+      return { tipo: 'accion', hace, n: nums.length === 1 ? nums[0] : null, suma: has('ANADIR'), producto: productos[0] || null, productos, loc, per };
+    };
+
     // ── Qué quiere ──
     let tipo = null;
     // "Titos last 7 days" es un periodo, no "cuántos días dura".
     const fin = !(per && per.k === 'ultimos') && fr(/ (run|runs|running|ran|runnin) (out|low)| se (nos )?(esta |va a |estan |van a )?acab| (se )?termin| last me| lasts?\b.*\bdays| dura| alcanz| how long .*last| (para|pa) cuantos dias| how many (more )?days| enough| suficiente| will .* last | (llego|llegamos|llegar) al? /);
     const futuro = fr(/ (will|gonna|going to) (we |i )?(sell|make)| (voy|vamos|va) a (vender|ganar)| venderemos| vendere /);
-    if ((has('IMPOSIBLE') && !(has('CONTEO') && !has('VENDER'))) || futuro ||
-        (has('QUIEN') && !has('CONTEO') && !fr(/ (has|tiene|sells|vende|trae|brings) /) && !has('ANADIR'))) tipo = 'imposible';
+    // Lo que alguien mandó ("what did we send to W&B") no es pedir que se
+    // mande: con un verbo en pasado, o sin botella, se pregunta.
+    const pasoT = fr(/ (did|sent|mande|mandamos|mandaron|mando|transferimos|transferi|transferred|transferido|enviamos|envie|received|recibimos|prestamos|preste) /) ||
+      (!sujeto() && fr(/ (what|que|cuales|which|any|hay|show|last|ultimos?|recent|recientes) /));
+    const niega = fr(/ (not|dont|doesnt|didnt|havent|hasnt|isnt|arent|wont|no|sin|nada|nothing|never|nunca) /);
+    if (has('HORA') && !has('GASTAR') && !sujeto() && !fr(/ (delivery|llega|arrive|entrega|open|close|abrimos|cerramos) /) &&
+        (has('VENDER') || has('TOP') || fr(/ (busiest|ocupad[oa]s?|busy|peak) /))) tipo = 'hora';
+    else if (has('CUANDO') && !sujeto() && !vendor && fr(/ (busy|busiest|ocupad[oa]s?) /)) tipo = 'hora';
+    // "The best saturday": el mejor de los sábados, no el sábado pasado.
+    else if (!sujeto() && !bebida && fr(/ (best|worst|slowest|busiest|mejor|peor|biggest) (day|dia|night|noche|sunday|monday|tuesday|wednesday|thursday|friday|saturday|domingo|lunes|martes|miercoles|jueves|viernes|sabado) /)) tipo = 'topDia';
+    else if (!sujeto() && !vendor && fr(/ (last|the|el|ultimo|our) (last )?(count|conteo) /) && fr(/ (go|went|off|como|fue|estuvo|salio) /) && !fr(/ (cuando|when|long|tardo|duro) /)) tipo = 'corto';
+    else if (sujeto() && !porClase && !has('CONTEO') && !has('ORDENAR') && !has('AVISA') && fr(/ (short|low|bajos?) (on|de|of) /)) tipo = 'acaba';
+    else if (sujeto() && !porClase && !has('LLEGA') && !has('VENDER') && fr(/ (do i|do we|i|we|que|cuant[oa]s?|how many|how much) .*(need|necesito|necesitamos|ocupo|ocupamos) /) && !fr(/ (count|contar) /)) tipo = 'pedir';
+    else if (!sujeto() && !bebida && per && !vendor && !has('PRECIO') && !has('ORDENAR') && !has('EVENTO') && fr(/ (are|were|did|is) (we|sales) (doing )?(up|down|ahead|behind|beat|better|worse) | (vamos|estamos|estuvimos) (mejor|peor|arriba|abajo) /)) tipo = 'comparar';
+    else if (!sujeto() && !bebida && !vendor && per && fr(/ (how was|how were|how did we do|how are we doing|que tal|como estuvo|como nos fue|como vamos|como fue) /) && !has('CONTEO') && !has('EVENTO') && !has('COMPARA') && !(per.ano < 0)) tipo = 'casa';
+    else if (has('PRUEBA') && !has('ABRE') && !fr(/ (sell|sold|sale|sales|vend\w*) /)) tipo = 'prueba';
+    // "Went up in price", "salió corto": went y salió también son vender.
+    else if (has('PRECIO') && has('CAMBIO') && !fr(/ (sell|sold|vend\w*) /) && !has('CAMBIA') | fr(/ (subio|subieron|bajo|bajaron) de precio /)) tipo = 'precio';
+    else if (!vendor && !has('ORDENAR') && !fr(/ (delivery|entrega|invoice|factura|truck) /) &&
+        fr(/ (salio|sale|salieron|salen|came|comes|coming|come|was|were|is|keeps?|always|estuvo) (\w+ )?(up |out )?(short|corto|cortos|corta|cortas|over) | (short|corto|cortos) (on|in) the count /)) tipo = 'corto';
+    else if (sujeto() && fr(/ (when|cuando|month|mes|months|meses) .*(sube|suben|subir|go up|goes up|rise|rises|pick up|picks up|peak|peaks) /)) tipo = 'tendencia';
+    else if (loc && loc !== C.aqui && fr(/ (get|got|receive|received|recibimos|recibi|llego|mando|mandaron|nos dio|borrow|borrowed|lend|lent|prestaron|prestamos) /) && !has('VENDER')) tipo = 'transfers';
+    else if (fr(/ transfers? | transferencias? /) && !has('ABRE') || (has('TRANSFER') && pasoT && (loc || fr(/ transfer/)))) {
+      tipo = pasoT || !sujeto() ? 'transfers' : 'accion';
+    }
+    else if (!sujeto() && !bebida && (has('QUIETO') || (niega && fr(/ (move|moves|moved|mueve|mueven|movio|movieron) /)))) tipo = 'quieto';
+    else if ((has('IMPOSIBLE') && !(has('CONTEO') && !has('VENDER'))) || futuro ||
+        (has('QUIEN') && !has('CONTEO') && !(has('BARATO') && sujeto()) && !fr(/ (has|tiene|sells|vende|trae|brings) /) && !has('ANADIR'))) tipo = 'imposible';
+    else if (has('BARATO') && sujeto()) tipo = 'barato';
+    else if (bebida && !per && fr(/ how (much|expensive) (is|are|for) /)) tipo = 'costoTrago';
+    else if (sujeto() && !per && !has('HAY') && fr(/ how much (is|are) /) && !fr(/ (order|on the way|coming|short) /)) tipo = 'precio';
+    else if (!sujeto() && !bebida && fr(/ (falta|faltan|left|queda|quedan|pendiente|pendientes|still) .*(mandar|enviar|pedir|send|order|ordenar) /)) tipo = 'pedirTodo';
+    else if (has('ESTANTE') && !sujeto() && has('CONTEO') && !has('CUANDO')) tipo = 'estante';
+    else if ((bebida || bebidas.length) && has('PRECIO') && !has('VENDER') && !has('ORDENAR')) tipo = 'costoTrago';
+    else if (has('DONDE') && sujeto() && !has('VENDER') && !has('ORDENAR') && !has('PRECIO') && !has('LLEGA')) tipo = 'donde';
     else if (has('TRANSFER') && (loc || fr(/ transfer/))) tipo = 'accion';
     else if (has('AVISA') && (has('ACABA') || has('POCO') || fr(/ (low|bajo|acab|poco|out|casi) /)) && sujeto()) tipo = 'accion';
     else if ((has('ANADIR') || fr(/ order \d+ | (ordena|pide|pideme|ordename) \d+ /)) && sujeto()) tipo = 'accion';
@@ -409,17 +468,19 @@
     else if (has('ABRE') && !has('HAY') && !has('VENDER') && !sujeto() && fr(/ (open|abre|abrir|go to|take me|llevame|ve a|pantalla|screen) /)) tipo = 'accion';
     else if ((has('LICOR') || has('VINO') || has('PORC') || fr(/ pour cost| beverage cost| costo de bebida/)) &&
         fr(/ (liquor|wine|pour|beverage|bar) costs? | costo (de |del )?(l |el |la )?(licor|vino|bebida|barra)| cogs| %| porcentaje| percent/)) tipo = 'costo';
-    else if (has('EVENTO') && !has('VENDER')) tipo = 'eventos';
+    else if ((has('EVENTO') || (per && !sujeto() && fr(/ how many (people|guests) | cuant[oa]s (personas|invitados) /))) && !has('VENDER')) tipo = 'eventos';
     else if ((has('PORQUE') && !fr(/ porque /)) || fr(/ (por que|how come|pq|xq) /)) {
       tipo = (fin || fr(/ (no|left|quedan?|hay) /) || has('POCO') || has('ACABA') || has('AGOTADO') || fr(/ out /)) ? 'porque'
         : (has('ORDENAR') || fr(/ sugier| suggest/)) ? 'pedir' : 'imposible';
     }
     else if (has('META')) tipo = 'imposible';
+    else if ((bebida || bebidas.length) && !per && fr(/ (pour|pours) (on|for|of|in|is) | (is|goes|are|hay) in (a|an|the) | (pongo|pone|echo) /)) tipo = 'receta';
+    else if (casaCat && has('ORDENAR') && per && !productos.length && fr(/ (did|bought|spent|compramos|compre|compro|pedimos|ordered|buy) /)) tipo = 'gasto';
     else if (has('CONTEO') && (has('CORTO') || has('AGOTADO'))) tipo = 'corto';
     else if (has('CONTEO') && !has('HAY') && !bebida && (!has('VENDER') || has('CUANDO') || has('QUIEN'))) tipo = 'conteo';
     else if ((has('SUBE') && !has('PRECIO') && !has('CAMBIA') && !(has('TOP') && per)) ||
         (fr(/ (picking up|going up|subiendo|on the rise) /) && !has('PRECIO'))) tipo = 'tendencia';
-    else if (has('RECETA') && (!has('VENDER') || fr(/ (en que|which|what) (tragos|drinks|cocteles|cocktails) /)) && !has('ORDENAR') && (bebida || sujeto()) &&
+    else if (has('RECETA') && (!has('VENDER') || fr(/ (en que|which|what) (tragos|drinks|cocteles|cocktails) /)) && !has('ORDENAR') && (bebida || bebidas.length || sujeto()) &&
         (bebida || fr(/ (drinks|cocktails|cocteles|cocktail|coctel|tragos|recipe|recipes|receta|recetas|lleva|llevan|usa|usan|uses|use) /)) && !per) tipo = 'receta';
     else if (bebida && fr(/ (oz|onza|onzas|ounce|ounces) /)) tipo = 'receta';
     else if (bebida && !per && fr(/ (whats in|goes in|what goes in|que tiene|que trae|how (do|to) .*make|how is) /)) tipo = 'receta';
@@ -428,6 +489,7 @@
     else if ((fr(/ (last|ultima vez|ultimo|ultima|vez pasada|last time) /) && has('ORDENAR') && !has('LLEGA')) ||
         (has('CUANDO') && has('ORDENAR') && !has('LLEGA'))) tipo = 'ultima';
     else if ((has('LLEGA') || has('CORTO')) && !has('VENDER') && !fin) tipo = 'llegada';
+    else if (has('ESTANTE') && !sujeto() && !has('VENDER') && !fr(/ (invoice|factura)/)) tipo = 'estante';
     else if (has('GASTAR')) tipo = 'gasto';
     else if (fr(/ a (como|cuanto) (nos |me )?(sale|esta|dan|dejan) /) || (has('PRECIO') && !has('VENDER') && !has('ORDENAR')) ||
         (sujeto() && has('CAMBIO') && has('PRECIO'))) tipo = 'precio';
@@ -435,17 +497,17 @@
     else if (has('VENDER') || fr(/ (did we do|we did|hicimos) /) || ((sujeto() || bebida) && per && !has('ORDENAR') && !has('HAY') && !fin && !has('DONDE'))) {
       const comp = has('COMPARA') || fr(/ (more|less|mas|menos) .*(than|que) | than | usual| que (el|la) .*pasad/) ||
         (per && /last year|ano pasado/.test(t) && fr(/ (vs|than|que|same|mismo|misma) /));
-      const masV = has('TOP') || (fr(/ (mas|most) /) && !has('COMPARA') && !sujeto() && !per) || (has('PEOR') && !sujeto()) ||
+      const masV = has('TOP') || (fr(/ (mas|most) /) && !has('COMPARA') && (!sujeto() || porClase) && !per) || (has('PEOR') && (!sujeto() || porClase)) || fr(/ (menos|least|less) (vendid\w*|sold|popular) /) ||
         fr(/ mas (se )?(vendid|vend)| (mas|most) (vendid|popular|sold)| (se vende|vendemos|vendimos|vendio|vendi|sell|sold) (el |la )?(mas|most|menos|least) /);
-      tipo = masV && !sujeto() && !bebida && !bebidas.length ? 'top' : comp ? 'comparar'
+      tipo = masV && (!sujeto() || porClase) && !bebida && !bebidas.length ? 'top' : comp ? 'comparar'
         : (bebida || bebidas.length) && !productos.length ? 'trago' : sujeto() ? 'vendido' : 'casa';
     }
-    else if (has('TOP') && !sujeto()) tipo = 'top';
+    else if (has('TOP') && (!sujeto() || porClase)) tipo = 'top';
     else if (has('COMPARA') && per && !sujeto()) tipo = 'comparar';
     else if (has('ORDENAR')) tipo = sujeto() ? (per ? 'ultima' : 'pedir') : (vendor || per) && !has('LLEGA') ? 'ultima' : 'llegada';
-    else if (fin || has('ACABA')) tipo = sujeto() ? 'acaba' : 'porAcabar';
-    else if (has('AGOTADO') || (fr(/ (out of|are we out|out|no hay|no tenemos|sin) /) && !sujeto()) || (has('POCO') && !sujeto())) tipo = 'porAcabar';
-    else if (has('ESTANTE') && !has('DONDE') && !sujeto()) tipo = 'estante';
+    else if (fin || has('ACABA')) tipo = sujeto() && !porClase ? 'acaba' : 'porAcabar';
+    else if (has('AGOTADO') || (fr(/ (out of|are we out|out|no hay|no tenemos|sin) /) && !sujeto()) || (has('POCO') && (!sujeto() || porClase))) tipo = 'porAcabar';
+    else if ((has('ESTANTE') || (has('GASTAR') || has('PRECIO')) && fr(/ (shelf|estante) /)) && !sujeto()) tipo = 'estante';
     else if (sujeto()) tipo = 'hay';
     if (tipo === 'hay' && ((loc && loc !== C.aqui) || fr(/ (restaurant|restaurante|location|locacion) | who has | quien tiene /))) tipo = 'otra';
     // Lo vendido o pedido en OTRO restaurante: aquí sólo está éste.
@@ -453,7 +515,7 @@
 
     // "¿Vendimos más que la semana pasada?" pregunta por ésta contra aquélla.
     if (tipo === 'comparar' && per && per.k === 'semana' && per.atras === 1 &&
-        (fr(/ (this week|esta semana) /) || fr(/ (than|que|vs|contra) (el |la )?(last week|semana pasada|pasada) /))) per = { k: 'semana', atras: 0, usa: [] };
+        (fr(/ (this week|esta semana) /) || fr(/ (than|que|vs|contra|from|beat) (el |la )?(last week|semana pasada|pasada) /))) per = { k: 'semana', atras: 0, usa: [] };
 
     if (!tipo) return { tipo: 'no', raras, bebida, productos, pregunta: false };
     if (tipo === 'imposible') return { tipo: 'imposible', bebida, productos, per };
@@ -470,34 +532,73 @@
     // Contestarlas con el número de al lado sería lo peor: "how much
     // tequila" no es lo que vendió la casa entera.
     const venta = ['casa', 'comparar', 'top', 'vendido'].includes(tipo);
-    if (porClase && tipo !== 'hay' && (productos.length > 6 || !productos.length)) return { tipo: 'luego', de: 'clase', per };
-    if (casaCat && !productos.length && ['porAcabar', 'llegada', 'ultima', 'acaba'].includes(tipo)) return { tipo: 'luego', de: 'clase', per };
-    if (vendor && !sujeto() && (venta || tipo === 'porAcabar')) return { tipo: 'luego', de: 'proveedor', per };
-    if (tipo === 'casa' && fr(/ (tragos|drinks|cocktails?|cocteles|coctel) /)) return { tipo: 'luego', de: 'cocteles', per };
-    if (tipo === 'casa' && fr(/ (not|didnt|havent|hasnt|no|sin|nada|never|nunca) /)) return { tipo: 'luego', de: 'quieto', per };
-    if (tipo === 'casa' && fr(/ (where|which|what|que|cual) (day|dia|night|noche) /) && !fr(/ (sell|vend\w*|sold) .* (what|which) /)) return { tipo: 'luego', de: 'top', per };
-    if (tipo === 'comparar') {
-      // "This month vs last month" y otros dos periodos a la vez.
-      const clasesP = [/ (today|hoy|tonight) /, / (yesterday|ayer|anoche) /, / (weekend|finde) /, / (month|mes) /, / (year|ano) /]
-        .filter(re => fr(re)).length + new Set(w.filter(x => x in DIA).map(x => DIA[x])).size;
-      const dosMeses = fr(/ (this|este) (month|mes) /) && fr(/ (last month|mes pasado) /);
-      if (clasesP > 1 || dosMeses || (per && per.ano < 0) || (per && per.k === 'ano')) return { tipo: 'luego', de: 'comparar', per };
+    const cat = clases.find(x => !V.LICOR.has(x) && !V.VINO.has(x)) || null;
+    const extra = { vendor, loc, clase: casaCat, cat: porClase ? cat : null };
+    const cocteles = fr(/ (tragos?|drinks?|cocktails?|cocteles|coctel) /);
+    const cualDia = fr(/ (where|which|what|que|cual) (day|dia|night|noche) /) && !fr(/ (sell|vend\w*|sold) .* (what|which) /);
+    const nDias = new Set(w.filter(x => x in DIA).map(x => DIA[x])).size;
+    // Dos periodos a la vez: cada lado de "vs", "than", "o" dice el suyo.
+    if (['comparar', 'casa', 'vendido', 'trago'].concat(has('TOP') || cocteles ? [] : 'top').includes(tipo) && !raras.length && nDias < 3) {
+      const i = w.findIndex((x, k) => k > 0 && ['vs', 'versus', 'than', 'que', 'contra', 'o', 'or', 'y', 'and', 'con', 'to'].includes(x) &&
+        periodo(w.slice(0, k).join(' '), w.slice(0, k)) && periodo(w.slice(k + 1).join(' '), w.slice(k + 1)));
+      const pa = i > 0 && periodo(w.slice(0, i).join(' '), w.slice(0, i)), pb = i > 0 && periodo(w.slice(i + 1).join(' '), w.slice(i + 1));
+      const de = (p) => JSON.stringify(Object.assign({}, p, { usa: 0 }));
+      const semanal = (p) => p.k === 'semana' && !(p.ano < 0);
+      if (pa && pb && de(pa) !== de(pb) && !(semanal(pa) && semanal(pb))) {
+        if (pb.ano < 0 || (pb.k === 'ano' && pb.atras)) per = pa, tipo = 'ano';
+        else if (pa.ano < 0 || (pa.k === 'ano' && pa.atras)) per = pb, tipo = 'ano';
+        else if (productos.length <= 1 || fijo || porClase) return { tipo: 'periodos', cat: porClase ? cat : null, pers: [pa, pb], producto: porClase ? null : productos[0] || null, productos, bebida, clase: casaCat, vendor, per };
+      }
     }
+    // Contra el año pasado, sin decir el otro lado: "same saturday last year".
+    if (['comparar', 'casa', 'vendido'].includes(tipo) && per && (per.ano < 0 || (per.k === 'ano' && per.atras))) {
+      if (per.ano < 0) per = Object.assign({}, per, { ano: 0 });
+      else per = null;
+      tipo = 'ano';
+    }
+    // Tres días, o dos cosas a la vez que no son una comparación: contestar
+    // por la primera sería dar el número de otra pregunta.
+    if (['comparar', 'casa', 'vendido', 'trago', 'top'].includes(tipo)) {
+      const varios = [/ (today|hoy|tonight) /, / (yesterday|ayer|anoche) /, / (weekend|finde) /, / (month|mes) /, / (year|ano) /].filter(re => fr(re)).length + nDias;
+      if (varios > 1 && !(per && per.k === 'fecha')) return { tipo: 'luego', de: 'comparar', per };
+    }
+    if (tipo === 'ano') {
+      if (productos.length > 1 && !fijo) return { tipo: 'cual', de: 'vendido', opciones: productos, per };
+      return Object.assign({ tipo: 'ano', per, producto: productos[0] || null, productos, bebida }, extra);
+    }
+    // "How much tequila": la categoría entera. "How much chardonnay": los
+    // que lo llevan en el nombre; si son pocos, se pregunta cuál.
+    if (venta && porClase && (CLASES.has(cat) || productos.length > 6 || !productos.length)) return Object.assign({ tipo: tipo === 'top' ? 'top' : 'suma', per, menos: false }, extra);
+    if (vendor && !sujeto() && (tipo === 'casa' || tipo === 'comparar')) return Object.assign({ tipo: 'suma', per }, extra);
+    if (porClase && tipo === 'porAcabar') return Object.assign({ tipo, per, productos: [], cero: has('AGOTADO') }, extra);
+    if (porClase && tipo !== 'hay' && (productos.length > 6 || !productos.length)) return { tipo: 'luego', de: 'clase', per };
+    if (casaCat && !productos.length && ['llegada', 'ultima', 'acaba'].includes(tipo)) return { tipo: 'luego', de: 'clase', per };
+    if (tipo === 'casa' && niega && !cocteles) return Object.assign({ tipo: 'quieto', per: fr(/ (in|for|hace|en|llevan?|por) (weeks?|semanas|months?|meses) /) ? null : per || { k: 'semana', atras: 0, usa: [] } }, extra);
+    if ((tipo === 'casa' || tipo === 'top') && cualDia) return Object.assign({ tipo: 'topDia', per, menos: has('PEOR') || fr(/ (least|menos|worst|peor) /) }, extra);
+    if (tipo === 'casa' && cocteles) return Object.assign({ tipo: 'tragos', per }, extra);
+    if (tipo === 'top') return Object.assign({ tipo, per, menos: has('PEOR') || fr(/ (least|menos) /), cocteles }, extra);
+    if (tipo === 'accion') return accion();
 
+    if (tipo === 'topDia') return Object.assign({ tipo, menos: has('PEOR') || fr(/ (least|menos|worst|peor|slowest) /) }, extra, per && per.k === 'dia' ? { per: null, dia: per.dia } : { per });
+    if (['costoTrago', 'receta'].includes(tipo) && !bebida && bebidas.length) return { tipo: 'cual', de: tipo, opciones: bebidas, per, bebidas: true };
     if (tipo === 'trago' && !bebida) return { tipo: 'cual', de: 'trago', opciones: bebidas, per, bebidas: true };
-    if (tipo === 'casa' && per && per.ano < 0) return { tipo: 'luego', de: 'comparar', per };
 
-    const deUno = set('hay vendido acaba porque ultima pedir otra llegada');
-    if (deUno.has(tipo) || (sujeto() && ['comparar', 'precio', 'receta', 'accion'].includes(tipo))) {
+    const deUno = set('hay vendido acaba porque ultima pedir otra llegada donde barato');
+    if (deUno.has(tipo) || (sujeto() && ['comparar', 'precio', 'receta', 'tendencia', 'corto', 'prueba'].includes(tipo))) {
       if (duda && !productos.length) return { tipo: 'quisiste', de: tipo, opciones: duda.slice(0, 5), per, solo: w.every(x => CAT.has(x) || !conocido(x)) };
       if (!productos.length && tipo === 'pedir') return { tipo: 'pedirTodo', per, vendor };
-      if (!productos.length && ['porque', 'hay', 'otra'].includes(tipo) && !bebida) {
+      if (!productos.length && ['porque', 'hay', 'otra', 'donde', 'barato'].includes(tipo) && !bebida) {
         return tipo === 'otra' ? { tipo: 'otra', loc } : { tipo: 'no', raras: [], casi: tipo, pregunta: true };
       }
       if (productos.length > 1 && !fijo) return { tipo: 'cual', de: tipo, opciones: productos, per };
     }
     if (per && per.k === 'manana' && ['vendido', 'casa', 'trago', 'comparar'].includes(tipo)) return { tipo: 'imposible', per, productos };
     return { tipo, producto: productos[0] || null, productos, bebida, vendor, loc, per, clase: casaCat,
+      quien: has('QUIEN'), repite: has('REPITE'), sube: has('CAMBIO') || has('SUBE'),
+      prox: has('CUANDO') || fr(/ (next|proxim[oa]s?|siguiente) /),
+      temporada: fr(/ (season|seasons|seasonal|temporada|temporadas|summer|winter|spring|fall|verano|invierno|primavera|otono|when|cuando) /),
+      antes: fr(/ (did|had|hubo|tuvimos|was|were|last|pasado|pasada|yesterday|ayer) /),
+      entran: fr(/ (received|recibimos|recibi|from|nos (mando|mandaron)|got|llegaron) /),
       // Para lo que llega: ¿pregunta por lo que YA llegó?
       paso: fr(/ (arrived|arrive|came|did|got|received|delivered|llego|llegaron|llegado|entregaron|recibimos|recibi|trajeron|complete|completa|completo|incompleta|incompleto|short|shorts|missing|falto|faltaron|falta|corto|corta) /) &&
         !fr(/ (when does|when do|when is|when will|cuando llega|will|going to|does) /),
