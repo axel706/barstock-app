@@ -290,6 +290,17 @@
     [/\bcaptain\s*morgan\b(?![\s\S]*\bprivate\s*stock\b)/i, 'captain_morgan'],
     [/\bjameson\b(?![\s\S]*\b(black\s*barrel|caskmates|crested|18|12|reserve|blender'?s?)\b)/i, 'jameson'],
 
+    // Triage y Nino Ardevi tienen su silueta desde la tanda 15 (2026-12-30).
+    // Blood Orange y Vanilla van en el mismo vidrio, cada uno con su etiqueta:
+    // su propia clave, y su regla ANTES que la de Triage a secas. La de Nino Ardevi, ANTES que la de "prosecco".
+    // Phillips Triple Sec, la de tapa negra y etiqueta naranja (Axel: "Tapa
+    // negra"): con el mismo codigo de barras hay otra, de tapa dorada.
+    [/\btriage\b[\s\S]*\bblood\s*orange\b/i,     'triage_blood_orange'],
+    [/\btriage\b[\s\S]*\bvanilla\b/i,            'triage_vanilla'],
+    [/\btriage\b(?=[\s\S]*\bvodka\b)/i,           'triage'],
+    [/\bnino\s*ardevi\b(?=[\s\S]*\bprosecco\b)/i, 'nino_ardevi'],
+    [/\bphillips\b(?=[\s\S]*\btriple\s*sec\b)/i,    'phillips'],
+
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
     // en esa regla de abajo y se contaban con una botella mas ancha y de
