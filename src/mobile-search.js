@@ -150,22 +150,42 @@
 
     // Cualquier pintado deja sin efecto el resto pendiente del anterior.
     _tanda++;
+    clearTimeout(_espera);
+    const PQ = window.BarStockMobilePreguntas, cx = PQ ? ctxPreguntas(host) : null;
     if (norm(_q).length < 2) {
-      caja.innerHTML = '<div class="m-empty">Type at least two letters.</div>';
+      // Con el campo vacío, las preguntas que se pueden tocar (Axel,
+      // 2026-12-30); sin ninguna que se pueda contestar, lo de siempre.
+      const listas = PQ ? PQ.vacio(cx) : '';
+      caja.innerHTML = listas || '<div class="m-empty">Type at least two letters.</div>';
+      if (listas) PQ.enganchar(caja);
       if (cnt) cnt.textContent = '';
       return;
     }
 
-    const res = buscar(_q);
+    let res = buscar(_q);
+    // Primero, siempre, la búsqueda de botellas. Sólo si no hay ninguna
+    // se mira si es una pregunta (mobile-preguntas.js).
+    const resp = !res.length && PQ ? PQ.responder(_q, _op, cx) : null;
+    if (resp && resp.tarjetas) res = resp.tarjetas;
     if (cnt) cnt.textContent = res.length ? res.length + ' match' + (res.length === 1 ? '' : 'es') : '';
 
     if (!res.length) {
-      caja.innerHTML = `
+      const nada = `
         <div class="m-nada">
           <span class="m-nada-i"><i class="ti ti-search-off" aria-hidden="true"></i></span>
           <b>Nothing called “${esc(_q)}”</b>
           <small>If it is on the shelf, it is not in the inventory yet.</small>
         </div>`;
+      if (!resp || !resp.html) { caja.innerHTML = nada; return; }
+      const poner = () => { caja.innerHTML = (resp.nada ? nada : '') + resp.html; PQ.enganchar(caja); _dicho = _q; };
+      // "No sé esa palabra" a media palabra sería un regaño en cada letra:
+      // espera a que se deje de escribir. Mientras, no se queda a la vista
+      // la botella de lo que se escribió antes.
+      if (!resp.espera || _dicho === _q) { poner(); return; }
+      if (resp.nada) caja.innerHTML = nada;
+      else if (caja.querySelector('.m-res, .m-nada')) caja.innerHTML = '';
+      const t = _tanda;
+      _espera = setTimeout(() => { if (t === _tanda && caja.isConnected) poner(); }, ESPERA);
       return;
     }
 
@@ -197,6 +217,11 @@
     const abrir = (i) => ficha(host, i), repintar = () => pintarLista(host);
     caja.innerHTML = res.slice(0, PRIMERAS).map(r => tarjetaResultado(r)).join('');
     engancharResultados(caja, abrir, repintar);
+    // Debajo de una botella sola, lo que se puede preguntar de ella.
+    if (res.length === 1 && PQ) {
+      const ch = PQ.chips(res[0], cx);
+      if (ch) { caja.insertAdjacentHTML('beforeend', ch); PQ.enganchar(caja); }
+    }
     if (res.length <= PRIMERAS) return;
     // De doce en doce: las 34 que faltan de una vez eran otro tirón de
     // ~100 ms justo cuando llega la letra siguiente.
@@ -216,6 +241,30 @@
   }
   const PRIMERAS = 6, TANDA = 12;
   let _tanda = 0;
+
+  // ── Las preguntas (mobile-preguntas.js) ──────────────────────────────
+  // `_op`: la botella que se tocó en "Which one?" o en una sugerencia. Vale
+  // para ese texto; en cuanto se escribe otra letra, se olvida.
+  const ESPERA = 700;
+  let _op = null, _espera = 0, _dicho = null;
+  function ctxPreguntas(host) {
+    return {
+      preguntar(texto, o) {
+        const inp = host.querySelector('#msInput'), sc = host.querySelector('#msScroll');
+        _q = texto; _op = o || null;
+        // Sin teclado: se tocó, y la respuesta tiene que verse entera.
+        if (inp) { inp.value = texto; try { inp.blur(); } catch (e) {} }
+        cerrarHoja();
+        pintarLista(host);
+        if (sc) sc.scrollTop = 0;
+      },
+      abrirItem(nombre) {
+        const i = master().findIndex(r => r && r.item === nombre);
+        if (i >= 0) ficha(host, i);
+      },
+      repintar() { if (host.classList.contains('on') && !hojaAbierta()) pintarLista(host); }
+    };
+  }
 
   // ── Una tarjeta de resultado y sus botones ──────────────────────────
   //
@@ -909,9 +958,9 @@
 `;
 
     const inp = host.querySelector('#msInput');
-    inp.oninput = () => { _q = inp.value; cerrarHoja(); pintarLista(host); };
+    inp.oninput = () => { _q = inp.value; _op = null; cerrarHoja(); pintarLista(host); };
     host.querySelector('#msClear').onclick = () => {
-      _q = ''; inp.value = ''; cerrarHoja(); pintarLista(host); inp.focus();
+      _q = ''; _op = null; inp.value = ''; cerrarHoja(); pintarLista(host); inp.focus();
     };
 
     pintarLista(host);

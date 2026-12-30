@@ -8481,6 +8481,49 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-ord-un.bien .m-ord-un-n { color: #86efac; }
   .m-ord-un.mucho { background: rgba(245,158,11,.14); }
   .m-ord-un.mucho .m-ord-un-n { color: #fcd34d; }
+
+  /* ── El buscador que contesta (Axel, 2026-12-30, "La tarjeta") ────────
+   * Las respuestas de "Do we have…" (mobile-preguntas.js). Las barras son
+   * las de la tarjeta de Toast (.m-ts-g); aquí sólo su alto. */
+  #mScreens .m-pq { display:flex; flex-direction:column; gap:12px; margin-top:12px; }
+  .m-pq-c { position:relative; padding:16px 15px 15px; border-radius:18px; background:var(--tinta); border:1px solid var(--tinta-borde); }
+  .m-pq-c.mal { background:linear-gradient(135deg, rgba(239,68,68,.16), var(--tinta) 55%), var(--tinta); border-color:rgba(248,113,113,.32); }
+  .m-pq-c.ojo { background:linear-gradient(135deg, rgba(245,158,11,.16), var(--tinta) 55%), var(--tinta); border-color:rgba(252,211,77,.32); }
+  .m-pq-k { display:flex; justify-content:space-between; gap:10px; font-size:var(--m-meta); font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a9bacd; }
+  .m-pq-k i { font-style:normal; font-weight:600; letter-spacing:0; text-transform:none; white-space:nowrap; }
+  .m-pq-n { margin-top:5px; font-size:var(--m-strong); font-weight:800; letter-spacing:-.3px; line-height:1.25; color:#fff; }
+  .m-pq-g { display:flex; align-items:baseline; gap:7px; margin-top:12px; }
+  .m-pq-g b { font-size:calc(var(--m-figure)*1.2); font-weight:800; letter-spacing:-1px; line-height:.95; color:#fff; }
+  .m-pq-g span { font-size:var(--m-body); color:#c3d2e2; }
+  .m-pq-v { margin-top:8px; font-size:var(--m-small); line-height:1.45; color:#c3d2e2; }
+  .m-pq-v b { color:#fff; font-weight:800; }
+  .m-pq-v .s { color:#6ee7b7; font-weight:800; }
+  .m-pq-v .b { color:#fca5a5; font-weight:800; }
+  .m-pq-v .a { color:#fcd34d; font-weight:800; }
+  .m-pq-b { height:calc(var(--m-base)*5.2); margin-top:14px; }
+  .m-pq-bd { cursor:default; }
+  .m-pq-bd.m-pq-no i { opacity:.18; }
+  .m-pq-l { margin-top:10px; }
+  .m-pq-l > div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:9px 0; border-top:1px solid rgba(255,255,255,.1); font-size:var(--m-body); color:#e2e8f0; }
+  .m-pq-l > div:first-child { border-top:0; }
+  .m-pq-l b { color:#fff; font-weight:800; white-space:nowrap; text-align:right; }
+  .m-pq-l small { display:block; margin-top:2px; font-size:var(--m-meta); color:#a9bacd; font-weight:500; }
+  .m-pq-l b.r { color:#fca5a5; }
+  .m-pq-l b.a { color:#fcd34d; }
+  .m-pq-l b.v { color:#6ee7b7; }
+  .m-pq-f { margin-top:12px; font-size:var(--m-meta); color:#93a5ba; }
+  body.m-shell #mScreens .m-pq-a { margin-top:14px; }
+  .m-pq-t { display:flex; flex-wrap:wrap; gap:8px; }
+  body.m-shell #mScreens .m-pq-t button { padding:10px 14px; border-radius:999px; font-size:var(--m-small); font-weight:700; color:#eaf2fb; background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.2); white-space:nowrap; }
+  .m-pq-r { border-radius:18px; background:var(--tinta); border:1px solid var(--tinta-borde); overflow:hidden; }
+  body.m-shell #mScreens .m-pq-r > button { width:100%; text-align:left; background:none; border:0; border-radius:0; display:flex; align-items:center; gap:12px; padding:14px 15px; border-top:1px solid rgba(255,255,255,.09); font-size:var(--m-body); font-weight:600; color:#e8eff7; line-height:1.3; }
+  body.m-shell #mScreens .m-pq-r > button:first-child { border-top:0; }
+  .m-pq-r .ti { flex:none; font-size:var(--m-strong); color:#7dd3fc; }
+  .m-pq-r .ti:last-child { margin-left:auto; color:#7f92a8; font-size:var(--m-body); }
+  .m-pq-r u { text-decoration:none; color:#7dd3fc; font-weight:800; }
+  .m-pq-h { margin:6px 4px -2px; font-size:var(--m-meta); font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a9bacd; }
+  .m-pq-nota { margin:0 4px; font-size:var(--m-small); line-height:1.5; color:#b9c8d8; }
+  .m-pq-nota b { color:#fff; }
 }
 
 /* El destello del aviso de conteos (.m-ord-ct-luz, arriba): fuera del @media

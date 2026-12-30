@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-012500",
+    "items": [
+      "Do we have: ask it questions, in English or Spanish",
+      "Try “How much Tito’s did we sell last week?”",
+      "What is running out, last orders and what is arriving"
+    ]
+  },
+  {
     "build": "20261230-003500",
     "items": [
       "Home: the logo is a bit smaller"
@@ -213,13 +221,6 @@
     "build": "20261226-122123",
     "items": [
       "Orders: back to the previous order screen"
-    ]
-  },
-  {
-    "build": "20261225-164155",
-    "items": [
-      "Orders: search bar and filter button match Inventory",
-      "Clear button in the Orders search"
     ]
   }
 ]

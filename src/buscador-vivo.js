@@ -21,6 +21,12 @@
   // producto. Un nombre de botella del propio inventario es lo único que
   // seguro funciona si alguien lo copia tal cual.
   //
+  // Desde el 2026-12-30 el buscador también contesta preguntas
+  // (mobile-preguntas.js, lámina "El buscador que contesta"), y una de
+  // cada tres veces se escribe una: "How much Aperol did we sell?". La
+  // regla sigue igual: sólo las que ahí se contestan, con una botella que
+  // tiene la respuesta (mobile-preguntas.ejemplo). Sin ninguna, un nombre.
+  //
   // ── Lo que NO hace ───────────────────────────────────────────────────
   //
   //   · No toca el buscador: la barra del Home sigue siendo un botón que
@@ -190,7 +196,20 @@
     }
   }
 
+  let _vez = 0;
+  function pregunta() {
+    if (++_vez % 3) return null;
+    const P = window.BarStockMobilePreguntas;
+    try { return (P && P.ejemplo && P.ejemplo()) || null; } catch (e) { return null; }
+  }
+
   function empezarNombre() {
+    const p = pregunta();
+    if (p) {
+      st.pre = p.pre; st.nombre = p.resto; st.n = 0; st.fase = 'escribe';
+      pintar(true);
+      return luego(ESCRIBE);
+    }
     const s = siguiente();
     if (!s) {
       // El inventario aún no llegó (o la locación no tiene nada): "Do we
