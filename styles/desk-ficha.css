@@ -2344,9 +2344,9 @@
   }
   #dkVentas .m-tj .m-ts-marca {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 10px;
+    column-gap: 8px;
   }
   #dkVentas .m-tj .m-ts-ti {
     display: contents;
@@ -2357,15 +2357,8 @@
     justify-self: start;
   }
   #dkVentas .m-tj .m-ts-acc {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
-  }
-  #dkVentas .m-tj .m-ts-sync {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   #dkVentas .m-tj > .m-ts-pill {
     align-self: flex-start;

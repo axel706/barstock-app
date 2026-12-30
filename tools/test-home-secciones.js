@@ -155,9 +155,10 @@ grupo('Toast: la tarjeta estándar, de alto fijo');
     /Full report/.test(txt(c.querySelector('[data-mas="dinero"]'))) && /All products/.test(txt(c.querySelector('[data-mas="botellas"]'))));
   const css = leer('styles/mobile-app.css');
   const r = (/\.m-tj\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
-  prueba('la línea de estado va a todo lo ancho, bajo el logo y el selector', /\.m-tj \.m-ts-sync \{[^}]*grid-column: 1 \/ -1/.test(css));
+  prueba('logo, "Synced" y selector en un renglón, y cede el de en medio', /\.m-tj \.m-ts-marca \{[^}]*grid-template-columns: auto minmax\(0, 1fr\) auto/.test(css) && /\.m-tj-ok \{[^}]*grid-column: 2; grid-row: 1/.test(css));
+  prueba('en un iPhone angosto se va la palabra, no la hora', /@container \(max-width: 358px\) \{[\s\S]*?\.m-tj-ok em \{ display: none; \}/.test(css));
   prueba('el logo de MarginEdge, todo blanco', /\.m-tj-melogo \{[^}]*filter: brightness\(0\) invert\(1\)/.test(css));
-  prueba('el alto es fijo, de la escala (42 × --m-base), y no crece', /height:\s*calc\(var\(--m-base\) \* 42\)/.test(r) && /overflow:\s*hidden/.test(r) && !/min-height/.test(r), r.trim());
+  prueba('el alto es fijo, de la escala (40.4 × --m-base), y no crece', /height:\s*calc\(var\(--m-base\) \* 40\.4\)/.test(r) && /overflow:\s*hidden/.test(r) && !/min-height/.test(r), r.trim());
 }
 {
   const { host } = await entorno({ par: [['A', 9, 9, 1], ['B', 8, 8, 1], ['C', 7, 7, 1], ['D', 6, 6, 1], ['E', 5, 5, 1]] });
@@ -178,7 +179,8 @@ grupo('TripleSeat: la tarjeta estándar');
   const c = host.querySelector('#mhTrip .m-ts');
   prueba('la tarjeta, de alto fijo, con el logo de TripleSeat', !!c && c.classList.contains('m-tj') && !!c.querySelector('img[src="assets/brands/tripleseat.png"]'));
   prueba('Events | Bottles', !!c.querySelector('[data-tv="eventos"].on') && !!c.querySelector('[data-tv="botellas"]'));
-  prueba('sólo los DEFINITE, y cuándo se leyó', /Only DEFINITE/i.test(txt(c.querySelector('.m-ts-sync'))), txt(c.querySelector('.m-ts-sync')));
+  prueba('sólo los DEFINITE, dicho en el título de la lista', /Only DEFINITE/.test(txt(c.querySelector('.m-tj-h small'))), txt(c.querySelector('.m-tj-h')));
+  prueba('y sin lectura guardada, "Never synced" en ámbar', /^Never synced$/.test(txt(c.querySelector('.m-tj-ok'))) && c.querySelector('.m-tj-ok').classList.contains('vieja'), txt(c.querySelector('.m-tj-ok')));
   prueba('‹ la semana ›: 5 eventos', /5 events/.test(txt(c.querySelector('[data-tsemt]'))) && !!c.querySelector('[data-tsem="-1"]') && !!c.querySelector('[data-tsem="1"]'),
     txt(c.querySelector('.m-ts-sem')));
   prueba('la cifra: los invitados de la semana', /^204\s*guests/.test(txt(c.querySelector('.m-ts-hero'))), txt(c.querySelector('.m-ts-hero')));
@@ -272,7 +274,7 @@ const D1 = sumar(hoyNY, -2), D2 = sumar(hoyNY, -1);
   const c = host.querySelector('#mhMe .m-ts');
   prueba('la tarjeta, de alto fijo, con el logo de MarginEdge', !!c && c.classList.contains('m-tj') && !!c.querySelector('img[src^="assets/brands/marginedge.png"]'));
   prueba('Invoices | Vendors', !!c.querySelector('[data-mv="facturas"].on') && !!c.querySelector('[data-mv="proveedores"]'));
-  prueba('cuándo se sincronizó', /synced/i.test(txt(c.querySelector('.m-ts-sync'))), txt(c.querySelector('.m-ts-sync')));
+  prueba('cuándo se sincronizó', /synced/i.test(txt(c.querySelector('.m-tj-ok'))), txt(c.querySelector('.m-tj-ok')));
   prueba('la cifra: lo facturado del ciclo y cuántas facturas', /\$6,400/.test(txt(c.querySelector('.m-ts-hero'))) && /5 invoices/.test(txt(c.querySelector('.m-ts-hero'))),
     txt(c.querySelector('.m-ts-hero')));
   const barras = [...c.querySelectorAll('.m-ts-g [data-md]')];

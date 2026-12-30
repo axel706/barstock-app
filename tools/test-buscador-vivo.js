@@ -174,6 +174,10 @@ grupo('7. en el Home, en la hoja y en el index');
   prueba('con su nombre accesible fijo', /id="mhSearch" aria-label="Search products"/.test(home));
   prueba('el Home lo despierta al mostrarse', /show\(host\) \{[^}]*vivo\(\)/.test(home));
   const css = fs.readFileSync(path.join(RAIZ, 'styles/mobile-app.css'), 'utf8');
+  prueba('píldora en el Home, su copia acoplada, Buscar, Inventory y Orders (Axel, 2026-12-29 y 30)',
+    /#mScreens :is\(\.m-sb-home, \.m-screen\[data-screen="search"\] \.m-searchbar, \.m-inv-bar2 \.m-searchbar\) \{ border-radius: 999px !important; \}/.test(css) &&
+    /#mDock \.m-dock-barra \{[^}]*border-radius: 999px !important/.test(css));
+  prueba('y el filtro de al lado, redondo como el +', /\.m-adj \{ border-radius: 50% !important; \}/.test(css));
   prueba('el brillo B, sólo en la del Home', /\.m-searchbar\.m-vidrio\.m-sb-home \{/.test(css));
   prueba('el cursor se apaga con reducir movimiento', /prefers-reduced-motion: reduce\) \{ \.m-sb-car/.test(css));
   const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');

@@ -1511,17 +1511,24 @@
     //
     // Se escribe DIRECTO en el pie, sin repintar: un repintado por cada
     // tanda reconstruiría la hoja en mitad de la espera.
-    const pieAntes = pie ? pie.textContent : '';
+    //
+    // En la tarjeta del Home el pie es el "Synced 2h" de junto al logo
+    // (okSync), con sitio para dos o tres palabras: ahí va corto. Y se
+    // guarda su HTML, no su texto: "Synced" va en su <em>, que se
+    // esconde en un iPhone angosto.
+    const pieAntes = pie ? pie.innerHTML : '';
+    const corto = !!(pie && pie.hasAttribute('data-mpie'));
     const avance = (pedidos, hechos) => {
       _avanceSync = { pedidos: pedidos || 0, hechos: hechos || 0 };
       avisarSync();
       if (!pie) return;
+      if (corto) { pie.textContent = !pedidos ? 'Looking…' : hechos ? hechos + ' of ' + pedidos : pedidos + ' found'; return; }
       if (!pedidos) { pie.textContent = 'looking for invoices…'; return; }
       pie.textContent = hechos
         ? hechos + ' of ' + pedidos + ' invoices'
         : pedidos + (pedidos === 1 ? ' invoice found' : ' invoices found');
     };
-    const devolverPie = () => { if (pie && pie.isConnected) pie.textContent = pieAntes; };
+    const devolverPie = () => { if (pie && pie.isConnected) pie.innerHTML = pieAntes; };
     avance(0, 0);
 
     // ── Si nadie contesta, se deja de esperar ───────────────────────
@@ -2488,6 +2495,38 @@
     return { t: 'All in', c: 'ok' };
   }
 
+  // ── "Synced", junto al logo de cada tarjeta ────────────────────────
+  //
+  // Axel, 2026-12-29, lámina "Home más pulido": la línea de estado era un
+  // renglón entero en mayúsculas bajo el logo; ahora va a su lado, una
+  // palomita verde y cuándo se cargó, y las tres tarjetas ganan ese
+  // renglón. Ámbar y con "!" si la carga es vieja, falló o no hubo
+  // ninguna: el mismo aviso que daba el punto, que no se pierde por ir
+  // más chico. "Synced" va en su <em>: en un iPhone angosto no cabe
+  // entre el logo y el selector, y la CSS lo quita (.m-tj-ok). Lo entero
+  // queda en el aria-label. Sólo el teléfono: el escritorio sigue con su
+  // línea (.m-ts-sync).
+  function okSync(vieja, cuando, entero, atr) {
+    return `<span class="m-tj-ok${vieja ? ' vieja' : ''}" role="group" aria-label="${esc(entero)}"><i class="ti ${vieja ? 'ti-exclamation-mark' : 'ti-check'}" aria-hidden="true"></i><span${atr || ''}>${cuando ? '<em>Synced </em>' + esc(cuando) : 'Never<em> synced</em>'}</span></span>`;
+  }
+  // La hora si fue hoy (en Nueva York); si no, el día.
+  const cuandoCorto = (iso) => {
+    const f = new Date(iso), tz = { timeZone: 'America/New_York' };
+    return fechaNY(f.getTime()) === fechaNY(Date.now())
+      ? f.toLocaleTimeString('en-US', { ...tz, hour: 'numeric', minute: '2-digit' })
+      : f.toLocaleDateString('en-US', { ...tz, month: 'short', day: 'numeric' });
+  };
+  // MarginEdge tiene el logo y el selector más largos: "2h" y no "2 hours ago".
+  const haceCorto = (ms) => {
+    const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (min < 1) return 'now';
+    if (min < 60) return min + 'm';
+    return min < 1440 ? Math.round(min / 60) + 'h' : Math.round(min / 1440) + 'd';
+  };
+  // Vieja, con la misma vara que Toast (toast-sales.VIEJA_H): más de un
+  // día sin cargar.
+  const VIEJA_MS = 26 * 3600e3;
+
   function pintarMe(host) {
     const caja = host && host.querySelector('#mhMe');
     if (!caja) return;
@@ -2544,7 +2583,8 @@
       <div class="m-ts m-tj">
         <div class="m-ts-h m-ts-marca">
           <span class="m-ts-ti">${LOGO_ME_TJ}
-            <span class="m-ts-sync${E.revisado ? '' : ' vieja'}">Invoices · <span data-mpie>${E.revisado ? 'synced ' + esc(hace(E.revisado)) : 'never synced'}</span><i aria-hidden="true"></i></span></span>
+            ${okSync(!E.revisado || Date.now() - E.revisado > VIEJA_MS, E.revisado ? haceCorto(E.revisado) : '',
+              E.revisado ? 'Invoices synced ' + hace(E.revisado) : 'Invoices never synced', ' data-mpie')}</span>
           <span class="m-ts-acc"><span class="m-ts-seg" role="group" aria-label="Show invoices or vendors">
             <button type="button" class="${_meVista === 'proveedores' ? '' : 'on'}" data-mv="facturas">Invoices</button>
             <button type="button" class="${_meVista === 'proveedores' ? 'on' : ''}" data-mv="proveedores">Vendors</button>
@@ -2714,7 +2754,7 @@
       // Cuándo los leyó el SERVIDOR (tripleseat_sync), no este teléfono: la
       // tabla se llena una vez al día. Si la última carga falló, se dice:
       // lo que se ve es lo de la carga buena de antes.
-      const leido = R.leido ? ' · read ' + new Date(R.leido).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })
+      const leido = R.leido ? ' synced ' + new Date(R.leido).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })
         + (R.cargaFallo ? ' · last load failed' : '') : '';
       // Los renglones: los eventos, o (Bottles) lo que se llevan, con lo
       // de más de la semana a la derecha.
@@ -2746,7 +2786,8 @@
       <div class="m-ts m-tj">
         <div class="m-ts-h m-ts-marca">
           <span class="m-ts-ti">${LOGO_TS}
-            <span class="m-ts-sync">Only DEFINITE events${esc(leido)}<i aria-hidden="true"></i></span></span>
+            ${okSync(!R.leido || !!R.cargaFallo || Date.now() - Date.parse(R.leido) > VIEJA_MS, R.leido ? cuandoCorto(R.leido) : '',
+              R.leido ? 'Events' + leido : 'Events never synced')}</span>
           <span class="m-ts-acc"><span class="m-ts-seg" role="group" aria-label="Show events or bottles">
             <button type="button" class="${_tsVista === 'botellas' ? '' : 'on'}" data-tv="eventos">Events</button>
             <button type="button" class="${_tsVista === 'botellas' ? 'on' : ''}" data-tv="botellas">Bottles</button>
@@ -2765,7 +2806,7 @@
         </div>
         <div class="m-ts-d">${dias.map(d => `<span class="${dia === d ? 'on' : ''}">${DSEM[new Date(d + 'T12:00:00Z').getUTCDay()]}</span>`).join('')}</div>
         <div class="m-ts-top">
-          <div class="m-ts-top-h m-tj-h"><span>${_tsVista === 'botellas' ? 'Bottles' : 'Events'} · ${dia ? esc(diaCorto(dia)) : 'this week'}</span><small>${dia ? 'tap again for the week' : 'tap a day to filter'}</small></div>
+          <div class="m-ts-top-h m-tj-h"><span>${_tsVista === 'botellas' ? 'Bottles' : 'Events'} · ${dia ? esc(diaCorto(dia)) : 'this week'}</span><small>Only DEFINITE · ${dia ? 'tap again for the week' : 'tap a day'}</small></div>
           ${filas.join('')}${vacio}
         </div>
         <div class="m-ts-pie">
@@ -3219,6 +3260,16 @@
     return { id, k, logo: logo || '', tapa: rotuloTapa() };
   }
 
+  // Cuántas letras tiene la cifra: desde el 2026-12-29 mide 25 px y no 19,
+  // y "$114,205" no cabía en un iPhone de 375. La CSS (.m-cf-v) la
+  // achica sólo si no cabe. Lo que va en <small> ("btl") mide la mitad;
+  // el esqueleto y "…" no llevan letras y se quedan en las de siempre.
+  const letras = (v) => {
+    const t = String(v), chico = (/<small[^>]*>([^<]*)<\/small>/.exec(t) || [])[1] || '';
+    const n = t.replace(/<small[\s\S]*$/, '').replace(/<[^>]*>/g, '').length;
+    return Math.max(6, Math.ceil(n + chico.length * .55));
+  };
+
   const htmlCifra = (o) => o.tapa ? `
       <div class="m-cf-c m-cf-tapada" data-cf-tapa="${o.id}">
         <div class="m-cf-cab">
@@ -3233,7 +3284,7 @@
           <span class="m-cf-k${o.logo ? ' m-cf-k1' : ''}">${o.k}</span>
           ${o.s ? `<span class="m-cf-s${o.sTono ? ' ' + o.sTono : ''}">${o.s}</span>` : ''}
         </div>
-        <b class="m-cf-v">${o.v}</b>
+        <b class="m-cf-v" style="--letras:${letras(o.v)}">${o.v}</b>
         <span class="m-cf-d${o.vs ? ' m-cf-dvs' : ''}"${o.vs ? ` data-cf-vs="${o.vs}" role="button" tabindex="0" aria-label="${esc(o.vsLabel)}"` : ''}>${o.d}</span>
         <button type="button" class="m-cf-b" data-cf="${o.id}"${o.off ? ' disabled' : ''}>${o.btn}</button>
       </div>`;
@@ -3503,7 +3554,11 @@
     // se cargó lo último, con un punto verde; ámbar si lleva más de
     // VIEJA_H horas, que es que la carga de la mañana no corrió.
     const carga = TS && TS.ultimaCarga ? TS.ultimaCarga(V.base && V.base.dias) : null;
-    const sync = carga
+    // En el teléfono, junto al logo (okSync); el escritorio (compacta)
+    // conserva su línea debajo.
+    const sync = !compacta
+      ? okSync(!carga || TS.cargaVieja(carga), carga ? cuandoCorto(carga) : '', carga ? 'Sales synced ' + TS.textoCarga(carga) : 'Sales never synced')
+      : carga
       ? `<span class="m-ts-sync${TS.cargaVieja(carga) ? ' vieja' : ''}">Sales · synced ${esc(TS.textoCarga(carga))}<i aria-hidden="true"></i></span>`
       : `<span class="m-ts-sync vieja">Sales · never synced<i aria-hidden="true"></i></span>`;
     // La comparación, en su píldora debajo del número. Sin "Wed" al
