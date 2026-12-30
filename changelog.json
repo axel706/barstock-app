@@ -1,77 +1,42 @@
 [
   {
-    "build": "20261230-101200",
-    "items": [
-      "The Home search bar now shows every question it can answer",
-      "Each one uses your own bottles and fits your screen"
-    ]
-  },
-  {
-    "build": "20261230-094800",
-    "items": [
-      "Do we have: the year in a bottle’s name is not a date",
-      "“How much is…” always answers the price"
-    ]
-  },
-  {
-    "build": "20261230-015600",
-    "items": [
-      "Do we have answers a lot more: best sellers, prices, counts",
-      "Also how much to order, spending, recipes, parties, Trends",
-      "Try “What came up short in the last count?”"
-    ]
-  },
-  {
-    "build": "20261230-012500",
+    "build": "20261230-102442",
     "items": [
       "Do we have: ask it questions, in English or Spanish",
-      "Try “How much Tito’s did we sell last week?”",
-      "What is running out, last orders and what is arriving"
+      "The Home search bar shows what you can ask it",
+      "Home: sync time by each logo, rounder search bars"
     ]
   },
   {
-    "build": "20261230-003500",
-    "items": [
-      "Home: the logo is a bit smaller"
-    ]
-  },
-  {
-    "build": "20261230-001900",
-    "items": [
-      "Home: bigger logo and card numbers, sync time by each logo",
-      "Search bars are rounder in Home, Inventory and Orders"
-    ]
-  },
-  {
-    "build": "20261228-233523",
+    "build": "20261228-233524",
     "items": [
       "Prices: fix a wrong invoice price once, it stays fixed",
       "Good prices update together, wrong ones wait apart"
     ]
   },
   {
-    "build": "20261228-222525",
+    "build": "20261228-222646",
     "items": [
       "Prices: a case on an invoice counts as its bottles",
       "Triage no longer shows the case price as a bottle price"
     ]
   },
   {
-    "build": "20261228-133700",
+    "build": "20261228-133827",
     "items": [
       "Orders: the vendor PDF shows the order number again",
       "The number is also in the email subject and the JPG"
     ]
   },
   {
-    "build": "20261228-123927",
+    "build": "20261228-125951",
     "items": [
       "Counts: export every pour test as a PDF",
       "Every test is in it, with or without a result"
     ]
   },
   {
-    "build": "20261228-112219",
+    "build": "20261228-112944",
     "items": [
       "Orders: add products from any vendor to any order",
       "Each product is on one order only, never ordered twice",
@@ -79,35 +44,29 @@
     ]
   },
   {
-    "build": "20261228-032206",
+    "build": "20261228-032348",
     "items": [
       "Orders: extra cushion adds only what really ran short",
       "Bottles bought just in case don't raise the next order"
     ]
   },
   {
-    "build": "20261228-013931",
+    "build": "20261228-014019",
     "items": [
       "Pour·IQ: bottles that never arrived no longer raise pars",
       "Order suggestions use the same corrected usage"
     ]
   },
   {
-    "build": "20261228-011216",
+    "build": "20261228-011307",
     "items": [
       "Orders: last week shows what Toast sold, count night too",
-      "Bottles that never arrived no longer count as used"
+      "Bottles that never arrived no longer count as used",
+      "Fixing a barcode mid-count keeps each bottle's size"
     ]
   },
   {
-    "build": "20261227-204347",
-    "items": [
-      "Fixing a barcode mid-count keeps each bottle's size",
-      "Moved bottles keep their zone too"
-    ]
-  },
-  {
-    "build": "20261227-150955",
+    "build": "20261227-203116",
     "items": [
       "Counts: pick the size when a product comes in two sizes",
       "Both sizes add up to one count, by name or by barcode",
@@ -115,23 +74,15 @@
     ]
   },
   {
-    "build": "20261227-144923",
+    "build": "20261227-145222",
     "items": [
       "Last week vs this order opens and closes with a tap",
-      "Closed, it still says if you have enough",
-      "It stays the way you left it"
+      "It shows bottles sold in Toast and used by your counts",
+      "Closed, it still says if you have enough"
     ]
   },
   {
-    "build": "20261227-144110",
-    "items": [
-      "Last week vs this order shows bottles sold in Toast",
-      "It's the same number as the Toast screen",
-      "Next to it, what your counts say was used"
-    ]
-  },
-  {
-    "build": "20261227-142308",
+    "build": "20261227-142911",
     "items": [
       "Last week vs this order counts the whole bar",
       "On hand matches On the shelf on Home",
@@ -139,31 +90,23 @@
     ]
   },
   {
-    "build": "20261227-132700",
+    "build": "20261227-140850",
     "items": [
       "Last week vs this order shows what is left now",
       "On hand is the same number as Inventory, sales taken off",
-      "A product running short says how many are left"
+      "Orders say when suggestions are less precise"
     ]
   },
   {
-    "build": "20261227-121200",
+    "build": "20261227-004928",
     "items": [
-      "Orders say when suggestions are less precise",
-      "It shows if 2 of the last 4 weekly counts are missing",
-      "Tap it to see which weeks and how to clear it"
-    ]
-  },
-  {
-    "build": "20261227-004142",
-    "items": [
+      "One suggested order per product, the same on every screen",
       "Orders compares last week's use with this order",
-      "A bar on each vendor: ordering, on hand and used",
-      "It warns when a product won't last another week"
+      "Pour·IQ and the par together on the product page"
     ]
   },
   {
-    "build": "20261226-213309",
+    "build": "20261226-212740",
     "items": [
       "Locations now compares Net sales with last year",
       "Same weekday and same hour, holidays with holidays",
@@ -209,18 +152,75 @@
     ]
   },
   {
-    "build": "20261226-133850",
-    "items": [
-      "Pour·IQ reads the use you actually counted again",
-      "Goals no longer drop after party weeks"
-    ]
-  },
-  {
     "build": "20261226-130534",
     "items": [
       "Product page: Pour·IQ and the par share one card",
       "Pars move by 1, 2 or 3, by how far the goal is",
       "Every screen now shows the same next par"
+    ]
+  },
+  {
+    "build": "20261226-122524",
+    "items": [
+      "Order suggestions show the total first, then the reasons",
+      "Ordering a little more than suggested counts as covered",
+      "A note shows when you order a lot more than suggested"
+    ]
+  },
+  {
+    "build": "20261225-164155",
+    "items": [
+      "Orders: search bar and filter button match Inventory",
+      "Clear button in the Orders search"
+    ]
+  },
+  {
+    "build": "20261225-150808",
+    "items": [
+      "Back from a product returns you to where you were"
+    ]
+  },
+  {
+    "build": "20261225-133644",
+    "items": [
+      "Trends: every number says bottles a week",
+      "Seasons compares the months with the rest of the year"
+    ]
+  },
+  {
+    "build": "20261225-132215",
+    "items": [
+      "Trends: Seasons shows anything that rises in certain months",
+      "Each card says if the rise is over or still going"
+    ]
+  },
+  {
+    "build": "20261225-130217",
+    "items": [
+      "New in More: Trends, what is rising and what has a season",
+      "Orders show what is rising, with Usual, Now and Extra",
+      "Each product shows its year, month by month"
+    ]
+  },
+  {
+    "build": "20261221-194311",
+    "items": [
+      "Counts: a product's week shows its dates",
+      "Pour chips light only when they match"
+    ]
+  },
+  {
+    "build": "20261221-145635",
+    "items": [
+      "Quick order shows up even when Open is empty",
+      "Quick order adds products from any vendor"
+    ]
+  },
+  {
+    "build": "20261221-140006",
+    "items": [
+      "Review the order: one back, the total once, one Add",
+      "Place & send sits above the bottom menu"
     ]
   }
 ]
