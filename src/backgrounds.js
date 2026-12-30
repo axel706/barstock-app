@@ -90,6 +90,29 @@
       mini: 'radial-gradient(circle at 20% 70%, rgba(56,189,248,.8) 0 14%, transparent 15%), radial-gradient(circle at 70% 40%, rgba(52,211,153,.7) 0 18%, transparent 19%), radial-gradient(circle at 45% 20%, rgba(168,85,247,.6) 0 10%, transparent 11%), #0b1220' }
   ];
 
+  // ── Los lisos (Axel, 2026-12-30, lámina "BarStock con fondo sólido") ──
+  //
+  // "Que sea un switch, apagado la app queda como hoy, encendido me deja
+  // elegir entre esas opciones o los fondos que ya tiene la app". Pidió
+  // gris, negro, blanco con letra oscura y el azul navy; los demás son
+  // colores oscuros en los que el texto claro de siempre se lee.
+  //
+  // `src` es un nombre ("solid:navy") y NO se guarda nunca a secas: va
+  // dentro de la marca del interruptor (src/fondo.js, "Own background").
+  // El color vive aquí; cómo se viste la app encima, en
+  // styles/fondo-liso.css, por id.
+  // `claro` es el que necesita la letra suelta en oscuro.
+  const LISOS = [
+    { id: 'gray',   label: 'Gray',         color: '#54575d' },
+    { id: 'black',  label: 'Black',        color: '#000000' },
+    { id: 'white',  label: 'White',        color: '#ffffff', claro: true },
+    { id: 'navy',   label: 'Navy',         color: '#0b1220' },
+    { id: 'green',  label: 'Bottle Green', color: '#0b2a1f' },
+    { id: 'wine',   label: 'Wine',         color: '#330d1b' },
+    { id: 'petrol', label: 'Petrol',       color: '#0a2d38' },
+    { id: 'plum',   label: 'Plum',         color: '#251538' }
+  ].map(x => Object.assign(x, { src: 'solid:' + x.id, liso: true }));
+
   // Las del catálogo general que tienen sentido en vertical. Fuera las
   // tres versiones apaisadas del patrón: en un teléfono se recortan y se
   // ven igual que "Neon".
@@ -114,6 +137,10 @@
     // los vidrios del escritorio (#dkMarco, #dkVidrio).
     listaEscritorio: () => IMAGENES.concat(ANIMADOS, SOLO_MOVIL.filter(x => x.id === 'movil-white'))
       .map(x => Object.assign({}, x)),
+    // Los colores lisos, aparte: sólo salen en el teléfono con el
+    // interruptor "Own background" encendido.
+    listaLisos: () => LISOS.map(x => Object.assign({}, x)),
+    liso: (src) => { const l = LISOS.find(x => x.src === src); return l ? Object.assign({}, l) : null; },
     tiene: (src) => IMAGENES.some(x => x.src === src)
   };
 })();

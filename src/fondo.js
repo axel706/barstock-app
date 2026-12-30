@@ -95,6 +95,116 @@
     }
   }
 
+  // ── El interruptor: "Own background" (Axel, 2026-12-30) ─────────────
+  //
+  // "Que sea un switch, apagado la app queda como hoy, encendido me deja
+  // elegir entre esas opciones [colores lisos] o los fondos que ya tiene
+  // la app". Y es de la LOCACIÓN, como el fondo de siempre: "se cambia
+  // para todos los teléfonos de la locación".
+  //
+  // Todo cabe en la columna de siempre (`mobile_background_src`), sin
+  // migración: encendido, detrás del fondo que la locación ya tenía va una
+  // marca con lo elegido.
+  //
+  //   apagado    assets/backgrounds/movil-white.svg
+  //   encendido  assets/backgrounds/movil-white.svg#bs-own;solid:navy;<el de antes>
+  //
+  // Lo de detrás de la almohadilla no es parte de la imagen, y por eso
+  // está ahí: develop y producción comparten la base, y una versión de la
+  // app que no sabe leer la marca pide la MISMA imagen de antes y se ve
+  // como antes. Escribir "solid:navy" a secas la dejaba sin fondo (pedía
+  // una imagen con ese nombre).
+  //
+  // El de antes va además entero al final, porque no siempre es una
+  // imagen: vacío ("Same as computer") o animado ("anim:bokeh"). En esos
+  // dos, delante se pone una imagen de verdad que la app vieja pueda
+  // enseñar. Apagar escribe justo el de antes, letra por letra.
+  const MARCA = '#bs-own;';
+  const catalogo = () => window.BarStockBackgrounds || {};
+  const esLiso = (src) => (catalogo().liso ? catalogo().liso(src) : null);
+  // Va dentro de un url('…'): ni comillas ni punto y coma sueltos.
+  const cifrar = (s) => encodeURIComponent(s || '').replace(/'/g, '%27');
+  const descifrar = (s) => { try { return decodeURIComponent(s); } catch (e) { return ''; } };
+
+  // { on, propio, base }: si el interruptor está encendido, lo elegido, y
+  // el fondo de la locación por debajo ('' es "el mismo que el escritorio").
+  function leer(valor) {
+    const v = String(valor || '');
+    const i = v.indexOf(MARCA);
+    if (i < 0) return { on: false, propio: '', base: v };
+    const p = v.slice(i + MARCA.length).split(';');
+    return { on: true, propio: descifrar(p[0] || ''), base: descifrar(p[1] || '') };
+  }
+
+  function escribir(base, propio) {
+    const esImagen = (s) => s && !/^(anim|solid):/.test(s) && s !== 'default';
+    const pc = localStorage.getItem(claveLocal()) || '';
+    const delante = esImagen(base) ? base
+      : base ? 'assets/backgrounds/midnight.svg'
+      : esImagen(pc) ? pc : 'assets/bar-background.jpg';
+    return delante.split('#')[0] + MARCA + cifrar(propio) + ';' + cifrar(base);
+  }
+
+  // Lo elegido, si el interruptor está encendido y sigue en el catálogo.
+  // Un nombre que ya no existe (se quitó un color) no pinta nada raro:
+  // vuelve a mandar el de debajo.
+  function propioDe(valor) {
+    const l = leer(valor);
+    if (!l.on || !l.propio) return '';
+    if (esLiso(l.propio)) return l.propio;
+    const fotos = catalogo().listaMovil ? catalogo().listaMovil() : [];
+    return fotos.some(x => x.src === l.propio) ? l.propio : '';
+  }
+
+  // Un color liso no es una imagen de #bgLayer: es la clase `fondo-liso`
+  // del <html>, con su color en --liso, y lo pinta styles/fondo-liso.css
+  // en el sitio del velo. En el <html> y no en el body porque se pone
+  // AQUÍ, al cargar este archivo en el <head> y con la copia local, cuando
+  // el body aún no existe: así no asoma antes el fondo de debajo. Fuera
+  // del teléfono no hace nada: toda esa hoja va dentro de su media query.
+  // La hoja de la letra oscura (styles/fondo-claro.css) sólo cuenta con el
+  // blanco puesto. El index la pide apagada y llama aquí justo después de
+  // ella: al vestir en el <head>, el <link> aún no existía.
+  function hojaClara() {
+    const h = document.getElementById && document.getElementById('cssFondoClaro');
+    if (h) h.media = document.documentElement.classList.contains('fondo-claro') ? 'all' : 'not all';
+  }
+
+  function vestir(valor) {
+    const el = document.documentElement;
+    if (!el || !el.classList || !el.setAttribute) return;
+    const l = esLiso(propioDe(valor));
+    if (!l && !el.classList.contains('fondo-liso')) return;
+    el.classList.toggle('fondo-liso', !!l);
+    el.classList.toggle('fondo-claro', !!(l && l.claro));
+    if (l) {
+      el.setAttribute('data-liso', l.id);
+      el.style.setProperty('--liso', l.color);
+      // El mismo color en números, para los degradados que lo desvanecen
+      // (el tinte del header y el del suelo): rgba(var(--liso-rgb), .6).
+      const n = parseInt(l.color.slice(1), 16);
+      el.style.setProperty('--liso-rgb', [n >> 16, (n >> 8) & 255, n & 255].join(','));
+    } else {
+      el.removeAttribute('data-liso');
+      el.style.removeProperty('--liso');
+      el.style.removeProperty('--liso-rgb');
+    }
+    hojaClara();
+  }
+  try { vestir(localStorage.getItem(claveMovil())); } catch (e) {}
+
+  // Pinta lo que dice la columna del teléfono. Apagado es `aplicar` con el
+  // valor tal cual, como antes de que existiera el interruptor. Con un
+  // color liso, debajo no se deja nada: ni una foto desenfocada ni un
+  // animado gastando batería donde nadie lo ve.
+  function aplicarMovil(valor) {
+    vestir(valor);
+    const l = leer(valor);
+    if (!l.on) { aplicar(valor); return; }
+    const p = propioDe(valor);
+    aplicar(esLiso(p) ? null : (p || l.base || localStorage.getItem(claveLocal()) || null));
+  }
+
   async function locationId() {
     try {
       const client = window.BarStockSupabase?.getClient();
@@ -155,8 +265,10 @@
     try {
       const M = window.BarStockMobile;
       const movil = !!(M && M.esMovil && M.esMovil());
-      const src = (movil && localStorage.getItem(claveMovil())) || localStorage.getItem(claveLocal());
-      if (src) aplicar(src);
+      const mio = movil && localStorage.getItem(claveMovil());
+      const src = mio || localStorage.getItem(claveLocal());
+      if (mio) aplicarMovil(mio);
+      else if (src) aplicar(src);
     } catch (e) {}
   }
 
@@ -192,7 +304,7 @@
   async function cargarMovil() {
     // La copia local primero, para no esperar a la red al abrir.
     const local = localStorage.getItem(claveMovil());
-    if (local) aplicar(local);
+    if (local) aplicarMovil(local); else vestir('');
     try {
       const client = window.BarStockSupabase?.getClient();
       const id = await locationId();
@@ -206,10 +318,11 @@
       const src = data && data.mobile_background_src;
       if (src) {
         localStorage.setItem(claveMovil(), src);
-        aplicar(src);
+        aplicarMovil(src);
       } else if (local) {
         // Otro teléfono lo quitó: vuelve el de la locación.
         localStorage.removeItem(claveMovil());
+        vestir('');
         aplicar(localStorage.getItem(claveLocal()) || null);
       }
     } catch (e) {}
@@ -221,9 +334,10 @@
     const v = (src && src !== 'default') ? src : null;
     if (v) {
       localStorage.setItem(claveMovil(), v);
-      aplicar(v);
+      aplicarMovil(v);
     } else {
       localStorage.removeItem(claveMovil());
+      vestir('');
       aplicar(localStorage.getItem(claveLocal()) || null);
     }
     try {
@@ -238,7 +352,28 @@
     }
   }
 
-  const actualMovil = () => localStorage.getItem(claveMovil()) || '';
+  // El fondo de la locación en el teléfono: con el interruptor encendido,
+  // el de debajo, que es el que vuelve al apagarlo.
+  const actualMovil = () => leer(localStorage.getItem(claveMovil())).base;
+
+  // Los dos gestos del interruptor. Guardan por donde siempre
+  // (guardarMovil), así que contestan lo mismo y cambian el fondo de todos
+  // los teléfonos de la locación.
+  //
+  // Lo último elegido se recuerda en este teléfono, sólo para no tener que
+  // buscarlo otra vez al volver a encender: en la base, apagado, no queda
+  // rastro.
+  const claveUltimo = () => 'bs_background_own_' + sufijo();
+  const propioMovil = () => propioDe(localStorage.getItem(claveMovil()));
+  const propioEncendido = () => leer(localStorage.getItem(claveMovil())).on;
+  function encenderPropio(on) {
+    if (!on) return guardarMovil(actualMovil());
+    return guardarMovil(escribir(actualMovil(), localStorage.getItem(claveUltimo()) || ''));
+  }
+  function elegirPropio(src) {
+    localStorage.setItem(claveUltimo(), src || '');
+    return guardarMovil(escribir(actualMovil(), src));
+  }
 
   // Si la ventana cruza el ancho del teléfono —un ordenador con la ventana
   // estrecha—, el armazón se monta o se desmonta y el fondo tiene que
@@ -248,11 +383,18 @@
   let _eraMovil = null;
   window.addEventListener('resize', () => setTimeout(() => {
     const ahora = esMovil();
-    if (_eraMovil !== null && ahora !== _eraMovil) cargar();
+    if (_eraMovil !== null && ahora !== _eraMovil) {
+      // Al ensanchar con un propio puesto, el escritorio recupera el suyo
+      // en el acto: si no tiene ninguno, cargar() no pinta nada y se
+      // quedaría el del teléfono.
+      if (!ahora && propioEncendido()) aplicar(localStorage.getItem(claveLocal()) || null);
+      cargar();
+    }
     _eraMovil = ahora;
   }, 0));
   window.addEventListener('load', () => { _eraMovil = esMovil(); });
 
   window.BarStockFondo = { aplicar, cargar, pintarYa, guardar, actual, claveLocal, locationId,
-                           cargarMovil, guardarMovil, actualMovil, claveMovil };
+                           cargarMovil, guardarMovil, actualMovil, claveMovil,
+                           propioMovil, propioEncendido, encenderPropio, elegirPropio, hojaClara };
 })();

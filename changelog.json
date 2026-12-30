@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-113000",
+    "items": [
+      "Settings › Background: “Own background” for all its phones",
+      "Eight solid colors, or any picture. White uses dark text",
+      "Turn it off and the one before comes back"
+    ]
+  },
+  {
     "build": "20261230-102442",
     "items": [
       "Do we have: ask it questions, in English or Spanish",
@@ -214,13 +222,6 @@
     "items": [
       "Quick order shows up even when Open is empty",
       "Quick order adds products from any vendor"
-    ]
-  },
-  {
-    "build": "20261221-140006",
-    "items": [
-      "Review the order: one back, the total once, one Add",
-      "Place & send sits above the bottom menu"
     ]
   }
 ]

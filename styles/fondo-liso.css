@@ -1,0 +1,121 @@
+/* ── El fondo liso del teléfono (src/fondo.js, "Own background") ─────
+   Axel, 2026-12-30, sobre lámina interactiva: gris, negro, blanco con
+   letra oscura, el navy de la app y otros oscuros. Todo cuelga de
+   `html.fondo-liso`, que sólo existe con "Own background" encendido y
+   un color elegido: apagado, esta hoja no toca NADA. Es del teléfono,
+   así que va entera dentro de su media query.
+
+   El desenfoque progresivo (la banda, la búsqueda acoplada y el suelo de
+   las pestañas) no se toca: ni las capas ni sus radios. Lo que cambia es
+   el tinte que llevaba encima, azul casi negro porque detrás había una
+   foto cualquiera; aquí es del mismo color que el fondo, y así en reposo
+   el header no se ve como una franja de otro color. */
+@media (max-width: 640px) {
+  html.fondo-liso, html.fondo-liso:has(body.m-shell) { background: var(--liso); }
+  html.fondo-liso body::before,
+  html.fondo-liso body.m-shell::before,
+  html.fondo-liso body.m-shell > #bgLayer { display: none; }
+  html.fondo-liso body::after,
+  html.fondo-liso body.m-shell::after {
+    background: var(--liso) !important;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  html.fondo-liso .m-band {
+    background: linear-gradient(to top,
+      rgba(var(--liso-rgb), 0) 0%,
+      rgba(var(--liso-rgb), .34) 38%,
+      rgba(var(--liso-rgb), .62) 72%,
+      rgba(var(--liso-rgb), .74) 100%);
+  }
+  html.fondo-liso .m-tabs::before {
+    background: linear-gradient(180deg, rgba(var(--liso-rgb), 0) 0%, rgba(var(--liso-rgb), .72) 55%, rgba(var(--liso-rgb), .92) 100%);
+  }
+
+  /* La Tinta de las tarjetas es azul marino translúcida: sobre un color
+     oscuro se confundía con él. En cada uno, un tono más claro del MISMO
+     color, opaco, con el borde un poco más visible. En el gris se queda
+     la de siempre: ahí ya se despega (es casi el fondo de hoy). */
+  html.fondo-liso { --tinta-borde: rgba(255,255,255,.14); }
+  html[data-liso="gray"]   { --tinta-borde: rgba(255,255,255,.1); }
+  html[data-liso="black"]  { --tinta: #11151d; }
+  html[data-liso="navy"]   { --tinta: #19243a; }
+  html[data-liso="green"]  { --tinta: #164133; }
+  html[data-liso="wine"]   { --tinta: #4a1a2c; }
+  html[data-liso="petrol"] { --tinta: #154352; }
+  html[data-liso="plum"]   { --tinta: #3a2553; }
+
+  /* Las muestras de color en More › Settings › Background: cuatro por
+     fila, para verlos los ocho a la vez y el cambio detrás sin salir. */
+  .m-set-lisos { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 10px; }
+  body.m-shell #mScreens .m-set-liso {
+    display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+    text-align: center; font-size: var(--m-meta); font-weight: 600; line-height: 1.25; color: #cbd5e1;
+  }
+  .m-set-liso > b {
+    display: flex; align-items: center; justify-content: center; aspect-ratio: 1; margin-bottom: 6px;
+    border: 2px solid rgba(255,255,255,.22); border-radius: 16px;
+  }
+  .m-set-liso.on > b { border-color: #38bdf8; }
+  .m-set-liso > b > .ti {
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-size: var(--m-small); color: #04283d; background: #7dd3fc;
+  }
+  body.m-shell #mScreens .m-set-liso:disabled { opacity: .6; }
+  html.fondo-claro body.m-shell #mScreens .m-set-liso { color: #334155; }
+  html.fondo-claro .m-set-liso:not(.on) > b { border-color: rgba(15,23,42,.18); }
+
+  /* ── White: letra oscura en lo que va suelto ───────────────────────
+     La letra, los cristales y los bordes los pone styles/fondo-claro.css,
+     generada. Aquí, sólo lo que no sale de cambiar un color por otro.
+
+     Las tarjetas siguen oscuras, con el tono que tienen hoy sobre el gris
+     (la Tinta ya compuesta, opaca). */
+  html.fondo-claro { --tinta: #292f3f; --tinta-borde: rgba(255,255,255,.1);
+    --bs-stock-grad: linear-gradient(95deg, #047857 0%, #0f766e 45%, #0369a1 100%); --bs-stock-solid: #047857; }
+  /* El header. Al pasar una tarjeta oscura por debajo, el logo oscuro se
+     perdía encima (se vio en la lámina): el velo blanco sube más y antes,
+     y lo que pasa queda en gris claro. El desenfoque es el mismo.
+
+     Arriba del todo, detrás de la hora y la batería, un tramo gris: iOS
+     las pinta BLANCAS en la app instalada (black-translucent, se lee del
+     icono al añadirla y no se puede cambiar por fondo) y sobre blanco no
+     se verían. Sin barra de estado (el inset es 0) no hay tramo. */
+  html.fondo-claro .m-band {
+    background:
+      linear-gradient(to bottom, rgba(51,65,85,.74) 0, rgba(51,65,85,.68) calc(env(safe-area-inset-top, 0px) * .62), rgba(51,65,85,0) calc(env(safe-area-inset-top, 0px) * 1.12)),
+      linear-gradient(to top, rgba(255,255,255,0) 0%, rgba(255,255,255,.62) 9%, rgba(255,255,255,.82) 24%, rgba(255,255,255,.88) 100%);
+  }
+  html.fondo-claro .m-logo .m-logo-st { filter: none; }
+  /* La escalera de lo acoplado (la búsqueda, las pestañas de Inventory)
+     no lleva tinte: seguía al header sin que se notara porque los dos
+     eran oscuros. Con el velo blanco arriba se veía el corte: sube igual,
+     por la máscara de cada capa. */
+  html.fondo-claro .m-dock-esc > i:nth-child(2) { background: rgba(255,255,255,.2); }
+  html.fondo-claro .m-dock-esc > i:nth-child(3) { background: rgba(255,255,255,.4); }
+  html.fondo-claro .m-dock-esc > i:nth-child(4) { background: rgba(255,255,255,.62); }
+  /* Los botones y las barras de cristal: con contenido oscuro pasando por
+     debajo, el cristal de siempre se vuelve gris y la letra oscura no se
+     lee. Más blancos, y con un borde que se vea sobre el blanco. */
+  html.fondo-claro body.m-shell #mBand#mBand .m-ico:not(.m-ico-alert),
+  html.fondo-claro body.m-shell #mScreens#mScreens .m-adj,
+  html.fondo-claro body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio,
+  html.fondo-claro body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs) {
+    background: rgba(255,255,255,.78); border-color: rgba(15,23,42,.2);
+    box-shadow: 0 1px 5px rgba(15,23,42,.14);
+  }
+  html.fondo-claro .m-dock-pegado .m-seg { background: rgba(255,255,255,.78); border-color: rgba(15,23,42,.2); }
+  /* La barra de pestañas sigue oscura; con blanco detrás, su tinte del
+     55 % se quedaba en gris y sus nombres no se leían. */
+  html.fondo-claro .m-tabs-bar { background: rgba(20,27,40,.86); }
+  html.fondo-claro body.m-shell .m-fab { background: rgba(30,41,59,.9); color: #fff; }
+  /* La cifra grande de la ficha trae su color puesto por el JS (verde,
+     ámbar o rojo, según el nivel), pensado para lo oscuro. */
+  html.fondo-claro .m-ed .m-fic-grande .m-fic-big b { filter: brightness(.55) saturate(1.5); }
+  html.fondo-claro .m-set-font.on .m-set-font-n small { color: #475e7f; }
+  /* Las pestañas elegidas, de cristal azul: con blanco detrás se quedaban
+     en un celeste con la letra blanca. */
+  html.fondo-claro body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs) button.on { background: #0b75ad; color: #fff; }
+  /* Las preguntas de la app son un cristal oscuro: sobre blanco se
+     aclaraba y su letra, blanca, se quedaba sin fondo. */
+  html.fondo-claro body.m-shell .dlg-modal { background: rgba(20,27,40,.92) !important; }
+}

@@ -817,12 +817,24 @@
   // sólo el suyo. El escritorio sigue con su fondo.
   //
   // Aplicar y guardar viven en src/fondo.js; aquí sólo se elige.
+  //
+  // Desde el 2026-12-30 hay un interruptor arriba, "Own background" (Axel:
+  // "que sea un switch, apagado la app queda como hoy, encendido me deja
+  // elegir entre esas opciones o los fondos que ya tiene la app"). Es de
+  // la locación, igual que el fondo, y apagarlo devuelve el que tenía.
+
+  const lisos = () => (window.BarStockBackgrounds && window.BarStockBackgrounds.listaLisos)
+    ? window.BarStockBackgrounds.listaLisos() : [];
 
   const fondos = () => (window.BarStockBackgrounds && window.BarStockBackgrounds.listaMovil)
     ? window.BarStockBackgrounds.listaMovil() : [];
 
   function nombreFondo() {
     const F = window.BarStockFondo;
+    // Con el interruptor encendido, lo elegido ahí.
+    const p = F && F.propioMovil ? F.propioMovil() : '';
+    const mio = p && lisos().concat(fondos()).find(x => x.src === p);
+    if (mio) return mio.label;
     const src = F && F.actualMovil ? F.actualMovil() : '';
     const f = src && fondos().find(x => x.src === src);
     return f ? f.label : 'Same as computer';
@@ -839,8 +851,12 @@
     const delPc = F && F.actual ? F.actual() : '';
     const mini = (src) => src ? ' style="background-image:url(\'' + esc(src) + '\')"' : '';
 
+    const hay = !!(F && F.propioEncendido);
+    if (hay && F.propioEncendido()) return pintarFondoPropio(host, loc);
+
     host.innerHTML = cabecera(host, 'Background',
       'Every phone at ' + loc + ' sees it. The computer keeps its own.') +
+      (hay ? filaPropio(false) : '') +
       (_errFondo ? '<div class="m-set-err">Could not save it. ' + esc(_errFondo) + '</div>' : '') +
       '<div class="m-set-bgs">' +
         '<button type="button" class="m-set-bg m-set-bg-pc' + (!act ? ' on' : '') + '" data-bg=""' + mini(delPc) + '>' +
@@ -856,6 +872,7 @@
       '</div>';
 
     volver(host);
+    atarPropio(host);
     host.querySelectorAll('[data-bg]').forEach(b => {
       b.onclick = async () => {
         if (!F || !F.guardarMovil) return;
@@ -872,6 +889,63 @@
     } catch (e) {}
         pintarFondo(host);
       };
+    });
+  }
+
+  // El interruptor, con la fila y la pieza de siempre (las de People y
+  // Alerts), en las dos vistas y en el mismo sitio.
+  const filaPropio = (on) =>
+    '<div class="m-item m-set-ps-fila m-set-propio"><i class="ti ti-palette" aria-hidden="true"></i>' +
+      '<span class="m-item-t">Own background<small>' +
+        (on ? 'Turn it off to go back to the one before.' : 'Pick a solid color or a picture.') + '</small></span>' +
+      '<button type="button" class="m-pp-sw' + (on ? ' on' : '') + '" id="msPropio" role="switch" aria-checked="' + on +
+        '" aria-label="Own background"><i></i></button></div>';
+
+  // Guardar desde el interruptor o desde sus losetas: lo mismo que las de
+  // siempre (se apaga todo mientras, y si la nube no contesta se dice).
+  async function guardarPropio(host, hacer) {
+    host.querySelectorAll('.m-set-bg, .m-set-liso, #msPropio').forEach(x => { x.disabled = true; });
+    const r = await hacer();
+    _errFondo = r && r.ok ? '' : ((r && r.error) || 'Unknown error.');
+    _valores.fondo = nombreFondo();
+    if (_panel === 'fondo' && host.isConnected) pintarFondo(host);
+  }
+
+  function atarPropio(host) {
+    const b = host.querySelector('#msPropio');
+    const F = window.BarStockFondo;
+    if (b) b.onclick = () => guardarPropio(host, () => F.encenderPropio(!F.propioEncendido()));
+  }
+
+  function pintarFondoPropio(host, loc) {
+    const F = window.BarStockFondo;
+    // Encendido y sin elegir aún: sigue puesto el de la locación, y es el
+    // que sale marcado.
+    const act = F.propioMovil() || F.actualMovil();
+    const loseta = (f, estilo) =>
+      '<button type="button" class="m-set-bg' + (f.src === act ? ' on' : '') + '"' +
+        ' data-mio="' + esc(f.src) + '" aria-pressed="' + (f.src === act) + '" style="' + estilo + '">' +
+        (f.src === act ? '<i class="ti ti-check" aria-hidden="true"></i>' : '') +
+        '<span>' + esc(f.label) + '</span></button>';
+
+    host.innerHTML = cabecera(host, 'Background',
+      'Every phone at ' + loc + ' sees it. The computer keeps its own.') +
+      filaPropio(true) +
+      (_errFondo ? '<div class="m-set-err">Could not save it. ' + esc(_errFondo) + '</div>' : '') +
+      '<div class="m-lab">SOLID COLORS</div>' +
+      '<div class="m-set-lisos">' + lisos().map(f =>
+        '<button type="button" class="m-set-liso' + (f.src === act ? ' on' : '') + '"' +
+          ' data-mio="' + esc(f.src) + '" aria-pressed="' + (f.src === act) + '">' +
+          '<b style="background:' + esc(f.color) + '">' + (f.src === act ? '<i class="ti ti-check" aria-hidden="true"></i>' : '') + '</b>' +
+          '<span>' + esc(f.label) + '</span></button>').join('') + '</div>' +
+      '<div class="m-lab">PICTURES</div>' +
+      '<div class="m-set-bgs">' + fondos().map(f =>
+        loseta(f, f.anim ? 'background:' + esc(f.mini || '') : 'background-image:url(\'' + esc(f.src) + '\')')).join('') + '</div>';
+
+    volver(host);
+    atarPropio(host);
+    host.querySelectorAll('[data-mio]').forEach(b => {
+      b.onclick = () => guardarPropio(host, () => F.elegirPropio(b.dataset.mio));
     });
   }
 
