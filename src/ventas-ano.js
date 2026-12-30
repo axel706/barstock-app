@@ -282,6 +282,12 @@
     return filas;
   }
 
+  // ¿Está cargada la pareja de ese día? Sólo mira lo que ya leyó Sold.
+  function tieneAno(f) {
+    const d = _cacheSold && _cacheSold.filas.find(x => x && x.business_date === pareja(f).fecha);
+    return !!(d && d.closed && d.complete !== false);
+  }
+
   // ── La lectura ───────────────────────────────────────────────────────
   //
   // Unas 730 filas como mucho (dos años): pasa de las 1000 de PostgREST en
@@ -314,5 +320,5 @@
   if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('toastSalesUpdated', olvidar);
 
   window.BarStockVentasAno = { calcular, cargar, olvidar, fechaAnterior, MIN_TEND, MES,
-    festivoDe, pareja, soldDe, vsSold, leerSold };
+    festivoDe, pareja, soldDe, vsSold, leerSold, tieneAno };
 })();

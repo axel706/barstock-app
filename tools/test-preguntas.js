@@ -328,6 +328,43 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
     prueba('sólo lee', leidas.length > 0 && !/method|insert|patch/i.test(leidas.join()));
   }
 
+  grupo('10b. las que rotan en la barra del Home');
+  {
+    // "Todas las posibles deben rotar ahora en ese campo". Lo que se ve
+    // escrito, copiado tal cual, tiene que contestar.
+    carga('mobile-preguntas-muestras');
+    const X = w.BarStockMobilePreguntasMuestras, F = w.BarStockMobilePreguntasMas.F;
+    const pon = (t) => t.replace('{p}', 'Campari').replace('{c}', 'Hugo Spritz').replace('{v}', 'LOOP').replace('{k}', 'vodka').replace('{d}', 'Saturday').replace('{l}', 'W&B');
+    const malas = X.LISTA.filter(L => e(pon(L.t)).tipo !== L.e).map(L => pon(L.t) + ' → ' + e(pon(L.t)).tipo);
+    prueba('cada frase se entiende como lo que es', !malas.length, malas.join(' ; '));
+    // Al añadir una respuesta nueva, que también salga en la barra.
+    const estan = new Set(X.LISTA.map(L => L.e)), faltan = Object.keys(F).concat('vendido', 'comparar', 'trago', 'casa', 'acaba', 'porque', 'porAcabar', 'ultima', 'llegada').filter(k => !estan.has(k));
+    prueba('están todas las clases de respuesta', !faltan.length, faltan.join());
+    prueba('"Do we have" no: la escribe la propia barra', !X.LISTA.some(L => /do we have/i.test(L.t)));
+
+    const salen = () => new Set(X.LISTA.filter(L => X.frases(L, () => true).length).map(L => L.e));
+    const si = salen();
+    prueba('con Toast y permisos, salen ventas, precios y órdenes', ['vendido', 'top', 'precio', 'ultima', 'casa'].every(k => si.has(k)), [...si].join());
+    permisos.no = ['ver_dinero'];
+    const sd = salen();
+    prueba('sin Money, ninguna de dinero', !['precio', 'barato', 'gasto', 'costo', 'costoTrago', 'estante', 'ano'].some(k => sd.has(k)), [...sd].join());
+    permisos.no = ['ver_ordenes', 'ordenes'];
+    const so = salen(), comp = X.LISTA.filter(L => /complete|last order/.test(L.t) && X.frases(L, () => true).length);
+    prueba('sin ver órdenes, nada de lo pedido', !['ultima', 'pedir', 'pedirTodo', 'accion'].some(k => so.has(k)) && !comp.length, [...so].join());
+    permisos.no = [];
+
+    await new Promise(r => setTimeout(r, 20));
+    const vistas = [], corta = (s) => s.length <= 28;
+    for (let i = 0; i < 120; i++) { const o = X.ejemplo(corta); if (o) vistas.push(o.pre + ' ' + o.resto); }
+    prueba('ninguna más larga que la barra', vistas.length > 100 && vistas.every(corta), vistas.filter(x => !corta(x)).join());
+    prueba('dos seguidas nunca iguales', vistas.every((x, i) => !i || x !== vistas[i - 1]));
+    const sin = [];
+    for (const q of new Set(vistas)) { const t = await (async () => { for (let i = 0; i < 8; i++) { const r = di(q); if (!/^One moment/.test(r || '')) return r; await new Promise(z => setTimeout(z, 5)); } return di(q); })(); if (!t || /can’t answer|Not sure|don’t know|No Toast|not in your access|does not include/.test(t)) sin.push(q + ' → ' + t); }
+    prueba('todas las que salieron, contestan', !sin.length, sin.slice(0, 4).join(' ; '));
+    const mu = leer('src/mobile-preguntas-muestras.js').replace(/\/\/.*/g, '');
+    prueba('sin peticiones propias ni escrituras', !/fetch\(|leerTodo|method:|supabase|updateFinalOrder\(/i.test(mu));
+  }
+
   grupo('11. sin Toast');
   {
     const tp = w.BarStockToastUsage.ventasDesde;
@@ -339,6 +376,8 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
     di('titos last week'); await new Promise(r => setTimeout(r, 20));
     prueba('contesta con los conteos, y lo dice', /Used by count Week of Dec 20 Tito's Vodka 6 bottles/.test(di('titos last week')), di('titos last week'));
     prueba('la casa no: dice por qué', /No Toast sales here/.test(di('how much did we sell yesterday')));
+    const X = w.BarStockMobilePreguntasMuestras, tv = X.LISTA.filter(L => ['vendido', 'comparar', 'trago', 'tragos', 'casa', 'top', 'topDia', 'suma', 'periodos', 'ano', 'hora', 'corto', 'costo'].includes(L.e) && X.frases(L, () => true).length).map(L => L.t);
+    prueba('y en la barra no rota ninguna de ventas', !tv.length, tv.join(' ; '));
     w.BarStockToastUsage.ventasDesde = tp;
   }
 
@@ -353,7 +392,7 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
   prueba('Buscar mira primero las botellas', /let res = buscar\(_q\);[\s\S]{0,300}!res\.length && PQ \? PQ\.responder/.test(bus));
   prueba('y el escritorio sigue igual', !/Preguntas/.test(leer('src/desk-search.js')));
   const idx = leer('index.html'), en = (f) => idx.indexOf('src/' + f + '.js');
-  prueba('se cargan antes que Buscar', en('preguntas') > 0 && en('preguntas') < en('mobile-preguntas') && en('mobile-preguntas') < en('mobile-preguntas-mas') && en('mobile-preguntas-mas') < en('mobile-search'));
+  prueba('se cargan antes que Buscar', en('preguntas') > 0 && en('preguntas') < en('mobile-preguntas') && en('mobile-preguntas') < en('mobile-preguntas-mas') && en('mobile-preguntas-mas') < en('mobile-preguntas-muestras') && en('mobile-preguntas-muestras') < en('mobile-search'));
 
   console.log('\n' + ok + ' ok, ' + mal + ' mal');
   process.exit(mal ? 1 : 0);

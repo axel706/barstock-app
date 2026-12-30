@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261230-101200",
+    "items": [
+      "The Home search bar now shows every question it can answer",
+      "Each one uses your own bottles and fits your screen"
+    ]
+  },
+  {
     "build": "20261230-094800",
     "items": [
       "Do we have: the year in a bottle’s name is not a date",
@@ -214,14 +221,6 @@
       "Product page: Pour·IQ and the par share one card",
       "Pars move by 1, 2 or 3, by how far the goal is",
       "Every screen now shows the same next par"
-    ]
-  },
-  {
-    "build": "20261226-125440",
-    "items": [
-      "Pour·IQ no longer raises a par after one very busy week",
-      "Past parties no longer count as regular use",
-      "A week that stays high still raises the par"
     ]
   }
 ]

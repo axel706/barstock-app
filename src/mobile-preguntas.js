@@ -694,20 +694,10 @@
   //
   // ctx = { preguntar(texto, { fijo, bebida, par }), abrirItem(nombre),
   //         repintar() }
-  // Una pregunta de muestra para la barra del Home (buscador-vivo.js), con
-  // una botella que Toast vende o que se está acabando. No lee nada: usa
-  // lo que el Home ya cargó. Corta, que quepa en la barra.
-  let _ej = 0;
-  function ejemplo() {
-    if (!LC() || (LC().listo && !LC().listo())) return null;
-    const cabe = (n) => corto(n).length <= 15;
-    if (++_ej % 2) {
-      const xs = master().filter(r => r && r.item && cabe(r.item) && LC().toastLoVende(r));
-      if (xs.length) return { pre: 'How much', resto: corto(xs[Math.floor(Math.random() * xs.length)].item) + ' did we sell?' };
-    }
-    const ys = (RO() ? RO().lista() : []).filter(x => cabe(x.item));
-    return ys.length ? { pre: 'When does', resto: corto(ys[Math.floor(Math.random() * ys.length)].item) + ' run out?' } : null;
-  }
+  // Las que rotan en la barra del Home son de mobile-preguntas-muestras.
+  // Sus condiciones miran las ventas ya leídas: se le piden a toast-sales
+  // una vez (el Home ya las tiene y no se vuelven a bajar).
+  function leerVentas() { if (!listasVentas()) pedirVentas({ repintar() {} }); }
 
   const enganchar = (caja) => {
     const acc = _acc;
@@ -800,8 +790,8 @@
     window.BarStockEvents.on('inventoryUpdated', () => _sem.clear());
   }
 
-  window.BarStockMobilePreguntas = { responder, vacio, chips, enganchar, ejemplo, corto,
+  window.BarStockMobilePreguntas = { responder, vacio, chips, enganchar, corto,
     // Las piezas, para mobile-preguntas-mas.js.
     _p: { esc, b1, r2, bot, dinero0, aqui, hoy, ventas, hayToast, hayFacturas, filaDe, recetas, sinHH, pedidos, deItem, enCamino, cuandoLlega, porDia,
-      tarjeta, filas, tira, renglones, titulo, contra, tramo, comparacion, cero, limite, sinCargar, pieToast, vendido, leyendo, sinPermiso, noSe, corto } };
+      tarjeta, filas, tira, renglones, titulo, contra, tramo, comparacion, cero, limite, sinCargar, pieToast, vendido, leyendo, sinPermiso, noSe, corto, contexto, comoLlego, leerVentas } };
 })();

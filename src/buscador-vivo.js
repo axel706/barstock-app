@@ -22,10 +22,12 @@
   // seguro funciona si alguien lo copia tal cual.
   //
   // Desde el 2026-12-30 el buscador también contesta preguntas
-  // (mobile-preguntas.js, lámina "El buscador que contesta"), y una de
-  // cada tres veces se escribe una: "How much Aperol did we sell?". La
-  // regla sigue igual: sólo las que ahí se contestan, con una botella que
-  // tiene la respuesta (mobile-preguntas.ejemplo). Sin ninguna, un nombre.
+  // (mobile-preguntas.js, lámina "El buscador que contesta"), y rotan
+  // todas las que sabe: "todas las posibles deben rotar ahora en ese
+  // campo, no solo Do we have n producto" (Axel, el mismo día). De cada
+  // cuatro, tres son preguntas (mobile-preguntas-muestras.js, que dice
+  // cuáles) y una, "Do we have" con una botella. La regla sigue igual: sólo
+  // lo que ahí se contesta. Sin ninguna pregunta que valga, una botella.
   //
   // ── Lo que NO hace ───────────────────────────────────────────────────
   //
@@ -50,7 +52,7 @@
   const CICLO = 6000;              // una botella cada 6 s (lámina)
   const ESCRIBE = 65, BORRA = 32, ARRANCA = 70, HUECO = 350;
   const MIN_QUIETO = 2500;         // aunque el nombre sea largo, que se lea
-  const LARGO = 24;                // más largo que esto se corta en palabra
+  const LARGO = 35;                // sin poder medir: lo que cabe en un 375
 
   const st = {
     fase: 'parado',   // parado · inicio · escribe · quieto · borra · hueco
@@ -63,18 +65,39 @@
   };
 
   // ── Los nombres ──────────────────────────────────────────────────────
-  let _ref = null, _baraja = [], _ultimo = '';
+  let _ref = null, _baraja = [], _ultimo = '', _dichos = new Set();
 
   function limpiar(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
-  // Un nombre muy largo no cabe en la barra de un iPhone de 375. Se corta
-  // en la última palabra que entra, con "…" y sin "?", que detrás de los
-  // puntos se leía como una errata. Lo que aun así sobre, lo corta la
-  // CSS (text-overflow) y el cursor no se va, porque va aparte.
+  // ¿Cabe entera en la barra? Se mide con la letra de la propia barra, en
+  // la más estrecha de las que se ven (la de verdad y la acoplada): en un
+  // iPhone de 375 entran menos que en uno grande. El cursor va aparte.
+  let _lapiz = null;
+  function cabe(s) {
+    let hay = Infinity, letra = '';
+    try {
+      for (const t of barras()) {
+        const b = t.closest('.m-searchbar'), r = b.getBoundingClientRect(), c = getComputedStyle(b);
+        if (r.width < 200) continue;       // escondida
+        // El texto encoge si no cabe; su borde izquierdo no se mueve.
+        const x = r.right - (parseFloat(c.paddingRight) || 0) - (parseFloat(c.borderRightWidth) || 0) - t.getBoundingClientRect().left - 6;
+        if (x < hay) { hay = x; const f = getComputedStyle(t); letra = f.fontWeight + ' ' + f.fontSize + ' ' + f.fontFamily; }
+      }
+      if (hay === Infinity) return s.length <= LARGO;
+      if (!_lapiz) _lapiz = document.createElement('canvas').getContext('2d');
+      _lapiz.font = letra;
+      return _lapiz.measureText(s).width <= hay;
+    } catch (e) { return s.length <= LARGO; }
+  }
+
+  // Un nombre muy largo: sin la clase ("Vodka") y, si aún no entra, hasta
+  // la última palabra que cabe. Sin "…": escrito así, Buscar la encuentra.
   function corto(s) {
-    if (s.length <= LARGO) return s + '?';
-    const i = s.lastIndexOf(' ', LARGO);
-    return (i > 8 ? s.slice(0, i) : s.slice(0, LARGO)).replace(/[\s,.\-–]+$/, '') + '…';
+    const P = window.BarStockMobilePreguntas, bien = (x) => cabe(INICIO + ' ' + x + '?');
+    if (bien(s)) return s + '?';
+    let c = (P && P.corto && P.corto(s)) || s;
+    while (!bien(c) && c.lastIndexOf(' ') > 3) c = c.slice(0, c.lastIndexOf(' '));
+    return c.replace(/(\s+(de|del|du|la|les?|of|the|and|&|\+|-|–))+$/i, '').replace(/[\s,.\-–]+$/, '') + '?';
   }
 
   function nombres() {
@@ -82,6 +105,7 @@
     // Otra locación, o el inventario recargado: otra baraja.
     if (m !== _ref) { _ref = m; _baraja = []; }
     if (_baraja.length) return _baraja;
+    _dichos = new Set();
     const vistos = new Set(), lista = [];
     for (const r of m) {
       const n = limpiar(r && r.item);
@@ -100,10 +124,15 @@
   }
 
   function siguiente() {
+    // Tres Casamigos cortados igual salen una vez por vuelta.
     const b = nombres();
-    if (!b.length) return '';
-    _ultimo = b.pop();
-    return corto(_ultimo);
+    let s = '';
+    while (b.length) {
+      _ultimo = b.pop(); s = corto(_ultimo);
+      if (!_dichos.has(s) || !b.length) break;
+    }
+    _dichos.add(s);
+    return s;
   }
 
   // ── Escribir en las barras ───────────────────────────────────────────
@@ -122,7 +151,7 @@
         b.className = 'm-sb-nm';
         t.appendChild(b);
       }
-      const pre = st.pre + (nm ? ' ' : '');
+      const pre = st.pre + (st.pre && nm ? ' ' : '');
       if (t.firstChild.data !== pre) t.firstChild.data = pre;
       if (b.textContent !== nm) b.textContent = nm;
       const c = t.nextElementSibling;
@@ -198,9 +227,10 @@
 
   let _vez = 0;
   function pregunta() {
-    if (++_vez % 3) return null;
-    const P = window.BarStockMobilePreguntas;
-    try { return (P && P.ejemplo && P.ejemplo()) || null; } catch (e) { return null; }
+    // La primera, "Do we have" con una botella: es lo que se acaba de escribir.
+    if (_vez++ % 4 === 0) return null;
+    const P = window.BarStockMobilePreguntasMuestras;
+    try { return (P && P.ejemplo(cabe)) || null; } catch (e) { console.warn('[buscador] sin pregunta', e); return null; }
   }
 
   function empezarNombre() {
@@ -244,6 +274,6 @@
   window.BarStockBuscadorVivo = {
     mirar, parar,
     // Para las pruebas.
-    _st: st, _corto: corto, _nombres: nombres, _siguiente: siguiente, _paso: paso
+    _st: st, _corto: corto, _nombres: nombres, _siguiente: siguiente, _paso: paso, _cabe: cabe
   };
 })();

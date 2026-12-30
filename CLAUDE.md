@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~240 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~244 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -372,9 +372,12 @@ sombra de `app.css`, que sobre el cristal dibujaban una pastilla fantasma.
 search · brighter and animated": B, nombres de botella, cada 6 s, sólo
 teléfono): `src/buscador-vivo.js` escribe "Do we have" al abrir y detrás
 nombres del inventario ENTERO de la locación, barajados, sin repetir
-hasta acabarlos ("que no vayan a ser nada más 5 o 10"). Nombres y no
-frases: el buscador sólo compara nombre y código, y "running low" no
-daría nada. Escribe en TODAS las `.m-sb-vivo` (la barra y el clon de
+hasta acabarlos ("que no vayan a ser nada más 5 o 10"). Desde el
+2026-12-30 rotan además todas las preguntas que contesta ("todas las
+posibles deben rotar ahora en ese campo"): tres de cada cuatro, de
+`src/mobile-preguntas-muestras.js`. Sale sólo lo que, copiado tal cual,
+contesta, y lo que cabe entero (`cabe` mide con la letra de la barra; un
+nombre largo se corta en palabra, sin "…"). Escribe en TODAS las `.m-sb-vivo` (la barra y el clon de
 band-dock), se para fuera del Home o con la app escondida (lo despierta
 `mirar()` desde el show del Home), y con reducir movimiento se queda en
 "Do we have…". El brillo B (`.m-sb-home`) es sólo de la barra del Home y
@@ -474,8 +477,10 @@ que no se saltan:
   ya pedido. Sin Toast, lo usado entre conteos, y lo dice.
 - Una sugerencia (`PLANT`, en los dos archivos) sólo sale si ahí se puede contestar (`si`), y
   `test-preguntas` toca todas y mira que se contesten.
-- La barra del Home escribe una pregunta de cada tres
-  (`buscador-vivo.js`, `ejemplo()`).
+- **La barra del Home rota todas** (`mobile-preguntas-muestras.js`,
+  `LISTA`): al añadir una respuesta, su frase va ahí también, con cuándo
+  tiene respuesta (`si`, `de`); la prueba avisa si falta. No lee para
+  enseñar, salvo cuatro lecturas pequeñas, una vez (`una`).
 
 El escritorio no lo tiene. Prueba: `test-preguntas`.
 
