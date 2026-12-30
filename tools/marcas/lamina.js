@@ -1,3 +1,6 @@
+// REEMPLAZADA (2026-12-30) por lamina/, la de las pantallas reales: no se usa
+// para tandas nuevas (CLAUDE.md, "El estándar para dibujar botellas").
+//
 // La lámina de una tanda de marcas: por botella, la foto, el dibujo como
 // lo pinta el panel de conteo y el dibujo ENCIMA de la foto (enc-<clave>.png
 // de encima.js). Es lo que Axel revisa antes de que una tanda vaya a main:

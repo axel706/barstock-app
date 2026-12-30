@@ -8,42 +8,26 @@
 // <carpeta>/cajas.json: { clave: { f: ruta de la foto, top, bot, l, r, w, h } }
 // (la caja de la botella dentro de la foto, en píxeles). Escribe
 // <carpeta>/enc-<clave>.png: etiquetas en verde, texto en rosa.
-// Las fotos NO van al repo (es público): viven en el scratchpad.
+// ALTO=1400 delante la saca al doble, para ver las letras chicas (trazos.py
+// necesita la de 700, la de entrada). Dibuja con cairosvg: no hace falta navegador.
+// Las fotos NO van al repo (es público): viven fuera de él.
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
-const D = path.resolve(process.argv[2]);
+const { execFileSync } = require('child_process');
+const D = path.resolve(process.argv[2]), RAIZ = path.resolve(process.env.RAIZ || path.join(__dirname, '../..'));
 global.window = {};
-new Function(fs.readFileSync(path.join(__dirname, '../../src/bottle-profiles.js'), 'utf8'))();
+new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const info = JSON.parse(fs.readFileSync(path.join(D, 'cajas.json'), 'utf8'));
-(async () => {
-  // Dentro del repo carga el Playwright del proyecto, que no trae su
-  // navegador; si está el Chromium de la máquina, se usa ése.
-  const exe = '/opt/pw-browsers/chromium';
-  const b = await chromium.launch(fs.existsSync(exe) ? { executablePath: exe } : {});
-  const p = await b.newPage();
-  for (const k of process.argv.slice(3)) {
-    const c = info[k];
-    const H = 700, asp = B.PROFILES[k].asp, W = Math.round(H / asp) + 40;
-    const bx = B.boxFor(k, W, H, 0);
-    const esc = bx.usable / (c.bot - c.top);
-    const left = bx.cx - ((c.l + c.r) / 2) * esc, top = bx.base - c.bot * esc;
-    const html = `<html><body style="margin:0;background:#111">
-      <div style="position:relative;width:${W}px;height:${H}px;overflow:hidden">
-        <img src="file://${path.resolve(c.f)}" style="position:absolute;left:${left}px;top:${top}px;width:${c.w * esc}px;height:${c.h * esc}px;opacity:.75">
-        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;left:0;top:0">
-          <path d="${B.pathFor(k, W, H, 0)}" fill="none" stroke="#0ff" stroke-width="1"/>
-          <g>${B.marcasFor(k, W, H, 0)}</g></svg></div>
-      <style>.cp-marca{fill:none;stroke:#0f0;stroke-width:2;stroke-dasharray:5 3}.cp-barra{fill:#f0f;fill-opacity:.55}.cp-barra-arco{fill:none;stroke:#f0f;stroke-opacity:.55;stroke-linecap:round}</style>
-      </body></html>`;
-    const f = path.join(D, 'enc-' + k + '.html');
-    fs.writeFileSync(f, html);
-    await p.setViewportSize({ width: W, height: H });
-    await p.goto('file://' + f);
-    await p.waitForTimeout(300);
-    await p.screenshot({ path: path.join(D, 'enc-' + k + '.png') });
-    console.log('enc-' + k + '.png');
-  }
-  await b.close();
-})();
+for (const k of process.argv.slice(3)) {
+  const c = info[k], H = +(process.env.ALTO || 700), W = Math.round(H / B.PROFILES[k].asp) + 40;
+  const bx = B.boxFor(k, W, H, 0), esc = bx.usable / (c.bot - c.top);
+  const img = `data:image/${/\.jpe?g$/i.test(c.f) ? 'jpeg' : 'png'};base64,` + fs.readFileSync(path.resolve(c.f)).toString('base64');
+  const f = path.join(D, 'enc-' + k);
+  fs.writeFileSync(f + '.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<style>.cp-marca{fill:none;stroke:#0f0;stroke-width:${H / 560}}.cp-barra{fill:#f0f;fill-opacity:.5}.cp-barra-arco{fill:none;stroke:#f0f;stroke-opacity:.5;stroke-linecap:round}</style>
+<image xlink:href="${img}" x="${bx.cx - (c.l + c.r) / 2 * esc}" y="${bx.base - c.bot * esc}" width="${c.w * esc}" height="${c.h * esc}"/>
+<path d="${B.pathFor(k, W, H, 0)}" fill="none" stroke="#00f" stroke-width="${H / 930}"/>${B.marcasFor(k, W, H, 0)}</svg>`);
+  execFileSync('python3', ['-c', 'import cairosvg,sys;cairosvg.svg2png(url=sys.argv[1],write_to=sys.argv[2])', f + '.svg', f + '.png']);
+  fs.unlinkSync(f + '.svg'); console.log('enc-' + k + '.png');
+}
