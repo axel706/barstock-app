@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-133800",
+    "items": [
+      "Own bottle shapes: Triage Vodka, Blood Orange, Vanilla",
+      "Also Nino Ardevi Prosecco and Phillips Triple Sec",
+      "Pick them on the product, under Bottle"
+    ]
+  },
+  {
     "build": "20261230-113000",
     "items": [
       "Settings › Background: “Own background” for all its phones",
@@ -215,13 +223,6 @@
     "items": [
       "Counts: a product's week shows its dates",
       "Pour chips light only when they match"
-    ]
-  },
-  {
-    "build": "20261221-145635",
-    "items": [
-      "Quick order shows up even when Open is empty",
-      "Quick order adds products from any vendor"
     ]
   }
 ]

@@ -2120,7 +2120,8 @@ un renglón por una máscara), `seg.py` (la altura del centro por tramos) y
 `arcoclaro.py` (el arco de un texto claro). Prueba: el grupo de la tanda
 14 de `test-silueta-marcas`.
 
-**La tanda 15** (2026-12-30, en lámina, sin aprobar todavía): las que más
+**La tanda 15** (aprobada el 2026-12-30: "mándalas a develop y main"; las
+formas guardadas se cambian aparte): las que más
 mueve Crown ("Dibuja esas primero"), de fotos de las webs, no de Axel.
 Triage Vodka (`triage`, 1 L, foto de la destilería, mismo código de barras),
 Blood Orange (`triage_blood_orange`) y Vanilla (`triage_vanilla`): el MISMO
