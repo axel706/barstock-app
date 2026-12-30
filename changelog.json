@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261230-134500",
+    "items": [
+      "The default bottle is slimmer, with no brand on it",
+      "It shows on every product without its own shape"
+    ]
+  },
+  {
     "build": "20261230-133800",
     "items": [
       "Own bottle shapes: Triage Vodka, Blood Orange, Vanilla",
@@ -216,13 +223,6 @@
       "New in More: Trends, what is rising and what has a season",
       "Orders show what is rising, with Usual, Now and Extra",
       "Each product shows its year, month by month"
-    ]
-  },
-  {
-    "build": "20261221-194311",
-    "items": [
-      "Counts: a product's week shows its dates",
-      "Pour chips light only when they match"
     ]
   }
 ]
