@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-140934",
+    "items": [
+      "Own bottle shapes: Eagle Rare, E.H. Taylor, Arborist",
+      "Also Mr. Boston Gin, Mirabeau, Fabrizia, Combier Mure",
+      "And Laboure-Roi, CrossBarn and Heinz Eifel Shine"
+    ]
+  },
+  {
     "build": "20261230-135500",
     "items": [
       "Own bottle shapes: Canyon Oaks, Cinzano, Kamora",
@@ -214,13 +222,6 @@
     "items": [
       "Toast bottles are right on a phone's first open",
       "They wait for each bottle's size before adding up"
-    ]
-  },
-  {
-    "build": "20261226-141518",
-    "items": [
-      "TripleSeat screen says when a bar has no numbers yet",
-      "It no longer reads as covered by the usual order"
     ]
   }
 ]

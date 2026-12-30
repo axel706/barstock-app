@@ -840,5 +840,44 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('la Z de CINZANO y la K de KAMORA, grandes y aparte', letra('cinzano_rosso', 0.055) && letra('cinzano_extra_dry', 0.055) && letra('kamora', 0.055));
 }
 
+// ── Tanda 17 (2026-12-30): las diez siguientes de Crown ─────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['eagle_rare', 'eh_taylor', 'arborist', 'mr_boston_gin', 'laboure_roi', 'mirabeau', 'fabrizia_pistachio', 'combier_mure', 'crossbarn', 'heinz_eifel'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown.
+  const casos = [['Eagle Rare', 'eagle_rare'], ['Colonel E.H. Taylor', 'eh_taylor'], ['The Arborist', 'arborist'], ['Mr Boston English Market Gin', 'mr_boston_gin'],
+    ['Laboure Roi Chardonnay', 'laboure_roi'], ['Mirabeau Rose', 'mirabeau'], ['Mirabeau Forever Summer Rosé', 'mirabeau'], ['Pistachio Liqueur', 'fabrizia_pistachio'],
+    ['Combier Mure Liqueur', 'combier_mure'], ['Paul Hobbs CrossBarn Sonoma Coast Chardonnay 2007', 'crossbarn'], ['Heinz Eifel Shine Riesling', 'heinz_eifel']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Eagle Rare 17 Year', 'eagle_rare'], ['Taylor Tawny Port', 'eh_taylor'], ['E.H. Taylor Single Barrel', 'eh_taylor'], ['Mr Boston Triple Sec', 'mr_boston_gin'], ['Laboure Roi Pinot Noir', 'laboure_roi'],
+    ['Bespoke Pistachio Cream Liqueur', 'fabrizia_pistachio'], ['Combier Triple Sec', 'combier_mure'], ['CrossBarn Pinot Noir', 'crossbarn'], ['Polka Dot Riesling', 'heinz_eifel']]) prueba('"' + n + '" no es ' + k, A.byRules({ item: n }).shape !== k);
+  // Lo calcado va punto por punto, y las letras grandes en su propia marca.
+  const trazados = (k, n) => B.PROFILES[k].marcas.filter(m => m.tipo === 'dibujo' && m.puntos.length >= n).length;
+  prueba('Eagle Rare lleva su nombre y su águila calcados', trazados('eagle_rare', 60) >= 2);
+  prueba('Mirabeau lleva FOREVER letra por letra', trazados('mirabeau', 6) >= 7);
+  prueba('Fabrizia va calcada en la etiqueta y en el cuello', trazados('fabrizia_pistachio', 150) === 2);
+  prueba('la C de COMBIER, grande y aparte', B.PROFILES.combier_mure.marcas.some(m => m.tipo === 'texto' && m.renglones[0].justo && m.y[1] - m.y[0] > 0.035));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

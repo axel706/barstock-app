@@ -314,6 +314,20 @@
     [/\bpedro\s*morales\b(?=[\s\S]*\b(white|silver|blanco)\b)/i, 'pedro_morales'],
     [/\baviary\b(?=[\s\S]*\bcab(ernet)?\b)(?![\s\S]*\breserve\b)/i, 'aviary'],
     [/\bhigh\s*note\b(?=[\s\S]*\bmalbec\b)/i,  'high_note'],
+    // La tanda 17 (2026-12-30), tambien ANTES que las varietales. E.H. Taylor
+    // es la Small Batch, y Taylor solo tambien es un oporto. El Combier es la
+    // de Mure: sus otros licores llevan otra etiqueta. El Pistachio sin marca
+    // es Fabrizia, que es la que factura Crown; Bespoke es otra botella.
+    [/\beagle\s*rare\b(?![\s\S]*\b17\b)/i,         'eagle_rare'],
+    [/\b(e\.?\s*h\.?|colonel|col\.?)\s*taylor\b(?![\s\S]*\b(single|barrel|rye|wheat)\b)/i, 'eh_taylor'],
+    [/\barborist\b/i,                             'arborist'],
+    [/\b(mr\.?\s*boston|english\s*market)\b(?=[\s\S]*\bgin\b)/i, 'mr_boston_gin'],
+    [/\blabour[eé][\s-]*roi\b(?=[\s\S]*\bchardonnay\b)/i, 'laboure_roi'],
+    [/\bmirabeau\b(?=[\s\S]*\bros[eé](?![a-z]))/i, 'mirabeau'],
+    [/^(?![\s\S]*\bbespoke\b)(?=[\s\S]*\bpistac(h|ch)io\b)(?=[\s\S]*\b(liqueur|cream|crema|fabrizia)\b)/i, 'fabrizia_pistachio'],
+    [/\bcombier\b(?=[\s\S]*\b(m[uû]re|blackberry)(?![a-z]))/i, 'combier_mure'],
+    [/\bcross\s*barn\b(?=[\s\S]*\bchardonnay\b)/i, 'crossbarn'],
+    [/\bheinz\s*eifel\b(?=[\s\S]*\briesling\b)/i,  'heinz_eifel'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
