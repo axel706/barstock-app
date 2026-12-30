@@ -2,7 +2,7 @@
 /*
  * ── Belvedere y Ketel One ────────────────────────────────────────────
  *
- * Las dos iban en la forma de vodka (3.41), y son bastante más
+ * Las dos iban en la forma de vodka (entonces 3.41), y son bastante más
  * esbeltas y altas. Medidas de fotos con fondo transparente, fila por
  * fila sobre el canal alfa: Belvedere 447 × 93 px, desajuste 0.44 %;
  * Ketel One 384 × 83 px, desajuste 0.92 %. Fotos pequeñas: cada píxel de
