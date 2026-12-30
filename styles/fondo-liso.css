@@ -117,5 +117,5 @@
   html.fondo-claro body.m-shell #mScreens :is(#mhTabs, #mcTabs, #mtTabs, #mvTabs) button.on { background: #0b75ad; color: #fff; }
   /* Las preguntas de la app son un cristal oscuro: sobre blanco se
      aclaraba y su letra, blanca, se quedaba sin fondo. */
-  html.fondo-claro body.m-shell .dlg-modal { background: rgba(20,27,40,.92); }
+  html.fondo-claro body.m-shell .dlg-modal { background: rgba(20,27,40,.92) !important; }
 }
