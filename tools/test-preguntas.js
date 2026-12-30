@@ -116,6 +116,40 @@ grupo('4. los días');
   prueba('Don Julio no es julio', !e('don julio sold').per);
 }
 
+grupo('4b. un nombre es un nombre');
+{
+  // Axel, 2026-12-30: "How much is Jasci Montepulciano 2017?" contestó las
+  // ventas contra el año pasado. Cada nombre difícil tiene que contestar lo
+  // mismo que uno que no se parece a nada, en las mismas frases.
+  const NEU = 'Zorvex Brillan', NEUB = 'Quimblo Fizz';
+  const DIF = ['Valdoro Montepulciano 2017', 'Marchetti VS Cognac', 'Orlan Cognac VS', 'Ridgeline Forever Summer Rose', 'Lochmar Single Malt 10 Year Scotch', 'Harlan Anejo 1942',
+    '2 Foxes Irish Whiskey', 'K&L Apple Brandy', 'J Verlan Riesling', 'Major T.R. Holt', 'Southern Comfort Whiskey', 'Triage Vodka', 'Casa Linda Tequila Anejo', 'Test Transfer', 'Sunday Order Cabernet 2021', '1800 Reposado Tequila', 'Martini Rossi Sweet Vermouth'];
+  const DIFB = ['Seasonal Berry Martini', 'Last Count Sour', 'Fresa + Berries', 'Paris 75'];
+  const C2 = { productos: NOMBRES.concat(NEU, DIF.filter(x => !NOMBRES.includes(x))), tragos: TRAGOS.concat(NEUB, DIFB), proveedores: C.proveedores, aqui: C.aqui };
+  const lee = (q) => { const x = Object.assign({}, Q.entender(q, C2)), p = x.per && Object.assign({}, x.per, { usa: 0 }); const n = x.producto || x.bebida; for (const k of ['producto', 'productos', 'bebida', 'per', 'opciones']) delete x[k]; return { n, r: JSON.stringify([x, p]) }; };
+  const FR = ['how much {p} did we sell this week?', 'when does {p} run out?', 'when did we last order {p}?', 'is any {p} on the way?', 'how much {p} should I order?', 'how much is {p}?', 'where is the {p}?', 'which drinks use {p}?',
+    'do we have {p}', '{p} sold last month', 'did we sell more {p} than last week', 'how much {p} did we sell last year', 'how much {p} did we sell in november', 'what does {p} cost', 'is {p} trending', 'add 3 {p} to the order', 'was {p} short in the last count',
+    'cuanto {p} vendimos esta semana', 'cuanto cuesta {p}', 'cuanto vale {p}', 'a como esta el {p}', 'cuando se acaba el {p}', 'cuando pedimos {p}', 'cuanto {p} pido', 'cuanto {p} queda', 'viene {p} en camino', 'cuanto {p} vendimos el sabado', 'cuanto {p} vendimos el año pasado'];
+  const FRB = ['how many {p} did we sell last week', 'how much does a {p} cost', 'whats in a {p}', 'receta de {p}', 'cuantos {p} vendimos ayer'];
+  const mira = (noms, frs, neu) => noms.forEach((x) => {
+    const malas = frs.filter(q => { const a = lee(q.replace('{p}', x)), b = lee(q.replace('{p}', neu)); return a.n !== x || a.r !== b.r || b.n !== neu; });
+    prueba(x + ': ' + frs.length + ' preguntas', !malas.length, malas.slice(0, 3).map(q => q.replace('{p}', x) + ' ' + lee(q.replace('{p}', x)).r).join(' ; '));
+  });
+  mira(DIF, FR, NEU); mira(DIFB, FRB, NEUB);
+  const e2 = (q) => Q.entender(q, C2);
+  prueba('el precio de su pantalla: es precio, y sin fecha', e2('How much is Valdoro Montepulciano 2017?').tipo === 'precio' && !e2('How much is Valdoro Montepulciano 2017?').per);
+  for (const q of ['how much valdoro 2017 did we sell last week', 'how much of the 2017 valdoro did we sell last week', 'cuanto valdoro del 2017 vendimos la semana pasada']) {
+    const r = e2(q); prueba('a medias: "' + q + '"', r.tipo === 'vendido' && r.producto === 'Valdoro Montepulciano 2017' && r.per.k === 'semana' && r.per.atras === 1, JSON.stringify(r));
+  }
+  const y = e2('how much valdoro montepulciano did we sell in 2025');
+  prueba('un año que no es de la botella sigue siendo un año', y.tipo === 'ano' && y.producto === 'Valdoro Montepulciano 2017', JSON.stringify(y));
+  prueba('y "vs" entre dos botellas las compara', e2('marchetti vs orlan sold last week').tipo === 'dos' && e2('how much marchetti vs did we sell last week').tipo === 'vendido', JSON.stringify(e2('marchetti vs orlan sold last week')));
+  prueba('"how much casa did we sell" no es la casa entera', e2('how much casa did we sell last week').producto === 'Casa Linda Tequila Anejo' && e2('cuanto vendio la casa ayer').tipo === 'casa', JSON.stringify(e2('how much casa did we sell last week')));
+  prueba('"how much is" es el precio también con fecha; lo vendido hay que decirlo', e2('how much is titos this week').tipo === 'precio' && e2('how much titos this week').tipo === 'vendido' && e2('how much is titos selling this week').tipo === 'vendido', e2('how much is titos selling this week').tipo);
+  prueba('y en español', ['cuanto vale el titos', 'cuanto es el titos', 'cuanto sale el titos'].every(q => e2(q).tipo === 'precio') && e2('cuanto titos sale por semana').tipo !== 'precio');
+  prueba('un número suelto no pasa por parte de una añada', e2('sold 2 valdoro montepulciano 2017 last week').tipo === 'no', JSON.stringify(e2('sold 2 valdoro montepulciano 2017 last week')));
+}
+
 // ── Las respuestas, con una app de mentira ───────────────────────────
 const HOY = '2026-12-30';
 const AHORA = Date.parse('2026-12-30T21:00:00Z');          // miércoles, 4 PM en Nueva York
@@ -255,6 +289,7 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
       { item_name: "Tito's Vodka", price_before: 5, price_after: 20, invoice_number: 'ZZ8', invoice_date: '2026-12-21', vendor_name: 'LOOP' }], _pct: (x, y) => Math.round((y - x) / x * 1000) / 10 };
     const p1 = await espera('how much is campari');
     prueba('el precio y su factura', /\$20\.00 a bottle From invoice ZZ9 , Sun Dec 20, LOOP\. \+25%/.test(p1), p1);
+    prueba('"how much is" con fecha: precio, no ventas', /^Price now Campari .*\$20\.00/.test(await espera('how much was campari last week')), await espera('how much was campari last week'));
     const p2 = await espera('what went up in price');
     prueba('qué subió, sin lo que parece una corrección', /1 product .*Campari .*\+25%/.test(p2) && /Tito's Vodka went from \$5\.00 to \$20\.00, which looks like a correction/.test(p2), p2);
     // Cuánto pedir: lo de la orden.

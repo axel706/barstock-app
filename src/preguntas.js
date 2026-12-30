@@ -243,6 +243,81 @@
     return null;
   }
 
+  // ── Un nombre es un nombre ───────────────────────────────────────────
+  //
+  // Axel, 2026-12-30, desde su iPhone: "How much is Jasci Montepulciano
+  // 2017?" contestó lo vendido contra el año pasado. El 2017 es de la
+  // etiqueta y se leyó como un año, y con un año la pregunta era de ventas.
+  // Igual "Hennessy VS" (versus), "Forever Summer" (temporada), "10 Year"
+  // o "Southern Comfort" (el proveedor). Las sugerencias escriben el nombre
+  // entero, así que tocar una bastaba.
+  //
+  // Por eso el nombre se quita ANTES de leer lo demás: su sitio lo ocupa
+  // una ficha (zq0, zq1…) que sólo tienen esas botellas o ese cóctel, y
+  // ninguna palabra suya puede cambiar la pregunta. Entero, siempre. A
+  // medias ("jasci 2017", "high west 10 year"), si lleva una palabra que
+  // sólo puede ser de una botella y otra que se prestaría a confusión; sin
+  // eso no hace falta, y lo de abajo ya lo busca.
+  const PEGAN = set('vs versus or o y and e the el la los las un una a an de del of to for con with en in on from is at by');
+  const VERBO = /^(do|does|did|are|is|was|were|should|have|has|left|run|runs|cost|costs|sell|sold|order|price|queda|quedan|cuesta|precio|pedimos|pido|se|vend\w*|hay|on|in|en)$/;
+  const ANO4 = /^(19|20)\d\d$/;
+  const comun = (x) => /^\d+$/.test(x) || x.length < 2 || CAT.has(x) || x in DIA || x in MES || x in LOC || FEST.has(x) || Object.values(V).some(s => s.has(x));
+
+  // ¿Es w[i…j) este nombre, o un trozo suyo en orden? 2 entero, 1 trozo, 0 no.
+  const igual = (x, y) => x === y || (x.length > 3 && (x === y + 's' || y === x + 's'));
+  function trozo(ws, n, sig) {
+    if (ws.length === n.length && ws.every((x, k) => igual(x, n[k]))) return 2;
+    let l = ws.slice();
+    // "The 2017 Jasci", "jasci del 2017".
+    let ano = 0;
+    if (l.length > 1 && ANO4.test(l[0]) && n.includes(l[0]) && l[0] !== n[0]) { l = l.slice(1); ano = 1; }
+    if (l.length > 2 && ANO4.test(l[l.length - 1]) && /^del?$/.test(l[l.length - 2]) && n.includes(l[l.length - 1])) { l = l.slice(0, -2); ano = 1; }
+    const p = [];
+    for (const x of l) { const k0 = p.length ? p[p.length - 1] + 1 : 0, k = n.findIndex((y, m) => m >= k0 && igual(x, y)); if (k < 0) return 0; p.push(k); }
+    if (!l.some(x => !comun(x)) || !(ano || l.some(comun))) return 0;
+    // En la orilla, una palabra corriente sólo si en el nombre va pegada.
+    const suelta = (k, v) => comun(l[k]) && !/^\d+$/.test(l[k]) && (PEGAN.has(l[k]) || v < 0 || v >= l.length || Math.abs(p[v] - p[k]) !== 1);
+    const u = l.length - 1;
+    // "How much Hennessy VS did we sell": sin otra botella ni fecha detrás,
+    // "vs" es la clase de coñac.
+    if (l[u] === 'vs' && !(sig && !VERBO.test(sig))) return suelta(0, 1) ? 0 : 1;
+    return suelta(0, 1) || suelta(u, u - 1) ? 0 : 1;
+  }
+
+  // Quita los nombres de w. Devuelve las palabras y, por ficha, sus nombres.
+  function tapar(w, nombres) {
+    const fichas = [];
+    let out = w.slice();
+    for (let vuelta = 0; vuelta < 4; vuelta++) {
+      let mejor = null;
+      for (let i = 0; i < out.length; i++) {
+        for (let j = Math.min(out.length, i + 14); j > i; j--) {
+          const ws = out.slice(i, j).filter(x => x !== '+');
+          if (ws.length < 2 || out[i] === '+' || out[j - 1] === '+' || (mejor && ws.length < mejor.k)) continue;
+          // "Sold in 2025 jasci": ese año es de la pregunta.
+          if (ANO4.test(ws[0]) && /^(in|en|since|desde|of|from|de|del)$/.test(out[i - 1] || '')) continue;
+          // "Courvoisier vs Hennessy": ahí "vs" las compara.
+          if (ws[ws.length - 1] === 'vs' && out[j] && !comun(out[j])) continue;
+          let g = 0, de = [];
+          for (const n of nombres) { const x = trozo(ws, n.t, out[j]); if (x > g) { g = x; de = []; } if (x && x === g) de.push(n); }
+          if (g && (!mejor || ws.length > mejor.k || g > mejor.g)) mejor = { i, j, k: ws.length, g, de };
+        }
+      }
+      if (!mejor) {
+        // "How much Clase did we sell": "clase", "grand" o "crown" ahí son
+        // el principio de una botella, no la casa entera.
+        const i = out.findIndex((x, k) => k > 0 && x.length > 3 && !/^\d|^zq/.test(x) && !PEGAN.has(x) && !CAT.has(x) && comun(x) &&
+          (/^(much|many|cuant[oa]s?|cuestan?|vale|have|any)$/.test(out[k - 1]) || (/^(is|es|does)$/.test(out[k - 1]) && !(x in LOC))) && nombres.some(n => !n.b && n.t.length > 1 && n.t[0] === x));
+        if (i < 0 || fichas.length) break;
+        mejor = { i, j: i + 1, de: nombres.filter(n => !n.b && n.t[0] === out[i]) };
+      }
+      const id = 'zq' + fichas.length;
+      out = out.slice(0, mejor.i).concat(id, out.slice(mejor.j));
+      fichas.push({ id, de: mejor.de });
+    }
+    return { w: out, fichas };
+  }
+
   // ── Entender ─────────────────────────────────────────────────────────
   //
   // C = { productos, tragos, proveedores, aqui, fijo, bebida }. `fijo`: las
@@ -252,9 +327,17 @@
   // Devuelve { tipo, producto, productos, bebida, vendor, loc, per, … }.
   function entender(q, C) {
     // "today's sales" → "today sales".
-    const t = N(q).replace(/\bnew years? eve\b/g, 'nye').replace(/\bnew years?( day)?\b/g, 'newyears').replace(/\bano nuevo\b/g, 'newyears')
+    const T = (s) => N(s).replace(/\bnew years? eve\b/g, 'nye').replace(/\bnew years?( day)?\b/g, 'newyears').replace(/\bano nuevo\b/g, 'newyears')
       .replace(/\b(today|yesterday|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month|year|weekend)s\b/g, '$1');
-    const w = t.split(' ').filter(Boolean);
+    // "E.H. Taylor" se escribe "eh taylor"; "E&J", "ej".
+    const letras = new Set();
+    const junta = (s, ap) => s.replace(/\b([a-z]) ([a-z])(?= |$)/g, (x, a, b) => { if (ap) letras.add(a + b); return letras.has(a + b) ? a + b : x; });
+    const trocear = (n, b) => ({ n, b, t: junta(T(n), true).split(' ').filter(x => x && x !== '+') });
+    const prod = (C.productos || []).map(n => trocear(n, false));
+    const tragos = (C.tragos || []).map(n => trocear(n, true));
+    const tapado = tapar(junta(T(q)).split(' ').filter(Boolean), prod.concat(tragos));
+    for (const f of tapado.fichas) for (const d of f.de) d.t = d.b ? [f.id] : d.t.concat(f.id);
+    const w = tapado.w, t = w.join(' ');
     if (!w.length) return { tipo: 'vacio' };
     const has = (k) => w.some(x => V[k].has(x));
     const fr = (re) => re.test(' ' + t + ' ');
@@ -270,10 +353,8 @@
     }
 
     // ── De qué habla ──
-    const trocear = (n) => ({ n, t: N(n).split(' ').filter(x => x && x !== '+') });
-    const prod = (C.productos || []).map(trocear);
-    const trago = (C.tragos || []).map(trocear).filter(d => d.t.length && !d.t.every(x => CAT.has(x)));
-    const vend = (C.proveedores || []).map(trocear).filter(v => v.t.length);
+    const trago = tragos.filter(d => d.t.length && !d.t.every(x => CAT.has(x)));
+    const vend = (C.proveedores || []).map(n => trocear(n)).filter(v => v.t.length);
     const fijo = C.fijo && C.fijo.length ? C.fijo : null;
     // Un número con nombre (1800, 360, 101) es de su botella; un año, no.
     const numDe = (x) => /^\d{3,}$/.test(x) && !/^(19|20)\d\d$/.test(x) && prod.some(p => p.t.includes(x));
@@ -298,8 +379,8 @@
     let bebida = null, bebidas = [];
     const igualB = (x, y) => pega(x, y) || (y.length > 4 && x.length > 4 && dist(x, y) <= 1);
     const usaB = (d) => w.forEach(x => { if (d.t.some(y => igualB(x, y))) usados.add(x); });
-    if (C.bebida) { bebida = C.bebida; usaB(trocear(bebida)); }
-    if (!fijo && !bebida) for (const d of trago.slice().sort((a, b) => b.t.length - a.t.length)) {
+    if (C.bebida) { bebida = C.bebida; usaB(tragos.find(d => d.n === bebida) || trocear(bebida)); }
+    if (!fijo && !bebida) for (const d of trago.slice().sort((a, b) => b.t.length - a.t.length || (w.includes(b.t[0]) ? 1 : 0) - (w.includes(a.t[0]) ? 1 : 0))) {
       if (!d.t.every(y => w.some(x => igualB(x, y)))) continue;
       bebida = d.n;
       usaB(d);
@@ -411,8 +492,8 @@
       ['orders', /orders?|orden(es)?|pedidos?/], ['toast', /sales|ventas|toast/], ['running', /running|acab/], ['alerts', /alerts?|alertas?|avisos/], ['settings', /settings|ajustes|configuracion/],
       ['quick', /quick/], ['inventory', /inventory|inventario/], ['home', /home|inicio/]];
     const accion = () => {
-      const nums = w.filter(x => /^\d+$/.test(x) && !cand.some(p => p.t.includes(x))).map(Number);
-      const hace = has('TRANSFER') && (loc || fr(/ transfer/)) ? 'transferir'
+      const nums = w.filter(x => /^\d+$/.test(x) && !cand.some(p => !p.t.some(y => /^zq/.test(y)) && p.t.includes(x))).map(Number);
+      const hace = (has('TRANSFER') || fr(/ move \d+ /)) && (loc || fr(/ transfer/)) ? 'transferir'
         : has('PAR') ? 'par' : has('AVISA') ? 'avisar' : has('ABRE') && !sujeto() ? 'abrir' : 'anadir';
       const pantalla = hace === 'abrir' ? (PANT.find(x => x[1].test(t)) || [null])[0] : null;
       if (hace === 'abrir') return { tipo: pantalla ? 'accion' : 'no', hace, pantalla, raras: [], casi: 'accion', pregunta: true, productos: [] };
@@ -455,13 +536,17 @@
     else if ((has('IMPOSIBLE') && !(has('CONTEO') && !has('VENDER'))) || futuro ||
         (has('QUIEN') && !has('CONTEO') && !(has('BARATO') && sujeto()) && !fr(/ (has|tiene|sells|vende|trae|brings) /) && !has('ANADIR'))) tipo = 'imposible';
     else if (has('BARATO') && sujeto()) tipo = 'barato';
-    else if (bebida && !per && fr(/ how (much|expensive) (is|are|for) /)) tipo = 'costoTrago';
-    else if (sujeto() && !per && !has('HAY') && fr(/ how much (is|are) /) && !fr(/ (order|on the way|coming|short) /)) tipo = 'precio';
+    else if (bebida && !has('VENDER') && fr(/ how (much|expensive) (is|are|was|for) /)) tipo = 'costoTrago';
+    // "How much is Titos", con fecha o sin ella, es el precio: para lo vendido
+    // hace falta decirlo ("sold"). "Cuánto vale", "cuánto sale", igual.
+    else if (sujeto() && !has('HAY') && !fr(/ (order|on the way|coming|short|there) /) && ((!has('VENDER') && fr(/ how much (is|are|was|were) /)) ||
+        (!has('VENDER') && fr(/ cuanto (me |nos )?(vale|valen|es|son|esta|estan|estaba|estuvo|valia) /) && !fr(/ \w+(ando|iendo) /)) ||
+        (!per && fr(/ (en )?cuanto (me |nos )?(sale|salen|salio) (?!de |por |cada )| (whats|what is|what are) .* worth /)))) tipo = 'precio';
     else if (!sujeto() && !bebida && fr(/ (falta|faltan|left|queda|quedan|pendiente|pendientes|still) .*(mandar|enviar|pedir|send|order|ordenar) /)) tipo = 'pedirTodo';
     else if (has('ESTANTE') && !sujeto() && has('CONTEO') && !has('CUANDO')) tipo = 'estante';
     else if ((bebida || bebidas.length) && has('PRECIO') && !has('VENDER') && !has('ORDENAR')) tipo = 'costoTrago';
     else if (has('DONDE') && sujeto() && !has('VENDER') && !has('ORDENAR') && !has('PRECIO') && !has('LLEGA')) tipo = 'donde';
-    else if (has('TRANSFER') && (loc || fr(/ transfer/))) tipo = 'accion';
+    else if ((has('TRANSFER') || fr(/ move \d+ /)) && (loc || fr(/ transfer/))) tipo = 'accion';
     else if (has('AVISA') && (has('ACABA') || has('POCO') || fr(/ (low|bajo|acab|poco|out|casi) /)) && sujeto()) tipo = 'accion';
     else if ((has('ANADIR') || fr(/ order \d+ | (ordena|pide|pideme|ordename) \d+ /)) && sujeto()) tipo = 'accion';
     else if (has('PAR') && (has('CAMBIA') || fr(/ to \d+ | a \d+ /))) tipo = 'accion';
@@ -522,7 +607,7 @@
     // Una palabra que no conoce, y ya no contesta: puede cambiar la pregunta.
     if (raras.length) return { tipo: 'no', casi: tipo, raras, productos, pregunta: tipo !== 'hay' };
     // Un número que no se sabe a qué va ("sold the first 15") también.
-    const sueltos = w.filter(x => /^\d+$/.test(x) && !usados.has(x) && !cand.some(p => p.t.some(y => y.startsWith(x))) &&
+    const sueltos = w.filter(x => /^\d+$/.test(x) && !usados.has(x) && !cand.some(p => !p.t.some(y => /^zq/.test(y)) && p.t.some(y => y === x || (x.length > 1 && !ANO4.test(y) && y.startsWith(x)))) &&
       !(bebida && N(bebida).split(' ').includes(x)) && !(vendor && N(vendor).split(' ').includes(x)));
     if (sueltos.length && ['vendido', 'casa', 'trago', 'comparar', 'ultima', 'llegada', 'acaba', 'porAcabar'].includes(tipo)) {
       return { tipo: 'no', casi: tipo, raras: sueltos, productos, pregunta: true };

@@ -459,6 +459,12 @@ que no se saltan:
   enseña el botón, y al tocarlo hace lo mismo que el de Trends
   (`updateFinalOrder`). Al añadir una pregunta, comparar su respuesta con
   la pantalla con datos de verdad.
+- **Un nombre es un nombre** (`tapar`): se quita de la frase ANTES de leer
+  fechas y verbos. "How much is Jasci Montepulciano 2017?" contestaba las
+  ventas contra el año pasado; igual "Hennessy VS", "10 Year" o "Forever
+  Summer". Una palabra nueva en el vocabulario puede estar en un nombre:
+  la prueba compara cada nombre difícil con uno neutro, frase por frase.
+  "How much is" es el precio; para lo vendido hay que decirlo.
 - **Lo que no está cargado se lee al preguntar** (`pide`): una lectura por
   cosa y restaurante, cinco minutos. Más atrás de 13 semanas, un mes como
   mucho, sólo esos días (`vendidoViejo`). De otro restaurante, sólo su
