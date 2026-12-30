@@ -750,5 +750,49 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('Jasci: los trazos de la cápsula van girados (al menos tres)', gir.length >= 3, JSON.stringify(gir.map(m => m.rot)));
 }
 
+// ── Tanda 15 (2026-12-30): Triage Vodka y sus sabores, Nino Ardevi Prosecco
+// y Phillips Triple Sec (la de tapa negra) ───────────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['triage', 'triage_blood_orange', 'triage_vanilla', 'nino_ardevi', 'phillips'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 7 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario.
+  const casos = [['Triage Vodka', 'triage'], ['Triage House Vodka', 'triage'], ['Triage Blood Orange Vodka', 'triage_blood_orange'], ['Triage Vanilla Vodka', 'triage_vanilla'],
+    ['Nino Ardevi Prosecco Extra Dry Veneto Vintage', 'nino_ardevi'], ['Nino Ardevi Prosecco Extra Dry Veneto Nonvintage', 'nino_ardevi'],
+    ['Phillips Triple Sec', 'phillips']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  prueba('otro licor de Phillips no se lleva la del Triple Sec', A.byRules({ item: 'Phillips Peppermint Schnapps', category: 'Liqueur' }).shape !== 'phillips');
+  prueba('un prosecco cualquiera sigue en sparkling', A.byRules({ item: 'La Marca Prosecco' }).shape === 'sparkling');
+  prueba('una vodka cualquiera sigue en vodka', A.byRules({ item: 'Smooth Blood Orange', category: 'Vodka' }).shape === 'vodka');
+  // El mismo vidrio: los sabores de Triage se cuentan igual que el Triage.
+  for (const k of ['triage_blood_orange', 'triage_vanilla']) prueba(k + ': la misma forma y el mismo lleno que triage',
+    JSON.stringify(B.PROFILES.triage.p) === JSON.stringify(B.PROFILES[k].p) && B.PROFILES.triage.yFull === B.PROFILES[k].yFull);
+  // Los tres llevan la X (doce puntas, de más de 0.15 de alto): la primera
+  // lámina la dejó fuera en los sabores, y también sus nombres (Axel).
+  const alto = (m) => Math.max(...m.puntos.map(q => q[1])) - Math.min(...m.puntos.map(q => q[1]));
+  for (const k of ['triage', 'triage_blood_orange', 'triage_vanilla']) prueba(k + ': lleva la X',
+    B.PROFILES[k].marcas.some(m => m.tipo === 'dibujo' && m.puntos.length === 12 && alto(m) > 0.15));
+  const grandes = (k) => B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.y[1] - m.y[0] > 0.04);
+  prueba('Blood Orange y Vanilla: el nombre del sabor, a su tamaño, encima de VODKA',
+    ['triage_blood_orange', 'triage_vanilla'].every(k => grandes(k).length === 2 && grandes(k)[0].y[0] > grandes(k)[1].y[1]));
+  // Nino Ardevi: el vino llega debajo de la cinta negra, no a la cápsula.
+  prueba('Nino Ardevi: el lleno, por debajo de la cinta del cuello', B.PROFILES.nino_ardevi.yFull < 0.7);
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

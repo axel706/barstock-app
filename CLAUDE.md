@@ -2120,6 +2120,22 @@ un renglón por una máscara), `seg.py` (la altura del centro por tramos) y
 `arcoclaro.py` (el arco de un texto claro). Prueba: el grupo de la tanda
 14 de `test-silueta-marcas`.
 
+**La tanda 15** (2026-12-30, en lámina, sin aprobar todavía): las que más
+mueve Crown ("Dibuja esas primero"), de fotos de las webs, no de Axel.
+Triage Vodka (`triage`, 1 L, foto de la destilería, mismo código de barras),
+Blood Orange (`triage_blood_orange`) y Vanilla (`triage_vanilla`): el MISMO
+vidrio copiado literal y cada uno su etiqueta. La primera lámina les dejó
+fuera la X y el nombre del sabor (Axel: "Es muy tenue, pero está ahí"): lo
+tenue del papel también va, igual que en las otras.
+Nino Ardevi Prosecco (`nino_ardevi`, 750,
+foto del importador; la etiqueta azul, CALCADA; el lleno, visto, debajo de la
+cinta del cuello) y Phillips Triple Sec de 1 L (`phillips`, la de tapa negra y
+etiqueta naranja: Axel, "Tapa negra"; con el mismo código se vende otra, de
+tapa dorada y cinta verde). El cuerpo, casi recto, se escribió con sus anchos
+medidos: el borde por gradiente saltaba dentro de la etiqueta. Villa Brici de
+1.5 L espera una foto suya: sólo hay fotos de la de 750. Prueba: el grupo de
+la tanda 15 de `test-silueta-marcas`.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,
