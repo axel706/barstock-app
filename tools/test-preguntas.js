@@ -57,7 +57,7 @@ for (const [q, tipo, que] of [
   ['when did we last order campari', 'ultima', 'Campari'], ['last order from southern', 'ultima', null], ['cuando pedi campari', 'ultima', 'Campari'],
   ["what's arriving tomorrow", 'llegada', null], ['que llega el jueves', 'llegada', null], ['did the loop order come complete', 'llegada', null],
   ['cuando llega southern', 'llegada', null], ['espresso martinis last week', 'trago', null], ['how much did we sell yesterday', 'casa', null],
-  ['ventas de ayer', 'casa', null], ['do we have any campari', 'hay', 'Campari'], ['donde esta el campari', 'hay', 'Campari']
+  ['ventas de ayer', 'casa', null], ['do we have any campari', 'hay', 'Campari'], ['donde esta el campari', 'donde', 'Campari']
 ]) { const r = e(q); prueba(q, r.tipo === tipo && (r.producto || null) === que, JSON.stringify(r)); }
 prueba('"last order from southern" es del proveedor, no del Southern Comfort', e('last order from southern').vendor === 'SOUTHERN');
 prueba('"triage sold" es la botella; "the triage order", el proveedor', e('triage sold last week').producto === 'Triage Vodka' && e('did the triage order arrive').vendor === 'TRIAGE');
@@ -79,16 +79,27 @@ grupo('2. con duda, no contesta');
   prueba('una palabra sola que no es nada no es una pregunta', !e('zzz').pregunta);
 }
 
-grupo('3. lo que aún no contesta no contesta otra cosa');
-for (const [q, de] of [['how much tequila did we sell yesterday', 'clase'], ['how much loop did we sell', 'proveedor'], ['how many cocktails did we sell', 'cocteles'],
-  ['what didnt sell this week', 'quieto'], ['this month vs last month', 'comparar'], ['saturday vs last year', 'comparar']]) {
-  const r = e(q); prueba(q, r.tipo === 'luego' && r.de === de, JSON.stringify(r));
-}
-for (const q of ['price of titos', 'how much did we spend with loop', 'what sold the most yesterday', 'add 3 aperol to the order', 'what parties do we have this week',
-  'does wb have campari', 'how much campari did wb sell', "what's in an espresso martini"]) {
-  const t = e(q).tipo;
-  prueba(q + ' → no es de las cinco', !['vendido', 'casa', 'trago', 'comparar', 'dos', 'acaba', 'porque', 'porAcabar', 'ultima', 'llegada'].includes(t), t);
-}
+grupo('3. las demás de la lámina, cada una en lo suyo');
+for (const [q, tipo, x] of [
+  ['what sells the most', 'top', (r) => !r.menos], ['lo menos vendido de la semana', 'top', (r) => r.menos && r.per], ['which cocktail sells the most', 'top', (r) => r.cocteles], ['best selling tequila', 'top', (r) => r.cat === 'tequila'],
+  ['which day did we sell the most', 'topDia'], ['how much tequila did we sell yesterday', 'suma', (r) => r.cat === 'tequila'], ['how much loop did we sell', 'suma', (r) => r.vendor === 'LOOP'],
+  ['how many cocktails did we sell', 'tragos'], ['what didnt sell this week', 'quieto', (r) => r.per], ['what hasnt moved', 'quieto', (r) => !r.per], ['que lleva semanas sin moverse', 'quieto', (r) => !r.per],
+  ['this month vs last month', 'periodos', (r) => r.pers.length === 2], ['vendimos mas el viernes o el sabado', 'periodos'], ['saturday vs last year', 'ano', (r) => r.per.k === 'dia' && !(r.per.ano < 0)], ['cuanto vendimos el sabado contra el ano pasado', 'ano'],
+  ['how much titos should i order', 'pedir', (r) => r.producto === "Tito's Vodka"], ['que me falta por mandar', 'pedirTodo'], ['what do i need to order from loop', 'pedirTodo', (r) => r.vendor === 'LOOP'],
+  ['price of titos', 'precio', (r) => r.producto === "Tito's Vodka"], ['how much is campari', 'precio'], ['que subio de precio', 'precio', (r) => !r.producto && r.sube], ['who sells campari cheaper', 'barato'],
+  ['how much did we spend with loop this month', 'gasto', (r) => r.vendor === 'LOOP'], ['liquor cost', 'costo', (r) => r.clase === 'licor'], ['how much does an espresso martini cost', 'costoTrago'], ['whats the shelf worth', 'estante'],
+  ['cuando fue el ultimo conteo', 'conteo'], ['who counted', 'conteo', (r) => r.quien], ['que salio corto', 'corto'], ['what keeps coming up short', 'corto', (r) => r.repite], ['como va la prueba del pour', 'prueba'],
+  ["what's in an espresso martini", 'receta', (r) => r.bebida === 'Espresso Martini'], ['which drinks use campari', 'receta', (r) => r.producto === 'Campari'],
+  ['what parties do we have this week', 'eventos'], ['cuantos invitados el sabado', 'eventos'], ['whats rising', 'tendencia'], ['cuando sube el campari', 'tendencia', (r) => r.producto === 'Campari'],
+  ['what did we send to w&b', 'transfers', (r) => !r.entran && r.loc], ['what did we get from w&b', 'transfers', (r) => r.entran], ['does wb have campari', 'otra'], ['how much campari did wb sell', 'otra'], ['what hour do we sell the most', 'hora'],
+  ['add 3 campari to the order', 'accion', (r) => r.hace === 'anadir' && r.n === 3 && r.suma], ['order 2 campari', 'accion', (r) => r.n === 2 && !r.suma], ['set titos par to 12', 'accion', (r) => r.hace === 'par' && r.n === 12],
+  ['transfer 3 campari to wb', 'accion', (r) => r.hace === 'transferir'], ['open costs', 'accion', (r) => r.pantalla === 'costs'], ['abre las pruebas', 'accion', (r) => r.pantalla === 'prueba']
+]) { const r = e(q); prueba(q + ' → ' + tipo, r.tipo === tipo && (!x || !!x(r)), JSON.stringify(r)); }
+prueba('"when did we last order" sigue siendo la orden', e('when did we last order campari').tipo === 'ultima');
+prueba('tequila del viernes y el sábado: los dos días', e('how much tequila did we sell friday and saturday').pers.length === 2 && e('how much tequila did we sell friday and saturday').cat === 'tequila');
+prueba('tres días a la vez: no contesta por el primero', e('how much did we sell monday tuesday and friday').tipo === 'luego', JSON.stringify(e('how much did we sell monday tuesday and friday')));
+prueba('"the best saturday" busca entre los sábados', e('what was our best saturday').tipo === 'topDia' && e('what was our best saturday').dia === 6 && !e('what was our best saturday').per);
+prueba('una clase que no se suma lo dice', e('when does the gin arrive').tipo === 'luego' || e('when does the gin arrive').tipo === 'cual', JSON.stringify(e('when does the gin arrive')));
 
 grupo('4. los días');
 {
@@ -138,14 +149,14 @@ for (let k = 91; k >= 1; k--) {
   venta.push({ business_date: d, toast_item_name: 'Hugo Spritz', quantity: 3 * x, net: 30 * x, sales_category: 'Liquor' }, { business_date: d, toast_item_name: 'Bogle', quantity: 1, net: 10, sales_category: 'Wine' });
 }
 w.BarStockToastUsage = { diaDeNegocio: () => HOY, ventasDesde: async () => ({ productos: [{ producto: "Tito's Vodka", porDia: porT }, { producto: 'Campari', porDia: porC }, { producto: 'Bulleit Bourbon', porDia: porC }, { producto: 'Woodford Reserve Bourbon', porDia: porT }], ventas: venta, dias }) };
-w.BarStockToastRecipes = { recetas: () => [{ tipo: 'cocktail', nombre: 'Hugo Spritz', titulo: 'Hugo Spritz', tambien: [] }] };
+w.BarStockToastRecipes = { recetas: () => [{ tipo: 'cocktail', nombre: 'Hugo Spritz', titulo: 'Hugo Spritz', tambien: [], lineas: [{ id: 1, producto: 'Campari', etiqueta: 'Campari', oz: 1, sinCon: [] }] }], casaDe: (l) => l.producto, datos: () => ({ estado: 'listo' }), condicion: () => '' };
 const fila = { "Tito's Vodka": { txt: 'Out Sat', tono: 'a', enDias: 3, dia: '2027-01-02' } };
 w.BarStockLiveCache = { listo: () => true, cargar() {}, cuanto: (r) => r.item === 'Campari' ? 0 : 5, texto: (r) => r.item === 'Campari' ? '0' : '≈5.0', vivo: () => null,
   toastLoVende: (r) => ["Tito's Vodka", 'Woodford Reserve Bourbon'].includes(r.item), agota: (r) => fila[r.item] || null, medianas: (r) => r.item === "Tito's Vodka" ? [1, 1, 1, 1, 1, 1, 2] : null, fila: () => null };
 w.BarStockRunningOut = { SEMANAS_MIN: 4, lista: () => [{ r: w.state.master[0], item: "Tito's Vodka", dias: 3, out: fila["Tito's Vodka"], fuera: false }] };
 let llego = null;
 w.BarStockLive = { reparto: () => llego, leerReparto: async () => llego };
-carga('toast-sales'); carga('preguntas'); carga('mobile-preguntas');
+carga('toast-sales'); carga('ventas-ano'); carga('preguntas'); carga('mobile-preguntas'); carga('mobile-preguntas-mas');
 const P = w.BarStockMobilePreguntas;
 const texto = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const pedidas = [];
@@ -201,7 +212,6 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
   prueba('mañana no ha pasado', !/\d bottles/.test(di('titos sold tomorrow')), di('titos sold tomorrow'));
   prueba('hoy sin Sync: lo dice, no "0"', /has not synced today/.test(di('how much titos did we sell today')), di('how much titos did we sell today'));
   prueba('lo que Toast nunca vendió no son 0 botellas', !/ 0 bottles/.test(di('aperol sold last week')), di('aperol sold last week'));
-  prueba('lo que no está, se dice', /can’t answer that yet/.test(di('price of titos')) && /can’t answer that yet/.test(di('how much tequila did we sell yesterday')));
 
   grupo('9. las sugerencias');
   for (const [q, o] of [['', 0], ['how', 1], ['cuanto', 1], ['when', 1], ['que', 1], ['did', 1]]) {
@@ -218,7 +228,72 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
   prueba('"zzz" no es una pregunta: Buscar dice lo de siempre', P.responder('zzz', null, cx) === null);
   prueba('una botella escrita de otra forma sale en su tarjeta', di('do we have any campari') === '[Campari]');
 
-  grupo('10. sin Toast');
+  grupo('10. las demás, con sus lecturas de mentira');
+  {
+    const espera = async (q, op) => { for (let i = 0; i < 6; i++) { const t = di(q, op); if (!/^One moment/.test(t || '')) return t; await new Promise(r => setTimeout(r, 5)); } return di(q, op); };
+    const leidas = [];
+    w.BarStockInventoryCloud = { fetchLocationId: async () => 'L1' };
+    w.BarStockRest = { leerTodo: async (u) => { leidas.push(u);
+      if (/^toast_sales_days/.test(u)) return ['2026-12-26', '2025-12-27'].map((d, i) => ({ business_date: d, closed: true, complete: true, totals: { cats: { Liquor: { net: i ? 400 : 500 }, Food: { net: 900 } } } }));
+      if (/^inventory_items/.test(u)) return [{ item_name: 'Campari', on_hand: 2.5 }];
+      if (/^count_sessions/.test(u)) return [{ finished_at: '2026-12-28T04:00:00Z' }];
+      return []; } };
+    // Lo más vendido y una clase, contra masVendido.
+    for (const r of w.state.master) r.category = /Vodka/.test(r.item) ? 'Vodka' : 'Liqueur';
+    prueba('lo más vendido: el primero de Sales', /Sold the most Last 4 weeks Tito's Vodka 32 bottles .*Campari 16/.test(di('what sells the most')), di('what sells the most'));
+    prueba('lo menos, al revés', /Sold the least .* Campari|Sold the least .* Bulleit/.test(di('what sells the least')), di('what sells the least'));
+    prueba('una categoría entera, con su nombre', /Sold Last week, .* Vodka 8 bottles/.test(di('how much vodka did we sell last week')), di('how much vodka did we sell last week'));
+    prueba('el coctel que más', /Hugo Spritz 96 drinks/.test(di('which cocktail sells the most')), di('which cocktail sells the most'));
+    prueba('el mejor día es un sábado', /Best day .* Sat /.test(di('which day did we sell the most')), di('which day did we sell the most'));
+    prueba('viernes contra sábado', /Fri Dec 25 .*Sat Dec 26/.test(di('friday vs saturday')), di('friday vs saturday'));
+    const a = await espera('saturday vs last year');
+    prueba('el año pasado: sábado con sábado, y sin la comida', /\$500 ↗ 25% vs Sat Dec 27, 2025 \(\$400\)/.test(a), a);
+    const a2 = await espera('monday vs last year');
+    prueba('si falta el día del año pasado, no compara', /I can’t compare that day/.test(a2) && !/%/.test(a2), a2);
+    // Precio, con y sin factura.
+    w.BarStockMarginEdgePurchases = { leerHistorial: async () => [{ item_name: 'Campari', price_before: 16, price_after: 20, invoice_number: 'ZZ9', invoice_date: '2026-12-20', vendor_name: 'LOOP' },
+      { item_name: "Tito's Vodka", price_before: 5, price_after: 20, invoice_number: 'ZZ8', invoice_date: '2026-12-21', vendor_name: 'LOOP' }], _pct: (x, y) => Math.round((y - x) / x * 1000) / 10 };
+    const p1 = await espera('how much is campari');
+    prueba('el precio y su factura', /\$20\.00 a bottle From invoice ZZ9 , Sun Dec 20, LOOP\. \+25%/.test(p1), p1);
+    const p2 = await espera('what went up in price');
+    prueba('qué subió, sin lo que parece una corrección', /1 product .*Campari .*\+25%/.test(p2) && /Tito's Vodka went from \$5\.00 to \$20\.00, which looks like a correction/.test(p2), p2);
+    // Cuánto pedir: lo de la orden.
+    w.BarStockSugerido = { preparar: async () => {}, de: (r) => ({ total: 7, colchon: 1, sube: 0, fiestas: 0, eventos: 0, sg: { semanal: 3 } }) };
+    const p3 = await espera('how much titos should i order');
+    prueba('cuánto pedir: el total de la orden', /7 bottles suggested .*3 bottles a week.*Includes 1 extra cushion/.test(p3), p3);
+    // La acción: sólo al tocar, y pone el número que dijo.
+    const puestas = [];
+    w.ordenaA = () => 'LOOP'; w.getEffectiveOrder = (r) => (r.item === 'Campari' && puestas.length ? puestas[puestas.length - 1][1] : 0); w.supportsManualFinalOrder = () => true; w.updateFinalOrder = (i, n) => puestas.push([w.state.master[i].item, n]);
+    const o1 = di('add 3 campari to the order');
+    prueba('"add 3" no hace nada al preguntar', /0 in the LOOP order now .*Nothing changes until you tap.*Put 3 in the order/.test(o1) && !puestas.length, o1);
+    const rz = P.responder('add 3 campari to the order', null, cx), nb = (rz.html.match(/data-pq=/g) || []).length;
+    const bs = Array.from({ length: nb }, (_, i) => ({ dataset: { pq: String(i) } })); P.enganchar({ querySelectorAll: () => bs }); bs[0].onclick({ preventDefault() {}, stopPropagation() {} });
+    prueba('al tocar: 3, en su orden', JSON.stringify(puestas) === '[["Campari",3]]' && /3 in the LOOP order Done\./.test(di('add 3 campari to the order')), JSON.stringify(puestas) + di('add 3 campari to the order'));
+    permisos.no = ['ordenes'];
+    prueba('sin permiso de hacer órdenes, no hay botón', /not in your access/.test(di('order 5 campari')), di('order 5 campari'));
+    permisos.no = [];
+    // Otro restaurante: sólo si la cuenta entra en él.
+    w.BarStockLocationAccess = { getAllowedLocations: async () => [{ id: 'L1', name: 'The Crown Tavern' }, { id: 'L2', name: "Will's & Bill's" }] };
+    const o2 = await espera('does wb have campari');
+    prueba('otro restaurante: lo de su último conteo', /Will's & Bill's Counted .* Campari 2\.5 bottles counted/.test(o2), o2);
+    prueba('lo que se vendió allá no lo dice', /I answer for The Crown Tavern/.test(di('how much did wb sell')) || !/\d bottles/.test(di('how much did wb sell') || ''), di('how much did wb sell'));
+    // Recetas y su costo.
+    const rec = w.BarStockToastRecipes.recetas;
+    w.BarStockToastRecipes.recetas = () => [{ tipo: 'cocktail', nombre: 'Hugo Spritz', titulo: 'Hugo Spritz', tambien: [], precio: 12, lineas: [{ id: 1, producto: 'Campari', etiqueta: 'Campari', oz: 1, sinCon: [] }, { id: 2, producto: "Tito's Vodka", etiqueta: 'x', oz: 2, soloCon: 'Extra', sinCon: [] }] }];
+    w.BarStockToastRecipes.datos = () => ({ estado: 'listo' }); w.BarStockToastRecipes.condicion = () => 'only with Extra';
+    prueba('qué lleva', /Hugo Spritz 1 oz from bottles Campari 1 oz Tito's Vodka only with Extra 2 oz/.test(di('whats in a hugo spritz')), di('whats in a hugo spritz'));
+    prueba('qué tragos la usan', /1 drink uses it Hugo Spritz 1 oz/.test(di('which drinks use campari')), di('which drinks use campari'));
+    prueba('lo que cuesta: onza por botella, y lo condicional aparte', /\$0\.79 in alcohol Plus \$1\.58 only with Extra\. It sells for \$12\.00/.test(di('how much does a hugo spritz cost')), di('how much does a hugo spritz cost'));
+    permisos.no = ['ver_dinero'];
+    const conD = ['price of titos', 'what went up in price', 'how much did we spend with loop', 'liquor cost', 'how much does a hugo spritz cost', 'saturday vs last year', 'who sells campari cheaper', 'which day did we sell the most', 'friday vs saturday', 'what sells the most', 'what hasnt moved'];
+    const malD = []; for (const q of conD) if (/\$/.test(await espera(q) || '')) malD.push(q);
+    prueba('sin Money, ni un $ en ninguna de las nuevas', !malD.length, malD.join());
+    permisos.no = [];
+    w.BarStockToastRecipes.recetas = rec;
+    prueba('sólo lee', leidas.length > 0 && !/method|insert|patch/i.test(leidas.join()));
+  }
+
+  grupo('11. sin Toast');
   {
     const tp = w.BarStockToastUsage.ventasDesde;
     w.BarStockToastUsage.ventasDesde = async () => ({ productos: [], ventas: [], dias: [] });
@@ -232,16 +307,18 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
     w.BarStockToastUsage.ventasDesde = tp;
   }
 
-  grupo('11. no toca nada');
+  grupo('12. no toca nada');
   prueba('ni una petición propia', redes.length === 0, redes.join());
   const src = leer('src/mobile-preguntas.js');
   prueba('ni fetch ni escrituras en el archivo', !/fetch\(|method:|\.escribir\(|supabase/i.test(src.replace(/\/\/.*/g, '')));
+  const mas2 = leer('src/mobile-preguntas-mas.js').replace(/\/\/.*/g, '');
+  prueba('ni en el de las demás: lo único que cambia algo es el botón de la orden', !/fetch\(|method:|\.escribir\(|supabase|\.crear\(|\.guardar\(/i.test(mas2) && (mas2.match(/updateFinalOrder\(/g) || []).length === 1);
   prueba('lee el reparto sin la carga de Sent, que escribe enlaces', !/BarStockMobileHistory/.test(src) && /leerReparto/.test(src));
   const bus = leer('src/mobile-search.js');
   prueba('Buscar mira primero las botellas', /let res = buscar\(_q\);[\s\S]{0,300}!res\.length && PQ \? PQ\.responder/.test(bus));
   prueba('y el escritorio sigue igual', !/Preguntas/.test(leer('src/desk-search.js')));
   const idx = leer('index.html'), en = (f) => idx.indexOf('src/' + f + '.js');
-  prueba('se cargan antes que Buscar', en('preguntas') > 0 && en('preguntas') < en('mobile-preguntas') && en('mobile-preguntas') < en('mobile-search'));
+  prueba('se cargan antes que Buscar', en('preguntas') > 0 && en('preguntas') < en('mobile-preguntas') && en('mobile-preguntas') < en('mobile-preguntas-mas') && en('mobile-preguntas-mas') < en('mobile-search'));
 
   console.log('\n' + ok + ' ok, ' + mal + ' mal');
   process.exit(mal ? 1 : 0);

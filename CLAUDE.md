@@ -440,20 +440,33 @@ lleva desenfoque.
 "La tarjeta"): en Buscar del teléfono, si lo escrito no es ninguna botella
 (`buscar()` va primero y no cambió), se mira si es una pregunta.
 `src/preguntas.js` sólo ENTIENDE (qué se pregunta, de qué producto y de qué
-días; inglés y español; funciona en node) y `src/mobile-preguntas.js`
-contesta. Reglas que no se saltan:
+días; inglés y español; funciona en node) y contestan
+`src/mobile-preguntas.js` (vendido, cuándo se acaba, qué se acaba, última
+orden y qué llega) y `src/mobile-preguntas-mas.js` (todas las demás: "¿5
+preguntas? ¿Que no hiciste muchas más?"), con las mismas piezas (`_p`). De
+qué pantalla sale cada número está en la cabecera de cada archivo. Reglas
+que no se saltan:
 
 - **Con duda no hay número.** Una palabra desconocida → la dice; mal
   escrita → "Did you mean"; varias → "Which one?"; lo que aún no se
-  contesta (`luego`) lo dice. Una palabra corriente nueva se añade al
+  contesta (`luego`) lo dice. Tres días a la vez, también: contestar por
+  el primero sería el número de otra pregunta. Una palabra corriente nueva se añade al
   vocabulario (`V`); si cambia la pregunta, NO va en `RELLENO`.
 - **Los números son de las pantallas**: toast-sales (Sales), live-cache y
   run-out (la ficha), running-out (el Home), `state.orderHistory`, y el
   reparto de Sent por `BarStockLive.leerReparto()`, nunca por la carga de
-  Sent, que ESCRIBE enlaces. Preguntar no escribe nada.
+  Sent, que ESCRIBE enlaces. Preguntar no escribe nada: "add 3 Aperol"
+  enseña el botón, y al tocarlo hace lo mismo que el de Trends
+  (`updateFinalOrder`). Al añadir una pregunta, comparar su respuesta con
+  la pantalla con datos de verdad.
+- **Lo que no está cargado se lee al preguntar** (`pide`): una lectura por
+  cosa y restaurante, cinco minutos. Más atrás de 13 semanas, un mes como
+  mucho, sólo esos días (`vendidoViejo`). De otro restaurante, sólo su
+  último conteo y sólo si la cuenta entra en él.
+- Si una respuesta falla, se dice en la tarjeta y Buscar sigue.
 - Sin "Money", botellas y ni un $; sin "Orders and invoices", nada de lo
   ya pedido. Sin Toast, lo usado entre conteos, y lo dice.
-- Una sugerencia (`PLANT`) sólo sale si ahí se puede contestar (`si`), y
+- Una sugerencia (`PLANT`, en los dos archivos) sólo sale si ahí se puede contestar (`si`), y
   `test-preguntas` toca todas y mira que se contesten.
 - La barra del Home escribe una pregunta de cada tres
   (`buscador-vivo.js`, `ejemplo()`).

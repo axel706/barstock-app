@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-015600",
+    "items": [
+      "Do we have answers a lot more: best sellers, prices, counts",
+      "Also how much to order, spending, recipes, parties, Trends",
+      "Try “What came up short in the last count?”"
+    ]
+  },
+  {
     "build": "20261230-012500",
     "items": [
       "Do we have: ask it questions, in English or Spanish",
@@ -215,12 +223,6 @@
       "Order suggestions show the total first, then the reasons",
       "Ordering a little more than suggested counts as covered",
       "A note shows when you order a lot more than suggested"
-    ]
-  },
-  {
-    "build": "20261226-122123",
-    "items": [
-      "Orders: back to the previous order screen"
     ]
   }
 ]

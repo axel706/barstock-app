@@ -20,13 +20,14 @@
   //     enlaces automáticos. Preguntar no puede cambiar nada.
   //   · sin Toast, lo usado entre conteos: product-weeks (la ficha).
   //
-  // ── Las cinco primeras ───────────────────────────────────────────────
+  // ── Las cinco primeras, y las demás ──────────────────────────────────
   //
   // Vendido, cuándo y por qué se acaba, qué se está acabando, la última
-  // orden y qué llega. Lo demás que las reglas entienden (precios,
-  // conteos, recetas, fiestas…) dice que todavía no está: contestar otra
-  // cosa sería peor que no contestar. Y ninguna sugerencia ofrece algo
-  // que en ese restaurante, o a esa persona, no se le pueda contestar.
+  // orden y qué llega están aquí. Lo demás (precios, conteos, recetas,
+  // fiestas…), en mobile-preguntas-mas.js, con estas mismas piezas (`_p`).
+  // Lo que se entiende y no se puede contestar lo dice: contestar otra
+  // cosa sería peor. Y ninguna sugerencia ofrece algo que en ese
+  // restaurante, o a esa persona, no se le pueda contestar.
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,6 +38,7 @@
   const bot = (n) => b1(n) + (Number(b1(n)) === 1 ? ' bottle' : ' bottles');
   const dinero0 = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
   const Q = () => window.BarStockPreguntas;
+  const MAS = () => window.BarStockMobilePreguntasMas;
   const TS = () => window.BarStockToastSales;
   const LC = () => window.BarStockLiveCache;
   const RO = () => window.BarStockRunningOut;
@@ -232,13 +234,19 @@
     // Lo que Toast no ha vendido nunca en 13 semanas no son "0 bottles":
     // casi siempre es que su botón no está enlazado.
     const con = nombres.filter(n => porDia(n));
-    if (!con.length) return porConteo(e, ctx, 'Toast has not sold it in 13 weeks, or its button is not linked.');
-    const T = tramo(e.per), uno = nombres.length === 1;
-    const n = uno ? nombres[0] : nombres.length + ' products together';
+    const T = tramo(e.per), uno = nombres.length === 1 && !e.etiqueta;
+    // Más atrás de lo que guarda el teléfono: esos días se leen aparte.
+    const v = T.limite && uno && MAS() ? MAS().vendidoViejo(nombres[0], T.f, ctx) : null;
+    if (v) return v + tira(siguientes(nombres[0], ctx, 'esta'));
+    if (!con.length) return e.etiqueta ? tarjeta({ k: 'Sold', n: e.etiqueta, v: 'Toast has not sold any of them in 13 weeks, or their buttons are not linked.' }) : porConteo(e, ctx, 'Toast has not sold it in 13 weeks, or its button is not linked.');
+    const n = e.etiqueta || (uno ? nombres[0] : nombres.length + ' products together');
     const chips = () => tira(uno ? siguientes(nombres[0], ctx, T.f.k === 'semana' && !T.f.enCurso ? 'pasada' : 'esta') : []);
     if (T.limite) return limite(T, 'Sold', n, { a: uno ? [['See product', () => ctx.abrirItem(nombres[0])]] : [] }) + chips();
     if (!T.hay.length) return sinCargar(T, 'Sold', n) + chips();
     const val = (nom, d) => Number((porDia(nom) || {})[d]) || 0;
+    // Una categoría entera son 50 botellas: las que más, y cuántas quedan.
+    const lin = nombres.map(x => ({ x, b: r2(T.hay.reduce((s, d) => s + val(x, d.f), 0)) }));
+    const vis = e.etiqueta ? lin.filter(l => l.b > 0).sort((a, b) => b.b - a.b) : lin, max = e.etiqueta ? 5 : 12;
     const suma = (ds) => r2(con.reduce((t, x) => t + r2(ds.reduce((s, d) => s + val(x, d), 0)), 0));
     const meds = con.map(x => LC() && LC().medianas ? LC().medianas(filaDe(x)) : null);
     const usual = meds.every(Boolean) ? (d) => meds.reduce((s, m) => s + (Number(m[Q().semanaDia(d)]) || 0), 0) : null;
@@ -247,8 +255,8 @@
     return tarjeta({ k: 'Sold', p: T.f.txt, n, g: b1(total), u: Number(b1(total)) === 1 ? 'bottle' : 'bottles',
       v: cero(T, total) || comparacion(T, suma, usual, bot),
       x: (sem.length > 1 && sem.length <= 7 ? barras(sem, (d) => suma([d]), usual) : '') +
-        (uno ? '' : filas(nombres.map(x => ({ n: x, v: bot(r2(T.hay.reduce((s, d) => s + val(x, d.f), 0))) })))),
-      f: (sem.length > 1 && sem.length <= 7 && usual ? 'Dashed line: a usual day. ' : '') + pieToast(T) }) + chips();
+        (uno ? '' : filas(vis.slice(0, max).map(l => ({ n: l.x, v: bot(l.b) })))),
+      f: (vis.length > max ? 'And ' + (vis.length - max) + ' more. ' : '') + (sem.length > 1 && sem.length <= 7 && usual ? 'Dashed line: a usual day. ' : '') + pieToast(T) }) + chips();
   }
   // La semana en curso enseña sus siete días, los que faltan apagados.
   function semanaEntera(T) {
@@ -402,20 +410,24 @@
     const num = (r) => LC() ? LC().texto(r, b1) : b1(r.onHand);
     if (e.cero) {
       // Lo que se pide (tiene par) y está en cero, se venda o no.
-      const xs = master().filter(r => r && r.item && Number(r.suggested) > 0 && (LC() ? LC().cuanto(r) : Number(r.onHand) || 0) <= 0);
+      const de = MAS() && (e.vendor || e.cat || e.clase) ? MAS().deClase(e) : null;
+      const xs = (de ? de.xs : master()).filter(r => r && r.item && Number(r.suggested) > 0 && (LC() ? LC().cuanto(r) : Number(r.onHand) || 0) <= 0);
       if (!xs.length) return tarjeta({ k: 'Out of stock', n: 'Nothing with a par is at zero', v: 'I can tell you what is about to run out.', a: [['What’s running out?', () => ctx.preguntar('What’s running out this week?')]] });
       return tarjeta({ cl: 'mal', k: 'Out of stock', g: String(xs.length), u: xs.length === 1 ? 'product with a par' : 'products with a par',
         x: filas(xs.slice(0, 8).map(r => ({ n: r.item, s: 'Par ' + b1(r.suggested) + (r.vendor ? ', ' + r.vendor : ''), v: 'Out', c: 'r' }))), f: xs.length > 8 ? 'And ' + (xs.length - 8) + ' more in Inventory.' : '' });
     }
     if (!RO()) return '';
     let xs = RO().lista(), p = '';
+    // "What's running out from LOOP", "what tequila is running out".
+    const de = MAS() && (e.vendor || e.cat || e.clase) ? MAS().deClase(e) : null;
+    if (de) { const solo = new Set(de.xs.map(r => r.item)); xs = xs.filter(x => solo.has(x.item)); }
     const h = diaNY(Date.now());
     const f = e.per && ['hoy', 'manana', 'dia', 'fecha', 'fiesta', 'diames'].includes(e.per.k) ? Q().fechas(e.per, h, true) : null;
     const HO = window.BarStockHomeOrden, fin = HO && HO.finCicloAhora ? HO.finCicloAhora() : null;
     if (f && (!fin || f.de <= fin)) { xs = xs.filter(x => x.dias <= dif(f.de, h)); p = 'By ' + f.txt.replace('Today, ', '').replace('Tomorrow, ', ''); }
     else if (fin) p = 'Before the next count';
-    if (!xs.length) return tarjeta({ k: 'Running out', p, n: 'Nothing runs out by then', v: 'Going by live stock and what each one usually sells.' });
-    return tarjeta({ cl: 'mal', k: 'Running out', p, g: String(xs.length), u: xs.length === 1 ? 'product' : 'products',
+    if (!xs.length) return tarjeta({ k: 'Running out', p, n: (de ? 'No ' + de.t + ' runs' : 'Nothing runs') + ' out by then', v: 'Going by live stock and what each one usually sells.' });
+    return tarjeta({ cl: 'mal', k: 'Running out', p, n: de ? de.t : '', g: String(xs.length), u: xs.length === 1 ? 'product' : 'products',
       x: filas(xs.slice(0, 5).map(x => ({ n: x.item, s: num(x.r) + ' of ' + b1(x.r.suggested) + ' par', v: x.out && x.out.txt || '', c: x.out && x.out.tono === 'r' ? 'r' : 'a' }))),
       a: [[xs.length > 5 ? 'See all ' + RO().lista().length : 'See them', abrir]] });
   }
@@ -545,17 +557,15 @@
   }
 
   // ── Cuando no contesta ───────────────────────────────────────────────
-  const LUEGO = { top: 'What sells the most', precio: 'Prices', gasto: 'What you spend', conteo: 'Counts', corto: 'What a count was short', eventos: 'Parties', receta: 'Recipes',
-    tendencia: 'Trends', costo: 'Costs', accion: 'Doing it for you', otra: 'Other restaurants', estante: 'What the shelf is worth', pedir: 'How much to order', pedirTodo: 'How much to order',
-    clase: 'Adding up a whole kind of bottle', proveedor: 'Sales by vendor', cocteles: 'All the cocktails together', quieto: 'What did not sell', comparar: 'Comparing those two dates' };
+  const LUEGO = { clase: ['A whole kind of bottle', 'I got the question, but I only know it bottle by bottle. These I can answer:'], comparar: ['Those dates together', 'I can do one date, or one against another. These I can answer:'] };
   function luego(e, ctx) {
     const de = e.tipo === 'luego' ? e.de : e.tipo;
     const p = e.producto;
-    return tarjeta({ k: 'Not yet', n: (LUEGO[de] || 'That one') + ': I can’t answer that yet', v: 'I got the question, but that part is not ready. These I can answer:',
+    return tarjeta({ k: 'Not yet', n: (LUEGO[de] ? LUEGO[de][0] : 'That one') + ': I can’t answer that yet', v: LUEGO[de] ? LUEGO[de][1] : 'These I can answer:',
       a: p ? [['See product', () => ctx.abrirItem(p)]] : [] }) + ideas(ctx, p, 3);
   }
   function imposible(e, ctx) {
-    return tarjeta({ k: 'I can’t answer that', n: 'BarStock does not keep that', v: 'It knows stock, sales, orders and invoices. Not who sold it, what is to come, or the kitchen.' }) + ideas(ctx, e.productos && e.productos[0], 3);
+    return tarjeta({ k: 'I can’t answer that', n: 'BarStock does not keep that', v: 'It knows stock, sales, orders, invoices, counts and recipes. Not who sold it, what is to come, or the kitchen.' }) + ideas(ctx, e.productos && e.productos[0], 3);
   }
   function noSe(e, ctx) {
     const una = e.raras[0];
@@ -589,6 +599,7 @@
     { t: 'Did the {v} order come complete?', i: 'ti-package', al: 'llego la orden de completa arrive', si: () => veOrdenes() && !!ultimoLlegado() },
     { t: 'What was our last order?', i: 'ti-receipt', al: 'cual fue la ultima orden pedido when did we', si: () => veOrdenes() && pedidos().length > 0 }
   ];
+  const plantillas = () => PLANT.concat(MAS() ? MAS().PLANT : []);
   // El último proveedor que ya llegó y tiene factura: se puede contestar.
   function ultimoLlegado() {
     if (!hayFacturas()) return null;
@@ -619,7 +630,7 @@
 
   // `p`: sobre esa botella; sin ella, las generales.
   function ideas(ctx, p, n) {
-    const xs = p ? PLANT.filter(P => P.t.includes('{p}') && P.si()).map(P => renglonDe(P, ctx, p)) : generales(ctx);
+    const xs = p ? plantillas().filter(P => P.t.includes('{p}') && P.si() && (!P.solo || P.solo(p))).map(P => renglonDe(P, ctx, p)) : generales(ctx);
     return xs.length ? renglones(xs.slice(0, n)) : '';
   }
   function generales(ctx) {
@@ -647,7 +658,7 @@
     const mov = masMovido(), orden = new Map(mov.map((n, i) => [n, i]));
     const nombres = contexto().productos.slice().sort((a, b) => (orden.has(a) ? orden.get(a) : 1e6) - (orden.has(b) ? orden.get(b) : 1e6));
     const out = [];
-    for (const P of PLANT) {
+    for (const P of plantillas()) {
       if (!P.si()) continue;
       const pal = Q().N(P.t.replace(/\{.\}/, '')).split(' ').concat(P.al.split(' '));
       if (!pal.some(y => y.startsWith(ws[0]))) continue;
@@ -656,13 +667,13 @@
         const v = ultimoLlegado();
         if (resto.every(x => Q().N(v).split(' ').some(y => y.startsWith(x)))) out.push({ P, v });
       } else if (P.t.includes('{p}')) {
-        const c = resto.length ? nombres.filter(n => { const t = Q().N(n).split(' '); return resto.every(x => t.some(y => y.startsWith(x))); }) : mov;
-        c.slice(0, 2).forEach((p, k) => out.push({ P, p, k }));
+        const c = resto.length ? nombres.filter(n => { const t = Q().N(n).split(' '); return resto.every(x => t.some(y => y.startsWith(x))); }) : mov.length ? mov : nombres.slice(0, 2);
+        (P.solo ? c.filter(P.solo) : c).slice(0, 2).forEach((p, k) => out.push({ P, p, k }));
       } else if (!resto.length) out.push({ P });
     }
     // Primero la mejor botella de cada pregunta; después, la segunda.
     out.sort((a, b) => (a.k || 0) - (b.k || 0));
-    return out.slice(0, 5).map(x => renglonDe(x.P, ctx, x.p, x.v));
+    return out.slice(0, 6).map(x => renglonDe(x.P, ctx, x.p, x.v));
   }
 
   // Los chips de debajo de una respuesta: lo siguiente que se pregunta.
@@ -675,6 +686,7 @@
     }
     if (de !== 'acaba') xs.push(['When does it run out?', va('When does ' + p + ' run out?')]);
     if (de !== 'orden' && veOrdenes() && pedidos().some(x => deItem(x, item) > 0)) xs.push(['Last order', va('When did we last order ' + p + '?')]);
+    if (MAS() && de === 'acaba' && MAS().PLANT[0].si()) xs.push(['How much to order', va('How much ' + p + ' should I order?')]);
     return xs;
   }
 
@@ -709,7 +721,11 @@
     pedirVentas(ctx);
     _acc = [];
     const xs = generales(ctx);
-    return xs.length ? bloque(titulo('Type a bottle, or ask'), renglones(xs.slice(0, 5))) : '';
+    // Las de siempre arriba, y debajo unas de las otras, que cambian con el
+    // día: son la única forma de saber que también se pueden preguntar.
+    const mas = (MAS() ? MAS().PLANT : []).filter(P => !P.t.includes('{p}') && P.si()), d = Number(hoy().slice(8));
+    const otras = mas.map((P, i) => mas[(i + d) % mas.length]).slice(0, 4);
+    return xs.length || otras.length ? bloque(titulo('Type a bottle, or ask'), renglones(xs.slice(0, 5).concat(otras.map(P => renglonDe(P, ctx))))) : '';
   }
   // Debajo de una botella sola.
   function chips(r, ctx) {
@@ -765,7 +781,15 @@
     if (ventas() && ventas().fallo && ['vendido', 'comparar', 'dos', 'trago', 'casa'].includes(e.tipo)) {
       return { html: bloque(tarjeta({ k: 'Sold', n: 'I could not read Toast sales', v: 'Check the connection and ask again.' })) };
     }
-    const html = (F[e.tipo] || luego)(e, ctx);
+    const G = MAS() ? MAS().F : {};
+    if (['suma', 'tragos', 'top', 'topDia', 'periodos', 'ano', 'hora'].includes(e.tipo) || (e.tipo === 'quieto' && e.per)) {
+      if (!listasVentas()) return { html: bloque(leyendo('Reading Toast sales…')) };
+      if (ventas() && ventas().fallo) return { html: bloque(tarjeta({ k: 'Sold', n: 'I could not read Toast sales', v: 'Check the connection and ask again.' })) };
+    }
+    // Lee de medio programa: si algo falla, se dice aquí y Buscar sigue.
+    let html;
+    try { html = (F[e.tipo] || G[e.tipo] || luego)(e, ctx); }
+    catch (err) { console.warn('[preguntas] ' + e.tipo, err); _acc = []; html = tarjeta({ k: 'Sorry', n: 'I could not work that one out', v: 'Something is missing to answer it. The bottles still search as always.' }); }
     return html ? { html: bloque(html) } : null;
   }
 
@@ -776,5 +800,8 @@
     window.BarStockEvents.on('inventoryUpdated', () => _sem.clear());
   }
 
-  window.BarStockMobilePreguntas = { responder, vacio, chips, enganchar, ejemplo, corto };
+  window.BarStockMobilePreguntas = { responder, vacio, chips, enganchar, ejemplo, corto,
+    // Las piezas, para mobile-preguntas-mas.js.
+    _p: { esc, b1, r2, bot, dinero0, aqui, hoy, ventas, hayToast, hayFacturas, filaDe, recetas, sinHH, pedidos, deItem, enCamino, cuandoLlega, porDia,
+      tarjeta, filas, tira, renglones, titulo, contra, tramo, comparacion, cero, limite, sinCargar, pieToast, vendido, leyendo, sinPermiso, noSe, corto } };
 })();
