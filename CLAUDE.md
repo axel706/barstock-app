@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 272 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 273 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -435,6 +435,30 @@ tarjeta de versión, `.m-hero-ver`, con su azul) y Recipes. Cuando Axel diga "po
 **las variables, nunca el color copiado**; `test-listas-sin-blur`
 falla si el color aparece fuera de `:root` o si una regla de Tinta
 lleva desenfoque.
+
+**El buscador que contesta** (Axel, 2026-12-30, opción 1: reglas, sin IA;
+"La tarjeta"): en Buscar del teléfono, si lo escrito no es ninguna botella
+(`buscar()` va primero y no cambió), se mira si es una pregunta.
+`src/preguntas.js` sólo ENTIENDE (qué se pregunta, de qué producto y de qué
+días; inglés y español; funciona en node) y `src/mobile-preguntas.js`
+contesta. Reglas que no se saltan:
+
+- **Con duda no hay número.** Una palabra desconocida → la dice; mal
+  escrita → "Did you mean"; varias → "Which one?"; lo que aún no se
+  contesta (`luego`) lo dice. Una palabra corriente nueva se añade al
+  vocabulario (`V`); si cambia la pregunta, NO va en `RELLENO`.
+- **Los números son de las pantallas**: toast-sales (Sales), live-cache y
+  run-out (la ficha), running-out (el Home), `state.orderHistory`, y el
+  reparto de Sent por `BarStockLive.leerReparto()`, nunca por la carga de
+  Sent, que ESCRIBE enlaces. Preguntar no escribe nada.
+- Sin "Money", botellas y ni un $; sin "Orders and invoices", nada de lo
+  ya pedido. Sin Toast, lo usado entre conteos, y lo dice.
+- Una sugerencia (`PLANT`) sólo sale si ahí se puede contestar (`si`), y
+  `test-preguntas` toca todas y mira que se contesten.
+- La barra del Home escribe una pregunta de cada tres
+  (`buscador-vivo.js`, `ejemplo()`).
+
+El escritorio no lo tiene. Prueba: `test-preguntas`.
 
 **Buscar un producto escribiendo es UN buscador, a pantalla completa**
 (Axel, 2026-11-18, lámina A): `BarStockBottleSearch.abrir({ pantalla:
@@ -2267,7 +2291,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 272 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 273 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

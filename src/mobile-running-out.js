@@ -426,5 +426,8 @@
     pintar();
   }
 
-  window.BarStockRunningOutReview = { abrir, cerrar, abierta: () => !!_el };
+  window.BarStockRunningOutReview = { abrir, cerrar, abierta: () => !!_el,
+    // El día a día y el porqué de un producto: lo mismo contesta el
+    // buscador ("why is Aperol running out?").
+    porQueHtml };
 })();

@@ -72,8 +72,8 @@
   "h": "23509b36656efc52"
  },
  "src/buscador-vivo.js": {
-  "v": "bviv1",
-  "h": "a150819207c26eb6"
+  "v": "bviv2",
+  "h": "8f66efd98dd1b860"
  },
  "src/check-shelf.js": {
   "v": "cs1",
@@ -535,21 +535,25 @@
   "v": "mpq6",
   "h": "1e2f117184d0aebb"
  },
+ "src/mobile-preguntas.js": {
+  "v": "mpreg3",
+  "h": "479fc3957aa04566"
+ },
  "src/mobile-quick.js": {
   "v": "mqk9",
   "h": "88217911d2ac6e58"
  },
  "src/mobile-running-out.js": {
-  "v": "mro14",
-  "h": "e938b0a2d6732f39"
+  "v": "mro15",
+  "h": "b58b8bfe51d677b5"
  },
  "src/mobile-sales.js": {
   "v": "msl9",
   "h": "7ccf594a7c6938bb"
  },
  "src/mobile-search.js": {
-  "v": "m41",
-  "h": "fdde9bdd3098698d"
+  "v": "m42",
+  "h": "96d8074b2fc66223"
  },
  "src/mobile-settings.js": {
   "v": "mset27",
@@ -702,6 +706,10 @@
  "src/pour-tries.js": {
   "v": "pt2",
   "h": "ffd3e54116233943"
+ },
+ "src/preguntas.js": {
+  "v": "preg1",
+  "h": "6016c2ba29e3f9bd"
  },
  "src/price-fix.js": {
   "v": "pf2",
@@ -1068,8 +1076,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp414",
-  "h": "8210ebc0759b7be6"
+  "v": "mapp415",
+  "h": "9773d014b151ce8f"
  },
  "styles/mobile.css": {
   "v": "mob5",
