@@ -55,11 +55,11 @@
 <script src="src/settings-ui.js"></script>
 <script src="src/logger.js"></script>
 <script src="src/order-validator.js"></script>
-<script src="src/backgrounds.js?v=bg7"></script>
+<script src="src/backgrounds.js?v=bg8"></script>
 <!-- Aplicar y guardar el fondo. Después del catálogo y antes del
      selector del escritorio, que lo usa. -->
 <script src="src/fondo-vivo.js?v=fv1"></script>
-<script src="src/fondo.js?v=fd4"></script>
+<script src="src/fondo.js?v=fd5"></script>
 <script src="src/login-background.js?v=lb4"></script>
 
   <!-- Manrope, la letra de la app y del logo: con un <link> y no con el
@@ -106,7 +106,13 @@
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
   <link rel="stylesheet" href="styles/mobile-app.css?v=mapp415">
+  <!-- La letra oscura del fondo liso White, generada desde mobile-app.css
+       (tools/fondo-claro.js). Va justo detrás de ella y apagada: sólo la
+       enciende src/fondo.js con ese fondo puesto. -->
+  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc1">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
+  <link rel="stylesheet" href="styles/fondo-liso.css?v=fl1">
+  <script>try { window.BarStockFondo && window.BarStockFondo.hojaClara(); } catch (e) {}</script>
   <!-- El armazón del escritorio: barra lateral y header en una fila.
        Va tras app.css y toolbar-pills.css, que es a quienes corrige. -->
   <link rel="stylesheet" href="styles/desk-shell.css?v=dk23">
@@ -522,7 +528,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261230-101200</span>
+        <span class="bs-build" id="buildBadge">BUILD-20261230-112000</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -818,7 +824,7 @@
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt15"></script>
 <script src="src/mobile-cambiar-locacion.js?v=mcl8"></script>
-<script src="src/mobile-settings.js?v=mset27"></script>
+<script src="src/mobile-settings.js?v=mset28"></script>
 <script src="src/mobile-busy.js?v=mbw1"></script>
 <script src="src/mobile-notif.js?v=mnf15"></script>
 <!-- Los avisos al teléfono (More › Notifications › Alerts, 2026-12-13):

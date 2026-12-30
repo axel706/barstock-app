@@ -119,7 +119,7 @@ partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
 (la cortina, el logo, lo que corre antes que nada). Hay ~244 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 46 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 48 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 273 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 274 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -418,6 +418,28 @@ vidrios grandes del escritorio (`#dkVidrio`, las tarjetas del Home) van
 sin desenfoque, la misma razón que el velo del teléfono; el header y la
 barra lateral (`#dkMarco`, un solo vidrio) SÍ lo conservan (Axel,
 2026-12-03: "debería conservarlo"). Prueba: `test-fondo-vivo`.
+
+**"Own background": el interruptor y los colores lisos** (Axel,
+2026-12-30, lámina: "apagado la app queda como hoy, encendido me deja
+elegir entre esas opciones o los fondos que ya tiene la app"; y es de la
+LOCACIÓN: "se cambia para todos los teléfonos"). More › Settings ›
+Background, sólo teléfono. Ocho colores en `LISOS` (backgrounds.js).
+- **Cabe en `mobile_background_src`, sin migración**: encendido, detrás
+  del fondo que ya había va `#bs-own;<lo elegido>;<el de antes>`
+  (fondo.js). La almohadilla no es parte de la imagen, así que una versión
+  que no conoce la marca enseña la de antes. Apagar escribe justo el de
+  antes. Nunca se guarda un `solid:` a secas.
+- El color lo pinta `styles/fondo-liso.css` por `html.fondo-liso` (en el
+  `<html>`: se pone en el `<head>`, con la copia local). Cada color lleva
+  su `--tinta` opaca, del mismo tono, y el tinte del header y del suelo.
+- **White es el único con letra oscura, y esa hoja se GENERA**: tras tocar
+  un color, un fondo o un borde en `mobile-app.css`, correr
+  `node tools/fondo-claro.js`, subir su `?v=` y mirar esa pantalla en
+  White. Cada regla lleva los dos colores y `--ko`, heredado de la
+  superficie, dice cuál: sobre una tarjeta oscura, el de siempre. Un color
+  de letra puesto desde JS no pasa por ahí. Detrás de la hora y la batería
+  hay un tramo gris: iOS las pinta blancas en la app instalada.
+- Prueba: `test-fondo-liso` (sin jsdom) y el final de `test-fondo`.
 
 **Tinta es el fondo de las tarjetas, desde ahora el estándar** (Axel,
 2026-11-18, lámina B: "vamos a ir ajustando las distintas pantallas a
@@ -2315,7 +2337,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 273 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 274 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Un test que no puede fallar no sirve.** Escribe el test, compruébalo
 contra el código roto, y sólo entonces arréglalo. En esta sesión varios

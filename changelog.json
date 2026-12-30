@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-112000",
+    "items": [
+      "Settings › Background: “Own background” for all its phones",
+      "Eight solid colors, or any picture. White uses dark text",
+      "Turn it off and the one before comes back"
+    ]
+  },
+  {
     "build": "20261230-101200",
     "items": [
       "The Home search bar now shows every question it can answer",
@@ -213,14 +221,6 @@
     "items": [
       "Pour·IQ reads the use you actually counted again",
       "Goals no longer drop after party weeks"
-    ]
-  },
-  {
-    "build": "20261226-130534",
-    "items": [
-      "Product page: Pour·IQ and the par share one card",
-      "Pars move by 1, 2 or 3, by how far the goal is",
-      "Every screen now shows the same next par"
     ]
   }
 ]

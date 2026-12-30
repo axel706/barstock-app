@@ -32,8 +32,8 @@
   "h": "f48fcb5ddfe69e4e"
  },
  "src/backgrounds.js": {
-  "v": "bg7",
-  "h": "96bd74d64e6f085f"
+  "v": "bg8",
+  "h": "0f73d94daf975b42"
  },
  "src/band-dock.js": {
   "v": "dock21",
@@ -292,8 +292,8 @@
   "h": "6766e35985d0aa6e"
  },
  "src/fondo.js": {
-  "v": "fd4",
-  "h": "7c6f9283501d83b1"
+  "v": "fd5",
+  "h": "075fd2445603ac8a"
  },
  "src/guest.js": {
   "v": "gst5",
@@ -564,8 +564,8 @@
   "h": "96d8074b2fc66223"
  },
  "src/mobile-settings.js": {
-  "v": "mset27",
-  "h": "2598bb78acff0a34"
+  "v": "mset28",
+  "h": "9e667e69ea2ab09e"
  },
  "src/mobile-shell.js": {
   "v": "msh44",
@@ -1070,6 +1070,14 @@
  "styles/empty-state.css": {
   "v": "empty2",
   "h": "ec492ec920a6abc0"
+ },
+ "styles/fondo-claro.css": {
+  "v": "fc1",
+  "h": "4434ac8715280968"
+ },
+ "styles/fondo-liso.css": {
+  "v": "fl1",
+  "h": "ada414ccbf35af97"
  },
  "styles/fondo-vivo.css": {
   "v": "fv1",

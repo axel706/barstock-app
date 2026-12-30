@@ -305,6 +305,42 @@ grupo('la pantalla de Ajustes del telefono');
     host.textContent.replace(/\s+/g, ' ').slice(0, 200));
 }
 
+grupo('Own background: el interruptor en esa misma pantalla');
+{
+  const { w, reg } = entorno({ movilMontado: true, locId: 'loc-1', movil: 'assets/backgrounds/movil-white.svg' });
+  w.localStorage.setItem('bs_background_mobile_the_crown_tavern', 'assets/backgrounds/movil-white.svg');
+  w.BarStockMobile = { montado: () => true, register(d) { w.__def = d; }, cabecera: (o) => '<b>' + o.titulo + '</b><div class="m-hsub">' + (o.sub || '') + '</div>',
+                       alVolver() {}, nombreAnterior: () => 'Home' };
+  new Function('window', 'localStorage', 'document',
+    fs.readFileSync(path.join(RAIZ, 'src/mobile-settings.js'), 'utf8'))(w, w.localStorage, w.document);
+  w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+  const host = w.document.createElement('div');
+  w.document.body.appendChild(host);
+  w.__def.mount(host);
+  await esperar(20);
+  host.querySelector('[data-p="fondo"]').click();
+  await esperar(10);
+  const sw = () => host.querySelector('#msPropio');
+  prueba('apagado: el interruptor, y la rejilla de siempre debajo', !!sw() && !host.querySelector('[data-mio]') &&
+    host.querySelectorAll('[data-bg]').length === w.BarStockBackgrounds.listaMovil().length + 1);
+  sw().click();
+  await esperar(20);
+  const mio = (s) => Array.from(host.querySelectorAll('[data-mio]')).find(x => x.dataset.mio === s);
+  prueba('encendido: los colores y los fondos de la app', host.querySelectorAll('.m-set-liso').length === w.BarStockBackgrounds.listaLisos().length &&
+    host.querySelectorAll('[data-mio]').length === w.BarStockBackgrounds.listaLisos().length + w.BarStockBackgrounds.listaMovil().length);
+  prueba('marcado, el que la locacion ya tenia', mio('assets/backgrounds/movil-white.svg').classList.contains('on'));
+  mio('solid:black').click();
+  await esperar(20);
+  prueba('elegir un color lo pone', w.document.documentElement.classList.contains('fondo-liso') &&
+    w.document.documentElement.getAttribute('data-liso') === 'black' && mio('solid:black').classList.contains('on'));
+  prueba('y lo guarda detras del de antes', /^assets\/backgrounds\/movil-white\.svg#bs-own;solid%3Ablack;/.test(
+    (reg.updates[reg.updates.length - 1].update || {}).mobile_background_src || ''), JSON.stringify(reg.updates[reg.updates.length - 1].update));
+  sw().click();
+  await esperar(20);
+  prueba('apagarlo devuelve justo el de antes', JSON.stringify(reg.updates[reg.updates.length - 1].update) ===
+    JSON.stringify({ mobile_background_src: 'assets/backgrounds/movil-white.svg' }) && !w.document.documentElement.classList.contains('fondo-liso'));
+}
+
 grupo('se carga antes que quien lo usa');
 {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
