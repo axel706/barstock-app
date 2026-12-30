@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="bs-chip-glow fondo-liso m-scroll-propio" style="/*ROOT*/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title><!--TITULO--></title>
+<meta name="claude:search" content="<!--DESC-->">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
+<style>/*CSS*/
+/*ICO*/
+.cp-hint{
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(245,158,11,.13);
+  border: 1px solid rgba(245,158,11,.34);
+  color: #fbbf24;
+  font-size: var(--m-meta);
+  line-height: 1.5;
+}
+html,body{margin:0;height:100%;overflow:hidden!important;background:#05080f!important}
+#lam{position:fixed;inset:0;display:flex;flex-direction:column;font-family:Manrope,system-ui,sans-serif;color:#fff}
+#ctl{flex:none;background:#05080f;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;display:grid;gap:8px;border-bottom:1px solid rgba(255,255,255,.16)}
+#ctl .f{display:flex;gap:8px;align-items:center}
+#ctl .g{display:flex;background:#161d2b;border-radius:12px;padding:3px;flex:1}
+#ctl button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;font:700 14px/1 Manrope,system-ui,sans-serif;color:#b6c0d0;text-align:center;padding:0 12px;min-height:38px;display:flex;align-items:center;justify-content:center;border-radius:10px;white-space:nowrap}
+#ctl .g button{flex:1;padding:0 6px}
+#ctl button.on{background:#fff;color:#05080f}
+#ctl button:focus-visible{outline:2px solid #38bdf8;outline-offset:1px}
+#cho{overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}#cho::-webkit-scrollbar{display:none}
+#cho button{border:1px solid rgba(255,255,255,.22);border-radius:20px;flex:none;min-height:34px}
+#hue{flex:1;min-height:0;position:relative;overflow:hidden}
+#tel{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;transform:translateZ(0)}
+#tel #app{position:absolute;inset:0;background:var(--liso)}
+#tel ::-webkit-scrollbar{display:none}
+#tel .m-screens{position:absolute;inset:0}
+#tel .m-ed{overflow-y:auto}
+#tel[data-v=count] #app,#tel[data-v=photo] #app,#tel[data-v=product] #cpPanel,#tel[data-v=photo] #cpPanel{display:none!important}
+#fot{display:none;position:absolute;inset:0;background:#0b1220;padding:12px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+#tel[data-v=photo] #fot{display:grid}
+#fot .t{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:700 14px/1.3 Manrope,system-ui;text-align:center;color:#dbe3ee}
+#fot .d{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+#fot svg{width:100%;height:100%;min-height:0;display:block;background:var(--fb,#fff);border-radius:12px}
+#fot p{margin:0;font:500 14px/1.45 Manrope,system-ui;color:#b6c0d0;padding-bottom:env(safe-area-inset-bottom,0px)}
+#fot .o path.c{fill:none;stroke:#0a4dff;stroke-width:4}
+#fot .o .cp-marca{fill:none;stroke:#00a83a;stroke-width:3.4;stroke-dasharray:none;stroke-opacity:1}
+#fot .o .cp-barra{fill:#e6007e;fill-opacity:.5}#fot .o .cp-barra-arco{fill:none;stroke:#e6007e;stroke-opacity:.5;stroke-linecap:round}
+</style>
+</head>
+<body class="m-shell m-on dk dkh-con-editar m-scroll-propio">
+<div id="lam">
+ <div id="ctl">
+  <div class="f"><div class="g" id="pan" role="group" aria-label="Screen"><button data-v="count">Count</button><button data-v="product">Product</button><button data-v="photo">Photo</button></div>
+  <div class="g" id="mod" role="group" aria-label="Shape"><button data-m="hoy">Today</button><button data-m="nuevo">New</button></div></div>
+  <div class="f" id="cho" role="group" aria-label="Bottle"></div>
+ </div>
+ <div id="hue"><div id="tel" data-v="count">
+  <div id="app"><div id="bgLayer"></div><!--BAND--><div class="m-screens" id="mScreens"><div class="m-screen on" data-screen="inventory" id="fic"></div></div><!--FLOOR--></div>
+  <!--CP-->
+  <div id="fot"><div class="t"><span>Real photo</span><span id="fotT"></span></div><div class="d"><svg class="s" id="f1"></svg><svg class="o" id="f2"></svg></div><p id="fotN"></p></div>
+ </div></div>
+</div>
+<script>
+// The app's own code (develop): bottle-profiles.js with only these shapes, and product-hero.js.
+/*MOT*/
+</script>
+<script>{
+const FI=/*FI*/, FO=/*FO*/;
+const B=window.BarStockBottleProfiles, H=window.BarStockProductHero, $=i=>document.getElementById(i);
+// lote.json: k clave, n boton, item nombre, oh y par, hoy y nue [forma, ml], nota, fondo de la foto
+const P=/*PR*/;
+const est={i:0,v:'count',m:'nuevo'}, lleno={}; 
+const VB={w:200,h:260,pad:12}, ASA={orilla:2,punta:26,alto:18,pico:9,r:4}, PASO=.05;
+const forma=(p,m)=>{const [k,ml]=p[m==='hoy'?'hoy':'nue'];return{key:k?B.forSize(k,ml||750):'generic',ml:ml||750,puesta:!!k}};
+const paso=f=>Math.round(Math.round(Math.max(0,Math.min(1,f))/PASO)*PASO*100)/100;
+function asa(y,dir){const f=n=>n.toFixed(2),X=d=>dir>0?d:VB.w-d,{orilla:o,punta:t,alto:h,pico:k,r}=ASA,a=y-h/2,b=y+h/2;
+ return '<path class="cp-grip" d="M'+f(X(o+r))+' '+f(a)+' L'+f(X(t-k))+' '+f(a)+' L'+f(X(t))+' '+f(y)+' L'+f(X(t-k))+' '+f(b)+' L'+f(X(o+r))+' '+f(b)+' Q'+f(X(o))+' '+f(b)+' '+f(X(o))+' '+f(b-r)+' L'+f(X(o))+' '+f(a+r)+' Q'+f(X(o))+' '+f(a)+' '+f(X(o+r))+' '+f(a)+' Z"/>'}
+// Same markup as count-panel.js paintBottle()
+function botella(){
+ const p=P[est.i],{key,ml,puesta}=forma(p,est.m),prof=B.profOf(key),frac=lleno[p.k]??.6,y=B.heightFor(key,frac),Y=v=>B.yToPx(key,v,VB.w,VB.h,VB.pad),d=B.pathFor(key,VB.w,VB.h,VB.pad);
+ $('cpOpen').innerHTML=`<div class="cp-stage" id="cpStage"><svg viewBox="0 0 ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="cpClip"><path d="${d}"/></clipPath></defs><path class="cp-glass" d="${d}" stroke-width="2"/><g clip-path="url(#cpClip)"><rect class="cp-liquid" x="0" y="${Y(y)}" width="${VB.w}" height="${VB.h}"/>${B.marcasFor(key,VB.w,VB.h,VB.pad)}</g><line class="cp-fullline" x1="14" y1="${Y(prof.yFull)}" x2="${VB.w-14}" y2="${Y(prof.yFull)}" stroke-width="1" stroke-dasharray="3 4"/><line class="cp-dragline" x1="${ASA.punta}" y1="${Y(y)}" x2="${VB.w-ASA.punta}" y2="${Y(y)}" stroke-width="3" vector-effect="non-scaling-stroke"/>${asa(Y(y),1)}${asa(Y(y),-1)}</svg></div><div class="cp-read"><b>${frac.toFixed(2)}</b><small>${Math.round(frac*ml)} ml · drag the line</small><em class="cp-cmp"></em></div>${puesta?'':'<div class="cp-hint">Bottle shape not set — using a generic one.</div>'}`;
+ $('cpName').textContent=p.item; $('cpSub').textContent=(ml>=1000?ml/1000+' L':ml+' ml')+' · was '+p.oh; $('cpTotal').textContent=String(frac);
+}
+let arr=false;
+const mueve=cy=>{const svg=$('cpStage').querySelector('svg'),r=svg.getBoundingClientRect(),e=Math.min(r.width/VB.w,r.height/VB.h),{key}=forma(P[est.i],est.m),box=B.boxFor(key,VB.w,VB.h,VB.pad),base=r.top+(r.height-VB.h*e)/2+box.base*e;
+ let y=(base-cy)/(box.usable*e);y=Math.max(0,Math.min(B.profOf(key).yFull,y));lleno[P[est.i].k]=paso(B.fractionAt(key,y));botella()};
+$('cpOpen').style.touchAction='none';
+$('cpOpen').addEventListener('pointerdown',e=>{if(!e.target.closest('.cp-stage'))return;arr=true;$('cpOpen').setPointerCapture(e.pointerId);mueve(e.clientY)});
+$('cpOpen').addEventListener('pointermove',e=>{if(arr)mueve(e.clientY)});
+for(const t of ['pointerup','pointercancel'])$('cpOpen').addEventListener(t,()=>{arr=false});
+function producto(){
+ const p=P[est.i],[k,ml]=p[est.m==='hoy'?'hoy':'nue'],r={bottleShape:k,bottleSizeMl:ml,onHand:p.oh,suggested:p.par};
+ $('fic').innerHTML=FI[p.k][est.m].replace('@@HERO@@',H.siluetaGrande(r,H.tono(r).c,true)).replace('@@SIL@@',`<svg class="m-botrow-sil" viewBox="0 0 34 48" width="34" height="48" aria-hidden="true"><path d="${B.pathFor(k||'generic',34,48,3)}"/></svg>`);
+}
+function foto(){
+ const p=P[est.i],f=FO[p.k],{key}=forma(p,est.m),a=B.profOf(key).asp,h=f.bot-f.top,w=h/a*1.6,im=`<image href="${f.src}" width="${f.w}" height="${f.h}"/>`;
+ for(const s of [$('f1'),$('f2')])s.setAttribute('viewBox',`0 0 ${f.w} ${f.h}`);
+ $('f1').innerHTML=im;
+ $('f2').innerHTML=im+`<defs><clipPath id="fc"><path d="${B.pathFor(key,w,h,0)}"/></clipPath></defs><g transform="translate(${f.cx-w/2} ${f.top})"><g clip-path="url(#fc)">${B.marcasFor(key,w,h,0)}</g><path class="c" d="${B.pathFor(key,w,h,0)}"/></g>`;
+ $('fot').style.setProperty('--fb',p.fondo||'#fff');
+ $('fotT').textContent=est.m==='hoy'?'Today’s shape on the photo':'New drawing on the photo';
+ $('fotN').textContent=est.m==='hoy'?'What the app draws today is a generic bottle, with no labels to count against.':p.nota;
+}
+function pinta(){
+ $('tel').dataset.v=est.v;
+ document.querySelectorAll('#pan button').forEach(b=>b.classList.toggle('on',b.dataset.v===est.v));
+ document.querySelectorAll('#mod button').forEach(b=>b.classList.toggle('on',b.dataset.m===est.m));
+ document.querySelectorAll('#cho button').forEach((b,i)=>b.classList.toggle('on',i===est.i));
+ const c=$('cho'),b=c.children[est.i];c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2;
+ ({count:botella,product:producto,photo:foto})[est.v]();
+}
+$('cho').innerHTML=P.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)est.v=b.dataset.v;if(b.dataset.m)est.m=b.dataset.m;if(b.dataset.i)est.i=+b.dataset.i;pinta()});
+// Under 780 px of height the whole phone screen shrinks, as on a real phone of 440 x 780 or more.
+const alto=()=>{const h=$('hue').clientHeight,w=$('hue').clientWidth,s=Math.min(1,h/780),t=$('tel').style;t.width=w/s+'px';t.height=h/s+'px';t.transform=s<1?'scale('+s+')':'translateZ(0)';for(const v of ['--telh','--m-vvh'])document.documentElement.style.setProperty(v,h/s+'px')};
+addEventListener('resize',alto);alto();pinta();
+}</script>
+</body></html>
