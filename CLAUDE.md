@@ -2137,6 +2137,13 @@ medidos: el borde por gradiente saltaba dentro de la etiqueta. Villa Brici de
 1.5 L espera una foto suya: sólo hay fotos de la de 750. Prueba: el grupo de
 la tanda 15 de `test-silueta-marcas`.
 
+**La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
+2026-12-30 el vidrio de Phillips Triple Sec, literal y SIN marcas (Axel: "el
+puro shape […] quítale obviamente etiquetas de ninguna marca […] elimina el
+actual y reemplázalo por este nuevo"). Misma clave: ningún producto guardado
+se toca. La fracción a cada altura se mueve 0.015 como mucho. Una genérica
+nunca lleva marcas.
+
 **El estándar de cada tanda** (Axel, 2026-11-22, al aprobar la tanda 1:
 "los dibujos deben ser precisos y calcados en proporción con la real
 […] si las pones más arriba, más abajo, más grandes o más pequeñas,
