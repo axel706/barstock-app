@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261230-003500",
+    "items": [
+      "Home: the logo is a bit smaller"
+    ]
+  },
+  {
     "build": "20261230-001900",
     "items": [
       "Home: bigger logo and card numbers, sync time by each logo",
@@ -214,12 +220,6 @@
     "items": [
       "Orders: search bar and filter button match Inventory",
       "Clear button in the Orders search"
-    ]
-  },
-  {
-    "build": "20261225-150808",
-    "items": [
-      "Back from a product returns you to where you were"
     ]
   }
 ]
