@@ -356,7 +356,9 @@ propio (va pegado bajo el header), y los tres con un solo alto,
 (Axel, 2026-12-25: "debería ser como en inventory"; la de Add invoices
 también): esas reglas cuelgan de `.m-adj` y de `.m-inv-bar2`, no del id
 de Inventory, que dejaba el filtro de Orders sin alto ni cristal. Las
-demás barras de búsqueda, no. Los botones de las tres cifras del
+demás barras de búsqueda, no. **Forma (Axel, 2026-12-29 y 30): píldora**
+en Home, su copia acoplada, Buscar, Inventory y Orders, con el filtro
+redondo como el +; las de las hojas y Toast › All products siguen a 16. Los botones de las tres cifras del
 Home y "All products" de Toast, también (opción B): su texto va suelto,
 así que el reflejo va en `z-index: -1` con `isolation`, y **Review (y
 Retry) sigue amarillo sólido**, el único que avisa. Las pestañas Sales /
@@ -376,7 +378,7 @@ daría nada. Escribe en TODAS las `.m-sb-vivo` (la barra y el clon de
 band-dock), se para fuera del Home o con la app escondida (lo despierta
 `mirar()` desde el show del Home), y con reducir movimiento se queda en
 "Do we have…". El brillo B (`.m-sb-home`) es sólo de la barra del Home y
-su copia; Buscar e Inventory no cambian. Prueba: `test-buscador-vivo`.
+su copia; Buscar e Inventory no lo llevan. Prueba: `test-buscador-vivo`.
 
 **Las filas de las listas no llevan desenfoque** (2026-11-15, a prueba:
 "si no me gusta lo eliminamos"). `app.css` le pone `blur(6px)` a todo
@@ -483,15 +485,18 @@ datos dice por qué (sin conectar, leyendo, lo que contestó). Movement y
 Changes se escondieron sin borrar el código: con
 `window.BarStockHomeViejas` vuelven detrás. **Las tres tarjetas son UNA
 forma** (`.m-tj` sobre `.m-ts`, la de Toast), pieza por pieza en el
-mismo sitio: logo y selector, la línea de estado, ‹ periodo ›, la cifra
+mismo sitio: logo, estado y selector, ‹ periodo ›, la cifra
 con su píldora (y en Toast $ la leyenda en el mismo renglón,
 `.m-ts-fila`), siete barras (tocar un día filtra; otra vez, todo), cuatro
-renglones y los botones al pie. **De alto FIJO**: 42 × `--m-base` (588
-px; eran 40, "entre el actual de toast y tu mockup de triple seat", y
-el mismo día "pueden crecer un pelín más"), con la línea de estado a
-todo lo ancho bajo el logo y el selector (en su columna pasaba por debajo
-de Invoices | Vendors) y el logo de MarginEdge todo blanco; nada la hace
-crecer, lo que no cabe va detrás de su botón ("+N more"). Antes de añadir
+renglones y los botones al pie. **De alto FIJO**: 40.4 × `--m-base` (566
+px; eran 42 con la línea de estado en su propio renglón). **El estado va
+junto al logo** (Axel, 2026-12-29, lámina "Home más pulido"): `.m-tj-ok`
+(`okSync` en mobile-home.js), palomita y "Synced 10:59 PM", corto para no
+pasar por debajo de Invoices | Vendors; ámbar si es vieja (la regla de
+Toast; 26 h en las otras dos) o "Never synced". Con menos de 358 px de
+tarjeta se va la palabra. En pantallas anchas Toast sigue con
+`.m-ts-sync`. "Only DEFINITE" pasó al título de la lista. El
+logo de MarginEdge, todo blanco; nada la hace crecer, lo que no cabe va detrás de su botón ("+N more"). Antes de añadir
 algo, medir que cabe en las tres vistas de cada una. Toast: Bottles | $,
 Full report y All products al pie, que abren la **pantalla Toast**
 (Axel, 2026-12-01, lámina "Toast on the phone · a screen of its own", B:

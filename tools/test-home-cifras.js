@@ -393,6 +393,20 @@ grupo('centradas');
   prueba('y ninguno de los tres se vuelve a la izquierda', hijos.length === 0, hijos.join(', '));
 }
 
+grupo('la cifra manda (Axel, 2026-12-29, lámina "Home más pulido")');
+{
+  const { host } = await entorno();
+  const css = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const v = (/\.m-cf-v \{([^}]*)\}/.exec(css) || [])[1] || '';
+  prueba('25 px, la del título de pantalla, y con respaldo si no hay cqi', /font-size: var\(--m-screen\);\s*font-size: min\(var\(--m-screen\)/.test(v), v);
+  prueba('se achica con el ancho de su tarjeta y sus letras', /100cqi/.test(v) && /var\(--letras, 6\)/.test(v) && /\.m-cf \{[^}]*container-type: inline-size/.test(css));
+  prueba('con dos tarjetas, el ancho es de dos', /\.m-cf\.dos \{[^}]*--cols: 2/.test(css));
+  prueba('cada cifra dice cuántas letras tiene ("$3,644", 6)', cifras(host).every(c => {
+    const e = c.querySelector('.m-cf-v'); return /^--letras:\s*\d+;?$/.test(e.getAttribute('style') || ''); }) &&
+    /--letras:\s*6/.test(cifra(host, 'Spent').querySelector('.m-cf-v').getAttribute('style')),
+    cifras(host).map(c => c.querySelector('.m-cf-v').getAttribute('style')).join(' | '));
+}
+
 grupo('alineadas fila a fila (Axel, 2026-11-18: "no están bien alineados")');
 {
   // Con el logo de MarginEdge encima de "Spent this cycle" las cabeceras

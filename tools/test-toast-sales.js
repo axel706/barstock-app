@@ -177,19 +177,24 @@ grupo('el encabezado: el logo de Toast y la última carga');
   const logo = t.querySelector('img.m-ts-logo');
   prueba('el logo de Toast arriba, con su texto alternativo', !!logo && logo.getAttribute('alt') === 'Toast' && /assets\/brands\/toast\.png/.test(logo.getAttribute('src')));
   prueba('y ya no el rótulo "Toast sales"', !t.querySelector('.m-ts-k'));
-  const sy = t.querySelector('.m-ts-sync');
-  prueba('debajo, "Sales · synced" con fecha y hora', !!sy && /^Sales · synced [A-Z][a-z]{2} \d{1,2} · \d{1,2}:\d{2} (AM|PM)$/.test(sy.textContent.trim()), sy && sy.textContent);
-  prueba('con el punto verde', !!sy && !!sy.querySelector('i') && !sy.classList.contains('vieja'));
+  // Desde el 2026-12-29 (lámina "Home más pulido") va junto al logo y corto.
+  const sy = t.querySelector('.m-ts-marca .m-tj-ok');
+  prueba('a su lado, "Synced" y la hora o el día', !!sy && /^Synced (\d{1,2}:\d{2} (AM|PM)|[A-Z][a-z]{2} \d{1,2})$/.test(sy.textContent.trim()), sy && sy.textContent);
+  prueba('lo entero, para el lector de pantalla', !!sy && /^Sales synced [A-Z][a-z]{2} \d{1,2} · \d{1,2}:\d{2} (AM|PM)$/.test(sy.getAttribute('aria-label')), sy && sy.getAttribute('aria-label'));
+  prueba('con la palomita verde', !!sy && !!sy.querySelector('i.ti-check') && !sy.classList.contains('vieja'));
+  prueba('y sin el renglón de antes', !t.querySelector('.m-ts-sync'));
 }
 {
   const { host } = await home({ horas: 30 });
-  const sy = tarjeta(host).querySelector('.m-ts-sync');
-  prueba('30 h sin cargar: el punto en ámbar', !!sy && sy.classList.contains('vieja'), sy && sy.className);
+  const sy = tarjeta(host).querySelector('.m-tj-ok');
+  prueba('30 h sin cargar: en ámbar y con "!"', !!sy && sy.classList.contains('vieja') && !!sy.querySelector('.ti-exclamation-mark'), sy && sy.className);
+  prueba('y dice el día, no una hora suelta', !!sy && /^Synced [A-Z][a-z]{2} \d{1,2}$/.test(sy.textContent.trim()), sy && sy.textContent);
 }
 {
   const css = leer('styles/mobile-app.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  prueba('la línea va en mayúsculas', /\.m-ts-sync\s*\{[^}]*text-transform\s*:\s*uppercase/.test(css));
+  prueba('la línea del escritorio va en mayúsculas', /\.m-ts-sync\s*\{[^}]*text-transform\s*:\s*uppercase/.test(css));
   prueba('y el punto viejo es ámbar', /\.m-ts-sync\.vieja i\s*\{[^}]*#f(cd34d|bbf24|59e0b)/i.test(css));
+  prueba('y "Synced" viejo, también', /\.m-tj-ok\.vieja i\s*\{[^}]*#fbbf24/i.test(css));
   prueba('el logo está en el repositorio', fs.existsSync(path.join(__dirname, '..', 'assets', 'brands', 'toast.png')));
 }
 

@@ -545,16 +545,18 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * Manrope es parte de la marca, no del tema— y aquí aplica al
    * tamaño además de a la letra.
    *
-   * 23px fijos: el punto y el PRO siguen colgando de él en em, así que
-   * el conjunto conserva sus proporciones y no se mueve nunca. */
+   * 30px fijos (eran 23; Axel, 2026-12-29, lámina "Home más pulido": se
+   * veía chico entre los dos círculos de 40): el punto y el PRO siguen
+   * colgando de él en em, así que el conjunto conserva sus proporciones
+   * y no se mueve nunca. */
   /* `translateZ(0)` no es para animar: saca el wordmark a su propia
    * capa compuesta para que el `backdrop-filter` de `.m-blur` no se
    * lo trague. Ver el comentario largo en `.m-blur`. */
   .m-logo {
     position: relative; z-index: 2;
     transform: translateZ(0);
-    font-size: 23px; font-weight: 800; color: #fff;
-    letter-spacing: -.65px; display: inline-flex; align-items: baseline;
+    font-size: 30px; font-weight: 800; color: #fff;
+    letter-spacing: -.85px; display: inline-flex; align-items: baseline;
     text-shadow: 0 1px 12px rgba(0,0,0,.55);
   }
   /* ── El punto del logo ─────────────────────────────────────────────
@@ -875,6 +877,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * no se toca: la acoplada sigue sin el suyo (regla de arriba). */
   body.m-shell :is(#mScreens, #mDock) .m-searchbar.m-vidrio.m-sb-home {
     color: #f1f5f9; font-weight: 700;
+    /* Píldora completa (Axel, 2026-12-29), como la de la locación y las
+     * pestañas; el radio, abajo con los demás. En la punta redonda la
+     * lupa necesita algo más de aire. */
+    padding-left: 17px; padding-right: 17px;
     background: rgba(125,211,252,.13);
     border-color: rgba(186,230,253,.5);
     box-shadow:
@@ -1368,7 +1374,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     pointer-events: auto; z-index: 1; transform: translateZ(0);
     font-family: inherit; box-shadow: none;
     backdrop-filter: none; -webkit-backdrop-filter: none;
-    border-radius: 16px !important;
+    border-radius: 999px !important;
   }
 
   /* ── Buscar ─────────────────────────────────────────────────────── */
@@ -2173,8 +2179,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * misma altura aunque una cabecera lleve logo y otra un estado. Antes
    * el título reservaba dos líneas (min-height) y con el logo dejó de
    * cuadrar. */
-  .m-cf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; column-gap: 8px; row-gap: 0; margin-top: 12px; }
-  .m-cf.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-cf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; column-gap: 8px; row-gap: 0; margin-top: 12px;
+    container-type: inline-size; --cols: 3; }
+  .m-cf.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); --cols: 2; }
   .m-cf-c {
     display: grid; grid-row: span 4; grid-template-rows: subgrid; min-width: 0; text-align: center;
     padding: 11px 10px 10px; border-radius: 17px;
@@ -2191,7 +2198,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * sin tinta que se acaba (Axel, 2026-12-02: sólo Running out). */
   .m-cf-k {
     line-height: 1.2; font-family: var(--m-poster);
-    font-size: calc(var(--m-base) * 1.21); font-weight: 800; letter-spacing: .03em;
+    /* 1.1 y no 1.21 desde que la cifra mide 25 (Axel, 2026-12-29): si
+     * todo crece junto, nada resalta. */
+    font-size: calc(var(--m-base) * 1.1); font-weight: 800; letter-spacing: .03em;
     text-transform: uppercase; color: #fff; white-space: nowrap;
     /* "ON THE SHELF" mide 92 px y la cifra deja 89 en un iPhone de 375
      * (101 con "Text size" grande): usa 6 px del relleno a cada lado,
@@ -2205,7 +2214,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   /* Medido con Manrope y Plus Jakarta: a .85 y .02em no cabía en un
    * iPhone de 375 px (89 px de texto en 83). Así cabe, usando 6 px del
    * relleno de la tarjeta a cada lado. */
-  .m-cf-k.m-cf-k1 { margin: 0 -6px; white-space: nowrap; font-size: calc(var(--m-base) * .9); letter-spacing: .01em; }
+  .m-cf-k.m-cf-k1 { margin: 0 -6px; white-space: nowrap; font-size: calc(var(--m-base) * .86); letter-spacing: .01em; }
   /* La línea de estado del Sync de "Sold", bajo el título (Axel,
    * 2026-11-13: no bajo la cifra). Una sola línea: lo largo se corta. */
   .m-cf-s { margin-top: 2px; font-size: var(--m-meta); font-weight: 700; color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2214,7 +2223,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cf-s.m-cf-neu { color: #c3d2e2; }
   .m-cf-b .m-gira { animation: mSyncGira 1s linear infinite; }
   body.m-shell .m-cf-b:disabled { opacity: .7; cursor: default; }
-  .m-cf-v { margin-top: 6px; font-size: var(--m-title); font-weight: 800; color: #fff; letter-spacing: -.4px; white-space: nowrap; }
+  /* La cifra manda (Axel, 2026-12-29, lámina "Home más pulido"): 25 px,
+   * eran 19, casi lo mismo que su título. Usa 6 px del relleno a cada
+   * lado, como el título. Si aun así no cabe ("$114,205" en un iPhone de
+   * 375 se salía y empujaba la fila), se achica lo justo: el ancho de su
+   * tarjeta (100cqi es la fila entera) entre sus letras (--letras,
+   * mobile-home.js), a .575 em cada una, medido con Plus Jakarta. */
+  .m-cf-v {
+    margin: 8px -6px 0; font-size: var(--m-screen);
+    font-size: min(var(--m-screen), calc(((100cqi - (var(--cols, 3) - 1) * 8px) / var(--cols, 3) - 12px) / (var(--letras, 6) * .575)));
+    line-height: 1.2; font-weight: 800; color: #fff; letter-spacing: -.8px; white-space: nowrap;
+  }
   /* "btl" pegado a Sold sin el permiso Money (lámina A): la unidad,
      más chica, para que la cifra no crezca. */
   .m-cf-u { font-size: .55em; font-weight: 700; letter-spacing: 0; color: rgba(255,255,255,.7); }
@@ -2239,7 +2258,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cf-esq { display: inline-block; vertical-align: middle; border-radius: 7px;
     background: linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.08) 100%);
     background-size: 200% 100%; animation: m-cf-brillo 1.3s linear infinite; }
-  .m-cf-esq-v { width: calc(var(--m-title) * 3.8); height: calc(var(--m-title) * 1.05); }
+  .m-cf-esq-v { width: calc(var(--m-title) * 3.8); height: calc(var(--m-screen) * .9); }
   .m-cf-esq-s { width: calc(var(--m-meta) * 4.7); height: calc(var(--m-meta) * .8); border-radius: 5px; }
   @keyframes m-cf-brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .m-cf-esq { animation: none; } }
@@ -2250,7 +2269,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-cf-baja { color: #fca5a5; }
   .m-cf-fix { color: #fcd34d; font-weight: 700; }
   body.m-shell .m-cf-b {
-    margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 4px;
     padding: 7px 0; cursor: pointer;
     font-size: var(--m-meta); font-weight: 800; color: #fff;
     background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.2);
@@ -2407,19 +2426,50 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * su píldora, siete barras, cuatro renglones y los botones al pie, que
    * van abajo del todo (margin-top: auto). Nada la hace crecer: lo que no
    * cabe va detrás de su botón. 40 × --m-base = 560 px a la escala de
-   * siempre; sube con ella si se agranda la letra. */
+   * siempre; sube con ella si se agranda la letra.
+   *
+   * 40.4 y no 42 desde el 2026-12-29: la línea de estado subió junto al
+   * logo (.m-tj-ok) y ese renglón ya no existe. */
   .m-tj {
-    display: flex; flex-direction: column;
-    height: calc(var(--m-base) * 42); overflow: hidden;
+    display: flex; flex-direction: column; container-type: inline-size;
+    height: calc(var(--m-base) * 40.4); overflow: hidden;
   }
-  /* La línea de estado, a todo lo ancho bajo el logo y el selector: en
-     la columna del logo, "Invoices · synced 1 hour ago" pasaba por debajo
-     de Invoices | Vendors (Axel, 2026-12-01, en el iPhone). */
-  .m-tj .m-ts-marca { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+  /* Logo, "Synced" y selector en UN renglón (Axel, 2026-12-29, lámina
+     "Home más pulido"). Estuvo debajo, a todo lo ancho, porque la frase
+     entera pasaba por debajo de Invoices | Vendors (2026-12-01): por eso
+     ahora es corta y su columna es la única que cede. */
+  .m-tj .m-ts-marca { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
   .m-tj .m-ts-ti { display: contents; }
   .m-tj .m-ts-logo { grid-column: 1; grid-row: 1; justify-self: start; }
-  .m-tj .m-ts-acc { grid-column: 2; grid-row: 1; }
-  .m-tj .m-ts-sync { grid-column: 1 / -1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .m-tj .m-ts-acc { grid-column: 3; grid-row: 1; }
+  .m-tj-ok {
+    grid-column: 2; grid-row: 1; justify-self: center; max-width: 100%;
+    display: inline-flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap;
+    font-size: var(--m-small); font-weight: 600; color: #c3d2e2; font-variant-numeric: tabular-nums;
+  }
+  .m-tj-ok > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .m-tj-ok em { font-style: normal; }
+  .m-tj-ok i {
+    flex: none; width: var(--m-base); height: var(--m-base); border-radius: 50%;
+    display: grid; place-items: center; font-size: calc(var(--m-base) * .72);
+    background: #4ade80; color: #06281a; -webkit-text-stroke: .8px currentColor;
+  }
+  .m-tj-ok.vieja { color: #fcd34d; }
+  .m-tj-ok.vieja i { background: #fbbf24; color: #3b2a04; }
+  /* Con menos de 358 px de tarjeta por dentro (un iPhone de menos de 416)
+     no caben a la vez el logo de MarginEdge, "Synced 2h" y Invoices |
+     Vendors: se va la palabra y quedan la palomita y la hora. Con "Text
+     size" en Large todo mide 1.107 veces más, y el corte también. */
+  @container (max-width: 358px) {
+    .m-tj .m-ts-marca { column-gap: 6px; }
+    .m-tj-ok { font-size: var(--m-meta); gap: 4px; }
+    .m-tj-ok em { display: none; }
+    body.m-shell .m-tj .m-ts-seg button { padding: 5px 8px; }   /* o "Never" salía "Nev…" */
+  }
+  @container (max-width: 396px) {
+    body.m-txt-lg .m-tj-ok { font-size: var(--m-meta); }
+    body.m-txt-lg .m-tj-ok em { display: none; }
+  }
   .m-tj > * { flex: none; }
   .m-tj > .m-ts-pill { align-self: flex-start; }
   /* La píldora y, en $, la leyenda de licor y vino en UN renglón de alto
@@ -3392,7 +3442,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-inv-bar2 { --m-inv-alto: calc(var(--m-strong) * 3.13); align-items: center; }
   body.m-shell #mScreens .m-inv-bar2 .m-searchbar {
     box-sizing: border-box; height: var(--m-inv-alto);
-    padding-top: 0; padding-bottom: 0; margin-bottom: 0;
+    padding: 0 17px; margin-bottom: 0;   /* 17: los de la píldora del Home */
   }
   /* Por la clase, no por el id (Axel, 2026-12-25, dos capturas: "la barra
    * y botón de filtro en orders debería ser como en inventory"). Esto
@@ -3416,7 +3466,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   body.m-shell .m-adj {
     flex: 0 0 44px; width: 44px; cursor: pointer; position: relative;
     display: flex; align-items: center; justify-content: center;
-    border-radius: 16px; font-size: var(--m-strong); color: #eaf2fb;
+    border-radius: 50%; font-size: var(--m-strong); color: #eaf2fb;
     background: rgba(255,255,255,.11);
     border: 1px solid rgba(255,255,255,.15);
   }
@@ -3747,9 +3797,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-band.m-band-bub .m-band-seccion { opacity: 0; }
 
   .m-bub {
-    display: inline-flex; align-items: center; gap: 5px;
-    height: 25px; padding: 0 10px; border-radius: 999px;
-    font-size: var(--m-meta); font-weight: 600; line-height: 1;
+    /* 30 de alto, lo que mide el logo al que sustituye (eran 25; Axel,
+     * 2026-12-29): al turnarse, la banda no brinca. */
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 13px; border-radius: 999px;
+    font-size: var(--m-small); font-weight: 600; line-height: 1;
     white-space: nowrap; overflow: hidden; max-width: 100%;
     border: 1px solid transparent;
     opacity: 0; transform: translateY(5px) scale(.94);
@@ -3759,7 +3811,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-bub > span {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .m-bub > i { font-size: var(--m-small); flex: 0 0 auto; }
+  .m-bub > i { font-size: var(--m-strong); flex: 0 0 auto; }
 
   .m-bub-info  { background: rgba(56,189,248,.18);  color: #7dd3fc;
                  border-color: rgba(56,189,248,.26); }
@@ -4747,6 +4799,11 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-pill-solo { border-radius: 999px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-sheet-op { border-radius: 12px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-searchbar { border-radius: 16px !important; }
+  /* Los buscadores de las pantallas, píldora (Axel, 2026-12-29 el del
+   * Home y el de Buscar, 2026-12-30 los de Inventory y Orders: "Sí,
+   * inclúyelos"). La copia acoplada del Home, en #mDock .m-dock-barra.
+   * Los de las hojas (#mSheet, #bpSheet) siguen a 16: no entraron. */
+  #mScreens :is(.m-sb-home, .m-screen[data-screen="search"] .m-searchbar, .m-inv-bar2 .m-searchbar) { border-radius: 999px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-searchbar>button { border-radius: 50% !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-hero-x { border-radius: 50% !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-hero-b { border-radius: 11px !important; }
@@ -4757,7 +4814,9 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-fab { border-radius: 50% !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-res { border-radius: 15px !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-act { border-radius: 999px !important; }
-  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-adj { border-radius: 16px !important; }
+  /* Redondo desde que su barra es píldora (2026-12-30): a 16 quedaba un
+   * cuadro entre la píldora y el + verde, que ya era un círculo. */
+  :is(#mScreens, #mTabs, #mBand, #mSheet) .m-adj { border-radius: 50% !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-nuevo { border-radius: 50% !important; }
   :is(#mScreens, #mTabs, #mBand, #mSheet) .m-adj.on::after { border-radius: 50% !important; }
 

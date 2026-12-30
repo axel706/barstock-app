@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261230-001900",
+    "items": [
+      "Home: bigger logo and card numbers, sync time by each logo",
+      "Search bars are rounder in Home, Inventory and Orders"
+    ]
+  },
+  {
     "build": "20261228-233523",
     "items": [
       "Prices: fix a wrong invoice price once, it stays fixed",
@@ -213,13 +220,6 @@
     "build": "20261225-150808",
     "items": [
       "Back from a product returns you to where you were"
-    ]
-  },
-  {
-    "build": "20261225-133644",
-    "items": [
-      "Trends: every number says bottles a week",
-      "Seasons compares the months with the rest of the year"
     ]
   }
 ]
