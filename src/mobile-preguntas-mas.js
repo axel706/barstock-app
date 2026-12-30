@@ -479,9 +479,15 @@
     const x = pide('barato|' + it, async () => {
       const l = encodeURIComponent(await loc());
       const en = await R().leerTodo('marginedge_links?location_id=eq.' + l + '&item_name=eq.' + encodeURIComponent(it) + '&select=product_id&order=product_id.asc');
-      if (!en.length) return [];
-      const ls = await R().leerTodo('marginedge_invoice_lines?location_id=eq.' + l + '&product_id=in.(' + en.map(y => encodeURIComponent(y.product_id)).join(',') + ')' +
+      // Las líneas corregidas a mano (Fix, en Sent) son de la botella que
+      // dijo: las suyas entran, y las que se llevó otra, no.
+      const mano = await R().leerTodo('invoice_line_links?location_id=eq.' + l + '&select=order_id,product_id,item_name&order=order_id.asc,product_id.asc').catch(() => []);
+      const pr = [...new Set(en.concat(mano.filter(y => y.item_name === it)).map(y => String(y.product_id)))], suyos = new Set(en.map(y => String(y.product_id)));
+      if (!pr.length) return [];
+      const deMano = new Map(mano.map(y => [y.order_id + '|' + y.product_id, y.item_name]));
+      const todas = await R().leerTodo('marginedge_invoice_lines?location_id=eq.' + l + '&product_id=in.(' + pr.map(encodeURIComponent).join(',') + ')' +
         '&invoice_date=gte.' + Q().mas(diaDe(Date.now()), -270) + '&select=order_id,invoice_date,vendor_name,vendor_item_name,packaging_id,product_id,quantity,unit_price,line_price&order=invoice_date.desc,order_id.desc');
+      const ls = todas.filter(y => { const m = deMano.get(y.order_id + '|' + y.product_id); return m ? m === it : suyos.has(String(y.product_id)); });
       // El proveedor de verdad es el de la orden enlazada: MarginEdge pone
       // PLCB en lo que se le pide a LOOP, a Breakthru y a Southern.
       const ids = [...new Set(ls.map(y => y.order_id))].slice(0, 80);
@@ -870,6 +876,6 @@
     for (const ev of ['invoicesUpdated', 'ordersUpdated', 'inventoryUpdated', 'transfersUpdated', 'toastSalesUpdated']) window.BarStockEvents.on(ev, () => { _l = new Map(); });
   }
 
-  window.BarStockMobilePreguntasMas = { PLANT, vendidoViejo, deClase,
+  window.BarStockMobilePreguntasMas = { PLANT, vendidoViejo, deClase, tragosDe,
     F: { suma, tragos, top, topDia, periodos, ano, hora, donde, estante, quieto, pedir, pedirTodo, precio, barato, gasto, costo, conteo, corto, prueba, receta, costoTrago, eventos, tendencia, transfers, otra, accion } };
 })();

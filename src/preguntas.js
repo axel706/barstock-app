@@ -579,7 +579,7 @@
     else if (fr(/ a (como|cuanto) (nos |me )?(sale|esta|dan|dejan) /) || (has('PRECIO') && !has('VENDER') && !has('ORDENAR')) ||
         (sujeto() && has('CAMBIO') && has('PRECIO'))) tipo = 'precio';
     else if (has('ORDENAR') && !has('VENDER') && has('PRECIO')) tipo = 'gasto';
-    else if (has('VENDER') || fr(/ (did we do|we did|hicimos) /) || ((sujeto() || bebida) && per && !has('ORDENAR') && !has('HAY') && !fin && !has('DONDE'))) {
+    else if (has('VENDER') || fr(/ (did we do|we did|hicimos) /) || ((sujeto() || bebida || (casaCat && !fr(/ (how much|cuanto) (is|are|es|vale|cuesta) /))) && per && !has('ORDENAR') && !has('HAY') && !fin && !has('DONDE'))) {
       const comp = has('COMPARA') || fr(/ (more|less|mas|menos) .*(than|que) | than | usual| que (el|la) .*pasad/) ||
         (per && /last year|ano pasado/.test(t) && fr(/ (vs|than|que|same|mismo|misma) /));
       const masV = has('TOP') || (fr(/ (mas|most) /) && !has('COMPARA') && (!sujeto() || porClase) && !per) || (has('PEOR') && (!sujeto() || porClase)) || fr(/ (menos|least|less) (vendid\w*|sold|popular) /) ||

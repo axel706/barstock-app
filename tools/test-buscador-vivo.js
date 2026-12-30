@@ -97,11 +97,12 @@ grupo('1. los nombres: todo el inventario, sin repetir hasta acabarlo');
   prueba('otra locación (otro inventario): otra baraja', V._siguiente() === 'Solo?');
 }
 
-grupo('2. un nombre largo se corta en palabra, sin "?"');
+grupo('2. un nombre largo se corta en palabra, y sigue siendo una pregunta');
 {
   prueba('corto: con "?"', V._corto('Aperol') === 'Aperol?');
   const c = V._corto('Casamigos Reposado Tequila Limited Edition');
-  prueba('largo: en palabra y con …', c === 'Casamigos Reposado…', c);
+  prueba('largo: hasta la palabra que cabe', c === 'Casamigos Reposado?', c);
+  prueba('sin acabar en "du" ni en "&"', V._corto('Cabernet Sauvignon Clos du Val The District') === 'Cabernet Sauvignon Clos?', V._corto('Cabernet Sauvignon Clos du Val The District'));
 }
 
 grupo('3. al abrir: se escribe "Do we have", luego una botella, en las dos barras');
@@ -140,6 +141,31 @@ grupo('4. el ciclo dura unos 6 s');
   }
   Date.now = realNow;
   prueba('una vuelta entre 5.5 y 7 s', ms >= 5500 && ms <= 7000, ms + ' ms');
+}
+
+grupo('4b. las preguntas rotan con las botellas');
+{
+  // Axel, 2026-12-30: "todas las posibles deben rotar ahora en ese campo,
+  // no solo Do we have n producto".
+  win.state.master = [{ item: 'Aperol' }, { item: 'Campari' }, { item: 'Cynar' }];
+  const pedidas = [], quiere = ['What sells the most?', 'How much is Campari?', 'Friday vs Saturday?'];
+  let k = 0;
+  win.BarStockMobilePreguntasMuestras = { ejemplo: (cabe) => { pedidas.push(cabe('x'.repeat(30)) && !cabe('x'.repeat(60))); const s = quiere[k++ % 3]; const i = s.indexOf(' '); return { pre: s.slice(0, i), resto: s.slice(i + 1) }; } };
+  V.parar(); V._st.fase = 'hueco'; timers.length = 0; V._st.reloj = null; V.mirar();
+  const dichas = [];
+  for (let i = 0; i < 9000 && dichas.length < 8; i++) {
+    const t = timers.pop(); timers.length = 0; if (!t) break;
+    if (V._st.fase === 'quieto') { if (dichas[dichas.length - 1] !== leido(barras[0])) dichas.push(leido(barras[0])); V._st.hasta = 0; }
+    t.fn();
+  }
+  const bot = dichas.filter(x => /^Do we have/.test(x)).length;
+  prueba('de cada cuatro, tres preguntas y una botella', dichas.length === 8 && bot === 2, dichas.join(' | '));
+  prueba('escritas enteras', quiere.every(q => dichas.includes(q)), dichas.join(' | '));
+  prueba('y le dice cuánto cabe', pedidas.length > 0 && pedidas.every(Boolean));
+  win.BarStockMobilePreguntasMuestras = { ejemplo: () => null };
+  V.parar(); V._st.fase = 'hueco'; timers.length = 0; V._st.reloj = null; V.mirar(); correr(1);
+  prueba('sin ninguna que valga, una botella', /^Do we have/.test(leido(barras[0])), leido(barras[0]));
+  delete win.BarStockMobilePreguntasMuestras;
 }
 
 grupo('5. se para fuera del Home y con la app escondida');

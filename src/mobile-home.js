@@ -3996,6 +3996,8 @@
     // escritorio: con el mismo nombre decía lo contado y el Home el LIVE
     // (Axel, 2026-11-26: "no es el mismo money on the shelf").
     estante,
+    // La semana de TripleSeat, para saber si aquí se puede preguntar.
+    semanaEventos,
     sincronizarHoy: () => sincronizarHoy(null),
     // La línea de Sold: lo normal o el año pasado (lámina C del 2026-12-16).
     engancharVs,
