@@ -2137,6 +2137,19 @@ medidos: el borde por gradiente saltaba dentro de la etiqueta. Villa Brici de
 1.5 L espera una foto suya: sólo hay fotos de la de 750. Prueba: el grupo de
 la tanda 15 de `test-silueta-marcas`.
 
+**La tanda 16** (aprobada el 2026-12-30: "Okay, están bien"; las formas las
+pone Axel en cada producto): las nueve siguientes de Crown, de fotos de las
+webs. Canyon Oaks de 1.5 L, Cabernet (`canyon_oaks_cabernet`) y Chardonnay
+(`canyon_oaks_chardonnay`), el mismo vidrio copiado literal; el lleno, visto en
+el Chardonnay, que es claro. Cinzano de 1 L, Sweet (`cinzano_rosso`) y Dry
+(`cinzano_extra_dry`), el mismo vidrio; es la etiqueta de "Vermouth": hay una
+anterior, sin esa palabra, que pediría su propio dibujo. Kamora de 1 L
+(`kamora`), Canal Grando Pinot Grigio (`canal_grando`; su Prosecco va en otra),
+Pedro Morales White de 1 L (`pedro_morales`), Aviary Cabernet (`aviary`) y High
+Note Malbec (`high_note`), de 750. En Kamora, Pedro Morales, Aviary y High Note
+no se ve la línea del líquido: el lleno es el 95 % del volumen. Prueba: el
+grupo de la tanda 16 de `test-silueta-marcas`.
+
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
 2026-12-30 el vidrio de Phillips Triple Sec, literal y SIN marcas (Axel: "el
 puro shape […] quítale obviamente etiquetas de ninguna marca […] elimina el

@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-135500",
+    "items": [
+      "Own bottle shapes: Canyon Oaks, Cinzano, Kamora",
+      "Also Canal Grando, Pedro Morales, Aviary, High Note",
+      "Pick them on the product, under Bottle"
+    ]
+  },
+  {
     "build": "20261230-134500",
     "items": [
       "The default bottle is slimmer, with no brand on it",
@@ -215,14 +223,6 @@
     "items": [
       "Trends: Seasons shows anything that rises in certain months",
       "Each card says if the rise is over or still going"
-    ]
-  },
-  {
-    "build": "20261225-130217",
-    "items": [
-      "New in More: Trends, what is rising and what has a season",
-      "Orders show what is rising, with Usual, Now and Extra",
-      "Each product shows its year, month by month"
     ]
   }
 ]

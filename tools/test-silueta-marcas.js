@@ -799,5 +799,46 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('Nino Ardevi: el lleno, por debajo de la cinta del cuello', B.PROFILES.nino_ardevi.yFull < 0.7);
 }
 
+// ── Tanda 16 (2026-12-30): las nueve siguientes de Crown ─────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['canyon_oaks_cabernet', 'canyon_oaks_chardonnay', 'cinzano_rosso', 'cinzano_extra_dry', 'kamora', 'canal_grando', 'pedro_morales', 'aviary', 'high_note'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 7 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown.
+  const casos = [['Canyon Oaks Cabernet Sauvignon 1.5L', 'canyon_oaks_cabernet'], ['Canyon Oaks Chardonnay', 'canyon_oaks_chardonnay'],
+    ['Cinzano Sweet Vermouth', 'cinzano_rosso'], ['Cinzano Dry Vermouth', 'cinzano_extra_dry'], ['KAMORA COFFEE LIQUEUR', 'kamora'],
+    ['Canal Grando Pinot Grigio 2021', 'canal_grando'], ['Pedro Morales White Tequila', 'pedro_morales'],
+    ['Aviary Cabernet Sauvignon 2021', 'aviary'], ['High Note Malbec 2021', 'high_note']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Canyon Oaks Cabernet 750', 'canyon_oaks_cabernet'], ['Canal Grando Prosecco', 'canal_grando'], ['Cinzano 1757 Sweet Vermouth', 'cinzano_rosso'],
+    ['Pedro Morales Gold Tequila', 'pedro_morales'], ['Martini Sweet Vermouth', 'cinzano_rosso']]) prueba('"' + n + '" no es ' + k, A.byRules({ item: n }).shape !== k);
+  prueba('un prosecco cualquiera sigue en sparkling', A.byRules({ item: 'Canal Grando Prosecco' }).shape === 'sparkling');
+  // El mismo vidrio se cuenta igual.
+  for (const [a, b] of [['canyon_oaks_cabernet', 'canyon_oaks_chardonnay'], ['cinzano_rosso', 'cinzano_extra_dry']]) prueba(b + ': la misma forma y el mismo lleno que ' + a,
+    JSON.stringify(B.PROFILES[a].p) === JSON.stringify(B.PROFILES[b].p) && B.PROFILES[a].asp === B.PROFILES[b].asp && B.PROFILES[a].yFull === B.PROFILES[b].yFull);
+  // La letra grande de cada nombre va a su tamaño, en su propia marca.
+  const letra = (k, alto) => B.PROFILES[k].marcas.some(m => m.tipo === 'texto' && m.renglones[0].justo && m.y[1] - m.y[0] > alto);
+  prueba('la Z de CINZANO y la K de KAMORA, grandes y aparte', letra('cinzano_rosso', 0.055) && letra('cinzano_extra_dry', 0.055) && letra('kamora', 0.055));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
