@@ -7,6 +7,9 @@
 // <carpeta>/perfiles.json sale de contorno.py. <carpeta>/marcas.js:
 //   module.exports = { clave: { name: 'Nombre de la botella',
 //     vidrio: 'otra_clave',        // opcional: el mismo vidrio, copiado literal
+//     base: [centro, orilla],     // si el fondo es de vidrio grueso (más del
+//                                  // 3 % del alto): dónde empieza el licor en el
+//                                  // eje y en la pared, medido en la foto
 //     notas: ['de qué foto sale', 'cómo salió yFull'],
 //     marcas(m) { … } } }
 // Alturas: de 0 (la base) a 1 (la boca), leídas en rejilla.py. Las x, del eje
@@ -67,7 +70,7 @@ const hoy = new Date().toISOString().slice(0, 10); let txt = '';
 for (const [k, e] of Object.entries(M)) {
   const p = P[e.vidrio || k]; if (!p) throw new Error('sin contorno: ' + (e.vidrio || k));
   const m = lapiz({ ...p, pourable: true }); e.marcas(m);
-  txt += `    ${k}: {\n      name: ${JSON.stringify(e.name)}, asp: ${p.asp}, yFull: ${p.yFull}, pourable: true,\n${e.notas.map(l => '      // ' + l).join('\n')}\n      p: [${p.p.map(q => '[' + q.map(v => r(v)).join(',') + ']').join(', ')}],\n      // Las marcas (tanda ${n}, ${hoy}), medidas en la misma foto.\n      marcas: [\n${m.out.join('\n').replace(/,$/, '')}\n      ],\n    },\n`;
+  txt += `    ${k}: {\n      name: ${JSON.stringify(e.name)}, asp: ${p.asp}, yFull: ${p.yFull}, ${e.base ? `base: [${e.base.join(', ')}], ` : ''}pourable: true,\n${e.notas.map(l => '      // ' + l).join('\n')}\n      p: [${p.p.map(q => '[' + q.map(v => r(v)).join(',') + ']').join(', ')}],\n      // Las marcas (tanda ${n}, ${hoy}), medidas en la misma foto.\n      marcas: [\n${m.out.join('\n').replace(/,$/, '')}\n      ],\n    },\n`;
 }
 const prev = `    // </tanda${n - 1}>\n`, en = i0 >= 0 ? i0 : s.indexOf(prev) + prev.length;
 if (i0 < 0 && s.indexOf(prev) < 0) throw new Error('no encuentro ' + prev.trim());

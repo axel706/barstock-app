@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-144300",
+    "items": [
+      "The level starts above the thick glass at the bottom",
+      "In 16 bottles, like Dad's Hat, Empress and Eagle Rare",
+      "Saved levels keep their number, drawn a bit higher"
+    ]
+  },
+  {
     "build": "20261230-140934",
     "items": [
       "Own bottle shapes: Eagle Rare, E.H. Taylor, Arborist",
@@ -215,13 +223,6 @@
       "A product now shows the same suggested order everywhere",
       "Extra cushion shows even when a product is at its par",
       "What you already have covers the extras first"
-    ]
-  },
-  {
-    "build": "20261226-145051",
-    "items": [
-      "Toast bottles are right on a phone's first open",
-      "They wait for each bottle's size before adding up"
     ]
   }
 ]

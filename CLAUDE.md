@@ -2150,6 +2150,48 @@ Note Malbec (`high_note`), de 750. En Kamora, Pedro Morales, Aviary y High Note
 no se ve la línea del líquido: el lleno es el 95 % del volumen. Prueba: el
 grupo de la tanda 16 de `test-silueta-marcas`.
 
+**La tanda 17** (lámina del 2026-12-30): diez de Crown, "dale prioridad a
+Eagle Rare y Colonel Taylor". Eagle Rare 10 (`eagle_rare`) y E.H. Taylor Small
+Batch (`eh_taylor`), las dos con vidrio grueso en la base; The Arborist
+(`arborist`); English Market Gin de Mr. Boston (`mr_boston_gin`, 1 L);
+Labouré-Roi Chardonnay (`laboure_roi`); Mirabeau Forever Summer (`mirabeau`);
+el Pistachio de Fabrizia (`fabrizia_pistachio`: Axel, "uso Fabrizia"); Combier
+Mûre de 700 ml (`combier_mure`); CrossBarn (`crossbarn`) y Heinz Eifel Shine
+(`heinz_eifel`). Prueba: el grupo de la tanda 17 de `test-silueta-marcas`.
+
+**El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
+part of the bottle is glass, so there's not even liquid on that bottom part…
+it should start above that line"; y "there's math behind that… our 30 % full
+now, it's not going to be the same"). `base: [centro, orilla]` en el perfil:
+la altura donde acaba el vidrio macizo y empieza el licor, en el eje y en la
+pared. El fondo por dentro es una sonrisa (Eagle Rare) o un arco (Dad's Hat);
+entre los dos números, una parábola. El CERO es lo más bajo de ese piso: de él
+salen la integral (`volumeTo`, `fractionAt`, `heightFor`), el tope del
+arrastre (`floorOf`) y los tres dibujos (`liquidFor` y `baseFor`: conteo,
+producto y Home). Lleno sigue siendo 1. **Nunca se dibuja como una marca**:
+una raya ahí parece una etiqueta, y el licor quedaba pintado dentro del
+vidrio.
+   - Lo guardado (`last_opens`, `on_hand`, un conteo a medias) es una fracción
+     y NO se toca: el mismo 0.30 se dibuja un poco más arriba. A la misma
+     altura real la lectura baja (Eagle Rare, de 30 % a 23 %; Dad's Hat, a
+     28 %), así que el primer conteo tras el cambio lee un poco menos en una
+     botella abierta que nadie tocó.
+   - La llevan, medidas en foto: `eagle_rare`, `eh_taylor`, `dads_hat`,
+     `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,
+     `whistlepig`, `botanist`, `blade_and_bow`, `ciroc`, `casa_noble`, `toki`,
+     `glenfiddich` y `elijah_craig`.
+   - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
+     paso del conteo (0.05).
+   - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
+     licor y vidrio claros sin línea que se vea (`patron`, `beefeater`,
+     `v360`, `revivalist`, `stateside`, `nikka_coffey`), vidrio oscuro,
+     opaco o esmerilado (`don_julio`, `don_julio_blanco`, `don_julio_anejo`,
+     `montenegro`, `grey_goose`, `belvedere`, `hendricks`, `nolets`,
+     `milagro`), y las que la foto es de otra versión de la botella
+     (`chivas`, `courvoisier`, `disaronno`). Se resuelven con una foto suya
+     del fondo.
+   Prueba: `test-silueta-base`.
+
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
 2026-12-30 el vidrio de Phillips Triple Sec, literal y SIN marcas (Axel: "el
 puro shape […] quítale obviamente etiquetas de ninguna marca […] elimina el
@@ -2200,7 +2242,11 @@ borde) y `T/contorno.py CARPETA` escribe `perfiles.json` (`asp`, `p`,
 `yFull`), `cajas.json` y la foto limpia `<clave>_l.png`. La clave es la que
 llevará la silueta. El lleno (`yFull`) es la línea del líquido VISTA en la
 foto; si no se ve (vidrio oscuro, etiqueta en el cuello), el 95 % del volumen
-de ese contorno, y se dice. Dos productos en el mismo vidrio lo copian literal
+de ese contorno, y se dice. **El fondo se mira aparte, ampliado**: si abajo hay
+vidrio macizo, sin licor, de más del 3 % del alto, se mide dónde empieza el
+licor en el centro y en la pared y va en `base` (arriba, "El vidrio grueso de
+la base"); nunca como marca. Si la foto no deja verlo, se dice cuál. Dos
+productos en el mismo vidrio lo copian literal
 (`vidrio: 'otra_clave'`). El contorno se mira encima de la foto antes de
 seguir.
 
@@ -2237,7 +2283,8 @@ falta. Las reglas:
 CARPETA clave…` pinta el contorno y las marcas sobre la foto a la misma escala
 (`enc-<clave>.png`). Se recorre otra vez la foto de arriba abajo y, por cada
 cosa que se ve, se comprueba que está dibujada, en su sitio, a su tamaño, con
-su inclinación y su curva. Lo que no cae se corrige y se vuelve a pintar. Esto
+su inclinación y su curva; y que el nivel empieza ENCIMA del vidrio de la base
+(la raya naranja), no en el suelo. Lo que no cae se corrige y se vuelve a pintar. Esto
 va ANTES de la lámina: los fallos los encuentra quien dibuja, no Axel.
 
 *6. Conectarla.* La regla del nombre en `BY_NAME` de `src/bottle-assign.js`,
@@ -2256,7 +2303,8 @@ verdad, y con su mismo motor de dibujo se arma un solo HTML. En una carpeta con
 `cajas.json`, las fotos `_l.png` y `lote.json` (`titulo`, `descripcion`,
 `fotos: [alto, calidad]` y por producto `k`, `n`, `item`, `code`, `vendor`,
 `oh`, `par`, `value`, `category`, `hoy: [silueta, ml]`, `nue: [silueta, ml]` y
-`nota`; los datos, los de su inventario):
+`nota`; `sinbase: 2` si ya está en la app y sólo gana el vidrio de la base, 1
+si es nueva y lo lleva; los datos, los de su inventario):
 ```
 bash T/lamina/prepara.sh .       los iconos y las letras, una vez por lote
 node T/lamina/captura.js .       las pantallas, con la silueta de hoy y la nueva
@@ -2264,9 +2312,11 @@ python3 T/lamina/arma.py .       escribe lamina.html
 node T/lamina/revisa.js .        cada pantalla en WebKit, 440 de ancho, en hojas
 node T/lamina/revisa.js . 375 667    y en el teléfono chico
 ```
-   Lo que lleva, y así se queda: pantalla completa en el teléfono; tres vistas,
+   Lo que lleva, y así se queda: pantalla completa en el teléfono; cuatro vistas,
    **Count** (el panel de conteo con la línea que se arrastra), **Product** (la
-   ficha) y **Photo** (la foto real, y al lado la misma con el dibujo encima);
+   ficha) y **Photo** (la foto real, y al lado la misma con el dibujo encima),
+   y **Numbers** (en las de base de vidrio: qué lee la misma altura antes y
+   ahora);
    el interruptor **Today / New** para comparar con la silueta de hoy; una
    pastilla por botella; y una nota corta de qué foto es y qué no se vio. Los
    textos en inglés, como la app. **Un archivo de unos 300 KB como mucho** (se

@@ -68,11 +68,19 @@
     const m = calculo(B, k);
     const d = m.d || (m.d = B.pathFor(k, W, H, P));
     const f = Math.round(Math.max(0, Math.min(1, Number(lleno) || 0)) * 1000) / 1000;
-    let y = m.ys.get(f);
-    if (y === undefined) { y = B.yToPx(k, B.heightFor(k, f), W, H, P); m.ys.set(f, y); }
+    // `ys` guarda el líquido ya dibujado. Con vidrio grueso en la base, el
+    // trazo que empieza encima de él; sin él, el rectángulo de siempre.
+    let liq = m.ys.get(f);
+    if (liq === undefined) {
+      const y = B.heightFor(k, f);
+      liq = B.floorOf(k)
+        ? '<path class="m-hc-liq" d="' + B.liquidFor(k, y, W, H, P) + '"/>'
+        : '<rect class="m-hc-liq" x="0" y="' + num(B.yToPx(k, y, W, H, P), 1) + '" width="' + W + '" height="' + H + '"/>';
+      m.ys.set(f, liq);
+    }
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="' + d +
            '"/></clipPath></defs><path class="m-hc-vid" d="' + d + '"/><g clip-path="url(#' + id + ')">' +
-           '<rect class="m-hc-liq" x="0" y="' + num(y, 1) + '" width="' + W + '" height="' + H + '"/></g></svg>';
+           liq + '</g></svg>';
   }
 
   // ── Orders waiting: una columna por proveedor ───────────────────────

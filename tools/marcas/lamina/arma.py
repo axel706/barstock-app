@@ -30,7 +30,7 @@ css='';envp=[]
 clases=set(re.findall(r'[\w-]+',' '.join(re.findall(r'class="([^"]*)"',todo))))
 def sirve(s):
     # fuera la lista de Inventory y lo que no esta en estas pantallas
-    cl=re.findall(r'\.([\w-]+)',re.sub(r':not\([^)]*\)','',s)); ok=clases|set('m-shell m-on dk dkh-con-editar m-scroll-propio bs-chip-glow fondo-liso m-screens m-screen on m-fic-sil cp-stage cp-glass cp-liquid cp-marca cp-barra cp-barra-arco cp-dibujo cp-fullline cp-lastline cp-dragline cp-grip cp-read cp-cmp cp-last cp-same cp-hint cp-opens m-botrow-sil has-custom-bg'.split())|HERO
+    cl=re.findall(r'\.([\w-]+)',re.sub(r':not\([^)]*\)','',s)); ok=clases|set('m-shell m-on dk dkh-con-editar m-scroll-propio bs-chip-glow fondo-liso m-screens m-screen on m-fic-sil cp-stage cp-glass cp-liquid cp-base cp-marca cp-barra cp-barra-arco cp-dibujo cp-fullline cp-lastline cp-dragline cp-grip cp-read cp-cmp cp-last cp-same cp-hint cp-opens m-botrow-sil has-custom-bg'.split())|HERO
     return all(c in ok for c in cl)
 HERO=set(re.findall(r'[\w-]+',' '.join(re.findall(r'class="([^"]*)"',D['nuevo-'+N[0]]['html']['mScreens']+D['hoy-'+N[0]]['html']['mScreens']))))
 HERO={h for h in HERO if h.startswith('m-fic') or h.startswith('m-bot') or h.startswith('cp-')}
@@ -69,9 +69,18 @@ MOT=open('m1.min.js').read()+'\n'+open('m2.min.js').read()
 C=json.load(open('cajas.json'))
 FO={}; ALTO,CAL=LOTE.get('fotos',[950,74])
 for k,key in ((p['k'],p['nue'][0]) for p in PR):
-    c=C[key]; im=Image.open(c['f']).convert('RGB'); m=18; x0=max(0,int(c['l']-m)); x1=min(im.width,int(c['r']+m)); y0=max(0,c['top']-m); y1=min(im.height,c['bot']+m)
-    im=im.crop((x0,y0,x1,y1)); z=ALTO/im.height; im=im.resize((round(im.width*z),ALTO),Image.LANCZOS); b=io.BytesIO(); im.save(b,'webp',quality=CAL,method=6)
-    FO[k]=dict(src='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=im.width,h=ALTO,top=(c['top']-y0)*z,bot=(c['bot']-y0)*z,cx=((c['l']+c['r'])/2-x0)*z)
+    c=C[key]; im=Image.open(c['f']).convert('RGB'); m=c.get('m',18); x0=max(0,int(c['l']-m)); x1=min(im.width,int(c['r']+m)); y0=max(0,c['top']-m); y1=min(im.height,c['bot']+m)
+    A,Q=c.get('fotos',[ALTO,CAL]); im=im.crop((x0,y0,x1,y1)); z=A/im.height; im=im.resize((round(im.width*z),A),Image.LANCZOS); b=io.BytesIO(); im.save(b,'webp',quality=Q,method=6)
+    FO[k]=dict(src='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),w=im.width,h=A,top=(c['top']-y0)*z,bot=(c['bot']-y0)*z,cx=((c['l']+c['r'])/2-x0)*z)
+# Las fichas se parecen mucho: van como lista de renglones, cada uno guardado una vez.
+REN=[]; IDX={}
+def renglones(t):
+    r=[]
+    for x in re.split(r'(?<=>)(?=<)|\n',t):
+        if x not in IDX: IDX[x]=len(REN); REN.append(x)
+        r.append(IDX[x])
+    return r
+FI={'r':REN,'p':{k:{m:renglones(t) for m,t in e.items()} for k,e in FI.items()}}
 pag=open(AQUI+'/plantilla.html').read()
 for k,v in dict(CSS=css,ICO=ico,BAND=BAND,FLOOR=FLOOR,CP=CP,MOT=MOT,FI=json.dumps(FI,ensure_ascii=False).replace('</','<\\/'),FO=json.dumps(FO),PR=json.dumps(PR,ensure_ascii=False),TITULO=LOTE['titulo'],DESC=LOTE['descripcion'],ROOT=d0['rootStyle']).items(): pag=pag.replace('/*%s*/'%k,v).replace('<!--%s-->'%k,v)
 open('lamina.html','w').write(pag)

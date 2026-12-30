@@ -1,5 +1,5 @@
 # uso: ver.py URL SALIDA_PREFIJO guion.json   guion: [["js","..."],["espera",ms],["foto","nombre"],["mira","expr"]]
-import gi,sys,json,subprocess
+import gi,sys,os,json,subprocess
 gi.require_version('Gtk','3.0');gi.require_version('WebKit2','4.1')
 from gi.repository import Gtk,WebKit2,GLib
 url,pref,g=sys.argv[1],sys.argv[2],json.load(open(sys.argv[3]))
@@ -35,4 +35,4 @@ def sig(i):
             sig(i+1)
         v.evaluate_javascript(a,-1,None,None,None,fin)
     return False
-sig(0);GLib.timeout_add_seconds(150,Gtk.main_quit);Gtk.main()
+sig(0);GLib.timeout_add_seconds(int(os.environ.get("T","150")),Gtk.main_quit);Gtk.main()

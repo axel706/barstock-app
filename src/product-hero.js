@@ -118,9 +118,16 @@
     // —la mitad del par, a media línea de llena—, sólo cambia el tope.
     const prof = V.get ? V.get(key) : null;
     const tope = prof && Number(prof.yFull) > 0 ? Number(prof.yFull) : 1;
-    let yPx = BOT.h - BOT.pad;
+    // Y arranca donde empieza el licor: encima del vidrio de la base en
+    // una botella que lo tiene (Eagle Rare; bottle-profiles, `base`).
+    const piso = V.floorOf ? V.floorOf(key) : 0;
+    let yPx = BOT.h - BOT.pad, liq = '';
     if (ratio !== null && ratio > 0) {
-      try { yPx = V.yToPx(key, ratio * tope, BOT.w, BOT.h, BOT.pad); } catch (e) {}
+      try {
+        const y = piso + ratio * (tope - piso);
+        yPx = V.yToPx(key, y, BOT.w, BOT.h, BOT.pad);
+        if (piso) liq = V.liquidFor(key, y, BOT.w, BOT.h, BOT.pad);
+      } catch (e) {}
     }
     const frac = ratio || 0;
 
@@ -129,7 +136,7 @@
       <div class="m-bot">
         <svg viewBox="0 0 ${BOT.w} ${BOT.h}" width="${BOT.w}" height="${BOT.h}" aria-hidden="true">
           <defs>
-            <clipPath id="${id}"><rect x="0" y="${yPx}" width="${BOT.w}" height="${BOT.h}"/></clipPath>
+            <clipPath id="${id}">${liq ? `<path d="${liq}"/>` : `<rect x="0" y="${yPx}" width="${BOT.w}" height="${BOT.h}"/>`}</clipPath>
           </defs>
           <path d="${d}" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/>
           ${frac > 0 ? `<g clip-path="url(#${id})">
@@ -155,13 +162,25 @@
   // mentirían, así que una genérica sale lisa.
   const GRANDE = { h: 230, pad: 6 };
   const _grandes = new Map();
+  // El licor: un rectángulo hasta abajo o, si la botella tiene el fondo de
+  // vidrio grueso, el trazo que acaba encima de él (V.liquidFor).
+  function nivel(y, W, H, liq, fill) {
+    return liq ? `<path d="${liq}" fill="${fill}"/>`
+      : `<rect x="0" y="${y}" width="${W}" height="${H}" fill="${fill}"/>`;
+  }
+  // Ese vidrio: su borde de arriba, del color del vidrio y no del de una
+  // etiqueta.
+  function pisoSVG(V, key, W, H, P) {
+    const b = V.baseFor ? V.baseFor(key, W, H, P) : '';
+    return b ? `<path class="m-bot-piso" d="${b}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1"/>` : '';
+  }
   // La botella B: lo mismo que siluetaGrande (contorno, nivel, marcas y
   // asa), pintado con volumen. `y` es la línea del líquido (null, vacía).
   // El orden es color → bordes oscuros → marcas (Axel, 2026-12-10, lámina
   // "dark edges and label order", C): con las marcas debajo, el degradado
   // velaba las de las orillas. Y los bordes, un 35 % más claros (.45 en
   // vez de .7) y más angostos (21 % del ancho en vez de 26 %).
-  function profunda(id, W, H, d, asa, marcas, chispa, y, color) {
+  function profunda(id, W, H, d, asa, marcas, chispa, y, color, liq, piso) {
     const yy = y == null ? null : y.toFixed(1);
     return `
       <div class="m-bot m-bot-grande m-bot-prof">
@@ -175,11 +194,12 @@
           </defs>
           <path d="${d}" fill="#05080d" fill-opacity=".55"/>
           <g clip-path="url(#${id})">
-            ${yy != null ? `<rect x="0" y="${yy}" width="${W}" height="${H}" fill="url(#${id}l)"/>
-            <rect x="0" y="${yy}" width="${W}" height="${H}" fill="url(#${id}g)"/>
+            ${yy != null ? `${nivel(yy, W, H, liq, `url(#${id}l)`)}
+            ${nivel(yy, W, H, liq, `url(#${id}g)`)}
             <rect x="0" y="${(y - 1).toFixed(1)}" width="${W}" height="3" fill="#fff" fill-opacity=".45" filter="url(#${id}f2)"/>` : ''}
             <path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${(W * 0.21).toFixed(1)}" filter="url(#${id}f6)"/>
             <path d="${d}" fill="none" stroke="${color}" stroke-opacity=".9" stroke-width="3" filter="url(#${id}f2)"/>
+            ${piso || ''}
             <g class="m-bot-marcas">${marcas}</g>
             ${chispa ? `<circle cx="${chispa.x.toFixed(1)}" cy="${chispa.y.toFixed(1)}" r="6" fill="#fff" fill-opacity=".25" filter="url(#${id}f2)"/>
             <circle cx="${chispa.x.toFixed(1)}" cy="${chispa.y.toFixed(1)}" r="2.2" fill="#fff"/>` : ''}
@@ -222,6 +242,7 @@
       try { g.d = V.pathFor(key, W0, H, P); } catch (e) { return ''; }
       if (!g.d) return '';
       try { g.asa = V.asaFor ? V.asaFor(key, W0, H, P) : ''; } catch (e) {}
+      try { g.piso = pisoSVG(V, key, W0, H, P); } catch (e) {}
       try { g.marcas = V.marcasFor ? V.marcasFor(key, W0, H, P) : ''; } catch (e) {}
       // El destello: en el hombro, del lado izquierdo, justo encima de
       // donde el cuerpo llega a su ancho (bajando desde la tapa). Sale de
@@ -242,11 +263,19 @@
     const par = Number(r.suggested) || 0;
     const ratio = par > 0 ? Math.max(0, Math.min(1, oh / par)) : 0;
     const tope = prof && Number(prof.yFull) > 0 ? Number(prof.yFull) : 1;
-    let yPx = H;
-    if (ratio > 0) { try { yPx = V.yToPx(key, ratio * tope, W, H, P); } catch (e) {} }
+    // Desde donde empieza el licor (encima del vidrio de la base), lineal.
+    const piso = V.floorOf ? V.floorOf(key) : 0;
+    let yPx = H, liq = '';
+    if (ratio > 0) {
+      try {
+        const y = piso + ratio * (tope - piso);
+        yPx = V.yToPx(key, y, W, H, P);
+        if (piso) liq = V.liquidFor(key, y, W, H, P);
+      } catch (e) {}
+    }
 
     const id = 'pg' + Math.random().toString(36).slice(2, 8);
-    if (vol) return profunda(id, W, H, d, asa, marcas, g.chispa, ratio > 0 ? yPx : null, color);
+    if (vol) return profunda(id, W, H, d, asa, marcas, g.chispa, ratio > 0 ? yPx : null, color, liq, g.piso);
     return `
       <div class="m-bot m-bot-grande">
         <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
@@ -258,8 +287,9 @@
           </defs>
           <path d="${d}" fill="url(#${id}v)"/>
           <g clip-path="url(#${id})">
-            ${ratio > 0 ? `<rect x="0" y="${yPx.toFixed(1)}" width="${W}" height="${H}" fill="url(#${id}l)"/>
+            ${ratio > 0 ? `${nivel(yPx.toFixed(1), W, H, liq, `url(#${id}l)`)}
             <line x1="0" x2="${W}" y1="${yPx.toFixed(1)}" y2="${yPx.toFixed(1)}" stroke="${color}" stroke-opacity=".9" stroke-width="1.4"/>` : ''}
+            ${g.piso || ''}
             <g class="m-bot-marcas">${marcas}</g>
             <rect x="${(W * 0.3).toFixed(1)}" y="0" width="${(W * 0.07).toFixed(1)}" height="${H}" fill="url(#${id}b)"/>
           </g>

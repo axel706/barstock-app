@@ -390,7 +390,7 @@
       ],
     },
     botanist: {
-      name: 'The Botanist', asp: 3.1, yFull: 0.69, pourable: true,
+      name: 'The Botanist', asp: 3.1, yFull: 0.69, base: [0.042, 0.048], pourable: true,
       // La de The Botanist. Medida de una foto con fondo transparente,
       // 385 px de alto por 124 de ancho maximo, fila por fila sobre el
       // canal alfa. Desajuste de area 0.95 %; solo se separan las cuatro
@@ -741,7 +741,7 @@
       ],
     },
     glenfiddich: {
-      name: 'Glenfiddich', asp: 3.93, yFull: 0.75, pourable: true,
+      name: 'Glenfiddich', asp: 3.93, yFull: 0.75, base: [0.033, 0.045], pourable: true,
       // La de Glenfiddich 12. Medida de una foto con fondo transparente,
       // 1162 px de alto por 296 de ancho maximo. Desajuste de area 0.73 %;
       // lo que mas se separa es la base redondeada.
@@ -782,7 +782,7 @@
       ]
     },
     casa_noble: {
-      name: 'Casa Noble', asp: 4.1, yFull: 0.73, pourable: true,
+      name: 'Casa Noble', asp: 4.1, yFull: 0.73, base: [0.031, 0.035], pourable: true,
       // La de Casa Noble (foto del Reposado). 1940 px de alto por 473 de
       // ancho maximo, desajuste de area 0.55 %. Hombros biselados, cuello
       // angosto y la bola del tapon.
@@ -981,7 +981,7 @@
       ]
     },
     dads_hat: {
-      name: "Dad's Hat", asp: 3.18, yFull: 0.72, pourable: true,
+      name: "Dad's Hat", asp: 3.18, yFull: 0.72, base: [0.043, 0.016], pourable: true,
       // La de Dad's Hat. 670 px de alto por 211 de ancho maximo, desajuste
       // de area 0.58 %. Recta, hombro corto del 64 % al 73 %, cuello recto.
       // yFull .72 medida viendo el liquido en la foto, justo arriba del
@@ -1149,7 +1149,7 @@
       ]
     },
     ciroc: {
-      name: 'Cîroc', asp: 4.47, yFull: 0.81, pourable: true,
+      name: 'Cîroc', asp: 4.47, yFull: 0.81, base: [0.037, 0.043], pourable: true,
       // La de Ciroc (foto del Apple; los sabores comparten botella y solo
       // cambia el color). 554 px de alto por 124 de ancho maximo, desajuste
       // de area 0.73 %. Se estrecha poco a poco desde la base y cierra con
@@ -1178,7 +1178,7 @@
       ]
     },
     whistlepig: {
-      name: 'WhistlePig', asp: 2.05, yFull: 0.72, pourable: true,
+      name: 'WhistlePig', asp: 2.05, yFull: 0.72, base: [0.062, 0.085], pourable: true,
       // La de WhistlePig 10. 554 px de alto por 270 de ancho maximo,
       // desajuste de area 0.57 %. Baja y redonda, hombro del 58 % al 75 %,
       // cuello corto. yFull .72 medida viendo el liquido en la foto.
@@ -1261,7 +1261,7 @@
       ]
     },
     empress: {
-      name: 'Empress 1908', asp: 3.29, yFull: 0.72, pourable: true,
+      name: 'Empress 1908', asp: 3.29, yFull: 0.72, base: [0.072, 0.082], pourable: true,
       // La de Empress 1908. 543 px de alto por 165 de ancho maximo,
       // desajuste de area 0.90 %. Recta, hombro corto del 67 % al 73 %.
       // yFull .72 medida viendo el liquido (morado) en la foto: llega
@@ -1389,7 +1389,7 @@
       ]
     },
     elijah_craig: {
-      name: "Elijah Craig", asp: 2.51, yFull: 0.72, pourable: true,
+      name: "Elijah Craig", asp: 2.51, yFull: 0.72, base: [0.036, 0.015], pourable: true,
       // La de Elijah Craig. 978 px de alto por 390 de ancho maximo,
       // desajuste de area 0.74 %. Mas angosta en la base (r .82) y ancha en
       // los hombros: es de la botella, no de la foto, y es continua.
@@ -1511,7 +1511,7 @@
       ]
     },
     skrewball: {
-      name: "Skrewball", asp: 3.37, yFull: 0.75, pourable: true,
+      name: "Skrewball", asp: 3.37, yFull: 0.75, base: [0.057, 0.07], pourable: true,
       // La de Skrewball. La primera foto traia la etiqueta sobresaliendo y
       // un lado mal recortado, y de ahi salio un cilindro recto que Axel
       // rechazo ("estan mal disenadas"). Esta es de la segunda: JPG con
@@ -2069,7 +2069,7 @@
       ],
     },
     high_west: {
-      name: "High West", asp: 4.343, yFull: 0.757, pourable: true,
+      name: "High West", asp: 4.343, yFull: 0.757, base: [0.042, 0.055], pourable: true,
       // La de High West (tanda 10), de la foto del Bourbon de Axel. El Double
       // Rye va en la misma botella con otra etiqueta del mismo sitio.
       // yFull, el 95 % del volumen.
@@ -2408,7 +2408,7 @@
       ],
     },
     tamdhu: {
-      name: "Tamdhu 12", asp: 3.588, yFull: 0.767, pourable: true,
+      name: "Tamdhu 12", asp: 3.588, yFull: 0.767, base: [0.051, 0.056], pourable: true,
       // La de Tamdhu 12 (tanda 11), de la foto de Axel. yFull, el 95 % del
       // volumen.
       p: [[0,0.6715], [0.0031,0.7278], [0.0071,0.8332], [0.0112,0.8863], [0.0204,0.9562], [0.0316,0.9781], [0.0703,0.9781], [0.0855,0.9593], [0.0957,0.9145], [0.1059,0.83], [0.1171,0.8102], [0.1802,0.7883], [0.2383,0.7883], [0.3931,0.8321], [0.4399,0.8832], [0.667,1], [0.6945,0.9625], [0.7251,0.8592], [0.7454,0.7383], [0.7709,0.5047], [0.7882,0.4202], [0.8035,0.3733], [0.831,0.3358], [0.9012,0.3285], [0.9114,0.3306], [0.9196,0.3618], [0.9277,0.3723], [0.9766,0.3723], [0.9868,0.3535], [1,0.2628]],
@@ -2728,7 +2728,7 @@
       ],
     },
     toki: {
-      name: "Suntory Toki", asp: 2.643, yFull: 0.724, pourable: true,
+      name: "Suntory Toki", asp: 2.643, yFull: 0.724, base: [0.043, 0.014], pourable: true,
       // La de Suntory Toki (tanda 12), de la foto de Axel. yFull, el 95 % del
       // volumen.
       p: [[0,0.9075], [0.0244,0.9786], [0.0782,1], [0.666,1], [0.6995,0.9866], [0.7178,0.9651], [0.7269,0.9062], [0.7604,0.3137], [0.8234,0.3164], [0.9117,0.2922], [0.9208,0.3271], [0.9868,0.319], [1,0.2466]],
@@ -3955,7 +3955,7 @@
     // </tanda16>
     // <tanda17>
     eagle_rare: {
-      name: "Eagle Rare 10", asp: 4.583, yFull: 0.759, pourable: true,
+      name: "Eagle Rare 10", asp: 4.583, yFull: 0.759, base: [0.061, 0.082], pourable: true,
       // La de Eagle Rare 10 de 750 (tanda 17), de una tienda que la vende con el
       // mismo código de barras. yFull vista en el cuello.
       p: [[0,0.3482], [0.0078,0.747], [0.0143,0.8661], [0.0273,0.9762], [0.6175,0.9999], [0.6416,0.9486], [0.6591,0.8666], [0.6766,0.737], [0.7013,0.4523], [0.7162,0.3957], [0.8942,0.372], [0.9266,0.4076], [0.95,0.4041], [0.9578,0.3841], [0.989,0.3926], [0.9948,0.3625], [1,0.1865]],
@@ -3985,8 +3985,6 @@
         {tipo: 'texto', y: [0.1295, 0.138], ancho: 0.643, x: 0.025, rot: 0.6, arco: -0.014, renglones: [{g: 0.0085, largo: 1, palabras: [8, 8]}]},
         {tipo: 'texto', y: [0.1142, 0.1227], ancho: 0.588, x: 0.02, rot: 0.5, arco: -0.016, renglones: [{g: 0.0085, largo: 1, palabras: [7, 7]}]},
         {tipo: 'texto', y: [0.0927, 0.0983], ancho: 0.214, x: -0.01, renglones: [{g: 0.0055, largo: 1, palabras: [3, 7]}]},
-        // El vidrio grueso de la base, donde acaba el licor.
-        {tipo: 'dibujo', puntos: [[-1.15, 0.087], [-0.7, 0.071], [-0.35, 0.0635], [0, 0.061], [0.35, 0.0625], [0.7, 0.071], [1.15, 0.088], [1.15, 0.0868], [0.7, 0.0698], [0.35, 0.0613], [0, 0.0598], [-0.35, 0.0623], [-0.7, 0.0698], [-1.15, 0.0858]]},
         // La cápsula gris, con sus dos anillos y la fila de estrellas.
         {tipo: 'dibujo', puntos: [[-1.15, 1], [1.15, 1], [1.15, 0.8065], [-1.15, 0.8065]]},
         {tipo: 'dibujo', puntos: [[-1.15, 0.8465], [1.15, 0.8465], [1.15, 0.8145], [-1.15, 0.8145]]},
@@ -4000,7 +3998,7 @@
       ],
     },
     eh_taylor: {
-      name: "Colonel E.H. Taylor Small Batch", asp: 4.413, yFull: 0.74, pourable: true,
+      name: "Colonel E.H. Taylor Small Batch", asp: 4.413, yFull: 0.74, base: [0.078, 0.092], pourable: true,
       // La de E.H. Taylor Small Batch de 750 (tanda 17): es la que trae la factura
       // de Crown. Foto de una tienda. yFull vista en el cuello.
       p: [[0,0.1042], [0.002,0.3443], [0.0151,0.7118], [0.0269,0.8304], [0.0407,0.8778], [0.5666,1], [0.5882,0.9779], [0.6072,0.909], [0.6256,0.771], [0.6446,0.5167], [0.6544,0.4668], [0.7567,0.4712], [0.8144,0.4235], [0.8793,0.3447], [0.8859,0.3464], [0.897,0.3876], [0.9869,0.3524], [0.9915,0.3357], [0.9948,0.2915], [1,0.0699]],
@@ -4047,8 +4045,6 @@
         {tipo: 'dibujo', puntos: [[-1.15, 0.37], [-0.88, 0.365], [-0.83, 0.35], [-0.9, 0.335], [-0.86, 0.315], [-0.79, 0.295], [-0.8, 0.28], [-0.9, 0.262], [-1.15, 0.266]]},
         {tipo: 'dibujo', puntos: [[0.75, 0.368], [1.15, 0.377], [1.15, 0.262], [0.74, 0.2515]]},
         {tipo: 'dibujo', puntos: [[0.8, 0.345], [0.87, 0.365], [1.15, 0.363], [1.15, 0.264], [0.77, 0.264], [0.76, 0.275], [0.78, 0.3]]},
-        // El vidrio grueso de la base.
-        {tipo: 'dibujo', puntos: [[-1.15, 0.102], [-0.7, 0.084], [-0.3, 0.079], [0, 0.078], [0.3, 0.079], [0.7, 0.084], [1.15, 0.102], [1.15, 0.1008], [0.7, 0.0828], [0.3, 0.0778], [0, 0.0768], [-0.3, 0.0778], [-0.7, 0.0828], [-1.15, 0.1008]]},
         // La tira de papel del cuello, con su letra de lado y el sello de 100 PROOF; el
         // corcho, el labio y la pestaña dorada.
         {tipo: 'dibujo', puntos: [[-0.215, 0.9995], [0.24, 0.9995], [0.245, 0.737], [-0.215, 0.737]]},
@@ -4569,7 +4565,7 @@
       ],
     },
     st_germain: {
-      name: 'St-Germain', asp: 3.78, yFull: 0.84, pourable: true,
+      name: 'St-Germain', asp: 3.78, yFull: 0.84, base: [0.069, 0.08], pourable: true,
       // La de St-Germain. 552 px de alto. Primero se hizo con los 34 puntos
       // parejos de siempre y Axel la quiso con "mas detalles": esos puntos
       // se comian el filo del hombro y el pellizco del cuello. Esta lleva
@@ -4715,7 +4711,7 @@
       ]
     },
     blade_and_bow: {
-      name: 'Blade and Bow', asp: 2.33, yFull: 0.63, pourable: true,
+      name: 'Blade and Bow', asp: 2.33, yFull: 0.63, base: [0.046, 0.055], pourable: true,
       // La de Blade and Bow. JPG con fondo blanco. La llave cuelga a la
       // derecha (del 63 % al 71 %) y se midio el lado izquierdo, reflejado
       // sobre el eje del cuello. 541 px de alto, desajuste de area 0.96 %.
@@ -5027,22 +5023,61 @@
     return p[p.length - 1][1];
   }
 
-  // Volumen acumulado de la base hasta y, por Simpson. Se integra r² sin
-  // el π porque cualquier constante se cancela al dividir.
+  // ── El vidrio grueso de la base ──────────────────────────────────────
+  //
+  // Axel, 2026-12-30, con Eagle Rare: "the bottom part of the bottle is
+  // glass, so there's not even liquid on that bottom part… it should start
+  // above that line". Y: "there's math behind that… our 30 % full now, it's
+  // not going to be the same". Dad's Hat y E.H. Taylor también.
+  //
+  // `base: [centro, orilla]` en el perfil: la altura donde el vidrio macizo
+  // acaba y empieza el licor, en el eje y en la pared. El fondo por dentro
+  // es redondeado (en la foto, una sonrisa: Eagle Rare) o abombado (un
+  // arco, con el centro más alto que las orillas: Dad's Hat), así que son
+  // dos números; entre ellos, una parábola. Se mide en la foto. Sin `base`
+  // (casi todas: el vidrio no llega al 3 % del alto, menos que un paso del
+  // conteo), el piso es la base misma y todo sale como siempre.
+  //
+  // El CERO de la botella es ese piso, y de él salen la integral, el
+  // arrastre y los tres dibujos (conteo, producto, Home).
+  function pisoDe(prof) {
+    const b = prof && prof.base;
+    if (!Array.isArray(b) || b.length !== 2) return null;
+    const c = Number(b[0]), o = Number(b[1]);
+    return c > 0 && o > 0 && Math.max(c, o) < prof.yFull ? [c, o] : null;
+  }
+
+  // La altura a la que empieza el licor (0 si el fondo es delgado).
+  function floorOf(key) {
+    const p = pisoDe(profOf(key));
+    return p ? Math.min(p[0], p[1]) : 0;
+  }
+
+  // Volumen acumulado del fondo hasta y, por Simpson. Se integra r² sin
+  // el π porque cualquier constante se cancela al dividir. Con vidrio en
+  // la base se empieza en lo más bajo de su piso, y mientras la altura no
+  // pasa de lo más alto el licor sólo ocupa el centro (o, en un arco, sólo
+  // la orilla): de una parábola, a la altura y le toca la parte
+  // (y − bajo) / (alto − bajo) del círculo, en los dos casos.
   function volumeTo(key, y, N) {
-    if (y <= 0) return 0;
+    const p = pisoDe(profOf(key)), y0 = floorOf(key), y1 = p ? Math.max(p[0], p[1]) : 0;
+    if (y <= y0) return 0;
     N = N || 400;
-    const h = y / N;
+    const h = (y - y0) / N;
+    const area = y1 > y0
+      ? (v) => radiusAt(key, v) ** 2 * Math.min(1, (v - y0) / (y1 - y0))
+      : (v) => radiusAt(key, v) ** 2;
     let s = 0;
     for (let i = 0; i < N; i++) {
-      const a = i * h, b = a + h, m = (a + b) / 2;
-      s += (h / 6) * (radiusAt(key, a) ** 2 + 4 * radiusAt(key, m) ** 2 + radiusAt(key, b) ** 2);
+      const a = y0 + i * h, b = a + h, m = (a + b) / 2;
+      s += (h / 6) * (area(a) + 4 * area(m) + area(b));
     }
     return s;
   }
 
   // Fracción de botella para una altura dada. Es lo único que consume la
-  // pantalla de conteo: devuelve 0 en la base y 1 en la línea de lleno.
+  // pantalla de conteo: devuelve 0 donde empieza el licor (la base, o encima
+  // de su vidrio) y 1 en la línea de lleno.
   function fractionAt(key, y) {
     const prof = profOf(key);
     const full = volumeTo(key, prof.yFull);
@@ -5056,7 +5091,7 @@
   function heightFor(key, fraction) {
     const prof = profOf(key);
     const target = Math.max(0, Math.min(1, fraction));
-    let lo = 0, hi = prof.yFull;
+    let lo = floorOf(key), hi = prof.yFull;
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2;
       if (fractionAt(key, mid) < target) lo = mid; else hi = mid;
@@ -5114,6 +5149,41 @@
   function yToPx(x, y, w, h, pad) {
     const b = boxFor(x, w, h, pad);
     return b.base - y * b.usable;
+  }
+
+  // El licor hasta la altura y, en la misma caja que `pathFor`: de lado a
+  // lado (quien dibuja lo recorta con la silueta) y con el fondo de
+  // `base`. Sin `base`, el rectángulo de siempre hasta abajo. Los tres
+  // dibujos del nivel usan ESTE trazo: con uno propio, el conteo contaría
+  // el vidrio y el producto no.
+  function liquidFor(x, y, w, h, pad) {
+    const f = (n) => n.toFixed(2);
+    const Y = (v) => yToPx(x, v, w, h, pad);
+    const p = pisoDe(profOf(x));
+    if (!p) return 'M0 ' + f(Y(y)) + ' H' + f(w) + ' V' + f(h) + ' H0 Z';
+    const [c, o] = p;
+    if (y <= Math.min(c, o)) return '';
+    const { maxR, cx } = boxFor(x, w, h, pad), R = radiusAt(x, o) * maxR;
+    // Un tramo del piso, de s = a hasta s = b (−1 y 1 son las paredes).
+    const X = (s) => f(cx + R * s), piso = (s) => f(Y(c + (o - c) * s));
+    const tramo = (a, b) => 'L' + X(a) + ' ' + piso(a * a) + ' Q' + X((a + b) / 2) + ' ' + piso(a * b) + ' ' + X(b) + ' ' + piso(b * b);
+    if (y >= Math.max(c, o)) return 'M0 ' + f(Y(y)) + ' H' + f(w) + ' V' + f(Y(o)) + ' ' + tramo(1, -1) + ' H0 Z';
+    const t = Math.sqrt((y - c) / (o - c));
+    // Por debajo de lo más alto: el charco del centro o, en un arco, los
+    // dos rincones.
+    return o > c ? 'M' + X(-t) + ' ' + f(Y(y)) + ' ' + tramo(t, -t) + ' Z'
+      : 'M0 ' + f(Y(y)) + ' ' + tramo(-t, -1) + ' H0 Z M' + f(w) + ' ' + f(Y(y)) + ' ' + tramo(t, 1) + ' H' + f(w) + ' Z';
+  }
+
+  // El vidrio de la base (su orilla de arriba y el fondo), para pintarlo
+  // claro. Cadena vacía si no lo tiene.
+  function baseFor(x, w, h, pad) {
+    const p = pisoDe(profOf(x));
+    if (!p) return '';
+    const f = (n) => n.toFixed(2);
+    const [c, o] = p, Y = (v) => f(yToPx(x, v, w, h, pad));
+    const { maxR, cx } = boxFor(x, w, h, pad), R = radiusAt(x, o) * maxR;
+    return 'M' + f(cx - R) + ' ' + Y(o) + ' Q' + f(cx) + ' ' + Y(2 * c - o) + ' ' + f(cx + R) + ' ' + Y(o);
   }
 
   // ── El asa ───────────────────────────────────────────────────────────
@@ -5379,6 +5449,10 @@
     if (o.p.length < 4 || o.p.length > 120) return false;
     const yf = Number(o.yFull);
     if (!(yf > 0.4 && yf < 0.97)) return false;
+    // El vidrio de la base, si lo trae: [centro, orilla], abajo del todo.
+    if (o.base != null) {
+      if (!pisoDe({ base: o.base, yFull: yf }) || Math.max(...o.base) > 0.25) return false;
+    }
     let lastY = -1;
     for (const q of o.p) {
       if (!Array.isArray(q) || q.length !== 2) return false;
@@ -5407,6 +5481,6 @@
   window.BarStockBottleProfiles = {
     PROFILES, ALIAS, keys, pickable, get, profOf, resolveKey, forSize,
     pathFor, asaFor, marcasFor, formaDe, yToPx, boxFor, isValidProfile,
-    radiusAt, volumeTo, fractionAt, heightFor
+    liquidFor, baseFor, floorOf, radiusAt, volumeTo, fractionAt, heightFor
   };
 })();

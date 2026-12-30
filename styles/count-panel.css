@@ -758,6 +758,10 @@ body.light .cp-hint{
   stroke: rgba(255,255,255,.34);
 }
 .cp-liquid{ fill: #38bdf8; opacity: .38; }
+/* El vidrio grueso de la base (bottle-profiles.js, `base`): el borde de
+   vidrio donde empieza el licor. Del color del vidrio y continuo: punteado
+   y amarillo se leía como una etiqueta (Axel, 2026-12-30, Eagle Rare). */
+.cp-base{ fill: none; stroke: rgba(255,255,255,.34); stroke-width: 1.2; }
 /* Las marcas de la botella (Axel, 2026-11-21, A2·7; bottle-profiles.js,
    marcasFor): etiquetas y sello, un contorno punteado, tenue y sin
    relleno ("las etiquetas deben ser punteadas, y tenues"); el texto,
@@ -778,6 +782,7 @@ body.light .cp-glass{
   stroke: rgba(15,23,42,.55);
 }
 body.light .cp-liquid{ fill: #0284c7; opacity: .30; }
+body.light .cp-base{ stroke: rgba(15,23,42,.55); }
 body.light .cp-fullline{ stroke: rgba(15,23,42,.35); }
 
 .cp-trace{

@@ -653,6 +653,8 @@
     const prof = P().profOf(key);
     const frac = _opens[_active];
     const y = P().heightFor(key, frac);
+    // El vidrio grueso de la base, si lo tiene: claro, sin licor.
+    const piso = P().baseFor(key, VB.w, VB.h, VB.pad);
     const ml = Math.round(frac * sizeOf(_row));
 
     // ── Donde quedo esta botella el conteo pasado ────────────────────
@@ -676,7 +678,9 @@
           <path class="cp-glass" d="${bottlePath(key)}" stroke-width="2"/>
           ${P().asaFor && P().asaFor(key, VB.w, VB.h, VB.pad) ? `<path class="cp-glass" d="${P().asaFor(key, VB.w, VB.h, VB.pad)}" stroke-width="2" stroke-linejoin="round"/>` : ''}
           <g clip-path="url(#cpClip)">
-            <rect class="cp-liquid" x="0" y="${yToPx(key, y)}" width="${VB.w}" height="${VB.h}"/>
+            ${piso ? `<path class="cp-liquid" d="${P().liquidFor(key, y, VB.w, VB.h, VB.pad)}"/>
+            <path class="cp-base" d="${piso}"/>`
+              : `<rect class="cp-liquid" x="0" y="${yToPx(key, y)}" width="${VB.w}" height="${VB.h}"/>`}
             ${P().marcasFor ? P().marcasFor(key, VB.w, VB.h, VB.pad) : ''}
           </g>
           <line class="cp-fullline" x1="14" y1="${yToPx(key, prof.yFull)}"
@@ -768,7 +772,8 @@
       const usable = box.usable * e.escala;
       const base = e.r.top + e.sobraY + box.base * e.escala;
       let y = (base - clientY) / usable;
-      y = Math.max(0, Math.min(prof.yFull, y));
+      // El cero es donde empieza el licor: encima del vidrio de la base.
+      y = Math.max(P().floorOf(key), Math.min(prof.yFull, y));
       _opens[_active] = redondearAPaso(P().fractionAt(key, y));
       paintBottle();
       paintNums();

@@ -27,7 +27,7 @@ for (const k of process.argv.slice(3)) {
   fs.writeFileSync(f + '.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <style>.cp-marca{fill:none;stroke:#0f0;stroke-width:${H / 560}}.cp-barra{fill:#f0f;fill-opacity:.5}.cp-barra-arco{fill:none;stroke:#f0f;stroke-opacity:.5;stroke-linecap:round}</style>
 <image xlink:href="${img}" x="${bx.cx - (c.l + c.r) / 2 * esc}" y="${bx.base - c.bot * esc}" width="${c.w * esc}" height="${c.h * esc}"/>
-<path d="${B.pathFor(k, W, H, 0)}" fill="none" stroke="#00f" stroke-width="${H / 930}"/>${B.marcasFor(k, W, H, 0)}</svg>`);
+<path d="${B.pathFor(k, W, H, 0)}" fill="none" stroke="#00f" stroke-width="${H / 930}"/><path d="${B.baseFor(k, W, H, 0)}" fill="none" stroke="#f50" stroke-width="${H / 700}"/>${B.marcasFor(k, W, H, 0)}</svg>`);
   execFileSync('python3', ['-c', 'import cairosvg,sys;cairosvg.svg2png(url=sys.argv[1],write_to=sys.argv[2])', f + '.svg', f + '.png']);
   fs.unlinkSync(f + '.svg'); console.log('enc-' + k + '.png');
 }
