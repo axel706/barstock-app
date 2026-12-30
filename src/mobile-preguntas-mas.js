@@ -465,7 +465,9 @@
       (p ? ' <span class="' + (p > 0 ? 'b' : 's') + '">' + (p > 0 ? '+' : '') + p + '%</span> from ' + esc(d2(u.price_before)) + '.' : '');
     // Si alguien lo cambió a mano después, la factura no es su origen.
     const suyo = u && Math.abs(num(u.price_after) - num(r.value)) < 0.005;
-    return tar({ k: 'Price', n: r.item, g: d2(r.value), u: 'a bottle', v: suyo || !u ? v : 'It was changed after its last invoice, which had ' + esc(d2(u.price_after)) + '.',
+    // De una fecha que ya pasó, el de hoy y lo que dijeron las facturas.
+    const deAntes = e.per && !(e.per.k === 'hoy' || e.per.k === 'estemes' || (e.per.k === 'semana' && !e.per.atras));
+    return tar({ k: deAntes ? 'Price now' : 'Price', n: r.item, g: d2(r.value), u: 'a bottle', v: suyo || !u ? v : 'It was changed after its last invoice, which had ' + esc(d2(u.price_after)) + '.',
       x: h.length > 1 ? filas(h.slice(0, 3).map(y => ({ n: Q().corta(diaPrecio(y)) + ', ' + diaPrecio(y).slice(0, 4), v: d2(y.price_after) }))) : '', f: u ? '' : 'No invoice has changed this price in BarStock', a: ver(ctx, r.item) });
   }
 

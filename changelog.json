@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261230-094800",
+    "items": [
+      "Do we have: the year in a bottle’s name is not a date",
+      "“How much is…” always answers the price"
+    ]
+  },
+  {
     "build": "20261230-015600",
     "items": [
       "Do we have answers a lot more: best sellers, prices, counts",
@@ -215,14 +222,6 @@
       "Pour·IQ no longer raises a par after one very busy week",
       "Past parties no longer count as regular use",
       "A week that stays high still raises the par"
-    ]
-  },
-  {
-    "build": "20261226-122524",
-    "items": [
-      "Order suggestions show the total first, then the reasons",
-      "Ordering a little more than suggested counts as covered",
-      "A note shows when you order a lot more than suggested"
     ]
   }
 ]
