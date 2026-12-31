@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-022900",
+    "items": [
+      "Own bottle shapes: Mr. Boston Amaretto and Sour Apple",
+      "Effen, Pinnacle, Hiram Walker, Kapali, Crown Russe",
+      "Also Tribuno Dry and Sweet, and Castillo rum"
+    ]
+  },
+  {
     "build": "20261231-021100",
     "items": [
       "Own bottle shapes: Carolans, Rumple Minze, Planteray",
@@ -215,14 +223,6 @@
       "Counts: pick the size when a product comes in two sizes",
       "Both sizes add up to one count, by name or by barcode",
       "Shows up once sizes are turned on for your account"
-    ]
-  },
-  {
-    "build": "20261227-144923",
-    "items": [
-      "Last week vs this order opens and closes with a tap",
-      "Closed, it still says if you have enough",
-      "It stays the way you left it"
     ]
   }
 ]

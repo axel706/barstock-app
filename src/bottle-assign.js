@@ -427,6 +427,19 @@
     [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\bvanil\w*\b)/i, 'stoli_vanil'],
     [/\bbailey['’]?s\b(?=[\s\S]*\bchocolate\b)/i, 'baileys_chocolate'],
 
+    // La tanda 25 (2026-12-31), las de Crown que estan en cero. "Casillo", como
+    // esta escrita en Crown, es Castillo; "H Walker", Hiram Walker.
+    [/\b(mr\.?|old\s*mr\.?)\s*boston\b(?=[\s\S]*\bamaretto\b)/i, 'mr_boston_amaretto'],
+    [/\b(mr\.?|old\s*mr\.?)\s*boston\b(?=[\s\S]*\b(sour\s*)?apple\b)/i, 'mr_boston_sour_apple'],
+    [/\beffen\b(?=[\s\S]*\borange\b)/i, 'effen_blood_orange'],
+    [/\bpinnacle\b(?=[\s\S]*\bcaramel\b)/i, 'pinnacle_salted_caramel'],
+    [/\b(hiram|h\.?)\s*walker\b(?=[\s\S]*\bamaretto\b)/i, 'hiram_walker_amaretto'],
+    [/\bkapali\b/i, 'kapali'],
+    [/\bcrown\s*russe\b(?![\s\S]*\bgin\b)/i, 'crown_russe'],
+    [/\btribuno\b(?=[\s\S]*\bdry\b)/i, 'tribuno_dry'],
+    [/\btribuno\b(?=[\s\S]*\b(sweet|rosso)\b)/i, 'tribuno_sweet'],
+    [/\bcast?illo\b(?=[\s\S]*\brum\b)(?![\s\S]*\b(gold|spiced)\b)/i, 'castillo'],
+
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
     // en esa regla de abajo y se contaban con una botella mas ancha y de

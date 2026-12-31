@@ -2252,6 +2252,16 @@ no se la lleva). Un nombre en arco de más de medio círculo va como una franja
 curva, no como letras. Si la foto toma la botella desde arriba, el pie se endereza.
 Prueba: el grupo de la tanda 24 de `test-silueta-marcas`.
 
+**La tanda 25** (lámina del 2026-12-31): diez de Crown, todas en cero ese día.
+Mr. Boston Amaretto y Sour Apple (`mr_boston_amaretto` y `mr_boston_sour_apple`, con
+el sombrero y el sol de la Peach), Effen Blood Orange (`effen_blood_orange`),
+Pinnacle Salted Caramel (`pinnacle_salted_caramel`), Hiram Walker Amaretto
+(`hiram_walker_amaretto`, también "H Walker"), Kapali (`kapali`), Crown Russe
+(`crown_russe`, sobre la foto de la de 1.75 L), Tribuno Dry y Sweet (`tribuno_dry` y
+`tribuno_sweet`) y Castillo Silver (`castillo`, también "Casillo"). Si el vidrio se
+confunde con el fondo de la foto, la silueta se marca a mano sobre los recortes.
+Prueba: el grupo de la tanda 25 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
