@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-160500",
+    "items": [
+      "Finer drawings: Frangelico, Jim Beam, 360, Dewar’s",
+      "Finer drawings: Glengoyne, Botanist, High West, Romana",
+      "WhistlePig and Blade and Bow redrawn from photos"
+    ]
+  },
+  {
     "build": "20261231-154500",
     "items": [
       "Finer drawings: Blanton’s, Chambord, Macallan, Balvenie",
@@ -225,13 +233,6 @@
       "Settings › Background: “Own background” for all its phones",
       "Eight solid colors, or any picture. White uses dark text",
       "Turn it off and the one before comes back"
-    ]
-  },
-  {
-    "build": "20261230-101200",
-    "items": [
-      "The Home search bar now shows every question it can answer",
-      "Each one uses your own bottles and fits your screen"
     ]
   }
 ]

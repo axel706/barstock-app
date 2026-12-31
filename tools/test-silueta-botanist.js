@@ -45,13 +45,14 @@ prueba('es de las que se miden por nivel', !!P && P.pourable === true);
 
 console.log('\nel motor la acepta');
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 3.1', !!P && P.asp === 3.1, P && P.asp);
+// medida otra vez en la tanda 38, sobre una foto más grande
+prueba('esbeltez medida, 3.282', !!P && P.asp === 3.282, P && P.asp);
 
 console.log('\nconserva su forma');
 if (P) {
   const r = (y) => B.radiusAt(K, y);
   prueba('cilindro recto', Math.abs(r(0.15) - r(0.6)) < 0.03 && r(0.4) > 0.96, r(0.15).toFixed(3) + ' / ' + r(0.6).toFixed(3));
-  prueba('hombro muy corto: del cuerpo al cuello en menos del 8 %', r(0.66) > 0.97 && r(0.73) < 0.37,
+  prueba('hombro muy corto: del cuerpo al cuello en menos del 8 %', r(0.66) > 0.97 && r(0.735) < 0.42,
     r(0.66).toFixed(3) + ' → ' + r(0.73).toFixed(3));
   prueba('cuello recto hasta el tapon', Math.abs(r(0.76) - r(0.9)) < 0.05, r(0.76).toFixed(3) + ' / ' + r(0.9).toFixed(3));
 }

@@ -45,7 +45,7 @@ const E = [
   ['basil_hayden', 'Basil Hayden', 3.81, 0.688],
   ['skrewball', 'Skrewball', 3.468, 0.75],
   ['malibu', 'Malibu', 3.489, 0.74],
-  ['dewars', "Dewar's", 4.09, 0.78]
+  ['dewars', "Dewar's", 4.151, 0.78]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');

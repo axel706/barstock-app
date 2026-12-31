@@ -2353,6 +2353,12 @@ La tanda 37: Blanton's, Chambord, Glenlivet, Jose Cuervo, Don Julio Añejo, Skre
 Macallan, Balvenie, Glenfiddich y Tamdhu, rehechas también. Chambord y Glenlivet ganan su
 vidrio de abajo (`base`), y Don Julio Añejo el fondo hundido (`hueco`).
 
+La tanda 38: Frangelico, Jim Beam, 360, Glengoyne, The Botanist, Dewar's, High West,
+Blade and Bow, WhistlePig y Romana, rehechas también. Glengoyne gana su vidrio de abajo
+(`base`), y el de Blade and Bow y WhistlePig se midió otra vez.
+Los lados rectos largos llevan puntos en medio: con sólo sus dos puntas la curva los
+abombaba (Frangelico, y 1800 Reposado, corregida aquí).
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full

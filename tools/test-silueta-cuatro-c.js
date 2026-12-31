@@ -45,7 +45,7 @@ const E = [
   ['nikka_coffey', 'Nikka Coffey', 3.159, 0.71],
   ['grey_goose', 'Grey Goose', 4.459, 0.705],
   ['ciroc', 'Cîroc', 4.47, 0.81],
-  ['whistlepig', 'WhistlePig', 2.05, 0.72]
+  ['whistlepig', 'WhistlePig', 2.058, 0.72]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');

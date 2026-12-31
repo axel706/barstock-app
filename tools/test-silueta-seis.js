@@ -42,8 +42,8 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['t1800', '1800 Reposado', 2.51, 0.74],
   // Rehecha en la tanda 8 (2026-12-02) de la foto de Axel de 281 px.
-  ['v360', '360', 4.208, 0.735],
-  ['frangelico', 'Frangelico', 3.38, 0.83],
+  ['v360', '360', 4.218, 0.735],
+  ['frangelico', 'Frangelico', 3.428, 0.83],
   ['st_elder', 'St. Elder', 4.056, 0.791],
   ['st_germain', 'St-Germain', 3.783, 0.84],
   ['mozart', 'Mozart', 1.405, 0.66]
@@ -66,7 +66,8 @@ console.log('\n360: recto, sin escalon ni alambre');
   // salía en .61) y el cuerpo es un solo tramo recto, no 32 iguales. Lo que
   // se protege es lo mismo: sin escalón. El ancho se mira en la curva.
   const cuerpo = P ? [0.1, 0.2, 0.3, 0.4, 0.5, 0.55].map(y => B.radiusAt('v360', y)) : [];
-  prueba('el cuerpo no cambia de ancho (con el escalon bajaba a .91)', cuerpo.length && Math.min(...cuerpo) === Math.max(...cuerpo), cuerpo.join(' '));
+  // Desde la tanda 38 sigue la foto, que baja menos de un 1 % de abajo arriba.
+  prueba('el cuerpo no cambia de ancho (con el escalon bajaba a .91)', cuerpo.length && Math.max(...cuerpo) - Math.min(...cuerpo) < 0.01, cuerpo.join(' '));
   const cuello = P ? P.p.filter(([y]) => y > 0.78 && y < 0.99).map(([, v]) => v) : [];
   prueba('el cuello no se ensancha donde va el alambre (llegaba a .64)', cuello.length && Math.max(...cuello) < 0.4, Math.max(...cuello));
 }
