@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261231-133500",
+    "items": [
+      "Dad's Hat: its label and the thick glass at the bottom"
+    ]
+  },
+  {
     "build": "20261231-133400",
     "items": [
       "Finer drawings: Meiomi, Baileys, Aperol, Empress",
@@ -220,13 +226,6 @@
     "items": [
       "Prices: a case on an invoice counts as its bottles",
       "Triage no longer shows the case price as a bottle price"
-    ]
-  },
-  {
-    "build": "20261228-133700",
-    "items": [
-      "Orders: the vendor PDF shows the order number again",
-      "The number is also in the email subject and the JPG"
     ]
   }
 ]
