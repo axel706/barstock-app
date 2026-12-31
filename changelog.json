@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261231-095400",
+    "items": [
+      "Smoother bottle shapes: Windsor and Faber",
+      "Crown Russe, now the 1 L bottle"
+    ]
+  },
+  {
     "build": "20261231-095000",
     "items": [
       "Own bottle shapes: La Crema Rosé, Rhiannon, Liberty Creek",
@@ -216,13 +223,6 @@
     "items": [
       "Orders: last week shows what Toast sold, count night too",
       "Bottles that never arrived no longer count as used"
-    ]
-  },
-  {
-    "build": "20261227-204347",
-    "items": [
-      "Fixing a barcode mid-count keeps each bottle's size",
-      "Moved bottles keep their zone too"
     ]
   }
 ]
