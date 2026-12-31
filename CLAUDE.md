@@ -2289,8 +2289,9 @@ Son 111, y se rehacen por uso. **La clave no cambia**, así los productos que ya
 cambian solos; el contorno sale otra vez de la foto (del tamaño que se cuenta: Grey Goose,
 Bulleit y Kentucky Tavern, la de 1 L), con los nudos unidos por una curva sin rebotes, y
 las marcas pasan de unas 11 a 40 o más: la cápsula o la tapa, los sellos, los dibujos y la
-letra chica. La tanda 29: Whitehaven, Tito's, Kentucky Tavern, William Hill, Smirnoff
-No. 21 y su vainilla (`smirnoff_vanilla`), Jasci, Carlo Rossi, Bulleit, Grey Goose y Daou.
+letra chica. La tanda 29: Whitehaven, Tito's, Kentucky Tavern, Smirnoff No. 21 y su
+vainilla (`smirnoff_vanilla`), Jasci, Carlo Rossi, Bulleit, Grey Goose y Daou. William
+Hill no va: Axel la dejó fuera ("destapa un problema"), y sigue la de antes.
 `smirnoff`, la compartida, sigue sin marcas. Prueba: el grupo `REHECHAS` de
 `test-silueta-marcas`.
 
@@ -2323,8 +2324,7 @@ vidrio.
      de la tanda 23, `resurgent`,
      `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido;
      de la tanda 24, `planteray`, por su domo;
-     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`;
-     de las rehechas, William Hill.
+     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

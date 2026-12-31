@@ -737,7 +737,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     JSON.stringify([smith && smith.arco, hook && hook.arco]));
   // WILLIAM y HILL se miden aparte (anchos de letra muy distintos) en el
   // MISMO renglón.
-  const wh = textos('william_hill').filter(m => m.renglones[0].palabras.length === 1 && m.y[0] > 0.28 && m.y[1] < 0.32 && m.renglones[0].g > 0.02);
+  const wh = textos('william_hill').filter(m => m.y[0] === 0.339);
   prueba('William Hill: WILLIAM y HILL, dos marcas en el mismo renglón', wh.length === 2, wh.length);
   // La etiqueta de Browne es un panel al frente: sus costados se ven, no
   // da la vuelta (nada pasa de ±0.9).
@@ -1242,7 +1242,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);
