@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-104700",
+    "items": [
+      "Smoother bottle shapes: Goslings, both Martini & Rossi",
+      "Faber, Windsor, Pinnacle, both Mr. Boston, five more",
+      "Crown Russe, now the 1 L bottle"
+    ]
+  },
+  {
     "build": "20261231-095000",
     "items": [
       "Own bottle shapes: La Crema Rosé, Rhiannon, Liberty Creek",
@@ -222,14 +230,6 @@
       "One suggested order per product, the same on every screen",
       "Orders compares last week's use with this order",
       "Pour·IQ and the par together on the product page"
-    ]
-  },
-  {
-    "build": "20261226-212740",
-    "items": [
-      "Locations now compares Net sales with last year",
-      "Same weekday and same hour, holidays with holidays",
-      "If last year isn't loaded, the card says so"
     ]
   }
 ]

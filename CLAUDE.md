@@ -2260,9 +2260,7 @@ Pinnacle Salted Caramel (`pinnacle_salted_caramel`), Hiram Walker Amaretto
 confunde con el fondo de la foto, la silueta se marca a mano sobre los recortes.
 Prueba: el grupo de la tanda 25 de `test-silueta-marcas`.
 
-De la 23 y la 25 no subieron Windsor, Faber ni Crown Russe: Axel vio ondas en el
-contorno de las dos primeras ("es lisa") y la de 1.75 L en la tercera (la suya es de
-1 L). Se rehacen antes de volver a proponerlas.
+De la 23 y la 25 no subieron Windsor, Faber ni Crown Russe: van rehechas en la 27.
 
 **La tanda 26** (lámina del 2026-12-31): ocho, las últimas que faltaban en Crown y
 Will's & Bill's. Con su foto: La Crema Monterey Rosé (`la_crema_rose`), Liberty Creek
@@ -2273,6 +2271,17 @@ de hoy), Villa Brici de 1.5 L (`villa_brici`, la de 750 ensanchada al magnum),
 Northbound Rye de 1 L (`northbound_rye`, la de 750 más larga: "es una botella larga")
 y Whatever de 1 L (`whatever_vodka`, su etiqueta registrada sobre el vidrio sin marca).
 Prueba: el grupo de la tanda 26 de `test-silueta-marcas`.
+
+**La tanda 27** (lámina del 2026-12-31): las tres que Axel mandó rehacer. Windsor
+Canadian (`windsor`) y Faber Blue Curaçao (`faber`), con el vidrio liso, y Crown Russe
+de 1 L (`crown_russe`), de su propia foto. **El contorno de un vidrio liso no lleva
+ondas** ("la botella no tiene todos esos bumps que dibujas, es lisa"): donde la
+etiqueta casi se confunde con el fondo, `contorno.py` ve muescas que no existen. Se mide
+la foto a 4 aumentos y sólo se ponen nudos donde la forma cambia de verdad; el cuerpo
+recto lleva dos. Se mira la silueta sola, junto a la foto, antes de la lámina. Con ese
+mismo arreglo quedaron lisas once que ya estaban en vivo: Goslings, los dos Martini &
+Rossi, Saint Cosme, Canadian Club, Stoli Blueberi, Buttershots, Pinnacle, Mr. Boston Sour
+Apple y Amaretto, y Tribuno Dry. Prueba: el grupo de la tanda 27 de `test-silueta-marcas`.
 
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…

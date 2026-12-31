@@ -448,6 +448,11 @@
     [/\bnorthbound\b(?=[\s\S]*\brye\b)(?![\s\S]*\b750)/i, 'northbound_rye'],
     [/\bwhatever\b(?=[\s\S]*\bvodka\b)/i, 'whatever_vodka'],
 
+    // La tanda 27 (2026-12-31): las tres que Axel mando rehacer, con el vidrio liso.
+    [/\bwindsor\b(?=[\s\S]*\bcanadian\b)(?![\s\S]*\b(apple|cherry|maple|vanilla)\b)/i, 'windsor'],
+    [/\bfaber\b(?=[\s\S]*\bcura[cç]ao\b)/i, 'faber'],
+    [/\bcrown\s*russe\b(?![\s\S]*\bgin\b)/i, 'crown_russe'],
+
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
     // en esa regla de abajo y se contaban con una botella mas ancha y de
