@@ -2349,6 +2349,10 @@ de otra: Seagram's VO (`seagrams_vo`), que usaba la del 7, y Nikka Pure Malt
 (`nikka_pure`), que usaba la de Coffey Malt. Antes de calcar un letrero, mirar qué
 productos comparten la forma.
 
+La tanda 37: Blanton's, Chambord, Glenlivet, Jose Cuervo, Don Julio Añejo, Skrewball,
+Macallan, Balvenie, Glenfiddich y Tamdhu, rehechas también. Chambord y Glenlivet ganan su
+vidrio de abajo (`base`), y Don Julio Añejo el fondo hundido (`hueco`).
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full

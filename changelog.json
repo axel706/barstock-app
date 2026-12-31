@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-154500",
+    "items": [
+      "Finer drawings: Blanton’s, Chambord, Macallan, Balvenie",
+      "Finer drawings: Glenlivet, Glenfiddich, Tamdhu, Cuervo",
+      "Don Julio Añejo and Skrewball redrawn from photos"
+    ]
+  },
+  {
     "build": "20261231-152500",
     "items": [
       "Seagram’s VO and Nikka Pure Malt have their own bottles",
@@ -224,13 +232,6 @@
     "items": [
       "The Home search bar now shows every question it can answer",
       "Each one uses your own bottles and fits your screen"
-    ]
-  },
-  {
-    "build": "20261230-094800",
-    "items": [
-      "Do we have: the year in a bottle’s name is not a date",
-      "“How much is…” always answers the price"
     ]
   }
 ]

@@ -41,7 +41,7 @@ const E = [
   ['red_label', 'Red Label', 3.951, 0.76],
   ['dads_hat', "Dad's Hat", 3.18, 0.72],
   ['cointreau', 'Cointreau', 2.501, 0.72],
-  ['balvenie', 'Balvenie', 2.98, 0.72]
+  ['balvenie', 'Balvenie', 3.011, 0.72]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');

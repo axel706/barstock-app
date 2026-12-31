@@ -49,13 +49,13 @@ prueba('es de las que se miden por nivel', !!P && P.pourable === true);
 
 console.log('\nel motor la acepta');
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 1.86', !!P && P.asp === 1.86, P && P.asp);
+prueba('esbeltez medida, 1.821', !!P && P.asp === 1.821, P && P.asp);
 
 console.log('\nconserva su forma');
 if (P) {
   const r = (y) => B.radiusAt(K, y);
   prueba('cuerpo ancho que se abre hacia arriba', r(0.5) > 0.98 && r(0.1) < r(0.5) - 0.04, r(0.1).toFixed(3) + ' / ' + r(0.5).toFixed(3));
-  prueba('hombro corto: del cuerpo al cuello en menos del 12 % de la altura', r(0.57) > 0.95 && r(0.68) < 0.36,
+  prueba('hombro corto: del cuerpo al cuello en menos del 12 % de la altura', r(0.57) > 0.95 && r(0.68) < 0.38,
     r(0.57).toFixed(3) + ' → ' + r(0.68).toFixed(3));
   prueba('cuello recto', Math.abs(r(0.72) - r(0.79)) < 0.02, r(0.72).toFixed(3) + ' / ' + r(0.79).toFixed(3));
   prueba('y el tapon, mas ancho que el cuello', r(0.86) > r(0.75) + 0.08, r(0.86).toFixed(3));
