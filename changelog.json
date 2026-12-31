@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-003100",
+    "items": [
+      "Own bottle shapes: Pink Whitney, Svedka, Stoli Cucumber",
+      "Also Grande Absente, Canton, Mr Boston Melon",
+      "And New Amsterdam Mango, Real McCoy, Taaka Grape"
+    ]
+  },
+  {
     "build": "20261230-233300",
     "items": [
       "Own bottle shapes: Hennessy VS, Rémy VSOP, Monte Alban",
@@ -220,14 +228,6 @@
       "Closing a count asks if a bottle arrived without an order",
       "Or shares the use if last week was miscounted",
       "Dotted lines while counting now show per zone"
-    ]
-  },
-  {
-    "build": "20261226-130534",
-    "items": [
-      "Product page: Pour·IQ and the par share one card",
-      "Pars move by 1, 2 or 3, by how far the goal is",
-      "Every screen now shows the same next par"
     ]
   }
 ]
