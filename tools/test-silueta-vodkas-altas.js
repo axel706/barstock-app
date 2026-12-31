@@ -37,7 +37,7 @@ const BV = B.PROFILES.belvedere, KO = B.PROFILES.ketel_one;
 console.log('\nexisten y se ofrecen');
 prueba('Belvedere', !!BV && BV.name === 'Belvedere' && B.pickable().includes('belvedere') && B.isValidProfile(BV), BV && BV.name);
 prueba('Ketel One', !!KO && KO.name === 'Ketel One' && B.pickable().includes('ketel_one') && B.isValidProfile(KO), KO && KO.name);
-prueba('esbeltez medida: 4.81 y 4.115 (Ketel One, de la foto de la tanda 30)', !!BV && !!KO && BV.asp === 4.81 && KO.asp === 4.115);
+prueba('esbeltez medida: 4.615 y 4.115 (de las fotos de las tandas 32 y 30)', !!BV && !!KO && BV.asp === 4.615 && KO.asp === 4.115);
 
 console.log('\nmas esbeltas que la de vodka, y distintas entre si');
 if (BV && KO) {

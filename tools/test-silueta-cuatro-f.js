@@ -42,7 +42,7 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['basil_hayden', 'Basil Hayden', 3.92, 0.7],
+  ['basil_hayden', 'Basil Hayden', 3.81, 0.688],
   ['skrewball', 'Skrewball', 3.37, 0.75],
   ['malibu', 'Malibu', 3.51, 0.74],
   ['dewars', "Dewar's", 4.09, 0.78]
@@ -72,12 +72,11 @@ prueba("Dewar's: ancha en el hombro", r('dewars', 0.6) > r('dewars', 0.2) + 0.06
 
 console.log('\nBasil Hayden, continua de la base al hombro');
 {
-  const P = B.PROFILES.basil_hayden;
-  const tramo = P ? P.p.filter(([y]) => y >= 0.06 && y <= 0.58) : [];
+  // De la foto de la tanda 32 los puntos ya no van parejos: se mira el radio cada 1 %.
   const pasos = [];
-  for (let i = 1; i < tramo.length; i++) pasos.push(tramo[i][1] - tramo[i - 1][1]);
+  for (let y = 0.06; y < 0.55; y += 0.01) pasos.push(B.radiusAt('basil_hayden', y + 0.01) - B.radiusAt('basil_hayden', y));
   const max = pasos.length ? Math.max(...pasos) : NaN, min = pasos.length ? Math.min(...pasos) : NaN;
-  prueba('sin escalones: todos los pasos iguales', tramo.length > 10 && max - min < 0.002, min.toFixed(4) + ' … ' + max.toFixed(4));
+  prueba('sin escalones: se ensancha poco a poco y nunca se angosta', pasos.length > 40 && min > -0.0005 && max < 0.005, min.toFixed(4) + ' … ' + max.toFixed(4));
 }
 
 console.log('\npor nombre');

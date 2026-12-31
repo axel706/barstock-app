@@ -2316,6 +2316,12 @@ Dad's Hat, aparte: Axel la quiso con el contorno redondo que ya tenía y más de
 mal el fondo. **La base se mira de cerca, foto y dibujo juntos, antes de la lámina**: el
 vidrio era un arco de 4 % del alto y en la foto es una sonrisa de 7.5 a 9 %.
 
+La tanda 32, rehechas también: Belvedere, Basil Hayden, Casamigos, Pimm's, St. Elder,
+Mozart, Jack Daniel's, E&J VS y Belle Glos. Si un letrero o una franja de la foto tapa un
+lado del vidrio, se mide el lado libre y se refleja (E&J), y donde los tapa los dos, el
+borde se busca renglón por renglón en el color (Belle Glos): nunca se deja la orilla del
+letrero como si fuera la de la botella.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2342,7 +2348,8 @@ vidrio.
      `canadian_club` y `nonino`;
      de la tanda 24, `planteray`, por su domo;
      de la tanda 26, `northbound_rye`;
-     de las rehechas, `knob_creek`.
+     de las rehechas, `knob_creek`;
+     de las rehechas, `jack_daniels`, por su cúpula.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
@@ -2379,7 +2386,8 @@ con `base`:
    - Lo llevan `william_hill`, `whitehaven`, `laboure_roi`, `mirabeau`, `crossbarn`,
      `cakebread`, `butter`, `j_moreau`, `villa_brici`, `canal_grando`,
      `canyon_oaks_chardonnay`, `canyon_road_chardonnay`, `luccio`, `fleur_de_mer`,
-     `san_angelo`, `french_blue`, `santa_margherita`, `wycliff` y `la_crema_rose`.
+     `san_angelo`, `french_blue`, `santa_margherita`, `wycliff` y `la_crema_rose`; y de los
+     licores, `basil_hayden` y `ej_vs`.
    - Los niveles guardados no se tocan. Prueba: `test-silueta-base`.
 
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el

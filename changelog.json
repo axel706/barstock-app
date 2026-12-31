@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-135600",
+    "items": [
+      "Finer drawings: Belvedere, Casamigos, Pimm's",
+      "Jack Daniel's, Basil Hayden, Belle Glos, Mozart",
+      "St. Elder and E&J VS"
+    ]
+  },
+  {
     "build": "20261231-133500",
     "items": [
       "Dad's Hat: its label and the thick glass at the bottom"
@@ -219,13 +227,6 @@
     "items": [
       "Prices: fix a wrong invoice price once, it stays fixed",
       "Good prices update together, wrong ones wait apart"
-    ]
-  },
-  {
-    "build": "20261228-222525",
-    "items": [
-      "Prices: a case on an invoice counts as its bottles",
-      "Triage no longer shows the case price as a bottle price"
     ]
   }
 ]
