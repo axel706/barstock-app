@@ -2364,6 +2364,11 @@ Revivalist, Fireball, E&J, Boulard y Clase Azul Reposado, rehechas también; y u
 Clase Azul Plata (`clase_azul_plata`): es de vidrio transparente y usaba la pintada del
 Reposado. El sabor de E&J va en letras sin nombre porque la comparten Apple y VSOP.
 
+La tanda 40, la última de las 111 primeras: Oban, Cîroc, Chivas, Nolet's, Jura, Paddy, 2 Gingers,
+Bols, Montenegro, Buchanan's y Averna, rehechas también. La de Chivas es la botella nueva, más
+alta. El sabor de Cîroc va en letras sin nombre porque la comparten todos sus sabores. De las 111
+sólo queda Jacquin's, que espera una foto de frente.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2396,7 +2401,8 @@ vidrio.
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
      de las rehechas, `courvoisier`, `stateside`, `st_germain`, y `gold_label`;
-     de la tanda 39, `monkey_shoulder`, `boulard`, `jager`, `revivalist` y `clase_azul_plata`.
+     de la tanda 39, `monkey_shoulder`, `boulard`, `jager`, `revivalist` y `clase_azul_plata`;
+     de la tanda 40, `chivas` y `jura` (hueco).
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

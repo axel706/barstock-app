@@ -42,7 +42,7 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['bulleit', 'Bulleit', 2.43, 0.742],
   ['buffalo_trace', 'Buffalo Trace', 2.959, 0.697],
-  ['bols', 'Bols', 3.55, 0.69],
+  ['bols', 'Bols', 3.475, 0.69],
   ['bacardi', 'Bacardí', 4.165, 0.71]
 ];
 

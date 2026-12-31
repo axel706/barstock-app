@@ -44,7 +44,7 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['nikka_coffey', 'Nikka Coffey', 3.159, 0.71],
   ['grey_goose', 'Grey Goose', 4.459, 0.705],
-  ['ciroc', 'Cîroc', 4.47, 0.81],
+  ['ciroc', 'Cîroc', 4.473, 0.81],
   ['whistlepig', 'WhistlePig', 2.058, 0.72]
 ];
 

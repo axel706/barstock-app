@@ -42,7 +42,7 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['fireball', 'Fireball', 2.612, 0.75],
   ['monkey_shoulder', 'Monkey Shoulder', 2.497, 0.65],
-  ['oban', 'Oban', 3.95, 0.71],
+  ['oban', 'Oban', 4.136, 0.71],
   ['boulard', 'Boulard', 3.677, 0.73]
 ];
 

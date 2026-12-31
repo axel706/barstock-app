@@ -39,8 +39,8 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['two_gingers', '2 Gingers', 3.79, 0.79],
-  ['averna', 'Averna', 4.5, 0.76],
+  ['two_gingers', '2 Gingers', 4.082, 0.79],
+  ['averna', 'Averna', 4.538, 0.76],
   ['baileys', 'Baileys', 3.287, 0.7],
   ['blade_and_bow', 'Blade and Bow', 2.356, 0.63]
 ];
@@ -55,7 +55,7 @@ for (const [k, n, asp, yf] of E) {
 
 console.log('\ncada una conserva lo suyo');
 const r = (k, y) => B.PROFILES[k] ? B.radiusAt(k, y) : NaN;
-prueba('2 Gingers: recta hasta el hombro, cuello largo', r('two_gingers', 0.3) > 0.96 && r('two_gingers', 0.55) > 0.96 && r('two_gingers', 0.75) < 0.5,
+prueba('2 Gingers: recta hasta el hombro, cuello largo', r('two_gingers', 0.3) > 0.94 && r('two_gingers', 0.55) > 0.96 && r('two_gingers', 0.75) < 0.6 && r('two_gingers', 0.85) < 0.46,
   [0.3, 0.55, 0.75].map(y => r('two_gingers', y).toFixed(2)).join(' '));
 prueba('Averna: el pie mas ancho que el cuerpo de encima', r('averna', 0.05) > r('averna', 0.17) + 0.05,
   r('averna', 0.05).toFixed(2) + ' vs ' + r('averna', 0.17).toFixed(2));

@@ -195,37 +195,18 @@ console.log('\ntanda 3, revisada: lo grande y lo irregular');
   prueba('Glenfiddich: ya no lleva los óvalos', !M('glenfiddich').some(m => m.forma === 'ovalo'));
   prueba('el dibujo se pinta: un trazo cerrado con todos sus puntos',
     (B.marcasFor('glenfiddich', W, H, PAD).match(/<path class="cp-marca cp-dibujo" d="M[^"]*Z"/g) || []).length >= 2);
-  // El texto de una cinta va en la cinta y sigue su línea media: medidos
-  // aparte, cada uno con su curva, el texto quedaba pegado a un borde.
-  const cintas = M('chivas').filter(m => m.tipo === 'etiqueta' && Array.isArray(m.arco) && (m.renglones || []).length);
-  prueba('Chivas: las dos cintas llevan su texto dentro', cintas.length === 2, cintas.length);
-  prueba('Chivas: ningún texto suelto encima de una cinta', !M('chivas').some(m => m.tipo === 'texto' && m.y[0] >= 0.2 && m.y[1] <= 0.35 && m.ancho > 0.5));
+  // Desde la tanda 40 la de Chivas es la botella nueva y va calcada: CHIVAS,
+  // letra por letra, dentro de su cinta roja, y REGAL en la que se hunde.
   {
-    // Cada palabra, a la mitad entre los dos bordes de su cinta.
-    const s = B.marcasFor('chivas', W, H, PAD);
-    const num = (t) => t.match(/-?\d+\.?\d*/g).map(Number);
-    const bandas = (s.match(/<path class="cp-marca" d="M[^"]*Q[^"]*Q[^"]*Z"/g) || []).map((d) => {
-      const [l, ya, cx, ca, r, , , yb, , cb] = num(d);
-      const q = (p0, c, p2, t) => (1 - t) * (1 - t) * p0 + 2 * t * (1 - t) * c + t * t * p2;
-      // x es lineal en t (el control va al centro): t = (x − l) / (r − l).
-      return { l, r, mitad: (x) => { const t = (x - l) / (r - l); return (q(ya, ca, ya, t) + q(yb, cb, yb, t)) / 2; } };
-    });
-    const palabras = (s.match(/<path class="cp-barra-arco" d="[^"]*"/g) || []).map((d) => {
-      const n = num(d); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]); return pts;
-    });
-    let peor = 0, vistas = 0;
-    for (const b of bandas) for (const pts of palabras) {
-      if (!pts.every(([x]) => x > b.l && x < b.r)) continue;
-      const y0 = Math.min(...pts.map((p) => p[1])); if (Math.abs(y0 - b.mitad(pts[0][0])) > 12) continue;
-      vistas++;
-      for (const [x, y] of pts) peor = Math.max(peor, Math.abs(y - b.mitad(x)));
-    }
-    prueba('Chivas: el texto de las cintas va por su línea media (a medio px)', vistas >= 5 && peor < 0.5, vistas + ' palabras, ' + peor.toFixed(2) + ' px');
+    const ds = M('chivas').filter(m => m.tipo === 'dibujo'), cj = (m) => { const x = m.puntos.map(q => q[0]), y = m.puntos.map(q => q[1]); return [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; };
+    const orillas = ds.filter(m => { const c = cj(m); return c[1] - c[0] > 1.4 && c[2] > 0.35 && c[3] < 0.44; }).sort((p, q) => cj(q)[3] - cj(p)[3]);
+    const en = (m, x) => { const q = m.puntos.slice().sort((p, r) => Math.abs(p[0] - x) - Math.abs(r[0] - x)); return q[0][1]; };
+    const letras = ds.filter(m => { const c = cj(m); return c[3] - c[2] > 0.03 && c[1] - c[0] < 0.3 && c[2] > 0.35 && c[3] < 0.44 && Math.abs(c[0]) < 0.66 && Math.abs(c[1]) < 0.66; });
+    prueba('Chivas: su cinta roja con sus dos filetes, arriba y abajo, y CHIVAS calcado (6 letras)', orillas.length === 4 && letras.length >= 6, orillas.length + ' / ' + letras.length);
+    prueba('Chivas: cada letra cabe en su cinta', letras.every(m => { const c = cj(m), x = (c[0] + c[1]) / 2; return c[3] < en(orillas[0], x) + 0.004 && c[2] > en(orillas[3], x) - 0.004; }));
+    const regal = ds.find(m => { const c = cj(m); return c[1] - c[0] > 1.1 && c[2] > 0.24 && c[3] < 0.3; });
+    prueba('Chivas: la cinta de REGAL se hunde (∪) y la de CHIVAS sube (∩)', !!regal && en(regal, 0) < en(regal, 0.55) - 0.01 && en(orillas[0], 0) > en(orillas[0], 0.8) + 0.01);
   }
-  const chv = M('chivas').filter(m => m.tipo === 'etiqueta' && Array.isArray(m.arco) && m.y[0] >= 0.14 && m.y[1] <= 0.41);
-  prueba('Chivas: el escudo y sus dos cintas, cada uno con su arco', chv.length === 3, chv.length);
-  prueba('Chivas: la cinta de abajo se hunde (∪) y el escudo sube en cresta',
-    chv.some(m => m.arco[0] < 0 && m.arco[1] < 0) && chv.some(m => m.arco[0] > 0.1));
   prueba('Chivas: ningún rectángulo tapa la etiqueta entera', !M('chivas').some(m => m.tipo === 'etiqueta' && !m.arco && !m.forma && m.y[1] - m.y[0] > 0.2));
   prueba('Tullamore: TULLAMORE / HEART of IRELAND, debajo de la etiqueta',
     M('tullamore').filter(m => m.tipo === 'dibujo' && Math.max(...m.puntos.map(q => q[1])) < 0.24).length >= 24);
@@ -315,11 +296,13 @@ console.log('\ntanda 5: calcada, y lo que envuelve llega al borde');
   // enseña sus dos lados.
   // Frangelico y Blade and Bow, desde la tanda 38, siguen su foto de frente.
   // Drambuie, desde la tanda 39, igual: su etiqueta termina antes del borde.
-  const ENVUELVEN = ['averna', 'jura'];
+  // Averna y Jura, desde la tanda 40, igual: el rombo de Averna toca los dos
+  // lados a su altura y la etiqueta de Jura termina antes.
+  const ENVUELVEN = ['averna'];
   for (const k of ENVUELVEN) {
     const ms = (B.PROFILES[k] && B.PROFILES[k].marcas) || [];
     prueba(k + ': lo que envuelve llega al borde por los dos lados', ms.some(m => m.tipo === 'dibujo' &&
-      Math.min(...m.puntos.map(q => q[0])) <= -1 && Math.max(...m.puntos.map(q => q[0])) >= 1));
+      Math.min(...m.puntos.map(q => q[0])) <= -0.92 && Math.max(...m.puntos.map(q => q[0])) >= 0.92));
   }
 }
 
@@ -632,31 +615,21 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     pim.length >= 4 && Math.max(...pim) - Math.min(...pim) < 0.002, JSON.stringify(pim));
   const cup = bor.filter(([x]) => Math.abs(x) < 0.33);
   prueba("Pimm's: la cúpula es simétrica", cup.length >= 5 && cup.every(([x, y]) => cup.some(([x2, y2]) => Math.abs(x2 + x) < 0.03 && Math.abs(y2 - y) < 0.003)), JSON.stringify(cup));
-  // Paddy's: "el texto del círculo no seguía la orientación". Cada palabra
-  // del círculo es un trazo cuyos puntos caen TODOS en su círculo.
-  const circ = Mk('paddys').filter(m => m.tipo === 'texto' && m.circulo);
-  prueba("Paddy's: las palabras del círculo van con `circulo` (8 renglones)", circ.length === 8, circ.length);
+  // Paddy's: "el texto del círculo no seguía la orientación". Desde la tanda 40
+  // van calcadas letra por letra: las de OLD IRISH WHISKEY arriba y las de CORK
+  // DISTILLERIES Co abajo, todas a la misma distancia del centro del mapa.
   {
-    const { maxR, usable, cx, base } = B.boxFor('paddys', W, H, PAD);
-    const s = B.marcasFor('paddys', W, H, PAD);
-    const trazos = (s.match(/<path class="cp-barra-arco" d="[^"]*"/g) || []).map((d) => {
-      const n = d.match(/-?\d+\.?\d*/g).map(Number); const pts = [];
-      for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]);
-      return pts;
-    });
-    const enSuCirculo = (pts) => circ.some(m => {
-      const C = m.circulo, ccx = cx + C.x * maxR, ccy = base - C.y * usable, rr = C.r * maxR;
-      return pts.every(([x, y]) => Math.abs(Math.hypot(x - ccx, y - ccy) - rr) < 0.05);
-    });
-    const palabras = circ.reduce((t, m) => t + m.renglones[0].palabras.length, 0);
-    const buenos = trazos.filter(enSuCirculo).length;
-    prueba("Paddy's: cada palabra del círculo se dibuja sobre su círculo", buenos === palabras, buenos + ' de ' + palabras);
+    const R = 1 / (2 * B.PROFILES.paddys.asp), ds = Mk('paddys').filter(m => m.tipo === 'dibujo' && m.puntos.length >= 6).map(m => {
+      const x = m.puntos.map(q => q[0]), y = m.puntos.map(q => q[1]); return [((Math.min(...x) + Math.max(...x)) / 2 - 0.04) * R, (Math.min(...y) + Math.max(...y)) / 2 - 0.293, Math.max(...x) - Math.min(...x)]; });
+    const aro = ds.filter(([x, y, w]) => w < 0.16 && Math.hypot(x, y) > 0.064 && Math.hypot(x, y) < 0.09 && Math.abs(y) > 0.02);
+    prueba("Paddy's: sus dos arcos siguen el círculo (10 letras o más arriba y 12 o más abajo)", aro.filter(q => q[1] > 0).length >= 10 && aro.filter(q => q[1] < 0).length >= 12, aro.filter(q => q[1] > 0).length + ' / ' + aro.filter(q => q[1] < 0).length);
   }
   // La cinta roja, cortada por los lados de su etiqueta (girada como
   // rectángulo, sus puntas se salían).
-  const cinta = Mk('paddys').filter(m => m.tipo === 'dibujo' && m.puntos.every(([, y]) => y > 0.11 && y < 0.18));
+  const enY = (a, b) => Mk('paddys').filter(m => m.tipo === 'dibujo' && m.puntos.every(([, y]) => y > a && y < b));
+  const cinta = enY(0.1, 0.18).filter(m => m.puntos.some(([x]) => x < -0.6) && m.puntos.some(([x]) => x > 0.7));
   prueba("Paddy's: la cinta roja no se sale de su etiqueta", cinta.length === 1 &&
-    cinta[0].puntos.every(([x]) => x >= -0.671 && x <= 0.769) && !Mk('paddys').some(m => m.rot && m.y && m.y[1] < 0.18), cinta.length);
+    cinta[0].puntos.every(([x]) => x >= -0.72 && x <= 0.79) && !Mk('paddys').some(m => m.rot && m.y && m.y[1] < 0.1), cinta.length);
 }
 
 // ── Tanda 13 (2026-12-10): The Glenlivet 12, Nolet's Silver, Courvoisier
@@ -1265,7 +1238,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos', 'crown_royal', 'red_label', 'patron', 'cointreau', 'kahlua', 'bluecoat', 'disaronno', 'lillet', 'campari', 'angels_envy', 'rumchata', 'bacardi', 'absolut', 'malibu', 'courvoisier', 'michters', 'tullamore', 'stateside', 'st_germain', 'nikka_coffey', 'smith_hook', 'black_label', 'gold_label', 'caravella', 'beefeater', 'don_julio', 't1800', 'seagrams7', 'seagrams_vo', 'toki', 'milagro', 'southern_comfort', 'nikka_pure', 'blantons', 'chambord', 'glenlivet', 'jose_cuervo', 'don_julio_anejo', 'skrewball', 'macallan', 'balvenie', 'glenfiddich', 'tamdhu', 'frangelico', 'jim_beam', 'v360', 'glengoyne', 'botanist', 'dewars', 'high_west', 'blade_and_bow', 'whistlepig', 'romana', 'don_julio_blanco', 'grand_marnier', 'jager', 'drambuie', 'monkey_shoulder', 'revivalist', 'fireball', 'ej_vsop', 'boulard', 'clase_azul_plata', 'clase_azul'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos', 'crown_royal', 'red_label', 'patron', 'cointreau', 'kahlua', 'bluecoat', 'disaronno', 'lillet', 'campari', 'angels_envy', 'rumchata', 'bacardi', 'absolut', 'malibu', 'courvoisier', 'michters', 'tullamore', 'stateside', 'st_germain', 'nikka_coffey', 'smith_hook', 'black_label', 'gold_label', 'caravella', 'beefeater', 'don_julio', 't1800', 'seagrams7', 'seagrams_vo', 'toki', 'milagro', 'southern_comfort', 'nikka_pure', 'blantons', 'chambord', 'glenlivet', 'jose_cuervo', 'don_julio_anejo', 'skrewball', 'macallan', 'balvenie', 'glenfiddich', 'tamdhu', 'frangelico', 'jim_beam', 'v360', 'glengoyne', 'botanist', 'dewars', 'high_west', 'blade_and_bow', 'whistlepig', 'romana', 'don_julio_blanco', 'grand_marnier', 'jager', 'drambuie', 'monkey_shoulder', 'revivalist', 'fireball', 'ej_vsop', 'boulard', 'clase_azul_plata', 'clase_azul', 'oban', 'ciroc', 'chivas', 'nolets', 'jura', 'paddys', 'two_gingers', 'bols', 'montenegro', 'buchanans', 'averna'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);

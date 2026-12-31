@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-170100",
+    "items": [
+      "Finer drawings: Oban, Cîroc, Chivas, Nolet's, Jura",
+      "Finer drawings: Paddy's, 2 Gingers, Bols, Averna",
+      "Finer drawings: Montenegro and Buchanan's"
+    ]
+  },
+  {
     "build": "20261231-163500",
     "items": [
       "Clase Azul Plata has its own clear bottle",
@@ -225,14 +233,6 @@
     "items": [
       "The default bottle is slimmer, with no brand on it",
       "It shows on every product without its own shape"
-    ]
-  },
-  {
-    "build": "20261230-133000",
-    "items": [
-      "Own bottle shapes: Triage Vodka, Blood Orange, Vanilla",
-      "Also Nino Ardevi Prosecco and Phillips Triple Sec",
-      "Pick them on the product, under Bottle"
     ]
   }
 ]
