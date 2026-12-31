@@ -2308,6 +2308,11 @@ la gota de cera, en Elijah Craig el borde es el del vidrio y no el del halo mora
 Ketel One las letras en relieve del cuello no hacen bultos en el contorno. Dad's Hat
 no va: Axel la quiere con el contorno redondo de hoy y más detalle en la etiqueta.
 
+La tanda 31, rehechas también: Meiomi, Casa Noble, Lunazul, Baileys, Aperol, Empress,
+Captain Morgan, Jameson, Buffalo Trace y Tanqueray. **Antes de cambiar un contorno, ver
+que la foto sea de la botella de hoy**: la de Dad's Hat que salió primero era la vieja, la
+cuadrada, y la suya es redonda. Una orla que se repite se calca de un lado y se refleja.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full

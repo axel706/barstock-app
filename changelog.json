@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-133400",
+    "items": [
+      "Finer drawings: Meiomi, Baileys, Aperol, Empress",
+      "Casa Noble, Lunazul, Captain Morgan, Jameson",
+      "Buffalo Trace and Tanqueray"
+    ]
+  },
+  {
     "build": "20261231-132640",
     "items": [
       "What’s in season? shows only what rises this month",
@@ -219,13 +227,6 @@
     "items": [
       "Orders: the vendor PDF shows the order number again",
       "The number is also in the email subject and the JPG"
-    ]
-  },
-  {
-    "build": "20261228-123927",
-    "items": [
-      "Counts: export every pour test as a PDF",
-      "Every test is in it, with or without a result"
     ]
   }
 ]
