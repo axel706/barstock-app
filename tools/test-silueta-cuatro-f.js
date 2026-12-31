@@ -44,7 +44,7 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['basil_hayden', 'Basil Hayden', 3.81, 0.688],
   ['skrewball', 'Skrewball', 3.37, 0.75],
-  ['malibu', 'Malibu', 3.51, 0.74],
+  ['malibu', 'Malibu', 3.489, 0.74],
   ['dewars', "Dewar's", 4.09, 0.78]
 ];
 

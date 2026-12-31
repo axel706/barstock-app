@@ -70,7 +70,7 @@ console.log('\npor nombre');
   const A = window.BarStockBottleAssign;
   for (const [n, c, k] of [['Johnnie Walker Red Label', 'Whiskey & Bourbon', 'red_label'],
                            ['JW Red Label', 'Whiskey & Bourbon', 'red_label'],
-                           ['Johnnie Walker Black Label', 'Whiskey & Bourbon', 'whiskey'],
+                           ['Johnnie Walker Black Label', 'Whiskey & Bourbon', 'black_label'],
                            ["Dad's Hat Pennsylvania Rye", 'Whiskey & Bourbon', 'dads_hat'],
                            ['Cointreau', 'Liqueur', 'cointreau'],
                            ['Cointreau 1L', 'Liqueur', 'cointreau'],

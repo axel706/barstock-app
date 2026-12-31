@@ -2337,6 +2337,12 @@ Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono n
 calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
 llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
 
+La tanda 35: RumChata, Bacardí, Absolut, Malibu, Courvoisier, Michter's, Tullamore,
+Stateside, St-Germain, Nikka Coffey y Smith & Hook, rehechas también; y dos nuevas,
+Johnnie Walker Black Label (`black_label`) y Gold Label Reserve (`gold_label`), que
+llevaban la de Red Label: la regla las separa por el color, y Double Black y Blue siguen
+sin forma propia.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2367,16 +2373,17 @@ vidrio.
      de las rehechas, `jack_daniels`, por su cúpula;
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
-     de las rehechas, `patron`, `disaronno` y `angels_envy`.
+     de las rehechas, `patron`, `disaronno` y `angels_envy`;
+     de las rehechas, `courvoisier`, `stateside`, `st_germain`, y `gold_label`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
      licor y vidrio claros sin línea que se vea (`patron`, `beefeater`,
-     `v360`, `revivalist`, `stateside`, `nikka_coffey`), vidrio oscuro,
+     `v360`, `revivalist`), vidrio oscuro,
      opaco o esmerilado (`domaine_canton`, `don_julio`, `don_julio_blanco`, `don_julio_anejo`,
      `montenegro`, `grey_goose`, `belvedere`, `hendricks`, `nolets`,
      `milagro`), y las que la foto es de otra versión de la botella
-     (`chivas`, `courvoisier`, `disaronno`). Se resuelven con una foto suya
+     (`chivas`). Se resuelven con una foto suya
      del fondo.
    Prueba: `test-silueta-base`.
 
@@ -2405,7 +2412,7 @@ con `base`:
      `cakebread`, `butter`, `j_moreau`, `villa_brici`, `canal_grando`,
      `canyon_oaks_chardonnay`, `canyon_road_chardonnay`, `luccio`, `fleur_de_mer`,
      `san_angelo`, `french_blue`, `santa_margherita`, `wycliff` y `la_crema_rose`; y de los
-     licores, `basil_hayden` y `ej_vs`.
+     licores, `basil_hayden`, `ej_vs`, `bacardi`, `michters` y `nikka_coffey`.
    - Los niveles guardados no se tocan. Prueba: `test-silueta-base`.
 
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el

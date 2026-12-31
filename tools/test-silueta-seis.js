@@ -45,7 +45,7 @@ const E = [
   ['v360', '360', 4.208, 0.735],
   ['frangelico', 'Frangelico', 3.38, 0.83],
   ['st_elder', 'St. Elder', 4.056, 0.791],
-  ['st_germain', 'St-Germain', 3.78, 0.84],
+  ['st_germain', 'St-Germain', 3.783, 0.84],
   ['mozart', 'Mozart', 1.405, 0.66]
 ];
 
@@ -75,8 +75,8 @@ console.log('\nSt-Germain: el detalle que se comian los puntos parejos');
 {
   const P = B.PROFILES.st_germain;
   prueba('mas puntos que los 34 de siempre', !!P && P.p.length > 45, P && P.p.length);
-  prueba('el pellizco del cuello, mas angosto que la tapa', r('st_germain', 0.877) < 0.37 && r('st_germain', 0.95) > 0.43,
-    r('st_germain', 0.877).toFixed(3) + ' vs ' + r('st_germain', 0.95).toFixed(3));
+  prueba('el pellizco del cuello, mas angosto que la tapa', r('st_germain', 0.885) < 0.41 && r('st_germain', 0.95) > 0.43,
+    r('st_germain', 0.885).toFixed(3) + ' vs ' + r('st_germain', 0.95).toFixed(3));
   prueba('el hombro en corona, al 75 %', r('st_germain', 0.755) > 0.98 && r('st_germain', 0.72) < r('st_germain', 0.755) && r('st_germain', 0.8) < 0.94,
     [0.72, 0.755, 0.8].map(y => r('st_germain', y).toFixed(3)).join(' '));
   prueba('la cintura, mas angosta que el pie', r('st_germain', 0.35) < r('st_germain', 0.03) - 0.05,

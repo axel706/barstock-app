@@ -138,8 +138,11 @@
     [/\boban\b/i,                                   'oban'],
     [/\bboulard\b(?![\s\S]*\bxo\b)/i,              'boulard'],
     // Red Label, Dad's Hat y Balvenie caian en la de whiskey; Cointreau en
-    // liqueur_slim. De Johnnie Walker solo el Red Label, que es el que se
-    // midio: Black, Blue y los demas no se han comprobado.
+    // liqueur_slim. De Johnnie Walker, el Red, el Black de 12 y el Gold
+    // Reserve, cada uno con su etiqueta: Double Black, Blue y los demas no se
+    // han medido.
+    [/\b(?:johnnie\s*walker|jw)\b(?![\s\S]*\bdouble\b)[\s\S]*\bblack\b/i, 'black_label'],
+    [/\b(?:johnnie\s*walker|jw)\b[\s\S]*\bgold\b/i, 'gold_label'],
     [/\bjohnnie\s*walker\b[\s\S]*\bred\b|\bred\s*label\b/i, 'red_label'],
     [/\bdad'?s\s*hat\b/i,                          'dads_hat'],
     [/\bcointreau\b/i,                              'cointreau'],

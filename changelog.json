@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-150000",
+    "items": [
+      "Black Label and Gold Label have their own bottles",
+      "Finer drawings: Bacardí, Absolut, Malibu, RumChata",
+      "Michter’s, Tullamore, Stateside, Nikka and four more"
+    ]
+  },
+  {
     "build": "20261231-143200",
     "items": [
       "Finer drawings: Crown Royal, Red Label, Patrón",
@@ -223,14 +231,6 @@
       "Do we have answers a lot more: best sellers, prices, counts",
       "Also how much to order, spending, recipes, parties, Trends",
       "Try “What came up short in the last count?”"
-    ]
-  },
-  {
-    "build": "20261230-012500",
-    "items": [
-      "Do we have: ask it questions, in English or Spanish",
-      "Try “How much Tito’s did we sell last week?”",
-      "What is running out, last orders and what is arriving"
     ]
   }
 ]

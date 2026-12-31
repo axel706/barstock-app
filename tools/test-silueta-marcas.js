@@ -70,7 +70,7 @@ const TANDA2 = ['grey_goose', 'ketel_one', 'captain_morgan', 'malibu', 'cointrea
 const TANDA3 = ['casa_noble', 'glenfiddich', 'chivas', 'monkey_shoulder', 'ciroc', 'empress', 'buchanans', 'tullamore', 'blantons'];
 // Las tandas 4 y 5, calcadas: también tienen que estar bien formadas.
 const TANDA4 = ['oban', 'boulard', 'balvenie', 'michters', 'skrewball', 'bols', 'two_gingers', 'dads_hat', 'whistlepig'];
-const TANDA5 = ['frangelico', 'st_germain', 'mozart', 'averna', 'blade_and_bow', 'don_julio_anejo', 'nikka_coffey', 'jura', 'drambuie'];
+const TANDA5 = ['frangelico', 'st_germain', 'mozart', 'averna', 'blade_and_bow', 'don_julio_anejo', 'jura', 'drambuie'];
 const TANDA6 = ['v360', 'carlo_rossi', 'bluecoat', 'botanist'];
 const TANDA7 = ['belvedere', 'st_elder', 'macallan'];
 for (const k of ['woodford', 'elijah_craig', 'basil_hayden'].concat(TANDA1, TANDA2, TANDA3, TANDA4, TANDA5, TANDA6, TANDA7)) {
@@ -226,7 +226,7 @@ console.log('\ntanda 3, revisada: lo grande y lo irregular');
     chv.some(m => m.arco[0] < 0 && m.arco[1] < 0) && chv.some(m => m.arco[0] > 0.1));
   prueba('Chivas: ningún rectángulo tapa la etiqueta entera', !M('chivas').some(m => m.tipo === 'etiqueta' && !m.arco && !m.forma && m.y[1] - m.y[0] > 0.2));
   prueba('Tullamore: TULLAMORE / HEART of IRELAND, debajo de la etiqueta',
-    M('tullamore').filter(m => m.tipo === 'texto' && m.y[1] < 0.24).length === 2);
+    M('tullamore').filter(m => m.tipo === 'dibujo' && Math.max(...m.puntos.map(q => q[1])) < 0.24).length >= 24);
 }
 
 console.log('\ntanda 4: calcada (Axel, 2026-11-24: "calcarlas")');
@@ -313,7 +313,7 @@ console.log('\ntanda 5: calcada, y lo que envuelve llega al borde');
   // cordón de Frangelico) llega de borde a borde: sus lados pasan del
   // borde y la silueta lo recorta (Axel, sobre WhistlePig: "debe envolver
   // la botella, no cortarse").
-  const ENVUELVEN = ['frangelico', 'averna', 'blade_and_bow', 'don_julio_anejo', 'nikka_coffey', 'jura', 'drambuie'];
+  const ENVUELVEN = ['frangelico', 'averna', 'blade_and_bow', 'don_julio_anejo', 'jura', 'drambuie'];
   for (const k of ENVUELVEN) {
     const ms = (B.PROFILES[k] && B.PROFILES[k].marcas) || [];
     prueba(k + ': lo que envuelve llega al borde por los dos lados', ms.some(m => m.tipo === 'dibujo' &&
@@ -467,8 +467,9 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   // distribución es la misma en todos los sabores. ABSOLUT y el sabor, los
   // dos renglones grandes, uno encima del otro.
   const ab = (B.PROFILES.absolut.marcas || []).filter(m => m.tipo === 'texto').sort((a, b) => b.y[0] - a.y[0]);
-  prueba('Absolut: sus marcas, con ABSOLUT y el sabor arriba, los dos grandes', ab.length >= 6 && ab[0].y[1] - ab[0].y[0] > 0.05 && ab[1].y[1] - ab[1].y[0] > 0.05 && ab[1].y[1] <= ab[0].y[0],
-    ab.slice(0, 2).map(m => m.y.join('–')).join(' / '));
+  const abG = ab.filter(m => m.y[1] - m.y[0] > 0.05), abD = (B.PROFILES.absolut.marcas || []).filter(m => m.tipo === 'dibujo' && Math.max(...m.puntos.map(q => q[1])) - Math.min(...m.puntos.map(q => q[1])) > 0.055 && Math.min(...m.puntos.map(q => q[1])) > 0.53 && Math.max(...m.puntos.map(q => q[1])) < 0.63);
+  prueba('Absolut: ABSOLUT calcado y el sabor debajo, en bloque, los dos grandes', abG.length === 1 && abD.length >= 7 && abG[0].y[1] < 0.55,
+    abG.map(m => m.y.join('–')).join(' / ') + ' ' + abD.length);
   // Las reglas de nombre dan su silueta a un producto nuevo.
   global.window.BarStockBottleProfiles = B;
   if (!global.window.BarStockBottleAssign) new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/bottle-assign.js'), 'utf8'))();
@@ -748,10 +749,11 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   const textos = (k) => Mk(k).filter(m => m.tipo === 'texto');
   // Smith & Hook no tiene etiqueta de papel: lo impreso en el vidrio va en
   // un círculo, SMITH por arriba (∩) y HOOK por abajo (∪).
-  const smith = textos('smith_hook').find(m => m.y[0] > 0.53 && m.y[1] < 0.57);
-  const hook = textos('smith_hook').find(m => m.y[0] > 0.46 && m.y[1] < 0.5);
-  prueba('Smith & Hook: SMITH en arco hacia arriba y HOOK hacia abajo', !!smith && !!hook && smith.arco > 0 && hook.arco < 0,
-    JSON.stringify([smith && smith.arco, hook && hook.arco]));
+  const letras = (a, b) => Mk('smith_hook').filter(m => m.tipo === 'dibujo' && m.puntos.length > 4 && m.puntos.every(q => q[1] > a && q[1] < b && Math.abs(q[0]) < 0.6))
+    .map(m => { const c = (i) => m.puntos.map(q => q[i]), f = (v) => (Math.min(...v) + Math.max(...v)) / 2; return [Math.abs(f(c(0))), f(c(1))]; }).sort((p, q) => p[0] - q[0]);
+  const smith = letras(0.485, 0.54), hook = letras(0.39, 0.452);
+  prueba('Smith & Hook: SMITH en arco hacia arriba y HOOK hacia abajo', smith.length >= 4 && hook.length >= 3 && smith[0][1] > smith[smith.length - 1][1] && hook[0][1] < hook[hook.length - 1][1],
+    JSON.stringify([smith, hook]));
   // WILLIAM y HILL se miden aparte (anchos de letra muy distintos) en el
   // MISMO renglón.
   const wh = textos('william_hill').filter(m => m.renglones[0].palabras.length === 1 && m.y[0] > 0.28 && m.y[1] < 0.32 && m.renglones[0].g > 0.02);
@@ -1259,7 +1261,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos', 'crown_royal', 'red_label', 'patron', 'cointreau', 'kahlua', 'bluecoat', 'disaronno', 'lillet', 'campari', 'angels_envy'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos', 'crown_royal', 'red_label', 'patron', 'cointreau', 'kahlua', 'bluecoat', 'disaronno', 'lillet', 'campari', 'angels_envy', 'rumchata', 'bacardi', 'absolut', 'malibu', 'courvoisier', 'michters', 'tullamore', 'stateside', 'st_germain', 'nikka_coffey', 'smith_hook', 'black_label', 'gold_label'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);
@@ -1267,11 +1269,14 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     const c = Array.from({ length: 81 }, (_, i) => B.radiusAt(k, 0.05 + i * 0.005)); let vueltas = 0, d = 0;
     for (let i = 1; i < c.length; i++) { const q = c[i] - c[i - 1]; if (Math.abs(q) > 0.0015) { if (d && Math.sign(q) !== d) vueltas++; d = Math.sign(q); } }
     // Mozart tiene tres de verdad: el labio del pie, la cintura y la bola. Patrón,
-    // cuatro: su vidrio va ondulado a mano, y así era ya el de antes.
-    prueba(k + ': el cuerpo no tiene ondas', vueltas <= ({ mozart: 3, patron: 4 }[k] || 2), vueltas);
+    // cuatro: su vidrio va ondulado a mano, y así era ya el de antes. Stateside,
+    // la canal de su letrero en relieve.
+    prueba(k + ': el cuerpo no tiene ondas', vueltas <= ({ mozart: 3, patron: 4, stateside: 3 }[k] || 2), vueltas);
   }
   const A = global.window.BarStockBottleAssign;
-  for (const [n, k] of [['Smirnoff Vanilla Vodka', 'smirnoff_vanilla'], ['Smirnoff Orange Vodka', 'smirnoff'], ['Smirnoff No. 21 Vodka', 'smirnoff_21']]) prueba('"' + n + '" → ' + k, A.byRules({ item: n }).shape === k, A.byRules({ item: n }).shape);
+  for (const [n, k] of [['Johnnie Walker Black Scotch', 'black_label'], ['Johnnie Walker Gold Label Reserve Blended Scotch', 'gold_label'], ['Johnnie Walker Red Label Blended Scotch', 'red_label'], ['Smirnoff Vanilla Vodka', 'smirnoff_vanilla'], ['Smirnoff Orange Vodka', 'smirnoff'], ['Smirnoff No. 21 Vodka', 'smirnoff_21']]) prueba('"' + n + '" → ' + k, A.byRules({ item: n }).shape === k, A.byRules({ item: n }).shape);
+  // Y lo que lleva otra etiqueta no se las queda.
+  for (const n of ['Johnnie Walker Double Black', 'Johnnie Walker Blue Label', 'Evan Williams Black Label']) prueba('"' + n + '" no va a Red, Black ni Gold', !['red_label', 'black_label', 'gold_label'].includes(A.byRules({ item: n }).shape), A.byRules({ item: n }).shape);
 }
 
 // ── Los dibujos, escritos cortos ───────────────────────────────────────────
