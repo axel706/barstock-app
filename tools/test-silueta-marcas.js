@@ -737,7 +737,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     JSON.stringify([smith && smith.arco, hook && hook.arco]));
   // WILLIAM y HILL se miden aparte (anchos de letra muy distintos) en el
   // MISMO renglón.
-  const wh = textos('william_hill').filter(m => m.y[0] === 0.339);
+  const wh = textos('william_hill').filter(m => m.renglones[0].palabras.length === 1 && m.y[0] > 0.28 && m.y[1] < 0.32 && m.renglones[0].g > 0.02);
   prueba('William Hill: WILLIAM y HILL, dos marcas en el mismo renglón', wh.length === 2, wh.length);
   // La etiqueta de Browne es un panel al frente: sus costados se ven, no
   // da la vuelta (nada pasa de ±0.9).
@@ -915,7 +915,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('Calypso lleva su nombre letra por letra y la pirata calcada', trazados('calypso', 12) >= 7);
   prueba('Fleur de Mer lleva su nombre manuscrito', trazados('fleur_de_mer', 40) >= 3);
   prueba('Line 39 lleva el 39 calcado', trazados('line39', 15) >= 3);
-  prueba('Luccio y Fleur de Mer: el nivel empieza encima del fondo hundido', B.PROFILES.luccio.base[0] > 0.1 && B.PROFILES.fleur_de_mer.base[0] > 0.09 && B.floorOf('luccio') > 0.01 && B.floorOf('fleur_de_mer') > 0.01);
+  prueba('Luccio y Fleur de Mer: el vino rodea su fondo hundido', B.PROFILES.luccio.hueco > 0.1 && B.PROFILES.fleur_de_mer.hueco > 0.09 && !B.floorOf('luccio') && !B.floorOf('fleur_de_mer'));
   prueba('la garrafa de Taylor es más ancha que una de 750', B.PROFILES.taylor_sherry.asp < 2.3);
 }
 
@@ -953,7 +953,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba("Bentley's lleva su nombre de pie", B.PROFILES.bentleys_peach.marcas.some(m => m.tipo === 'texto' && m.rot === 90));
   prueba('los dos Pucker llevan su nombre manuscrito', trazados('dekuyper_apple', 30) >= 3 && trazados('dekuyper_watermelon', 30) >= 3);
   prueba('el San Angelo lleva su nombre manuscrito dos veces, en la etiqueta y en la capsula', trazados('san_angelo', 40) >= 4);
-  prueba('San Angelo: el nivel empieza encima del fondo hundido', B.PROFILES.san_angelo.base[0] > 0.09 && B.floorOf('san_angelo') > 0.01);
+  prueba('San Angelo: el vino rodea su fondo hundido', B.PROFILES.san_angelo.hueco > 0.09 && !B.floorOf('san_angelo'));
   prueba('el Pucker de sandia es la botella de 750, mas chaparra que la de litro', B.PROFILES.dekuyper_watermelon.asp < B.PROFILES.dekuyper_apple.asp);
 }
 
@@ -1065,7 +1065,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     ['French Blue Bordeaux Rosé', 'french_blue'], ['Penny Island Chardonnay', 'penny_island']]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
   const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
   prueba('las doce llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
-  prueba('los dos fondos hundidos que se ven empiezan su nivel encima del fondo', ['santa_margherita', 'french_blue'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
+  prueba('en los dos fondos hundidos que se ven, el vino los rodea', ['santa_margherita', 'french_blue'].every(k => B.PROFILES[k].hueco > 0.05 && !B.floorOf(k)));
 }
 
 // ── Tanda 23 (2026-12-31): nueve de Will's & Bill's ──
@@ -1098,7 +1098,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   for (const [n, k] of [["Resurgent Rye", "resurgent"], ["DeKuyper Melon Liqueur", "midori"], ["Saint Cosme Gigondas", "saint_cosme"], ["Canadian Club 1858", "canadian_club"], ["Canadian Club 100% Rye", "canadian_club"], ["Montenegro Amaro", "nonino"], ["Wycliff Brut Rose", "wycliff"], ["Martini & Rossi Asti", "martini_rosso"], ["Cinzano Dry Vermouth", "martini_dry"], ["Gosling's Gold Seal Rum", "goslings"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
   const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
   prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
-  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["resurgent", "canadian_club", "nonino", "wycliff"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
+  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["resurgent", "canadian_club", "nonino"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
 }
 
 // ── Tanda 24 (2026-12-31): once de Will's & Bill's ──
@@ -1196,7 +1196,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   for (const [n, k] of [["La Crema Pinot Noir", "la_crema_rose"], ["Liberty Creek Cabernet", "liberty_creek"], ["Rutherford Hill Merlot", "rutherford_ranch"], ["Rutherford Ranch Cabernet Sauvignon", "rutherford_ranch"], ["Clos du Val Chardonnay", "clos_du_val"], ["Clos du Bois Merlot", "clos_du_val"], ["Northbound Bourbon", "northbound_rye"], ["Northbound Rye 750ml", "northbound_rye"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
   const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
   prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
-  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["la_crema_rose", "northbound_rye"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
+  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["northbound_rye"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
 }
 
 // ── Tanda 27 (2026-12-31): Windsor, Faber y Crown Russe, rehechas ──
@@ -1242,7 +1242,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);

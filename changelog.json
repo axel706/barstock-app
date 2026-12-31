@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-121500",
+    "items": [
+      "Wine: the hollow in the bottom now has wine around it",
+      "Levels near the bottom read a little lower",
+      "William Hill, drawn with more detail"
+    ]
+  },
+  {
     "build": "20261231-121000",
     "items": [
       "Finer bottle drawings: Tito's, Whitehaven, Kentucky Tavern",
@@ -222,14 +230,6 @@
       "Last week vs this order counts the whole bar",
       "On hand matches On the shelf on Home",
       "Used and ordered count every vendor too"
-    ]
-  },
-  {
-    "build": "20261227-140850",
-    "items": [
-      "Last week vs this order shows what is left now",
-      "On hand is the same number as Inventory, sales taken off",
-      "Orders say when suggestions are less precise"
     ]
   }
 ]

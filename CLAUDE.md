@@ -2291,7 +2291,7 @@ Bulleit y Kentucky Tavern, la de 1 L), con los nudos unidos por una curva sin re
 las marcas pasan de unas 11 a 40 o más: la cápsula o la tapa, los sellos, los dibujos y la
 letra chica. La tanda 29: Whitehaven, Tito's, Kentucky Tavern, Smirnoff No. 21 y su
 vainilla (`smirnoff_vanilla`), Jasci, Carlo Rossi, Bulleit, Grey Goose y Daou. William
-Hill no va: Axel la dejó fuera ("destapa un problema"), y sigue la de antes.
+Hill va aparte, con su fondo hundido (abajo).
 `smirnoff`, la compartida, sigue sin marcas. Prueba: el grupo `REHECHAS` de
 `test-silueta-marcas`.
 
@@ -2315,16 +2315,12 @@ vidrio.
    - La llevan, medidas en foto: `eagle_rare`, `eh_taylor`, `dads_hat`,
      `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,
      `whistlepig`, `botanist`, `blade_and_bow`, `ciroc`, `casa_noble`, `toki`,
-     `glenfiddich` y `elijah_craig`; de la tanda 18, `luccio` y
-     `fleur_de_mer`, por el fondo hundido; de la 19, `san_angelo`, por lo mismo; de
-     la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
+     `glenfiddich` y `elijah_craig`; de la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
      `luxardo_cherry_gin`; de la 21, `grande_absente` (la cúpula),
-     `pink_whitney` y `new_amsterdam_mango`; de la 22, `santa_margherita` y
-     `french_blue`, por el fondo hundido;
-     de la tanda 23, `resurgent`,
-     `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido;
+     `pink_whitney` y `new_amsterdam_mango`; de la 23, `resurgent`,
+     `canadian_club` y `nonino`;
      de la tanda 24, `planteray`, por su domo;
-     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`.
+     de la tanda 26, `northbound_rye`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
@@ -2336,6 +2332,33 @@ vidrio.
      (`chivas`, `courvoisier`, `disaronno`). Se resuelven con una foto suya
      del fondo.
    Prueba: `test-silueta-base`.
+
+**El fondo hundido del vino** (Axel, 2026-12-31, con William Hill: "ese bump al fondo
+reduce el volumen de líquido al fondo de la botella pero tiene líquido alrededor… en el
+dibujo debería estar ahí pero no verse negro"; y confirmó: "Sí, es eso"). NO es vidrio
+macizo: el fondo sube hacia adentro y el vino lo rodea como un anillo, también por
+delante. `hueco: alto` en el perfil (hasta dónde sube, como parte del alto), y nunca junto
+con `base`:
+   - **El dibujo**: el licor llega a la base y cubre el cono; éste es sólo su línea
+     (`baseFor`), al nivel que sea. Nada negro ahí. La línea la pone la app: no va además
+     en `marcas`.
+   - **La cuenta** (`volumeTo`): el cero es la base, y a cada altura se quita el cono, un
+     domo en parábola con la boca de tres cuartos del ancho. En la foto el cono llega de
+     pared a pared porque el vino aumenta 1.33 veces lo que tiene dentro.
+   - **Vidrio macizo o hueco**: si a través de esa zona se ve el color del licor, es
+     hueco (`hueco`); si se ve clara, sin color, es vidrio (`base`: Dad's Hat, Elijah
+     Craig).
+   - Se mide en la foto de la botella: el borde de arriba del cono, o la curva de sus dos
+     lados cuando la etiqueta tapa la punta. **Si la foto no lo deja ver, no se inventa**
+     (vidrio oscuro: `daou`, `jasci`, `argiano_nc`, `browne`, `cadrans`, `gabbiano`,
+     `line39`, `proverb`, `clos_du_val`, `john_sloat`, `glassblower`, `penny_island`,
+     `saint_cosme`, `brancaia_tre`, `red_schooner`, `aviary`, `high_note`, y los
+     espumosos `nino_ardevi`, `roederer`, `laurent_perrier` y `canal_grando_prosecco`).
+   - Lo llevan `william_hill`, `whitehaven`, `laboure_roi`, `mirabeau`, `crossbarn`,
+     `cakebread`, `butter`, `j_moreau`, `villa_brici`, `canal_grando`,
+     `canyon_oaks_chardonnay`, `canyon_road_chardonnay`, `luccio`, `fleur_de_mer`,
+     `san_angelo`, `french_blue`, `santa_margherita`, `wycliff` y `la_crema_rose`.
+   - Los niveles guardados no se tocan. Prueba: `test-silueta-base`.
 
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
 2026-12-30 el vidrio de Phillips Triple Sec, literal y SIN marcas (Axel: "el
