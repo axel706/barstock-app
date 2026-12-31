@@ -68,7 +68,7 @@
     // con la regla de abajo primero, se quedaba en liqueur_cream. El
     // apostrofo puede ser el tipografico (asi lo trae el escaner, ver
     // test-escaner-huerfano).
-    [/\bbailey['’]?s\b/i,                            'baileys'],
+    [/\bbailey['’]?s\b(?![\s\S]*\bchocolate\b)/i, 'baileys'],
     // RumChata tiene su silueta desde la tanda 12 (2026-12-10).
     [/\brum\s*chata\b/i,                          'rumchata'],
     [/\b(rumchata|cream liqueur)\b/i,             'liqueur_cream'],
@@ -102,7 +102,7 @@
     // Antes que la regla de "burgundy" de mas abajo: "Carlo Rossi
     // Burgundy" es un garrafon, y esa regla le ponia la botella de vino
     // de 750 ml, que convierte mal un nivel en mililitros.
-    [/\bcarlo\s*rossi\b/i,                          'carlo_rossi'],
+    [/\bcarlo\s*ross[iy]\b/i,                          'carlo_rossi'],
     // Los Smirnoff, sabores incluidos, comparten botella. Smirnoff Ice y
     // los seltzers NO: van en botellin o lata y se cuentan enteros; sin la
     // excepcion esta regla les ponia un nivel que nunca tienen.
@@ -397,6 +397,56 @@
     [/\bbutter\b(?=[\s\S]*\bchardonnay\b)/i, 'butter'],
     [/\bfrench\s*blue\b(?=[\s\S]*\bsauvignon\s*blanc\b)/i, 'french_blue'],
     [/\bpenny\s*island\b(?=[\s\S]*\bpinot\s*noir\b)/i, 'penny_island'],
+
+    // La tanda 23 (2026-12-31), nueve de Will's & Bill's. De cada marca, solo lo que
+    // se midio. "Canadian Club Canadian Whisky" es como se llama en su inventario la
+    // de 15 anos en jerez: lo dice su codigo de barras. Los Martini, los de 2025.
+    [/\bresurgent\b(?=[\s\S]*\bbourbon\b)/i, 'resurgent'],
+    [/\bmidori\b/i, 'midori'],
+    [/\b(saint|st)\W*cosme\b(?=[\s\S]*\bdu\W*rh[oô]ne\b)(?![\s\S]*\b(blanc|white|villages?)\b)/i, 'saint_cosme'],
+    [/\bcanadian\s*club\b(?=[\s\S]*(\b15\s*(y|yr|yrs|year|years)?\b|\bsherry\b)|\s+canadian\s+whisk(e)?y\s*$)/i, 'canadian_club'],
+    [/\bnonino\b(?=[\s\S]*\bamaro\b)|\bamaro\s*nonino\b/i, 'nonino'],
+    [/\bwyc?k?liff?e?\b(?=[\s\S]*\bbrut\b)(?![\s\S]*\bros[eé])/i, 'wycliff'],
+    [/\bmartini\W*(and|e|y)?\s*rossi\b(?=[\s\S]*\b(sweet|rosso)\b)/i, 'martini_rosso'],
+    [/\bmartini\W*(and|e|y)?\s*rossi\b(?=[\s\S]*\bdry\b)/i, 'martini_dry'],
+    [/\bgosling\W*s?\b(?=[\s\S]*\bblack\s*seal\b)(?![\s\S]*\b151\b)/i, 'goslings'],
+
+    // La tanda 24 (2026-12-31), casi todas de Will's & Bill's. "Planteray", a
+    // secas, es la Barbados 5 Year: lo dice su codigo de barras.
+    [/\bbrancaia\b(?=[\s\S]*\btre\b)/i, 'brancaia_tre'],
+    [/\brevivalist\b(?=[\s\S]*\bgarden\b)/i, 'revivalist_garden'],
+    [/\bcarolans?\b(?![\s\S]*\b(caramel|coffee|peanut|chocolate)\b)/i, 'carolans'],
+    [/\b(mr\.?|old\s*mr\.?)\s*boston\b(?=[\s\S]*\bpeach\b)/i, 'mr_boston_peach'],
+    [/\bbutter\s*shots?\b/i, 'dekuyper_buttershots'],
+    [/\brumple\s*min[zt]e\b(?![\s\S]*\b(cinnamon|berry|lime|starry)\b)/i, 'rumple_minze'],
+    [/\bplanteray\b(?=\s*$|[\s\S]*\b(barbados|5\s*(y|yr|yrs|year|years))\b)(?![\s\S]*\b(xo|20th|pineapple|dark|3\s*stars?)\b)/i, 'planteray'],
+    [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\b(blueb\w*|bluber\w*)\b)/i, 'stoli_blueberry'],
+    [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\b(oh?ranj|orange)\b)/i, 'stoli_ohranj'],
+    [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\bvanil\w*\b)/i, 'stoli_vanil'],
+    [/\bbailey['’]?s\b(?=[\s\S]*\bchocolate\b)/i, 'baileys_chocolate'],
+
+    // La tanda 25 (2026-12-31), las de Crown que estan en cero. "Casillo", como
+    // esta escrita en Crown, es Castillo; "H Walker", Hiram Walker.
+    [/\b(mr\.?|old\s*mr\.?)\s*boston\b(?=[\s\S]*\bamaretto\b)/i, 'mr_boston_amaretto'],
+    [/\b(mr\.?|old\s*mr\.?)\s*boston\b(?=[\s\S]*\b(sour\s*)?apple\b)/i, 'mr_boston_sour_apple'],
+    [/\beffen\b(?=[\s\S]*\borange\b)/i, 'effen_blood_orange'],
+    [/\bpinnacle\b(?=[\s\S]*\bcaramel\b)/i, 'pinnacle_salted_caramel'],
+    [/\b(hiram|h\.?)\s*walker\b(?=[\s\S]*\bamaretto\b)/i, 'hiram_walker_amaretto'],
+    [/\bkapali\b/i, 'kapali'],
+    [/\btribuno\b(?=[\s\S]*\bdry\b)/i, 'tribuno_dry'],
+    [/\btribuno\b(?=[\s\S]*\b(sweet|rosso)\b)/i, 'tribuno_sweet'],
+    [/\bcast?illo\b(?=[\s\S]*\brum\b)(?![\s\S]*\b(gold|spiced)\b)/i, 'castillo'],
+
+    // La tanda 26 (2026-12-31): los vinos que faltaban, y cuatro sin foto exacta
+    // (Clos du Val The District, Villa Brici 1.5 L, Northbound y Whatever de 1 L).
+    [/\bla\s*crema\b(?=[\s\S]*\bros[eé](?![a-z]))/i, 'la_crema_rose'],
+    [/\bliberty\s*creek\b(?=[\s\S]*\bpinot\s*gri(gio|s)\b)/i, 'liberty_creek'],
+    [/\brhiannon\b/i, 'rhiannon'],
+    [/\brutherford\s*ranch\b(?=[\s\S]*\bmerlot\b)/i, 'rutherford_ranch'],
+    [/\bclos\s*du\s*val\b(?![\s\S]*\b(chardonnay|pinot|merlot|ros[eé])(?![a-z]))/i, 'clos_du_val'],
+    [/\bvilla\s*brici\b/i, 'villa_brici'],
+    [/\bnorthbound\b(?=[\s\S]*\brye\b)(?![\s\S]*\b750)/i, 'northbound_rye'],
+    [/\bwhatever\b(?=[\s\S]*\bvodka\b)/i, 'whatever_vodka'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban

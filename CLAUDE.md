@@ -2230,6 +2230,50 @@ de BUTTER van cada una en su bloque; un nombre en arco, un bloque curvo por pala
 rayas tenues de un mapa se calcan por su eje, no por su contorno. Prueba: el
 grupo de la tanda 22 de `test-silueta-marcas`.
 
+**La tanda 23** (lámina del 2026-12-31): nueve de Will's & Bill's. Resurgent Young
+American Bourbon (`resurgent`), Midori (`midori`), Saint Cosme Côtes du Rhône
+(`saint_cosme`), Canadian Club 15 en jerez (`canadian_club`, la de su código de barras), Amaro Nonino
+Quintessentia (`nonino`), Wycliff Brut (`wycliff`), Martini & Rossi Rosso y Extra
+Dry de 1 L (`martini_rosso` y `martini_dry`, el diseño de 2025: arco y sólo
+"MARTINI") y Goslings Black Seal (`goslings`). Dos hermanas con la misma etiqueta
+comparten una función y sólo cambian su corrimiento y sus renglones; un escudo que
+se repite se calca una vez y se lleva a su otro sitio con `mapa`. Prueba: el grupo
+de la tanda 23 de `test-silueta-marcas`.
+
+**La tanda 24** (lámina del 2026-12-31): once, casi todas de Will's & Bill's.
+Brancaia TRE (`brancaia_tre`), Revivalist Garden Gin (`revivalist_garden`, para la
+de 750 y la de 1 L), Carolans (`carolans`), Mr. Boston Peach de 1 L
+(`mr_boston_peach`), DeKuyper Buttershots (`dekuyper_buttershots`), Rumple Minze
+(`rumple_minze`), Planteray Barbados 5 Year (`planteray`, la de su código de
+barras), Stoli Blueberi, Ohranj y Vanil (`stoli_blueberry`, `stoli_ohranj` y
+`stoli_vanil`) y Baileys Chocolate (`baileys_chocolate`; la regla de `baileys` ya
+no se la lleva). Un nombre en arco de más de medio círculo va como una franja
+curva, no como letras. Si la foto toma la botella desde arriba, el pie se endereza.
+Prueba: el grupo de la tanda 24 de `test-silueta-marcas`.
+
+**La tanda 25** (lámina del 2026-12-31): nueve de Crown, todas en cero ese día.
+Mr. Boston Amaretto y Sour Apple (`mr_boston_amaretto` y `mr_boston_sour_apple`, con
+el sombrero y el sol de la Peach), Effen Blood Orange (`effen_blood_orange`),
+Pinnacle Salted Caramel (`pinnacle_salted_caramel`), Hiram Walker Amaretto
+(`hiram_walker_amaretto`, también "H Walker"), Kapali (`kapali`), Tribuno Dry y Sweet (`tribuno_dry` y
+`tribuno_sweet`) y Castillo Silver (`castillo`, también "Casillo"). Si el vidrio se
+confunde con el fondo de la foto, la silueta se marca a mano sobre los recortes.
+Prueba: el grupo de la tanda 25 de `test-silueta-marcas`.
+
+De la 23 y la 25 no subieron Windsor, Faber ni Crown Russe: Axel vio ondas en el
+contorno de las dos primeras ("es lisa") y la de 1.75 L en la tercera (la suya es de
+1 L). Se rehacen antes de volver a proponerlas.
+
+**La tanda 26** (lámina del 2026-12-31): ocho, las últimas que faltaban en Crown y
+Will's & Bill's. Con su foto: La Crema Monterey Rosé (`la_crema_rose`), Liberty Creek
+Pinot Grigio de 1.5 L (`liberty_creek`), Rhiannon (`rhiannon`) y Rutherford Ranch
+Merlot (`rutherford_ranch`). Sin foto exacta, dichas como suposición en la lámina
+hasta que Axel las confirme: Clos du Val (`clos_du_val`, con la etiqueta del Cabernet
+de hoy), Villa Brici de 1.5 L (`villa_brici`, la de 750 ensanchada al magnum),
+Northbound Rye de 1 L (`northbound_rye`, la de 750 más larga: "es una botella larga")
+y Whatever de 1 L (`whatever_vodka`, su etiqueta registrada sobre el vidrio sin marca).
+Prueba: el grupo de la tanda 26 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2255,7 +2299,11 @@ vidrio.
      la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
      `luxardo_cherry_gin`; de la 21, `grande_absente` (la cúpula),
      `pink_whitney` y `new_amsterdam_mango`; de la 22, `santa_margherita` y
-     `french_blue`, por el fondo hundido.
+     `french_blue`, por el fondo hundido;
+     de la tanda 23, `resurgent`,
+     `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido;
+     de la tanda 24, `planteray`, por su domo;
+     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

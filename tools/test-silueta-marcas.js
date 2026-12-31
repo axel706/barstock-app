@@ -1068,5 +1068,136 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('los dos fondos hundidos que se ven empiezan su nivel encima del fondo', ['santa_margherita', 'french_blue'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
 }
 
+// ── Tanda 23 (2026-12-31): nueve de Will's & Bill's ──
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ["resurgent", "midori", "saint_cosme", "canadian_club", "nonino", "wycliff", "martini_rosso", "martini_dry", "goslings"];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown y en el de Will's & Bill's.
+  const casos = [["Resurgent Young Bourbon", "resurgent"], ["Midori Melon Liqueur", "midori"], ["Saint Cosme Cotes Du Rhone 2020", "saint_cosme"], ["Canadian Club Canadian Whisky", "canadian_club"], ["Nonino Quintessentia Amaro", "nonino"], ["Wycliff Brut California Champagne 750ML", "wycliff"], ["Martini & Rossi Sweet Vermouth", "martini_rosso"], ["Martini Rossi Sweet Vermouth", "martini_rosso"], ["Martini & Rossi xtra dry Vermouth", "martini_dry"], ["Gosling's Black Seal Rum", "goslings"]];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [["Resurgent Rye", "resurgent"], ["DeKuyper Melon Liqueur", "midori"], ["Saint Cosme Gigondas", "saint_cosme"], ["Canadian Club 1858", "canadian_club"], ["Canadian Club 100% Rye", "canadian_club"], ["Montenegro Amaro", "nonino"], ["Wycliff Brut Rose", "wycliff"], ["Martini & Rossi Asti", "martini_rosso"], ["Cinzano Dry Vermouth", "martini_dry"], ["Gosling's Gold Seal Rum", "goslings"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["resurgent", "canadian_club", "nonino", "wycliff"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
+}
+
+// ── Tanda 24 (2026-12-31): once de Will's & Bill's ──
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ["brancaia_tre", "revivalist_garden", "carolans", "mr_boston_peach", "dekuyper_buttershots", "rumple_minze", "planteray", "stoli_blueberry", "stoli_ohranj", "stoli_vanil", "baileys_chocolate"];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown y en el de Will's & Bill's.
+  const casos = [["Brancaia TRE Toscana IGT 2022", "brancaia_tre"], ["Revivalist Garden Gin 1L", "revivalist_garden"], ["Revivalist Garden Gin 750Ml", "revivalist_garden"], ["Carolans Irish Cream", "carolans"], ["Mr Boston Peach Schnapps", "mr_boston_peach"], ["DeKuyper Buttershots Schnapps", "dekuyper_buttershots"], ["Rumple Minze Peppermint Schnapps", "rumple_minze"], ["Planteray", "planteray"], ["Stolichnaya Blueberry Vodka", "stoli_blueberry"], ["Stolichnaya Ohranj Vodka", "stoli_ohranj"], ["Stolichnaya Vanilla Vodka", "stoli_vanil"], ["Bailey's Chocolate Liqueur", "baileys_chocolate"], ["Carlo Rossy Chablins", "carlo_rossi"]];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [["Brancaia Chianti Classico", "brancaia_tre"], ["Revivalist Jalapeno Gin 750mL", "revivalist_garden"], ["Mr Boston Amaretto", "mr_boston_peach"], ["DeKuyper Peachtree Schnapps", "dekuyper_buttershots"], ["Planteray 3 Stars Rum", "planteray"], ["Planteray XO 20th Anniversary", "planteray"], ["Stolichnaya Vodka", "stoli_vanil"], ["Stolishnaya Razberi Vodka", "stoli_ohranj"], ["Bailey's Irish Cream", "baileys_chocolate"], ["Bailey's Chocolate Liqueur", "baileys"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["planteray"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
+}
+
+// ── Tanda 25 (2026-12-31): nueve de Crown que estan en cero ──
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ["mr_boston_amaretto", "mr_boston_sour_apple", "effen_blood_orange", "pinnacle_salted_caramel", "hiram_walker_amaretto", "kapali", "tribuno_dry", "tribuno_sweet", "castillo"];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown y en el de Will's & Bill's.
+  const casos = [["Mr Boston Amaretto", "mr_boston_amaretto"], ["Mr Boston Sour Apple Schnapps", "mr_boston_sour_apple"], ["Effen Blood Orange Vodka", "effen_blood_orange"], ["Pinnacle Salted Caramel Vodka", "pinnacle_salted_caramel"], ["Hiram Walker Amaretto", "hiram_walker_amaretto"], ["H Walker Amaretto", "hiram_walker_amaretto"], ["Kapali Coffee Liqueur", "kapali"], ["Tribuno Dry Vermouth", "tribuno_dry"], ["Tribuno Sweet Vermouth", "tribuno_sweet"], ["Casillo Silver Rum", "castillo"], ["Castillo Silver Rum 1L", "castillo"]];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [["Mr Boston Peach Schnapps", "mr_boston_sour_apple"], ["Mr. Boston Gin", "mr_boston_amaretto"], ["Effen Cucumber Vodka", "effen_blood_orange"], ["Pinnacle Whipped Vodka", "pinnacle_salted_caramel"], ["Hiram Walker Triple Sec", "hiram_walker_amaretto"], ["Johnnie Walker Black", "hiram_walker_amaretto"], ["Tribuno Dry Vermouth", "tribuno_sweet"], ["Castillo Gold Rum", "castillo"], ["Castillo de Molina Cabernet", "castillo"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+}
+
+// ── Tanda 26 (2026-12-31): los vinos que faltaban y las que van sin foto exacta ──
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ["la_crema_rose", "liberty_creek", "rhiannon", "rutherford_ranch", "clos_du_val", "villa_brici", "northbound_rye", "whatever_vodka"];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown y en el de Will's & Bill's.
+  const casos = [["La Crema Monterey Pinot Noir Rose", "la_crema_rose"], ["Liberty Creek Pinot Grigio 1.5L", "liberty_creek"], ["Rhiannon Red Blend", "rhiannon"], ["Rutherford Ranch Merlot", "rutherford_ranch"], ["Cabernet Sauvignon Clos du Val The District", "clos_du_val"], ["Villa Brici Pinot Grigio 1.5L", "villa_brici"], ["Northbound Rye - 1L", "northbound_rye"], ["Whatever Vodka", "whatever_vodka"]];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [["La Crema Pinot Noir", "la_crema_rose"], ["Liberty Creek Cabernet", "liberty_creek"], ["Rutherford Hill Merlot", "rutherford_ranch"], ["Rutherford Ranch Cabernet Sauvignon", "rutherford_ranch"], ["Clos du Val Chardonnay", "clos_du_val"], ["Clos du Bois Merlot", "clos_du_val"], ["Northbound Bourbon", "northbound_rye"], ["Northbound Rye 750ml", "northbound_rye"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+  prueba('los fondos medidos empiezan su nivel encima del vidrio', ["la_crema_rose", "northbound_rye"].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

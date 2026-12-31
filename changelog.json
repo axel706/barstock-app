@@ -1,5 +1,37 @@
 [
   {
+    "build": "20261231-095000",
+    "items": [
+      "Own bottle shapes: La Crema Rosé, Rhiannon, Liberty Creek",
+      "Rutherford Ranch, Clos du Val, Villa Brici 1.5 L",
+      "Also Northbound Rye and Whatever Vodka, both 1 L"
+    ]
+  },
+  {
+    "build": "20261231-022900",
+    "items": [
+      "Own bottle shapes: Mr. Boston Amaretto and Sour Apple",
+      "Effen, Pinnacle, Hiram Walker, Kapali",
+      "Also Tribuno Dry and Sweet, and Castillo rum"
+    ]
+  },
+  {
+    "build": "20261231-021100",
+    "items": [
+      "Own bottle shapes: Carolans, Rumple Minze, Planteray",
+      "Stoli Blueberi, Ohranj and Vanil, Baileys Chocolate",
+      "Also Revivalist Garden, Brancaia, Buttershots, Peach"
+    ]
+  },
+  {
+    "build": "20261231-014900",
+    "items": [
+      "Own bottle shapes: Midori, Goslings, both Martini & Rossi",
+      "Amaro Nonino, Canadian Club 15, Wycliff",
+      "Also Saint Cosme and Resurgent"
+    ]
+  },
+  {
     "build": "20261231-011600",
     "items": [
       "Own bottle shapes: Argiano, Butter, Santa Margherita",
@@ -198,36 +230,6 @@
       "Locations now compares Net sales with last year",
       "Same weekday and same hour, holidays with holidays",
       "If last year isn't loaded, the card says so"
-    ]
-  },
-  {
-    "build": "20261226-145307",
-    "items": [
-      "A product now shows the same suggested order everywhere",
-      "Extra cushion shows even when a product is at its par",
-      "What you already have covers the extras first"
-    ]
-  },
-  {
-    "build": "20261226-145051",
-    "items": [
-      "Toast bottles are right on a phone's first open",
-      "They wait for each bottle's size before adding up"
-    ]
-  },
-  {
-    "build": "20261226-141518",
-    "items": [
-      "TripleSeat screen says when a bar has no numbers yet",
-      "It no longer reads as covered by the usual order"
-    ]
-  },
-  {
-    "build": "20261226-141233",
-    "items": [
-      "Events with a bar that has no numbers yet now say so",
-      "The order shows which bar and how many guests to check",
-      "They no longer read as covered by the usual order"
     ]
   }
 ]
