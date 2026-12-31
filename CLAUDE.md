@@ -2305,20 +2305,23 @@ La tanda 30, rehechas también: Browne, J. Lohr, Ketel One, Elijah Craig,
 Maker's Mark, Hendrick's, Woodford, Bombay y Knob Creek. **La cera, un chorro o el halo
 de la foto no son el vidrio**: en Maker's Mark el borde del cuello va recto por debajo de
 la gota de cera, en Elijah Craig el borde es el del vidrio y no el del halo morado, y en
-Ketel One las letras en relieve del cuello no hacen bultos en el contorno. Dad's Hat
-no va: Axel la quiere con el contorno redondo de hoy y más detalle en la etiqueta.
+Ketel One las letras en relieve del cuello no hacen bultos en el contorno.
 
 La tanda 31, rehechas también: Meiomi, Casa Noble, Lunazul, Baileys, Aperol, Empress,
 Captain Morgan, Jameson, Buffalo Trace y Tanqueray. **Antes de cambiar un contorno, ver
 que la foto sea de la botella de hoy**: la de Dad's Hat que salió primero era la vieja, la
 cuadrada, y la suya es redonda. Una orla que se repite se calca de un lado y se refleja.
 
+Dad's Hat, aparte: Axel la quiso con el contorno redondo que ya tenía y más detalle, y vio
+mal el fondo. **La base se mira de cerca, foto y dibujo juntos, antes de la lámina**: el
+vidrio era un arco de 4 % del alto y en la foto es una sonrisa de 7.5 a 9 %.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
 now, it's not going to be the same"). `base: [centro, orilla]` en el perfil:
 la altura donde acaba el vidrio macizo y empieza el licor, en el eje y en la
-pared. El fondo por dentro es una sonrisa (Eagle Rare) o un arco (Dad's Hat);
+pared. El fondo por dentro es una sonrisa (Eagle Rare) o un arco (Elijah Craig);
 entre los dos números, una parábola. El CERO es lo más bajo de ese piso: de él
 salen la integral (`volumeTo`, `fractionAt`, `heightFor`), el tope del
 arrastre (`floorOf`) y los tres dibujos (`liquidFor` y `baseFor`: conteo,
@@ -2328,7 +2331,7 @@ vidrio.
    - Lo guardado (`last_opens`, `on_hand`, un conteo a medias) es una fracción
      y NO se toca: el mismo 0.30 se dibuja un poco más arriba. A la misma
      altura real la lectura baja (Eagle Rare, de 30 % a 23 %; Dad's Hat, a
-     28 %), así que el primer conteo tras el cambio lee un poco menos en una
+     22 %), así que el primer conteo tras el cambio lee un poco menos en una
      botella abierta que nadie tocó.
    - La llevan, medidas en foto: `eagle_rare`, `eh_taylor`, `dads_hat`,
      `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,

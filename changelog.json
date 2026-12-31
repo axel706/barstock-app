@@ -1,5 +1,11 @@
 [
   {
+    "build": "20261231-133500",
+    "items": [
+      "Dad's Hat: its label and the thick glass at the bottom"
+    ]
+  },
+  {
     "build": "20261231-133400",
     "items": [
       "Finer drawings: Meiomi, Baileys, Aperol, Empress",
@@ -221,14 +227,6 @@
     "items": [
       "Pour·IQ: bottles that never arrived no longer raise pars",
       "Order suggestions use the same corrected usage"
-    ]
-  },
-  {
-    "build": "20261228-011307",
-    "items": [
-      "Orders: last week shows what Toast sold, count night too",
-      "Bottles that never arrived no longer count as used",
-      "Fixing a barcode mid-count keeps each bottle's size"
     ]
   }
 ]
