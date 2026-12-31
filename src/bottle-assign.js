@@ -398,6 +398,21 @@
     [/\bfrench\s*blue\b(?=[\s\S]*\bsauvignon\s*blanc\b)/i, 'french_blue'],
     [/\bpenny\s*island\b(?=[\s\S]*\bpinot\s*noir\b)/i, 'penny_island'],
 
+    // La tanda 23 (2026-12-31), once de Will's & Bill's. De cada marca, solo lo que
+    // se midio. "Canadian Club Canadian Whisky" es como se llama en su inventario la
+    // de 15 anos en jerez: lo dice su codigo de barras. Los Martini, los de 2025.
+    [/\bresurgent\b(?=[\s\S]*\bbourbon\b)/i, 'resurgent'],
+    [/\bwindsor\b(?=[\s\S]*\bcanadian\b)(?![\s\S]*\b(apple|cherry|maple|vanilla)\b)/i, 'windsor'],
+    [/\bmidori\b/i, 'midori'],
+    [/\b(saint|st)\W*cosme\b(?=[\s\S]*\bdu\W*rh[oô]ne\b)(?![\s\S]*\b(blanc|white|villages?)\b)/i, 'saint_cosme'],
+    [/\bfaber\b(?=[\s\S]*\bcura[cç]ao\b)/i, 'faber'],
+    [/\bcanadian\s*club\b(?=[\s\S]*(\b15\s*(y|yr|yrs|year|years)?\b|\bsherry\b)|\s+canadian\s+whisk(e)?y\s*$)/i, 'canadian_club'],
+    [/\bnonino\b(?=[\s\S]*\bamaro\b)|\bamaro\s*nonino\b/i, 'nonino'],
+    [/\bwyc?k?liff?e?\b(?=[\s\S]*\bbrut\b)(?![\s\S]*\bros[eé])/i, 'wycliff'],
+    [/\bmartini\W*(and|e|y)?\s*rossi\b(?=[\s\S]*\b(sweet|rosso)\b)/i, 'martini_rosso'],
+    [/\bmartini\W*(and|e|y)?\s*rossi\b(?=[\s\S]*\bdry\b)/i, 'martini_dry'],
+    [/\bgosling\W*s?\b(?=[\s\S]*\bblack\s*seal\b)(?![\s\S]*\b151\b)/i, 'goslings'],
+
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
     // en esa regla de abajo y se contaban con una botella mas ancha y de

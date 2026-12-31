@@ -2230,6 +2230,17 @@ de BUTTER van cada una en su bloque; un nombre en arco, un bloque curvo por pala
 rayas tenues de un mapa se calcan por su eje, no por su contorno. Prueba: el
 grupo de la tanda 22 de `test-silueta-marcas`.
 
+**La tanda 23** (lámina del 2026-12-31): once de Will's & Bill's. Resurgent Young
+American Bourbon (`resurgent`), Windsor Canadian (`windsor`), Midori (`midori`),
+Saint Cosme Côtes du Rhône (`saint_cosme`), Faber Blue Curaçao (`faber`), Canadian
+Club 15 en jerez (`canadian_club`, la de su código de barras), Amaro Nonino
+Quintessentia (`nonino`), Wycliff Brut (`wycliff`), Martini & Rossi Rosso y Extra
+Dry de 1 L (`martini_rosso` y `martini_dry`, el diseño de 2025: arco y sólo
+"MARTINI") y Goslings Black Seal (`goslings`). Dos hermanas con la misma etiqueta
+comparten una función y sólo cambian su corrimiento y sus renglones; un escudo que
+se repite se calca una vez y se lleva a su otro sitio con `mapa`. Prueba: el grupo
+de la tanda 23 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2255,7 +2266,9 @@ vidrio.
      la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
      `luxardo_cherry_gin`; de la 21, `grande_absente` (la cúpula),
      `pink_whitney` y `new_amsterdam_mango`; de la 22, `santa_margherita` y
-     `french_blue`, por el fondo hundido.
+     `french_blue`, por el fondo hundido;
+     de la tanda 23, `resurgent`,
+     `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
