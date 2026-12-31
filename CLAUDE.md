@@ -2215,13 +2215,12 @@ bloque, con su inclinación. Un vidrio claro sobre una franja oscura se recorta
 a mano, y una foto algo ladeada se endereza antes de medir. Prueba: el grupo de
 la tanda 21 de `test-silueta-marcas`.
 
-**La tanda 22** (lámina del 2026-12-31): las dos de Crown que Axel mandó rehacer
-y once de Will's & Bill's. Argiano Non Confunditur (`argiano_nc`) lleva la
-etiqueta azul de la luna, la de 2022 y 2023, no la gris. Northbound Rye
-(`northbound_rye`) es la de 1 L ("es una botella larga, no bajita"): no hay foto
-de ella, así que va en el único frasco de litro de su destilería, el de su gin,
-con la etiqueta del Rye: es una INFERENCIA, y una foto suya de frente manda. De
-Will's & Bill's: Ca' del Sarto (`ca_del_sarto`), Canal Grando Prosecco
+**La tanda 22** (lámina del 2026-12-31): una de Crown que Axel mandó rehacer y
+once de Will's & Bill's. Argiano Non Confunditur (`argiano_nc`) lleva la
+etiqueta azul de la luna, la de 2022 y 2023, no la gris. Northbound Rye NO va:
+la suya es la de 1 L ("es una botella larga, no bajita"), no hay foto de ella y
+espera una de frente. De Will's &
+Bill's: Ca' del Sarto (`ca_del_sarto`), Canal Grando Prosecco
 (`canal_grando_prosecco`), J. Moreau Le Sans Bois (`j_moreau`), Bentley's Triple
 Sec de 1 L (`bentleys_triple_sec`), Canyon Road Chardonnay de 1.5 L
 (`canyon_road_chardonnay`), John Sloat Cabernet (`john_sloat`), Glassblower

@@ -381,11 +381,10 @@
     [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\bcucumber\b)/i, 'stoli_cucumber'],
     [/\breal\s*mccoy\b(?=[\s\S]*\b3\s*-?\s*(y|yr|yrs|year|years)\b)/i, 'real_mccoy_3'],
     [/\btaaka\b(?=[\s\S]*\bgrape\b)/i, 'taaka_grape'],
-    // La tanda 22 (2026-12-31). Las dos de Crown que Axel mando rehacer y once de
-    // Will's & Bill's. De cada marca, solo la uva que se midio. Canyon Road es la
-    // de 1.5 L (la de 750 es otra botella); J. Moreau, el Chardonnay y no el
-    // Chablis; Northbound, la de 1 L.
-    [/\bnorthbound\b(?=[\s\S]*\brye\b)(?![\s\S]*\b750\b)/i, 'northbound_rye'],
+    // La tanda 22 (2026-12-31). El Argiano de Crown que Axel mando rehacer y once
+    // de Will's & Bill's. De cada marca, solo la uva que se midio. Canyon Road es
+    // la de 1.5 L (la de 750 es otra botella); J. Moreau, el Chardonnay y no el
+    // Chablis.
     [/\bargiano\b(?=[\s\S]*(\bnon\s*confunditur\b|\bnc\b))/i, 'argiano_nc'],
     [/\bca\W*\s*del\s*sarto\b(?=[\s\S]*\bpinot\s*gri(gio|s)\b)/i, 'ca_del_sarto'],
     [/\bcanal\s*grando\b(?=[\s\S]*\bprosecco\b)/i, 'canal_grando_prosecco'],

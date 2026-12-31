@@ -1031,10 +1031,10 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('Pink Whitney y New Amsterdam Mango no son el mismo vidrio', JSON.stringify(B.PROFILES.pink_whitney.p) !== JSON.stringify(B.PROFILES.new_amsterdam_mango.p));
 }
 
-// ── Tanda 22 (2026-12-31): Northbound y Argiano rehechas, y once de Will's & Bill's ──
+// ── Tanda 22 (2026-12-31): Argiano rehecha, y once de Will's & Bill's ──
 {
   const W = 200, H = 260, PAD = 12;
-  const NUEVAS = ['northbound_rye', 'argiano_nc', 'ca_del_sarto', 'canal_grando_prosecco', 'j_moreau', 'bentleys_triple_sec', 'canyon_road_chardonnay', 'john_sloat', 'glassblower', 'santa_margherita', 'butter', 'french_blue', 'penny_island'];
+  const NUEVAS = ['argiano_nc', 'ca_del_sarto', 'canal_grando_prosecco', 'j_moreau', 'bentleys_triple_sec', 'canyon_road_chardonnay', 'john_sloat', 'glassblower', 'santa_margherita', 'butter', 'french_blue', 'penny_island'];
   for (const k of NUEVAS) {
     const P = B.PROFILES[k];
     prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
@@ -1055,16 +1055,16 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   }
   const A = global.window.BarStockBottleAssign;
   // Los nombres tal como están en el inventario de Crown y en el de Will's & Bill's.
-  const casos = [['Northbound Rye - 1L', 'northbound_rye'], ['Argiano Non Confunditur Toscana IGT 2023', 'argiano_nc'], ['Ca’ Del Sarto Pinot Grigio', 'ca_del_sarto'], ['Canal Grando Prosecco Veneto', 'canal_grando_prosecco'], ['J Moreau Chardonnay', 'j_moreau'],
+  const casos = [['Argiano Non Confunditur Toscana IGT 2023', 'argiano_nc'], ['Ca’ Del Sarto Pinot Grigio', 'ca_del_sarto'], ['Canal Grando Prosecco Veneto', 'canal_grando_prosecco'], ['J Moreau Chardonnay', 'j_moreau'],
     ["Bentley's Triple Sec", 'bentleys_triple_sec'], ['Canyon Road Chardonnay 1.5L', 'canyon_road_chardonnay'], ['John Sloat Cabernet Sauvignon Alexander Valley 2022', 'john_sloat'], ['Glass Blower Cabernet Sauvignon Napa Valley 2022', 'glassblower'],
     ['Santa Margherita Pinot Grigio', 'santa_margherita'], ['Jam Cellars Butter Chardonnay', 'butter'], ['French Blue Bordeaux Sauvignon Blanc 2022', 'french_blue'], ['Penny Island Russian River Valley Pinot Noir 2022', 'penny_island']];
   for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
   // Y lo que va en otra botella no se la lleva.
-  for (const [n, k] of [['Northbound Bourbon', 'northbound_rye'], ['Northbound Rye 750 ml', 'northbound_rye'], ['Argiano Brunello di Montalcino', 'argiano_nc'], ['Canal Grando Pinot Grigio', 'canal_grando_prosecco'], ['J. Moreau & Fils Chablis Chardonnay', 'j_moreau'], ["Bentley's Peach Schnapps", 'bentleys_triple_sec'],
+  for (const [n, k] of [['Argiano Brunello di Montalcino', 'argiano_nc'], ['Canal Grando Pinot Grigio', 'canal_grando_prosecco'], ['J. Moreau & Fils Chablis Chardonnay', 'j_moreau'], ["Bentley's Peach Schnapps", 'bentleys_triple_sec'],
     ['Phillips Triple Sec', 'bentleys_triple_sec'], ['Canyon Road Cabernet 1.5L', 'canyon_road_chardonnay'], ['Canyon Oaks Chardonnay 1.5L', 'canyon_road_chardonnay'], ['Santa Margherita Prosecco', 'santa_margherita'], ['DeKuyper Buttershots Schnapps', 'butter'],
     ['French Blue Bordeaux Rosé', 'french_blue'], ['Penny Island Chardonnay', 'penny_island']]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
   const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
-  prueba('las trece llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+  prueba('las doce llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
   prueba('los dos fondos hundidos que se ven empiezan su nivel encima del fondo', ['santa_margherita', 'french_blue'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
 }
 
