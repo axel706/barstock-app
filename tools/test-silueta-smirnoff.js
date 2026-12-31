@@ -40,7 +40,7 @@ prueba('clave smirnoff', !!P);
 prueba('se llama Smirnoff', !!P && P.name === 'Smirnoff', P && P.name);
 prueba('sale en el selector', B.pickable().includes(K));
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 3.93', !!P && P.asp === 3.93, P && P.asp);
+prueba('esbeltez medida, 3.792 (tanda 29)', !!P && P.asp === 3.792, P && P.asp);
 
 console.log('\nconserva su forma');
 if (P) {
@@ -53,7 +53,7 @@ if (P) {
 console.log('\nla linea de llena cubre el hombro');
 if (P) {
   const r = B.radiusAt(K, P.yFull);
-  prueba('al 75 %', P.yFull === 0.75, P.yFull);
+  prueba('al 75.5 %', P.yFull === 0.755, P.yFull);
   prueba('dentro del hombro, no en el cuello', r < 0.95 && r > 0.45, r.toFixed(3));
 }
 
@@ -61,7 +61,7 @@ console.log('\nlos Smirnoff la reciben, los Ice no');
 {
   new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-assign.js'), 'utf8'))();
   const A = window.BarStockBottleAssign;
-  for (const n of ['Smirnoff Vodka', 'Smirnoff Vanilla', 'Smirnoff Raspberry']) {
+  for (const n of ['Smirnoff Vodka', 'Smirnoff Raspberry']) {
     const a = A.byRules({ item: n, category: 'Vodka' });
     prueba(n, a.shape === K, a.shape);
   }

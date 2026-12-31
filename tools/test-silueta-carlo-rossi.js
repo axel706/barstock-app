@@ -48,10 +48,10 @@ prueba('clave carlo_rossi', !!P);
 prueba('se llama Carlo Rossi', !!P && P.name === 'Carlo Rossi', P && P.name);
 prueba('sale en el selector', B.pickable().includes(K));
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida sin el asa, 1.95', !!P && P.asp === 1.95, P && P.asp);
+prueba('esbeltez medida sin el asa, 1.984 (tanda 29)', !!P && P.asp === 1.984, P && P.asp);
 
 console.log('\nla linea de llena, medida en la foto');
-prueba('al 79 %', !!P && P.yFull === 0.79, P && P.yFull);
+prueba('al 78 %, la raya del vino de la foto', !!P && P.yFull === 0.783, P && P.yFull);
 
 console.log('\nel asa se dibuja y no cuenta');
 prueba('asaFor existe', typeof B.asaFor === 'function');

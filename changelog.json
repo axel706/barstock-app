@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-121000",
+    "items": [
+      "Finer bottle drawings: Tito's, Whitehaven, Kentucky Tavern",
+      "Smirnoff, Smirnoff Vanilla, Jasci, Carlo Rossi",
+      "Bulleit, Grey Goose and Daou"
+    ]
+  },
+  {
     "build": "20261231-104700",
     "items": [
       "Smoother bottle shapes: Goslings, both Martini & Rossi",
@@ -222,14 +230,6 @@
       "Last week vs this order shows what is left now",
       "On hand is the same number as Inventory, sales taken off",
       "Orders say when suggestions are less precise"
-    ]
-  },
-  {
-    "build": "20261227-004928",
-    "items": [
-      "One suggested order per product, the same on every screen",
-      "Orders compares last week's use with this order",
-      "Pour·IQ and the par together on the product page"
     ]
   }
 ]

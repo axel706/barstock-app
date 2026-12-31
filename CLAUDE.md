@@ -2283,6 +2283,18 @@ mismo arreglo quedaron lisas once que ya estaban en vivo: Goslings, los dos Mart
 Rossi, Saint Cosme, Canadian Club, Stoli Blueberi, Buttershots, Pinnacle, Mr. Boston Sour
 Apple y Amaretto, y Tribuno Dry. Prueba: el grupo de la tanda 27 de `test-silueta-marcas`.
 
+**Las primeras tandas, rehechas** (desde la tanda 29, 2026-12-31). Axel: "revisar las
+botellas de las primeras tandas… no son tan detalladas como las de las tandas recientes".
+Son 111, y se rehacen por uso. **La clave no cambia**, así los productos que ya la llevan
+cambian solos; el contorno sale otra vez de la foto (del tamaño que se cuenta: Grey Goose,
+Bulleit y Kentucky Tavern, la de 1 L), con los nudos unidos por una curva sin rebotes, y
+las marcas pasan de unas 11 a 40 o más: la cápsula o la tapa, los sellos, los dibujos y la
+letra chica. La tanda 29: Whitehaven, Tito's, Kentucky Tavern, Smirnoff No. 21 y su
+vainilla (`smirnoff_vanilla`), Jasci, Carlo Rossi, Bulleit, Grey Goose y Daou. William
+Hill no va: Axel la dejó fuera ("destapa un problema"), y sigue la de antes.
+`smirnoff`, la compartida, sigue sin marcas. Prueba: el grupo `REHECHAS` de
+`test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2394,7 +2406,11 @@ saturado: un nombre manuscrito, un águila blanca) o `calcar.py` (por un color,
 con espejo o envolviendo). Se escribe `marcas.js` (el formato, en la cabecera
 de `T/escribe.js`) y `node T/escribe.js CARPETA <n.º de tanda>` lo mete en
 `src/bottle-profiles.js` entre sus señales; se repite cuantas veces haga
-falta. Las reglas:
+falta. Los dibujos quedan escritos cortos, `raya('…')` y `dibujo('…')`: lo que
+cambia de un punto al otro, en milésimas de x y diezmilésimas de y; la app los
+abre al cargar a sus `puntos` de siempre, los mismos números
+(`T/compacta.js`, que también pasa a corto lo escrito largo; prueba: el último
+grupo de `test-silueta-marcas`). Las reglas:
    - **No falta ningún elemento** de la etiqueta, del cuello ni de la tapa:
      rayas, sellos, iconos, escudos, firmas, el relieve del vidrio y la letra
      chica. Lo que no se lee ni en la foto grande es lo único que queda fuera,
