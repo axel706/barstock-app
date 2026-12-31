@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-135600",
+    "items": [
+      "Finer drawings: Belvedere, Casamigos, Pimm's",
+      "Jack Daniel's, Basil Hayden, Belle Glos, Mozart",
+      "St. Elder and E&J VS"
+    ]
+  },
+  {
     "build": "20261231-133500",
     "items": [
       "Dad's Hat: its label and the thick glass at the bottom"
@@ -220,13 +228,6 @@
     "items": [
       "Orders: extra cushion adds only what really ran short",
       "Bottles bought just in case don't raise the next order"
-    ]
-  },
-  {
-    "build": "20261228-014019",
-    "items": [
-      "Pour·IQ: bottles that never arrived no longer raise pars",
-      "Order suggestions use the same corrected usage"
     ]
   }
 ]

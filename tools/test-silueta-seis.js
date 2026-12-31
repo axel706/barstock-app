@@ -44,9 +44,9 @@ const E = [
   // Rehecha en la tanda 8 (2026-12-02) de la foto de Axel de 281 px.
   ['v360', '360', 4.208, 0.735],
   ['frangelico', 'Frangelico', 3.38, 0.83],
-  ['st_elder', 'St. Elder', 3.79, 0.78],
+  ['st_elder', 'St. Elder', 4.056, 0.791],
   ['st_germain', 'St-Germain', 3.78, 0.84],
-  ['mozart', 'Mozart', 1.45, 0.66]
+  ['mozart', 'Mozart', 1.405, 0.66]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');
