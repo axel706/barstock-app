@@ -728,6 +728,24 @@
   }
 
   // ── Qué sube y qué tiene temporada ───────────────────────────────────
+  //
+  // Los productos que suben en los meses de la pregunta (preguntas.js,
+  // `cuando`), lo que más se vende primero. Un producto de noviembre a
+  // enero lleva sus tres meses en `meses`: el cambio de año no se nota.
+  // La usan la respuesta y la barra que rota, para no ofrecerla vacía.
+  function enSazon(c, e, hoy) {
+    const T = window.BarStockTendencias, u = (e && e.cuando) || { k: 'ahora' }, m = Number(hoy.slice(5, 7)) - 1, de = e ? deClase(e) : null;
+    const ms = u.k === 'todo' ? null : u.k === 'meses' ? u.m : [(m + (u.k === 'mas' ? u.n : 0) + 12) % 12];
+    const solo = de ? new Set(de.xs.map(r => T.norm(r.item))) : null;
+    const base = c.temporadas.filter(t => !solo || solo.has(T.norm(t.producto)));
+    const xs = ms ? base.filter(t => t.meses.some(x => ms.includes(x))).sort((a, b) => b.alto - a.alto) : base;
+    const nom = ms ? ms.map(x => T.MES_L[x]) : [];
+    // ¿Hay datos de alguno de esos meses? W&B empieza el 20 de enero: decir
+    // que en enero no sube nada sería decir algo que no se sabe.
+    const con = [...c.porNombre.values()].filter(f => f.ano), visto = !ms || !con.length || con.some(f => ms.some(x => f.ano.meses[x] && f.ano.meses[x].n >= 2));
+    return { xs, meses: ms, visto, todos: base.length, de, ahora: u.k === 'ahora',
+      txt: u.txt || (nom.length < 2 ? nom.join('') : nom.slice(0, -1).join(', ') + ' and ' + nom[nom.length - 1]) };
+  }
   function tendencia(e, ctx) {
     const T = window.BarStockTendencias;
     if (!T || !T.cargar) return '';
@@ -746,10 +764,17 @@
     }
     if (e.temporada) {
       if (!c.sabeTemporadas) return tar({ k: 'Seasons', n: 'Not enough months yet', v: 'Seasons need about a year of ' + (c.toast ? 'sales' : 'counts') + '.', a: abre });
-      const xs = c.temporadas;
-      if (!xs.length) return tar({ k: 'Seasons', n: 'Nothing rises clearly in certain months', a: abre });
-      return tar({ k: 'Seasons', g: String(xs.length), u: xs.length === 1 ? 'product rises in certain months' : 'products rise in certain months', x: filas(xs.slice(0, 6).map(t => ({ n: t.producto, s: 'Up in ' + T.mesesTxt(t), v: T.uno(t.alto) + ' a week' }))),
-        f: (xs.length > 6 ? 'And ' + (xs.length - 6) + ' more in Trends. ' : '') + 'Bottles a week in those months', a: abre });
+      // Sólo lo que sube en el mes que se pregunta; sin decirlo, el de hoy
+      // (Axel, 2026-12-31: "debería mostrarme qué se elevó en esta
+      // temporada, NO TODAS"). Con la lista entera van en orden del año.
+      const q = enSazon(c, e, P().hoy()), n = q.xs.length, de = q.de ? q.de.t.toLowerCase() + ' ' : '';
+      const fila = (t) => ({ n: t.producto, s: 'Up in ' + T.mesesTxt(t) + (t.bajo >= 0.05 ? '. Usually ' + T.uno(t.bajo) : '. Almost none before'), v: T.uno(t.alto) + ' a week' });
+      const otros = q.todos - n, resto = q.meses && otros > 0 ? cuantos(otros, 'product rises', 'products rise') + (n ? ' only in other months.' : ' in other months.') : '';
+      abre.forEach(b => { b[1] = () => TM.abrir('temp'); });
+      if (!q.visto) return tar({ k: 'Seasons', p: q.txt, n: 'No ' + (c.toast ? 'sales' : 'counts') + ' from ' + q.txt + ' yet', v: 'I need a few weeks of it to compare.' + (resto ? ' ' + resto : ''), a: abre });
+      if (!n) return tar({ k: 'Seasons', p: q.meses ? q.txt : '', n: 'No ' + de + 'product rises clearly in ' + (q.meses ? q.txt : 'certain months'), v: resto, a: abre });
+      return tar({ k: 'Seasons', p: q.ahora ? 'This month' : '', g: String(n), u: de + (n === 1 ? 'product rises in ' : 'products rise in ') + (q.meses ? q.txt : 'certain months'), x: filas(q.xs.map(fila)),
+        f: 'Bottles a week in those months. ' + resto, a: abre });
     }
     if (!c.sabeSubir) return tar({ k: 'Rising now', n: 'Not enough weeks yet', v: 'It compares the last two weeks with the 8 before them.', a: abre });
     if (!c.subiendo.length) return tar({ k: 'Rising now', n: 'Nothing is rising right now', v: 'I look for what sells more than in any of the 8 weeks before, two weeks in a row.', a: abre });
@@ -877,5 +902,5 @@
   }
 
   window.BarStockMobilePreguntasMas = { PLANT, vendidoViejo, deClase, tragosDe,
-    F: { suma, tragos, top, topDia, periodos, ano, hora, donde, estante, quieto, pedir, pedirTodo, precio, barato, gasto, costo, conteo, corto, prueba, receta, costoTrago, eventos, tendencia, transfers, otra, accion } };
+    enSazon, F: { suma, tragos, top, topDia, periodos, ano, hora, donde, estante, quieto, pedir, pedirTodo, precio, barato, gasto, costo, conteo, corto, prueba, receta, costoTrago, eventos, tendencia, transfers, otra, accion } };
 })();

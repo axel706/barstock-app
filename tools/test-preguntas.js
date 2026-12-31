@@ -101,6 +101,19 @@ prueba('tres días a la vez: no contesta por el primero', e('how much did we sel
 prueba('"the best saturday" busca entre los sábados', e('what was our best saturday').tipo === 'topDia' && e('what was our best saturday').dia === 6 && !e('what was our best saturday').per);
 prueba('una clase que no se suma lo dice', e('when does the gin arrive').tipo === 'luego' || e('when does the gin arrive').tipo === 'cual', JSON.stringify(e('when does the gin arrive')));
 
+// Axel, 2026-12-31: "What's in season" enseñó los 28 de todo el año.
+grupo('3b. la temporada: qué meses pregunta');
+for (const [q, k] of [
+  ["what's in season", 'ahora'], ['que esta en temporada', 'ahora'], ['que se elevo en esta temporada', 'ahora'], ['what is in season this month', 'ahora'], ['que sube en esta epoca', 'ahora'],
+  ['whats in season in may', '4'], ['que sube en mayo', '4'], ['what goes up in summer', '5,6,7'], ['que sube en invierno', '11,0,1'], ['que se eleva en navidad', '11'],
+  ["what's seasonal in march and april", '2,3'], ['in season from november to january', '10,11,0'],
+  ['what will be in season next month', 'mas1'], ['que sube el proximo mes', 'mas1'], ['what was in season last month', 'mas-1'],
+  ['all seasonal products', 'todo'], ['seasons', 'todo'], ['when do products go up', 'todo'], ['que productos tienen temporada', 'todo']
+]) { const r = e(q), c = r.cuando || {}; prueba(q + ' → ' + k, r.tipo === 'tendencia' && r.temporada && !r.producto && (c.k === 'meses' ? c.m.join() : c.k === 'mas' ? 'mas' + c.n : c.k) === k, JSON.stringify(r)); }
+prueba('"what\'s rising" y "this month" siguen siendo lo de ahora', ["what's rising", "what's trending this month", 'que esta subiendo'].every(q => e(q).tipo === 'tendencia' && !e(q).temporada));
+prueba('"sube el par" sigue siendo cambiar el par, y "subió de precio", el precio', e('sube el par de campari a 12').hace === 'par' && e('que subio de precio en mayo').tipo === 'precio');
+prueba('los vinos o el tequila de temporada: sólo ésos', e('what wines are in season').clase === 'vino' && e('what tequila is in season').cat === 'tequila');
+
 grupo('4. los días');
 {
   const h = '2026-12-30', f = (q, fut) => { const r = Q.fechas(e(q).per, h, fut); return r && r.de + '/' + r.a; };   // miércoles
@@ -363,6 +376,38 @@ const di = (q, o) => { const r = P.responder(q, o || null, cx); return r ? (r.ta
     prueba('todas las que salieron, contestan', !sin.length, sin.slice(0, 4).join(' ; '));
     const mu = leer('src/mobile-preguntas-muestras.js').replace(/\/\/.*/g, '');
     prueba('sin peticiones propias ni escrituras', !/fetch\(|leerTodo|method:|supabase|updateFinalOrder\(/i.test(mu));
+  }
+
+  grupo('10c. la temporada: sólo la del mes');
+  {
+    const antes = w.BarStockTendencias;
+    new Function('window', 'document', leer('src/tendencias.js'))(w, { readyState: 'loading', addEventListener() {} });
+    const T = w.BarStockTendencias, t = (producto, meses, alto, bajo) => ({ producto, meses, desde: meses[0], hasta: meses[meses.length - 1], alto, bajo });
+    const X = w.BarStockMobilePreguntasMuestras, L = X.LISTA.find(y => /in season/.test(y.t));
+    const c = { semanas: 50, toast: true, sabeSubir: true, sabeTemporadas: true, subiendo: [], porNombre: new Map(),
+      temporadas: [t('Campari', [3, 4, 5, 6], 3, 1), t("Tito's Vodka", [10, 11, 0], 4, 2), t('Woodford Reserve Bourbon', [11], 9, 3), t('Aperol', [4, 5], 2, 0)] };
+    T.guardado = () => c;
+    const h = P._p.hoy();
+    prueba('la prueba corre en diciembre', h.slice(5, 7) === '12', h);
+    const r = di("what's in season");
+    prueba('sin decir mes: los de diciembre, el que más se vende primero', /^Seasons This month 2 products rise in December Woodford Reserve Bourbon Up in December\. Usually 3 9 a week Tito's Vodka Up in November to January\. Usually 2 4 a week/.test(r), r);
+    prueba('los de otros meses no salen, y se dice cuántos hay', !/Campari|Aperol/.test(r) && /2 products rise only in other months\./.test(r), r);
+    prueba('noviembre a enero también está en enero', /1 product rises in January Tito's/.test(di('what goes up in january')) && !/Tito's/.test(di('what goes up in february')), di('what goes up in january'));
+    prueba('y el mes que viene, desde diciembre, es enero', di('what will be in season next month').includes('January Tito'), di('what will be in season next month'));
+    prueba('mayo: los de mayo; "casi nada antes" si no se vendía', /2 products rise in May Campari .* Aperol Up in May and June\. Almost none before/.test(di("what's in season in may")), di("what's in season in may"));
+    prueba('el verano dice verano', /2 products rise in the summer/.test(di('what goes up in summer')), di('what goes up in summer'));
+    prueba('toda la lista, si la pide', /4 products rise in certain months/.test(di('all seasonal products')), di('all seasonal products'));
+    prueba('sólo los de esa clase', !/Campari/.test(di('what vodka is in season')) && !/Woodford/.test(di('what vodka is in season')), di('what vodka is in season'));
+    prueba('la barra la ofrece', X.frases(L, () => true).length === 1);
+    c.temporadas = c.temporadas.filter(y => !y.meses.includes(11));
+    const v = di("what's in season");
+    prueba('si nada sube en diciembre lo dice, y no enseña los demás', /^Seasons December No product rises clearly in December 2 products rise in other months\.$/.test(v.replace(/ Open Trends$/, '')) && !/Campari|Aperol/.test(v), v);
+    prueba('y entonces la barra no la ofrece', !X.frases(L, () => true).length);
+    // W&B tiene ventas desde el 20 de enero: de enero no se sabe nada.
+    c.temporadas = c.temporadas.filter(y => !y.meses.includes(0));
+    c.porNombre.set('x', { ano: { meses: Array.from({ length: 12 }, (_, m) => ({ m, n: m ? 4 : 1 })) } });
+    prueba('un mes sin datos: lo dice, no "nada sube"', /No sales from January yet/.test(di('what goes up in january')) && /No product rises clearly in February/.test(di('what goes up in february')), di('what goes up in january'));
+    w.BarStockTendencias = antes;
   }
 
   grupo('11. sin Toast');

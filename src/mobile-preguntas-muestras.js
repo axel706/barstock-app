@@ -76,6 +76,8 @@
   };
   const tend = () => { const T = TT(); if (!T || !T.guardado) return null; const c = T.guardado(); if (!c && T.cargar) una('trends', () => T.cargar().then(() => 1)); return c || null; };
   const conTemporada = () => { const c = tend(); return c && c.sabeTemporadas ? filas(c.temporadas.map(t => t.producto)) : []; };
+  // "What's in season?" contesta el mes de hoy: si nada sube en él, no sale.
+  const enMes = () => { const c = tend(), M = window.BarStockMobilePreguntasMas; return !!(c && c.sabeTemporadas && M && M.enSazon && M.enSazon(c, null, P().hoy()).xs.length); };
   // La última que llegó (o la última de cada proveedor), si su factura ya
   // dice cómo vino: sin factura la respuesta es "no lo sé todavía".
   const llego = (v) => {
@@ -199,7 +201,7 @@
     { t: 'Any parties this week?', n: 1, g: 'fiesta', e: 'eventos', si: () => { const S = fiestas(); return !!S && S.eventos.length > 0; } },
     { t: 'When is the next party?', n: 2, g: 'fiesta', e: 'eventos', si: () => !!fiestas() },
     { t: 'What’s rising?', n: 1, g: 'sube', e: 'tendencia', si: () => { const c = tend(); return !!(c && c.semanas && c.sabeSubir); } },
-    { t: 'What’s in season?', n: 1, g: 'sube', e: 'tendencia', si: () => conTemporada().length > 0 },
+    { t: 'What’s in season?', n: 1, g: 'sube', e: 'tendencia', si: enMes },
     { t: 'When does {p} go up?', n: 2, g: 'sube', e: 'tendencia', de: conTemporada },
     { t: 'What did we send to {l}?', n: 2, g: 'otro', e: 'transfers', l: () => transfers(false) },
     { t: 'What did we get from {l}?', n: 2, g: 'otro', e: 'transfers', l: () => transfers(true) },
