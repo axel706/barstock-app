@@ -46,7 +46,7 @@ prueba('es de las que se miden por nivel', !!P && P.pourable === true);
 
 console.log('\nel motor la acepta');
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 3.97', !!P && P.asp === 3.97, P && P.asp);
+prueba('esbeltez medida de frente en la tanda 39, 3.396', !!P && P.asp === 3.396, P && P.asp);
 
 console.log('\nconserva su forma');
 let cuello = null;
@@ -75,8 +75,11 @@ console.log('\nun producto llamado Clase Azul la recibe');
 {
   new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-assign.js'), 'utf8'))();
   const A = window.BarStockBottleAssign;
-  const a = A.byRules({ item: 'Clase Azul Plata Tequila', category: 'Tequila & Mezcal' });
+  const a = A.byRules({ item: 'Clase Azul Reposado Tequila', category: 'Tequila & Mezcal' });
   prueba('por el nombre, aunque la categoria diga tequila', a.shape === 'clase_azul', a.shape);
+  // La Plata es de vidrio transparente, no la pintada del Reposado (tanda 39).
+  const p = A.byRules({ item: 'Clase Azul Plata Tequila', category: 'Tequila & Mezcal' });
+  prueba('la Plata lleva la suya, de vidrio', p.shape === 'clase_azul_plata' && !!B.PROFILES.clase_azul_plata, p.shape);
   const b = A.byRules({ item: 'Espolon Blanco', category: 'Tequila & Mezcal' });
   prueba('y los demas tequilas siguen con la suya', b.shape === 'vodka', b.shape);
 }

@@ -2359,6 +2359,11 @@ Blade and Bow, WhistlePig y Romana, rehechas también. Glengoyne gana su vidrio 
 Los lados rectos largos llevan puntos en medio: con sólo sus dos puntas la curva los
 abombaba (Frangelico, y 1800 Reposado, corregida aquí).
 
+La tanda 39: Don Julio Blanco, Grand Marnier, Jägermeister, Drambuie, Monkey Shoulder,
+Revivalist, Fireball, E&J, Boulard y Clase Azul Reposado, rehechas también; y una nueva,
+Clase Azul Plata (`clase_azul_plata`): es de vidrio transparente y usaba la pintada del
+Reposado. El sabor de E&J va en letras sin nombre porque la comparten Apple y VSOP.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2390,7 +2395,8 @@ vidrio.
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
      de las rehechas, `patron`, `disaronno` y `angels_envy`;
-     de las rehechas, `courvoisier`, `stateside`, `st_germain`, y `gold_label`.
+     de las rehechas, `courvoisier`, `stateside`, `st_germain`, y `gold_label`;
+     de la tanda 39, `monkey_shoulder`, `boulard`, `jager`, `revivalist` y `clase_azul_plata`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

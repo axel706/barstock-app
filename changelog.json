@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-163500",
+    "items": [
+      "Clase Azul Plata has its own clear bottle",
+      "Finer drawings: Don Julio Blanco, Fireball, Jägermeister",
+      "Also Monkey Shoulder, Drambuie, Grand Marnier, E&J"
+    ]
+  },
+  {
     "build": "20261231-160500",
     "items": [
       "Finer drawings: Frangelico, Jim Beam, 360, Dewar’s",
@@ -225,14 +233,6 @@
       "Own bottle shapes: Triage Vodka, Blood Orange, Vanilla",
       "Also Nino Ardevi Prosecco and Phillips Triple Sec",
       "Pick them on the product, under Bottle"
-    ]
-  },
-  {
-    "build": "20261230-112000",
-    "items": [
-      "Settings › Background: “Own background” for all its phones",
-      "Eight solid colors, or any picture. White uses dark text",
-      "Turn it off and the one before comes back"
     ]
   }
 ]

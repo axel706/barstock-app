@@ -88,6 +88,7 @@
     [/\baperol\b/i,                              'aperol'],
     // Tambien medida aparte, y por la misma razon: por la categoria
     // caeria en la de vodka, y esta tiene cintura y tapon esferico.
+    [/\bclase\s*azul\b[\s\S]*\b(plata|silver|blanco)\b/i, 'clase_azul_plata'],
     [/\bclase\s*azul\b/i,                         'clase_azul'],
     // Solo el Añejo: no se ha medido si el Blanco y el Reposado usan la
     // misma botella, y una forma sin medir es un numero falso con buena
