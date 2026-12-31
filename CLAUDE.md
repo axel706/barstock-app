@@ -2295,6 +2295,13 @@ Hill va aparte, con su fondo hundido (abajo).
 `smirnoff`, la compartida, sigue sin marcas. Prueba: el grupo `REHECHAS` de
 `test-silueta-marcas`.
 
+La tanda 30, rehechas también: Browne, J. Lohr, Ketel One, Elijah Craig,
+Maker's Mark, Hendrick's, Woodford, Bombay y Knob Creek. **La cera, un chorro o el halo
+de la foto no son el vidrio**: en Maker's Mark el borde del cuello va recto por debajo de
+la gota de cera, en Elijah Craig el borde es el del vidrio y no el del halo morado, y en
+Ketel One las letras en relieve del cuello no hacen bultos en el contorno. Dad's Hat
+no va: Axel la quiere con el contorno redondo de hoy y más detalle en la etiqueta.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2320,7 +2327,8 @@ vidrio.
      `pink_whitney` y `new_amsterdam_mango`; de la 23, `resurgent`,
      `canadian_club` y `nonino`;
      de la tanda 24, `planteray`, por su domo;
-     de la tanda 26, `northbound_rye`.
+     de la tanda 26, `northbound_rye`;
+     de las rehechas, `knob_creek`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

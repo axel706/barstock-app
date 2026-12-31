@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-124900",
+    "items": [
+      "Finer drawings: Ketel One, Elijah Craig, Maker's Mark",
+      "Hendrick's, Woodford, Bombay and Knob Creek",
+      "Browne and J. Lohr"
+    ]
+  },
+  {
     "build": "20261231-121500",
     "items": [
       "Wine: the hollow in the bottom now has wine around it",
@@ -219,13 +227,6 @@
       "Orders: add products from any vendor to any order",
       "Each product is on one order only, never ordered twice",
       "LOOP: Review lists the lines that are not in the CSV"
-    ]
-  },
-  {
-    "build": "20261228-032206",
-    "items": [
-      "Orders: extra cushion adds only what really ran short",
-      "Bottles bought just in case don't raise the next order"
     ]
   }
 ]
