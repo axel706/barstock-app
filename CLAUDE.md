@@ -2241,6 +2241,17 @@ comparten una función y sólo cambian su corrimiento y sus renglones; un escudo
 se repite se calca una vez y se lleva a su otro sitio con `mapa`. Prueba: el grupo
 de la tanda 23 de `test-silueta-marcas`.
 
+**La tanda 24** (lámina del 2026-12-31): once, casi todas de Will's & Bill's.
+Brancaia TRE (`brancaia_tre`), Revivalist Garden Gin (`revivalist_garden`, para la
+de 750 y la de 1 L), Carolans (`carolans`), Mr. Boston Peach de 1 L
+(`mr_boston_peach`), DeKuyper Buttershots (`dekuyper_buttershots`), Rumple Minze
+(`rumple_minze`), Planteray Barbados 5 Year (`planteray`, la de su código de
+barras), Stoli Blueberi, Ohranj y Vanil (`stoli_blueberry`, `stoli_ohranj` y
+`stoli_vanil`) y Baileys Chocolate (`baileys_chocolate`; la regla de `baileys` ya
+no se la lleva). Un nombre en arco de más de medio círculo va como una franja
+curva, no como letras. Si la foto toma la botella desde arriba, el pie se endereza.
+Prueba: el grupo de la tanda 24 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2268,7 +2279,8 @@ vidrio.
      `pink_whitney` y `new_amsterdam_mango`; de la 22, `santa_margherita` y
      `french_blue`, por el fondo hundido;
      de la tanda 23, `resurgent`,
-     `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido.
+     `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido;
+     de la tanda 24, `planteray`, por su domo.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-021100",
+    "items": [
+      "Own bottle shapes: Carolans, Rumple Minze, Planteray",
+      "Stoli Blueberi, Ohranj and Vanil, Baileys Chocolate",
+      "Also Revivalist Garden, Brancaia, Buttershots, Peach"
+    ]
+  },
+  {
     "build": "20261231-014900",
     "items": [
       "Own bottle shapes: Midori, Goslings, both Martini & Rossi",
@@ -215,14 +223,6 @@
       "Last week vs this order opens and closes with a tap",
       "Closed, it still says if you have enough",
       "It stays the way you left it"
-    ]
-  },
-  {
-    "build": "20261227-144110",
-    "items": [
-      "Last week vs this order shows bottles sold in Toast",
-      "It's the same number as the Toast screen",
-      "Next to it, what your counts say was used"
     ]
   }
 ]
