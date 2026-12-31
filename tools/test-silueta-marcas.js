@@ -1255,5 +1255,24 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   for (const [n, k] of [['Smirnoff Vanilla Vodka', 'smirnoff_vanilla'], ['Smirnoff Orange Vodka', 'smirnoff'], ['Smirnoff No. 21 Vodka', 'smirnoff_21']]) prueba('"' + n + '" → ' + k, A.byRules({ item: n }).shape === k, A.byRules({ item: n }).shape);
 }
 
+// ── Los dibujos, escritos cortos ───────────────────────────────────────────
+// Con 111 siluetas rehechas el archivo iba a triplicarse. `raya('…')` y
+// `dibujo('…')` guardan lo que cambia de un punto al otro (tools/marcas/
+// compacta.js) y se abren a los mismos números que escritos largos.
+{
+  const src = leer('src/bottle-profiles.js'), { corto, abre } = require('./marcas/compacta.js');
+  const ini = src.indexOf('  const abre = '), fin = src.indexOf('  const PROFILES = {');
+  const app = new Function(src.slice(ini, fin) + 'return { raya, dibujo };')();
+  const usos = [...src.matchAll(/^ {8}(raya|dibujo)\('([-\d ]+)'\),?$/gm)];
+  prueba('hay dibujos cortos (6000 o más)', usos.length >= 6000, usos.length);
+  prueba('la app los abre igual que la herramienta', usos.every(([, f, t]) => JSON.stringify(app[f](t)) === JSON.stringify({ tipo: 'dibujo', puntos: abre(t, f === 'raya') })));
+  prueba('ninguno que quepa corto se quedó largo', [...src.matchAll(/^ {8}\{ ?tipo: 'dibujo', puntos: (\[\[[-\d., [\]]*\]\]) ?\}/gm)].every(([, a]) => !corto(JSON.parse(a))));
+  for (const p of [[[-0.6, 0.2], [0.6, 0.2], [0.6, 0.45], [-0.6, 0.45]], [[-1.15, 0.8], [0, 0.79], [1.15, 0.8], [1.15, 0.7988], [0, 0.7888], [-1.15, 0.7988]]]) {
+    const [, f, t] = corto(p).match(/^(\w+)\('(.*)'\)$/);
+    prueba(f + ': ida y vuelta, los mismos puntos', JSON.stringify(app[f](t).puntos) === JSON.stringify(p), JSON.stringify(app[f](t).puntos));
+  }
+  prueba('una raya guarda sólo la ida', corto([[-1.15, 0.8], [0, 0.79], [1.15, 0.8], [1.15, 0.7988], [0, 0.7888], [-1.15, 0.7988]]) === "raya('-1150 8000 1150-100 1150 100')");
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

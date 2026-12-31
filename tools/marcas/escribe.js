@@ -32,7 +32,7 @@
 //   m.trazo([x, y], [x, y], grueso)             un trazo grueso en cualquier dirección
 //   for (const p of m.calco('aguila')) m.d(p)   lo que calcar-tono.py dejó en
 //       <carpeta>/aguila.txt, el dibujo más grande primero
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { corto } = require('./compacta.js');
 const [dir, n] = process.argv.slice(2); const D = path.resolve(dir), RAIZ = path.resolve(process.env.RAIZ || path.join(__dirname, '../..'));
 const SRC = RAIZ + '/src/bottle-profiles.js', AB = `    // <tanda${n}>\n`, CI = `    // </tanda${n}>\n`;
 let s = fs.readFileSync(SRC, 'utf8'); const i0 = s.indexOf(AB), i1 = s.indexOf(CI);
@@ -42,7 +42,7 @@ const P = JSON.parse(fs.readFileSync(D + '/perfiles.json')), M = require(D + '/m
 const r = (v, d = 4) => +v.toFixed(d);
 const fmt = (o) => '{' + Object.entries(o).map(([k, v]) => k + ': ' + (typeof v === 'string' ? `'${v}'` : Array.isArray(v) ? '[' + v.map(q => Array.isArray(q) ? '[' + q.join(', ') + ']' : (typeof q === 'object' ? fmt(q) : q)).join(', ') + ']' : v)).join(', ') + '}';
 const lapiz = (pr) => {
-  const out = [], R = (y) => B.radiusAt(pr, y), pon = (o) => out.push('        ' + fmt(o) + ',');
+  const out = [], R = (y) => B.radiusAt(pr, y), pon = (o) => out.push('        ' + (o.tipo === 'dibujo' && corto(o.puntos) || fmt(o)) + ',');
   const m = { out, r, pon, c: (t) => out.push('        // ' + t),
     t(yi, yd, xa, xb, g, palabras, o = {}) {
       const y = (yi + yd) / 2, ra = R(y), rot = r(Math.atan((yd - yi) * pr.asp * 2 / (xb - xa)) * 180 / Math.PI, 1), x = r((xa + xb) / 2 / ra, 3);

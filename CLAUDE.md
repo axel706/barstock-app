@@ -2406,7 +2406,11 @@ saturado: un nombre manuscrito, un águila blanca) o `calcar.py` (por un color,
 con espejo o envolviendo). Se escribe `marcas.js` (el formato, en la cabecera
 de `T/escribe.js`) y `node T/escribe.js CARPETA <n.º de tanda>` lo mete en
 `src/bottle-profiles.js` entre sus señales; se repite cuantas veces haga
-falta. Las reglas:
+falta. Los dibujos quedan escritos cortos, `raya('…')` y `dibujo('…')`: lo que
+cambia de un punto al otro, en milésimas de x y diezmilésimas de y; la app los
+abre al cargar a sus `puntos` de siempre, los mismos números
+(`T/compacta.js`, que también pasa a corto lo escrito largo; prueba: el último
+grupo de `test-silueta-marcas`). Las reglas:
    - **No falta ningún elemento** de la etiqueta, del cuello ni de la tapa:
      rayas, sellos, iconos, escudos, firmas, el relieve del vidrio y la letra
      chica. Lo que no se lee ni en la foto grande es lo único que queda fuera,
