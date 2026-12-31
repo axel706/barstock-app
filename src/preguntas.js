@@ -54,7 +54,7 @@
     CONTEO: set('count counts counted conteo conteos contamos contado conte conto counting inventory inventario'),
     EVENTO: set('party parties event events fiesta fiestas evento eventos guests guest invitados banquet banquete banquetes reservas booked'),
     RECETA: set('pongo echo pone recipe recipes receta recetas lleva llevan uses use used ingredients ingredientes ingrediente contiene hace hacen made make usa usan drinks cocktails cocktail cocteles coctel tragos'),
-    SUBE: set('summer winter verano invierno spring fall primavera otono disparo dispara spike spiking trend trends trending tendencia tendencias subiendo sube suben temporada season seasonal hot popular creciendo rising'),
+    SUBE: set('summer winter verano invierno spring fall primavera otono disparo dispara spike spiking trend trends trending tendencia tendencias subiendo sube suben temporada season seasonal hot popular creciendo rising rise rises eleva elevan elevo elevaron elevar elevado elevados seasons temporadas'),
     TOP: set('top best mejor mejores bestseller bestsellers seller sellers most'),
     PEOR: set('worst least peor peores slowest slow lento lentos moved'),
     COMPARA: set('better beat ahead behind worse vs versus compared compare comparado comparada comparison contra than'),
@@ -154,6 +154,40 @@
     if (h('this year', 'este ano', 'ytd')) return { k: 'ano', atras: 0, usa: [] };
     if (h('tomorrow', 'manana')) return { k: 'manana', usa: [] };
     return null;
+  }
+
+  // ── De qué meses habla una pregunta de temporada ─────────────────────
+  //
+  // "What's in season" es AHORA: sin decir otra cosa, el mes de hoy (Axel,
+  // 2026-12-31, al ver los 28 de todo el año: "debería mostrarme qué se
+  // elevó en esta temporada, NO TODAS"). La lista entera, sólo si la pide.
+  // → { k: 'ahora' } | { k: 'mas', n } (el mes que viene, el pasado) |
+  //   { k: 'meses', m: [5, 6, 7], txt } | { k: 'todo' }
+  const ESTACION = { summer: [5, 6, 7], verano: [5, 6, 7], fall: [8, 9, 10], autumn: [8, 9, 10], otono: [8, 9, 10],
+    winter: [11, 0, 1], invierno: [11, 0, 1], spring: [2, 3, 4], primavera: [2, 3, 4], holiday: [10, 11], holidays: [10, 11] };
+  const EST_TXT = { 5: 'the summer', 8: 'the fall', 11: 'the winter', 2: 'the spring', 10: 'the holidays' };
+  function meses(t, w, per) {
+    const f = (re) => re.test(' ' + t + ' ');
+    const M = w.map((x, i) => (x in MES && !(x === 'julio' && w[i - 1] === 'don') && !(x === 'mar' && w[i - 1] !== 'in') &&
+      !(x === 'may' && ['we', 'i', 'it', 'they'].includes(w[i + 1]))) ? { i, m: MES[x] } : null).filter(Boolean);
+    if (M.length) {
+      const m = [];
+      M.forEach((x, k) => {
+        // "March to June": los de en medio también.
+        const y = M[k - 1];
+        if (y && w.slice(y.i + 1, x.i).some(z => ['to', 'a', 'al', 'through', 'thru', 'until', 'till', 'hasta'].includes(z))) for (let q = (y.m + 1) % 12; q !== x.m; q = (q + 1) % 12) m.push(q);
+        m.push(x.m);
+      });
+      return { k: 'meses', m: [...new Set(m)] };
+    }
+    const e = w.filter(x => x in ESTACION);
+    if (e.length) return { k: 'meses', m: [...new Set([].concat(...e.map(x => ESTACION[x])))], txt: [...new Set(e.map(x => EST_TXT[ESTACION[x][0]]))].join(' and ') };
+    if (per && per.k === 'fiesta') return { k: 'meses', m: [{ halloween: 9, gracias: 10, nuevo: 0 }[per.cual] == null ? 11 : { halloween: 9, gracias: 10, nuevo: 0 }[per.cual]] };
+    if (f(/ time of (the )?year | epoca | estas fechas /)) return { k: 'ahora' };
+    if (f(/ (next month|next season|coming season|coming up|upcoming|proximo mes|proxima temporada|(mes|temporada) (que|q) viene|siguiente (mes|temporada)) /)) return { k: 'mas', n: 1 };
+    if (f(/ (last month|mes pasado) /)) return { k: 'mas', n: -1 };
+    if (f(/ (years?|anos?|seasons|temporadas|when|cuando|(certain|every|each|which|what|by) months?|(ciertos|todos los|cada|que|cuales|por) mes(es)?|last season|temporada pasada|tienen temporada|(full|whole|complete) list|lista (completa|entera)|all (the )?(seasonal|products that)) /)) return { k: 'todo' };
+    return { k: 'ahora' };
   }
 
   // ── Las fechas de un periodo ─────────────────────────────────────────
@@ -502,6 +536,9 @@
       return { tipo: 'accion', hace, n: nums.length === 1 ? nums[0] : null, suma: has('ANADIR'), producto: productos[0] || null, productos, loc, per };
     };
 
+    // Los meses de una pregunta de temporada.
+    const enMeses = () => meses(t, w, per);
+
     // ── Qué quiere ──
     let tipo = null;
     // "Titos last 7 days" es un periodo, no "cuántos días dura".
@@ -528,6 +565,12 @@
     else if (!vendor && !has('ORDENAR') && !fr(/ (delivery|entrega|invoice|factura|truck) /) &&
         fr(/ (salio|sale|salieron|salen|came|comes|coming|come|was|were|is|keeps?|always|estuvo) (\w+ )?(up |out )?(short|corto|cortos|corta|cortas|over) | (short|corto|cortos) (on|in) the count /)) tipo = 'corto';
     else if (sujeto() && fr(/ (when|cuando|month|mes|months|meses) .*(sube|suben|subir|go up|goes up|rise|rises|pick up|picks up|peak|peaks) /)) tipo = 'tendencia';
+    // "What goes up in December", "qué sube en mayo". "Sube" sola es también
+    // "súbele el par": con un mes, o con "qué" delante, pregunta. "This
+    // month" y "this week" siguen siendo lo que sube ahora (Rising).
+    else if (!sujeto() && !bebida && !vendor && !has('PRECIO') && !has('PAR') && !fr(/ (sell|sells|sold|selling|sales?|vend\w*) /) && !has('ORDENAR') && !has('LLEGA') && !has('CONTEO') && !has('EVENTO') && !has('GASTAR') &&
+        (fr(/ (goes up|go up|going up|went up|picks up|pick up|rises?|rising|sub(e|en|io|ieron)|elev(a|an|o|aron)|spikes?|peaks?) /) || (fr(/ (is|whats|what is) up in /))) &&
+        (enMeses().k !== 'ahora' || fr(/ (que|cual|cuales|what|whats|which) .*(sub(e|en)|elev(a|an|o|aron)|rises?|goes up) /))) tipo = 'tendencia';
     else if (loc && loc !== C.aqui && fr(/ (get|got|receive|received|recibimos|recibi|llego|mando|mandaron|nos dio|borrow|borrowed|lend|lent|prestaron|prestamos) /) && !has('VENDER')) tipo = 'transfers';
     else if (fr(/ transfers? | transferencias? /) && !has('ABRE') || (has('TRANSFER') && pasoT && (loc || fr(/ transfer/)))) {
       tipo = pasoT || !sujeto() ? 'transfers' : 'accion';
@@ -602,6 +645,8 @@
     if (tipo === 'comparar' && per && per.k === 'semana' && per.atras === 1 &&
         (fr(/ (this week|esta semana) /) || fr(/ (than|que|vs|contra|from|beat) (el |la )?(last week|semana pasada|pasada) /))) per = { k: 'semana', atras: 0, usa: [] };
 
+    // "In March and April", "this time of year": esas palabras son meses.
+    if (tipo === 'tendencia') raras = raras.filter(x => !(x in MES) && !(x in ESTACION) && !['epoca', 'fechas'].includes(x));
     if (!tipo) return { tipo: 'no', raras, bebida, productos, pregunta: false };
     if (tipo === 'imposible') return { tipo: 'imposible', bebida, productos, per };
     // Una palabra que no conoce, y ya no contesta: puede cambiar la pregunta.
@@ -656,7 +701,8 @@
     if (venta && porClase && (CLASES.has(cat) || productos.length > 6 || !productos.length)) return Object.assign({ tipo: tipo === 'top' ? 'top' : 'suma', per, menos: false }, extra);
     if (vendor && !sujeto() && (tipo === 'casa' || tipo === 'comparar')) return Object.assign({ tipo: 'suma', per }, extra);
     if (porClase && tipo === 'porAcabar') return Object.assign({ tipo, per, productos: [], cero: has('AGOTADO') }, extra);
-    if (porClase && tipo !== 'hay' && (productos.length > 6 || !productos.length)) return { tipo: 'luego', de: 'clase', per };
+    if (porClase && tipo === 'tendencia') productos.length = 0;
+    else if (porClase && tipo !== 'hay' && (productos.length > 6 || !productos.length)) return { tipo: 'luego', de: 'clase', per };
     if (casaCat && !productos.length && ['llegada', 'ultima', 'acaba'].includes(tipo)) return { tipo: 'luego', de: 'clase', per };
     if (tipo === 'casa' && niega && !cocteles) return Object.assign({ tipo: 'quieto', per: fr(/ (in|for|hace|en|llevan?|por) (weeks?|semanas|months?|meses) /) ? null : per || { k: 'semana', atras: 0, usa: [] } }, extra);
     if ((tipo === 'casa' || tipo === 'top') && cualDia) return Object.assign({ tipo: 'topDia', per, menos: has('PEOR') || fr(/ (least|menos|worst|peor) /) }, extra);
@@ -678,10 +724,13 @@
       if (productos.length > 1 && !fijo) return { tipo: 'cual', de: tipo, opciones: productos, per };
     }
     if (per && per.k === 'manana' && ['vendido', 'casa', 'trago', 'comparar'].includes(tipo)) return { tipo: 'imposible', per, productos };
-    return { tipo, producto: productos[0] || null, productos, bebida, vendor, loc, per, clase: casaCat,
+    const cu = tipo === 'tendencia' ? enMeses() : null;
+    return { tipo, producto: productos[0] || null, productos, bebida, vendor, loc, per, clase: casaCat, cat: cu && porClase ? cat : null, cuando: cu,
       quien: has('QUIEN'), repite: has('REPITE'), sube: has('CAMBIO') || has('SUBE'),
       prox: has('CUANDO') || fr(/ (next|proxim[oa]s?|siguiente) /),
-      temporada: fr(/ (season|seasons|seasonal|temporada|temporadas|summer|winter|spring|fall|verano|invierno|primavera|otono|when|cuando) /),
+      // Temporada, o lo que sube ahora: "this month" sin más es lo de ahora.
+      temporada: fr(/ (season|seasons|seasonal|temporada|temporadas|summer|winter|spring|fall|autumn|verano|invierno|primavera|otono|when|cuando|epoca) | time of (the )?year /) ||
+        !!(cu && (cu.k === 'meses' || cu.k === 'mas' || (cu.k === 'todo' && fr(/ (months?|mes|meses) /)))),
       antes: fr(/ (did|had|hubo|tuvimos|was|were|last|pasado|pasada|yesterday|ayer) /),
       entran: fr(/ (received|recibimos|recibi|from|nos (mando|mandaron)|got|llegaron) /),
       // Para lo que llega: ¿pregunta por lo que YA llegó?

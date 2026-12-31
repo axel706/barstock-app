@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261231-132640",
+    "items": [
+      "What’s in season? shows only what rises this month",
+      "Ask for a month or a season: “What goes up in summer?”"
+    ]
+  },
+  {
     "build": "20261231-124900",
     "items": [
       "Finer drawings: Ketel One, Elijah Craig, Maker's Mark",
@@ -222,14 +229,6 @@
       "Counts: pick the size when a product comes in two sizes",
       "Both sizes add up to one count, by name or by barcode",
       "Shows up once sizes are turned on for your account"
-    ]
-  },
-  {
-    "build": "20261227-145222",
-    "items": [
-      "Last week vs this order opens and closes with a tap",
-      "It shows bottles sold in Toast and used by your counts",
-      "Closed, it still says if you have enough"
     ]
   }
 ]

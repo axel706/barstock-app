@@ -499,6 +499,12 @@ que no se saltan:
   ya pedido. Sin Toast, lo usado entre conteos, y lo dice.
 - Una sugerencia (`PLANT`, en los dos archivos) sólo sale si ahí se puede contestar (`si`), y
   `test-preguntas` toca todas y mira que se contesten.
+- **"What's in season" es la del MES de hoy** (Axel, 2026-12-31, al ver los
+  28 de todo el año: "debería mostrarme qué se elevó en esta temporada, NO
+  TODAS"). `preguntas.js` dice de qué meses habla (`cuando`: ahora, el que
+  viene, mayo, el verano, todo) y `enSazon` filtra; de noviembre a enero
+  son sus tres meses. Salen todos los del mes, lo que más se vende primero.
+  La lista entera sólo si la pide ("all seasonal products").
 - **La barra del Home rota todas** (`mobile-preguntas-muestras.js`,
   `LISTA`): al añadir una respuesta, su frase va ahí también, con cuándo
   tiene respuesta (`si`, `de`); la prueba avisa si falta. No lee para

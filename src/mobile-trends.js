@@ -202,13 +202,15 @@
     // Abrirla quita el número de More: ya se vio.
     if (T()) { T().visto(); T().cargar().then(() => { if (alaVista()) T().visto(); }).catch(() => {}); }
   }
-  function abrir() {
+  // `tab` 'temp': en Seasons, desde una respuesta del buscador.
+  function abrir(tab) {
     const m = M();
     if (!m || !m.ir) return;
     const v = m.recordar ? m.recordar() : null;
     // Ya en Trends (o en una ficha abierta desde aquí): su atrás no cambia.
     if (!v || v.id !== 'trends') _vuelta = v;
     m.ir('trends');
+    if (tab === 'temp' && _host) { _tab = 'temp'; pintar(); }
   }
 
   // ── La caja del año en la ficha de un producto ──────────────────────
