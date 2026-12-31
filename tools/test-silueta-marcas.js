@@ -831,7 +831,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   // Y lo que va en otra botella no se la lleva.
   for (const [n, k] of [['Canyon Oaks Cabernet 750', 'canyon_oaks_cabernet'], ['Canal Grando Prosecco', 'canal_grando'], ['Cinzano 1757 Sweet Vermouth', 'cinzano_rosso'],
     ['Pedro Morales Gold Tequila', 'pedro_morales'], ['Martini Sweet Vermouth', 'cinzano_rosso']]) prueba('"' + n + '" no es ' + k, A.byRules({ item: n }).shape !== k);
-  prueba('un prosecco cualquiera sigue en sparkling', A.byRules({ item: 'Canal Grando Prosecco' }).shape === 'sparkling');
+  prueba('un prosecco cualquiera sigue en sparkling', A.byRules({ item: 'Avissi Prosecco' }).shape === 'sparkling');
   // El mismo vidrio se cuenta igual.
   for (const [a, b] of [['canyon_oaks_cabernet', 'canyon_oaks_chardonnay'], ['cinzano_rosso', 'cinzano_extra_dry']]) prueba(b + ': la misma forma y el mismo lleno que ' + a,
     JSON.stringify(B.PROFILES[a].p) === JSON.stringify(B.PROFILES[b].p) && B.PROFILES[a].asp === B.PROFILES[b].asp && B.PROFILES[a].yFull === B.PROFILES[b].yFull);
@@ -1029,6 +1029,43 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('las nueve llevan su nombre grande, en bloque', NUEVAS.every(k => bloque(k) > 0.015), NUEVAS.map(bloque).join(' '));
   prueba('las tres de vidrio grueso o fondo en cúpula empiezan su nivel encima del fondo', ['grande_absente', 'pink_whitney', 'new_amsterdam_mango'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.01));
   prueba('Pink Whitney y New Amsterdam Mango no son el mismo vidrio', JSON.stringify(B.PROFILES.pink_whitney.p) !== JSON.stringify(B.PROFILES.new_amsterdam_mango.p));
+}
+
+// ── Tanda 22 (2026-12-31): Northbound y Argiano rehechas, y once de Will's & Bill's ──
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['northbound_rye', 'argiano_nc', 'ca_del_sarto', 'canal_grando_prosecco', 'j_moreau', 'bentleys_triple_sec', 'canyon_road_chardonnay', 'john_sloat', 'glassblower', 'santa_margherita', 'butter', 'french_blue', 'penny_island'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown y en el de Will's & Bill's.
+  const casos = [['Northbound Rye - 1L', 'northbound_rye'], ['Argiano Non Confunditur Toscana IGT 2023', 'argiano_nc'], ['Ca’ Del Sarto Pinot Grigio', 'ca_del_sarto'], ['Canal Grando Prosecco Veneto', 'canal_grando_prosecco'], ['J Moreau Chardonnay', 'j_moreau'],
+    ["Bentley's Triple Sec", 'bentleys_triple_sec'], ['Canyon Road Chardonnay 1.5L', 'canyon_road_chardonnay'], ['John Sloat Cabernet Sauvignon Alexander Valley 2022', 'john_sloat'], ['Glass Blower Cabernet Sauvignon Napa Valley 2022', 'glassblower'],
+    ['Santa Margherita Pinot Grigio', 'santa_margherita'], ['Jam Cellars Butter Chardonnay', 'butter'], ['French Blue Bordeaux Sauvignon Blanc 2022', 'french_blue'], ['Penny Island Russian River Valley Pinot Noir 2022', 'penny_island']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Northbound Bourbon', 'northbound_rye'], ['Northbound Rye 750 ml', 'northbound_rye'], ['Argiano Brunello di Montalcino', 'argiano_nc'], ['Canal Grando Pinot Grigio', 'canal_grando_prosecco'], ['J. Moreau & Fils Chablis Chardonnay', 'j_moreau'], ["Bentley's Peach Schnapps", 'bentleys_triple_sec'],
+    ['Phillips Triple Sec', 'bentleys_triple_sec'], ['Canyon Road Cabernet 1.5L', 'canyon_road_chardonnay'], ['Canyon Oaks Chardonnay 1.5L', 'canyon_road_chardonnay'], ['Santa Margherita Prosecco', 'santa_margherita'], ['DeKuyper Buttershots Schnapps', 'butter'],
+    ['French Blue Bordeaux Rosé', 'french_blue'], ['Penny Island Chardonnay', 'penny_island']]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('las trece llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+  prueba('los dos fondos hundidos que se ven empiezan su nivel encima del fondo', ['santa_margherita', 'french_blue'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.005));
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

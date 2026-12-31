@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-013000",
+    "items": [
+      "Own bottle shapes: Argiano, Northbound Rye, Butter",
+      "Santa Margherita, French Blue, Glassblower, John Sloat",
+      "Penny Island, J Moreau, Ca' del Sarto and three more"
+    ]
+  },
+  {
     "build": "20261231-003100",
     "items": [
       "Own bottle shapes: Pink Whitney, Svedka, Stoli Cucumber",
@@ -215,14 +223,6 @@
       "Last week vs this order counts the whole bar",
       "On hand matches On the shelf on Home",
       "Used and ordered count every vendor too"
-    ]
-  },
-  {
-    "build": "20261227-132700",
-    "items": [
-      "Last week vs this order shows what is left now",
-      "On hand is the same number as Inventory, sales taken off",
-      "A product running short says how many are left"
     ]
   }
 ]

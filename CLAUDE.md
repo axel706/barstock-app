@@ -2215,6 +2215,22 @@ bloque, con su inclinación. Un vidrio claro sobre una franja oscura se recorta
 a mano, y una foto algo ladeada se endereza antes de medir. Prueba: el grupo de
 la tanda 21 de `test-silueta-marcas`.
 
+**La tanda 22** (lámina del 2026-12-31): las dos de Crown que Axel mandó rehacer
+y once de Will's & Bill's. Argiano Non Confunditur (`argiano_nc`) lleva la
+etiqueta azul de la luna, la de 2022 y 2023, no la gris. Northbound Rye
+(`northbound_rye`) es la de 1 L ("es una botella larga, no bajita"): no hay foto
+de ella, así que va en el único frasco de litro de su destilería, el de su gin,
+con la etiqueta del Rye: es una INFERENCIA, y una foto suya de frente manda. De
+Will's & Bill's: Ca' del Sarto (`ca_del_sarto`), Canal Grando Prosecco
+(`canal_grando_prosecco`), J. Moreau Le Sans Bois (`j_moreau`), Bentley's Triple
+Sec de 1 L (`bentleys_triple_sec`), Canyon Road Chardonnay de 1.5 L
+(`canyon_road_chardonnay`), John Sloat Cabernet (`john_sloat`), Glassblower
+(`glassblower`), Santa Margherita (`santa_margherita`), JaM Butter (`butter`),
+French Blue (`french_blue`) y Penny Island (`penny_island`). Las letras encajadas
+de BUTTER van cada una en su bloque; un nombre en arco, un bloque curvo por palabra; las
+rayas tenues de un mapa se calcan por su eje, no por su contorno. Prueba: el
+grupo de la tanda 22 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2239,7 +2255,8 @@ vidrio.
      `fleur_de_mer`, por el fondo hundido; de la 19, `san_angelo`, por lo mismo; de
      la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
      `luxardo_cherry_gin`; de la 21, `grande_absente` (la cúpula),
-     `pink_whitney` y `new_amsterdam_mango`.
+     `pink_whitney` y `new_amsterdam_mango`; de la 22, `santa_margherita` y
+     `french_blue`, por el fondo hundido.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
