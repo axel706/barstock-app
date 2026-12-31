@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-023400",
+    "items": [
+      "Own bottle shapes: La Crema Rosé, Rhiannon, Liberty Creek",
+      "Rutherford Ranch, Clos du Val, Villa Brici 1.5 L",
+      "Also Northbound Rye and Whatever Vodka, both 1 L"
+    ]
+  },
+  {
     "build": "20261231-022900",
     "items": [
       "Own bottle shapes: Mr. Boston Amaretto and Sour Apple",
@@ -215,14 +223,6 @@
     "items": [
       "Fixing a barcode mid-count keeps each bottle's size",
       "Moved bottles keep their zone too"
-    ]
-  },
-  {
-    "build": "20261227-150955",
-    "items": [
-      "Counts: pick the size when a product comes in two sizes",
-      "Both sizes add up to one count, by name or by barcode",
-      "Shows up once sizes are turned on for your account"
     ]
   }
 ]

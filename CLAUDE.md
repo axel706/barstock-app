@@ -2262,6 +2262,16 @@ Pinnacle Salted Caramel (`pinnacle_salted_caramel`), Hiram Walker Amaretto
 confunde con el fondo de la foto, la silueta se marca a mano sobre los recortes.
 Prueba: el grupo de la tanda 25 de `test-silueta-marcas`.
 
+**La tanda 26** (lámina del 2026-12-31): ocho, las últimas que faltaban en Crown y
+Will's & Bill's. Con su foto: La Crema Monterey Rosé (`la_crema_rose`), Liberty Creek
+Pinot Grigio de 1.5 L (`liberty_creek`), Rhiannon (`rhiannon`) y Rutherford Ranch
+Merlot (`rutherford_ranch`). Sin foto exacta, dichas como suposición en la lámina
+hasta que Axel las confirme: Clos du Val (`clos_du_val`, con la etiqueta del Cabernet
+de hoy), Villa Brici de 1.5 L (`villa_brici`, la de 750 ensanchada al magnum),
+Northbound Rye de 1 L (`northbound_rye`, la de 750 más larga: "es una botella larga")
+y Whatever de 1 L (`whatever_vodka`, su etiqueta registrada sobre el vidrio sin marca).
+Prueba: el grupo de la tanda 26 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2290,7 +2300,8 @@ vidrio.
      `french_blue`, por el fondo hundido;
      de la tanda 23, `resurgent`,
      `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido;
-     de la tanda 24, `planteray`, por su domo.
+     de la tanda 24, `planteray`, por su domo;
+     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

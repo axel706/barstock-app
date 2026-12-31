@@ -440,6 +440,17 @@
     [/\btribuno\b(?=[\s\S]*\b(sweet|rosso)\b)/i, 'tribuno_sweet'],
     [/\bcast?illo\b(?=[\s\S]*\brum\b)(?![\s\S]*\b(gold|spiced)\b)/i, 'castillo'],
 
+    // La tanda 26 (2026-12-31): los vinos que faltaban, y cuatro sin foto exacta
+    // (Clos du Val The District, Villa Brici 1.5 L, Northbound y Whatever de 1 L).
+    [/\bla\s*crema\b(?=[\s\S]*\bros[eé](?![a-z]))/i, 'la_crema_rose'],
+    [/\bliberty\s*creek\b(?=[\s\S]*\bpinot\s*gri(gio|s)\b)/i, 'liberty_creek'],
+    [/\brhiannon\b/i, 'rhiannon'],
+    [/\brutherford\s*ranch\b(?=[\s\S]*\bmerlot\b)/i, 'rutherford_ranch'],
+    [/\bclos\s*du\s*val\b(?![\s\S]*\b(chardonnay|pinot|merlot|ros[eé])(?![a-z]))/i, 'clos_du_val'],
+    [/\bvilla\s*brici\b/i, 'villa_brici'],
+    [/\bnorthbound\b(?=[\s\S]*\brye\b)(?![\s\S]*\b750)/i, 'northbound_rye'],
+    [/\bwhatever\b(?=[\s\S]*\bvodka\b)/i, 'whatever_vodka'],
+
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
     // en esa regla de abajo y se contaban con una botella mas ancha y de
