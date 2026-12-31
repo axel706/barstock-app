@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-212452",
+    "items": [
+      "Own bottle shapes: Luccio, Taylor Sherry, Calypso",
+      "Also Laurent-Perrier, Gabbiano, Les Cadrans, Proverb",
+      "And Cakebread, Fleur de Mer and Line 39"
+    ]
+  },
+  {
     "build": "20261230-144300",
     "items": [
       "The level starts above the thick glass at the bottom",
@@ -219,12 +227,6 @@
     "items": [
       "Orders: search bar and filter button match Inventory",
       "Clear button in the Orders search"
-    ]
-  },
-  {
-    "build": "20261225-150808",
-    "items": [
-      "Back from a product returns you to where you were"
     ]
   }
 ]

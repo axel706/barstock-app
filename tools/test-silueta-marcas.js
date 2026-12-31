@@ -879,5 +879,45 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('la C de COMBIER, grande y aparte', B.PROFILES.combier_mure.marcas.some(m => m.tipo === 'texto' && m.renglones[0].justo && m.y[1] - m.y[0] > 0.035));
 }
 
+// ── Tanda 18 (2026-12-30): otras diez de Crown ──────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['luccio', 'taylor_sherry', 'calypso', 'laurent_perrier', 'gabbiano', 'cadrans', 'proverb', 'cakebread', 'fleur_de_mer', 'line39'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown.
+  const casos = [["Luccio Moscato D'Asti", 'luccio'], ['TAYLOR DRY SHERRY', 'taylor_sherry'], ['Taylor Sherry Dry 3L', 'taylor_sherry'], ['Calypso Silver Rum', 'calypso'], ['Laurent Perrier Brut 2008', 'laurent_perrier'],
+    ['Gabbiano Chianti Classico Riserva 2020', 'gabbiano'], ['Chateau Lassegue Les Cadrans De Lassegue Grand Cru 2020', 'cadrans'], ['Proverb Merlot', 'proverb'], ['Chardonnay Cakebread Cellars', 'cakebread'],
+    ['Fleur De Mer Cotes De Provence Rose Blend', 'fleur_de_mer'], ['Line 39 Merlot California', 'line39']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Luccio Peach Moscato', 'luccio'], ['Taylor Cream Sherry', 'taylor_sherry'], ['Taylor Dry Sherry 750 ml', 'taylor_sherry'], ['Calypso Spiced Rum', 'calypso'], ['Laurent Perrier Rosé', 'laurent_perrier'],
+    ['Gabbiano Chianti Classico', 'gabbiano'], ['Chateau Lassegue Grand Cru 2020', 'cadrans'], ['Proverb Cabernet Sauvignon', 'proverb'], ['Cakebread Chardonnay Reserve', 'cakebread'], ['Line 39 Pinot Noir', 'line39']]) prueba('"' + n + '" no es ' + k, A.byRules({ item: n }).shape !== k);
+  // Lo calcado va punto por punto; y las dos que se dejan ver el fondo lo llevan.
+  const trazados = (k, n) => B.PROFILES[k].marcas.filter(m => m.tipo === 'dibujo' && m.puntos.length >= n).length;
+  prueba('Calypso lleva su nombre letra por letra y la pirata calcada', trazados('calypso', 12) >= 7);
+  prueba('Fleur de Mer lleva su nombre manuscrito', trazados('fleur_de_mer', 40) >= 3);
+  prueba('Line 39 lleva el 39 calcado', trazados('line39', 15) >= 3);
+  prueba('Luccio y Fleur de Mer: el nivel empieza encima del fondo hundido', B.PROFILES.luccio.base[0] > 0.1 && B.PROFILES.fleur_de_mer.base[0] > 0.09 && B.floorOf('luccio') > 0.01 && B.floorOf('fleur_de_mer') > 0.01);
+  prueba('la garrafa de Taylor es más ancha que una de 750', B.PROFILES.taylor_sherry.asp < 2.3);
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
