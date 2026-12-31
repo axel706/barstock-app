@@ -2230,10 +2230,9 @@ de BUTTER van cada una en su bloque; un nombre en arco, un bloque curvo por pala
 rayas tenues de un mapa se calcan por su eje, no por su contorno. Prueba: el
 grupo de la tanda 22 de `test-silueta-marcas`.
 
-**La tanda 23** (lámina del 2026-12-31): once de Will's & Bill's. Resurgent Young
-American Bourbon (`resurgent`), Windsor Canadian (`windsor`), Midori (`midori`),
-Saint Cosme Côtes du Rhône (`saint_cosme`), Faber Blue Curaçao (`faber`), Canadian
-Club 15 en jerez (`canadian_club`, la de su código de barras), Amaro Nonino
+**La tanda 23** (lámina del 2026-12-31): nueve de Will's & Bill's. Resurgent Young
+American Bourbon (`resurgent`), Midori (`midori`), Saint Cosme Côtes du Rhône
+(`saint_cosme`), Canadian Club 15 en jerez (`canadian_club`, la de su código de barras), Amaro Nonino
 Quintessentia (`nonino`), Wycliff Brut (`wycliff`), Martini & Rossi Rosso y Extra
 Dry de 1 L (`martini_rosso` y `martini_dry`, el diseño de 2025: arco y sólo
 "MARTINI") y Goslings Black Seal (`goslings`). Dos hermanas con la misma etiqueta
@@ -2252,15 +2251,18 @@ no se la lleva). Un nombre en arco de más de medio círculo va como una franja
 curva, no como letras. Si la foto toma la botella desde arriba, el pie se endereza.
 Prueba: el grupo de la tanda 24 de `test-silueta-marcas`.
 
-**La tanda 25** (lámina del 2026-12-31): diez de Crown, todas en cero ese día.
+**La tanda 25** (lámina del 2026-12-31): nueve de Crown, todas en cero ese día.
 Mr. Boston Amaretto y Sour Apple (`mr_boston_amaretto` y `mr_boston_sour_apple`, con
 el sombrero y el sol de la Peach), Effen Blood Orange (`effen_blood_orange`),
 Pinnacle Salted Caramel (`pinnacle_salted_caramel`), Hiram Walker Amaretto
-(`hiram_walker_amaretto`, también "H Walker"), Kapali (`kapali`), Crown Russe
-(`crown_russe`, sobre la foto de la de 1.75 L), Tribuno Dry y Sweet (`tribuno_dry` y
+(`hiram_walker_amaretto`, también "H Walker"), Kapali (`kapali`), Tribuno Dry y Sweet (`tribuno_dry` y
 `tribuno_sweet`) y Castillo Silver (`castillo`, también "Casillo"). Si el vidrio se
 confunde con el fondo de la foto, la silueta se marca a mano sobre los recortes.
 Prueba: el grupo de la tanda 25 de `test-silueta-marcas`.
+
+De la 23 y la 25 no subieron Windsor, Faber ni Crown Russe: Axel vio ondas en el
+contorno de las dos primeras ("es lisa") y la de 1.75 L en la tercera (la suya es de
+1 L). Se rehacen antes de volver a proponerlas.
 
 **La tanda 26** (lámina del 2026-12-31): ocho, las últimas que faltaban en Crown y
 Will's & Bill's. Con su foto: La Crema Monterey Rosé (`la_crema_rose`), Liberty Creek

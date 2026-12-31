@@ -398,14 +398,12 @@
     [/\bfrench\s*blue\b(?=[\s\S]*\bsauvignon\s*blanc\b)/i, 'french_blue'],
     [/\bpenny\s*island\b(?=[\s\S]*\bpinot\s*noir\b)/i, 'penny_island'],
 
-    // La tanda 23 (2026-12-31), once de Will's & Bill's. De cada marca, solo lo que
+    // La tanda 23 (2026-12-31), nueve de Will's & Bill's. De cada marca, solo lo que
     // se midio. "Canadian Club Canadian Whisky" es como se llama en su inventario la
     // de 15 anos en jerez: lo dice su codigo de barras. Los Martini, los de 2025.
     [/\bresurgent\b(?=[\s\S]*\bbourbon\b)/i, 'resurgent'],
-    [/\bwindsor\b(?=[\s\S]*\bcanadian\b)(?![\s\S]*\b(apple|cherry|maple|vanilla)\b)/i, 'windsor'],
     [/\bmidori\b/i, 'midori'],
     [/\b(saint|st)\W*cosme\b(?=[\s\S]*\bdu\W*rh[oô]ne\b)(?![\s\S]*\b(blanc|white|villages?)\b)/i, 'saint_cosme'],
-    [/\bfaber\b(?=[\s\S]*\bcura[cç]ao\b)/i, 'faber'],
     [/\bcanadian\s*club\b(?=[\s\S]*(\b15\s*(y|yr|yrs|year|years)?\b|\bsherry\b)|\s+canadian\s+whisk(e)?y\s*$)/i, 'canadian_club'],
     [/\bnonino\b(?=[\s\S]*\bamaro\b)|\bamaro\s*nonino\b/i, 'nonino'],
     [/\bwyc?k?liff?e?\b(?=[\s\S]*\bbrut\b)(?![\s\S]*\bros[eé])/i, 'wycliff'],
@@ -435,7 +433,6 @@
     [/\bpinnacle\b(?=[\s\S]*\bcaramel\b)/i, 'pinnacle_salted_caramel'],
     [/\b(hiram|h\.?)\s*walker\b(?=[\s\S]*\bamaretto\b)/i, 'hiram_walker_amaretto'],
     [/\bkapali\b/i, 'kapali'],
-    [/\bcrown\s*russe\b(?![\s\S]*\bgin\b)/i, 'crown_russe'],
     [/\btribuno\b(?=[\s\S]*\bdry\b)/i, 'tribuno_dry'],
     [/\btribuno\b(?=[\s\S]*\b(sweet|rosso)\b)/i, 'tribuno_sweet'],
     [/\bcast?illo\b(?=[\s\S]*\brum\b)(?![\s\S]*\b(gold|spiced)\b)/i, 'castillo'],
