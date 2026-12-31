@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-233300",
+    "items": [
+      "Own bottle shapes: Hennessy VS, Rémy VSOP, Monte Alban",
+      "Also Stoli and Stoli Razberi, the 1 L bottles",
+      "And Wild Turkey 101, Writers Tears and Luxardo Gin"
+    ]
+  },
+  {
     "build": "20261230-225821",
     "items": [
       "Own bottle shapes: Bentley's Peach, both DeKuyper Pucker",
@@ -220,14 +228,6 @@
       "Product page: Pour·IQ and the par share one card",
       "Pars move by 1, 2 or 3, by how far the goal is",
       "Every screen now shows the same next par"
-    ]
-  },
-  {
-    "build": "20261226-122524",
-    "items": [
-      "Order suggestions show the total first, then the reasons",
-      "Ordering a little more than suggested counts as covered",
-      "A note shows when you order a lot more than suggested"
     ]
   }
 ]
