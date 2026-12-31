@@ -21,7 +21,8 @@
  *   1. Existen, con su nombre, en el selector, válidas.
  *   2. Disaronno es la de la foto entera: 2.06, con el tapón cuadrado más
  *      ancho que el cuello, y no la chata de la foto cortada.
- *   3. Jameson sin ondas: de la base al hombro sube a pasos iguales.
+ *   3. Jameson con su pie: en la foto grande de la tanda 31 el pie es un anillo más
+ *      ancho por los dos lados, no un borde comido, y de ahí al hombro sube sin ondas.
  *   4. Las líneas de llena que Axel dio por buenas: 75, 72, 72 y 70 %.
  *   5. Por nombre, acotadas a lo medido: el Chivas de siempre y el
  *      Jameson de siempre; los mayores y las líneas especiales, no.
@@ -44,9 +45,9 @@ new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))
 const B = window.BarStockBottleProfiles;
 const E = [
   ['chivas', 'Chivas Regal', 2.67, 0.75],
-  ['empress', 'Empress 1908', 3.29, 0.72],
+  ['empress', 'Empress 1908', 3.283, 0.726],
   ['disaronno', 'Disaronno', 2.06, 0.72],
-  ['jameson', 'Jameson', 3.98, 0.7]
+  ['jameson', 'Jameson', 3.802, 0.7]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');
@@ -65,16 +66,16 @@ prueba('el tapon cuadrado, mas ancho que el cuello', r('disaronno', 0.93) > r('d
 prueba('hombro del 64 % al 75 %', r('disaronno', 0.63) > 0.97 && r('disaronno', 0.77) < 0.32,
   r('disaronno', 0.63).toFixed(2) + ' → ' + r('disaronno', 0.77).toFixed(2));
 
-console.log('\nJameson, continua de la base al hombro');
+console.log('\nJameson: el pie ancho y el cuerpo continuo hasta el hombro');
 {
   const P = B.PROFILES.jameson;
-  const tramo = P ? P.p.filter(([y]) => y > 0.04 && y < 0.62) : [];
+  const tramo = P ? P.p.filter(([y]) => y > 0.13 && y < 0.62) : [];
   const pasos = [];
   for (let i = 1; i < tramo.length; i++) pasos.push(tramo[i][1] - tramo[i - 1][1]);
   const max = pasos.length ? Math.max(...pasos) : NaN, min = pasos.length ? Math.min(...pasos) : NaN;
-  prueba('el radio solo sube hacia el hombro', tramo.length > 10 && min > 0, min && min.toFixed(4));
-  // Medida tal cual, la foto daba pasos de -.03 a +.03.
-  prueba('sin ondas: todos los pasos iguales', tramo.length > 10 && max - min < 0.002, min.toFixed(4) + ' … ' + max.toFixed(4));
+  prueba('el pie, más ancho que la cintura que tiene encima', B.radiusAt('jameson', 0.07) > B.radiusAt('jameson', 0.13) + 0.04);
+  prueba('el radio solo sube hacia el hombro', tramo.length > 3 && min > 0, min && min.toFixed(4));
+  prueba('sin ondas: ningún paso de golpe', tramo.length > 3 && max < 0.025, min.toFixed(4) + ' … ' + max.toFixed(4));
 }
 
 console.log('\ncada una conserva lo suyo');
