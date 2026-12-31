@@ -4162,7 +4162,7 @@
       ],
     },
     whitehaven: {
-      name: "Whitehaven Sauvignon Blanc", asp: 3.551, yFull: 0.76, pourable: true,
+      name: "Whitehaven Sauvignon Blanc", asp: 3.551, yFull: 0.76, hueco: 0.1, pourable: true,
       // Rehecha en la tanda 29 de una foto de frente de 1000 px, con la etiqueta
       // de hoy. yFull, el 95 % del volumen.
       p: [[0,0.2722], [0.0017,0.4226], [0.0025,0.4921], [0.0033,0.5561], [0.0042,0.6137], [0.005,0.6636], [0.0058,0.7049], [0.0067,0.7362], [0.0083,0.7841], [0.01,0.8223], [0.0125,0.8658], [0.015,0.8991], [0.0175,0.9261], [0.02,0.9468], [0.0234,0.9669], [0.0267,0.9838], [0.0292,0.9919], [0.1451,0.9973], [0.3853,0.9989], [0.4095,0.9903], [0.4445,0.9631], [0.4654,0.936], [0.4937,0.8902], [0.5229,0.834], [0.5555,0.763], [0.5688,0.7288], [0.6055,0.627], [0.6489,0.5228], [0.6747,0.4743], [0.7064,0.4277], [0.7598,0.3743], [0.7765,0.3621], [0.7915,0.3557], [0.9883,0.3567], [0.9925,0.3472], [0.9943,0.3394], [0.9958,0.327], [0.9975,0.3032], [0.9983,0.2856], [0.9992,0.2595], [1,0.2283]],
@@ -4584,28 +4584,105 @@
       ],
     },
     william_hill: {
-      name: "William Hill Chardonnay", asp: 3.717, yFull: 0.785, pourable: true,
-      // La de William Hill Chardonnay (tanda 14), de la foto de Axel. yFull, el
-      // 95 % del volumen.
-      p: [[0,0.474], [0.011,0.7993], [0.017,0.8848], [0.03,0.9442], [0.0541,0.9851], [0.1491,1], [0.4545,0.9963], [0.4985,0.9628], [0.5475,0.8959], [0.6066,0.7658], [0.7097,0.5019], [0.7437,0.4349], [0.7838,0.4015], [0.8348,0.3829], [0.9349,0.3829], [0.9459,0.3866], [0.952,0.4089], [0.97,0.4126], [0.976,0.4089], [0.979,0.3866], [0.993,0.3866], [1,0.3662]],
-      // Las marcas (tanda 14, 2026-12-10), medidas en la misma foto.
+      name: "William Hill Chardonnay", asp: 3.716, yFull: 0.78, hueco: 0.105, pourable: true,
+      // Rehecha en la tanda 29 de una foto de frente de 1000 px, con la etiqueta
+      // de hoy. yFull, el 95 % del volumen.
+      p: [[0,0.1754], [0.0017,0.308], [0.0025,0.3699], [0.005,0.5435], [0.0058,0.5986], [0.0067,0.6491], [0.0075,0.693], [0.0083,0.7267], [0.01,0.7848], [0.0117,0.8323], [0.0133,0.8702], [0.0149,0.8963], [0.0175,0.9287], [0.02,0.9523], [0.0225,0.9682], [0.0259,0.9814], [0.0292,0.9902], [0.0359,0.9978], [0.0409,1], [0.4487,1], [0.4671,0.9911], [0.4829,0.9745], [0.5213,0.9266], [0.543,0.892], [0.5638,0.8522], [0.5813,0.8107], [0.6205,0.684], [0.643,0.6222], [0.6622,0.5735], [0.6872,0.5172], [0.7081,0.4747], [0.7239,0.4476], [0.7406,0.4255], [0.774,0.392], [0.789,0.3838], [0.99,0.3892], [0.9925,0.3759], [0.9942,0.3605], [0.9958,0.3407], [0.9967,0.3225], [0.9975,0.2957], [0.9983,0.2626], [1,0.186]],
+      // Las marcas (tanda 29, 2026-12-31), medidas en la misma foto.
       marcas: [
-        // La cápsula blanca (da la vuelta) con su anillo de arriba.
-        dibujo('-1150 10000 2300 0 0-2520-2300 0'),
-        dibujo('-1150 9760 2300 0 0-275-2300 0'),
-        // La etiqueta blanca da la vuelta: arriba sube hacia el centro, como un
-        // tejado, con la muesca rectangular en medio; abajo, en sonrisa. Medida
-        // columna por columna.
-        dibujo('-1150 4140 250 120 100 30 200 60 200 50 230 65 0-230 360 0 0 230 210-65 200-55 200-75 100-50 250-80 0-2900-250-70-100-25-100-25-100-15-100-15-200-15-300-5-300 5-200 15-100 15-100 15-100 25-100 25-250 70'),
-        // WILLIAM y HILL (cada palabra con su largo: las I y las L son estrechas), ESTATE WINERY (dorado), CHARDONNAY y CALIFORNIA; la franja
-        // de piedra gris de abajo, CALCADA (los filetes dorados no van).
-        {tipo: 'texto', y: [0.339, 0.3625], ancho: 0.494, x: -0.295, renglones: [{g: 0.0235, largo: 1, palabras: [7]}]},
-        {tipo: 'texto', y: [0.339, 0.3625], ancho: 0.259, x: 0.538, renglones: [{g: 0.0235, largo: 1, palabras: [4]}]},
-        {tipo: 'texto', y: [0.3185, 0.328], ancho: 0.485, x: -0.015, renglones: [{g: 0.0095, largo: 1, palabras: [6, 6]}]},
-        {tipo: 'texto', y: [0.279, 0.291], ancho: 0.576, x: 0.011, renglones: [{g: 0.012, largo: 1, palabras: [10]}]},
-        {tipo: 'texto', y: [0.264, 0.272], ancho: 0.335, x: 0.008, renglones: [{g: 0.008, largo: 1, palabras: [10]}]},
-        dibujo('989 1705-145 85 7 20-15 20 52 50-18 25-30-20-26 25 22 30 4 65 112-50 29 20 12-15'),
-        dibujo('989 1205-431 0-23 40-37-30-22 30-89 0-23 40-96 0-15 20-60-10-15 20-14-10-60 40-89 0-15 20-15-10-111 50-38 0-37 40-7-10-97 20-22 30-60 0-22-20-104-20-15 10-15-20-96-10-23-20-44 0-67-30-23 20-22-30-37 0-15-20-89 0-37-50-4 15 30 60 0 350-37 40 0 200 11 15 22-10 126-120-3-15 18-25 75-10 22-30 97-40 81-60 30 10 22-30 38 0 22-20 74-20 15-20 104-20 15-20 30 0 22-30 19 25-15 60 26 45 156 40 134-20 22-40 134 10 22-30 23 10 22-30 134-20 29-30 23 0 59 50 30-10 22 30 52 20 37 50 60-20 37 20 119-50 22 10 12-15')
+        // La etiqueta con su muesca en medio y sus dos aguas.
+        dibujo('-965 3611 85 53 310 99 421 114 0-198 296 0 0 198 349-93 310-100 155-73 0-2477-271-62-349-58-349-15-349 15-348 58-260 62'),
+        // WILLIAM HILL, ESTATE WINERY, CHARDONNAY y NORTH COAST.
+        {tipo: 'texto', y: [0.2946, 0.316], ancho: 0.461, x: -0.283, arco: -0.013, renglones: [{g: 0.0214, largo: 1, justo: true, palabras: [7]}]},
+        {tipo: 'texto', y: [0.2951, 0.316], ancho: 0.227, x: 0.525, rot: 1.5, renglones: [{g: 0.0209, largo: 1, justo: true, palabras: [4]}]},
+        {tipo: 'sello', y: 0.2944, x: 0.76, r: 0.0008, renglones: []},
+        {tipo: 'texto', y: [0.2767, 0.2839], ancho: 0.198, x: -0.226, renglones: [{g: 0.0073, largo: 1, justo: true, palabras: [6]}]},
+        {tipo: 'texto', y: [0.2769, 0.2842], ancho: 0.199, x: 0.229, rot: 0.5, renglones: [{g: 0.0073, largo: 1, justo: true, palabras: [6]}]},
+        {tipo: 'texto', y: [0.2453, 0.2563], ancho: 0.509, x: 0.007, arco: -0.011, renglones: [{g: 0.011, largo: 1, justo: true, palabras: [10]}]},
+        {tipo: 'texto', y: [0.2324, 0.2396], ancho: 0.157, x: -0.174, renglones: [{g: 0.0073, largo: 1, justo: true, palabras: [5]}]},
+        {tipo: 'texto', y: [0.2324, 0.2396], ancho: 0.157, x: 0.198, renglones: [{g: 0.0073, largo: 1, justo: true, palabras: [5]}]},
+        {tipo: 'texto', y: [0.2054, 0.2077], ancho: 0.184, x: 0.942, rot: 90, renglones: [{g: 0.0023, largo: 1, palabras: [4, 3, 6, 3]}]},
+        // Las franjas de oro y piedra: los filetes que se cruzan y cada pieza.
+        raya('-957 1739 155 47 329 97 659-222 291-91 252-52 228-71'),
+        raya('-899 1760 426-271 310-110 320 99 320 209 252-73 228-73'),
+        raya('-957 1557 484 135 310-214 320 0 320-73 252 100 170-27'),
+        raya('-957 1160 639 172 465-151 582-133'),
+        raya('2 1531 145 52 330 104 261 26 169-78'),
+        raya('729 1609 170 141 58-21'),
+        dibujo('-589 1661 116 31 475-161-165-53-310 105'),
+        dibujo('2 1531 300 99 175-26-320-126'),
+        dibujo('477 1604 252 104 155-78-155-21'),
+        dibujo('-907 1630 173 0 261-141 0-198-434-105'),
+        dibujo('-721 1432 248 57 0-193-248-73'),
+        dibujo('-457 1473 285-94 0-78-285 31'),
+        dibujo('-163 1473 320 5 0-297-320 115'),
+        dibujo('178 1291 434 161 101-20-399-178'),
+        dibujo('157 1473 304-68 0-302-304 78'),
+        dibujo('477 1405 248 94 0-448-248 52'),
+        dibujo('725 1505 178-21 0-376-178-47'),
+        dibujo('758 1786 145-31 0-99-145 78'),
+        dibujo('-957 1729 77 21 136-110-213-73'),
+        raya('729 1609 228-68'),
+        raya('729 1570 228-29'),
+        raya('-802 1786 97-125'),
+        raya('-376 1817 97-130'),
+        raya('109 1687 193 91 175-13 213-78'),
+        // La cápsula con su rosca, sus estrías y los cortes del sello.
+        raya('-386 9807 97 14 97 10 96 5 97 2 97-2 96-5 97-10 97-14'),
+        raya('-386 9760 97 18 97 13 96 8 97 3 97-3 96-8 97-13 97-18'),
+        raya('-391 9687 98 14 98 10 98 5 98 2 98-2 98-5 98-10 98-14'),
+        raya('-391 9598 98 19 98 13 98 8 98 2 98-2 98-8 98-13 98-19'),
+        raya('-385 9559 0-146'),
+        raya('-379 9563 0-146'),
+        raya('-368 9568 0-146'),
+        raya('-352 9572 0-146'),
+        raya('-330 9576 0-146'),
+        raya('-303 9579 0-146'),
+        raya('-272 9583 0-146'),
+        raya('-237 9585 0-146'),
+        raya('-199 9588 0-146'),
+        raya('-158 9590 0-146'),
+        raya('-114 9592 0-146'),
+        raya('-69 9593 0-146'),
+        raya('-22 9593 0-146'),
+        raya('24 9593 0-146'),
+        raya('71 9593 0-146'),
+        raya('116 9592 0-146'),
+        raya('160 9590 0-146'),
+        raya('201 9588 0-146'),
+        raya('239 9585 0-146'),
+        raya('274 9583 0-146'),
+        raya('305 9579 0-146'),
+        raya('332 9576 0-146'),
+        raya('354 9572 0-146'),
+        raya('370 9568 0-146'),
+        raya('381 9563 0-146'),
+        raya('387 9559 0-146'),
+        raya('-388 9338 97 27 97 20 97 11 97 4 97-4 97-11 97-20 97-27'),
+        raya('-333 9390 0-31'),
+        raya('-202 9390 0-31'),
+        raya('-172 9390 0-31'),
+        raya('27 9390 0-31'),
+        raya('70 9390 0-31'),
+        raya('244 9390 0-31'),
+        raya('283 9390 0-31'),
+        raya('-386 9218 97 23 97 16 96 10 97 3 97-3 96-10 97-16 97-23'),
+        raya('-386 9173 97 20 97 14 96 8 97 3 97-3 96-8 97-14 97-20'),
+        raya('-386 9103 97 23 97 16 96 10 97 3 97-3 96-10 97-16 97-23'),
+        raya('-376 7982 95 11 95 8 95 5 95 2 95-2 95-5 95-8 95-11'),
+        // El hueco del fondo.
+        raya('-453 331 135 339 155 214 330 0 135-214 155-339'),
+        raya('-376 206 53 60'),
+        raya('-300 206 42 60'),
+        raya('-225 206 32 60'),
+        raya('-149 206 21 60'),
+        raya('-74 206 11 60'),
+        raya('2 206 0 60'),
+        raya('78 206-11 60'),
+        raya('153 206-21 60'),
+        raya('229 206-32 60'),
+        raya('304 206-42 60'),
+        raya('380 206-53 60')
       ],
     },
     jlohr: {
@@ -4919,7 +4996,7 @@
       ],
     },
     canyon_oaks_chardonnay: {
-      name: "Canyon Oaks Chardonnay 1.5 L", asp: 3.237, yFull: 0.785, pourable: true,
+      name: "Canyon Oaks Chardonnay 1.5 L", asp: 3.237, yFull: 0.785, hueco: 0.037, pourable: true,
       // La del Chardonnay de 1.5 L (tanda 16): el MISMO vidrio que
       // `canyon_oaks_cabernet`, copiado literal, con su etiqueta de su foto.
       p: [[0,0.1365], [0.0033,0.5842], [0.0099,0.8358], [0.0224,0.9211], [0.0422,0.9722], [0.0685,1], [0.5,1], [0.5679,0.9929], [0.5995,0.9561], [0.6265,0.8997], [0.6719,0.7301], [0.697,0.591], [0.7207,0.4231], [0.7437,0.335], [0.8083,0.2859], [0.9124,0.2899], [0.9216,0.2774], [0.9321,0.2935], [0.9855,0.2806], [0.9947,0.2433], [1,0.1145]],
@@ -5099,7 +5176,7 @@
       ],
     },
     canal_grando: {
-      name: "Canal Grando Pinot Grigio", asp: 3.945, yFull: 0.72, pourable: true,
+      name: "Canal Grando Pinot Grigio", asp: 3.945, yFull: 0.72, hueco: 0.061, pourable: true,
       // La de Canal Grando Pinot Grigio de 750 (tanda 16), de la foto de una
       // tienda. yFull vista: la línea del vino, bajo la cápsula.
       p: [[0,0.1316], [0.006,0.6053], [0.0153,0.8237], [0.0207,0.8579], [0.0467,0.9679], [0.1548,0.9973], [0.3989,1], [0.6244,0.9728], [0.6511,0.9281], [0.6758,0.84], [0.6978,0.7152], [0.7265,0.4721], [0.7412,0.4115], [0.7919,0.3817], [0.9086,0.3841], [0.9179,0.3608], [0.926,0.3861], [0.9406,0.3894], [0.956,0.3856], [0.9653,0.3635], [0.9873,0.3733], [0.9967,0.3385], [1,0.2434]],
@@ -5452,7 +5529,7 @@
       ],
     },
     crossbarn: {
-      name: "CrossBarn Chardonnay", asp: 3.824, yFull: 0.766, pourable: true,
+      name: "CrossBarn Chardonnay", asp: 3.824, yFull: 0.766, hueco: 0.09, pourable: true,
       // La de CrossBarn by Paul Hobbs Chardonnay de 750 (tanda 17), de la foto de
       // wine.com (la de 2024). La línea del vino no se ve: yFull, el 95 % del volumen.
       p: [[0,0.3839], [0.0058,0.687], [0.0121,0.8313], [0.0217,0.9218], [0.0448,0.9919], [0.4885,0.9999], [0.5109,0.9802], [0.5396,0.9285], [0.6835,0.5482], [0.7315,0.4452], [0.7909,0.3768], [0.9105,0.374], [0.9169,0.3597], [0.9246,0.3808], [0.9393,0.3838], [0.9655,0.362], [0.9853,0.3712], [0.9955,0.3298], [1,0.2079]],
@@ -5535,7 +5612,7 @@
       ],
     },
     laboure_roi: {
-      name: "Labouré-Roi Chardonnay", asp: 3.788, yFull: 0.748, pourable: true,
+      name: "Labouré-Roi Chardonnay", asp: 3.788, yFull: 0.748, hueco: 0.09, pourable: true,
       // La de Labouré-Roi Chardonnay de 750 (tanda 17), de la foto de una tienda (la
       // de 2024, "Parcelles d'Excellence"). yFull, el 95 % del volumen.
       p: [[0,0.1696], [0.0039,0.5187], [0.0118,0.7681], [0.0204,0.8928], [0.029,0.9476], [0.0382,0.973], [0.0764,1], [0.3976,0.9949], [0.4582,0.9769], [0.5148,0.9094], [0.551,0.8321], [0.6662,0.5239], [0.7064,0.4485], [0.7485,0.3926], [0.7907,0.3619], [0.9059,0.3417], [0.9322,0.3397], [0.9434,0.3638], [0.9677,0.3599], [0.9895,0.3125], [0.9954,0.2441], [1,0.1184]],
@@ -5600,7 +5677,7 @@
       ],
     },
     mirabeau: {
-      name: "Mirabeau Forever Summer Rosé", asp: 3.769, yFull: 0.767, pourable: true,
+      name: "Mirabeau Forever Summer Rosé", asp: 3.769, yFull: 0.767, hueco: 0.105, pourable: true,
       // La de Mirabeau Forever Summer de 750 (tanda 17), de la foto de wine.com (la
       // de 2025). yFull, el 95 % del volumen.
       p: [[0,0.3928], [0.0051,0.7133], [0.0121,0.8578], [0.0275,0.9494], [0.0435,0.9938], [0.39,0.9999], [0.4373,0.9552], [0.477,0.8793], [0.5799,0.5539], [0.6477,0.4136], [0.6969,0.3646], [0.7315,0.3543], [0.9904,0.351], [0.9955,0.3132], [1,0.1302]],
@@ -5626,9 +5703,7 @@
         {tipo: 'texto', y: [0.1512, 0.1743], ancho: 0.438, x: 0.238, rot: 0.7, renglones: [{g: 0.023, largo: 1, palabras: [6]}]},
         {tipo: 'texto', y: [0.1278, 0.1333], ancho: 0.038, x: 0.008, renglones: [{g: 0.0055, largo: 1, palabras: [2]}]},
         {tipo: 'texto', y: [0.1082, 0.1228], ancho: 0.379, x: 0.008, renglones: [{g: 0.0145, largo: 1, palabras: [8]}]},
-        // En la base: el cono del fondo, MIRABEAU en relieve y su letra chica.
-        raya('-500 850-150-170-200-230-70-150'),
-        raya('500 850 150-170 200-230 50-120'),
+        // En la base: MIRABEAU en relieve y su letra chica.
         {tipo: 'texto', y: [0.036, 0.054], ancho: 0.574, x: 0.05, arco: 0.007, renglones: [{g: 0.018, largo: 1, palabras: [8]}]},
         {tipo: 'texto', y: [0.0255, 0.0335], ancho: 0.856, x: 0.063, arco: -0.032, renglones: [{g: 0.008, largo: 1, palabras: [3, 1, 4, 1, 4, 2]}]},
         // La cápsula y su faja coral con MIRABEAU.
@@ -5793,10 +5868,9 @@
     // </tanda17>
     // <tanda18>
     luccio: {
-      name: "Luccio Moscato d'Asti", asp: 4.31, yFull: 0.73, base: [0.108, 0.02], pourable: true,
+      name: "Luccio Moscato d'Asti", asp: 4.31, yFull: 0.73, hueco: 0.108, pourable: true,
       // La de Luccio Moscato d'Asti de 750 (tanda 18), con la etiqueta azul de hoy.
-      // yFull vista en el cuello. El fondo hundido se ve entero en la foto; en la
-      // orilla el vino baja casi hasta el pie, alrededor de él.
+      // yFull vista en el cuello. El fondo hundido se ve entero en la foto.
       p: [[0,0.3583], [0.0012,0.4759], [0.0099,0.7487], [0.0136,0.8075], [0.0236,0.9091], [0.0422,0.9709], [0.0658,0.9888], [0.1266,0.9946], [0.6104,0.9998], [0.6439,0.9795], [0.6712,0.8982], [0.6923,0.7694], [0.7221,0.4873], [0.7382,0.4185], [0.7978,0.4065], [0.9082,0.412], [0.9318,0.427], [0.9603,0.4017], [0.9814,0.4049], [0.9926,0.3403], [1,0.1809]],
       // Las marcas (tanda 18, 2026-12-31), medidas en la misma foto.
       marcas: [
@@ -6179,7 +6253,7 @@
       ],
     },
     cakebread: {
-      name: "Cakebread Cellars Chardonnay", asp: 3.667, yFull: 0.822, pourable: true,
+      name: "Cakebread Cellars Chardonnay", asp: 3.667, yFull: 0.822, hueco: 0.095, pourable: true,
       // La de Cakebread Cellars Chardonnay de 750 (tanda 18), la de 2024 en wine.com,
       // la de las facturas de Crown. yFull vista bajo la cápsula.
       p: [[0,0.004], [0.0011,0.8294], [0.0065,0.9008], [0.0152,0.9524], [0.026,0.9841], [0.0411,0.9998], [0.4578,1], [0.4903,0.9824], [0.5584,0.8767], [0.711,0.4973], [0.7716,0.3993], [0.8474,0.3494], [0.9426,0.3414], [0.9535,0.3643], [0.9729,0.3634], [0.9913,0.3147], [1,0.169]],
@@ -6210,7 +6284,7 @@
       ],
     },
     fleur_de_mer: {
-      name: "Fleur de Mer Côtes de Provence Rosé", asp: 3.64, yFull: 0.748, base: [0.097, 0.02], pourable: true,
+      name: "Fleur de Mer Côtes de Provence Rosé", asp: 3.64, yFull: 0.748, hueco: 0.11, pourable: true,
       // La de Fleur de Mer Côtes de Provence Rosé de 750 (tanda 18), la de 2025 en
       // wine.com. yFull, el 95 % del volumen. La punta del fondo hundido queda detrás
       // de la etiqueta: sale de la curva de sus dos lados.
@@ -6731,10 +6805,10 @@
       ],
     },
     san_angelo: {
-      name: "Banfi San Angelo Pinot Grigio", asp: 4.278, yFull: 0.738, base: [0.1, 0.012], pourable: true,
+      name: "Banfi San Angelo Pinot Grigio", asp: 4.278, yFull: 0.738, hueco: 0.148, pourable: true,
       // La de Banfi San Angelo Pinot Grigio de 750 (tanda 19), la de 2024 en wine.com.
-      // yFull vista en el hombro. El fondo hundido sube detrás de la etiqueta y el vino
-      // lo hace ver más ancho: en base va el arco con su mismo volumen.
+      // yFull vista en el hombro. El fondo hundido sube detrás de la etiqueta: su
+      // punta sale de la curva de sus dos lados.
       p: [[0,0.1366], [0.0062,0.5947], [0.0165,0.8326], [0.0247,0.9119], [0.034,0.9572], [0.0608,0.9955], [0.6375,0.9982], [0.6622,0.9541], [0.6952,0.8101], [0.7116,0.6879], [0.7364,0.4456], [0.7467,0.3935], [0.7889,0.3657], [0.9876,0.3691], [0.9959,0.3268], [1,0.2291]],
       // Las marcas (tanda 19, 2026-12-31), medidas en la misma foto.
       marcas: [
@@ -8854,7 +8928,7 @@
       ],
     },
     canyon_road_chardonnay: {
-      name: "Canyon Road Chardonnay 1.5 L", asp: 3.498, yFull: 0.704, pourable: true,
+      name: "Canyon Road Chardonnay 1.5 L", asp: 3.498, yFull: 0.704, hueco: 0.046, pourable: true,
       // La de Canyon Road Chardonnay de 1.5 L (tanda 22), con la etiqueta de hoy.
       // El borde del líquido no se ve: yFull, el 95 % del volumen.
       p: [[0,0.1547], [0.0079,0.4642], [0.0095,0.641], [0.0142,0.6686], [0.0174,0.7792], [0.03,0.8952], [0.0379,0.9385], [0.0569,0.9887], [0.0742,1], [0.6019,0.9919], [0.6398,0.9283], [0.673,0.821], [0.703,0.6714], [0.7346,0.448], [0.752,0.3793], [0.8278,0.2879], [0.8989,0.2653], [0.9336,0.2978], [0.981,0.2915], [0.9905,0.2599], [1,0.1569]],
@@ -8958,10 +9032,10 @@
       ],
     },
     french_blue: {
-      name: "French Blue Sauvignon Blanc", asp: 4.095, yFull: 0.774, base: [0.062, 0.01], pourable: true,
+      name: "French Blue Sauvignon Blanc", asp: 4.095, yFull: 0.774, hueco: 0.093, pourable: true,
       // La de French Blue Sauvignon Blanc de Burdeos de 750 (tanda 22). El vino llega
-      // hasta la tapa: yFull, el 95 % del volumen. El fondo hundido se ve más ancho de lo
-      // que es: en base va el arco con su mismo volumen.
+      // hasta la tapa: yFull, el 95 % del volumen. El fondo hundido se ve entero
+      // en la foto.
       p: [[0,0.2975], [0.005,0.6901], [0.0111,0.8636], [0.0151,0.905], [0.0232,0.9422], [0.0424,0.9828], [0.0585,0.9959], [0.114,0.9793], [0.6176,1], [0.6418,0.9581], [0.665,0.8733], [0.6912,0.7201], [0.7134,0.5314], [0.7255,0.4715], [0.7397,0.4341], [0.7941,0.3973], [0.9364,0.4046], [0.9657,0.3848], [0.9899,0.3918], [0.9939,0.3774], [0.996,0.3453], [1,0.1828]],
       // Las marcas (tanda 22, 2026-12-31), medidas en la misma foto.
       marcas: [
@@ -9015,7 +9089,7 @@
       ],
     },
     butter: {
-      name: "JaM Butter Chardonnay", asp: 3.552, yFull: 0.758, pourable: true,
+      name: "JaM Butter Chardonnay", asp: 3.552, yFull: 0.758, hueco: 0.08, pourable: true,
       // La de Butter Chardonnay de JaM Cellars de 750 (tanda 22). El vino llega hasta la
       // tapa: yFull, el 95 % del volumen.
       p: [[0,0.2473], [0.005,0.6129], [0.0111,0.8029], [0.0202,0.914], [0.0333,0.9779], [0.0696,1], [0.3098,1], [0.3915,0.9884], [0.4601,0.9233], [0.5106,0.8348], [0.6599,0.5037], [0.7427,0.3889], [0.7941,0.3514], [0.9011,0.3512], [0.9112,0.3372], [0.9374,0.3583], [0.9899,0.3503], [0.995,0.3206], [1,0.2092]],
@@ -9064,10 +9138,10 @@
       ],
     },
     santa_margherita: {
-      name: "Santa Margherita Pinot Grigio", asp: 4.028, yFull: 0.77, base: [0.06, 0.008], pourable: true,
+      name: "Santa Margherita Pinot Grigio", asp: 4.028, yFull: 0.77, hueco: 0.112, pourable: true,
       // La de Santa Margherita Pinot Grigio de 750 (tanda 22), con la etiqueta de la villa.
-      // yFull, la línea del líquido vista en el cuello. El fondo hundido se ve más ancho
-      // de lo que es: en base va el arco con su mismo volumen.
+      // yFull, la línea del líquido vista en el cuello. El fondo hundido se ve
+      // entero en la foto.
       p: [[0,0.3781], [0.005,0.7317], [0.0101,0.8618], [0.0131,0.9024], [0.0212,0.9512], [0.0414,0.9917], [0.6105,0.9878], [0.6458,0.9559], [0.672,0.8777], [0.7003,0.737], [0.7346,0.4663], [0.7447,0.4242], [0.7558,0.4027], [0.8123,0.3762], [0.9082,0.3618], [0.9647,0.3893], [0.9919,0.3542], [1,0.2779]],
       // Las marcas (tanda 22, 2026-12-31), medidas en la misma foto.
       marcas: [
@@ -9451,7 +9525,7 @@
       ],
     },
     j_moreau: {
-      name: "J. Moreau & Fils Chardonnay", asp: 3.489, yFull: 0.743, pourable: true,
+      name: "J. Moreau & Fils Chardonnay", asp: 3.489, yFull: 0.743, hueco: 0.1, pourable: true,
       // La de J. Moreau & Fils Chardonnay Le Sans Bois de 750 (tanda 22). El vino llega
       // hasta la tapa: yFull, el 95 % del volumen.
       p: [[0,0.3342], [0.0022,0.5984], [0.0078,0.8548], [0.0145,0.9287], [0.0267,0.9792], [0.0423,1], [0.3318,0.9946], [0.3764,0.9861], [0.4187,0.9548], [0.4777,0.8721], [0.5345,0.7434], [0.6203,0.5052], [0.6871,0.3801], [0.755,0.3343], [0.9822,0.3413], [0.9933,0.2932], [1,0.1566]],
@@ -9987,10 +10061,9 @@
       ],
     },
     wycliff: {
-      name: "Wycliff Brut", asp: 3.84, yFull: 0.777, base: [0.05, 0.01], pourable: true,
+      name: "Wycliff Brut", asp: 3.84, yFull: 0.777, hueco: 0.056, pourable: true,
       // La de Wycliff Brut de 750 (tanda 23). El aluminio tapa la línea del líquido: yFull,
-      // el 95 % del volumen. El fondo hundido se ve más ancho de lo que es: en base va el
-      // arco con su mismo volumen.
+      // el 95 % del volumen. El fondo hundido se ve entero en la foto.
       p: [[0,0.4295], [0.0033,0.6923], [0.0083,0.8333], [0.0167,0.8974], [0.0284,0.9487], [0.0534,0.9896], [0.4073,0.9998], [0.4524,0.9787], [0.5125,0.8966], [0.6294,0.616], [0.7346,0.4188], [0.7796,0.3797], [0.8497,0.359], [0.8948,0.3614], [0.9149,0.4158], [0.9649,0.4062], [0.9866,0.3378], [1,0.2075]],
       // Las marcas (tanda 23, 2026-12-31), medidas en la misma foto.
       marcas: [
@@ -12435,10 +12508,10 @@
     // </tanda25>
     // <tanda26>
     la_crema_rose: {
-      name: "La Crema Monterey Rosé", asp: 3.782, yFull: 0.773, base: [0.038, 0.014], pourable: true,
+      name: "La Crema Monterey Rosé", asp: 3.782, yFull: 0.773, hueco: 0.105, pourable: true,
       // La de La Crema Monterey Pinot Noir Rosé de 750 (tanda 26). El vino llega bajo la
-      // cápsula: yFull, el 95 % del volumen. El fondo sube en domo: en base va el arco con
-      // su mismo volumen.
+      // cápsula: yFull, el 95 % del volumen. El fondo sube en domo, con la
+      // punta detrás de la faja.
       p: [[0,0.2137], [0.002,0.5038], [0.0071,0.7672], [0.0141,0.9198], [0.0202,0.9733], [0.0272,0.9924], [0.0727,1], [0.328,1], [0.4733,0.9761], [0.5469,0.8625], [0.672,0.5423], [0.7508,0.4116], [0.7941,0.3821], [0.9011,0.3778], [0.9122,0.3627], [0.9758,0.3846], [0.9929,0.3613], [1,0.2437]],
       // Las marcas (tanda 26, 2026-12-31), medidas en la misma foto.
       marcas: [
@@ -12719,7 +12792,7 @@
       ],
     },
     villa_brici: {
-      name: "Villa Brici Pinot Grigio 1.5 L", asp: 3.406, yFull: 0.69, pourable: true,
+      name: "Villa Brici Pinot Grigio 1.5 L", asp: 3.406, yFull: 0.69, hueco: 0.058, pourable: true,
       // La de Villa Brici Pinot Grigio de 1.5 L (tanda 26). No hay foto de la de litro y
       // medio: el cuerpo es el de su botella de 750 ensanchado a la proporción del magnum, y
       // la etiqueta, la de su ficha. yFull, el 95 % del volumen.
@@ -12801,7 +12874,6 @@
         {tipo: 'texto', y: [0.8053, 0.8154], ancho: 0.193, x: -0.054, renglones: [{g: 0.0101, largo: 1, palabras: [3]}]},
         // El líquido en el cuello y el vidrio verde del fondo.
         raya('-307 7326 160-30 160-5 160 15 143 35'),
-        raya('-888 386 291 126 291 51 291 12 333-12 291-51 291-118'),
         raya('-805 272 312 152 478 75 458-70 312-136'),
         raya('-950 323 457-139 478-25 499 33 458 156')
       ],
@@ -14085,6 +14157,25 @@
     return c > 0 && o > 0 && Math.max(c, o) < prof.yFull ? [c, o] : null;
   }
 
+  // ── El fondo hundido del vino ────────────────────────────────────────
+  //
+  // Axel, 2026-12-31, con William Hill: "ese bump al fondo reduce el volumen
+  // de líquido al fondo de la botella pero tiene líquido alrededor… en el
+  // dibujo debería estar ahí pero no verse negro". No es vidrio macizo: el
+  // fondo sube hacia adentro y el vino lo rodea como un anillo, también por
+  // delante.
+  //
+  // `hueco: alto` en el perfil: hasta dónde sube, como parte del alto, visto
+  // en la foto. El cero es la base; cada altura cuenta el círculo menos el
+  // cono, un domo que baja en parábola hasta HUECO_R del radio. En la foto
+  // llega casi de pared a pared porque el vino aumenta 1.33 veces lo que
+  // tiene dentro; su boca de verdad es 1 / 1.33 del ancho (unos 62 mm de 82).
+  const HUECO_R = 0.75;
+  function huecoDe(prof) {
+    const h = Number(prof && prof.hueco);
+    return h > 0 && h < prof.yFull ? h : 0;
+  }
+
   // La altura a la que empieza el licor (0 si el fondo es delgado).
   function floorOf(key) {
     const p = pisoDe(profOf(key));
@@ -14099,12 +14190,14 @@
   // (y − bajo) / (alto − bajo) del círculo, en los dos casos.
   function volumeTo(key, y, N) {
     const p = pisoDe(profOf(key)), y0 = floorOf(key), y1 = p ? Math.max(p[0], p[1]) : 0;
+    const hh = huecoDe(profOf(key));
     if (y <= y0) return 0;
     N = N || 400;
     const h = (y - y0) / N;
     const area = y1 > y0
       ? (v) => radiusAt(key, v) ** 2 * Math.min(1, (v - y0) / (y1 - y0))
-      : (v) => radiusAt(key, v) ** 2;
+      : hh ? (v) => { const r2 = radiusAt(key, v) ** 2; return Math.max(r2 / 10, r2 - HUECO_R ** 2 * Math.max(0, 1 - v / hh)); }
+        : (v) => radiusAt(key, v) ** 2;
     let s = 0;
     for (let i = 0; i < N; i++) {
       const a = y0 + i * h, b = a + h, m = (a + b) / 2;
@@ -14216,7 +14309,7 @@
   // El vidrio de la base (su orilla de arriba y el fondo), para pintarlo
   // claro. Cadena vacía si no lo tiene.
   function baseFor(x, w, h, pad) {
-    const p = pisoDe(profOf(x));
+    const hh = huecoDe(profOf(x)), p = pisoDe(profOf(x)) || (hh ? [hh, Math.min(0.02, hh / 4)] : null);
     if (!p) return '';
     const f = (n) => n.toFixed(2);
     const [c, o] = p, Y = (v) => f(yToPx(x, v, w, h, pad));
@@ -14487,6 +14580,8 @@
     if (o.p.length < 4 || o.p.length > 120) return false;
     const yf = Number(o.yFull);
     if (!(yf > 0.4 && yf < 0.97)) return false;
+    // El fondo hundido, si lo trae: hasta dónde sube. No va con `base`.
+    if (o.hueco != null && (!huecoDe({ hueco: o.hueco, yFull: yf }) || o.hueco > 0.25 || o.base != null)) return false;
     // El vidrio de la base, si lo trae: [centro, orilla], abajo del todo.
     if (o.base != null) {
       if (!pisoDe({ base: o.base, yFull: yf }) || Math.max(...o.base) > 0.25) return false;
