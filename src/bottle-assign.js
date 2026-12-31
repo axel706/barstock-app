@@ -328,6 +328,20 @@
     [/\bcombier\b(?=[\s\S]*\b(m[uû]re|blackberry)(?![a-z]))/i, 'combier_mure'],
     [/\bcross\s*barn\b(?=[\s\S]*\bchardonnay\b)/i, 'crossbarn'],
     [/\bheinz\s*eifel\b(?=[\s\S]*\briesling\b)/i,  'heinz_eifel'],
+    // La tanda 18 (2026-12-30), tambien ANTES que las varietales. El Taylor de
+    // Crown es la garrafa de 3 L: la de 750 y la de 1.5 son otras botellas, y
+    // el Cream otra etiqueta. Calypso es la de 1 L, no la Spiced. De
+    // Laurent-Perrier, La Cuvee: el rose y el Grand Siecle van en otra.
+    [/\bluccio\b(?=[\s\S]*\bmoscato\b)(?![\s\S]*\b(peach|pink|red)\b)/i, 'luccio'],
+    [/\btaylor\b(?=[\s\S]*\bsherry\b)(?=[\s\S]*\bdry\b)(?![\s\S]*\b(750|1\.5|cooking)\s*(ml|l)?\b)/i, 'taylor_sherry'],
+    [/\bcalypso\b(?=[\s\S]*\b(silver|white|blanco)\b)(?![\s\S]*\b1\.75)/i, 'calypso'],
+    [/\blaurent[\s-]*perrier\b(?![\s\S]*(\bros[eé](?![a-z])|\bgrand\s*si[eè]cle|\bultra\b|\bharmony\b|\bblanc\b))/i, 'laurent_perrier'],
+    [/\bgabbiano\b(?=[\s\S]*\bris(erva)?\b)/i,     'gabbiano'],
+    [/\bcadrans\b(?=[\s\S]*\blass[eè]gue\b)/i,     'cadrans'],
+    [/\bproverb\b(?=[\s\S]*\bmerlot\b)/i,          'proverb'],
+    [/^(?=[\s\S]*\bcakebread\b)(?=[\s\S]*\bchardonnay\b)(?![\s\S]*\breserve\b)/i, 'cakebread'],
+    [/\bfleur\s*de\s*mer\b/i,                      'fleur_de_mer'],
+    [/\bline\s*39\b(?=[\s\S]*\bmerlot\b)/i,        'line39'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban

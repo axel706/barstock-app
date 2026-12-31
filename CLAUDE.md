@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 274 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 275 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -2159,6 +2159,20 @@ el Pistachio de Fabrizia (`fabrizia_pistachio`: Axel, "uso Fabrizia"); Combier
 Mûre de 700 ml (`combier_mure`); CrossBarn (`crossbarn`) y Heinz Eifel Shine
 (`heinz_eifel`). Prueba: el grupo de la tanda 17 de `test-silueta-marcas`.
 
+**La tanda 18** (lámina del 2026-12-30): otras diez de Crown, las que más se
+mueven de las que quedaban. Luccio Moscato d'Asti (`luccio`, la etiqueta azul),
+Taylor Dry Sherry (`taylor_sherry`: la garrafa de 3 L, la de sus facturas),
+Calypso Silver (`calypso`, 1 L por su código de barras), Laurent-Perrier La
+Cuvée (`laurent_perrier`), Gabbiano Chianti Classico Riserva (`gabbiano`), Les
+Cadrans de Lassègue (`cadrans`), Proverb Merlot (`proverb`), Cakebread
+Chardonnay (`cakebread`), Fleur de Mer (`fleur_de_mer`) y Line 39 Merlot
+(`line39`). Luccio y Fleur de Mer dejan ver el fondo hundido del vino y lo
+llevan en `base`, en arco: alto en el centro y casi en el pie en la orilla,
+porque el vino baja alrededor de él (el líquido lo hace ver más ancho). Un renglón muy inclinado mide su largo sobre su
+propia línea (`escribe.js`). Las cosas chicas se calcan sobre la foto ampliada
+cuatro veces: el trazo sale liso. Prueba: el grupo de la tanda 18 de
+`test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2179,7 +2193,8 @@ vidrio.
    - La llevan, medidas en foto: `eagle_rare`, `eh_taylor`, `dads_hat`,
      `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,
      `whistlepig`, `botanist`, `blade_and_bow`, `ciroc`, `casa_noble`, `toki`,
-     `glenfiddich` y `elijah_craig`.
+     `glenfiddich` y `elijah_craig`; de la tanda 18, `luccio` y
+     `fleur_de_mer`, por el fondo hundido.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
@@ -2490,7 +2505,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 274 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 275 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

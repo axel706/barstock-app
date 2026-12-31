@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-212452",
+    "items": [
+      "Own bottle shapes: Luccio, Taylor Sherry, Calypso",
+      "Also Laurent-Perrier, Gabbiano, Les Cadrans, Proverb",
+      "And Cakebread, Fleur de Mer and Line 39"
+    ]
+  },
+  {
     "build": "20261230-144300",
     "items": [
       "The level starts above the thick glass at the bottom",
@@ -215,14 +223,6 @@
       "Locations now compares Net sales with last year",
       "Same weekday and same hour, holidays with holidays",
       "If last year isn't loaded, the card says so"
-    ]
-  },
-  {
-    "build": "20261226-145307",
-    "items": [
-      "A product now shows the same suggested order everywhere",
-      "Extra cushion shows even when a product is at its par",
-      "What you already have covers the extras first"
     ]
   }
 ]

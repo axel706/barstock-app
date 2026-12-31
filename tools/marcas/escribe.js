@@ -46,7 +46,7 @@ const lapiz = (pr) => {
   const m = { out, r, pon, c: (t) => out.push('        // ' + t),
     t(yi, yd, xa, xb, g, palabras, o = {}) {
       const y = (yi + yd) / 2, ra = R(y), rot = r(Math.atan((yd - yi) * pr.asp * 2 / (xb - xa)) * 180 / Math.PI, 1), x = r((xa + xb) / 2 / ra, 3);
-      const q = { tipo: 'texto', y: [r(y - g / 2), r(y + g / 2)], ancho: r((xb - xa) / 2 / ra, 3) };
+      const q = { tipo: 'texto', y: [r(y - g / 2), r(y + g / 2)], ancho: r(Math.hypot(xb - xa, (yd - yi) * pr.asp * 2) / 2 / ra, 3) };
       if (Math.abs(x) > .004) q.x = x; if (Math.abs(rot) >= .5) q.rot = rot; if (o.sag) q.arco = r(o.sag * pr.asp * 2 / (xb - xa), 3);
       const ren = { g: r(g), largo: 1 }; if (o.justo) ren.justo = true; ren.palabras = palabras; q.renglones = [ren]; pon(q);
     },
