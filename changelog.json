@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-225821",
+    "items": [
+      "Own bottle shapes: Bentley's Peach, both DeKuyper Pucker",
+      "Also Mr. Boston Creme de Cacao, Brady, Red Schooner",
+      "And San Angelo, Ridge East Bench and Roederer Estate"
+    ]
+  },
+  {
     "build": "20261230-212452",
     "items": [
       "Own bottle shapes: Luccio, Taylor Sherry, Calypso",
@@ -215,14 +223,6 @@
       "Orders compares last week's use with this order",
       "A bar on each vendor: ordering, on hand and used",
       "It warns when a product won't last another week"
-    ]
-  },
-  {
-    "build": "20261226-213309",
-    "items": [
-      "Locations now compares Net sales with last year",
-      "Same weekday and same hour, holidays with holidays",
-      "If last year isn't loaded, the card says so"
     ]
   }
 ]
