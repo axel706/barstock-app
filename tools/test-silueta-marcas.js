@@ -689,7 +689,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   // HENDRICK'S dorado de la cápsula va en diagonal (sube unos 60°).
   const cap = Mk('hendricks').filter(m => m.tipo === 'texto' && m.y[0] > 0.85);
   prueba("Hendrick's: los HENDRICK'S de la cápsula van en diagonal (55°–78°)",
-    cap.length === 2 && cap.every(m => m.rot >= 55 && m.rot <= 70), JSON.stringify(cap.map(m => m.rot)));
+    cap.length === 2 && cap.every(m => m.rot >= 55 && m.rot <= 78), JSON.stringify(cap.map(m => m.rot)));
   // SMALL BATCH y HANDCRAFTED siguen su cinta: uno sube, el otro baja, en arco.
   const cintas = Mk('hendricks').filter(m => m.tipo === 'texto' && m.y[0] > 0.49 && m.y[1] < 0.53);
   prueba("Hendrick's: SMALL BATCH sube y HANDCRAFTED baja, los dos en arco",
