@@ -50,6 +50,16 @@ B.PROFILES._recta = Object.assign({}, B.PROFILES.woodford, { marcas: [
   {tipo: 'etiqueta', y: [0.13, 0.22], ancho: 0.8, renglones: [{g: 0.0253, largo: 0.72, palabras: [3, 2, 1, 5]}, {g: 0.0253, largo: 0.668, palabras: [5, 7]}]}
 ] });
 
+// Lo mismo con los arcos, los óvalos, el papel rasgado y un sello corrido: son
+// las marcas que Baileys, Buffalo Trace, Jameson y Aperol llevaron hasta la 31.
+B.PROFILES._formas = Object.assign({}, B.PROFILES.woodford, { marcas: [
+  {tipo: 'etiqueta', y: [0.35, 0.464], ancho: 0.82, arco: [0.13, -0.15], renglones: []},
+  {tipo: 'texto', y: [0.365, 0.465], ancho: 0.9, arco: 0.14, renglones: [{g: 0.055, largo: 0.9, palabras: [7]}]},
+  {tipo: 'etiqueta', y: [0.32, 0.4], ancho: 0.7, forma: 'ovalo', renglones: []},
+  {tipo: 'etiqueta', y: [0.28, 0.45], ancho: 0.95, forma: 'roto', rot: 4, renglones: []},
+  {tipo: 'sello', y: 0.174, r: 0.045, x: 0.25, renglones: []}
+] });
+
 console.log('\nlas que las llevan');
 // Las tres de la lámina A2·7, la tanda 1 (aprobada por Axel el
 // 2026-11-22) y la tanda 2 (pendiente de su lámina): las mismas reglas
@@ -88,15 +98,15 @@ console.log('\ninclinadas, curvas y con su forma (Axel: "hay botellas con etique
   // Una banda inclinada cruza la botella de lado a lado (Red Label): puede
   // ser más ancha que ella, la silueta la recorta. Sólo las inclinadas.
   prueba('la banda de Red Label va inclinada (sube a la derecha), con sus renglones', /<g transform="rotate\(-\d+\.\d+ [^"]+">[\s\S]*cp-marca[\s\S]*<\/g>/.test(dib('red_label')));
-  prueba('el nombre de Baileys va en arco (un trazo curvo, no una barra recta)', /class="cp-barra-arco"/.test(dib('baileys')));
-  prueba('su ilustración es un óvalo', /<ellipse class="cp-marca"/.test(dib('baileys')));
-  prueba('el papel rasgado de Buffalo Trace tiene el borde roto', /<path class="cp-marca" d="M[^"]*Z"/.test(dib('buffalo_trace')));
-  prueba('la etiqueta de Jameson tiene el borde de arriba curvo', /<path class="cp-marca" d="M[^"]* Q/.test(dib('jameson')));
+  prueba('un nombre puede ir en arco (un trazo curvo, no una barra recta)', /class="cp-barra-arco"/.test(dib('_formas')));
+  prueba('una ilustración puede ser un óvalo', /<ellipse class="cp-marca"/.test(dib('_formas')));
+  prueba('el papel rasgado tiene el borde roto', /<path class="cp-marca" d="M[^"]*Z"/.test(dib('_formas')));
+  prueba('una etiqueta puede tener el borde de arriba curvo', /<path class="cp-marca" d="M[^"]* Q/.test(dib('_formas')));
   prueba('lo que no lleva nada de eso se dibuja como antes (la recta de prueba, sin giros ni arcos)', !/rotate|cp-barra-arco|<ellipse|<path/.test(dib('_recta')));
-  // El medallón de Aperol va a la derecha del eje, no al centro (x).
-  const box = B.boxFor('aperol', W, H, PAD);
-  const sello = /<circle class="cp-marca" cx="([\d.]+)"/.exec(dib('aperol'));
-  prueba('un sello puede ir corrido del eje (el medallón de Aperol, a la derecha)', !!sello && Number(sello[1]) > box.cx + 1, sello && sello[1] + ' vs ' + box.cx);
+  // Un sello a la derecha del eje, no al centro (x).
+  const box = B.boxFor('_formas', W, H, PAD);
+  const sello = /<circle class="cp-marca" cx="([\d.]+)"/.exec(dib('_formas'));
+  prueba('un sello puede ir corrido del eje (a la derecha)', !!sello && Number(sello[1]) > box.cx + 1, sello && sello[1] + ' vs ' + box.cx);
   // Un texto y una etiqueta también (tanda 2): TEQUILA / BLANCO de Don
   // Julio van a la derecha del sello, no al centro; dibujados en el eje
   // tapaban el sello y mentían dónde está el texto. Se prueba con una
@@ -1250,7 +1260,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);

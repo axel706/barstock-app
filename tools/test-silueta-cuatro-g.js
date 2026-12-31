@@ -41,7 +41,7 @@ new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))
 const B = window.BarStockBottleProfiles;
 const E = [
   ['bulleit', 'Bulleit', 2.43, 0.742],
-  ['buffalo_trace', 'Buffalo Trace', 2.9, 0.72],
+  ['buffalo_trace', 'Buffalo Trace', 2.959, 0.697],
   ['bols', 'Bols', 3.55, 0.69],
   ['bacardi', 'Bacardí', 4.13, 0.71]
 ];

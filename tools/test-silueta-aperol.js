@@ -41,7 +41,7 @@ prueba('es de las que se miden por nivel', !!P && P.pourable === true);
 
 console.log('\nel motor la acepta');
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 4.12', !!P && P.asp === 4.12, P && P.asp);
+prueba('esbeltez medida, 4.132', !!P && P.asp === 4.132, P && P.asp);
 
 console.log('\nconserva su forma');
 if (P) {

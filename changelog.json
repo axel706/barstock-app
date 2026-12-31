@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-132200",
+    "items": [
+      "Finer drawings: Meiomi, Baileys, Aperol, Empress",
+      "Casa Noble, Lunazul, Captain Morgan, Jameson",
+      "Buffalo Trace, Tanqueray, Dad's Hat"
+    ]
+  },
+  {
     "build": "20261231-124900",
     "items": [
       "Finer drawings: Ketel One, Elijah Craig, Maker's Mark",
@@ -219,14 +227,6 @@
     "items": [
       "Counts: export every pour test as a PDF",
       "Every test is in it, with or without a result"
-    ]
-  },
-  {
-    "build": "20261228-112219",
-    "items": [
-      "Orders: add products from any vendor to any order",
-      "Each product is on one order only, never ordered twice",
-      "LOOP: Review lists the lines that are not in the CSV"
     ]
   }
 ]
