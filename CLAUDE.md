@@ -2278,8 +2278,10 @@ de 1 L (`crown_russe`), de su propia foto. **El contorno de un vidrio liso no ll
 ondas** ("la botella no tiene todos esos bumps que dibujas, es lisa"): donde la
 etiqueta casi se confunde con el fondo, `contorno.py` ve muescas que no existen. Se mide
 la foto a 4 aumentos y sólo se ponen nudos donde la forma cambia de verdad; el cuerpo
-recto lleva dos. Se mira la silueta sola, junto a la foto, antes de la lámina. Prueba:
-el grupo de la tanda 27 de `test-silueta-marcas`.
+recto lleva dos. Se mira la silueta sola, junto a la foto, antes de la lámina. Con ese
+mismo arreglo quedaron lisas once que ya estaban en vivo: Goslings, los dos Martini &
+Rossi, Saint Cosme, Canadian Club, Stoli Blueberi, Buttershots, Pinnacle, Mr. Boston Sour
+Apple y Amaretto, y Tribuno Dry. Prueba: el grupo de la tanda 27 de `test-silueta-marcas`.
 
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…

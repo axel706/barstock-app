@@ -1228,6 +1228,12 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   // Y lo que va en otra botella no se la lleva.
   for (const [n, k] of [["Windsor Blue Whisky", "windsor"], ["Faber Vodka", "faber"], ["Crown Royal", "crown_russe"], ["Crown Russe Gin", "crown_russe"]]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
   const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  // El vidrio liso no lleva ondas: entre el pie y el hombro el radio no sube y baja.
+  for (const k of [...NUEVAS, "goslings", "martini_rosso", "martini_dry", "saint_cosme", "canadian_club", "stoli_blueberry", "dekuyper_buttershots", "pinnacle_salted_caramel", "mr_boston_sour_apple", "mr_boston_amaretto", "tribuno_dry"]) {
+    const p = B.PROFILES[k].p, ondas = [];
+    for (let i = 1; i < p.length - 1; i++) if (p[i][0] > 0.13 && p[i][0] < 0.55 && (p[i][1] - p[i - 1][1]) * (p[i + 1][1] - p[i][1]) < 0) ondas.push(p[i][0]);
+    prueba(k + ': el cuerpo es liso, sin ondas', ondas.length === 0, ondas.join(', '));
+  }
   prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
 }
 
