@@ -43,7 +43,7 @@ new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))
 const B = window.BarStockBottleProfiles;
 const E = [
   ['nikka_coffey', 'Nikka Coffey', 3.15, 0.71],
-  ['grey_goose', 'Grey Goose', 4.76, 0.68],
+  ['grey_goose', 'Grey Goose', 4.459, 0.705],
   ['ciroc', 'Cîroc', 4.47, 0.81],
   ['whistlepig', 'WhistlePig', 2.05, 0.72]
 ];
@@ -64,15 +64,18 @@ console.log('\nGrey Goose, recta de la base al hombro y con la base redonda');
 // verdadero era la de arriba. Con la foto de Axel (fondo transparente,
 // borde por el canal alfa) el cuerpo es un cilindro y la base se redondea
 // en el primer 2.5 %.
+// Tanda 29: se rehizo de una foto de 1 L, la que se cuenta en los dos bares
+// (080480280017). Sigue siendo un cilindro con la base redonda; el hombro de la
+// de litro va más arriba.
 {
   const P = B.PROFILES.grey_goose;
-  const cuerpo = P ? P.p.filter(([y]) => y >= 0.0469 && y <= 0.5469) : [];
-  prueba('el cuerpo es recto: el mismo ancho de la base al hombro', cuerpo.length > 10 && cuerpo.every(([, r]) => r === 1),
+  const cuerpo = P ? [0.06, 0.15, 0.25, 0.35, 0.45, 0.55].map(y => [y, B.radiusAt('grey_goose', y)]) : [];
+  prueba('el cuerpo es recto: el mismo ancho de la base al hombro', cuerpo.length === 6 && cuerpo.every(([, r]) => r >= 0.993),
     cuerpo.map(([, r]) => r).join(' '));
-  prueba('la base es redonda, no una esquina', !!P && P.p[0][1] < 0.3 && B.radiusAt('grey_goose', 0.01) < 0.95 && B.radiusAt('grey_goose', 0.03) > 0.98,
+  prueba('la base es redonda, no una esquina', !!P && P.p[0][1] < 0.3 && B.radiusAt('grey_goose', 0.01) < 0.95 && B.radiusAt('grey_goose', 0.05) > 0.98,
     P && (P.p[0][1] + ' · ' + B.radiusAt('grey_goose', 0.01).toFixed(3)));
-  prueba('el hombro empieza donde en la foto (todavía ancha al 58 %, a media bajada al 64 %)', B.radiusAt('grey_goose', 0.578) > 0.98 && Math.abs(B.radiusAt('grey_goose', 0.6406) - 0.79) < 0.03,
-    B.radiusAt('grey_goose', 0.578).toFixed(3) + ' / ' + B.radiusAt('grey_goose', 0.6406).toFixed(3));
+  prueba('el hombro empieza donde en la foto (todavía ancha al 62 %, a media bajada al 69 %)', B.radiusAt('grey_goose', 0.62) > 0.98 && Math.abs(B.radiusAt('grey_goose', 0.6947) - 0.68) < 0.03,
+    B.radiusAt('grey_goose', 0.62).toFixed(3) + ' / ' + B.radiusAt('grey_goose', 0.6947).toFixed(3));
 }
 
 console.log('\ncada una conserva lo suyo');

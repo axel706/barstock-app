@@ -109,6 +109,7 @@
     // El No. 21 tiene la MISMA botella pero su propia clave (tanda 11,
     // 2026-12-03): sus marcas en los sabores mentirían. Sólo cuando el
     // nombre dice 21; "Smirnoff Vodka" a secas sigue en la compartida.
+    [/\bsmirnoff\b[\s\S]*\bvanilla\b/i,              'smirnoff_vanilla'],
     [/\bsmirnoff\b[\s\S]*\b(no\.?\s*|#\s*)?21\b/i,       'smirnoff_21'],
     [/\bsmirnoff\b(?![\s\S]*\b(ice|seltzer)\b)/i,       'smirnoff'],
     // Silver, Reposado y Añejo comparten botella. XO Cafe y Citronge van

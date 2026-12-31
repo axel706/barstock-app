@@ -114,10 +114,9 @@ console.log('\ninclinadas, curvas y con su forma (Axel: "hay botellas con etique
   // Bordes con su propia inclinación (Axel, con trazos sobre la foto): la
   // etiqueta de Bulleit no es un rectángulo girado, sus bordes suben
   // distinto, y la tira oscura de encima es una cuña.
-  const bul = B.PROFILES.bulleit.marcas.filter(m => Array.isArray(m.pend));
-  prueba('Bulleit: la tira oscura es una cuña (un borde baja y el otro sube)', bul.some(m => m.pend[0] < 0 && m.pend[1] > 0));
-  prueba('Bulleit: los bordes de su etiqueta suben distinto', bul.some(m => m.pend[0] > 0 && m.pend[1] > 0 && m.pend[0] !== m.pend[1]));
-  prueba('…y se dibujan inclinados, no como un rectángulo', (dib('bulleit').match(/<path class="cp-marca" d="M[^"]* Q/g) || []).length >= 1);
+  // Desde la tanda 29 van calcados: la primera mitad de los puntos es el borde de arriba.
+  const bul = B.PROFILES.bulleit.marcas.filter(m => m.tipo === 'dibujo' && m.puntos.length > 80), alz = (m) => { const q = m.puntos, i = q.findIndex((z, j) => j && q[j + 1] && q[j + 1][0] < z[0]); return q[i][1] - q[0][1]; };
+  prueba('Bulleit: la tira oscura es una cuña (su borde de arriba baja y el de la etiqueta sube)', bul.some(m => alz(m) < -0.02) && bul.some(m => alz(m) > 0.01), JSON.stringify(bul.map(alz)));
   prueba("Dewar's: el borde de arriba de su etiqueta se hunde (∪)", B.PROFILES.dewars.marcas.some(m => Array.isArray(m.arco) && m.arco[0] < 0));
   prueba('el trazo curvo tiene su color en el panel', /\.cp-barra-arco\s*\{[^}]*stroke:/.test(leer('styles/count-panel.css')));
 }
@@ -601,9 +600,9 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   const Mk = (k) => B.PROFILES[k].marcas;
   // Kentucky Tavern: "el texto no seguía la inclinación real". KENTUCKY
   // sube 9° y TAVERN 7°, medidos letra por letra; iban a 3° y planos.
-  const kt = Mk('kentucky_tavern').filter(m => m.tipo === 'texto' && m.y[0] > 0.27 && m.y[1] < 0.35 && m.renglones[0].palabras[0] > 1);
-  prueba('Kentucky Tavern: KENTUCKY y TAVERN suben como en la etiqueta (6°–11°, sin arco)',
-    kt.length === 2 && kt.every(m => m.rot >= 6 && m.rot <= 11 && !m.arco), JSON.stringify(kt.map(m => [m.rot, m.arco])));
+  // Desde la tanda 29, el nombre va calcado de la etiqueta, letra por letra.
+  const kt = Mk('kentucky_tavern').filter(m => m.tipo === 'dibujo' && m.puntos.length > 60 && m.puntos.every(([, y]) => y > 0.24 && y < 0.4));
+  prueba('Kentucky Tavern: KENTUCKY y TAVERN, calcados', kt.length >= 2, kt.length);
   // Pimm's: "por encima de lo dorado a la izquierda, por debajo y chueco a
   // la derecha". Fuera de la cúpula, el borde de arriba es UNO y recto.
   const pim = Mk('pimms')[0].puntos.filter(([x, y]) => y > 0.4 && Math.abs(x) >= 0.33).map(([, y]) => y);
@@ -738,7 +737,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     JSON.stringify([smith && smith.arco, hook && hook.arco]));
   // WILLIAM y HILL se miden aparte (anchos de letra muy distintos) en el
   // MISMO renglón.
-  const wh = textos('william_hill').filter(m => m.y[0] === 0.339);
+  const wh = textos('william_hill').filter(m => m.renglones[0].palabras.length === 1 && m.y[0] > 0.28 && m.y[1] < 0.32 && m.renglones[0].g > 0.02);
   prueba('William Hill: WILLIAM y HILL, dos marcas en el mismo renglón', wh.length === 2, wh.length);
   // La etiqueta de Browne es un panel al frente: sus costados se ven, no
   // da la vuelta (nada pasa de ±0.9).
@@ -746,8 +745,9 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('Browne: la etiqueta no da la vuelta (sus costados, dentro de ±0.9)',
     !!br && br.puntos.every(q => Math.abs(q[0]) <= 0.9), br ? JSON.stringify(br.puntos.map(q => q[0])) : 'no está');
   // Jasci: las letras sueltas de la cápsula van giradas, cada una a su ángulo.
-  const gir = textos('jasci').filter(m => m.y[0] > 0.8 && m.rot);
-  prueba('Jasci: los trazos de la cápsula van girados (al menos tres)', gir.length >= 3, JSON.stringify(gir.map(m => m.rot)));
+  // Desde la tanda 29, dibujadas por su contorno.
+  const gir = Mk('jasci').filter(m => m.tipo === 'dibujo' && m.puntos.length >= 6 && m.puntos.length < 40 && m.puntos.every(([x, y]) => y > 0.84 && Math.abs(x) < 0.4) && new Set(m.puntos.map(q => q[1])).size > 5);
+  prueba('Jasci: las letras sueltas de la cápsula (al menos cinco)', gir.length >= 5, gir.length);
 }
 
 // ── Tanda 15 (2026-12-30): Triage Vodka y sus sabores, Nino Ardevi Prosecco
@@ -1235,6 +1235,24 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
     prueba(k + ': el cuerpo es liso, sin ondas', ondas.length === 0, ondas.join(', '));
   }
   prueba('todas llevan su nombre en bloque', NUEVAS.every(k => bloque(k) > 0.012), NUEVAS.map(bloque).join(' '));
+}
+
+// ── Las de las primeras tandas, rehechas con el detalle de hoy ─────────────
+// Axel (2026-12-31): "revisar las botellas de las primeras tandas… no son tan
+// detalladas como las de las tandas recientes". Cada una sale otra vez de una
+// foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
+{
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou'];
+  for (const k of REHECHAS) {
+    const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
+    prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);
+    // En el cuerpo (de .05 a .45) el vidrio liso no sube y baja.
+    const c = Array.from({ length: 81 }, (_, i) => B.radiusAt(k, 0.05 + i * 0.005)); let vueltas = 0, d = 0;
+    for (let i = 1; i < c.length; i++) { const q = c[i] - c[i - 1]; if (Math.abs(q) > 0.0015) { if (d && Math.sign(q) !== d) vueltas++; d = Math.sign(q); } }
+    prueba(k + ': el cuerpo no tiene ondas', vueltas <= 2, vueltas);
+  }
+  const A = global.window.BarStockBottleAssign;
+  for (const [n, k] of [['Smirnoff Vanilla Vodka', 'smirnoff_vanilla'], ['Smirnoff Orange Vodka', 'smirnoff'], ['Smirnoff No. 21 Vodka', 'smirnoff_21']]) prueba('"' + n + '" → ' + k, A.byRules({ item: n }).shape === k, A.byRules({ item: n }).shape);
 }
 
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');

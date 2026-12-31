@@ -2283,6 +2283,17 @@ mismo arreglo quedaron lisas once que ya estaban en vivo: Goslings, los dos Mart
 Rossi, Saint Cosme, Canadian Club, Stoli Blueberi, Buttershots, Pinnacle, Mr. Boston Sour
 Apple y Amaretto, y Tribuno Dry. Prueba: el grupo de la tanda 27 de `test-silueta-marcas`.
 
+**Las primeras tandas, rehechas** (desde la tanda 29, 2026-12-31). Axel: "revisar las
+botellas de las primeras tandas… no son tan detalladas como las de las tandas recientes".
+Son 111, y se rehacen por uso. **La clave no cambia**, así los productos que ya la llevan
+cambian solos; el contorno sale otra vez de la foto (del tamaño que se cuenta: Grey Goose,
+Bulleit y Kentucky Tavern, la de 1 L), con los nudos unidos por una curva sin rebotes, y
+las marcas pasan de unas 11 a 40 o más: la cápsula o la tapa, los sellos, los dibujos y la
+letra chica. La tanda 29: Whitehaven, Tito's, Kentucky Tavern, William Hill, Smirnoff
+No. 21 y su vainilla (`smirnoff_vanilla`), Jasci, Carlo Rossi, Bulleit, Grey Goose y Daou.
+`smirnoff`, la compartida, sigue sin marcas. Prueba: el grupo `REHECHAS` de
+`test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2312,7 +2323,8 @@ vidrio.
      de la tanda 23, `resurgent`,
      `canadian_club`, `nonino` y `wycliff`, éste por el fondo hundido;
      de la tanda 24, `planteray`, por su domo;
-     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`.
+     de la tanda 26, `la_crema_rose`, por su domo, y `northbound_rye`;
+     de las rehechas, William Hill.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
