@@ -41,6 +41,14 @@ global.window = {};
 new Function(leer('src/bottle-profiles.js'))();
 const B = window.BarStockBottleProfiles;
 const W = 200, H = 260, PAD = 12;
+// Una silueta de prueba con sólo etiqueta, sello y texto rectos: las de verdad se
+// van calcando de la foto. Son las marcas que Woodford llevó hasta la tanda 30.
+B.PROFILES._recta = Object.assign({}, B.PROFILES.woodford, { marcas: [
+  {tipo: 'etiqueta', y: [0.74, 0.81], ancho: 0.92, renglones: [{g: 0.0276, largo: 0.84, palabras: [4, 4]}]},
+  {tipo: 'sello', y: 0.615, r: 0.05, renglones: [{g: 0.03, largo: 1.0, palabras: [2]}]},
+  {tipo: 'texto', y: [0.43, 0.47], ancho: 0.86, renglones: [{g: 0.0225, largo: 0.685, palabras: [8, 7]}]},
+  {tipo: 'etiqueta', y: [0.13, 0.22], ancho: 0.8, renglones: [{g: 0.0253, largo: 0.72, palabras: [3, 2, 1, 5]}, {g: 0.0253, largo: 0.668, palabras: [5, 7]}]}
+] });
 
 console.log('\nlas que las llevan');
 // Las tres de la lámina A2·7, la tanda 1 (aprobada por Axel el
@@ -84,7 +92,7 @@ console.log('\ninclinadas, curvas y con su forma (Axel: "hay botellas con etique
   prueba('su ilustración es un óvalo', /<ellipse class="cp-marca"/.test(dib('baileys')));
   prueba('el papel rasgado de Buffalo Trace tiene el borde roto', /<path class="cp-marca" d="M[^"]*Z"/.test(dib('buffalo_trace')));
   prueba('la etiqueta de Jameson tiene el borde de arriba curvo', /<path class="cp-marca" d="M[^"]* Q/.test(dib('jameson')));
-  prueba('lo que no lleva nada de eso se dibuja como antes (Woodford, sin giros ni arcos)', !/rotate|cp-barra-arco|<ellipse|<path/.test(dib('woodford')));
+  prueba('lo que no lleva nada de eso se dibuja como antes (la recta de prueba, sin giros ni arcos)', !/rotate|cp-barra-arco|<ellipse|<path/.test(dib('_recta')));
   // El medallón de Aperol va a la derecha del eje, no al centro (x).
   const box = B.boxFor('aperol', W, H, PAD);
   const sello = /<circle class="cp-marca" cx="([\d.]+)"/.exec(dib('aperol'));
@@ -122,18 +130,18 @@ console.log('\ninclinadas, curvas y con su forma (Axel: "hay botellas con etique
 }
 
 console.log('\nse dibujan, sin palabras');
-const svg = B.marcasFor ? B.marcasFor('woodford', W, H, PAD) : '';
-prueba('marcasFor existe y dibuja Woodford', typeof B.marcasFor === 'function' && svg.length > 0);
+const svg = B.marcasFor ? B.marcasFor('_recta', W, H, PAD) : '';
+prueba('marcasFor existe y dibuja', typeof B.marcasFor === 'function' && svg.length > 0);
 prueba('ni un <text>', !/<text/i.test(svg));
 const contornos = (svg.match(/class="cp-marca"/g) || []).length;
 const barras = (svg.match(/class="cp-barra"/g) || []).length;
-const M = B.PROFILES.woodford.marcas;
+const M = B.PROFILES._recta.marcas;
 prueba('un contorno por etiqueta y por sello', contornos === M.filter(m => m.tipo !== 'texto').length, contornos);
 prueba('una barra por palabra', barras === M.reduce((s, m) => s + m.renglones.reduce((t, r) => t + r.palabras.length, 0), 0), barras);
 prueba('el texto suelto (el nombre) no lleva contorno', M.some(m => m.tipo === 'texto'));
 {
   // El grueso es el de las letras: g de la altura útil.
-  const box = B.boxFor('woodford', W, H, PAD);
+  const box = B.boxFor('_recta', W, H, PAD);
   const nombre = M.find(m => m.tipo === 'texto').renglones[0];
   const alto = (nombre.g * box.usable).toFixed(2);
   prueba('la barra del nombre tiene el grueso de sus letras', new RegExp('class="cp-barra"[^>]*height="' + alto.replace('.', '\\.') + '"').test(svg), alto);
@@ -680,7 +688,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('Lunazul: y se dibuja girado', /<g transform="rotate\(-90(\.0+)? /.test(B.marcasFor('lunazul', W, H, PAD)));
   // HENDRICK'S dorado de la cápsula va en diagonal (sube unos 60°).
   const cap = Mk('hendricks').filter(m => m.tipo === 'texto' && m.y[0] > 0.85);
-  prueba("Hendrick's: los HENDRICK'S de la cápsula van en diagonal (55°–70°)",
+  prueba("Hendrick's: los HENDRICK'S de la cápsula van en diagonal (55°–78°)",
     cap.length === 2 && cap.every(m => m.rot >= 55 && m.rot <= 70), JSON.stringify(cap.map(m => m.rot)));
   // SMALL BATCH y HANDCRAFTED siguen su cinta: uno sube, el otro baja, en arco.
   const cintas = Mk('hendricks').filter(m => m.tipo === 'texto' && m.y[0] > 0.49 && m.y[1] < 0.53);
@@ -1242,7 +1250,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'dads_hat', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);

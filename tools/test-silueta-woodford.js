@@ -38,7 +38,7 @@ const B = window.BarStockBottleProfiles;
 console.log('\nexiste y se ofrece, con su esbeltez y su linea de llena');
 const P = B.PROFILES.woodford;
 prueba('Woodford Reserve', !!P && P.name === 'Woodford Reserve' && B.pickable().includes('woodford') && B.isValidProfile(P), P && P.name);
-prueba('esbeltez 1.89, llena al 66 %', !!P && P.asp === 1.89 && P.yFull === 0.66, P && (P.asp + ' / ' + P.yFull));
+prueba('esbeltez 1.88, llena al 66.5 % (la foto de la tanda 30)', !!P && P.asp === 1.88 && P.yFull === 0.665, P && (P.asp + ' / ' + P.yFull));
 
 console.log('\nconserva lo suyo');
 const r = (k, y) => B.PROFILES[k] ? B.radiusAt(k, y) : NaN;

@@ -43,7 +43,7 @@ new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))
 const B = window.BarStockBottleProfiles;
 const E = [
   ['tullamore', 'Tullamore D.E.W.', 2.72, 0.75],
-  ['elijah_craig', 'Elijah Craig', 2.51, 0.72],
+  ['elijah_craig', 'Elijah Craig', 2.581, 0.733],
   // El nombre que se ve cambio: la de 750 resulto otra botella (ver
   // test-silueta-cuatro-i) y esta es la de 1.75 L.
   ['don_julio_blanco', 'Don Julio Blanco', 1.56, 0.65],
