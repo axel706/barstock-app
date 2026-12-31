@@ -69,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden!important;background:#05080f!impo
  <div id="hue"><div id="tel" data-v="count">
   <div id="app"><div id="bgLayer"></div><!--BAND--><div class="m-screens" id="mScreens"><div class="m-screen on" data-screen="inventory" id="fic"></div></div><!--FLOOR--></div>
   <!--CP-->
-  <div id="fot"><div class="t"><span>Real photo</span><span id="fotT"></span></div><div class="d"><svg class="s" id="f1"></svg><svg class="o" id="f2"></svg></div><p id="fotN"></p></div>
+  <div id="fot"><div class="t"><span id="fotR">Real photo</span><span id="fotT"></span></div><div class="d"><svg class="s" id="f1"></svg><svg class="o" id="f2"></svg></div><p id="fotN"></p></div>
   <div id="num"></div>
  </div></div>
 </div>
@@ -119,6 +119,7 @@ function numeros(){
  +'<ul><li><b>Saved levels keep their number.</b> A saved 0.30 stays 0.30. Its line is drawn a little higher, from '+pc(B.heightFor(v,.3))+' to '+pc(B.heightFor(k,.3))+' of the bottle’s height.</li><li><b>A count in progress keeps what you already entered.</b> Same number, line a little higher.</li><li><b>The next count reads lower once.</b> An open bottle nobody touched will read less than last time, as in the table, so that week shows a bit more used.</li><li>No saved data is changed.</li></ul>';
 }
 function foto(){
+ $('fotR').textContent=P[est.i].foto||'Real photo'; // `foto` en lote.json: cuando no es la foto de esa botella
  const p=P[est.i],f=FO[p.k],{key}=forma(p,est.m),a=B.profOf(key).asp,h=f.bot-f.top,w=h/a*1.6,im=`<image href="${f.src}" width="${f.w}" height="${f.h}"/>`;
  for(const s of [$('f1'),$('f2')])s.setAttribute('viewBox',`0 0 ${f.w} ${f.h}`);
  $('f1').innerHTML=im;
