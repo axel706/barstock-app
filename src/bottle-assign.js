@@ -381,6 +381,22 @@
     [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\bcucumber\b)/i, 'stoli_cucumber'],
     [/\breal\s*mccoy\b(?=[\s\S]*\b3\s*-?\s*(y|yr|yrs|year|years)\b)/i, 'real_mccoy_3'],
     [/\btaaka\b(?=[\s\S]*\bgrape\b)/i, 'taaka_grape'],
+    // La tanda 22 (2026-12-31). El Argiano de Crown que Axel mando rehacer y once
+    // de Will's & Bill's. De cada marca, solo la uva que se midio. Canyon Road es
+    // la de 1.5 L (la de 750 es otra botella); J. Moreau, el Chardonnay y no el
+    // Chablis.
+    [/\bargiano\b(?=[\s\S]*(\bnon\s*confunditur\b|\bnc\b))/i, 'argiano_nc'],
+    [/\bca\W*\s*del\s*sarto\b(?=[\s\S]*\bpinot\s*gri(gio|s)\b)/i, 'ca_del_sarto'],
+    [/\bcanal\s*grando\b(?=[\s\S]*\bprosecco\b)/i, 'canal_grando_prosecco'],
+    [/\bj\.?\s*moreau\b(?=[\s\S]*\bchardonnay\b)(?![\s\S]*\b(chablis|bourgogne)\b)/i, 'j_moreau'],
+    [/\bbentley'?s?\b(?=[\s\S]*\btriple\s*sec\b)/i, 'bentleys_triple_sec'],
+    [/\bcanyon\s*road\b(?=[\s\S]*\bchardonnay\b)(?![\s\S]*\b750\b)/i, 'canyon_road_chardonnay'],
+    [/\bjohn\s*sloat\b(?=[\s\S]*\bcab(ernet)?\b)/i, 'john_sloat'],
+    [/\bglass\s*blower\b(?=[\s\S]*\bcab(ernet)?\b)/i, 'glassblower'],
+    [/\bsanta\s*margherita\b(?=[\s\S]*\bpinot\s*gri(gio|s)\b)/i, 'santa_margherita'],
+    [/\bbutter\b(?=[\s\S]*\bchardonnay\b)/i, 'butter'],
+    [/\bfrench\s*blue\b(?=[\s\S]*\bsauvignon\s*blanc\b)/i, 'french_blue'],
+    [/\bpenny\s*island\b(?=[\s\S]*\bpinot\s*noir\b)/i, 'penny_island'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban

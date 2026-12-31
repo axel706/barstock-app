@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-011600",
+    "items": [
+      "Own bottle shapes: Argiano, Butter, Santa Margherita",
+      "French Blue, Glassblower, John Sloat, Penny Island",
+      "J Moreau, Ca' del Sarto and three more"
+    ]
+  },
+  {
     "build": "20261231-003100",
     "items": [
       "Own bottle shapes: Pink Whitney, Svedka, Stoli Cucumber",
@@ -220,14 +228,6 @@
       "Events with a bar that has no numbers yet now say so",
       "The order shows which bar and how many guests to check",
       "They no longer read as covered by the usual order"
-    ]
-  },
-  {
-    "build": "20261226-134029",
-    "items": [
-      "Closing a count asks if a bottle arrived without an order",
-      "Or shares the use if last week was miscounted",
-      "Dotted lines while counting now show per zone"
     ]
   }
 ]
