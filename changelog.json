@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-152500",
+    "items": [
+      "Seagram’s VO and Nikka Pure Malt have their own bottles",
+      "Finer drawings: Beefeater, Don Julio, 1800, Toki",
+      "Milagro, Caravella, Southern Comfort and Seagram’s 7"
+    ]
+  },
+  {
     "build": "20261231-150000",
     "items": [
       "Black Label and Gold Label have their own bottles",
@@ -223,14 +231,6 @@
     "items": [
       "Do we have: the year in a bottle’s name is not a date",
       "“How much is…” always answers the price"
-    ]
-  },
-  {
-    "build": "20261230-015600",
-    "items": [
-      "Do we have answers a lot more: best sellers, prices, counts",
-      "Also how much to order, spending, recipes, parties, Trends",
-      "Try “What came up short in the last count?”"
     ]
   }
 ]

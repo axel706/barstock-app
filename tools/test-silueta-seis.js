@@ -40,7 +40,7 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['t1800', '1800 Reposado', 2.61, 0.74],
+  ['t1800', '1800 Reposado', 2.51, 0.74],
   // Rehecha en la tanda 8 (2026-12-02) de la foto de Axel de 281 px.
   ['v360', '360', 4.208, 0.735],
   ['frangelico', 'Frangelico', 3.38, 0.83],

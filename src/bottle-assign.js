@@ -153,6 +153,7 @@
     // cuadrada y chica). De WhistlePig, el 10: el 12, el 15 y PiggyBack
     // no se han comprobado. Los Ciroc de sabor comparten botella.
     [/\bnikka\b(?=[\s\S]*\bcoffey\b)(?![\s\S]*\b(gin|vodka)\b)/i, 'nikka_coffey'],
+    [/\bnikka\b[\s\S]*\b(taketsuru|pure\s*malt)\b/i, 'nikka_pure'],
     [/\bgrey\s*goose\b/i,                          'grey_goose'],
     [/\bc[iî]roc\b/i,                               'ciroc'],
     [/\bwhistle\s*pig\b(?=[\s\S]*\b10\b)/i,       'whistlepig'],
@@ -232,6 +233,7 @@
     [/\bmilagro\b(?![\s\S]*\b(select|barrel)\b)/i,  'milagro'],
     [/\bromana\b/i,                                'romana'],
     [/\bseagram['’]?s?\s*(7|seven)\b/i,            'seagrams7'],
+    [/\bseagram['’]?s?\s*v\.?\s?o\b/i,            'seagrams_vo'],
     [/\btamdhu\b/i,                                'tamdhu'],
     // "Stateside Vodka Soda Orange" es una lata: sin forma, como siempre.
     [/\bstateside\b(?![\s\S]*\b(soda|seltzer|can)\b)/i, 'stateside'],

@@ -47,7 +47,7 @@ const E = [
   ['buchanans', "Buchanan's", 2.04, 0.66],
   ['campari', 'Campari', 4.087, 0.76],
   ['captain_morgan', 'Captain Morgan', 4.083, 0.756],
-  ['don_julio', 'Don Julio', 1.73, 0.66]
+  ['don_julio', 'Don Julio', 1.737, 0.66]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');

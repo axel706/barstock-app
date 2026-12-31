@@ -2343,6 +2343,12 @@ Johnnie Walker Black Label (`black_label`) y Gold Label Reserve (`gold_label`), 
 llevaban la de Red Label: la regla las separa por el color, y Double Black y Blue siguen
 sin forma propia.
 
+La tanda 36: Caravella, Beefeater, Don Julio Reposado, 1800 Reposado, Seagram's 7, Toki,
+Milagro y Southern Comfort, rehechas también; y dos nuevas para que nadie lleve el nombre
+de otra: Seagram's VO (`seagrams_vo`), que usaba la del 7, y Nikka Pure Malt
+(`nikka_pure`), que usaba la de Coffey Malt. Antes de calcar un letrero, mirar qué
+productos comparten la forma.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2412,7 +2418,8 @@ con `base`:
      `cakebread`, `butter`, `j_moreau`, `villa_brici`, `canal_grando`,
      `canyon_oaks_chardonnay`, `canyon_road_chardonnay`, `luccio`, `fleur_de_mer`,
      `san_angelo`, `french_blue`, `santa_margherita`, `wycliff` y `la_crema_rose`; y de los
-     licores, `basil_hayden`, `ej_vs`, `bacardi`, `michters` y `nikka_coffey`.
+     licores, `basil_hayden`, `ej_vs`, `bacardi`, `michters`, `nikka_coffey`,
+     `nikka_pure` y `don_julio`.
    - Los niveles guardados no se tocan. Prueba: `test-silueta-base`.
 
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
