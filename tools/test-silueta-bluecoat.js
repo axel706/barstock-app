@@ -4,7 +4,8 @@
  *
  * Medida de una foto de la botella real (fondo transparente, 426 px de
  * alto, 124 de ancho máximo), fila por fila sobre el canal alfa y
- * reducida a 34 puntos. Desajuste de área 0.72 %. Lo que se protege:
+ * reducida a 34 puntos; rehecha en la tanda 34 de una foto más grande, con el
+ * mismo contorno y el aro al pie del cuello. Lo que se protege:
  *
  *   1. Existe con la clave y el nombre: `bluecoat`, "Bluecoat", y se
  *      ofrece en el selector.
@@ -44,20 +45,20 @@ prueba('es de las que se miden por nivel', !!P && P.pourable === true);
 
 console.log('\nel motor la acepta');
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 3.44', !!P && P.asp === 3.44, P && P.asp);
+prueba('esbeltez medida, 3.353', !!P && P.asp === 3.353, P && P.asp);
 
 console.log('\nconserva su forma');
 if (P) {
   const r = (y) => B.radiusAt(K, y);
   prueba('se estrecha hacia la base', r(0.15) < r(0.6) - 0.07, r(0.15).toFixed(3) + ' / ' + r(0.6).toFixed(3));
-  prueba('hombro cuadrado y corto', r(0.65) > 0.98 && r(0.76) < 0.38, r(0.65).toFixed(3) + ' → ' + r(0.76).toFixed(3));
-  prueba('cuello largo que se afina', r(0.78) > r(0.88) + 0.03 && r(0.88) < 0.31, r(0.78).toFixed(3) + ' → ' + r(0.88).toFixed(3));
+  prueba('hombro cuadrado y corto', r(0.63) > 0.98 && r(0.76) < 0.4, r(0.63).toFixed(3) + ' → ' + r(0.76).toFixed(3));
+  prueba('cuello largo que se afina', r(0.75) > r(0.87) + 0.015 && r(0.87) < 0.37, r(0.75).toFixed(3) + ' → ' + r(0.87).toFixed(3));
 }
 
 console.log('\nla linea de llena, en lo alto del hombro');
 if (P) {
   prueba('al 73 %', P.yFull === 0.73, P.yFull);
-  prueba('todavia en el hombro, no en el cuello', B.radiusAt(K, P.yFull) > 0.4, B.radiusAt(K, P.yFull).toFixed(3));
+  prueba('todavia en el hombro, no en el cuello', B.radiusAt(K, P.yFull) > 0.38, B.radiusAt(K, P.yFull).toFixed(3));
 }
 
 console.log('\nun producto llamado Bluecoat la recibe');

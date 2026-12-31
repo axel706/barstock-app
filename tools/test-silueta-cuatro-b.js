@@ -38,9 +38,9 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['red_label', 'Red Label', 3.99, 0.76],
+  ['red_label', 'Red Label', 3.951, 0.76],
   ['dads_hat', "Dad's Hat", 3.18, 0.72],
-  ['cointreau', 'Cointreau', 2.43, 0.72],
+  ['cointreau', 'Cointreau', 2.501, 0.72],
   ['balvenie', 'Balvenie', 2.98, 0.72]
 ];
 
@@ -59,7 +59,7 @@ prueba('Red Label: recta hasta el 67 %, cuello corto', r('red_label', 0.3) > 0.9
 prueba("Dad's Hat: hombro corto del 64 % al 73 %", r('dads_hat', 0.6) > 0.97 && r('dads_hat', 0.75) < 0.42,
   r('dads_hat', 0.6).toFixed(2) + ' → ' + r('dads_hat', 0.75).toFixed(2));
 prueba('Cointreau: la mas ancha de las cuatro', E.every(([k]) => k === 'cointreau' || (B.PROFILES[k] && B.PROFILES.cointreau && B.PROFILES[k].asp > B.PROFILES.cointreau.asp)));
-prueba('Cointreau: hombro del 58 % al 73 %', r('cointreau', 0.55) > 0.97 && r('cointreau', 0.75) < 0.36,
+prueba('Cointreau: hombro del 58 % al 73 %', r('cointreau', 0.55) > 0.97 && r('cointreau', 0.76) < 0.37,
   r('cointreau', 0.55).toFixed(2) + ' → ' + r('cointreau', 0.75).toFixed(2));
 prueba('Balvenie: el anillo del cuello, mas ancho que lo de arriba', r('balvenie', 0.75) > r('balvenie', 0.87) + 0.08,
   r('balvenie', 0.75).toFixed(2) + ' vs ' + r('balvenie', 0.87).toFixed(2));

@@ -1259,15 +1259,16 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
 // detalladas como las de las tandas recientes". Cada una sale otra vez de una
 // foto: 40 elementos o más, la tapa y el cuello también, y el contorno liso.
 {
-  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos'];
+  const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos', 'crown_royal', 'red_label', 'patron', 'cointreau', 'kahlua', 'bluecoat', 'disaronno', 'lillet', 'campari', 'angels_envy'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
     prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);
     // En el cuerpo (de .05 a .45) el vidrio liso no sube y baja.
     const c = Array.from({ length: 81 }, (_, i) => B.radiusAt(k, 0.05 + i * 0.005)); let vueltas = 0, d = 0;
     for (let i = 1; i < c.length; i++) { const q = c[i] - c[i - 1]; if (Math.abs(q) > 0.0015) { if (d && Math.sign(q) !== d) vueltas++; d = Math.sign(q); } }
-    // Mozart tiene tres de verdad: el labio del pie, la cintura y la bola.
-    prueba(k + ': el cuerpo no tiene ondas', vueltas <= (k === 'mozart' ? 3 : 2), vueltas);
+    // Mozart tiene tres de verdad: el labio del pie, la cintura y la bola. Patrón,
+    // cuatro: su vidrio va ondulado a mano, y así era ya el de antes.
+    prueba(k + ': el cuerpo no tiene ondas', vueltas <= ({ mozart: 3, patron: 4 }[k] || 2), vueltas);
   }
   const A = global.window.BarStockBottleAssign;
   for (const [n, k] of [['Smirnoff Vanilla Vodka', 'smirnoff_vanilla'], ['Smirnoff Orange Vodka', 'smirnoff'], ['Smirnoff No. 21 Vodka', 'smirnoff_21']]) prueba('"' + n + '" → ' + k, A.byRules({ item: n }).shape === k, A.byRules({ item: n }).shape);

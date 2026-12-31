@@ -2322,6 +2322,21 @@ lado del vidrio, se mide el lado libre y se refleja (E&J), y donde los tapa los 
 borde se busca renglón por renglón en el color (Belle Glos): nunca se deja la orilla del
 letrero como si fuera la de la botella.
 
+La tanda 34, rehechas también: Crown Royal, Red Label, Patrón, Cointreau, Kahlúa, Bluecoat,
+Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono no deja
+calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
+llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
+
+La tanda 34, rehechas también: Crown Royal, Red Label, Patrón, Cointreau, Kahlúa, Bluecoat,
+Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono no deja
+calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
+llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
+
+La tanda 34, rehechas también: Crown Royal, Red Label, Patrón, Cointreau, Kahlúa, Bluecoat,
+Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono no deja
+calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
+llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2349,7 +2364,10 @@ vidrio.
      de la tanda 24, `planteray`, por su domo;
      de la tanda 26, `northbound_rye`;
      de las rehechas, `knob_creek`;
-     de las rehechas, `jack_daniels`, por su cúpula.
+     de las rehechas, `jack_daniels`, por su cúpula;
+     de las rehechas, `patron`, `disaronno` y `angels_envy`;
+     de las rehechas, `patron`, `disaronno` y `angels_envy`;
+     de las rehechas, `patron`, `disaronno` y `angels_envy`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

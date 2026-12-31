@@ -1,5 +1,29 @@
 [
   {
+    "build": "20261231-143200",
+    "items": [
+      "Finer drawings: Crown Royal, Red Label, Patrón",
+      "Cointreau, Kahlúa, Bluecoat, Disaronno",
+      "Lillet, Campari and Angel's Envy"
+    ]
+  },
+  {
+    "build": "20261231-143100",
+    "items": [
+      "Finer drawings: Crown Royal, Red Label, Patrón",
+      "Cointreau, Kahlúa, Bluecoat, Disaronno",
+      "Lillet, Campari and Angel's Envy"
+    ]
+  },
+  {
+    "build": "20261231-143000",
+    "items": [
+      "Finer drawings: Crown Royal, Red Label, Patrón",
+      "Cointreau, Kahlúa, Bluecoat, Disaronno",
+      "Lillet, Campari and Angel's Envy"
+    ]
+  },
+  {
     "build": "20261231-135600",
     "items": [
       "Finer drawings: Belvedere, Casamigos, Pimm's",
@@ -207,26 +231,6 @@
       "Do we have: ask it questions, in English or Spanish",
       "Try “How much Tito’s did we sell last week?”",
       "What is running out, last orders and what is arriving"
-    ]
-  },
-  {
-    "build": "20261230-003500",
-    "items": [
-      "Home: the logo is a bit smaller"
-    ]
-  },
-  {
-    "build": "20261230-001900",
-    "items": [
-      "Home: bigger logo and card numbers, sync time by each logo",
-      "Search bars are rounder in Home, Inventory and Orders"
-    ]
-  },
-  {
-    "build": "20261228-233523",
-    "items": [
-      "Prices: fix a wrong invoice price once, it stays fixed",
-      "Good prices update together, wrong ones wait apart"
     ]
   }
 ]

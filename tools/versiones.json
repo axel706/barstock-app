@@ -52,7 +52,7 @@
   "h": "0b68227978ffd408"
  },
  "src/bottle-assign.js": {
-  "v": "btl58",
+  "v": "btl61",
   "h": "600137a0934c49f1"
  },
  "src/bottle-picker.js": {
@@ -60,8 +60,8 @@
   "h": "1546554e950801ee"
  },
  "src/bottle-profiles.js": {
-  "v": "btl103",
-  "h": "7835766e6781017c"
+  "v": "btl106",
+  "h": "ffdfb8cad4e2b406"
  },
  "src/bottle-search.js": {
   "v": "bs7",

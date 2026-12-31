@@ -19,7 +19,7 @@
  * Lo que se protege:
  *
  *   1. Existen, con su nombre, en el selector, válidas.
- *   2. Disaronno es la de la foto entera: 2.06, con el tapón cuadrado más
+ *   2. Disaronno es la de la foto entera: 2.043, con el tapón cuadrado más
  *      ancho que el cuello, y no la chata de la foto cortada.
  *   3. Jameson con su pie: en la foto grande de la tanda 31 el pie es un anillo más
  *      ancho por los dos lados, no un borde comido, y de ahí al hombro sube sin ondas.
@@ -46,7 +46,7 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['chivas', 'Chivas Regal', 2.67, 0.75],
   ['empress', 'Empress 1908', 3.283, 0.726],
-  ['disaronno', 'Disaronno', 2.06, 0.72],
+  ['disaronno', 'Disaronno', 2.043, 0.72],
   ['jameson', 'Jameson', 3.802, 0.7]
 ];
 
