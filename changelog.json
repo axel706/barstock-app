@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-000200",
+    "items": [
+      "Own bottle shapes: Pink Whitney, Svedka, Stoli Cucumber",
+      "Also Grande Absente, Canton, Mr Boston Melon, Argiano",
+      "And New Amsterdam Mango, Northbound, McCoy, Taaka"
+    ]
+  },
+  {
     "build": "20261230-233300",
     "items": [
       "Own bottle shapes: Hennessy VS, Rémy VSOP, Monte Alban",
@@ -215,14 +223,6 @@
       "Last week vs this order shows what is left now",
       "On hand is the same number as Inventory, sales taken off",
       "A product running short says how many are left"
-    ]
-  },
-  {
-    "build": "20261227-121200",
-    "items": [
-      "Orders say when suggestions are less precise",
-      "It shows if 2 of the last 4 weekly counts are missing",
-      "Tap it to see which weeks and how to clear it"
     ]
   }
 ]

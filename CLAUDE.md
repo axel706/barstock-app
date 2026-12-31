@@ -2201,6 +2201,21 @@ queda para firmas, manuscritos y dibujos. Clos du Val The District
 no se dibujó: ninguna foto dice The District, y falta una de frente. Prueba: el
 grupo de la tanda 20 de `test-silueta-marcas`.
 
+**La tanda 21** (lámina del 2026-12-31): las once que quedaban en Crown con on
+hand y forma genérica. Grande Absente (`grande_absente`, 750 por su código de
+barras), Svedka Blue Raspberry (`svedka_blue_raspberry`), Mr. Boston Melon de
+1 L (`mr_boston_melon`), Domaine de Canton (`domaine_canton`), Pink Whitney
+(`pink_whitney`), New Amsterdam Mango de 1 L (`new_amsterdam_mango`: su código
+de barras es el de litro, que es otro vidrio que el de 750), Stoli Cucumber
+(`stoli_cucumber`), Northbound Rye (`northbound_rye`: la foto es de la de 750,
+la única que vende la destilería), Argiano NC (`argiano_nc`), The Real McCoy de
+3 años (`real_mccoy_3`) y Taaka Grape de 1 L (`taaka_grape`). Grande Absente
+tiene el fondo en cúpula: va en `base` el arco con su mismo volumen. El
+nombre manuscrito de Northbound y el de Stoli Cucumber van también en bloque,
+con su inclinación. Un vidrio claro sobre una franja oscura se recorta a mano, y
+una foto algo ladeada se endereza antes de medir. Prueba: el grupo de la tanda
+21 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2224,13 +2239,14 @@ vidrio.
      `glenfiddich` y `elijah_craig`; de la tanda 18, `luccio` y
      `fleur_de_mer`, por el fondo hundido; de la 19, `san_angelo`, por lo mismo; de
      la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
-     `luxardo_cherry_gin`.
+     `luxardo_cherry_gin`; de la 21, `grande_absente` (la cúpula),
+     `pink_whitney`, `new_amsterdam_mango` y `northbound_rye`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
      licor y vidrio claros sin línea que se vea (`patron`, `beefeater`,
      `v360`, `revivalist`, `stateside`, `nikka_coffey`), vidrio oscuro,
-     opaco o esmerilado (`don_julio`, `don_julio_blanco`, `don_julio_anejo`,
+     opaco o esmerilado (`domaine_canton`, `argiano_nc`, `don_julio`, `don_julio_blanco`, `don_julio_anejo`,
      `montenegro`, `grey_goose`, `belvedere`, `hendricks`, `nolets`,
      `milagro`), y las que la foto es de otra versión de la botella
      (`chivas`, `courvoisier`, `disaronno`). Se resuelven con una foto suya

@@ -993,5 +993,43 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('las cuatro de vidrio grueso empiezan su nivel encima del fondo', ['hennessy', 'wild_turkey_101', 'writers_tears', 'luxardo_cherry_gin'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.01));
 }
 
+// ── Tanda 21 (2026-12-31): las once que quedaban en Crown ───────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['grande_absente', 'svedka_blue_raspberry', 'mr_boston_melon', 'domaine_canton', 'pink_whitney', 'new_amsterdam_mango', 'stoli_cucumber', 'northbound_rye', 'argiano_nc', 'real_mccoy_3', 'taaka_grape'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown.
+  const casos = [['Grande Absente Absinthe', 'grande_absente'], ['Svedka Blue Raspberry Vodka', 'svedka_blue_raspberry'], ['Mr Boston Melon Liqueur', 'mr_boston_melon'], ['Domaine De Canton French Ginger Liqueur', 'domaine_canton'],
+    ['New Amsterdam Pink Whitney Pink Lemonade Vodka', 'pink_whitney'], ['New Amsterdam Mango Vodka', 'new_amsterdam_mango'], ['Stolichnaya Cucumber Vodka', 'stoli_cucumber'], ['Northbound Rye - 1L', 'northbound_rye'],
+    ['Argiano Non Confunditur Toscana IGT 2023', 'argiano_nc'], ['Real McCoy 3yr Rum', 'real_mccoy_3'], ['Taaka Grape Vodka', 'taaka_grape']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Svedka Vodka', 'svedka_blue_raspberry'], ['Svedka Raspberry Vodka', 'svedka_blue_raspberry'], ['Mr Boston Triple Sec', 'mr_boston_melon'], ['DeKuyper Watermelon Pucker', 'mr_boston_melon'], ['New Amsterdam Vodka', 'new_amsterdam_mango'], ['New Amsterdam Vodka', 'pink_whitney'],
+    ['New Amsterdam Mango Vodka 750 ml', 'new_amsterdam_mango'], ['Stolichnaya Vodka', 'stoli_cucumber'], ['Northbound Bourbon', 'northbound_rye'], ['Argiano Brunello di Montalcino', 'argiano_nc'], ['Real McCoy 5yr Rum', 'real_mccoy_3'], ['Real McCoy 12 Year Rum', 'real_mccoy_3'],
+    ['Taaka Vodka', 'taaka_grape'], ['Taaka Cherry Vodka', 'taaka_grape']]) prueba('"' + n + '" no va a ' + k, A && A.byRules({ item: n }).shape !== k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('las once llevan su nombre grande, en bloque', NUEVAS.every(k => bloque(k) > 0.015), NUEVAS.map(bloque).join(' '));
+  prueba('las cuatro de vidrio grueso o fondo en cúpula empiezan su nivel encima del fondo', ['grande_absente', 'pink_whitney', 'new_amsterdam_mango', 'northbound_rye'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.01));
+  prueba('Pink Whitney y New Amsterdam Mango no son el mismo vidrio', JSON.stringify(B.PROFILES.pink_whitney.p) !== JSON.stringify(B.PROFILES.new_amsterdam_mango.p));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

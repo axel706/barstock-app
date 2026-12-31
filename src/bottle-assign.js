@@ -369,6 +369,21 @@
     [/\br[eé]my\s*martin\b(?=[\s\S]*\bv\.?\s*s\.?\s*o\.?\s*p\b)/i, 'remy_vsop'],
     [/\bwild\s*turkey\b(?=[\s\S]*\b101\b)(?![\s\S]*\b(rye|honey|12)\b)/i, 'wild_turkey_101'],
     [/\bwriter'?s'?\s*tears\b(?=[\s\S]*\bcopper\s*pot\b)/i, 'writers_tears'],
+    // La tanda 21 (2026-12-31). De cada marca, solo el sabor que se midio: los
+    // demas llevan otra etiqueta. New Amsterdam Mango es la de 1 L (la de 750
+    // es otro vidrio); Northbound, el Rye y no el Bourbon; de Real McCoy, el
+    // de 3 anos; de Argiano, el NC y no el Brunello.
+    [/\bgrande?\s*absente\b/i, 'grande_absente'],
+    [/\bsvedka\b(?=[\s\S]*\bblue\s*raspberry\b)/i, 'svedka_blue_raspberry'],
+    [/\b(mr\.?|old\s*mr\.?)\s*boston\b(?=[\s\S]*\bmelon\b)(?![\s\S]*\bwatermelon\b)/i, 'mr_boston_melon'],
+    [/\bdomaine\s*de\s*canton\b/i, 'domaine_canton'],
+    [/\bpink\s*whitney\b/i, 'pink_whitney'],
+    [/\bnew\s*amsterdam\b(?=[\s\S]*\bmango\b)(?![\s\S]*\b(750|1\.75)\s*(ml|l)?\b)/i, 'new_amsterdam_mango'],
+    [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\bcucumber\b)/i, 'stoli_cucumber'],
+    [/\bnorthbound\b(?=[\s\S]*\brye\b)/i, 'northbound_rye'],
+    [/\bargiano\b(?=[\s\S]*(\bnon\s*confunditur\b|\bnc\b))/i, 'argiano_nc'],
+    [/\breal\s*mccoy\b(?=[\s\S]*\b3\s*-?\s*(y|yr|yrs|year|years)\b)/i, 'real_mccoy_3'],
+    [/\btaaka\b(?=[\s\S]*\bgrape\b)/i, 'taaka_grape'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban
