@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261231-124900",
+    "items": [
+      "Finer drawings: Ketel One, Elijah Craig, Maker's Mark",
+      "Hendrick's, Woodford, Bombay and Knob Creek",
+      "Browne and J. Lohr"
+    ]
+  },
+  {
     "build": "20261231-121500",
     "items": [
       "Wine: the hollow in the bottom now has wine around it",
@@ -222,14 +230,6 @@
       "Last week vs this order opens and closes with a tap",
       "It shows bottles sold in Toast and used by your counts",
       "Closed, it still says if you have enough"
-    ]
-  },
-  {
-    "build": "20261227-142911",
-    "items": [
-      "Last week vs this order counts the whole bar",
-      "On hand matches On the shelf on Home",
-      "Used and ordered count every vendor too"
     ]
   }
 ]
