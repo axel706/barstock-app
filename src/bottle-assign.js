@@ -342,6 +342,20 @@
     [/^(?=[\s\S]*\bcakebread\b)(?=[\s\S]*\bchardonnay\b)(?![\s\S]*\breserve\b)/i, 'cakebread'],
     [/\bfleur\s*de\s*mer\b/i,                      'fleur_de_mer'],
     [/\bline\s*39\b(?=[\s\S]*\bmerlot\b)/i,        'line39'],
+    // La tanda 19 (2026-12-30), tambien ANTES que las varietales. Los dos Pucker
+    // de DeKuyper van en vidrios distintos: el de manzana de Crown es de 1 L y el
+    // de sandia de 750. La Creme de Cacao de Mr. Boston, oscura o blanca, lleva
+    // la misma etiqueta. "Zinfandel Ridge Vineyards" es el East Bench de sus
+    // facturas: los otros vinedos de Ridge, y Red Tail Ridge, no.
+    [/\bbentley'?s?\b(?=[\s\S]*\bpeach\b)/i,       'bentleys_peach'],
+    [/\bde\s*kuyper\b(?=[\s\S]*\bapple\b)(?![\s\S]*\b(750|1\.75)\s*(ml|l)?\b)/i, 'dekuyper_apple'],
+    [/\bde\s*kuyper\b(?=[\s\S]*\bwatermelon\b)(?![\s\S]*\b(1|1\.0|1\.75)\s*(l|lt|ltr|liter)\b)/i, 'dekuyper_watermelon'],
+    [/\bmr\.?\s*boston\b(?=[\s\S]*\bcacao\b)/i,    'mr_boston_cacao'],
+    [/\bbrady\b(?=[\s\S]*\bpetite?\s*(sirah|syrah)\b)/i, 'brady_sirah'],
+    [/\bred\s*schooner\b(?![\s\S]*\b(voyage|voyague)\s*([1-9]|10|11)\b)/i, 'red_schooner'],
+    [/\bsan\s*angelo\b(?=[\s\S]*\bpinot\b)/i,      'san_angelo'],
+    [/^(?=[\s\S]*\bridge\b)(?=[\s\S]*\bzinfandel\b)(?=[\s\S]*\b(vineyards?|east\s*bench)\b)(?![\s\S]*\b(red\s*tail|lytton|geyserville|three\s*valleys|pagani|benito|paso|ponzo)\b)/i, 'ridge_east_bench'],
+    [/\broederer\b(?=[\s\S]*\b(estate|anderson)\b)(?![\s\S]*(\bros[eé](?![a-z])|\bermitage\b|\bcristal\b))/i, 'roederer'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban

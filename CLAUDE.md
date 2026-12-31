@@ -2173,6 +2173,20 @@ propia línea (`escribe.js`). Las cosas chicas se calcan sobre la foto ampliada
 cuatro veces: el trazo sale liso. Prueba: el grupo de la tanda 18 de
 `test-silueta-marcas`.
 
+**La tanda 19** (lámina del 2026-12-30): otras diez de Crown. Bentley's Peach
+(`bentleys_peach`, 1 L), los dos Pucker de DeKuyper, el Sour Apple de 1 L
+(`dekuyper_apple`) y el Watermelon de 750 (`dekuyper_watermelon`: su código de
+barras es el de la botella de 750, que es otro vidrio), las dos Creme de Cacao
+de Mr. Boston de 1 L (`mr_boston_cacao`: la oscura y la blanca llevan la misma
+etiqueta), Brady Petite Sirah (`brady_sirah`), Red Schooner Voyage 12
+(`red_schooner`), Banfi San Angelo (`san_angelo`, con el fondo hundido en
+`base`), Ridge East Bench Zinfandel (`ridge_east_bench`: el de sus facturas) y
+Roederer Estate Brut (`roederer`). El fondo hundido se ve más ancho de lo que
+es, porque el vino lo agranda: en `base` va el arco con su mismo volumen, no el
+que se ve. Una etiqueta muy ilustrada se calca mejor de su arte plano,
+enrollado sobre el cilindro de la foto. Prueba: el grupo de la tanda 19 de
+`test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2194,7 +2208,7 @@ vidrio.
      `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,
      `whistlepig`, `botanist`, `blade_and_bow`, `ciroc`, `casa_noble`, `toki`,
      `glenfiddich` y `elijah_craig`; de la tanda 18, `luccio` y
-     `fleur_de_mer`, por el fondo hundido.
+     `fleur_de_mer`, por el fondo hundido; de la 19, `san_angelo`, por lo mismo.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

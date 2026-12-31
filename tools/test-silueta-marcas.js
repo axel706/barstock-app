@@ -919,5 +919,43 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('la garrafa de Taylor es más ancha que una de 750', B.PROFILES.taylor_sherry.asp < 2.3);
 }
 
+// ── Tanda 19 (2026-12-30): otras diez de Crown ──────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['bentleys_peach', 'dekuyper_apple', 'dekuyper_watermelon', 'mr_boston_cacao', 'brady_sirah', 'red_schooner', 'san_angelo', 'ridge_east_bench', 'roederer'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown.
+  const casos = [['Bentleys Peach Schnapps', 'bentleys_peach'], ['DeKuyper Sour Apple Schnapps', 'dekuyper_apple'], ['DeKuyper  Pucker  Watermelon  Schnapps', 'dekuyper_watermelon'], ['Mr Boston Creme De Cacao Dark', 'mr_boston_cacao'], ['Mr Boston Creme De Cacao White', 'mr_boston_cacao'],
+    ['Brady Petite Sirah 20', 'brady_sirah'], ['Red Schooner Voyague Malbec Argentina Non Vintage', 'red_schooner'], ['Banfi San Angelo Pinot Grigio', 'san_angelo'], ['Zinfandel Ridge Vineyards', 'ridge_east_bench'], ['Roederer Estate Brut Anderson Valley', 'roederer']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Bentleys Triple Sec', 'bentleys_peach'], ['DeKuyper Peachtree Schnapps', 'dekuyper_apple'], ['DeKuyper Watermelon Pucker 1 L', 'dekuyper_watermelon'], ['Mr Boston Peach Schnapps', 'mr_boston_cacao'], ['DeKuyper Creme de Cacao Dark', 'mr_boston_cacao'], ['Brady Cabernet Sauvignon', 'brady_sirah'],
+    ['Red Schooner Voyage 10', 'red_schooner'], ['Banfi Chianti Classico', 'san_angelo'], ['Red Tail Ridge Vineyards Riesling', 'ridge_east_bench'], ['Ridge Lytton Springs Zinfandel', 'ridge_east_bench'], ['Roederer Estate Brut Rosé', 'roederer']]) prueba('"' + n + '" no es ' + k, A.byRules({ item: n }).shape !== k);
+  const trazados = (k, n) => B.PROFILES[k].marcas.filter(m => m.tipo === 'dibujo' && m.puntos.length >= n).length;
+  prueba("Bentley's lleva su nombre de pie", B.PROFILES.bentleys_peach.marcas.some(m => m.tipo === 'texto' && m.rot === 90));
+  prueba('los dos Pucker llevan su nombre manuscrito', trazados('dekuyper_apple', 30) >= 3 && trazados('dekuyper_watermelon', 30) >= 3);
+  prueba('el San Angelo lleva su nombre manuscrito dos veces, en la etiqueta y en la capsula', trazados('san_angelo', 40) >= 4);
+  prueba('San Angelo: el nivel empieza encima del fondo hundido', B.PROFILES.san_angelo.base[0] > 0.09 && B.floorOf('san_angelo') > 0.01);
+  prueba('el Pucker de sandia es la botella de 750, mas chaparra que la de litro', B.PROFILES.dekuyper_watermelon.asp < B.PROFILES.dekuyper_apple.asp);
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
