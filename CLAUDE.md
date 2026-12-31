@@ -2187,6 +2187,20 @@ que se ve. Una etiqueta muy ilustrada se calca mejor de su arte plano,
 enrollado sobre el cilindro de la foto. Prueba: el grupo de la tanda 19 de
 `test-silueta-marcas`.
 
+**La tanda 20** (lámina del 2026-12-30): ocho más de Crown. Hennessy V.S
+(`hennessy`), Stolichnaya y Stoli Razberi de 1 L (`stoli` y `stoli_raspberry`:
+el mismo vidrio, copiado literal; son las de sus facturas y códigos de barras,
+con la etiqueta Stoli de hoy), Monte Alban (`monte_alban`), Rémy Martin
+V.S.O.P (`remy_vsop`, con la etiqueta de hoy), Wild Turkey 101 de 8 años
+(`wild_turkey_101`: el de su código de barras), Writers' Tears Copper Pot
+(`writers_tears`) y Luxardo Sour Cherry Gin (`luxardo_cherry_gin`). Un nombre va
+en bloque sólido aunque tenga letras propias (Hennessy, STOLI, Wild Turkey),
+con su capital aparte si es más alta: calcado letra por letra, en el teléfono
+se vuelve una trama de rayitas y el nombre se pierde (se probó). Lo calcado se
+queda para firmas, manuscritos y dibujos. Clos du Val The District
+no se dibujó: ninguna foto dice The District, y falta una de frente. Prueba: el
+grupo de la tanda 20 de `test-silueta-marcas`.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2208,7 +2222,9 @@ vidrio.
      `empress`, `st_germain`, `skrewball`, `tamdhu`, `high_west`,
      `whistlepig`, `botanist`, `blade_and_bow`, `ciroc`, `casa_noble`, `toki`,
      `glenfiddich` y `elijah_craig`; de la tanda 18, `luccio` y
-     `fleur_de_mer`, por el fondo hundido; de la 19, `san_angelo`, por lo mismo.
+     `fleur_de_mer`, por el fondo hundido; de la 19, `san_angelo`, por lo mismo; de
+     la 20, `hennessy`, `wild_turkey_101`, `writers_tears` y
+     `luxardo_cherry_gin`.
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:

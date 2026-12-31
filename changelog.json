@@ -1,5 +1,13 @@
 [
   {
+    "build": "20261230-233300",
+    "items": [
+      "Own bottle shapes: Hennessy VS, Rémy VSOP, Monte Alban",
+      "Also Stoli and Stoli Razberi, the 1 L bottles",
+      "And Wild Turkey 101, Writers Tears and Luxardo Gin"
+    ]
+  },
+  {
     "build": "20261230-225821",
     "items": [
       "Own bottle shapes: Bentley's Peach, both DeKuyper Pucker",
@@ -215,14 +223,6 @@
       "Orders say when suggestions are less precise",
       "It shows if 2 of the last 4 weekly counts are missing",
       "Tap it to see which weeks and how to clear it"
-    ]
-  },
-  {
-    "build": "20261227-004142",
-    "items": [
-      "Orders compares last week's use with this order",
-      "A bar on each vendor: ordering, on hand and used",
-      "It warns when a product won't last another week"
     ]
   }
 ]

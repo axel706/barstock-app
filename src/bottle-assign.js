@@ -80,6 +80,8 @@
     // (2026-12-02); van antes que la regla de licores, que les ganaba.
     [/\bgrand\s*marnier\b/i,                     'grand_marnier'],
     [/\bchambord\b/i,                             'chambord'],
+    // El Sour Cherry Gin de Luxardo tiene su forma medida desde la tanda 20.
+    [/\bluxardo\b(?=[\s\S]*\bcherry\b)(?=[\s\S]*\bgin\b)/i, 'luxardo_cherry_gin'],
     [/\bluxardo\b/i,                              'liqueur_slim'],
     // Medida aparte: cintura baja y cuerpo que se abre hacia el hombro.
     // Sin esta regla caería en liqueur_slim por la categoría.
@@ -356,6 +358,17 @@
     [/\bsan\s*angelo\b(?=[\s\S]*\bpinot\b)/i,      'san_angelo'],
     [/^(?=[\s\S]*\bridge\b)(?=[\s\S]*\bzinfandel\b)(?=[\s\S]*\b(vineyards?|east\s*bench)\b)(?![\s\S]*\b(red\s*tail|lytton|geyserville|three\s*valleys|pagani|benito|paso|ponzo)\b)/i, 'ridge_east_bench'],
     [/\broederer\b(?=[\s\S]*\b(estate|anderson)\b)(?![\s\S]*(\bros[eé](?![a-z])|\bermitage\b|\bcristal\b))/i, 'roederer'],
+    // La tanda 20 (2026-12-30). Hennessy, solo el V.S; Remy, solo el V.S.O.P.
+    // De Stolichnaya, la vodka sola y la Razberi, las dos de 1 L: los otros
+    // sabores llevan otra etiqueta. Wild Turkey 101 es el de 8 anos, el de su
+    // codigo de barras; ni el 81 ni el Rye. Writers Tears, solo el Copper Pot.
+    [/\bhennessy\b(?=[\s\S]*(\bv\.?\s*s\b(?!\.?\s*o)|\bvery\s*special\b))/i, 'hennessy'],
+    [/\bstoli(chnaya|shnaya)?\b(?=[\s\S]*\b(razb|raspb)err?(y|i)\b)(?![\s\S]*\b(750|1\.75)\s*(ml|l)?\b)/i, 'stoli_raspberry'],
+    [/\bstoli(chnaya|shnaya)?\b(?![\s\S]*\b(vanil\w*|blueb\w*|bluber\w*|cucumber|citros|oh?ranj|orange|peach\w*|persik|strasb\w*|strawb\w*|cranb\w*|apple\w*|gala|salted|karamel|caramel|choco\w*|coco\w*|lime|ginger|hot|jalape\w*|crushed|mango|pineapple|elit|gold|gluten|razb\w*|raspb\w*|750|1\.75)\b)/i, 'stoli'],
+    [/\bmonte\s*alb[aá]n\b(?![\s\S]*\b(tequila|silver|reposado|a[nñ]ejo)\b)/i, 'monte_alban'],
+    [/\br[eé]my\s*martin\b(?=[\s\S]*\bv\.?\s*s\.?\s*o\.?\s*p\b)/i, 'remy_vsop'],
+    [/\bwild\s*turkey\b(?=[\s\S]*\b101\b)(?![\s\S]*\b(rye|honey|12)\b)/i, 'wild_turkey_101'],
+    [/\bwriter'?s'?\s*tears\b(?=[\s\S]*\bcopper\s*pot\b)/i, 'writers_tears'],
 
     [/\b(champagne|prosecco|cava|sparkling|brut|spumante)\b/i, 'sparkling'],
     // Riesling y Gewurztraminer vienen en flauta, no en Burgundy: iban

@@ -957,5 +957,41 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('el Pucker de sandia es la botella de 750, mas chaparra que la de litro', B.PROFILES.dekuyper_watermelon.asp < B.PROFILES.dekuyper_apple.asp);
 }
 
+// ── Tanda 20 (2026-12-30): ocho más de Crown ──────────────────────────
+{
+  const W = 200, H = 260, PAD = 12;
+  const NUEVAS = ['hennessy', 'stoli', 'stoli_raspberry', 'monte_alban', 'remy_vsop', 'wild_turkey_101', 'writers_tears', 'luxardo_cherry_gin'];
+  for (const k of NUEVAS) {
+    const P = B.PROFILES[k];
+    prueba(k + ': su silueta es válida y lleva sus marcas', !!P && B.isValidProfile(P) && Array.isArray(P.marcas) && P.marcas.length >= 8 && B.marcasFor(k, W, H, PAD).length > 0,
+      P ? (P.marcas || []).length : 'no existe');
+    const p = P ? P.p : [];
+    const muescas = [];
+    for (let i = 0; i < p.length; i++) for (let j = i + 2; j < p.length && p[j][0] - p[i][0] < 0.03; j++) {
+      const dentro = Math.min(...p.slice(i + 1, j).map(q => q[1]));
+      if (dentro < Math.min(p[i][1], p[j][1]) - 0.1) muescas.push([p[i][0], dentro]);
+    }
+    prueba(k + ': el contorno no tiene muescas', muescas.length === 0, JSON.stringify(muescas));
+    const CLAVES = ['tipo', 'etiqueta', 'sello', 'texto', 'ancho', 'renglones', 'largo', 'palabras', 'rot', 'arco', 'dibujo', 'puntos', 'justo', 'true'];
+    const raras = (JSON.stringify((P || {}).marcas || []).match(/[A-Za-z]{3,}/g) || []).filter(w => !CLAVES.includes(w));
+    prueba(k + ': en los datos no hay palabras', raras.length === 0, raras.join(', '));
+    // De la base a la boca, cada marca cabe en su botella.
+    const fuera = (P.marcas || []).filter(m => (m.puntos ? m.puntos.map(q => q[1]) : [].concat(m.y)).some(y => y < 0 || y > 1));
+    prueba(k + ': ninguna marca se sale por arriba ni por abajo', fuera.length === 0, JSON.stringify(fuera));
+  }
+  const A = global.window.BarStockBottleAssign;
+  // Los nombres tal como están en el inventario de Crown.
+  const casos = [['Hennessy VS Cognac', 'hennessy'], ['Stolichnaya Vodka', 'stoli'], ['Stolishnaya Razberi Vodka', 'stoli_raspberry'], ['Monte Alban Mezcal', 'monte_alban'], ['Remy Martin Cognac VSOP', 'remy_vsop'],
+    ['Wild Turkey 101 Bourbon', 'wild_turkey_101'], ['Writers Tears Copper Pot Irish Whiskey', 'writers_tears'], ['Luxardo Sour Cherry Gin', 'luxardo_cherry_gin']];
+  for (const [n, k] of casos) prueba('"' + n + '" → ' + k, A && A.byRules({ item: n }).shape === k, A ? A.byRules({ item: n }).shape : 'sin bottle-assign');
+  // Y lo que va en otra botella no se la lleva.
+  for (const [n, k] of [['Hennessy VSOP', 'hennessy'], ['Hennessy X.O', 'hennessy'], ['Stolichnaya Cucumber Vodka', 'stoli'], ['Stolichnaya Vanilla Vodka', 'stoli'], ['Stolichnaya Blueberry Vodka', 'stoli'], ['Stoli Ohranj', 'stoli'], ['Stolichnaya Vodka 750 ml', 'stoli'], ['Stolishnaya Razberi Vodka', 'stoli'],
+    ['Remy Martin XO', 'remy_vsop'], ['Remy Martin 1738', 'remy_vsop'], ['Wild Turkey Bourbon 81', 'wild_turkey_101'], ['Wild Turkey 101 Rye', 'wild_turkey_101'], ['Writers Tears Double Oak', 'writers_tears'], ['Luxardo Maraschino', 'luxardo_cherry_gin'], ['Luxardo Cherries', 'luxardo_cherry_gin']]) prueba('"' + n + '" no es ' + k, A.byRules({ item: n }).shape !== k);
+  const bloque = (k) => Math.max(...B.PROFILES[k].marcas.filter(m => m.tipo === 'texto' && m.renglones[0].justo).map(m => m.renglones[0].g));
+  prueba('las ocho llevan su nombre grande, en bloque', NUEVAS.every(k => bloque(k) > 0.02), NUEVAS.map(bloque).join(' '));
+  prueba('las dos Stoli son el mismo vidrio', JSON.stringify(B.PROFILES.stoli.p) === JSON.stringify(B.PROFILES.stoli_raspberry.p) && JSON.stringify(B.PROFILES.stoli.marcas) !== JSON.stringify(B.PROFILES.stoli_raspberry.marcas));
+  prueba('las cuatro de vidrio grueso empiezan su nivel encima del fondo', ['hennessy', 'wild_turkey_101', 'writers_tears', 'luxardo_cherry_gin'].every(k => B.PROFILES[k].base && B.floorOf(k) > 0.01));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);
