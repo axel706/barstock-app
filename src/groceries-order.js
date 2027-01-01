@@ -146,7 +146,7 @@
         const ls = nuevas.length ? await leerTodo('groceries_order_lines?order_id=in.(' + nuevas.map(f => f.id).join(',') + ')&select=order_id,item_id,name,unit,qty,arrived,sort&order=order_id.asc,sort.asc,item_id.asc') : [];
         if (e !== E) return E;
         nuevas.forEach(f => ya.set(f.id, ls.filter(l => l.order_id === f.id).map(l => ({ id: l.item_id, name: l.name, unit: l.unit, qty: Number(l.qty), arrived: l.arrived == null ? null : Number(l.arrived), sort: l.sort }))));
-        e.pedidas = ver.map(f => limpia(f, ya.get(f.id)));
+        e.pedidas = ver.filter(f => !_quitadas.has(f.id)).map(f => limpia(f, ya.get(f.id)));
         // A quién se le manda: lo de la última que pidió recordarlo.
         const r = filas.find(f => f.remember && (f.sent_to || []).length);
         e.para = r ? r.sent_to.slice() : [];

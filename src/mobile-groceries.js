@@ -21,6 +21,7 @@
   const G = () => window.BarStockGroceries;
   const C = () => window.BarStockGroceriesCount;
   const P = () => window.BarStockMobileGroceriesCount;
+  const U = () => window.BarStockGroceriesUse;
   // Lo que había en el último conteo que lo contó, o null.
   const hay = (id) => (C() ? C().ultimo(id) : null);
   // Rojo sin nada, verde si llega al par, ámbar si no (la lámina).
@@ -33,7 +34,8 @@
   const puede = (k) => { const P = window.BarStockGuest; return !P || !P.puede || P.puede(k); };
   const puedeEditar = () => puede('editar_productos');
 
-  let _host = null, _q = '', _solo = 'todo', _grupo = '';
+  // _abre: el producto que se reabre al volver de su uso.
+  let _abre = '', _host = null, _q = '', _solo = 'todo', _grupo = '';
   const alaVista = () => !!(_host && _host.classList.contains('on'));
 
   // ── La lista ─────────────────────────────────────────────────────────
@@ -135,6 +137,14 @@
     const caja = (l, h) => '<fieldset class="m-ed-caja"><legend class="m-ed-lab">' + l + '</legend>' + h + '</fieldset>';
     const fila = (idb, idt, t) => '<button type="button" class="m-ed-fila m-ed-vend" id="' + idb + '"' + (edita ? '' : ' disabled') + '><span class="m-ed-k" id="' + idt + '">' + esc(t) + '</span>' +
       (edita ? '<span class="m-ed-chev"><i class="ti ti-chevron-down" aria-hidden="true"></i></span>' : '') + '</button>';
+    // Lo usado desde el conteo anterior, lo que entró y lo de cada semana
+    // (groceries-use.js). Sin dos conteos no hay nada que decir.
+    function uso() {
+      const p = U() && U().periodos(x.id)[0], r = p && U().ritmo(x.id), c = (b, s) => '<div><b>' + b + '</b><span>' + s + '</span></div>';
+      if (!p) return '';
+      return '<div class="m-cnt-mini m-gc-mini">' + c(p.uso != null ? n2(p.uso) : p.sobra ? '?' : '–', 'used since ' + dia(p.desde.closedAt)) + c(p.entro ? '+' + n2(p.entro) : '0', 'came in') + c(r ? U().num(r.porSemana) : '–', r && r.sube ? 'a week, rising' : 'a week') + '</div>' +
+        '<button type="button" class="m-ed-fila m-ed-vend m-gc-verus" id="mgUso"><span class="m-ed-k">See count by count</span><span class="m-ed-chev"><i class="ti ti-chevron-right" aria-hidden="true"></i></span></button>';
+    }
     const ed = document.createElement('div');
     ed.className = 'm-ed';
     ed.setAttribute('role', 'dialog');
@@ -147,7 +157,7 @@
         : '<div class="m-ed-in1"><span>' + (x.par == null ? 'No par' : n2(x.par)) + '</span></div>') +
       caja('Group', fila('mgGrupo', 'mgGrupoN', seccion)) +
       caja('Counted by', fila('mgUni', 'mgUniN', G().nombreUnidad(unidad))) +
-      '<div class="m-nerr" id="miErr"></div>' +
+      uso() + '<div class="m-nerr" id="miErr"></div>' +
       (edita ? '<div class="m-ed-acts"><button type="button" class="m-ed-del" id="miDel">Remove</button><button type="button" class="m-ed-save" id="miSave">Save</button></div>' : '') +
       '</div>';
     host.appendChild(ed);
@@ -179,6 +189,7 @@
     const m = M();
     if (m && m.enBanda) m.enBanda('');
     if (m && m.alVolverBanda) m.alVolverBanda(() => cerrarFicha(host));
+    if (q('#mgUso')) q('#mgUso').onclick = () => window.BarStockMobileGroceriesUse.abrir(x.id, () => { _abre = x.id; M().ir('groceries-list'); });
     if (!edita) return;
 
     const par = q('#miPar');
@@ -295,6 +306,7 @@
     if (C()) C().cargar(true);
     const D = window.BarStockBandDock;
     if (D) D.enganchar({ pantalla: host, scroll: host.querySelector('#miScroll'), pegado: host.querySelector('#miPegado'), nombre: 'Inventory', siempre: true });
+    if (_abre) { const id = _abre; _abre = ''; ficha(host, id); }
   }
 
   // ── La tarjeta del Home ──────────────────────────────────────────────

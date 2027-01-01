@@ -32,7 +32,7 @@ const falla = async (f) => { try { await f(); return ''; } catch (e) { return St
 function nube(items, nums) {
   const T = { locations: [{ id: 'l-dev', name: 'DEVELOP', account_id: 'a' }], groceries_settings: [{ location_id: 'l-dev', enabled: true }], groceries_items: items,
     groceries_counts: nums ? [{ id: 'c1', location_id: 'l-dev', status: 'closed', started_at: '2027-01-03T21:10:00+00:00', closed_at: '2027-01-03T21:55:00+00:00', closed_by: 'Axel', products: 6, counted: 5, outs: 1 }] : [],
-    groceries_numbers: Object.entries(nums || {}).map(([item_id, qty]) => ({ count_id: 'c1', item_id, location_id: 'l-dev', qty })), groceries_orders: [], groceries_order_lines: [], groceries_deleted_counts: [] };
+    groceries_numbers: Object.entries(nums || {}).map(([item_id, qty]) => ({ count_id: 'c1', item_id, location_id: 'l-dev', qty })), groceries_orders: [], groceries_order_lines: [], groceries_deleted_counts: [], groceries_arrivals: [] };
   const casa = (r, P) => [...P].every(([k, v]) => {
     const m = ['select', 'order', 'limit', 'offset'].includes(k) ? null : /^(eq|in)\.(.*)$/.exec(v);
     return !m || (m[1] === 'eq' ? String(r[k]) === m[2] : m[2].slice(1, -1).split(',').includes(String(r[k])));

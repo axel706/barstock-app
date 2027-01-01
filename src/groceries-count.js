@@ -22,6 +22,10 @@
   // y no se vuelven a pedir.
   //
   // `null` no es cero: es que no se contó. Cero es que se acabó.
+  //
+  // Con cada número va `ent`: cuánto entró de ese producto desde su conteo
+  // anterior (fase 4, tabla groceries_arrivals). Sin él, vale lo pedido:
+  // lo resuelve groceries-use.js, que es quien hace la cuenta del uso.
 
   const G = () => window.BarStockGroceries;
   const N = () => G().nube;
@@ -39,13 +43,14 @@
 
   // hay: existen las tablas. cerrados: del más nuevo al más viejo.
   // nums: { conteo: { producto: cantidad o null } }, sólo de los cerrados.
+  // ent: lo mismo, con lo que entró. hayEnt: existe su tabla (074).
   // aviso: algo que hay que decir una vez (un conteo que cerró otro).
   function estado() {
     const loc = G().estado().loc;
     if (!E || E.loc !== loc) {
       const c = leer(claveCta(loc)), h = leer(claveHist(loc)) || {};
-      E = { loc, hay: !!h.cerrados, listo: false, sube: '', aviso: '',
-        cerrados: Array.isArray(h.cerrados) ? h.cerrados : [], nums: h.nums || {},
+      E = { loc, hay: !!h.cerrados, listo: false, sube: '', aviso: '', hayEnt: !!h.ent,
+        cerrados: Array.isArray(h.cerrados) ? h.cerrados : [], nums: h.nums || {}, ent: h.ent || {},
         cuenta: c && c.id && c.nums ? c : null };
       _cargando = null; _cuando = 0;
     }
@@ -60,7 +65,7 @@
     } catch (err) { return false; }
   }
   function guardarHist(e) {
-    try { localStorage.setItem(claveHist(e.loc), JSON.stringify({ cerrados: e.cerrados, nums: e.nums })); } catch (err) {}
+    try { localStorage.setItem(claveHist(e.loc), JSON.stringify({ cerrados: e.cerrados, nums: e.nums, ent: e.hayEnt ? e.ent : undefined })); } catch (err) {}
   }
 
   // Los eliminados desde aquí: una lectura que ya iba de camino los
@@ -83,11 +88,15 @@
   const numero = (id) => { const c = estado().cuenta, x = c && c.nums[id]; return x && x.q != null ? x.q : null; };
 
   // Guarda en el teléfono y lanza la subida sin esperarla. `q` null quita
-  // el número (Undo). Devuelve false si no cupo en el teléfono.
-  function poner(id, q) {
+  // el número (Undo). `ent` sin decir deja el que hubiera. Devuelve false
+  // si no cupo en el teléfono.
+  const entrado = (id) => { const c = estado().cuenta, x = c && c.nums[id]; return x && x.ent != null ? x.ent : null; };
+  function poner(id, q, ent) {
     const e = estado();
     empezar();
-    e.cuenta.nums[id] = { q: q == null ? null : n2(q), at: ahora(), s: false };
+    const antes = e.cuenta.nums[id] || {};
+    // undefined no se sube: en el primer conteo nadie dice qué entró.
+    e.cuenta.nums[id] = { q: q == null ? null : n2(q), at: ahora(), s: false, ent: ent === undefined ? antes.ent : ent == null ? null : n2(ent) };
     const bien = guardarCuenta(e);
     avisar();
     subir();
@@ -148,6 +157,21 @@
     throw Object.assign(new Error(e.aviso), { codigo: 'cerrado' });
   }
 
+  // Lo que entró, a su tabla. Sin ella (la 074 sin correr), el conteo
+  // sigue igual y el uso sale de lo pedido.
+  async function subirEnt(e, filas) {
+    if (!filas.length) return;
+    try {
+      await N().pedir('groceries_arrivals?on_conflict=count_id,item_id', { method: 'POST',
+        headers: { Prefer: 'return=representation,resolution=merge-duplicates' }, body: JSON.stringify(filas) });
+      e.hayEnt = true;
+    } catch (err) { if (!N().faltaTabla(String(err.message))) throw err; e.hayEnt = false; }
+  }
+  const leerEnt = async (e, ruta) => {
+    try { const f = await leerTodo(ruta); e.hayEnt = true; return f; }
+    catch (err) { if (!N().faltaTabla(String((err && err.message) || err))) throw err; e.hayEnt = false; return null; }
+  };
+
   // Sube lo que falte y, con `traer`, baja lo que haya puesto otro.
   async function sincronizar(e, traer) {
     const c = e.cuenta;
@@ -161,6 +185,9 @@
     if (van.length) {
       const { locId } = await N().conLocacion();
       try {
+        // Antes que los números: si se corta en medio, todo el lote sigue
+        // pendiente y vuelve a ir.
+        await subirEnt(e, van.filter(([, x]) => x.ent !== undefined).map(([id, x]) => ({ count_id: c.id, item_id: id, location_id: locId, qty: x.ent, at: x.at })));
         await N().pedir('groceries_numbers?on_conflict=count_id,item_id', { method: 'POST',
           headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
           body: JSON.stringify(van.map(([id, x]) => ({ count_id: c.id, item_id: id, location_id: locId, qty: x.q, at: x.at }))) });
@@ -176,7 +203,8 @@
     const f = await conteoDe(c.id);
     if (!f || f.status !== 'open') cerradoPorOtro(e, f);
     const filas = await leerTodo('groceries_numbers?count_id=eq.' + q(c.id) + '&select=item_id,qty,at&order=item_id.asc');
-    filas.forEach(r => { const y = c.nums[r.item_id]; if (!y || y.s) c.nums[r.item_id] = { q: r.qty == null ? null : Number(r.qty), at: r.at, s: true }; });
+    const ents = new Map(((await leerEnt(e, 'groceries_arrivals?count_id=eq.' + q(c.id) + '&select=item_id,qty&order=item_id.asc')) || []).map(r => [r.item_id, r.qty == null ? null : Number(r.qty)]));
+    filas.forEach(r => { const y = c.nums[r.item_id]; if (!y || y.s) c.nums[r.item_id] = { q: r.qty == null ? null : Number(r.qty), at: r.at, s: true, ent: ents.get(r.item_id) }; });
     guardarCuenta(e);
   }
 
@@ -224,8 +252,15 @@
           nuevos.forEach(c => { e.nums[c.id] = {}; });
           ns.forEach(r => { e.nums[r.count_id][r.item_id] = r.qty == null ? null : Number(r.qty); });
         }
-        Object.keys(e.nums).forEach(id => { if (!cerrados.some(c => c.id === id)) delete e.nums[id]; });
-        e.cerrados = cerrados; e.hay = true; e.listo = true;
+        const sinEnt = cerrados.filter(c => !e.ent[c.id]);
+        if (sinEnt.length) {
+          const es = await leerEnt(e, 'groceries_arrivals?count_id=in.(' + sinEnt.map(c => c.id).join(',') + ')&select=count_id,item_id,qty&order=count_id.asc,item_id.asc');
+          if (e !== E) return E;
+          if (es) { sinEnt.forEach(c => { e.ent[c.id] = {}; }); es.forEach(r => { if (r.qty != null) e.ent[r.count_id][r.item_id] = Number(r.qty); }); }
+        }
+        [e.nums, e.ent].forEach(t => Object.keys(t).forEach(id => { if (_borrados.has(id) || !cerrados.some(c => c.id === id)) delete t[id]; }));
+        // Otra vez: pudo eliminarse uno mientras se leían sus números.
+        e.cerrados = cerrados.filter(c => !_borrados.has(c.id)); e.hay = true; e.listo = true;
         guardarHist(e);
         const ab = filas.find(f => f.status === 'open');
         // Uno empezado en otro teléfono se ve aquí y se puede seguir. Uno
@@ -265,6 +300,11 @@
         Object.entries(c.nums).forEach(([id, x]) => { if (x.q != null) filas[id] = x.q; });
         falta.forEach(i => { filas[i.id] = modo === 'zero' ? 0 : null; });
         const { locId } = await N().conLocacion();
+        // Puesto en cero también cuenta como encontrado: con lo pedido.
+        const ent = {}, U = window.BarStockGroceriesUse;
+        Object.entries(c.nums).forEach(([id, x]) => { if (x.q != null && x.ent != null) ent[id] = x.ent; });
+        if (modo === 'zero' && U) falta.forEach(i => { const n = U.porLlegar(i.id); if (n != null) ent[i.id] = n; });
+        if (modo === 'zero') await subirEnt(e, falta.filter(i => i.id in ent).map(i => ({ count_id: c.id, item_id: i.id, location_id: locId, qty: ent[i.id], at: t })));
         if (falta.length) await N().pedir('groceries_numbers?on_conflict=count_id,item_id', { method: 'POST',
           headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
           body: JSON.stringify(falta.map(i => ({ count_id: c.id, item_id: i.id, location_id: locId, qty: filas[i.id], at: t }))) });
@@ -272,7 +312,7 @@
           products: v.length, counted: v.filter(x => x != null).length, outs: v.filter(x => x === 0).length };
         const [f] = await N().pedir('groceries_counts?id=eq.' + q(c.id) + '&status=eq.open', { method: 'PATCH', body: JSON.stringify(datos) });
         if (e !== E) return f.id;
-        terminar(e, limpio(f), filas);
+        terminar(e, limpio(f), filas, ent);
         return f.id;
       } catch (err) {
         // ¿Se cerró y lo que se perdió fue la respuesta? Entonces está
@@ -284,9 +324,9 @@
       }
     });
   }
-  function terminar(e, c, filas) {
+  function terminar(e, c, filas, ent) {
     e.cerrados = [c, ...e.cerrados.filter(x => x.id !== c.id)].slice(0, CUANTOS);
-    e.nums[c.id] = filas;
+    e.nums[c.id] = filas; e.ent[c.id] = ent;
     e.cuenta = null; e.hay = true; e.sube = '';
     guardarHist(e); guardarCuenta(e);
     avisar();
@@ -321,7 +361,7 @@
     }
     _borrados.add(id);
     e.cerrados = e.cerrados.filter(c => c.id !== id);
-    delete e.nums[id];
+    delete e.nums[id]; delete e.ent[id];
     guardarHist(e);
     _cuando = 0;
     if (e === E) avisar();
@@ -352,6 +392,6 @@
 
   const tomarAviso = () => { const e = estado(), a = e.aviso; e.aviso = ''; return a; };
 
-  window.BarStockGroceriesCount = { estado, cargar, alCambiar, empezar, poner, numero, resumen, ultimoNumero,
+  window.BarStockGroceriesCount = { estado, cargar, alCambiar, empezar, poner, numero, entrado, resumen, ultimoNumero,
     subir, pendientes, cerrar, descartar, borrar, salir, ultimo, alDia, tomarAviso };
 })();

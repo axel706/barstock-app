@@ -8562,6 +8562,37 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     border-radius: 12px !important; border: 1px solid rgba(125,211,252,.35); background: rgba(125,211,252,.1); color: #bae6fd; font-size: var(--m-small); font-weight: 700; }
   body.m-shell #mScreens .m-gc-pdf button:disabled { opacity: .55; }
   .m-ord-l-t.m-gc-u { font-size: var(--m-small); font-weight: 700; color: #a9bacd; }
+  /* Lo que se usa (fase 4): cuatro cifras por renglón, las barras por
+   * semana, y en el teclado lo que entró. */
+  .m-gc-f.cuatro { grid-template-columns: minmax(0, 1fr) 36px 34px 36px 42px; }
+  .m-gc-f > span.p { color: #a7f3d0; }
+  .m-gc-f > span.u { color: #7dd3fc; font-weight: 800; }
+  .m-gc-nt { margin: 10px 2px 0; font-size: var(--m-small); line-height: 1.45; color: #a9bacd; }
+  .m-gc-mini { margin: 14px 0 0; }
+  .m-gc-mini b { font-size: var(--m-title); line-height: 1.25; }
+  .m-gc-verus { margin-top: 8px; }
+  #mScreens .m-gc-us { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .m-gc-us > span:first-child { min-width: 0; text-align: left; }
+  .m-gc-us b, .m-gc-us small { display: block; }
+  .m-gc-us > span:first-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-gc-us small { margin-top: 3px; }
+  .m-gc-us em, .m-gc-wk.up b { color: #6ee7b7; font-style: normal; }
+  .m-gc-wk { flex: none; text-align: right; font-size: var(--m-small); color: #a9bacd; }
+  .m-gc-wk b { font-size: var(--m-figure); line-height: 1.1; font-weight: 800; color: #fff; }
+  .m-gc-sube { color: #a7f3d0; background: rgba(110,231,183,.1); }
+  .m-gc-bar { display: flex; gap: 10px; align-items: flex-end; height: 128px; margin-top: 14px; }
+  .m-gc-bar > div { flex: 1; max-width: 72px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+  .m-gc-bar b { color: #fff; font-size: var(--m-body); }
+  .m-gc-bar i { width: 100%; border-radius: 5px 5px 2px 2px; background: #93b0cc; opacity: .55; }
+  .m-gc-bar i.on { background: #34d399; opacity: 1; }
+  .m-gc-bar small { font-size: var(--m-meta); color: #a9bacd; white-space: nowrap; }
+  .m-gc-in { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 2px 12px; text-align: left; font-size: var(--m-body); font-weight: 700; color: #e2e8f0; }
+  .m-gc-in small { display: block; margin-top: 2px; font-size: var(--m-small); font-weight: 600; line-height: 1.35; color: #7dd3fc; }
+  .m-gc-in small.mal { color: #fcd34d; }
+  .m-gc-st { display: flex; align-items: center; gap: 4px; flex: none; }
+  .m-gc-st b { min-width: 34px; text-align: center; font-size: var(--m-title); color: #fff; }
+  body.m-shell #mSheet .m-gc-st button { width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50% !important; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; font-size: var(--m-title); line-height: 1; }
+  body.m-shell #mSheet .m-gc-st button:disabled { opacity: .35; }
   .m-gc-ya2 { margin: 0 2px 12px; font-size: var(--m-small); line-height: 1.45; color: #a9bacd; }
 }
 

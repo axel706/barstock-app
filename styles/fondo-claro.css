@@ -1746,6 +1746,22 @@
 :where(html.fondo-claro) .m-gc-red{--kc:var(--ko) #fcd34d;color:var(--kc,#806407)}
 :where(html.fondo-claro) body.m-shell #mScreens .m-gc-pdf button{border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.1);--ko:inherit;--kluz:inherit;--khueco:inherit;--kc:var(--ko) #bae6fd;color:var(--kc,#096da2)}
 :where(html.fondo-claro) .m-ord-l-t.m-gc-u{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
+:where(html.fondo-claro) .m-gc-f > span.p{--kc:var(--ko) #a7f3d0;color:var(--kc,#107647)}
+:where(html.fondo-claro) .m-gc-f > span.u{--kc:var(--ko) #7dd3fc;color:var(--kc,#086e9f)}
+:where(html.fondo-claro) .m-gc-nt{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
+:where(html.fondo-claro) .m-gc-us em,:where(html.fondo-claro) .m-gc-wk.up b{--kc:var(--ko) #6ee7b7;color:var(--kc,#14764f)}
+:where(html.fondo-claro) .m-gc-wk{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
+:where(html.fondo-claro) .m-gc-wk b{--kc:var(--ko) #fff;color:var(--kc,#1e2736)}
+:where(html.fondo-claro) .m-gc-sube{--kc:var(--ko) #a7f3d0;color:var(--kc,#107647);background:rgba(110,231,183,.1);--ko:inherit;--kluz:inherit;--khueco:inherit}
+:where(html.fondo-claro) .m-gc-bar b{--kc:var(--ko) #fff;color:var(--kc,#1e2736)}
+:where(html.fondo-claro) .m-gc-bar i{background:#93b0cc;--ko:inherit;--kluz:inherit;--khueco:inherit}
+:where(html.fondo-claro) .m-gc-bar i.on{background:#34d399;--ko:inherit;--kluz:inherit;--khueco:inherit}
+:where(html.fondo-claro) .m-gc-bar small{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
+:where(html.fondo-claro) .m-gc-in{--kc:var(--ko) #e2e8f0;color:var(--kc,#1c2737)}
+:where(html.fondo-claro) .m-gc-in small{--kc:var(--ko) #7dd3fc;color:var(--kc,#086e9f)}
+:where(html.fondo-claro) .m-gc-in small.mal{--kc:var(--ko) #fcd34d;color:var(--kc,#806407)}
+:where(html.fondo-claro) .m-gc-st b{--kc:var(--ko) #fff;color:var(--kc,#1e2736)}
+:where(html.fondo-claro) body.m-shell #mSheet .m-gc-st button{border:1px solid rgba(var(--kluz),0.16);background:rgba(var(--kluz),0.08);--ko:inherit;--kluz:inherit;--khueco:inherit;--kc:var(--ko) #fff;color:var(--kc,#1e2736)}
 :where(html.fondo-claro) .m-gc-ya2{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
 :where(html.fondo-claro) body.m-shell .m-set-bg{--ko: ;--kluz:255,255,255;--khueco:1}
 }

@@ -31,7 +31,7 @@ const calma = () => new Promise(r => setTimeout(r, 30));
 // por locación y nada se escribe en uno que no esté abierto.
 function nube(items) {
   const T = { locations: [{ id: 'l-dev', name: 'DEVELOP', account_id: 'a' }], groceries_settings: [{ location_id: 'l-dev', enabled: true }],
-    groceries_items: items, groceries_counts: [], groceries_numbers: [], groceries_deleted_counts: [] };
+    groceries_items: items, groceries_counts: [], groceries_numbers: [], groceries_deleted_counts: [], groceries_arrivals: [] };
   const abierto = (id) => T.groceries_counts.some(c => c.id === id && c.status === 'open');
   const casa = (r, P) => [...P].every(([k, v]) => {
     if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k)) return true;
@@ -50,7 +50,7 @@ function nube(items) {
     if (tabla === 'groceries_counts') {
       if (T[tabla].some(c => c.id === cuerpo[0].id || (c.status === 'open' && c.location_id === cuerpo[0].location_id))) return [409, { code: '23505', message: 'duplicate key' }];
       T[tabla].push(Object.assign({ status: 'open', closed_at: null }, cuerpo[0]));
-    } else if (tabla === 'groceries_numbers') {
+    } else if (tabla === 'groceries_numbers' || tabla === 'groceries_arrivals') {
       if (!cuerpo.every(x => abierto(x.count_id))) return [403, { code: '42501', message: 'new row violates row-level security policy' }];
       cuerpo.forEach(x => { const y = T[tabla].find(z => z.count_id === x.count_id && z.item_id === x.item_id); if (y) Object.assign(y, x); else T[tabla].push(Object.assign({}, x)); });
     }

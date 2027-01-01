@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-181500",
+    "items": [
+      "Groceries: what you use each week, count to count",
+      "The order shows a suggestion next to your par"
+    ]
+  },
+  {
     "build": "20270101-173500",
     "items": [
       "Groceries: delete a past count or an order",
@@ -219,14 +226,6 @@
       "Own bottle shapes: Argiano, Butter, Santa Margherita",
       "French Blue, Glassblower, John Sloat, Penny Island",
       "J Moreau, Ca' del Sarto and three more"
-    ]
-  },
-  {
-    "build": "20261231-003100",
-    "items": [
-      "Own bottle shapes: Pink Whitney, Svedka, Stoli Cucumber",
-      "Also Grande Absente, Canton, Mr Boston Melon",
-      "And New Amsterdam Mango, Real McCoy, Taaka Grape"
     ]
   }
 ]

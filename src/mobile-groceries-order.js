@@ -17,6 +17,7 @@
   const C = () => window.BarStockGroceriesCount;
   const G = () => window.BarStockGroceries;
   const PDF = () => window.BarStockGroceriesPdf;
+  const U = () => window.BarStockGroceriesUse;
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
@@ -84,6 +85,34 @@
 
   // ── La orden ─────────────────────────────────────────────────────────
 
+  // ── Lo sugerido ─────────────────────────────────────────────────────
+  //
+  // Debajo de la línea, como en el bar: "no me gusta que la cantidad a
+  // pedir sea la que la app sugiere". Es lo que se usa en una semana menos
+  // lo que hay, y pedir eso o un poco más cuenta como seguirlo: lo juzga
+  // la misma función (sugerido.js). Sin uso todavía no sale nada.
+  const SU = () => window.BarStockSugerido;
+  const usa = (s) => 'to last a week: ' + (s.sube ? 'rising, ' : '') + 'about ' + U().num(s.porSemana) + ' used' + (s.viene ? ', ' + n2(s.viene) + ' on the way' : '');
+  function sugHtml(l) {
+    if (!U() || !SU()) return '';
+    const s = U().sugerido(l.i.id);
+    const caja = (c, t, d, b) => '<div class="m-ord-sg m-ord-un' + c + '"><span><b class="m-ord-un-n">' + t + '</b>' + d + '</span>' + (b || '') + '</div>';
+    if (!s) return U().vacio(l.i.id) ? caja('', 'No suggestion yet', 'It was out the whole week, so there is no use to go by') : '';
+    const j = SU().juzgar(l.q, s.n);
+    const t = j === 'mucho' ? 'That’s a lot: ' + (s.n ? n2(l.q - s.n) + ' over the suggested ' + s.n : 'none suggested') : !s.n ? 'None suggested'
+      : j === 'bien' ? '<i class="ti ti-check" aria-hidden="true"></i> Covers the suggested ' + s.n : 'Suggested ' + s.n;
+    return caja(j === 'mucho' ? ' mucho' : j === 'bien' && s.n ? ' bien' : '', t, s.n ? usa(s) : 'What’s on hand is enough ' + usa(s),
+      s.n && j !== 'bien' ? '<button type="button" class="m-ord-use" data-use="' + s.n + '">Use ' + s.n + '</button>' : '');
+  }
+  // Lo que no está en la orden (en su par, o sin par) y no llega a la
+  // semana, con su Add: el bloque "Not on this order" del bar. Con lo de
+  // este conteo ya pedido no sale: lo que se dejó fuera fue a propósito.
+  function otros() {
+    if (!U() || !SU() || O().yaPedida()) return [];
+    const no = new Set(O().lineas().map(l => l.i.id).concat(O().fuera().map(x => x.i.id)));
+    return U().usados().filter(x => !no.has(x.i.id)).map(x => ({ i: x.i, s: U().sugerido(x.i.id) })).filter(x => x.s && x.s.n > 0);
+  }
+
   function linea(l) {
     const i = l.i, mano = l.sug > 0 && l.q !== l.sug, u = G().unidadDe(i.unit, l.q);
     const uh = G().unidadDe(i.unit, i.par != null ? i.par : l.hay);
@@ -95,21 +124,26 @@
       '<div class="m-ord-l-s">' + esc(s) + '</div>' +
       '<div class="m-ord-q"><button type="button" data-q="-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0" step="1" value="' + l.q + '" aria-label="Quantity to order">' +
       '<button type="button" data-q="1" aria-label="One more">+</button>' + (u ? '<span class="m-ord-l-t m-gc-u">' + u + '</span>' : '') + '</div>' +
-      (mano ? '<button type="button" class="m-ord-undo">Up to par is ' + l.sug + ' · <b>undo</b></button>' : '') + '</div>';
+      (mano ? '<button type="button" class="m-ord-undo">Up to par is ' + l.sug + ' · <b>undo</b></button>' : '') + sugHtml(l) + '</div>';
   }
 
   function orden() {
     const c = C().estado().cerrados[0], ls = O().lineas(), fu = O().fuera(), ya = O().yaPedida();
     banda('Groceries order', [ls.length ? plural(ls.length, 'line', 'lines') : '', c ? 'from the ' + diaCorto(c.closedAt) + ' count' : ''].filter(Boolean).join(' · '));
+    const ot = otros();
     const html = (ya ? '<div class="m-gc-ya2">' + esc(porque(0, ya)) + ' Add here only what was left out.</div>' : '') +
       (ls.length ? ls.map(linea).join('') : nada('shopping-cart', ya ? 'Already ordered' : 'Nothing to order', ya ? 'Add anything else with the green button.' : esc(porque(0)) + ' Add what you need with the green button.')) +
+      (ot.length ? '<div class="m-ord-k">Not on this order &middot; BarStock would add ' + ot.length + '</div>' + ot.map(x => { const h = C().ultimo(x.i.id);
+        return '<div class="m-ord-l m-ord-extra"><div class="m-ord-l-top"><span class="m-ord-l-n">' + esc(G().nombreDe(x.i)) + '</span><button type="button" class="m-ord-use m-ord-add-sg" data-mas="' + esc(x.i.id) + '" data-n="' + x.s.n + '">Add ' + x.s.n + '</button></div>' +
+          '<div class="m-ord-l-s">' + n2(h.q) + ' on hand · ' + (x.i.par == null ? 'no par' : 'at par ' + n2(x.i.par)) + '</div><div class="m-ord-why">' + esc(x.s.n + ' ' + usa(x.s)) + '</div></div>'; }).join('') : '') +
       (fu.length ? '<div class="m-ord-fuera"><div class="m-ord-fuera-h">Left out of this order · ' + fu.length + '</div>' + fu.map(x =>
         '<div class="m-ord-fl"><span class="m-ord-fl-n">' + esc(G().nombreDe(x.i)) + '</span><small>' + x.sug + ' to par</small><button type="button" class="m-ord-volver" data-v="' + esc(x.i.id) + '">Bring back</button></div>').join('') + '</div>' : '') +
       '<div class="m-tx-hueco"></div><div id="moAcc">' + (ls.length ? '<button type="button" id="moSend">Review and send</button>' : '') +
       '<button type="button" id="moAdd" aria-label="Add a product"><i class="ti ti-plus" aria-hidden="true"></i></button></div>';
     if (!poner(html)) return;
     const q = (s) => _host.querySelector(s);
-    _host.querySelectorAll('.m-ord-l').forEach(k => {
+    _host.querySelectorAll('[data-mas]').forEach(b => { b.onclick = () => { _nuevo = b.dataset.mas; O().cambiar(b.dataset.mas, Number(b.dataset.n)); }; });
+    _host.querySelectorAll('.m-ord-l[data-id]').forEach(k => {
       const id = k.dataset.id, inp = k.querySelector('input'), va = (n) => { _nuevo = ''; O().cambiar(id, n); };
       k.querySelector('.m-ord-x').onclick = () => va(0);
       k.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => va(Math.max(0, (Number(inp.value) || 0) + Number(b.dataset.q))); });
@@ -118,6 +152,8 @@
       inp.onchange = () => { if (inp.value.trim() === '') { _host._html = ''; orden(); } else va(Number(inp.value)); };
       const u = k.querySelector('.m-ord-undo');
       if (u) u.onclick = () => va(null);
+      const us = k.querySelector('[data-use]');
+      if (us) us.onclick = () => va(Number(us.dataset.use));
     });
     _host.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => O().cambiar(b.dataset.v, null); });
     if (q('#moSend')) q('#moSend').onclick = () => { _nuevo = ''; R = nuevaRevision(); ver('revisar'); };

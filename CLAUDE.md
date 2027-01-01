@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~251 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~253 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 48 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 278 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 279 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -318,7 +318,7 @@ Pruebas: `test-tamanos`, `test-contar-tamanos`.
 
 ---
 
-### Groceries: lo que no es alcohol (2027-01-01, fases 1 a 3)
+### Groceries: lo que no es alcohol (2027-01-01)
 
 Axel, para Will's & Bill's: la hoja de papel de café, jugos, latas y
 syrups, en la app pero "independiente del conteo de alcohol". **No es
@@ -370,8 +370,18 @@ Todo lo que lea conteos pasa por `BarStockGroceriesCount.estado()`, que
 ya los deja fuera; en el teléfono se apartan también los ids recién
 eliminados, o una lectura en camino los devolvería.
 
-Falta lo que se usa por semana, lo que llegó y lo sugerido por uso (4).
-Sólo del teléfono.
+Lo que se usa (fase 4): `src/groceries-use.js` hace la cuenta y no guarda
+nada; `src/mobile-groceries-use.js` es la pantalla Usage. "conté 1, pedí
+4, siguiente conteo encontré 2, entonces sabe que usé 3": lo que había +
+lo que entró − lo que hay. Lo que entró se dice al contar y va en
+`groceries_arrivals` (074); sin decirlo, vale lo pedido. `uso` en null es
+"no se sabe" (se encontró de más, o estuvo vacío todo el tiempo) y nunca
+se cambia por cero. Una semana alta se aparta; con dos seguidas dice que
+va subiendo. La cantidad de la orden sigue abriendo en el par, y lo
+sugerido va debajo (`BarStockSugerido.juzgar`, el del bar). Sin Toast ni
+facturas. Prueba: `test-groceries-uso`.
+
+Todo Groceries es sólo del teléfono.
 
 ---
 
@@ -2840,7 +2850,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 278 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 279 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

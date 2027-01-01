@@ -18,6 +18,8 @@
   const G = () => window.BarStockGroceries;
   const O = () => window.BarStockGroceriesOrder;
   const MO = () => window.BarStockMobileGroceriesOrder;
+  const U = () => window.BarStockGroceriesUse;
+  const MU = () => window.BarStockMobileGroceriesUse;
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
@@ -65,6 +67,7 @@
     const cuentan = puede('contar') && (e.hay || !e.listo);
     // La fila, cuando hay algo que enseñar detrás.
     const verOrdenes = O() && MO() && O().estado().hay && puede('ver_ordenes') && (e.cerrados.length || O().estado().pedidas.length);
+    const usos = U() && MU() ? U().usados() : [], suben = usos.filter(x => x.r.sube).length;
     let k, big, p, am = false, bot = '';
     if (cuenta) {
       am = true; k = 'Count in progress'; big = cuenta.contados + ' of ' + cuenta.total;
@@ -85,7 +88,8 @@
       '<div class="m-cnt-car' + (am ? ' am' : '') + '" style="margin-top:0"><div class="m-cnt-k">' + esc(k) + '</div><div class="m-cnt-big' + (am ? ' am' : '') + '">' + big + '</div><p class="m-cnt-p">' + esc(p) + '</p>' +
         (bot ? '<div class="m-gc-b">' + bot + '</div>' : '') + '<div class="m-nerr" id="gcErr"></div></div>' +
       '<div class="m-gc-filas">' + fila('gcInv', 'package', 'Inventory', n) +
-      (verOrdenes ? fila('gcOrd', 'shopping-cart', 'Orders', e.cerrados.length && pedir() && !pedir().ya && pedir().n ? pedir().n + ' to order' : '') : '') + '</div>' +
+      (verOrdenes ? fila('gcOrd', 'shopping-cart', 'Orders', e.cerrados.length && pedir() && !pedir().ya && pedir().n ? pedir().n + ' to order' : '') : '') +
+        (usos.length ? fila('gcUso', 'trending-up', 'Usage', suben ? suben + ' rising' : '') : '') + '</div>' +
       (e.cerrados.length ? '<div class="m-gc-sec"><span>Past counts</span></div>' + e.cerrados.map(c =>
         '<button type="button" class="m-cnt-lc" data-c="' + esc(c.id) + '"><b>' + esc(dia(c.closedAt)) + '</b><span class="r">' + c.counted + ' of ' + c.products + '</span>' +
         '<small>' + (c.by ? 'by ' + esc(c.by) : 'closed at ' + esc(hora(c.closedAt))) + '</small><small class="r">' + c.outs + ' out</small></button>').join('') : '');
@@ -97,6 +101,7 @@
     q('#gcInv').onclick = () => M().ir('groceries-list');
     if (q('#gcOrd')) q('#gcOrd').onclick = () => MO().verLista();
     if (q('#gcPedir')) q('#gcPedir').onclick = () => MO().abrir();
+    if (q('#gcUso')) q('#gcUso').onclick = () => MU().abrir();
     _host.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => abrirReporte(b.dataset.c); });
     const t = q('#gcTirar');
     if (t) t.onclick = async () => {
@@ -123,12 +128,18 @@
     const num = e.nums[c.id] || {}, it = G().estado().items;
     // Lo que había en la lista ESE día. Lo que se quitó después ya no
     // tiene nombre aquí, y se dice cuántos son en vez de callarlo.
-    const filas = it.filter(i => i.id in num).map(i => ({ i, q: num[i.id], u: C().ultimo(i.id, c.id) }));
+    const filas = it.filter(i => i.id in num).map(i => ({ i, q: num[i.id], u: C().ultimo(i.id, c.id), p: U() && U().periodo(i.id, c.id) }));
     const idos = Object.keys(num).filter(id => !it.some(i => i.id === id)).length;
     const no = filas.filter(f => f.q == null), out = filas.filter(f => f.q === 0), ver = { all: filas, out, no }[_tab];
     const antes = filas.some(f => f.u);
     // Se ordena del último conteo: uno viejo ya no dice lo que hay.
     const pd = e.cerrados[0] === c ? pedir() : null;
+    // Con un conteo antes, las cuatro cifras: lo que había, lo que entró,
+    // lo que hay y lo que se usó (fase 4).
+    const uso = antes && MU(), cols = uso ? ' cuatro' : antes ? '' : ' uno';
+    const cifras = (f) => uso && f.p ? MU().celdas(f.p) :
+      (antes ? '<span>' + (f.u ? n2(f.u.q) : '–') + '</span>' : '') + (uso ? '<span>·</span>' : '') +
+      '<span class="' + (f.q === 0 ? 'o' : f.q == null ? '' : 'v') + '">' + (f.q == null ? '–' : n2(f.q)) + '</span>' + (uso ? '<span class="u">–</span>' : '');
     const tab = (k, t) => '<button type="button" class="' + (_tab === k ? 'on' : '') + '" data-t="' + k + '">' + t + '</button>';
     const html = '<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-mini" style="margin-top:0"><div><b>' + c.counted + '</b><span>counted</span></div>' +
         '<div><b' + (c.outs ? ' class="am"' : '') + '>' + c.outs + '</b><span>out</span></div><div><b>' + (c.products - c.counted) + '</b><span>not counted</span></div></div>' +
@@ -137,11 +148,11 @@
       '<div class="m-sx-tabs m-gc-tabs">' + tab('all', 'All ' + filas.length) + tab('out', 'Out ' + out.length) + tab('no', 'Not counted ' + no.length) + '</div>' +
       G().grupos().map(s => {
         const L = ver.filter(f => f.i.section === s);
-        return L.length ? '<div class="m-cnt-car"><div class="m-gc-f h' + (antes ? '' : ' uno') + '"><b>' + esc(s) + '</b>' + (antes ? '<span>Last</span>' : '') + '<span>Now</span></div>' +
-          L.map(f => '<div class="m-gc-f' + (antes ? '' : ' uno') + '"><b>' + esc(f.i.name) + '</b>' + (antes ? '<span>' + (f.u ? n2(f.u.q) : '–') + '</span>' : '') +
-            '<span class="' + (f.q === 0 ? 'o' : f.q == null ? '' : 'v') + '">' + (f.q == null ? '–' : n2(f.q)) + '</span></div>').join('') + '</div>' : '';
+        return L.length ? '<div class="m-cnt-car"><div class="m-gc-f h' + cols + '"><b>' + esc(s) + '</b>' + (uso ? '<span>Had</span><span>In</span>' : antes ? '<span>Last</span>' : '') + '<span>Now</span>' + (uso ? '<span>Used</span>' : '') + '</div>' +
+          L.map(f => '<div class="m-gc-f' + cols + '"><b>' + esc(f.i.name) + '</b>' + cifras(f) + '</div>').join('') + '</div>' : '';
       }).join('') +
       (!ver.length ? '<div class="m-cnt-nada"><b>' + (_tab === 'out' ? 'Nothing was out' : 'Everything was counted') + '</b></div>' : '') +
+      (uso && ver.some(f => f.p && f.p.sobra) ? '<div class="m-gc-nt">' + MU().RARO + '</div>' : '') +
       (idos && _tab === 'all' ? '<div class="m-cnt-nada">' + plural(idos, 'product', 'products') + ' from that day ' + (idos === 1 ? 'is' : 'are') + ' no longer on the list.</div>' : '');
     if (_host._html === html) return;
     _host._html = html;
@@ -249,7 +260,7 @@
     el.classList.toggle('on', !!_av);
     el.innerHTML = _av ? '<span>✓ ' + esc(_av.t) + '</span>' + (_av.undo ? '<button type="button" class="sc-bn-undo">Undo</button>' : '') : '';
     const u = el.querySelector('.sc-bn-undo');
-    if (u) u.onclick = () => { const a = _av; _av = null; C().poner(a.id, a.antes); pintarContar(); };
+    if (u) u.onclick = () => { const a = _av; _av = null; C().poner(a.id, a.antes, a.entAntes); pintarContar(); };
   }
 
   // El siguiente sin contar, en el orden de la hoja y dando la vuelta.
@@ -262,10 +273,24 @@
     const i = G().estado().items.find(x => x.id === id), P = window.BarStockNumPad;
     if (!i || !P) return;
     const ya = C().numero(id), u = C().ultimo(id), buscaba = !!_q.trim(), sig = ya == null && !buscaba ? siguiente(id) : null;
+    // Lo que entró desde su último número: viene puesto con lo pedido y se
+    // cambia si llegó otra cosa o si alguien compró por fuera. Debajo, lo
+    // usado, que es lo que se está diciendo sin querer.
+    const conEnt = !!(u && U() && C().estado().hayEnt), entAntes = conEnt ? C().entrado(id) : undefined;
+    let ent = conEnt ? (entAntes != null ? entAntes : U().porLlegar(id)) : undefined, tecleado = null, hoja = null;
+    const cuenta = () => {
+      const c = hoja && hoja.querySelector('.m-gc-in');
+      if (!c) return;
+      c.querySelector('.m-gc-st b').textContent = n2(ent);
+      c.querySelector('[data-e="-1"]').disabled = !ent;
+      const t = c.querySelector('small'), n = tecleado == null ? null : Math.round((u.q + ent - tecleado - (ya || 0)) * 100) / 100;
+      t.className = n < 0 ? 'mal' : '';
+      t.textContent = n == null ? 'Change it if something else arrived' : n < 0 ? n2(-n) + ' more than expected. Did something come in?' : 'So ' + n2(n) + (n === 1 ? ' was used' : ' were used');
+    };
     const guardar = (n) => {
-      const cupo = C().poner(id, n);
+      const cupo = C().poner(id, n, ent);
       if (!cupo && C().estado().sube) return { ok: false, error: 'this phone has no room left and there is no signal.' };
-      _av = { id, t: nombre(i) + ' · ' + n2(n), undo: true, antes: ya };
+      _av = { id, t: nombre(i) + ' · ' + n2(n), undo: true, antes: ya, entAntes };
       clearTimeout(_avT);
       _avT = setTimeout(() => { _av = null; pintarAviso(); }, 5000);
       if (buscaba) { _q = ''; const q = $o('.sc-bn-q'); q.value = ''; pintarContar(); try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } }
@@ -279,18 +304,22 @@
       sub: esc(i.section) + (ya != null ? ' · <b class="m-gc-ya">' + n2(ya) + ' counted already</b>' : u ? ' · last ' + n2(u.q) + ' on ' + esc(diaCorto(u.conteo.closedAt)) : ''),
       unidad: i.unit === 'each' ? 'on hand' : unidad(i, 2), decimales: 2,
       boton: ya != null ? (v) => 'Add · ' + n2(Number(v) + ya) + ' total' : () => 'Save' + (sig ? ' · next: ' + nombre(sig) : ''),
+      extra: conEnt ? '<div class="m-gc-in"><span>Came in since ' + esc(diaCorto(u.conteo.closedAt)) + '<small></small></span><span class="m-gc-st"><button type="button" data-e="-1" aria-label="One less came in">−</button><b></b><button type="button" data-e="1" aria-label="One more came in">+</button></span></div>' : '',
+      alCambiar: conEnt ? (n, h) => { tecleado = n; hoja = h; cuenta(); } : null,
       guardar: ya != null ? (n) => guardar(n + ya) : guardar,
       otro: ya != null ? { boton: (v) => 'Change to ' + v, guardar } : null
     });
     encima(r.hoja);
+    r.hoja.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => { ent = Math.max(0, Math.round((ent + Number(b.dataset.e)) * 100) / 100); cuenta(); }; });
   }
 
   // ── Cerrar: el panel del bar ─────────────────────────────────────────
   //
   // "importante que avise que faltó contar como ya lo hace la versión de
   // bar al cerrar el conteo" (Axel, 2027-01-01). Lo que se usa mucho y no
-  // se contó se dirá aquí cuando haya uso por semana (fase 4).
+  // se contó va aparte y primero, como en el bar ("fast movers").
   let _cf = null, _modo = 'keep', _verFaltan = false;
+  const deRitmo = (i) => { const r = U() && U().ritmo(i.id); return r && r.porSemana > 0 ? U().num(r.porSemana) + '/wk' : ''; };
 
   function terminar() {
     if (_cf || !C().resumen().contados) return;
@@ -313,7 +342,7 @@
     if (_verFaltan && !todo) {
       _cf.querySelector('.cf-title').innerHTML = 'Not counted<small class="cf-title-s">' + f.length + ' of ' + r.total + '</small>';
       b.innerHTML = G().grupos().map(s => { const L = f.filter(i => i.section === s); return L.length ? '<div class="cf-cat">' + esc(s) + ' &middot; ' + L.length + '</div>' + L.map(i => { const u = C().ultimo(i.id);
-          return '<button class="cf-row cf-row-b" type="button" data-id="' + esc(i.id) + '"><span class="cf-row-n">' + esc(i.name) + '</span><span class="cf-row-v cf-row-q">' + (u ? 'last ' + n2(u.q) : '') + '</span><i class="ti ti-chevron-right cf-card-go" aria-hidden="true"></i></button>'; }).join('') : ''; }).join('') +
+          return '<button class="cf-row cf-row-b" type="button" data-id="' + esc(i.id) + '"><span class="cf-row-n">' + esc(i.name) + '</span><span class="cf-row-v cf-row-q">' + [u ? 'last ' + n2(u.q) : '', deRitmo(i)].filter(Boolean).join(' · ') + '</span><i class="ti ti-chevron-right cf-card-go" aria-hidden="true"></i></button>'; }).join('') : ''; }).join('') +
         '<div class="cf-pie"><button class="cf-b cf-b-ok" id="gcfIr" type="button">Go count them</button><button class="cf-b cf-b-gh" id="gcfV" type="button">Back</button></div>';
       q('#gcfIr').onclick = () => quitarCierre();
       q('#gcfV').onclick = () => { _verFaltan = false; pintarCierre(); };
@@ -322,6 +351,7 @@
     }
     _verFaltan = false;
     _cf.querySelector('.cf-title').textContent = 'Finish count';
+    const rap = U() ? U().rapidosSinContar() : [];
     const R = 28, L = 2 * Math.PI * R, n = f.length, col = todo ? '#34d399' : pct < 0.5 ? '#f87171' : '#fbbf24';
     const op = (k, t, s) => '<button class="cf-opt' + (_modo === k ? ' on' : '') + '" type="button" data-modo="' + k + '"><b>' + t + '</b><small>' + s + '</small></button>';
     b.innerHTML = (err ? '<div class="cf-warn">Could not close the count. ' + esc(err) + '</div>' : '') +
@@ -329,11 +359,13 @@
         '<circle cx="34" cy="34" r="28" fill="none" stroke="' + col + '" stroke-width="7" stroke-dasharray="' + L.toFixed(1) + '" stroke-dashoffset="' + (L * (1 - pct)).toFixed(1) + '" stroke-linecap="round" transform="rotate(-90 34 34)"/></svg>' +
         '<div class="cf-vd-t"><b>' + r.contados + ' of ' + r.total + '</b><span>products counted &middot; ' + Math.floor(pct * 100) + '%</span></div></div>' +
         '<div class="cf-vd-c">' + (todo ? 'Every product was counted.' : '<b>' + plural(n, 'product', 'products') + '</b> ' + (n === 1 ? 'has' : 'have') + ' no number. Pick below what happens to ' + (n === 1 ? 'it' : 'them') + '.') + '</div></div>' +
-      (todo ? '' : '<button class="cf-card urge" type="button" id="gcfVer"><i class="ti ti-list-search cf-card-i" aria-hidden="true"></i><span class="cf-card-t"><b>See the ' + n + ' missing</b><span>' + f.slice(0, 3).map(i => esc(nombre(i))).join(' &middot; ') + '</span></span><i class="ti ti-chevron-right cf-card-go" aria-hidden="true"></i></button>' +
-        '<div class="cf-dec"><div class="cf-dec-k">' + (n === 1 ? 'That one' : 'Those ' + n) + '</div>' + op('keep', 'Leave ' + (n === 1 ? 'it' : 'them') + ' as not counted', 'The last number stays until the next count') + op('zero', 'Set ' + (n === 1 ? 'it' : 'them') + ' to zero', 'Only if there is none left') + '</div>') +
+      (rap.length ? '<button class="cf-card urge" type="button" id="gcfRap"><i class="ti ti-trending-up cf-card-i" aria-hidden="true"></i><span class="cf-card-t"><b>' + plural(rap.length, 'fast mover', 'fast movers') + ' not counted</b><span>' + rap.slice(0, 3).map(x => esc(nombre(x.i)) + ' ' + deRitmo(x.i)).join(' &middot; ') + '</span></span><i class="ti ti-chevron-right cf-card-go" aria-hidden="true"></i></button>' : '') +
+      (todo ? '' : '<button class="cf-card' + (rap.length ? '' : ' urge') + '" type="button" id="gcfVer"><i class="ti ti-list-search cf-card-i" aria-hidden="true"></i><span class="cf-card-t"><b>See the ' + n + ' missing</b><span>' + f.slice(0, 3).map(i => esc(nombre(i))).join(' &middot; ') + '</span></span><i class="ti ti-chevron-right cf-card-go" aria-hidden="true"></i></button>' +
+        '<div class="cf-dec"><div class="cf-dec-k">' + (n === 1 ? 'That one' : 'Those ' + n) + '</div>' + op('keep', 'Leave ' + (n === 1 ? 'it' : 'them') + ' as not counted', U() && U().usados().length ? 'Their use waits for the next count' : 'The last number stays until the next count') + op('zero', 'Set ' + (n === 1 ? 'it' : 'them') + ' to zero', 'Only if there is none left') + '</div>') +
       '<div class="cf-pie"><button class="cf-b cf-b-go" id="gcfGo" type="button">Close the count</button><button class="cf-b cf-b-gh" id="gcfMas" type="button">Keep counting</button>' +
       '<div class="cf-nota">A closed count can’t be changed</div></div>';
     b.querySelectorAll('[data-modo]').forEach(x => { x.onclick = () => { _modo = x.dataset.modo; b.querySelectorAll('[data-modo]').forEach(y => y.classList.toggle('on', y === x)); }; });
+    if (q('#gcfRap')) q('#gcfRap').onclick = () => { const id = rap[0].i.id; quitarCierre(); teclear(id); };
     if (q('#gcfVer')) q('#gcfVer').onclick = () => { _verFaltan = true; b.scrollTop = 0; pintarCierre(); };
     q('#gcfMas').onclick = () => quitarCierre();
     q('#gcfGo').onclick = cerrarConteo;
