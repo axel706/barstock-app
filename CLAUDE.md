@@ -331,7 +331,8 @@ el correo de la mañana y en el dinero del estante.
 El switch es de la LOCACIÓN, en Settings › Counting; encendido, sale su
 tarjeta en el Home: al fondo, y segunda sólo los domingos desde las 4 PM
 sin contar (`BarStockGroceries.lugar` y `colocar`; las del bar no se
-mueven entre ellas). La pantalla (`src/mobile-groceries.js`) es Inventory
+mueven entre ellas). Tocarla, o su Manage, abre la entrada de la sección;
+sus filas miden lo que las de More. La pantalla (`src/mobile-groceries.js`) es Inventory
 con otra lista y reutiliza sus clases E ids a propósito: el cristal y los
 permisos cuelgan de ellos. Un producto quitado queda con `active` en
 false. Una escritura que la base no aceptó contesta 200 y cero filas: eso

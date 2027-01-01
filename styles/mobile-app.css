@@ -4729,8 +4729,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * de Settings (Axel: "el tamaño de las opciones dentro del sub").
    * Mismo alto que una fila con título y subtítulo, en la escala: el
    * renglón del título, el del subtítulo, sus 3 px, el relleno (2 × 11)
-   * y el borde. Salir (.m-item-out) no es una opción de la lista. */
-  .m-screen[data-screen="more"] .m-item:not(.m-item-out) {
+   * y el borde. Salir (.m-item-out) no es una opción de la lista. Las de
+   * Groceries, igual (Axel, 2027-01-01: "el mismo tamaño de las opciones
+   * en more o settings"). */
+  .m-screen:is([data-screen="more"], [data-screen="groceries"]) .m-item:not(.m-item-out) {
     min-height: calc(var(--m-body) * 1.25 + var(--m-meta) * 1.25 + 27px);
   }
   .m-item > i:first-child { font-size: var(--m-strong); color: #9fb0c4; flex: 0 0 16px; }
@@ -8530,6 +8532,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * .cf-*); aquí, lo que allí no hay. */
   .m-gc-b { display: flex; gap: 8px; margin-top: 12px; }
   #mScreens .m-gc-b .m-ro-gh { flex: 0 0 auto; padding: 0 18px; }
+  .m-gc-filas { margin-top: 12px; }
   .m-gc-n { flex: none; font-size: var(--m-small); font-weight: 700; color: #a9bacd; }
   .m-gc-sec { margin: 18px 2px 8px; font-size: var(--m-small); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a9bacd; }
   .m-gc-tabs { margin: 12px 0 0; }

@@ -46,7 +46,7 @@
   // tampoco es pestaña, volver() rebotaba de una a otra.
   const alHome = () => M().ir('home');
   const banda = (t, s, atras) => { const m = M(); if (!m || !m.enBanda) return; m.enBanda(t, s); if (m.alVolverBanda) m.alVolverBanda(atras); };
-  const fila = (id, ico, t, n) => '<button type="button" class="m-item" id="' + id + '" style="margin-top:12px"><i class="ti ti-' + ico + '" aria-hidden="true"></i><span class="m-item-t">' + t + '</span>' +
+  const fila = (id, ico, t, n) => '<button type="button" class="m-item" id="' + id + '"><i class="ti ti-' + ico + '" aria-hidden="true"></i><span class="m-item-t">' + t + '</span>' +
     '<span class="m-gc-n">' + n + '</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i></button>';
 
   function entrada() {
@@ -74,8 +74,8 @@
     const html = (g.fallo ? '<div class="m-set-err">' + esc(g.fallo) + '</div>' : '') +
       '<div class="m-cnt-car' + (am ? ' am' : '') + '" style="margin-top:0"><div class="m-cnt-k">' + esc(k) + '</div><div class="m-cnt-big' + (am ? ' am' : '') + '">' + big + '</div><p class="m-cnt-p">' + esc(p) + '</p>' +
         (bot ? '<div class="m-gc-b">' + bot + '</div>' : '') + '<div class="m-nerr" id="gcErr"></div></div>' +
-      fila('gcInv', 'package', 'Inventory', n) +
-      (verOrdenes ? fila('gcOrd', 'shopping-cart', 'Orders', e.cerrados.length && pedir() && !pedir().ya && pedir().n ? pedir().n + ' to order' : '') : '') +
+      '<div class="m-gc-filas">' + fila('gcInv', 'package', 'Inventory', n) +
+      (verOrdenes ? fila('gcOrd', 'shopping-cart', 'Orders', e.cerrados.length && pedir() && !pedir().ya && pedir().n ? pedir().n + ' to order' : '') : '') + '</div>' +
       (e.cerrados.length ? '<div class="m-gc-sec"><span>Past counts</span></div>' + e.cerrados.map(c =>
         '<button type="button" class="m-cnt-lc" data-c="' + esc(c.id) + '"><b>' + esc(dia(c.closedAt)) + '</b><span class="r">' + c.counted + ' of ' + c.products + '</span>' +
         '<small>' + (c.by ? 'by ' + esc(c.by) : 'closed at ' + esc(hora(c.closedAt))) + '</small><small class="r">' + c.outs + ' out</small></button>').join('') : '');

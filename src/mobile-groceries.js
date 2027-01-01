@@ -306,7 +306,11 @@
     const e = g.estado();
     if (!e.hay || !e.encendido) return null;
     // Con conteos, su tarjeta; sin ellos, la de la lista.
-    const marco = (o) => Object.assign({ fase: 'groceries', soloTelefono: true, tono: 'violet', k: 'Groceries', btnTono: 'suave' }, o);
+    // "Desde la tarjeta groceries podamos llegar a la pantalla donde se
+    // administra todo" (Axel, 2027-01-01): tocándola, o con Manage al lado
+    // del botón del momento. En todos sus estados.
+    const abre = () => { if (M()) M().ir('groceries'); };
+    const marco = (o) => Object.assign({ fase: 'groceries', abre }, o.btn === 'Open' ? {} : { btn2: 'Manage', go2: abre }, { soloTelefono: true, tono: 'violet', k: 'Groceries', btnTono: 'suave' }, o);
     const cta = P() && P().tarjeta();
     if (cta) return marco(cta);
     const n = e.items.length, sin = e.items.filter(i => i.par == null).length;

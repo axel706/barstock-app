@@ -3807,6 +3807,12 @@
   // tarjetas). Todo con `onclick =`, que sustituye: atar dos veces no
   // dobla nada.
   function atarTarjetas(host, cards) {
+    // `abre`: tocar la tarjeta fuera de sus botones. Hoy, sólo Groceries
+    // (Axel, 2027-01-01); las del bar no lo llevan.
+    host.querySelectorAll('[data-hero]').forEach(a => {
+      const c = cards[Number(a.dataset.hero)];
+      a.onclick = c && c.abre ? () => c.abre() : null;
+    });
     host.querySelectorAll('[data-go]').forEach(b => {
       const c = cards[Number(b.dataset.go)];
       if (c && c.go) b.onclick = (ev) => { ev.stopPropagation(); c.go(); };

@@ -213,6 +213,10 @@ grupo('5 · el Home');
 {
   const N = nube(LISTA(), NUMS), A = await listo(telefono(N)), t = () => A.MG.tarjeta();
   prueba('contado: cuántos hay que pedir y Order', /<b>3<\/b><small>to order/.test(t().libre) && t().btn === 'Order' && t().contado === true, t().libre);
+  const ido = []; A.w.BarStockMobile = { ir: x => ido.push(x) };
+  t().abre(); t().go2();
+  prueba('tocarla, o Manage, abre la entrada de Groceries', ido.join() === 'groceries,groceries' && t().btn2 === 'Manage');
+  delete A.w.BarStockMobile;
   await A.O.colocar();
   prueba('pedido: lo dice y ya no ofrece ordenar', /<small>ordered/.test(t().libre) && t().btn === 'See the count');
   const S = await listo(telefono(nube(LISTA(), NUMS), { sin: ['ordenes'] }));

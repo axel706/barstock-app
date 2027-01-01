@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-172500",
+    "items": [
+      "Groceries: Manage on its Home card opens everything",
+      "Its options are the size of the ones in More"
+    ]
+  },
+  {
     "build": "20270101-171500",
     "items": [
       "Groceries: order from the count, by email or PDF",
@@ -221,14 +228,6 @@
       "Own bottle shapes: Hennessy VS, Rémy VSOP, Monte Alban",
       "Also Stoli and Stoli Razberi, the 1 L bottles",
       "And Wild Turkey 101, Writers Tears and Luxardo Gin"
-    ]
-  },
-  {
-    "build": "20261230-225821",
-    "items": [
-      "Own bottle shapes: Bentley's Peach, both DeKuyper Pucker",
-      "Also Mr. Boston Creme de Cacao, Brady, Red Schooner",
-      "And San Angelo, Ridge East Bench and Roederer Estate"
     ]
   }
 ]
