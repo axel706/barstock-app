@@ -77,13 +77,13 @@ grupo('1 · el bar y Groceries no se leen');
     prueba(f + ' no toca nada del bar', !/inventory_items|state\.master|vendor_orders|count_sessions|getMaster|BarStockLive|BarStockInventoryCloud/.test(c));
   }
   const otros = ['src', 'api', 'lib'].flatMap(d => fs.readdirSync(path.join(RAIZ, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f)).filter(f => !mias.includes(f));
-  const leen = otros.filter(f => /groceries_(items|settings|counts|numbers|order)/.test(sinComentarios(leer(f))));
+  const leen = otros.filter(f => /groceries_(items|settings|counts|numbers|order|deleted)/.test(sinComentarios(leer(f))));
   prueba('ningún otro archivo lee sus tablas', !leen.length, leen.join(', '));
   prueba('no está en Realtime', !/groceries/i.test(['src/inventory-realtime.js', 'src/orders-realtime.js'].filter(f => fs.existsSync(path.join(RAIZ, f))).map(leer).join('')));
-  for (const m of ['070_groceries', '071_groceries_conteos', '072_groceries_ordenes']) {
+  for (const m of ['070_groceries', '071_groceries_conteos', '072_groceries_ordenes', '073_groceries_eliminados']) {
   const sql = leer('database/migrations/' + m + '.sql').replace(/^--.*$/gm, '');
-  prueba('la ' + m.slice(0, 3) + ' sólo crea lo suyo', !/alter table (?!public\.groceries_)|drop table|delete from|insert into|(^|\s)update public/i.test(sql));
-  prueba('con RLS en las dos', (sql.match(/enable row level security/g) || []).length === 2 && !/using \(true\)/.test(sql));
+  prueba('la ' + m.slice(0, 3) + ' sólo crea lo suyo', !/alter table (?!public\.groceries_)|drop table|delete from|insert into|(^|\s)update public\./i.test(sql));
+  prueba('con RLS en cada tabla', (sql.match(/enable row level security/g) || []).length === (sql.match(/create table/g) || []).length && !/using \(true\)/.test(sql));
   }
 }
 

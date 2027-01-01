@@ -363,6 +363,13 @@ dicho". El correo que se recuerda es el de la última orden con
 `remember`. Un producto repetido lleva su grupo (`nombreDe`): "Coca Cola,
 cans". Prueba: `test-groceries-orden`.
 
+Eliminar (Axel, 2027-01-01): un conteo cerrado se apunta en
+`groceries_deleted_counts` (073) y una orden pasa a `removed`. Nada se
+borra ni cambia en la base. La orden de un conteo eliminado se queda.
+Todo lo que lea conteos pasa por `BarStockGroceriesCount.estado()`, que
+ya los deja fuera; en el teléfono se apartan también los ids recién
+eliminados, o una lectura en camino los devolvería.
+
 Falta lo que se usa por semana, lo que llegó y lo sugerido por uso (4).
 Sólo del teléfono.
 

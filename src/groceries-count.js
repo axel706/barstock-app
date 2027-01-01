@@ -63,6 +63,9 @@
     try { localStorage.setItem(claveHist(e.loc), JSON.stringify({ cerrados: e.cerrados, nums: e.nums })); } catch (err) {}
   }
 
+  // Los eliminados desde aquí: una lectura que ya iba de camino los
+  // traería de vuelta.
+  const _borrados = new Set();
   const _oyentes = new Set();
   const alCambiar = (fn) => { _oyentes.add(fn); return () => _oyentes.delete(fn); };
   const avisar = () => _oyentes.forEach(f => { try { f(); } catch (e) { console.warn('[groceries]', e); } });
@@ -112,6 +115,7 @@
   }
 
   // El conteo de la nube con ese id, o null.
+  const eliminados = (cual) => leerTodo('groceries_deleted_counts?' + cual + '&select=count_id&order=count_id.asc');
   const conteoDe = async (id) => (await leerTodo('groceries_counts?id=eq.' + q(id) + '&select=' + CAMPOS + '&order=id.asc'))[0] || null;
 
   async function crear(e) {
@@ -208,9 +212,11 @@
       const antes = foto();
       try {
         const { locId } = await N().conLocacion();
+        // Antes que los conteos: uno eliminado mientras tanto sale a la próxima.
+        const fuera = new Set((await eliminados('location_id=eq.' + q(locId))).map(r => r.count_id));
         const filas = await leerTodo('groceries_counts?location_id=eq.' + q(locId) + '&status=in.(open,closed)&select=' + CAMPOS + '&order=started_at.desc,id.asc');
         if (e !== E) return E;
-        const cerrados = filas.filter(f => f.status === 'closed').map(limpio).sort((a, b) => (a.closedAt < b.closedAt ? 1 : -1)).slice(0, CUANTOS);
+        const cerrados = filas.filter(f => f.status === 'closed' && !fuera.has(f.id) && !_borrados.has(f.id)).map(limpio).sort((a, b) => (a.closedAt < b.closedAt ? 1 : -1)).slice(0, CUANTOS);
         const nuevos = cerrados.filter(c => !e.nums[c.id]);
         if (nuevos.length) {
           const ns = await leerTodo('groceries_numbers?count_id=in.(' + nuevos.map(c => c.id).join(',') + ')&select=count_id,item_id,qty&order=count_id.asc,item_id.asc');
@@ -297,6 +303,29 @@
       if (e === E) avisar();
     });
   }
+  // Un conteo ya cerrado (Axel, 2027-01-01: "estoy haciendo conteos y
+  // órdenes de prueba así que dame la opción para eliminarlos"). Deja de
+  // contar en todas partes; la orden que saliera de él se queda. En la
+  // base el conteo no se toca: se apunta aparte que se eliminó (073).
+  async function borrar(id) {
+    const e = estado();
+    try {
+      const { locId } = await N().conLocacion();
+      await N().pedir('groceries_deleted_counts?on_conflict=count_id', { method: 'POST',
+        headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' },
+        body: JSON.stringify([{ count_id: id, location_id: locId, deleted_by: quien() || null }]) });
+    } catch (err) {
+      // Puede que se apuntara y se perdiera la respuesta.
+      const ya = await eliminados('count_id=eq.' + q(id)).catch(() => []);
+      if (!ya.length) throw sinRed(err) ? new Error('No signal. Try again when it’s back.') : err.codigo === 'niega' ? new Error('Your account can’t delete counts here.') : err;
+    }
+    _borrados.add(id);
+    e.cerrados = e.cerrados.filter(c => c.id !== id);
+    delete e.nums[id];
+    guardarHist(e);
+    _cuando = 0;
+    if (e === E) avisar();
+  }
   // Salir sin haber contado nada no deja un conteo a medias.
   function salir() {
     const e = estado(), c = e.cuenta;
@@ -324,5 +353,5 @@
   const tomarAviso = () => { const e = estado(), a = e.aviso; e.aviso = ''; return a; };
 
   window.BarStockGroceriesCount = { estado, cargar, alCambiar, empezar, poner, numero, resumen, ultimoNumero,
-    subir, pendientes, cerrar, descartar, salir, ultimo, alDia, tomarAviso };
+    subir, pendientes, cerrar, descartar, borrar, salir, ultimo, alDia, tomarAviso };
 })();

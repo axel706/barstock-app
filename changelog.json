@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-173500",
+    "items": [
+      "Groceries: delete a past count or an order",
+      "Tap twice, and it stops counting everywhere"
+    ]
+  },
+  {
     "build": "20270101-172500",
     "items": [
       "Groceries: Manage on its Home card opens everything",
@@ -220,14 +227,6 @@
       "Own bottle shapes: Pink Whitney, Svedka, Stoli Cucumber",
       "Also Grande Absente, Canton, Mr Boston Melon",
       "And New Amsterdam Mango, Real McCoy, Taaka Grape"
-    ]
-  },
-  {
-    "build": "20261230-233300",
-    "items": [
-      "Own bottle shapes: Hennessy VS, Rémy VSOP, Monte Alban",
-      "Also Stoli and Stoli Razberi, the 1 L bottles",
-      "And Wild Turkey 101, Writers Tears and Luxardo Gin"
     ]
   }
 ]

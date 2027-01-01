@@ -250,25 +250,25 @@
     const o = O().estado().pedidas.find(x => x.id === _id);
     if (!o) return ver('lista');
     banda(dia(o.createdAt), 'Groceries order');
-    const ult = O().estado().pedidas[0] === o, ed = puede('ordenes');
+    const ed = puede('ordenes');
     if (!poner('<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-k">' + (o.sentAt ? 'Emailed' : 'Marked as ordered') + '</div><div class="m-cnt-big">' + veces(o.lines) + '</div>' +
       '<p class="m-cnt-p">' + esc((o.by ? 'By ' + o.by + ', ' : '') + hora(o.createdAt) + '.' + (o.sentAt ? ' Sent to ' + o.sentTo.join(', ') + '.' : ' No email went out.')) + '</p>' +
-      '<div class="m-gc-pdf">' + botonPdf + (ed ? '<button type="button" id="goMandar"><i class="ti ti-mail" aria-hidden="true"></i> ' + (o.sentAt ? 'Send it again' : 'Send by email') + '</button>' : '') + '</div><div class="m-nerr" id="goErr"></div></div>' +
-      '<div class="m-rev-lab">Ordered</div>' + filas(o.lines) +
-      (ed && ult ? '<div class="m-gc-b"><button type="button" class="m-ro-b m-ro-gh" id="goQuitar">Remove this order</button></div>' : ''))) return;
+      '<div class="m-gc-pdf">' + botonPdf + (ed ? '<button type="button" id="goMandar"><i class="ti ti-mail" aria-hidden="true"></i> ' + (o.sentAt ? 'Send it again' : 'Send by email') + '</button>' : '') + '</div>' +
+      (ed ? '<div class="m-gc-b"><button type="button" class="m-ro-b m-ro-gh" id="goQuitar">Delete this order</button></div>' : '') + '<div class="m-nerr" id="goErr"></div></div>' +
+      '<div class="m-rev-lab">Ordered</div>' + filas(o.lines))) return;
     const q = (s) => _host.querySelector(s);
     engancharPdf(() => o);
     if (q('#goMandar')) q('#goMandar').onclick = () => { R = nuevaRevision(o); R.reenvio = true; ver('revisar'); };
     const b = q('#goQuitar');
     if (b) b.onclick = async () => {
       if (b.dataset.armado !== '1') {
-        b.dataset.armado = '1'; b.textContent = 'Tap again to remove it';
-        setTimeout(() => { if (b.isConnected && b.dataset.armado === '1') { b.dataset.armado = ''; b.textContent = 'Remove this order'; } }, 4000);
+        b.dataset.armado = '1'; b.textContent = 'Tap again';
+        setTimeout(() => { if (b.isConnected && b.dataset.armado === '1') { b.dataset.armado = ''; b.textContent = 'Delete this order'; } }, 4000);
         return;
       }
       b.dataset.armado = ''; b.disabled = true;
-      try { await O().quitar(o.id); aviso('Order removed'); ver('lista'); }
-      catch (x) { b.disabled = false; b.textContent = 'Remove this order'; q('#goErr').textContent = 'Not removed: ' + ((x && x.message) || x); }
+      try { await O().quitar(o.id); aviso(o.sentAt ? 'Order deleted. The email had already gone out.' : 'Order deleted'); ver('lista'); }
+      catch (x) { b.disabled = false; b.textContent = 'Delete this order'; q('#goErr').textContent = 'Not deleted: ' + ((x && x.message) || x); }
     };
   }
 

@@ -47,6 +47,9 @@
   const claveS = (loc) => 'bs_groceries_salieron_' + loc;
 
   let E = null, _cargando = null, _cuando = 0;
+  // Las eliminadas desde aquí: una lectura que ya iba de camino las
+  // traería de vuelta.
+  const _quitadas = new Set();
 
   // pedidas: de la más nueva a la más vieja, con sus líneas. borrador:
   // { base, q: { producto: cantidad }, id, firma }. salieron: correos que
@@ -135,7 +138,7 @@
       try {
         const { locId } = await N().conLocacion();
         await anotarSalidas(e);
-        const filas = (await leerTodo('groceries_orders?location_id=eq.' + q(locId) + '&status=eq.placed&select=' + CAMPOS + '&order=created_at.desc,id.asc'));
+        const filas = (await leerTodo('groceries_orders?location_id=eq.' + q(locId) + '&status=eq.placed&select=' + CAMPOS + '&order=created_at.desc,id.asc')).filter(f => !_quitadas.has(f.id));
         if (e !== E) return E;
         const ver = filas.slice(0, CUANTAS), ya = new Map(e.pedidas.map(o => [o.id, o.lines]));
         // Lo pedido no cambia: sólo se piden las líneas de las nuevas.
@@ -234,10 +237,17 @@
     await anotarSalidas(e);
   }
 
-  // Marcada por error: deja de contar, y lo que faltaba vuelve a salir.
+  // Eliminar una orden: deja de contar, y si era la de este conteo, lo que
+  // faltaba vuelve a salir. El correo que se mandara ya no se recoge.
   async function quitar(id) {
     const e = estado();
-    await N().pedir('groceries_orders?id=eq.' + q(id), { method: 'PATCH', body: JSON.stringify({ status: 'removed', updated_at: ahora() }) });
+    try { await N().pedir('groceries_orders?id=eq.' + q(id), { method: 'PATCH', body: JSON.stringify({ status: 'removed', updated_at: ahora() }) }); }
+    catch (err) {
+      const f = await laDe(id).catch(() => null);
+      if (!f || f.status !== 'removed') throw sinRed(err) ? new Error('No signal. Try again when it’s back.') : err.codigo === 'niega' ? new Error('Your account can’t delete orders here.') : err;
+    }
+    _quitadas.add(id);
+    _cuando = 0;
     e.pedidas = e.pedidas.filter(o => o.id !== id);
     guardarCopia(e);
     avisar();

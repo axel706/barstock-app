@@ -31,7 +31,7 @@ const calma = () => new Promise(r => setTimeout(r, 30));
 // por locación y nada se escribe en uno que no esté abierto.
 function nube(items) {
   const T = { locations: [{ id: 'l-dev', name: 'DEVELOP', account_id: 'a' }], groceries_settings: [{ location_id: 'l-dev', enabled: true }],
-    groceries_items: items, groceries_counts: [], groceries_numbers: [] };
+    groceries_items: items, groceries_counts: [], groceries_numbers: [], groceries_deleted_counts: [] };
   const abierto = (id) => T.groceries_counts.some(c => c.id === id && c.status === 'open');
   const casa = (r, P) => [...P].every(([k, v]) => {
     if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k)) return true;
@@ -40,6 +40,12 @@ function nube(items) {
   });
   return { T, pide(metodo, tabla, P, cuerpo) {
     if (metodo === 'GET') return [200, T[tabla].filter(r => casa(r, P)).map(r => Object.assign({}, r))];
+    if (tabla === 'groceries_deleted_counts') {
+      const x = cuerpo[0];
+      if (!T.groceries_counts.some(c => c.id === x.count_id && c.location_id === x.location_id && c.status === 'closed')) return [403, { code: '42501', message: 'row-level security' }];
+      if (!T[tabla].some(y => y.count_id === x.count_id)) T[tabla].push(x);
+      return [201, cuerpo];
+    }
     if (metodo === 'PATCH') { const f = T[tabla].filter(r => casa(r, P) && (tabla !== 'groceries_counts' || r.status === 'open')); f.forEach(r => Object.assign(r, cuerpo)); return [200, f.map(r => Object.assign({}, r))]; }
     if (tabla === 'groceries_counts') {
       if (T[tabla].some(c => c.id === cuerpo[0].id || (c.status === 'open' && c.location_id === cuerpo[0].location_id))) return [409, { code: '23505', message: 'duplicate key' }];
@@ -165,6 +171,27 @@ grupo('4 · cerrar');
   prueba('Discard lo tira y deja empezar otro', N.T.groceries_counts.every(x => x.status !== 'open') && E.C.estado().cuenta === null);
   E.G.estado().items.pop(); await E.C.cargar(true);
   prueba('un conteo tirado no sale en la lista', E.C.estado().cerrados.length === 3);
+}
+
+grupo('4b · eliminar un conteo cerrado');
+{
+  const N = nube(LISTA()), A = await listo(telefono(N));
+  A.C.poner('a', 3); await calma(); const c1 = await A.C.cerrar('keep');
+  A.hora('2027-01-10T22:00:00Z');
+  A.C.poner('a', 8); await calma(); const c2 = await A.C.cerrar('keep');
+  const B = await listo(telefono(N, { ahora: '2027-01-10T23:00:00Z' }));
+  const lenta = A.C.cargar(true);                       // una lectura ya en camino
+  await A.C.borrar(c2); await lenta; await calma();
+  prueba('deja de contar: vale el anterior', A.C.estado().cerrados.map(c => c.id).join() === c1 && A.C.ultimo('a').q === 3);
+  prueba('y no vuelve del teléfono al abrir otra vez', (await listo(telefono(N, { disco: A.disco, ahora: '2027-01-10T23:00:00Z' }))).C.estado().cerrados.length === 1);
+  await B.C.cargar(true);
+  prueba('el otro teléfono también lo suelta', B.C.estado().cerrados.map(c => c.id).join() === c1 && !(c2 in B.C.estado().nums));
+  prueba('el conteo no se toca en la base, por si fue un error', N.T.groceries_counts.find(c => c.id === c2).status === 'closed' && N.T.groceries_numbers.some(x => x.count_id === c2));
+  A.red.pierde = (m, t) => m === 'POST' && t === 'groceries_deleted_counts';
+  const r = await falla(() => A.C.borrar(c1));
+  prueba('si se eliminó y se perdió la respuesta, está eliminado', r === '' && !A.C.estado().cerrados.length, r);
+  prueba('sin conteos, la tarjeta vuelve a pedir contar', A.MG.tarjeta().btn === 'Start count');
+  prueba('uno que no existe no se da por eliminado', /can’t delete/.test(await falla(() => A.C.borrar('nada'))));
 }
 
 grupo('5 · la tarjeta');

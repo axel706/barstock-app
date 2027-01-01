@@ -42,6 +42,16 @@
 
   // ── La entrada ───────────────────────────────────────────────────────
 
+  // Lo que no se deshace aquí pide dos toques. true: éste es el segundo.
+  function dosToques(b, t) {
+    const antes = b.textContent;
+    if (b.dataset.armado === '1') { b.dataset.armado = ''; return true; }
+    b.dataset.armado = '1'; b.textContent = t;
+    setTimeout(() => { if (b.isConnected && b.dataset.armado === '1') { b.dataset.armado = ''; b.textContent = antes; } }, 4000);
+    return false;
+  }
+  const borrarTxt = (pd) => (pd && !pd.ya ? 'Delete' : 'Delete this count');
+
   // Al Home y no volver(): entre esta pantalla y la de la lista, que
   // tampoco es pestaña, volver() rebotaba de una a otra.
   const alHome = () => M().ir('home');
@@ -122,7 +132,8 @@
     const tab = (k, t) => '<button type="button" class="' + (_tab === k ? 'on' : '') + '" data-t="' + k + '">' + t + '</button>';
     const html = '<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-mini" style="margin-top:0"><div><b>' + c.counted + '</b><span>counted</span></div>' +
         '<div><b' + (c.outs ? ' class="am"' : '') + '>' + c.outs + '</b><span>out</span></div><div><b>' + (c.products - c.counted) + '</b><span>not counted</span></div></div>' +
-        (pd ? pd.ya ? '<p class="m-cnt-p">Ordered ' + esc(dia(pd.ya.createdAt)) + '.</p>' : '<div class="m-gc-b">' + botonPedir(pd) + '</div>' : '') + '</div>' +
+        (pd && pd.ya ? '<p class="m-cnt-p">Ordered ' + esc(dia(pd.ya.createdAt)) + '.</p>' : '') +
+        (puede('contar') || pd ? '<div class="m-gc-b">' + (pd && !pd.ya ? botonPedir(pd) : '') + (puede('contar') ? '<button type="button" class="m-ro-b m-ro-gh" id="gcBorrar">' + borrarTxt(pd) + '</button>' : '') + '</div><div class="m-nerr" id="gcErr"></div>' : '') + '</div>' +
       '<div class="m-sx-tabs m-gc-tabs">' + tab('all', 'All ' + filas.length) + tab('out', 'Out ' + out.length) + tab('no', 'Not counted ' + no.length) + '</div>' +
       G().grupos().map(s => {
         const L = ver.filter(f => f.i.section === s);
@@ -135,6 +146,18 @@
     if (_host._html === html) return;
     _host._html = html;
     _host.innerHTML = html;
+    const bo = _host.querySelector('#gcBorrar');
+    if (bo) bo.onclick = async () => {
+      if (!dosToques(bo, 'Tap again')) return;
+      bo.disabled = true;
+      try { 
+        const suya = O() && O().estado().pedidas.some(o => o.countId === c.id);
+        await C().borrar(c.id);
+        // La orden es otra cosa: pudo salir ya. Se queda, y se dice.
+        aviso(suya ? 'Count deleted. Its order is still in Orders.' : 'Count deleted');
+        if (_vista === c.id) cerrarReporte(); }
+      catch (x) { bo.disabled = false; bo.textContent = borrarTxt(pd); _host.querySelector('#gcErr').textContent = 'Not deleted: ' + ((x && x.message) || x); }
+    };
     const gp = _host.querySelector('#gcPedir');
     if (gp) gp.onclick = () => MO().abrir();
     _host.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { _tab = b.dataset.t; reporte(); }; });
