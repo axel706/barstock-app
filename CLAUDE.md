@@ -2369,6 +2369,11 @@ Bols, Montenegro, Buchanan's y Averna, rehechas también. La de Chivas es la bot
 alta. El sabor de Cîroc va en letras sin nombre porque la comparten todos sus sabores. De las 111
 sólo queda Jacquin's, que espera una foto de frente.
 
+La tanda 41 no dibuja botellas nuevas: quita la luz de la foto de 69 de las 75 de las tandas 34 a
+40 (859 trazos; Axel, 2026-12-31, por Smith & Hook). Se quedaron igual Crown Royal, Jose Cuervo,
+1800, Jura, Montenegro y Chivas: lo suyo es vidrio tallado. Las de las tandas 17 a 27 no la
+llevan; 23 de las rehechas en las tandas 29 a 32 sí, y siguen así hasta que Axel diga.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2523,6 +2528,17 @@ grupo de `test-silueta-marcas`). Las reglas:
      chica. Lo que no se lee ni en la foto grande es lo único que queda fuera,
      y la nota lo dice. (Antes lo grabado, los dibujos sueltos y las firmas no
      iban: ya no es así.)
+   - **La luz de la foto NO se dibuja** (Axel, 2026-12-31, por Smith & Hook:
+     "estás haciendo que los reflejos de la foto sean parte del diseño de la
+     botella […] y eso está mal"). Ni reflejos ni brillos ni sombras ni lo que
+     el vidrio deforma: las rayas largas que corren pegadas a la orilla, las
+     del cuello liso, las manchas claras de los hombros, los destellos del pie
+     y los de la tapa. Son del estudio, no de la botella: con otra lámpara
+     estarían en otro lado. Sí va lo que es VIDRIO: aros, escalones, facetas,
+     estrías, marcos y letras en relieve, el hueco y el piso del fondo, la
+     raya del licor. Si hay duda, se mira otra foto de la misma botella: lo que
+     se mueve o desaparece era luz. El brillo de la app lo pone ella, igual en
+     todas. Lo tenue del punto siguiente es de la etiqueta, no del vidrio.
    - **Lo tenue se dibuja igual que lo demás** (Axel, la X de Triage Blood
      Orange: "Es muy tenue, pero está ahí"; "va a ir igual").
    - **Las letras y los logos grandes, a su tamaño real** y en su propia marca
@@ -2541,7 +2557,9 @@ CARPETA clave…` pinta el contorno y las marcas sobre la foto a la misma escala
 cosa que se ve, se comprueba que está dibujada, en su sitio, a su tamaño, con
 su inclinación y su curva; y que el nivel empieza ENCIMA del vidrio de la base
 (la raya naranja), no en el suelo. Lo que no cae se corrige y se vuelve a pintar. Esto
-va ANTES de la lámina: los fallos los encuentra quien dibuja, no Axel.
+va ANTES de la lámina: los fallos los encuentra quien dibuja, no Axel. Y al
+revés: cada raya dibujada se busca en la foto y se dice qué es. La que sólo
+puede llamarse "la luz" o "el reflejo" se quita.
 
 *6. Conectarla.* La regla del nombre en `BY_NAME` de `src/bottle-assign.js`,
 antes que las de la uva y las genéricas, con el nombre como está en su

@@ -1,5 +1,12 @@
 [
   {
+    "build": "20261231-222200",
+    "items": [
+      "Bottle drawings no longer show the photo's light",
+      "69 shapes cleaned, Smith & Hook first"
+    ]
+  },
+  {
     "build": "20261231-170100",
     "items": [
       "Finer drawings: Oban, Cîroc, Chivas, Nolet's, Jura",
@@ -226,13 +233,6 @@
       "Own bottle shapes: Canyon Oaks, Cinzano, Kamora",
       "Also Canal Grando, Pedro Morales, Aviary, High Note",
       "Pick them on the product, under Bottle"
-    ]
-  },
-  {
-    "build": "20261230-134000",
-    "items": [
-      "The default bottle is slimmer, with no brand on it",
-      "It shows on every product without its own shape"
     ]
   }
 ]
