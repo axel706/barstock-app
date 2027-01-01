@@ -735,11 +735,12 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   // MISMO renglón.
   const wh = textos('william_hill').filter(m => m.renglones[0].palabras.length === 1 && m.y[0] > 0.28 && m.y[1] < 0.32 && m.renglones[0].g > 0.02);
   prueba('William Hill: WILLIAM y HILL, dos marcas en el mismo renglón', wh.length === 2, wh.length);
-  // La etiqueta de Browne es un panel al frente: sus costados se ven, no
-  // da la vuelta (nada pasa de ±0.9).
-  const br = Mk('browne').find(m => m.tipo === 'dibujo' && m.puntos.some(q => q[1] > 0.53 && q[1] < 0.55));
-  prueba('Browne: la etiqueta no da la vuelta (sus costados, dentro de ±0.9)',
-    !!br && br.puntos.every(q => Math.abs(q[0]) <= 0.9), br ? JSON.stringify(br.puntos.map(q => q[0])) : 'no está');
+  // La luz de la foto no se dibuja (Axel, 2026-12-31, por Smith & Hook): en el
+  // vidrio liso, entre el papel (o el nombre) y la cápsula, no va nada.
+  for (const [k, a, b] of [['browne', 0.35, 0.78], ['meiomi', 0.38, 0.79], ['smith_hook', 0.56, 0.78], ['jlohr', 0.58, 0.8]]) {
+    const q = Mk(k).filter(m => m.puntos && m.puntos.every(p => p[1] > a && p[1] < b) && Math.max(...m.puntos.map(p => p[1])) - Math.min(...m.puntos.map(p => p[1])) > 0.05);
+    prueba(k + ': el vidrio liso va sin la luz de la foto', q.length === 0, q.length);
+  }
   // Jasci: las letras sueltas de la cápsula van giradas, cada una a su ángulo.
   // Desde la tanda 29, dibujadas por su contorno.
   const gir = Mk('jasci').filter(m => m.tipo === 'dibujo' && m.puntos.length >= 6 && m.puntos.length < 40 && m.puntos.every(([x, y]) => y > 0.84 && Math.abs(x) < 0.4) && new Set(m.puntos.map(q => q[1])).size > 5);
@@ -1241,7 +1242,8 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   const REHECHAS = ['whitehaven', 'titos', 'kentucky_tavern', 'william_hill', 'smirnoff_21', 'smirnoff_vanilla', 'jasci', 'carlo_rossi', 'bulleit', 'grey_goose', 'daou', 'browne', 'jlohr', 'ketel_one', 'elijah_craig', 'makers_mark', 'hendricks', 'woodford', 'bombay', 'knob_creek', 'meiomi', 'casa_noble', 'lunazul', 'baileys', 'aperol', 'empress', 'captain_morgan', 'jameson', 'buffalo_trace', 'tanqueray', 'dads_hat', 'belvedere', 'basil_hayden', 'casamigos', 'pimms', 'st_elder', 'mozart', 'jack_daniels', 'ej_vs', 'belle_glos', 'crown_royal', 'red_label', 'patron', 'cointreau', 'kahlua', 'bluecoat', 'disaronno', 'lillet', 'campari', 'angels_envy', 'rumchata', 'bacardi', 'absolut', 'malibu', 'courvoisier', 'michters', 'tullamore', 'stateside', 'st_germain', 'nikka_coffey', 'smith_hook', 'black_label', 'gold_label', 'caravella', 'beefeater', 'don_julio', 't1800', 'seagrams7', 'seagrams_vo', 'toki', 'milagro', 'southern_comfort', 'nikka_pure', 'blantons', 'chambord', 'glenlivet', 'jose_cuervo', 'don_julio_anejo', 'skrewball', 'macallan', 'balvenie', 'glenfiddich', 'tamdhu', 'frangelico', 'jim_beam', 'v360', 'glengoyne', 'botanist', 'dewars', 'high_west', 'blade_and_bow', 'whistlepig', 'romana', 'don_julio_blanco', 'grand_marnier', 'jager', 'drambuie', 'monkey_shoulder', 'revivalist', 'fireball', 'ej_vsop', 'boulard', 'clase_azul_plata', 'clase_azul', 'oban', 'ciroc', 'chivas', 'nolets', 'jura', 'paddys', 'two_gingers', 'bols', 'montenegro', 'buchanans', 'averna'];
   for (const k of REHECHAS) {
     const P = B.PROFILES[k], M = (P || {}).marcas || [], top = (m) => m.puntos ? Math.max(...m.puntos.map(q => q[1])) : Array.isArray(m.y) ? m.y[1] : m.y;
-    prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= 2, M.length);
+    prueba(k + ': válida y con su detalle (40 elementos o más, dos o más en el cuello)', !!P && B.isValidProfile(P) && M.length >= 40 && M.filter(m => top(m) > 0.8).length >= (k === 'belle_glos' ? 1 : 2), M.length);
+    // (Belle Glos lleva una: su cera es una sola pieza lisa, sin letras ni aros.)
     // En el cuerpo (de .05 a .45) el vidrio liso no sube y baja.
     const c = Array.from({ length: 81 }, (_, i) => B.radiusAt(k, 0.05 + i * 0.005)); let vueltas = 0, d = 0;
     for (let i = 1; i < c.length; i++) { const q = c[i] - c[i - 1]; if (Math.abs(q) > 0.0015) { if (d && Math.sign(q) !== d) vueltas++; d = Math.sign(q); } }
