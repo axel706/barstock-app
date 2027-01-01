@@ -2371,8 +2371,14 @@ sólo queda Jacquin's, que espera una foto de frente.
 
 La tanda 41 no dibuja botellas nuevas: quita la luz de la foto de 69 de las 75 de las tandas 34 a
 40 (859 trazos; Axel, 2026-12-31, por Smith & Hook). Se quedaron igual Crown Royal, Jose Cuervo,
-1800, Jura, Montenegro y Chivas: lo suyo es vidrio tallado. Las de las tandas 17 a 27 no la
-llevan; 23 de las rehechas en las tandas 29 a 32 sí, y siguen así hasta que Axel diga.
+1800, Jura, Montenegro y Chivas: lo suyo es vidrio tallado. Las de las tandas 17 a 27 no
+la llevan.
+
+La tanda 42 hace lo mismo con las 23 rehechas en las tandas 29 a 33 que llevaban esa luz (314
+trazos): Carlo Rossi, Elijah Craig, Maker's Mark, Browne, J. Lohr, Woodford, Dad's Hat, Meiomi,
+Lunazul, Baileys, Empress, Jameson, Captain Morgan, Buffalo Trace, Tanqueray, Belvedere, Basil
+Hayden, Jack Daniel's, Casamigos, E&J VS, Pimm's, St. Elder y Belle Glos. Con ésta ninguna
+silueta lleva la luz de su foto.
 
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
