@@ -737,7 +737,7 @@ console.log('\ntanda 7: calcada, de las fotos de Total Wine');
   prueba('William Hill: WILLIAM y HILL, dos marcas en el mismo renglón', wh.length === 2, wh.length);
   // La luz de la foto no se dibuja (Axel, 2026-12-31, por Smith & Hook): en el
   // vidrio liso, entre el papel (o el nombre) y la cápsula, no va nada.
-  for (const [k, a, b] of [['browne', 0.35, 0.78], ['meiomi', 0.38, 0.79], ['smith_hook', 0.56, 0.78], ['jlohr', 0.58, 0.8]]) {
+  for (const [k, a, b] of [['browne', 0.35, 0.78], ['meiomi', 0.38, 0.79], ['smith_hook', 0.49, 0.82], ['jlohr', 0.49, 0.8], ['belle_glos', 0.48, 0.92]]) {
     const q = Mk(k).filter(m => m.puntos && m.puntos.every(p => p[1] > a && p[1] < b) && Math.max(...m.puntos.map(p => p[1])) - Math.min(...m.puntos.map(p => p[1])) > 0.05);
     prueba(k + ': el vidrio liso va sin la luz de la foto', q.length === 0, q.length);
   }
