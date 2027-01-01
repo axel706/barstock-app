@@ -20,7 +20,8 @@
   // Vive en `groceries_settings` y `groceries_items` (migración 070).
   // Sin ellas, `hay` es false y ni el switch ni la tarjeta salen.
   //
-  // Fase 1: el switch, la lista y el par. Contar y pedir vienen después.
+  // Aquí, el switch, la lista y el par. Los conteos, en groceries-count.js
+  // (fase 2), que habla con la nube por este mismo sitio (`nube`).
 
   const UNIDADES = [
     { k: 'each', n: 'Each' }, { k: 'case', n: 'Case' }, { k: 'box', n: 'Box' },
@@ -74,14 +75,15 @@
     }));
     const txt = await r.text();
     if (!r.ok) {
-      if (/23505|duplicate key/.test(txt)) throw new Error('That product is already in this group.');
-      if (r.status === 401 || r.status === 403 || /42501|row-level security/.test(txt)) throw new Error('Your account can’t change this list.');
-      throw new Error(txt || ('Error ' + r.status));
+      const mal = (t, codigo) => Object.assign(new Error(t), { codigo });
+      if (/23505|duplicate key/.test(txt)) throw mal('That product is already in this group.', 'repetido');
+      if (r.status === 401 || r.status === 403 || /42501|row-level security/.test(txt)) throw mal('Your account can’t change this list.', 'niega');
+      throw mal(txt || ('Error ' + r.status), 'otro');
     }
     const filas = txt ? JSON.parse(txt) : [];
     // Con las reglas de la base, cambiar una fila que no te toca contesta
     // 200 y CERO filas. Darlo por guardado sería mentir.
-    if (!Array.isArray(filas) || !filas.length) throw new Error('Nothing was saved. Your account may not be able to change this list.');
+    if (!Array.isArray(filas) || !filas.length) throw Object.assign(new Error('Nothing was saved. Your account may not be able to change this list.'), { codigo: 'niega' });
     return filas;
   }
 
@@ -228,5 +230,6 @@
   }
 
   window.BarStockGroceries = { estado, cargar, alCambiar, encender, guardar, agregar, quitar, grupos, parDe,
-    lugar, colocar, UNIDADES, nombreUnidad };
+    lugar, colocar, UNIDADES, nombreUnidad,
+    nube: { pedir, conLocacion, faltaTabla } };
 })();

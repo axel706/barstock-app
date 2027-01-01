@@ -295,9 +295,13 @@
   "v": "fd5",
   "h": "075fd2445603ac8a"
  },
+ "src/groceries-count.js": {
+  "v": "groc1",
+  "h": "5bbbd2ced63533b5"
+ },
  "src/groceries.js": {
-  "v": "gro1",
-  "h": "c872efbed658aa95"
+  "v": "gro2",
+  "h": "8f61c2c46fd0b23c"
  },
  "src/guest.js": {
   "v": "gst5",
@@ -308,8 +312,8 @@
   "h": "4e50bf7261701cbb"
  },
  "src/home-orden.js": {
-  "v": "ho5",
-  "h": "410107743ff00021"
+  "v": "ho6",
+  "h": "880b62745a04de29"
  },
  "src/html/analisis.js": {
   "v": "1",
@@ -507,17 +511,21 @@
   "v": "m9",
   "h": "b7a324e3fd5cebe9"
  },
+ "src/mobile-groceries-count.js": {
+  "v": "mgroc1",
+  "h": "239b764b79f203b8"
+ },
  "src/mobile-groceries.js": {
-  "v": "mgro1",
-  "h": "692f4abc56bdce5b"
+  "v": "mgro2",
+  "h": "31e6edf338ecd730"
  },
  "src/mobile-history.js": {
   "v": "mhis45",
   "h": "f7481a3698db7414"
  },
  "src/mobile-home.js": {
-  "v": "mh119",
-  "h": "85240f115237763c"
+  "v": "mh120",
+  "h": "14bc9fe0fbe9b401"
  },
  "src/mobile-inventory.js": {
   "v": "m32",
@@ -636,8 +644,8 @@
   "h": "dba7258314a3c97d"
  },
  "src/num-pad.js": {
-  "v": "np4",
-  "h": "b0f9c8b1cfb389e8"
+  "v": "np5",
+  "h": "3db73388b375dcf7"
  },
  "src/onboarding.js": {
   "v": "onb6",
@@ -1020,8 +1028,8 @@
   "h": "9fcc310b261642c0"
  },
  "styles/desk-ficha.css": {
-  "v": "dkf38",
-  "h": "da21911c0dbb7f9b"
+  "v": "dkf39",
+  "h": "2cd59746d6d74d4e"
  },
  "styles/desk-header.css": {
   "v": "dkc24",
@@ -1080,8 +1088,8 @@
   "h": "ec492ec920a6abc0"
  },
  "styles/fondo-claro.css": {
-  "v": "fc1",
-  "h": "4434ac8715280968"
+  "v": "fc2",
+  "h": "d52030292a8fd8b8"
  },
  "styles/fondo-liso.css": {
   "v": "fl2",
@@ -1100,8 +1108,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp415",
-  "h": "9773d014b151ce8f"
+  "v": "mapp416",
+  "h": "32020db153543551"
  },
  "styles/mobile.css": {
   "v": "mob5",

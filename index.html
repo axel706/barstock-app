@@ -105,11 +105,11 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp415">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp416">
   <!-- La letra oscura del fondo liso White, generada desde mobile-app.css
        (tools/fondo-claro.js). Va justo detrás de ella y apagada: sólo la
        enciende src/fondo.js con ese fondo puesto. -->
-  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc1">
+  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc2">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <link rel="stylesheet" href="styles/fondo-liso.css?v=fl2">
   <script>try { window.BarStockFondo && window.BarStockFondo.hojaClara(); } catch (e) {}</script>
@@ -120,7 +120,7 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf38">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf39">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl5">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -528,7 +528,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20270101-160202</span>
+        <span class="bs-build" id="buildBadge">BUILD-20270101-165500</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -713,7 +713,7 @@
 <script src="src/order-receipts.js?v=or15"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
-<script src="src/num-pad.js?v=np4"></script>
+<script src="src/num-pad.js?v=np5"></script>
 <script src="src/mobile-to-buy.js?v=tb10"></script>
 <script src="src/transfers.js?v=tr3"></script>
 <script src="src/live-stock.js?v=ls14"></script>
@@ -721,7 +721,7 @@
 <script src="src/uso-llegado.js?v=ul3"></script>
 <script src="src/pedido.js?v=pd6"></script>
 <script src="src/run-out.js?v=ro16"></script>
-<script src="src/home-orden.js?v=ho5"></script>
+<script src="src/home-orden.js?v=ho6"></script>
 <script src="src/live-cache.js?v=lc15"></script>
 <script src="src/sugerencia.js?v=sg12"></script>
 <!-- El total sugerido y si lo pedido lo sigue, una sola regla. Antes que
@@ -789,9 +789,11 @@
 <!-- El "Do we have…" del Home que se escribe solo; lo despierta el Home. -->
 <script src="src/buscador-vivo.js?v=bviv3"></script>
 <!-- Lo que no es alcohol, aparte del bar: antes que el Home y Settings, que lo usan. -->
-<script src="src/groceries.js?v=gro1"></script>
-<script src="src/mobile-groceries.js?v=mgro1"></script>
-<script src="src/mobile-home.js?v=mh119"></script>
+<script src="src/groceries.js?v=gro2"></script>
+<script src="src/groceries-count.js?v=groc1"></script>
+<script src="src/mobile-groceries.js?v=mgro2"></script>
+<script src="src/mobile-groceries-count.js?v=mgroc1"></script>
+<script src="src/mobile-home.js?v=mh120"></script>
 <script src="src/mobile-trends.js?v=mtr9"></script>
 <!-- El buscador que contesta: las reglas y las respuestas, antes que Buscar. -->
 <script src="src/preguntas.js?v=preg5"></script>

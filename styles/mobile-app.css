@@ -8524,6 +8524,33 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-pq-h { margin:6px 4px -2px; font-size:var(--m-meta); font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a9bacd; }
   .m-pq-nota { margin:0 4px; font-size:var(--m-small); line-height:1.5; color:#b9c8d8; }
   .m-pq-nota b { color:#fff; }
+
+  /* ── Groceries: la entrada y el conteo (mobile-groceries-count.js,
+   * 2027-01-01) ── Casi todo es del conteo del bar (.m-cnt-*, .sc-*,
+   * .cf-*); aquí, lo que allí no hay. */
+  .m-gc-b { display: flex; gap: 8px; margin-top: 12px; }
+  #mScreens .m-gc-b .m-ro-gh { flex: 0 0 auto; padding: 0 18px; }
+  .m-gc-n { flex: none; font-size: var(--m-small); font-weight: 700; color: #a9bacd; }
+  .m-gc-sec { margin: 18px 2px 8px; font-size: var(--m-small); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a9bacd; }
+  .m-gc-tabs { margin: 12px 0 0; }
+  .m-gc-f { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px; column-gap: 6px; align-items: center; padding: 9px 0;
+    border-top: 1px solid rgba(255,255,255,.08); font-size: var(--m-body); color: #f1f5f9; }
+  .m-gc-f.uno { grid-template-columns: minmax(0, 1fr) 48px; }
+  .m-gc-f > b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-gc-f > span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #a9bacd; }
+  .m-gc-f > span.v { color: #fff; font-weight: 800; }
+  .m-gc-f > span.o { color: #fca5a5; font-weight: 800; }
+  .m-gc-f.h { padding: 2px 0 6px; border-top: 0; font-size: var(--m-meta); letter-spacing: .08em; text-transform: uppercase; }
+  .m-gc-f.h > b, .m-gc-f.h > span { color: #94a3b8; font-weight: 800; }
+  .m-gc-ya { color: #6ee7b7; }
+  /* Las hojas (.m-sheet, 9500) van debajo del marco del escáner (99999):
+   * las que abre el conteo, encima de él. */
+  .m-sheet.m-gc-encima { z-index: 100000; }
+  #scOverlay .m-gc-mas { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50% !important;
+    color: #04121f; background: #34d399; border: 0; font-size: var(--m-title); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .m-gc-cab { padding-top: 12px; }
+  .m-gc-red { font-size: var(--m-small); line-height: 1.4; color: #fcd34d; margin-bottom: 10px; }
+  .m-gc-red:empty { display: none; }
 }
 
 /* El destello del aviso de conteos (.m-ord-ct-luz, arriba): fuera del @media

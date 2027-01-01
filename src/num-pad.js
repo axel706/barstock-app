@@ -27,6 +27,9 @@
   //     alCambiar: (n|null, hoja) =>  a cada tecla, con el número limpio
   //                                  (null si no vale); opcional
   //     guardar: async (n) => ({ ok, error })    cierra si ok
+  //     otro: { boton, guardar }     un segundo botón, igual que el primero
+  //                                  (Groceries, 2027-01-01: sumar a lo ya
+  //                                  contado o cambiarlo); opcional
   //     enteros, decimales           cuántas cifras antes y después del
   //                                  punto (3 y 1 por defecto: botellas).
   //                                  Costs (2026-12-12) teclea ventas de
@@ -64,13 +67,14 @@
         </div>
         <div class="m-kp-err" aria-live="polite"></div>
         <button type="button" class="m-ro-b m-ro-go m-kp-save" id="mKpSave" disabled>Save</button>
+        ${o.otro ? '<button type="button" class="m-ro-b m-ro-gh m-kp-save" id="mKpOtro" disabled>Save</button>' : ''}
         ${o.nota ? `<div class="m-kp-nota">${esc(o.nota)}</div>` : ''}
       </div>`;
     document.body.appendChild(h);
     const cerrar = () => h.remove();
     if (window.BarStockSheet && window.BarStockSheet.enganchar) window.BarStockSheet.enganchar(h, cerrar);
     h.querySelector('.m-sheet-bg').onclick = cerrar;
-    const num = h.querySelector('.m-kp-n'), save = h.querySelector('#mKpSave'), err = h.querySelector('.m-kp-err');
+    const num = h.querySelector('.m-kp-n'), save = h.querySelector('#mKpSave'), err = h.querySelector('.m-kp-err'), otro = h.querySelector('#mKpOtro');
     const etiqueta = typeof o.boton === 'function' ? o.boton : () => 'Save';
     // `cero: false` para una cantidad a pedir: pedir 0 es quitar la
     // línea, y eso tiene su botón. Lo que hay en la estantería sí puede
@@ -81,6 +85,7 @@
       save.disabled = !valido();
       // El botón dice el número limpio: "6." a medio escribir es 6.
       save.textContent = valido() ? etiqueta(String(Number(v))) : 'Save';
+      if (otro) { otro.disabled = !valido(); otro.hidden = !valido(); if (valido()) otro.textContent = o.otro.boton(String(Number(v))); }
       if (o.alCambiar) { try { o.alCambiar(valido() ? Number(v) : null, h); } catch (e) { console.warn('[num-pad]', e); } }
     };
     h.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => {
@@ -97,17 +102,19 @@
       else if (v.length < ENTEROS) v = v === '0' ? k : v + k;
       pinta();
     }; });
-    save.onclick = async () => {
+    const guardarCon = (guardar) => async () => {
       if (!valido() || save.dataset.ocupado) return;
       save.dataset.ocupado = '1';
       err.textContent = '';
       let r;
-      try { r = await o.guardar(Number(v)); }
+      try { r = await guardar(Number(v)); }
       catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
       delete save.dataset.ocupado;
       if (!r || !r.ok) { err.textContent = 'Not saved: ' + ((r && r.error) || 'unknown error'); return; }
       cerrar();
     };
+    save.onclick = guardarCon((n) => o.guardar(n));
+    if (otro) otro.onclick = guardarCon((n) => o.otro.guardar(n));
     pinta();
     return { cerrar, hoja: h };
   }

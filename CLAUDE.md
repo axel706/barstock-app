@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~244 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~248 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 48 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 276 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 277 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -318,7 +318,7 @@ Pruebas: `test-tamanos`, `test-contar-tamanos`.
 
 ---
 
-### Groceries: lo que no es alcohol (2027-01-01, fase 1)
+### Groceries: lo que no es alcohol (2027-01-01, fases 1 y 2)
 
 Axel, para Will's & Bill's: la hoja de papel de café, jugos, latas y
 syrups, en la app pero "independiente del conteo de alcohol". **No es
@@ -337,8 +337,20 @@ permisos cuelgan de ellos. Un producto quitado queda con `active` en
 false. Una escritura que la base no aceptó contesta 200 y cero filas: eso
 es un fallo y se dice.
 
-Faltan: contar (fase 2), la orden para quien compra con su PDF (3) y lo
-que se usa por semana (4). Sólo del teléfono.
+Contar (fase 2): `src/groceries-count.js` (los datos) y
+`src/mobile-groceries-count.js` (la entrada, contar, cerrar y el conteo
+cerrado), en `groceries_counts` y `groceries_numbers` (071). Cada número
+se guarda PRIMERO en el teléfono y sube cuando hay señal; sólo cerrar la
+pide. Un conteo abierto por locación: otro teléfono sigue el mismo, y en
+un producto vale el último que se guardó. `qty` en null es "no se contó",
+que no es cero. Uno cerrado no cambia (lo niega la base). Usa el marco del
+escáner y el panel de cierre del bar con sus ids, pero crea los suyos y
+los quita al salir; `count-session` y `count-finish` no se enteran. La
+tarjeta vale siete días como la del bar (`BarStockHomeOrden.cicloAlDia`).
+Prueba: `test-groceries-conteo`.
+
+Faltan: la orden para quien compra con su PDF (3) y lo que se usa por
+semana (4). Sólo del teléfono.
 
 ---
 
@@ -2807,7 +2819,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 276 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 277 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

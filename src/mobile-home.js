@@ -1855,7 +1855,8 @@
     // sólo los domingos desde las 4 PM. Va después de ordenar las del bar
     // para no moverlas: "respeta jerarquía actual".
     const GR = window.BarStockMobileGroceries;
-    if (GR) window.BarStockGroceries.colocar(t, GR.tarjeta());
+    const tg = GR && GR.tarjeta();
+    if (tg) window.BarStockGroceries.colocar(t, tg, { contado: tg.contado });
 
     // Un transfer que otra locación espera que confirmes va delante de
     // todo (Axel, 2026-11-18, lámina C: "imposible de pasar por alto").
@@ -3905,6 +3906,7 @@
   // huecos puestos hasta que cambias de pestaña y vuelves.
   if (window.BarStockTransferConfirm) window.BarStockTransferConfirm.alCambiar(() => refresh());
   if (window.BarStockGroceries) window.BarStockGroceries.alCambiar(() => refresh());
+  if (window.BarStockGroceriesCount) window.BarStockGroceriesCount.alCambiar(() => refresh());
   function refresh() {
     const host = document.querySelector('.m-screen[data-screen="home"]');
     if (host && host.classList.contains('on')) render(host);
