@@ -21,7 +21,8 @@
   // Sin ellas, `hay` es false y ni el switch ni la tarjeta salen.
   //
   // Aquí, el switch, la lista y el par. Los conteos, en groceries-count.js
-  // (fase 2), que habla con la nube por este mismo sitio (`nube`).
+  // (fase 2), y las órdenes, en groceries-order.js (fase 3): las dos hablan
+  // con la nube por este mismo sitio (`nube`).
 
   const UNIDADES = [
     { k: 'each', n: 'Each' }, { k: 'case', n: 'Case' }, { k: 'box', n: 'Box' },
@@ -206,6 +207,11 @@
   // Los grupos, en el orden de la hoja.
   const grupos = () => { const s = []; estado().items.forEach(i => { if (!s.includes(i.section)) s.push(i.section); }); return s; };
 
+  // Coca Cola está en botella y en lata: suelto, el nombre no dice cuál.
+  // En el conteo, en la orden, en el correo y en el PDF, el mismo.
+  const nombreDe = (i) => estado().items.filter(x => igual(x.name, i.name)).length > 1 ? i.name + ', ' + i.section.toLowerCase() : i.name;
+  const unidadDe = (k, n) => !k || k === 'each' ? '' : (n > 0 && n <= 1 ? k : k === 'box' ? 'boxes' : k + 's');
+
   // ── El sitio de la tarjeta en el Home ────────────────────────────────
   //
   // Axel, 2027-01-01: "respeta jerarquía actual, iría al fondo, solo
@@ -230,6 +236,6 @@
   }
 
   window.BarStockGroceries = { estado, cargar, alCambiar, encender, guardar, agregar, quitar, grupos, parDe,
-    lugar, colocar, UNIDADES, nombreUnidad,
+    lugar, colocar, UNIDADES, nombreUnidad, nombreDe, unidadDe,
     nube: { pedir, conLocacion, faltaTabla } };
 })();

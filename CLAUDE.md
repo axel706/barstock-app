@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~248 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~251 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 48 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 277 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 278 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -318,7 +318,7 @@ Pruebas: `test-tamanos`, `test-contar-tamanos`.
 
 ---
 
-### Groceries: lo que no es alcohol (2027-01-01, fases 1 y 2)
+### Groceries: lo que no es alcohol (2027-01-01, fases 1 a 3)
 
 Axel, para Will's & Bill's: la hoja de papel de café, jugos, latas y
 syrups, en la app pero "independiente del conteo de alcohol". **No es
@@ -349,8 +349,21 @@ los quita al salir; `count-session` y `count-finish` no se enteran. La
 tarjeta vale siete días como la del bar (`BarStockHomeOrden.cicloAlDia`).
 Prueba: `test-groceries-conteo`.
 
-Faltan: la orden para quien compra con su PDF (3) y lo que se usa por
-semana (4). Sólo del teléfono.
+Ordenar (fase 3): `src/groceries-order.js` (los datos y el correo),
+`src/groceries-pdf.js` y `src/mobile-groceries-order.js`, en
+`groceries_orders` y `groceries_order_lines` (072). Una sola orden, a
+quien compra. La cantidad abre en lo que falta para el par; sin par, o sin
+contarlo nunca, se agrega a mano. Con la orden de ese conteo ya hecha, la
+siguiente abre vacía. Se guarda PRIMERO (borrador, líneas, colocada, con
+el mismo id) y después sale el correo, por el mismo `send-order` del bar;
+"Mark as ordered" la coloca sin correo y descargar el PDF no marca nada.
+Lo pedido no cambia (lo niega la base); `arrived` en null es "no se ha
+dicho". El correo que se recuerda es el de la última orden con
+`remember`. Un producto repetido lleva su grupo (`nombreDe`): "Coca Cola,
+cans". Prueba: `test-groceries-orden`.
+
+Falta lo que se usa por semana, lo que llegó y lo sugerido por uso (4).
+Sólo del teléfono.
 
 ---
 
@@ -2819,7 +2832,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 277 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 278 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

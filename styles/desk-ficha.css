@@ -3899,6 +3899,11 @@
   #dkoDet .m-ord-un.mucho .m-ord-un-n {
     color: #fcd34d;
   }
+  #dkoDet .m-ord-l-t.m-gc-u {
+    font-size: var(--m-small);
+    font-weight: 700;
+    color: #a9bacd;
+  }
 
   /* Sent (mobile-history.js en modo escritorio), en la vista Sent de Orders. */
   #dkOrd[data-vista="sent"] .m-hacc {

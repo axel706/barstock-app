@@ -16,6 +16,8 @@
 
   const C = () => window.BarStockGroceriesCount;
   const G = () => window.BarStockGroceries;
+  const O = () => window.BarStockGroceriesOrder;
+  const MO = () => window.BarStockMobileGroceriesOrder;
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
@@ -27,9 +29,13 @@
   const hora = (t) => new Intl.DateTimeFormat('en-US', Object.assign({ hour: 'numeric', minute: '2-digit' }, NY)).format(new Date(t));
   const cuando = (t) => (dia(t) === dia(Date.now()) ? 'today' : dia(t)) + ' at ' + hora(t);
   const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
-  // Coca Cola está en botella y en lata: el nombre solo no dice cuál.
-  const nombre = (i) => G().estado().items.filter(x => x.name.toLowerCase() === i.name.toLowerCase()).length > 1 ? i.name + ', ' + i.section.toLowerCase() : i.name;
-  const unidad = (i, n) => !i.unit || i.unit === 'each' ? '' : (n > 0 && n <= 1 ? i.unit : i.unit === 'box' ? 'boxes' : i.unit + 's');
+  const nombre = (i) => G().nombreDe(i);
+  const unidad = (i, n) => G().unidadDe(i.unit, n);
+
+  // Lo que hay que pedir de este conteo: { n, ya }, o null si no toca
+  // enseñarlo (sin la tabla de órdenes, o sin permiso).
+  const pedir = () => (O() && MO() && O().estado().hay && puede('ordenes') && C().estado().cerrados.length ? { n: O().lineas().length, ya: O().yaPedida() } : null);
+  const botonPedir = (p) => '<button type="button" class="m-ro-b m-ro-go" id="gcPedir">' + (p.n ? 'Order ' + plural(p.n, 'product', 'products') : 'Make an order') + '</button>';
 
   let _host = null, _vista = '', _tab = 'all';
   const alaVista = () => !!(_host && _host.classList.contains('on'));
@@ -47,6 +53,8 @@
     banda('Groceries', G().estado().loc, alHome);
     const g = G().estado(), e = C().estado(), n = g.items.length, u = e.cerrados[0], cuenta = e.cuenta && C().resumen();
     const cuentan = puede('contar') && (e.hay || !e.listo);
+    // La fila, cuando hay algo que enseñar detrás.
+    const verOrdenes = O() && MO() && O().estado().hay && puede('ver_ordenes') && (e.cerrados.length || O().estado().pedidas.length);
     let k, big, p, am = false, bot = '';
     if (cuenta) {
       am = true; k = 'Count in progress'; big = cuenta.contados + ' of ' + cuenta.total;
@@ -58,12 +66,16 @@
       k = ya ? 'Counted ' + dia(u.closedAt) : 'This week';
       big = ya ? u.counted + ' of ' + u.products : 'Not counted yet';
       p = !n ? 'Add the products first, in Inventory.' : ya ? (u.outs ? plural(u.outs, 'product is', 'products are') + ' out.' : 'Nothing is out.') : plural(n, 'product', 'products') + '.' + (u ? ' Last count was ' + dia(u.closedAt) + '.' : ' This will be the first count.');
-      if (cuentan && n) bot = '<button type="button" class="m-ro-b ' + (ya ? 'm-ro-gh' : 'm-ro-go') + '" id="gcIr">' + (ya ? 'Count again' : 'Start count') + '</button>';
+      const pd = ya && pedir();
+      if (pd && pd.ya) p += ' Ordered ' + dia(pd.ya.createdAt) + '.';
+      if (pd && !pd.ya) bot = botonPedir(pd);
+      if (cuentan && n) bot += '<button type="button" class="m-ro-b ' + (ya ? 'm-ro-gh' : 'm-ro-go') + '" id="gcIr">' + (ya ? 'Count again' : 'Start count') + '</button>';
     }
     const html = (g.fallo ? '<div class="m-set-err">' + esc(g.fallo) + '</div>' : '') +
       '<div class="m-cnt-car' + (am ? ' am' : '') + '" style="margin-top:0"><div class="m-cnt-k">' + esc(k) + '</div><div class="m-cnt-big' + (am ? ' am' : '') + '">' + big + '</div><p class="m-cnt-p">' + esc(p) + '</p>' +
         (bot ? '<div class="m-gc-b">' + bot + '</div>' : '') + '<div class="m-nerr" id="gcErr"></div></div>' +
       fila('gcInv', 'package', 'Inventory', n) +
+      (verOrdenes ? fila('gcOrd', 'shopping-cart', 'Orders', e.cerrados.length && pedir() && !pedir().ya && pedir().n ? pedir().n + ' to order' : '') : '') +
       (e.cerrados.length ? '<div class="m-gc-sec"><span>Past counts</span></div>' + e.cerrados.map(c =>
         '<button type="button" class="m-cnt-lc" data-c="' + esc(c.id) + '"><b>' + esc(dia(c.closedAt)) + '</b><span class="r">' + c.counted + ' of ' + c.products + '</span>' +
         '<small>' + (c.by ? 'by ' + esc(c.by) : 'closed at ' + esc(hora(c.closedAt))) + '</small><small class="r">' + c.outs + ' out</small></button>').join('') : '');
@@ -73,6 +85,8 @@
     const q = (s) => _host.querySelector(s);
     if (q('#gcIr')) q('#gcIr').onclick = contar;
     q('#gcInv').onclick = () => M().ir('groceries-list');
+    if (q('#gcOrd')) q('#gcOrd').onclick = () => MO().verLista();
+    if (q('#gcPedir')) q('#gcPedir').onclick = () => MO().abrir();
     _host.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => abrirReporte(b.dataset.c); });
     const t = q('#gcTirar');
     if (t) t.onclick = async () => {
@@ -103,9 +117,12 @@
     const idos = Object.keys(num).filter(id => !it.some(i => i.id === id)).length;
     const no = filas.filter(f => f.q == null), out = filas.filter(f => f.q === 0), ver = { all: filas, out, no }[_tab];
     const antes = filas.some(f => f.u);
+    // Se ordena del último conteo: uno viejo ya no dice lo que hay.
+    const pd = e.cerrados[0] === c ? pedir() : null;
     const tab = (k, t) => '<button type="button" class="' + (_tab === k ? 'on' : '') + '" data-t="' + k + '">' + t + '</button>';
     const html = '<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-mini" style="margin-top:0"><div><b>' + c.counted + '</b><span>counted</span></div>' +
-        '<div><b' + (c.outs ? ' class="am"' : '') + '>' + c.outs + '</b><span>out</span></div><div><b>' + (c.products - c.counted) + '</b><span>not counted</span></div></div></div>' +
+        '<div><b' + (c.outs ? ' class="am"' : '') + '>' + c.outs + '</b><span>out</span></div><div><b>' + (c.products - c.counted) + '</b><span>not counted</span></div></div>' +
+        (pd ? pd.ya ? '<p class="m-cnt-p">Ordered ' + esc(dia(pd.ya.createdAt)) + '.</p>' : '<div class="m-gc-b">' + botonPedir(pd) + '</div>' : '') + '</div>' +
       '<div class="m-sx-tabs m-gc-tabs">' + tab('all', 'All ' + filas.length) + tab('out', 'Out ' + out.length) + tab('no', 'Not counted ' + no.length) + '</div>' +
       G().grupos().map(s => {
         const L = ver.filter(f => f.i.section === s);
@@ -118,6 +135,8 @@
     if (_host._html === html) return;
     _host._html = html;
     _host.innerHTML = html;
+    const gp = _host.querySelector('#gcPedir');
+    if (gp) gp.onclick = () => MO().abrir();
     _host.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { _tab = b.dataset.t; reporte(); }; });
   }
 
@@ -325,6 +344,7 @@
   function tarjeta() {
     const e = C().estado(), n = G().estado().items.length;
     C().cargar();
+    if (O()) O().cargar();
     if (!e.hay || !n) return null;
     const u = e.cerrados[0], r = e.cuenta && C().resumen(), contado = !r && C().alDia(), cuentan = puede('contar');
     const pv = (b, s) => '<div class="m-hc-pv"><b>' + b + '</b><small>' + s + '</small></div>';
@@ -333,12 +353,13 @@
     const bajo = it.filter(i => { const x = i.par != null && C().ultimo(i.id); return x && x.q < i.par; }).length;
     const abrir = () => { if (M()) M().ir('groceries'); };
     const contarYa = () => { abrir(); contar(); };
+    const pd = contado ? pedir() : null;
     const X = r ? { kr: 'In progress', t: tot(r.contados, 'of ' + r.total + ' counted'), m: pv(r.faltan.length, 'left') + pv(r.ceros, 'out') + pv(diaCorto(e.cuenta.startedAt), 'started'), b: 'Resume count' }
-      : contado ? { kr: 'Counted ' + dia(u.closedAt), t: tot(u.counted, 'of ' + u.products + ' counted'), m: pv(u.outs, 'out') + pv(bajo, 'under par') + pv(sinPar, 'no par yet'), b: 'See the count' }
+      : contado ? { kr: 'Counted ' + dia(u.closedAt), t: tot(u.counted, 'of ' + u.products + ' counted'), m: pv(u.outs, 'out') + (pd && !pd.ya && pd.n ? pv(pd.n, 'to order') : pv(bajo, 'under par')) + (pd && pd.ya ? pv(diaCorto(pd.ya.createdAt), 'ordered') : pv(sinPar, 'no par yet')), b: pd && !pd.ya && pd.n ? 'Order' : 'See the count' }
       : { kr: 'Not counted yet', t: tot(n, n === 1 ? 'product to count' : 'products to count'), m: u ? pv(u.counted, 'counted') + pv(u.outs, 'were out') + pv(diaCorto(u.closedAt), 'last count') : pv(G().grupos().length, 'groups') + pv(n - sinPar, 'with a par') + pv(sinPar, 'no par yet'), b: 'Start count' };
     const va = !contado && cuentan;
     return { contado, kr: X.kr, libre: X.t + '<div class="m-hc-provs" style="grid-template-columns:repeat(3,1fr)">' + X.m + '</div>',
-      btn: contado ? X.b : va ? X.b : 'Open', go: contado ? () => { abrir(); abrirReporte(u.id); } : va ? contarYa : abrir };
+      btn: contado ? X.b : va ? X.b : 'Open', go: X.b === 'Order' ? () => { if (M()) MO().abrir(); } : contado ? () => { abrir(); abrirReporte(u.id); } : va ? contarYa : abrir };
   }
 
   // ── La pantalla ──────────────────────────────────────────────────────
@@ -363,10 +384,11 @@
     if (!M() || !G() || !C()) return;
     C().alCambiar(alCambiar);
     G().alCambiar(() => { if (_ov) pintarContar(); if (alaVista()) pintar(); });
+    if (O()) O().alCambiar(() => { if (alaVista()) pintar(); });
     M().register({
       id: 'groceries', icon: 'ti-basket', label: 'Groceries', tab: false,
       mount(h) { _host = h; h.classList.add('m-gc'); },
-      show(h) { _host = h; _vista = ''; h._html = ''; pintar(); G().cargar(true); C().cargar(true); },
+      show(h) { _host = h; _vista = ''; h._html = ''; pintar(); G().cargar(true); C().cargar(true); if (O()) O().cargar(true); },
       // Dentro de un conteo cerrado, el gesto del borde vuelve a la entrada.
       atras(h, hacerlo) { if (_vista) { if (hacerlo) cerrarReporte(); return true; } if (hacerlo) alHome(); return true; }
     });

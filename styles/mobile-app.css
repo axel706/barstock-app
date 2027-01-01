@@ -8551,6 +8551,15 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-gc-cab { padding-top: 12px; }
   .m-gc-red { font-size: var(--m-small); line-height: 1.4; color: #fcd34d; margin-bottom: 10px; }
   .m-gc-red:empty { display: none; }
+  /* La orden (fase 3): las piezas son las de Orders; de aquí, los dos
+   * botones de PDF y marcar, y la unidad junto al −/+ (donde el bar pone
+   * el dinero: aquí no manda, así que no va en blanco). */
+  .m-gc-pdf { display: flex; gap: 8px; margin-top: 14px; }
+  body.m-shell #mScreens .m-gc-pdf button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 8px;
+    border-radius: 12px !important; border: 1px solid rgba(125,211,252,.35); background: rgba(125,211,252,.1); color: #bae6fd; font-size: var(--m-small); font-weight: 700; }
+  body.m-shell #mScreens .m-gc-pdf button:disabled { opacity: .55; }
+  .m-ord-l-t.m-gc-u { font-size: var(--m-small); font-weight: 700; color: #a9bacd; }
+  .m-gc-ya2 { margin: 0 2px 12px; font-size: var(--m-small); line-height: 1.45; color: #a9bacd; }
 }
 
 /* El destello del aviso de conteos (.m-ord-ct-luz, arriba): fuera del @media

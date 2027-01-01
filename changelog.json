@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-171500",
+    "items": [
+      "Groceries: order from the count, by email or PDF",
+      "Mark as ordered, and see past orders"
+    ]
+  },
+  {
     "build": "20270101-165500",
     "items": [
       "Groceries: count the list, pause and close",
@@ -222,14 +229,6 @@
       "Own bottle shapes: Bentley's Peach, both DeKuyper Pucker",
       "Also Mr. Boston Creme de Cacao, Brady, Red Schooner",
       "And San Angelo, Ridge East Bench and Roederer Estate"
-    ]
-  },
-  {
-    "build": "20261230-212452",
-    "items": [
-      "Own bottle shapes: Luccio, Taylor Sherry, Calypso",
-      "Also Laurent-Perrier, Gabbiano, Les Cadrans, Proverb",
-      "And Cakebread, Fleur de Mer and Line 39"
     ]
   }
 ]

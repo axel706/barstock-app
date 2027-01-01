@@ -1744,5 +1744,8 @@
 :where(html.fondo-claro) .m-gc-ya{--kc:var(--ko) #6ee7b7;color:var(--kc,#14764f)}
 :where(html.fondo-claro) #scOverlay .m-gc-mas{color:#04121f;background:#34d399;--ko:inherit;--kluz:inherit;--khueco:inherit;border:0}
 :where(html.fondo-claro) .m-gc-red{--kc:var(--ko) #fcd34d;color:var(--kc,#806407)}
+:where(html.fondo-claro) body.m-shell #mScreens .m-gc-pdf button{border:1px solid rgba(125,211,252,.35);background:rgba(125,211,252,.1);--ko:inherit;--kluz:inherit;--khueco:inherit;--kc:var(--ko) #bae6fd;color:var(--kc,#096da2)}
+:where(html.fondo-claro) .m-ord-l-t.m-gc-u{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
+:where(html.fondo-claro) .m-gc-ya2{--kc:var(--ko) #a9bacd;color:var(--kc,#455f7c)}
 :where(html.fondo-claro) body.m-shell .m-set-bg{--ko: ;--kluz:255,255,255;--khueco:1}
 }

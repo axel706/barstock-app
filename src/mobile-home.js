@@ -3907,6 +3907,7 @@
   if (window.BarStockTransferConfirm) window.BarStockTransferConfirm.alCambiar(() => refresh());
   if (window.BarStockGroceries) window.BarStockGroceries.alCambiar(() => refresh());
   if (window.BarStockGroceriesCount) window.BarStockGroceriesCount.alCambiar(() => refresh());
+  if (window.BarStockGroceriesOrder) window.BarStockGroceriesOrder.alCambiar(() => refresh());
   function refresh() {
     const host = document.querySelector('.m-screen[data-screen="home"]');
     if (host && host.classList.contains('on')) render(host);
