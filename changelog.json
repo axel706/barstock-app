@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-160202",
+    "items": [
+      "Groceries: a list apart from the bar, with pars",
+      "Turn it on in Settings, under Counting"
+    ]
+  },
+  {
     "build": "20261231-223400",
     "items": [
       "23 more shapes without the photo's light",
@@ -224,14 +231,6 @@
       "The level starts above the thick glass at the bottom",
       "In 16 bottles, like Dad's Hat, Empress and Eagle Rare",
       "Saved levels keep their number, drawn a bit higher"
-    ]
-  },
-  {
-    "build": "20261230-140934",
-    "items": [
-      "Own bottle shapes: Eagle Rare, E.H. Taylor, Arborist",
-      "Also Mr. Boston Gin, Mirabeau, Fabrizia, Combier Mure",
-      "And Laboure-Roi, CrossBarn and Heinz Eifel Shine"
     ]
   }
 ]

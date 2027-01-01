@@ -1851,6 +1851,12 @@
     const iFoco = t.findIndex(c => c && c.foco);
     if (iFoco > 0) t.unshift(t.splice(iFoco, 1)[0]);
 
+    // Groceries (groceries.js; Axel, 2027-01-01): al fondo, y segunda
+    // sólo los domingos desde las 4 PM. Va después de ordenar las del bar
+    // para no moverlas: "respeta jerarquía actual".
+    const GR = window.BarStockMobileGroceries;
+    if (GR) window.BarStockGroceries.colocar(t, GR.tarjeta());
+
     // Un transfer que otra locación espera que confirmes va delante de
     // todo (Axel, 2026-11-18, lámina C: "imposible de pasar por alto").
     // Lo lee transfer-confirm.js; al llegar algo, repinta (alCambiar).
@@ -3898,6 +3904,7 @@
   // que lleguen el inventario y las ordenes, y sin esto se queda con los
   // huecos puestos hasta que cambias de pestaña y vuelves.
   if (window.BarStockTransferConfirm) window.BarStockTransferConfirm.alCambiar(() => refresh());
+  if (window.BarStockGroceries) window.BarStockGroceries.alCambiar(() => refresh());
   function refresh() {
     const host = document.querySelector('.m-screen[data-screen="home"]');
     if (host && host.classList.contains('on')) render(host);

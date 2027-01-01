@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 275 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 276 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -315,6 +315,30 @@ producto" y unas 100 etiquetas de tamaño parecen estar mal; fijarlas
 dejaría el error clavado. Falta: órdenes, facturas y precios por tamaño,
 traspasos y unir dos repetidos (plan en los archivos del proyecto).
 Pruebas: `test-tamanos`, `test-contar-tamanos`.
+
+---
+
+### Groceries: lo que no es alcohol (2027-01-01, fase 1)
+
+Axel, para Will's & Bill's: la hoja de papel de café, jugos, latas y
+syrups, en la app pero "independiente del conteo de alcohol". **No es
+inventario del bar**: vive en `groceries_items` y `groceries_settings`
+(migración 070), `src/groceries.js` es el único que las lee y escribe, y
+ninguna pantalla del bar las mira (ni al revés); lo vigila
+`test-groceries`. Meterlo en `inventory_items` lo sacaría en órdenes, en
+el correo de la mañana y en el dinero del estante.
+
+El switch es de la LOCACIÓN, en Settings › Counting; encendido, sale su
+tarjeta en el Home: al fondo, y segunda sólo los domingos desde las 4 PM
+sin contar (`BarStockGroceries.lugar` y `colocar`; las del bar no se
+mueven entre ellas). La pantalla (`src/mobile-groceries.js`) es Inventory
+con otra lista y reutiliza sus clases E ids a propósito: el cristal y los
+permisos cuelgan de ellos. Un producto quitado queda con `active` en
+false. Una escritura que la base no aceptó contesta 200 y cero filas: eso
+es un fallo y se dice.
+
+Faltan: contar (fase 2), la orden para quien compra con su PDF (3) y lo
+que se usa por semana (4). Sólo del teléfono.
 
 ---
 
@@ -2783,7 +2807,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 275 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 276 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

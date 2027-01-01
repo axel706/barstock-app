@@ -295,6 +295,10 @@
   "v": "fd5",
   "h": "075fd2445603ac8a"
  },
+ "src/groceries.js": {
+  "v": "gro1",
+  "h": "c872efbed658aa95"
+ },
  "src/guest.js": {
   "v": "gst5",
   "h": "2da28439156da2b8"
@@ -503,13 +507,17 @@
   "v": "m9",
   "h": "b7a324e3fd5cebe9"
  },
+ "src/mobile-groceries.js": {
+  "v": "mgro1",
+  "h": "692f4abc56bdce5b"
+ },
  "src/mobile-history.js": {
   "v": "mhis45",
   "h": "f7481a3698db7414"
  },
  "src/mobile-home.js": {
-  "v": "mh118b",
-  "h": "cc8001ef36d205e7"
+  "v": "mh119",
+  "h": "85240f115237763c"
  },
  "src/mobile-inventory.js": {
   "v": "m32",
@@ -564,8 +572,8 @@
   "h": "96d8074b2fc66223"
  },
  "src/mobile-settings.js": {
-  "v": "mset28",
-  "h": "9e667e69ea2ab09e"
+  "v": "mset29",
+  "h": "e125961d901be6b5"
  },
  "src/mobile-shell.js": {
   "v": "msh44",

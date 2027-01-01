@@ -93,6 +93,8 @@
       .filter(g => g.items.length);
   }
 
+  const GR = () => window.BarStockMobileGroceries;
+
   function pintarMenu(host) {
     const loc = (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
 
@@ -118,7 +120,10 @@
               '<small>' + esc(_valores[it.id] || it.d) + '</small>' +
             '</span>' +
             '<i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>' +
-          '</button>').join('')
+          '</button>').join('') +
+          // El switch de Groceries (mobile-groceries.js; Axel, 2027-01-01):
+          // no abre nada, se prende aquí mismo.
+          (g.t === 'Counting' && GR() ? GR().filaAjustes() : '')
       ).join('') +
 
       // Decirlo es mejor que esconderlo: así nadie busca categorías en
@@ -130,6 +135,7 @@
       '</div>';
 
     volverCon(host, () => { if (M && M.volver) M.volver(); });
+    if (GR()) GR().atarAjustes(host, () => { if (_panel === null && host.isConnected) pintarMenu(host); });
 
     host.querySelectorAll('[data-p]').forEach(b => {
       // Al entrar se vuelven a pedir los horarios: pudieron cambiarse
@@ -1039,6 +1045,8 @@
       const U = window.BarStockToastUsage;
       if (U && U.almacenResumen) _valores.phonesales = textoMenuVentas(await U.almacenResumen());
     } catch (e) {}
+    // Si Groceries está prendido aquí: su fila sale cuando se sabe.
+    try { if (window.BarStockGroceries) await window.BarStockGroceries.cargar(); } catch (e) {}
 
     if (_panel === null) pintarMenu(host);
   }
