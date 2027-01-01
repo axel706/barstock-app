@@ -2592,16 +2592,29 @@ python3 T/lamina/arma.py .       escribe lamina.html
 node T/lamina/revisa.js .        cada pantalla en WebKit, 440 de ancho, en hojas
 node T/lamina/revisa.js . 375 667    y en el teléfono chico
 ```
-   Lo que lleva, y así se queda: pantalla completa en el teléfono; cuatro vistas,
-   **Count** (el panel de conteo con la línea que se arrastra), **Product** (la
-   ficha) y **Photo** (la foto real, y al lado la misma con el dibujo encima),
-   y **Numbers** (en las de base de vidrio: qué lee la misma altura antes y
-   ahora);
-   el interruptor **Today / New** para comparar con la silueta de hoy; una
-   pastilla por botella; y una nota corta de qué foto es y qué no se vio. Los
-   textos en inglés, como la app. **Un archivo de unos 300 KB como mucho** (se
-   baja `fotos`): los pesados no abren en su iPhone. Se miran todas las hojas,
-   sin errores de JavaScript y sin desborde a los lados, antes de entregarla.
+   **El estándar de la lámina es UNO y no se rediseña** (Axel, 2027-01-01: "ya
+   habíamos definido cuál es el estándar de esa lámina de siluetas y lo estás
+   cambiando"). Es la de la undécima tanda, `estandar.html`, guardada fuera del
+   repo en la carpeta de láminas del proyecto (`barstock-laminas/estandar/`,
+   con `arma-lamina.py`: pone los datos en la plantilla y se detiene si algo
+   más que los datos cambió). Lo que lleva, y así se queda:
+   - Pantalla completa en el teléfono; abre en **Count**, en **New**.
+   - Cinco vistas, en este orden: **Count** (el panel de conteo, con el nivel
+     que se arrastra), **Product** (la ficha, con la botella RELLENA según su on
+     hand y su par), **Photo** (la foto real, y al lado la misma con el dibujo
+     encima: contorno azul, marcas verdes, renglones rosas, vidrio naranja),
+     **Bottom** (el fondo de cerca: foto, contorno y nivel casi vacío) y
+     **Numbers** (qué lee la misma altura hoy y con la nueva).
+   - El interruptor **Today / New**: Today es lo que está EN VIVO ese día.
+   - Una pastilla por botella, en el orden de las tandas; sin flechas, grupos ni
+     otros controles. Una nota corta. Los textos en inglés, como la app.
+   Si Axel pide algo de una lámina (otra botella, un dibujo corregido, juntar
+   varias), cambian los datos, no la lámina. Antes de entregarla se ponen lado a
+   lado las mismas botellas en ella y en el estándar, en las cinco vistas
+   (`compara.js` y `dif.py`): sólo puede cambiar el dibujo.
+   **Ligera**: unos 300 KB por tanda (se baja `fotos`); una con muchas botellas
+   va en UN solo archivo con el motor comprimido. Se miran todas las hojas, sin
+   errores de JavaScript y sin desborde a los lados.
    Se entrega como página PRIVADA (un artifact) y con el enlace. Si pide un
    cambio, se actualiza la misma página: un lote, un enlace.
 
