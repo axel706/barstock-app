@@ -2322,6 +2322,64 @@ lado del vidrio, se mide el lado libre y se refleja (E&J), y donde los tapa los 
 borde se busca renglón por renglón en el color (Belle Glos): nunca se deja la orilla del
 letrero como si fuera la de la botella.
 
+La tanda 34, rehechas también: Crown Royal, Red Label, Patrón, Cointreau, Kahlúa, Bluecoat,
+Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono no deja
+calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
+llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
+
+La tanda 34, rehechas también: Crown Royal, Red Label, Patrón, Cointreau, Kahlúa, Bluecoat,
+Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono no deja
+calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
+llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
+
+La tanda 34, rehechas también: Crown Royal, Red Label, Patrón, Cointreau, Kahlúa, Bluecoat,
+Disaronno, Lillet, Campari y Angel's Envy. Los letreros en relieve que el tono no deja
+calcar van con letras de un trazo sobre su sitio, no con barras (Bluecoat). Una forma que
+llevan varios productos no calca lo que cambia de uno a otro (el renglón bajo Crown Royal).
+
+La tanda 35: RumChata, Bacardí, Absolut, Malibu, Courvoisier, Michter's, Tullamore,
+Stateside, St-Germain, Nikka Coffey y Smith & Hook, rehechas también; y dos nuevas,
+Johnnie Walker Black Label (`black_label`) y Gold Label Reserve (`gold_label`), que
+llevaban la de Red Label: la regla las separa por el color, y Double Black y Blue siguen
+sin forma propia.
+
+La tanda 36: Caravella, Beefeater, Don Julio Reposado, 1800 Reposado, Seagram's 7, Toki,
+Milagro y Southern Comfort, rehechas también; y dos nuevas para que nadie lleve el nombre
+de otra: Seagram's VO (`seagrams_vo`), que usaba la del 7, y Nikka Pure Malt
+(`nikka_pure`), que usaba la de Coffey Malt. Antes de calcar un letrero, mirar qué
+productos comparten la forma.
+
+La tanda 37: Blanton's, Chambord, Glenlivet, Jose Cuervo, Don Julio Añejo, Skrewball,
+Macallan, Balvenie, Glenfiddich y Tamdhu, rehechas también. Chambord y Glenlivet ganan su
+vidrio de abajo (`base`), y Don Julio Añejo el fondo hundido (`hueco`).
+
+La tanda 38: Frangelico, Jim Beam, 360, Glengoyne, The Botanist, Dewar's, High West,
+Blade and Bow, WhistlePig y Romana, rehechas también. Glengoyne gana su vidrio de abajo
+(`base`), y el de Blade and Bow y WhistlePig se midió otra vez.
+Los lados rectos largos llevan puntos en medio: con sólo sus dos puntas la curva los
+abombaba (Frangelico, y 1800 Reposado, corregida aquí).
+
+La tanda 39: Don Julio Blanco, Grand Marnier, Jägermeister, Drambuie, Monkey Shoulder,
+Revivalist, Fireball, E&J, Boulard y Clase Azul Reposado, rehechas también; y una nueva,
+Clase Azul Plata (`clase_azul_plata`): es de vidrio transparente y usaba la pintada del
+Reposado. El sabor de E&J va en letras sin nombre porque la comparten Apple y VSOP.
+
+La tanda 40, la última de las 111 primeras: Oban, Cîroc, Chivas, Nolet's, Jura, Paddy, 2 Gingers,
+Bols, Montenegro, Buchanan's y Averna, rehechas también. La de Chivas es la botella nueva, más
+alta. El sabor de Cîroc va en letras sin nombre porque la comparten todos sus sabores. De las 111
+sólo queda Jacquin's, que espera una foto de frente.
+
+La tanda 41 no dibuja botellas nuevas: quita la luz de la foto de 69 de las 75 de las tandas 34 a
+40 (859 trazos; Axel, 2026-12-31, por Smith & Hook). Se quedaron igual Crown Royal, Jose Cuervo,
+1800, Jura, Montenegro y Chivas: lo suyo es vidrio tallado. Las de las tandas 17 a 27 no
+la llevan.
+
+La tanda 42 hace lo mismo con las 23 rehechas en las tandas 29 a 33 que llevaban esa luz (314
+trazos): Carlo Rossi, Elijah Craig, Maker's Mark, Browne, J. Lohr, Woodford, Dad's Hat, Meiomi,
+Lunazul, Baileys, Empress, Jameson, Captain Morgan, Buffalo Trace, Tanqueray, Belvedere, Basil
+Hayden, Jack Daniel's, Casamigos, E&J VS, Pimm's, St. Elder y Belle Glos. Con ésta ninguna
+silueta lleva la luz de su foto.
+
 **El vidrio grueso de la base** (Axel, 2026-12-30, con Eagle Rare: "the bottom
 part of the bottle is glass, so there's not even liquid on that bottom part…
 it should start above that line"; y "there's math behind that… our 30 % full
@@ -2349,16 +2407,22 @@ vidrio.
      de la tanda 24, `planteray`, por su domo;
      de la tanda 26, `northbound_rye`;
      de las rehechas, `knob_creek`;
-     de las rehechas, `jack_daniels`, por su cúpula.
+     de las rehechas, `jack_daniels`, por su cúpula;
+     de las rehechas, `patron`, `disaronno` y `angels_envy`;
+     de las rehechas, `patron`, `disaronno` y `angels_envy`;
+     de las rehechas, `patron`, `disaronno` y `angels_envy`;
+     de las rehechas, `courvoisier`, `stateside`, `st_germain`, y `gold_label`;
+     de la tanda 39, `monkey_shoulder`, `boulard`, `jager`, `revivalist` y `clase_azul_plata`;
+     de la tanda 40, `chivas` y `jura` (hueco).
    - Un vidrio de menos del 3 % del alto se queda como está: es menos que un
      paso del conteo (0.05).
    - NO SE PUEDE SABER con la foto que hay, así que siguen como estaban:
      licor y vidrio claros sin línea que se vea (`patron`, `beefeater`,
-     `v360`, `revivalist`, `stateside`, `nikka_coffey`), vidrio oscuro,
+     `v360`, `revivalist`), vidrio oscuro,
      opaco o esmerilado (`domaine_canton`, `don_julio`, `don_julio_blanco`, `don_julio_anejo`,
      `montenegro`, `grey_goose`, `belvedere`, `hendricks`, `nolets`,
      `milagro`), y las que la foto es de otra versión de la botella
-     (`chivas`, `courvoisier`, `disaronno`). Se resuelven con una foto suya
+     (`chivas`). Se resuelven con una foto suya
      del fondo.
    Prueba: `test-silueta-base`.
 
@@ -2387,7 +2451,8 @@ con `base`:
      `cakebread`, `butter`, `j_moreau`, `villa_brici`, `canal_grando`,
      `canyon_oaks_chardonnay`, `canyon_road_chardonnay`, `luccio`, `fleur_de_mer`,
      `san_angelo`, `french_blue`, `santa_margherita`, `wycliff` y `la_crema_rose`; y de los
-     licores, `basil_hayden` y `ej_vs`.
+     licores, `basil_hayden`, `ej_vs`, `bacardi`, `michters`, `nikka_coffey`,
+     `nikka_pure` y `don_julio`.
    - Los niveles guardados no se tocan. Prueba: `test-silueta-base`.
 
 **La botella por defecto** (`vodka`, y `generic`, que la copia) es desde el
@@ -2469,6 +2534,17 @@ grupo de `test-silueta-marcas`). Las reglas:
      chica. Lo que no se lee ni en la foto grande es lo único que queda fuera,
      y la nota lo dice. (Antes lo grabado, los dibujos sueltos y las firmas no
      iban: ya no es así.)
+   - **La luz de la foto NO se dibuja** (Axel, 2026-12-31, por Smith & Hook:
+     "estás haciendo que los reflejos de la foto sean parte del diseño de la
+     botella […] y eso está mal"). Ni reflejos ni brillos ni sombras ni lo que
+     el vidrio deforma: las rayas largas que corren pegadas a la orilla, las
+     del cuello liso, las manchas claras de los hombros, los destellos del pie
+     y los de la tapa. Son del estudio, no de la botella: con otra lámpara
+     estarían en otro lado. Sí va lo que es VIDRIO: aros, escalones, facetas,
+     estrías, marcos y letras en relieve, el hueco y el piso del fondo, la
+     raya del licor. Si hay duda, se mira otra foto de la misma botella: lo que
+     se mueve o desaparece era luz. El brillo de la app lo pone ella, igual en
+     todas. Lo tenue del punto siguiente es de la etiqueta, no del vidrio.
    - **Lo tenue se dibuja igual que lo demás** (Axel, la X de Triage Blood
      Orange: "Es muy tenue, pero está ahí"; "va a ir igual").
    - **Las letras y los logos grandes, a su tamaño real** y en su propia marca
@@ -2487,7 +2563,9 @@ CARPETA clave…` pinta el contorno y las marcas sobre la foto a la misma escala
 cosa que se ve, se comprueba que está dibujada, en su sitio, a su tamaño, con
 su inclinación y su curva; y que el nivel empieza ENCIMA del vidrio de la base
 (la raya naranja), no en el suelo. Lo que no cae se corrige y se vuelve a pintar. Esto
-va ANTES de la lámina: los fallos los encuentra quien dibuja, no Axel.
+va ANTES de la lámina: los fallos los encuentra quien dibuja, no Axel. Y al
+revés: cada raya dibujada se busca en la foto y se dice qué es. La que sólo
+puede llamarse "la luz" o "el reflejo" se quita.
 
 *6. Conectarla.* La regla del nombre en `BY_NAME` de `src/bottle-assign.js`,
 antes que las de la uva y las genéricas, con el nombre como está en su
@@ -2514,16 +2592,29 @@ python3 T/lamina/arma.py .       escribe lamina.html
 node T/lamina/revisa.js .        cada pantalla en WebKit, 440 de ancho, en hojas
 node T/lamina/revisa.js . 375 667    y en el teléfono chico
 ```
-   Lo que lleva, y así se queda: pantalla completa en el teléfono; cuatro vistas,
-   **Count** (el panel de conteo con la línea que se arrastra), **Product** (la
-   ficha) y **Photo** (la foto real, y al lado la misma con el dibujo encima),
-   y **Numbers** (en las de base de vidrio: qué lee la misma altura antes y
-   ahora);
-   el interruptor **Today / New** para comparar con la silueta de hoy; una
-   pastilla por botella; y una nota corta de qué foto es y qué no se vio. Los
-   textos en inglés, como la app. **Un archivo de unos 300 KB como mucho** (se
-   baja `fotos`): los pesados no abren en su iPhone. Se miran todas las hojas,
-   sin errores de JavaScript y sin desborde a los lados, antes de entregarla.
+   **El estándar de la lámina es UNO y no se rediseña** (Axel, 2027-01-01: "ya
+   habíamos definido cuál es el estándar de esa lámina de siluetas y lo estás
+   cambiando"). Es la de la undécima tanda, `estandar.html`, guardada fuera del
+   repo en la carpeta de láminas del proyecto (`barstock-laminas/estandar/`,
+   con `arma-lamina.py`: pone los datos en la plantilla y se detiene si algo
+   más que los datos cambió). Lo que lleva, y así se queda:
+   - Pantalla completa en el teléfono; abre en **Count**, en **New**.
+   - Cinco vistas, en este orden: **Count** (el panel de conteo, con el nivel
+     que se arrastra), **Product** (la ficha, con la botella RELLENA según su on
+     hand y su par), **Photo** (la foto real, y al lado la misma con el dibujo
+     encima: contorno azul, marcas verdes, renglones rosas, vidrio naranja),
+     **Bottom** (el fondo de cerca: foto, contorno y nivel casi vacío) y
+     **Numbers** (qué lee la misma altura hoy y con la nueva).
+   - El interruptor **Today / New**: Today es lo que está EN VIVO ese día.
+   - Una pastilla por botella, en el orden de las tandas; sin flechas, grupos ni
+     otros controles. Una nota corta. Los textos en inglés, como la app.
+   Si Axel pide algo de una lámina (otra botella, un dibujo corregido, juntar
+   varias), cambian los datos, no la lámina. Antes de entregarla se ponen lado a
+   lado las mismas botellas en ella y en el estándar, en las cinco vistas
+   (`compara.js` y `dif.py`): sólo puede cambiar el dibujo.
+   **Ligera**: unos 300 KB por tanda (se baja `fotos`); una con muchas botellas
+   va en UN solo archivo con el motor comprimido. Se miran todas las hojas, sin
+   errores de JavaScript y sin desborde a los lados.
    Se entrega como página PRIVADA (un artifact) y con el enlace. Si pide un
    cambio, se actualiza la misma página: un lote, un enlace.
 

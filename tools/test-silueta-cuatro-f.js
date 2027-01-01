@@ -43,9 +43,9 @@ new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))
 const B = window.BarStockBottleProfiles;
 const E = [
   ['basil_hayden', 'Basil Hayden', 3.81, 0.688],
-  ['skrewball', 'Skrewball', 3.37, 0.75],
-  ['malibu', 'Malibu', 3.51, 0.74],
-  ['dewars', "Dewar's", 4.09, 0.78]
+  ['skrewball', 'Skrewball', 3.468, 0.75],
+  ['malibu', 'Malibu', 3.489, 0.74],
+  ['dewars', "Dewar's", 4.151, 0.78]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');

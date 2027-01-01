@@ -42,12 +42,12 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['tullamore', 'Tullamore D.E.W.', 2.72, 0.75],
+  ['tullamore', 'Tullamore D.E.W.', 2.954, 0.75],
   ['elijah_craig', 'Elijah Craig', 2.581, 0.733],
   // El nombre que se ve cambio: la de 750 resulto otra botella (ver
   // test-silueta-cuatro-i) y esta es la de 1.75 L.
-  ['don_julio_blanco', 'Don Julio Blanco', 1.56, 0.65],
-  ['michters', "Michter's", 3.28, 0.63]
+  ['don_julio_blanco', 'Don Julio Blanco', 1.551, 0.65],
+  ['michters', "Michter's", 3.229, 0.63]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');
@@ -58,16 +58,13 @@ for (const [k, n, asp, yf] of E) {
     P && (P.asp + ' / ' + P.yFull));
 }
 
-console.log('\nTullamore, continua de la base al hombro');
+console.log('\nTullamore, de la foto de la tanda 35: el pie y el hombro apenas más anchos que el cuerpo');
 {
   const P = B.PROFILES.tullamore;
-  const tramo = P ? P.p.filter(([y]) => y > 0.07 && y < 0.62) : [];
-  const pasos = [];
-  for (let i = 1; i < tramo.length; i++) pasos.push(tramo[i][1] - tramo[i - 1][1]);
-  const max = pasos.length ? Math.max(...pasos) : NaN, min = pasos.length ? Math.min(...pasos) : NaN;
-  prueba('el radio solo baja hacia el hombro', tramo.length > 10 && max < 0, max && max.toFixed(4));
-  // Medida tal cual, la foto daba pasos de -.03 a +.02.
-  prueba('sin ondas: todos los pasos iguales', tramo.length > 10 && max - min < 0.002, min.toFixed(4) + ' … ' + max.toFixed(4));
+  const rt = (y) => P ? B.radiusAt('tullamore', y) : NaN;
+  const cuerpo = Array.from({ length: 41 }, (_, i) => rt(0.15 + i * 0.01));
+  const max = Math.max(...cuerpo), min = Math.min(...cuerpo);
+  prueba('el cuerpo es recto, entre el pie y el hombro', rt(0.08) > max && rt(0.64) > min && max - min < 0.012, min.toFixed(3) + ' … ' + max.toFixed(3));
 }
 
 console.log('\ncada una conserva lo suyo');

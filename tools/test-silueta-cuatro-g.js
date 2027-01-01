@@ -42,8 +42,8 @@ const B = window.BarStockBottleProfiles;
 const E = [
   ['bulleit', 'Bulleit', 2.43, 0.742],
   ['buffalo_trace', 'Buffalo Trace', 2.959, 0.697],
-  ['bols', 'Bols', 3.55, 0.69],
-  ['bacardi', 'Bacardí', 4.13, 0.71]
+  ['bols', 'Bols', 3.475, 0.69],
+  ['bacardi', 'Bacardí', 4.165, 0.71]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');
@@ -64,7 +64,7 @@ prueba('Bols: campana, ancha abajo y en cono hasta el cuello', r('bols', 0.25) >
   [0.25, 0.45, 0.6].map(y => r('bols', y).toFixed(2)).join(' '));
 // Al 5 % y no mas abajo: por debajo ya es el talon redondeado del vidrio.
 // Con la sombra, la base salia mas ancha que el cuerpo (.94 contra .92).
-prueba('Bacardi: sin el ensanche de la sombra en la base', r('bacardi', 0.05) <= r('bacardi', 0.5) + 0.005,
+prueba('Bacardi: el pie de vidrio apenas se abre (tres centésimas, como en la foto)', r('bacardi', 0.05) - r('bacardi', 0.5) < 0.035,
   r('bacardi', 0.05).toFixed(3) + ' vs ' + r('bacardi', 0.5).toFixed(3));
 prueba('Bacardi: recta y alta, hombro del 64 % al 73 %', r('bacardi', 0.62) > 0.96 && r('bacardi', 0.74) < 0.42,
   r('bacardi', 0.62).toFixed(2) + ' → ' + r('bacardi', 0.74).toFixed(2));

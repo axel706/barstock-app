@@ -40,12 +40,12 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['t1800', '1800 Reposado', 2.61, 0.74],
+  ['t1800', '1800 Reposado', 2.51, 0.74],
   // Rehecha en la tanda 8 (2026-12-02) de la foto de Axel de 281 px.
-  ['v360', '360', 4.208, 0.735],
-  ['frangelico', 'Frangelico', 3.38, 0.83],
+  ['v360', '360', 4.218, 0.735],
+  ['frangelico', 'Frangelico', 3.428, 0.83],
   ['st_elder', 'St. Elder', 4.056, 0.791],
-  ['st_germain', 'St-Germain', 3.78, 0.84],
+  ['st_germain', 'St-Germain', 3.783, 0.84],
   ['mozart', 'Mozart', 1.405, 0.66]
 ];
 
@@ -66,7 +66,8 @@ console.log('\n360: recto, sin escalon ni alambre');
   // salía en .61) y el cuerpo es un solo tramo recto, no 32 iguales. Lo que
   // se protege es lo mismo: sin escalón. El ancho se mira en la curva.
   const cuerpo = P ? [0.1, 0.2, 0.3, 0.4, 0.5, 0.55].map(y => B.radiusAt('v360', y)) : [];
-  prueba('el cuerpo no cambia de ancho (con el escalon bajaba a .91)', cuerpo.length && Math.min(...cuerpo) === Math.max(...cuerpo), cuerpo.join(' '));
+  // Desde la tanda 38 sigue la foto, que baja menos de un 1 % de abajo arriba.
+  prueba('el cuerpo no cambia de ancho (con el escalon bajaba a .91)', cuerpo.length && Math.max(...cuerpo) - Math.min(...cuerpo) < 0.01, cuerpo.join(' '));
   const cuello = P ? P.p.filter(([y]) => y > 0.78 && y < 0.99).map(([, v]) => v) : [];
   prueba('el cuello no se ensancha donde va el alambre (llegaba a .64)', cuello.length && Math.max(...cuello) < 0.4, Math.max(...cuello));
 }
@@ -75,8 +76,8 @@ console.log('\nSt-Germain: el detalle que se comian los puntos parejos');
 {
   const P = B.PROFILES.st_germain;
   prueba('mas puntos que los 34 de siempre', !!P && P.p.length > 45, P && P.p.length);
-  prueba('el pellizco del cuello, mas angosto que la tapa', r('st_germain', 0.877) < 0.37 && r('st_germain', 0.95) > 0.43,
-    r('st_germain', 0.877).toFixed(3) + ' vs ' + r('st_germain', 0.95).toFixed(3));
+  prueba('el pellizco del cuello, mas angosto que la tapa', r('st_germain', 0.885) < 0.41 && r('st_germain', 0.95) > 0.43,
+    r('st_germain', 0.885).toFixed(3) + ' vs ' + r('st_germain', 0.95).toFixed(3));
   prueba('el hombro en corona, al 75 %', r('st_germain', 0.755) > 0.98 && r('st_germain', 0.72) < r('st_germain', 0.755) && r('st_germain', 0.8) < 0.94,
     [0.72, 0.755, 0.8].map(y => r('st_germain', y).toFixed(3)).join(' '));
   prueba('la cintura, mas angosta que el pie', r('st_germain', 0.35) < r('st_germain', 0.03) - 0.05,

@@ -19,7 +19,7 @@
  * Lo que se protege:
  *
  *   1. Existen, con su nombre, en el selector, válidas.
- *   2. Disaronno es la de la foto entera: 2.06, con el tapón cuadrado más
+ *   2. Disaronno es la de la foto entera: 2.043, con el tapón cuadrado más
  *      ancho que el cuello, y no la chata de la foto cortada.
  *   3. Jameson con su pie: en la foto grande de la tanda 31 el pie es un anillo más
  *      ancho por los dos lados, no un borde comido, y de ahí al hombro sube sin ondas.
@@ -44,9 +44,9 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['chivas', 'Chivas Regal', 2.67, 0.75],
+  ['chivas', 'Chivas Regal', 3.16, 0.75],
   ['empress', 'Empress 1908', 3.283, 0.726],
-  ['disaronno', 'Disaronno', 2.06, 0.72],
+  ['disaronno', 'Disaronno', 2.043, 0.72],
   ['jameson', 'Jameson', 3.802, 0.7]
 ];
 
@@ -79,8 +79,9 @@ console.log('\nJameson: el pie ancho y el cuerpo continuo hasta el hombro');
 }
 
 console.log('\ncada una conserva lo suyo');
-prueba('Chivas: hombro redondo del 48 % al 64 %', r('chivas', 0.46) > 0.98 && r('chivas', 0.58) < 0.85 && r('chivas', 0.66) < 0.47,
-  [0.46, 0.58, 0.66].map(y => r('chivas', y).toFixed(2)).join(' '));
+// Desde la tanda 40, la botella nueva: más alta y con el hombro más arriba.
+prueba('Chivas: hombro redondo del 53 % al 66 %', r('chivas', 0.5) > 0.98 && r('chivas', 0.62) < 0.8 && r('chivas', 0.68) < 0.5,
+  [0.5, 0.62, 0.68].map(y => r('chivas', y).toFixed(2)).join(' '));
 prueba('Empress: recta, hombro corto del 67 % al 73 %', r('empress', 0.3) > 0.97 && r('empress', 0.66) > 0.95 && r('empress', 0.75) < 0.4,
   [0.3, 0.66, 0.75].map(y => r('empress', y).toFixed(2)).join(' '));
 

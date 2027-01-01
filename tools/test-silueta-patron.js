@@ -38,7 +38,7 @@ prueba('clave patron', !!P);
 prueba('se llama Patrón', !!P && P.name === 'Patrón', P && P.name);
 prueba('sale en el selector', B.pickable().includes(K));
 prueba('perfil valido', !!P && B.isValidProfile(P));
-prueba('esbeltez medida, 1.72', !!P && P.asp === 1.72, P && P.asp);
+prueba('esbeltez medida, 1.726', !!P && P.asp === 1.726, P && P.asp);
 
 console.log('\nconserva su forma');
 if (P) {

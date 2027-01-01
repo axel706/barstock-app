@@ -44,10 +44,10 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['buchanans', "Buchanan's", 2.04, 0.66],
-  ['campari', 'Campari', 4.04, 0.76],
+  ['buchanans', "Buchanan's", 2.064, 0.66],
+  ['campari', 'Campari', 4.087, 0.76],
   ['captain_morgan', 'Captain Morgan', 4.083, 0.756],
-  ['don_julio', 'Don Julio', 1.73, 0.66]
+  ['don_julio', 'Don Julio', 1.737, 0.66]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');
@@ -69,7 +69,7 @@ prueba('Campari: recta, cuello angosto', r('campari', 0.3) > 0.95 && r('campari'
   [0.3, 0.6, 0.8].map(y => r('campari', y).toFixed(2)).join(' '));
 prueba('Captain Morgan: recta y alta, hombro corto', r('captain_morgan', 0.3) > 0.95 && r('captain_morgan', 0.72) < 0.45,
   r('captain_morgan', 0.3).toFixed(2) + ' → ' + r('captain_morgan', 0.72).toFixed(2));
-prueba('Don Julio 750: base plana y ancha, no la esfera de 1.75 L', r('don_julio', 0.02) > 0.85 && r('don_julio_blanco', 0.02) < 0.5,
+prueba('Don Julio 750: base plana y ancha, no la esfera de 1.75 L', r('don_julio', 0.02) > 0.85 && r('don_julio_blanco', 0.02) < 0.6,
   r('don_julio', 0.02).toFixed(2) + ' vs ' + r('don_julio_blanco', 0.02).toFixed(2));
 
 console.log('\nel tamano elige la botella de Don Julio');

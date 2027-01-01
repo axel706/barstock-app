@@ -88,6 +88,7 @@
     [/\baperol\b/i,                              'aperol'],
     // Tambien medida aparte, y por la misma razon: por la categoria
     // caeria en la de vodka, y esta tiene cintura y tapon esferico.
+    [/\bclase\s*azul\b[\s\S]*\b(plata|silver|blanco)\b/i, 'clase_azul_plata'],
     [/\bclase\s*azul\b/i,                         'clase_azul'],
     // Solo el Añejo: no se ha medido si el Blanco y el Reposado usan la
     // misma botella, y una forma sin medir es un numero falso con buena
@@ -138,8 +139,11 @@
     [/\boban\b/i,                                   'oban'],
     [/\bboulard\b(?![\s\S]*\bxo\b)/i,              'boulard'],
     // Red Label, Dad's Hat y Balvenie caian en la de whiskey; Cointreau en
-    // liqueur_slim. De Johnnie Walker solo el Red Label, que es el que se
-    // midio: Black, Blue y los demas no se han comprobado.
+    // liqueur_slim. De Johnnie Walker, el Red, el Black de 12 y el Gold
+    // Reserve, cada uno con su etiqueta: Double Black, Blue y los demas no se
+    // han medido.
+    [/\b(?:johnnie\s*walker|jw)\b(?![\s\S]*\bdouble\b)[\s\S]*\bblack\b/i, 'black_label'],
+    [/\b(?:johnnie\s*walker|jw)\b[\s\S]*\bgold\b/i, 'gold_label'],
     [/\bjohnnie\s*walker\b[\s\S]*\bred\b|\bred\s*label\b/i, 'red_label'],
     [/\bdad'?s\s*hat\b/i,                          'dads_hat'],
     [/\bcointreau\b/i,                              'cointreau'],
@@ -150,6 +154,7 @@
     // cuadrada y chica). De WhistlePig, el 10: el 12, el 15 y PiggyBack
     // no se han comprobado. Los Ciroc de sabor comparten botella.
     [/\bnikka\b(?=[\s\S]*\bcoffey\b)(?![\s\S]*\b(gin|vodka)\b)/i, 'nikka_coffey'],
+    [/\bnikka\b[\s\S]*\b(taketsuru|pure\s*malt)\b/i, 'nikka_pure'],
     [/\bgrey\s*goose\b/i,                          'grey_goose'],
     [/\bc[iî]roc\b/i,                               'ciroc'],
     [/\bwhistle\s*pig\b(?=[\s\S]*\b10\b)/i,       'whistlepig'],
@@ -229,6 +234,7 @@
     [/\bmilagro\b(?![\s\S]*\b(select|barrel)\b)/i,  'milagro'],
     [/\bromana\b/i,                                'romana'],
     [/\bseagram['’]?s?\s*(7|seven)\b/i,            'seagrams7'],
+    [/\bseagram['’]?s?\s*v\.?\s?o\b/i,            'seagrams_vo'],
     [/\btamdhu\b/i,                                'tamdhu'],
     // "Stateside Vodka Soda Orange" es una lata: sin forma, como siempre.
     [/\bstateside\b(?![\s\S]*\b(soda|seltzer|can)\b)/i, 'stateside'],

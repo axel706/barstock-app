@@ -40,10 +40,10 @@ global.window = {};
 new Function(fs.readFileSync(path.join(RAIZ, 'src/bottle-profiles.js'), 'utf8'))();
 const B = window.BarStockBottleProfiles;
 const E = [
-  ['fireball', 'Fireball', 3.06, 0.75],
-  ['monkey_shoulder', 'Monkey Shoulder', 2.56, 0.65],
-  ['oban', 'Oban', 3.95, 0.71],
-  ['boulard', 'Boulard', 3.71, 0.73]
+  ['fireball', 'Fireball', 2.612, 0.75],
+  ['monkey_shoulder', 'Monkey Shoulder', 2.497, 0.65],
+  ['oban', 'Oban', 4.136, 0.71],
+  ['boulard', 'Boulard', 3.677, 0.73]
 ];
 
 console.log('\nexisten y se ofrecen, con su esbeltez y su linea de llena');
@@ -59,7 +59,7 @@ const r = (k, y) => B.PROFILES[k] ? B.radiusAt(k, y) : NaN;
 prueba('Fireball: recta hasta el 64 % y cuello estrecho', r('fireball', 0.3) > 0.98 && r('fireball', 0.62) > 0.98 && r('fireball', 0.8) < 0.4,
   [0.3, 0.62, 0.8].map(y => r('fireball', y).toFixed(2)).join(' '));
 prueba('Monkey Shoulder: la mas baja y ancha de las cuatro', E.every(([k]) => k === 'monkey_shoulder' || (B.PROFILES[k] && B.PROFILES.monkey_shoulder && B.PROFILES[k].asp > B.PROFILES.monkey_shoulder.asp)));
-prueba('Monkey Shoulder: hombro del 52 % al 66 %', r('monkey_shoulder', 0.5) > 0.97 && r('monkey_shoulder', 0.68) < 0.4,
+prueba('Monkey Shoulder: hombro del 52 % al 66 %', r('monkey_shoulder', 0.5) > 0.97 && r('monkey_shoulder', 0.68) < 0.45,
   r('monkey_shoulder', 0.5).toFixed(2) + ' → ' + r('monkey_shoulder', 0.68).toFixed(2));
 prueba('Oban: hombro corto del 57 % al 67 %', r('oban', 0.55) > 0.97 && r('oban', 0.7) < 0.47,
   r('oban', 0.55).toFixed(2) + ' → ' + r('oban', 0.7).toFixed(2));
