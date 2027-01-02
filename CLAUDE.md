@@ -4769,7 +4769,8 @@ TripleSeat, Jockey es 15362, con su hoja desde el 2026-12-12); (6) gente, opcion
 **Las cuentas ya están**, sin pantalla: `src/alta-locacion.js`
 (`BarStockAlta`). Sólo AÑADE (un insert de lo que no está por nombre;
 "Load master" reemplaza el inventario entero), on_hand y par a 0 (Axel:
-"empezar sin pares"), y **el código nunca se copia de otra locación**: el
+"empezar sin pares"), y **el código nunca se pone solo**: se propone desde
+el 2027-01-01 (abajo, "El código, propuesto"); el
 vendor sale del código con las reglas de ESTA locación (`inferVendor`);
 de las otras (Crown, Will's & Bill's, leídas paginadas y comprobadas
 contra el total) sólo se PROPONE vendor (sin código), precio, categoría y
@@ -4822,6 +4823,20 @@ letras del principio, que las reglas no reconocen, TODOS con el mismo
 vendor puesto a mano → propone la regla; uno distinto lo impide; "Yes"
 la añade a las de la locación (`replaceMappings`, sin perder las demás).
 Prueba: `test-alta-tabla`.
+
+**El código, propuesto** (Axel, 2027-01-01: "No sugiere los codigos. Y
+deberia"; `alta.codigoPara`). El código es del VENDOR: sólo se propone el
+del que está puesto o propuesto. Primero el de otra locación con el mismo
+nombre (dos distintos, ninguno; uno de letras, como se escriba aquí: ST →
+STN). Luego el número de las facturas (`alta.leerFacturas`): el código de
+artículo de PLCB y de Fine Wine ES el de LOOP con ceros delante (155 de 160
+enlazados de Crown y W&B), y el producto de MarginEdge tiene que llamarse
+igual. **PLCB factura lo de TODOS los vendors**: seis cifras o más son
+pedidos especiales de Southern, Breakthru y Wine Merchant, así que sin
+vendor sólo se propone uno de cuatro cifras o menos de PLCB, y con él LOOP.
+"Use" y "Use the suggestions" pasan por `alta.usar` (el código por su
+función y después lo demás). Jockey ese día: 52 de sus 133 sin código.
+Pruebas: `test-alta-locacion` (2b), `test-alta-telefono` (3a), `test-alta-tabla` (1b).
 
 **Paso 3, quién firma y los correos** (2026-12-02): lo mismo que Settings
 › Sender y Recipients. "Signed by" (nombre, título, correo y teléfono de

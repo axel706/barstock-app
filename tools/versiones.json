@@ -12,8 +12,8 @@
   "h": "8813d604dd8b5889"
  },
  "src/alta-locacion.js": {
-  "v": "alt12",
-  "h": "7fd9e6dc03246ff5"
+  "v": "alt13",
+  "h": "e163243535a28e06"
  },
  "src/apariencia.js": {
   "v": "3",
@@ -168,8 +168,8 @@
   "h": "2dadc126159a4688"
  },
  "src/desk-alta.js": {
-  "v": "dal16",
-  "h": "86ca38c3e0a77425"
+  "v": "dal17",
+  "h": "3ddec25e159f5dc3"
  },
  "src/desk-botella.js": {
   "v": "dkb1",
@@ -496,8 +496,8 @@
   "h": "ed80327db07eeffc"
  },
  "src/mobile-alta.js": {
-  "v": "mal10",
-  "h": "2e11847a930dcd2c"
+  "v": "mal11",
+  "h": "c06033e10da64731"
  },
  "src/mobile-bartenders.js": {
   "v": "mbt15",

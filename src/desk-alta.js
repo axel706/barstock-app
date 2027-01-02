@@ -55,6 +55,7 @@
 
   // Paso 2 (la tabla A, lámina "step 1 and step 2").
   let _idx = null, _idxError = '';   // lo de las otras locaciones, por nombre
+  let _fac = null, _facError = '';   // los números de LOOP de las facturas
   let _orden = null;      // el orden de las filas, fijo mientras se edita
   let _listosAl = null;   // los que ya estaban listos al entrar (abajo)
   let _verListos = false, _anadir = null, _sel = new Set(), _descartados = [];
@@ -137,7 +138,7 @@
   const botella = (ml) => A().botella(ml);
   const categorias = () => A().categorias();
   const listaVendors = () => A().nombresVendors(_vend);
-  const sugDe = (r) => A().sugerencias(r, _idx);
+  const sugDe = (r) => A().sugerencias(r, _idx, _fac);
   function ordenar() {
     const m = master();
     const listo = (r) => !A().faltan(r).length;
@@ -147,6 +148,7 @@
   async function cargarIndice() {
     if (_idx || _idxError === 'leyendo') return;
     _idxError = 'leyendo';
+    A().leerFacturas().then(f => { _fac = f; _facError = ''; }).catch(e => { _facError = String((e && e.message) || e); }).then(pintar);
     try { _idx = A().indice(await A().leerOtras()); _idxError = ''; }
     catch (e) { _idx = new Map(); _idxError = String((e && e.message) || e); }
     pintar();
@@ -154,7 +156,7 @@
   const filaDe = (nombre) => master().find(r => r.item === nombre);
 
   function filaHtml(r) {
-    const { sug, de } = sugDe(r);
+    const { sug, de, deCodigo } = sugDe(r);
     const falta = A().faltan(r);
     const am = (k) => falta.includes(k) && sug[k] == null ? ' alz-vac' : '';
     const vs = listaVendors();
@@ -175,7 +177,7 @@
       <div class="alt-f${falta.length ? '' : ' listo'}" data-n="${esc(r.item)}">
         <input type="checkbox" class="alt-sel" aria-label="Select ${esc(r.item)}"${_sel.has(r.item) ? ' checked' : ''}>
         <span class="alt-nm"><b>${esc(r.item)}</b>${nota ? `<small>${esc(nota)}</small>` : ''}</span>
-        <input class="alz-in${am('code')}" data-c="code" value="${esc(r.code || '')}" placeholder="Code" aria-label="Code">
+        <input class="alz-in${am('code')}${sug.code ? ' sug' : ''}" data-c="code" value="${esc(r.code || '')}" placeholder="${esc(sug.code || 'Code')}"${sug.code ? ` title="Suggested ${esc(deCodigo || 'from your other locations')}"` : ''} aria-label="Code">
         <select class="alz-in${am('vendor')}${sug.vendor ? ' sug' : ''}" data-c="vendor" aria-label="Vendor">${vOps}</select>
         <input class="alz-in${am('value')}${sug.value ? ' sug' : ''}" data-c="value" inputmode="decimal" value="${r.value ? esc(r.value) : ''}" placeholder="${sug.value ? '$' + esc(Number(sug.value).toFixed(2)) : 'Price'}" aria-label="Price">
         <select class="alz-in${am('category')}${sug.category ? ' sug' : ''}" data-c="category" aria-label="Category">${cOps}</select>
@@ -215,7 +217,7 @@
     const conSug = m.filter(r => Object.keys(sugDe(r).sug).length).length;
     const ap = A().aprender(m, _descartados)[0];
     const head = `
-      <p class="alz-exp">${m.length ? '' : 'First the names: paste them, or upload the master (the name column is enough). Then fill the table below. '}<b>Vendor comes from the code</b> with ${esc(l)}'s rules from step 1; price, category and bottle are <span class="alt-sugtxt">suggested</span> from the same name in your other locations. <b>Par is this restaurant's own</b>: write it here, it is never suggested. Each change is saved as you go.</p>`;
+      <p class="alz-exp">${m.length ? '' : 'First the names: paste them, or upload the master (the name column is enough). Then fill the table below. '}<b>Vendor comes from the code</b> with ${esc(l)}'s rules from step 1; code, price, category and bottle are <span class="alt-sugtxt">suggested</span> from the same name in your other locations, and the code also from the invoices. <b>Par is this restaurant's own</b>: write it here, it is never suggested. Each change is saved as you go.</p>`;
     if (!m.length) return head + cajaAnadir() + `<div class="alz-pie"><span class="alz-est">No products yet</span>${pieBotones()}</div>`;
     const sel = _sel.size;
     return head + `
@@ -224,6 +226,7 @@
         <b>${m.length} products · <em>${faltanN} to finish</em></b>
         ${_aviso ? `<span class="alt-aviso">${esc(_aviso)}</span>` : ''}
         ${_idxError && _idxError !== 'leyendo' ? `<span class="alt-err">Could not read your other locations: ${esc(_idxError)}</span>` : ''}
+        ${_facError ? `<span class="alt-err">Could not read the invoices for the codes: ${esc(_facError)}</span>` : ''}
         <span class="alt-acc">
           ${abrirAnadir ? '' : '<button type="button" class="alz-chip" data-alt="mas">+ Add more names</button>'}
           ${conSug ? `<button type="button" class="alz-chip" data-alt="aceptar">Accept ${conSug} suggestion${conSug === 1 ? '' : 's'}</button>` : ''}
@@ -265,7 +268,7 @@
   function aceptarTodo() {
     const t = master().map(r => {
       const { sug } = sugDe(r);
-      return Object.keys(sug).length ? () => A().guardarCampos(r, sug) : null;
+      return Object.keys(sug).length ? () => A().usar(r, sug) : null;
     }).filter(Boolean);
     return variasFilas(t, 'Accepting');
   }
@@ -345,7 +348,7 @@
       const ck = f.querySelector('.alt-sel');
       if (ck) ck.onchange = () => { if (ck.checked) _sel.add(r.item); else _sel.delete(r.item); pintar(); };
       const u = f.querySelector('[data-usar]');
-      if (u) u.onclick = () => { const { sug } = sugDe(r); enFila(async () => { await A().guardarCampos(r, sug); guardado(); }); };
+      if (u) u.onclick = () => { const { sug } = sugDe(r); enFila(async () => { await A().usar(r, sug); guardado(); }); };
       f.querySelectorAll('[data-c]').forEach(el => {
         const c = el.dataset.c;
         el.onchange = () => guardarCampo(r, c, el.value);

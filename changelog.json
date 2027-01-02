@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-211500",
+    "items": [
+      "Setup suggests each product’s code, with its vendor",
+      "From your other locations or from the invoices"
+    ]
+  },
+  {
     "build": "20270101-203900",
     "items": [
       "Settings: turn Orders off for a place that orders by hand",
@@ -217,14 +224,6 @@
       "Own bottle shapes: Carolans, Rumple Minze, Planteray",
       "Stoli Blueberi, Ohranj and Vanil, Baileys Chocolate",
       "Also Revivalist Garden, Brancaia, Buttershots, Peach"
-    ]
-  },
-  {
-    "build": "20261231-014900",
-    "items": [
-      "Own bottle shapes: Midori, Goslings, both Martini & Rossi",
-      "Amaro Nonino, Canadian Club 15, Wycliff",
-      "Also Saint Cosme and Resurgent"
     ]
   }
 ]

@@ -11,12 +11,13 @@
 //   - Borrar algo. "Load master" (index.html, loadMasterFile) REEMPLAZA el
 //     inventario entero; el alta sólo AÑADE lo que no está (por nombre).
 //   - Escribir on_hand: empieza en 0 y lo escribe el primer conteo.
-//   - Copiar el CÓDIGO de otra locación: cada una tiene los suyos (Axel:
-//     "cada locación puede tener códigos numéricos distintos o poner
-//     southern como STN en lugar de ST"). El vendor sale del código con
-//     las reglas de ESTA locación (Settings › Vendor codes, inferVendor);
-//     de las otras sólo se propone lo que es del producto: vendor si no
-//     hay código, precio, categoría y botella.
+//   - Poner SOLO el CÓDIGO de otra locación: cada una tiene los suyos
+//     (Axel: "cada locación puede tener códigos numéricos distintos o
+//     poner southern como STN en lugar de ST"). Desde el 2027-01-01 se
+//     PROPONE ("No sugiere los codigos. Y deberia"), con las letras de
+//     esta locación y sólo del mismo vendor: `codigoPara`, abajo. El
+//     vendor sale del código con las reglas de ESTA locación (Settings ›
+//     Vendor codes, inferVendor).
 //   - Proponer el par: Jockey empieza sin pares (Axel).
 //   - Leer a medias: PostgREST corta en 1000 filas en silencio, así que
 //     lo de las otras locaciones se pagina y se comprueba contra el total.
@@ -100,6 +101,8 @@
         category: masComun(rs.map(r => r.category || '')),
         bottleSizeMl: masComun(rs.map(r => num(r.bottle_size_ml))),
         bottleShape: masComun(rs.map(r => r.bottle_shape || '')),
+        // El código, con su vendor: es de él, no del producto.
+        codigos: rs.map(r => ({ c: String(r.code || '').trim(), v: String(r.vendor || '').trim().toUpperCase() })).filter(x => x.c),
         de: [...new Set(rs.map(r => r._loc).filter(Boolean))]
       });
     });
@@ -185,7 +188,7 @@
       let esperados = null, leidas = 0;
       for (let p = 0; p < 40; p++) {
         const r = await fetch(`${url}/rest/v1/inventory_items?location_id=eq.${l.id}` +
-          `&select=item_name,vendor,value,category,bottle_size_ml,bottle_shape&order=item_name.asc&limit=${PAGINA}&offset=${p * PAGINA}`,
+          `&select=item_name,code,vendor,value,category,bottle_size_ml,bottle_shape&order=item_name.asc&limit=${PAGINA}&offset=${p * PAGINA}`,
           { headers: H(key, { Prefer: 'count=exact' }) });
         if (!r.ok) throw new Error('inventory_items (' + l.name + ') answered ' + r.status + ': ' + (await r.text()));
         if (esperados === null) {
@@ -202,6 +205,49 @@
       }
     }
     return filas;
+  }
+
+  // ── El número de las facturas (Axel, 2027-01-01) ────────────────────
+  // Lo que MarginEdge llama código del artículo en una factura de PLCB o
+  // de Fine Wine & Good Spirits ES el número de LOOP, con ceros delante
+  // (000009740): medido con lo enlazado de Crown y Will's & Bill's, 155 de
+  // 160. El producto de MarginEdge tiene que llamarse IGUAL que el del
+  // inventario; un parecido daría el número de otra botella.
+  // Por nombre: [{ c, mia, plcb, n, ult }], lo de aquí y lo de las otras.
+  async function leerFacturas() {
+    const { account, loc } = cfg();
+    const R = window.BarStockRest;
+    if (!R) throw new Error('The app is not fully loaded yet.');
+    const locs = await R.leerTodo(`locations?account_id=eq.${encodeURIComponent(account)}&select=id,name&order=id.asc`);
+    const out = new Map();
+    for (const l of locs) {
+      const lineas = await R.leerTodo(`marginedge_invoice_lines?location_id=eq.${l.id}` +
+        '&or=(vendor_name.ilike.*liquor*control*,vendor_name.ilike.fine*wine*)&vendor_item_code=not.is.null' +
+        '&select=product_id,vendor_item_code,vendor_name,invoice_date&order=order_id.asc,line_no.asc');
+      const por = new Map();
+      lineas.forEach(x => {
+        const c = String(x.vendor_item_code || '').trim();
+        if (!/^\d+$/.test(c) || !x.product_id) return;
+        const k = x.product_id + '|' + c.replace(/^0+/, '');
+        const y = por.get(k) || { id: String(x.product_id), c: c.replace(/^0+/, ''), mia: l.name === loc, plcb: false, n: 0, ult: '' };
+        y.n++;
+        if (/control/i.test(x.vendor_name || '')) y.plcb = true;
+        if (String(x.invoice_date || '') > y.ult) y.ult = String(x.invoice_date || '');
+        por.set(k, y);
+      });
+      const ids = [...new Set([...por.values()].map(y => y.id))], nombres = new Map();
+      for (let i = 0; i < ids.length; i += 100) {
+        (await R.leerTodo(`marginedge_products?location_id=eq.${l.id}&product_id=in.(${ids.slice(i, i + 100).map(x => encodeURIComponent(x)).join(',')})&select=product_id,name&order=product_id.asc`))
+          .forEach(p => nombres.set(String(p.product_id), norm(p.name)));
+      }
+      por.forEach(y => {
+        const k = nombres.get(y.id);
+        if (!k || !y.c) return;
+        if (!out.has(k)) out.set(k, []);
+        out.get(k).push(y);
+      });
+    }
+    return out;
   }
 
   // Añadir: UN insert con lo nuevo, on_hand y par a 0. Antes vuelve a
@@ -564,13 +610,71 @@
     const de = (vend && vend.length) ? vend.map(v => v.vendor) : (typeof window.getActiveVendors === 'function' ? window.getActiveVendors() : []);
     return [...new Set(de.filter(v => v && v !== 'UNKNOWN'))];
   }
-  // Lo que se propone para un producto, sólo en lo que tiene vacío.
-  function sugerencias(r, idx) {
-    if (!idx) return { sug: {}, de: [] };
+  // ── El código que se propone (Axel, 2027-01-01) ─────────────────────
+  // El código es del VENDOR: sólo se propone el de quien ya está puesto (o
+  // propuesto) en el producto.
+  //   1. El de otra locación con el mismo nombre y el mismo vendor. Dos
+  //      distintos: ninguno. Uno de letras (ST, NVO) es el prefijo del
+  //      vendor: si aquí se escribe de otra manera (STN), el de aquí.
+  //   2. El número de las facturas de LOOP, las de aquí primero.
+  // Sin vendor por ningún lado, la factura propone también el vendor, y
+  // ahí se afina: PLCB factura LO DE TODOS los vendors. Los números de
+  // seis cifras o más son pedidos especiales de Southern, Breakthru y Wine
+  // Merchant (en Crown y Will's & Bill's, 58 de 64); los de cuatro o menos,
+  // en una factura de PLCB, de LOOP (74 de 77). Lo de en medio y lo que
+  // aquí también entró como especial no se propone.
+  const deLetras = (c) => /^[A-Z]+$/i.test(c);
+  const infiere = (c) => (typeof window.inferVendor === 'function' ? window.inferVendor(c) : 'UNKNOWN') || 'UNKNOWN';
+  function comoAqui(c, vendor) {
+    const v = infiere(c);
+    if (v === vendor) return c;
+    const mios = (window.__vendorMappings || []).filter(m => String(m.vendor || '').trim().toUpperCase() === vendor && String(m.search_term || '').trim());
+    if (deLetras(c) && mios.length) return String(mios[0].search_term).trim().toUpperCase();
+    return v === 'UNKNOWN' ? c : null;
+  }
+  function codigoPara(vendor, s, fac) {
+    const v = vendor && vendor !== 'UNKNOWN' ? vendor : '';
+    if (v && s) {
+      const cs = [...new Set(s.codigos.filter(x => x.v === v).map(x => comoAqui(x.c, v)).filter(Boolean))];
+      if (cs.length === 1) return { code: cs[0], de: '' };
+      if (cs.length > 1) return null;
+    }
+    const todas = fac || [];
+    const mias = todas.filter(x => x.mia), otras = todas.filter(x => !x.mia);
+    const loop = infiere('1111');
+    if (v ? v !== loop : loop === 'UNKNOWN') return null;
+    const especial = (x) => x.c.length > 5;
+    if (!v && mias.some(especial)) return null;
+    const vale = (x) => (v ? true : x.plcb && x.c.length <= 4);
+    // El más corto de lo normal antes que un especial; luego el que más se
+    // repite y el último que entró.
+    const mejor = (l) => l.filter(vale).sort((a, b) => (especial(a) - especial(b)) || (b.n - a.n) || (a.ult < b.ult ? 1 : -1))[0];
+    const a = mejor(mias), x = a || mejor(otras);
+    if (!x) return null;
+    return { code: x.c, de: a ? 'from your invoices' : 'from another location’s invoices', vendor: v ? '' : loop };
+  }
+
+  // Lo que se propone para un producto, sólo en lo que tiene vacío. `fac`
+  // es lo de leerFacturas(); sin él, el código sale sólo de las otras.
+  // `deCodigo` dice de dónde viene el código cuando no es del "like …".
+  function sugerencias(r, idx, fac) {
+    if (!idx) return { sug: {}, de: [], deCodigo: '' };
     const f = fila({ item: r.item, code: r.code, vendor: r.vendor === 'UNKNOWN' ? '' : r.vendor }, idx);
     const s = {};
     Object.keys(f.sug).forEach(k => { const v = r[k]; if (!v || (k === 'vendor' && v === 'UNKNOWN')) s[k] = f.sug[k]; });
-    return { sug: s, de: f.de };
+    let deCodigo = '';
+    if (!String(r.code || '').trim()) {
+      const c = codigoPara(f.vendor || s.vendor, idx.get(norm(r.item)), fac && fac.get(norm(r.item)));
+      if (c) { s.code = c.code; deCodigo = c.de; if (c.vendor) s.vendor = c.vendor; }
+    }
+    return { sug: s, de: f.de, deCodigo };
+  }
+  // Aceptar lo propuesto de una fila (todo o un campo): el código por su
+  // función, y DESPUÉS lo demás, para que quede el vendor que se enseñó.
+  async function usar(r, sug) {
+    const { code, ...resto } = sug || {};
+    if (code) await guardarCodigo(r, code);
+    return guardarCampos(r, resto);
   }
   // Un campo: el código por la función de renombrar, lo demás un PATCH; un
   // precio que no es un número no se guarda y se dice.
@@ -826,6 +930,6 @@
     pareceCorreo, correosListos, conexiones, empezarConteo, contando, resumen,
     nucleo, toastRestaurantes, toastVincular, toastHistoria, meRestaurantes, meConectar,
     QUE_HACE, BLOQUES, A_MANO, empezado, leerMaster, anadirMaster,
-    BOTELLAS, botella, categorias, nombresVendors, sugerencias, guardarUno,
+    BOTELLAS, botella, categorias, nombresVendors, sugerencias, leerFacturas, usar, guardarUno,
     cambiarVendor, anadirVendor, quitarVendor, guardarReglasDe, cambiarCorreo };
 })();
