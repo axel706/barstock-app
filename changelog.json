@@ -1,7 +1,8 @@
 [
   {
-    "build": "20270102-011744",
+    "build": "20270102-012225",
     "items": [
+      "Sign in shows both logos, BarStock and HouStock",
       "HouStock-only accounts get the HouStock icon and name",
       "Welcome emails say BarStock, HouStock or both"
     ]

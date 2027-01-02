@@ -3766,6 +3766,14 @@ que el rol no da, apagado y "Not in …", que se le puede dar a ella.
   misma) al cargarse, no en el `load`; `showOverlay`/`hideOverlay` quitan
   la clase. Pasado el corte de medianoche la app no asoma: `vigilarCorte`
   dice si cerró. Prueba: `test-login-al-abrir`.
+- **Los dos logos del login** (Axel, 2027-01-02: "el login debe tener ambos
+  logos"; lámina "Login y emails de HouStock", la 1): BarStock y HouStock
+  lado a lado con una raya en medio, los dos del mismo tamaño y encogiendo
+  juntos en un teléfono angosto; en pantalla grande, uno arriba del otro
+  (esa parte mide 220px). Salen siempre, también en `/houstock`. La tarjeta
+  se centra con `margin:auto` y no con `align-items`: Sign up es más alto que
+  el teléfono y los logos quedaban cortados arriba, sin poder subir hasta
+  ellos. Prueba: `test-login-cristal`.
 - **El login** (2026-11-13, opción A): arriba de la tarjeta, antes del
   título, las pestañas "Email | PIN" (`src/pin-login.js`). Sin
   "Bartender" en ningún sitio: con PIN entra cualquiera. En Sign up y

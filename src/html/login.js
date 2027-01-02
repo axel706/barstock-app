@@ -14,7 +14,14 @@
   var HTML = `<div id="authOverlay">
   <div id="authCard">
     <div id="authCardBrand">
-      <span class="auth-brand-type">Bar<b class="bs-stock">Stock</b><span class="auth-brand-dot"></span><span class="auth-brand-pro">PRO</span></span>
+      <!-- Los dos logos (Axel, 2027-01-02, lámina "Login y emails de
+           HouStock", la 1): lado a lado en el teléfono, con una raya en
+           medio; en pantalla grande, uno arriba del otro (auth.css). -->
+      <span class="auth-marcas">
+        <span class="auth-brand-type">Bar<b class="bs-stock">Stock</b><span class="auth-brand-dot"></span><span class="auth-brand-pro">PRO</span></span>
+        <i class="auth-raya" aria-hidden="true"></i>
+        <span class="auth-brand-type marca-hou">Hou<b class="bs-stock">Stock</b><span class="auth-brand-dot"></span><span class="auth-brand-pro">PRO</span></span>
+      </span>
     </div>
     <div id="authCardBody">
     <h2 id="authTitle">Welcome back</h2>

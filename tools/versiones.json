@@ -364,8 +364,8 @@
   "h": "82198642405974c4"
  },
  "src/html/login.js": {
-  "v": "2",
-  "h": "81d050fa781ba2c4"
+  "v": "3",
+  "h": "4cf5e58a9f7ce034"
  },
  "src/html/portada.js": {
   "v": "2",
@@ -1056,8 +1056,8 @@
   "h": "1d11434cedb04ae0"
  },
  "styles/auth.css": {
-  "v": "login25",
-  "h": "06eba3e9b232d4fe"
+  "v": "login26",
+  "h": "d4434fd56d9dae34"
  },
  "styles/cost-report.css": {
   "v": "steps20",
@@ -1172,8 +1172,8 @@
   "h": "b6f4172442d7d590"
  },
  "styles/mobile.css": {
-  "v": "mob5",
-  "h": "e7ae5d8f9c118876"
+  "v": "mob6",
+  "h": "eef0ec170db429e8"
  },
  "styles/motion.css": {
   "v": "motion3",

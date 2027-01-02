@@ -42,8 +42,11 @@ body.auth-locked > *:not(#authOverlay):not(#locCurtain){
   position:fixed;
   inset:0;
   z-index:999999;
+  /* Centrada con `margin:auto` en la tarjeta y no con align-items: si es
+     más alta que la pantalla (Sign up en el teléfono), lo de arriba quedaba
+     fuera y no se podía bajar hasta ahí, con los logos cortados. */
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   justify-content:center;
   padding:40px 28px;
   overflow-y:auto;
@@ -126,6 +129,7 @@ html.auth-revisando body.auth-locked > #bgLayer:not(#authOverlay):not(#locCurtai
      fallo de las costuras y no se vuelve a abrir por esto. */
   --auth-cabecera: rgba(15,23,42,.55);
 
+  margin:auto 0;
   width:min(720px,94vw);
   border-radius:18px;
   overflow:hidden;
@@ -213,6 +217,28 @@ body.light #authCard{
   letter-spacing:0.08em;
   text-transform:uppercase;
 }
+
+/* Los dos logos, en su sitio. En pantalla grande esta parte mide 220px y
+ * no caben en fila: uno arriba del otro, con "Stock." en la misma línea. */
+.auth-marcas{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:16px;
+}
+.auth-raya{ display:none; }
+/* Los colores de HouStock van con la palabra (`marca-hou`), como en
+ * houstock.css, que sólo los tiene para el teléfono. */
+.auth-marcas .marca-hou{
+  --bs-stock-grad:linear-gradient(95deg, #fcd34d 0%, #fda968 45%, #fb7155 100%);
+  --bs-stock-solid:#fda968;
+}
+.auth-marcas .marca-hou .auth-brand-dot{ background:#fb7155; }
+body.light .auth-marcas .marca-hou{
+  --bs-stock-grad:linear-gradient(95deg, #b45309 0%, #c2410c 45%, #be123c 100%);
+  --bs-stock-solid:#c2410c;
+}
+body.light .auth-marcas .marca-hou .auth-brand-dot{ background:#be123c; }
 
 /* Igual: sólo el formulario. */
 #authCardBody{

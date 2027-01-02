@@ -144,6 +144,26 @@ grupo('el aviso del login se lee antes de volver a pulsar');
     /margin-bottom/.test(b) && !/margin-top/.test(b), b);
 }
 
+grupo('los dos logos (Axel, 2027-01-02, la 1)');
+{
+  const login = fs.readFileSync(path.join(RAIZ, 'src/html/login.js'), 'utf8');
+  prueba('BarStock y HouStock, en ese orden y con la raya en medio',
+    /auth-marcas">\s*<span class="auth-brand-type">Bar<b class="bs-stock">Stock<\/b>[\s\S]*?<i class="auth-raya"[\s\S]*?<span class="auth-brand-type marca-hou">Hou<b class="bs-stock">Stock<\/b>/.test(login));
+  prueba('los colores de HouStock van con su palabra, también en la computadora',
+    /--bs-stock-grad:[^;]*#fb7155/.test(bloque(auth, '.auth-marcas .marca-hou') || '') && /#fb7155/.test(bloque(auth, '.auth-marcas .marca-hou .auth-brand-dot') || ''));
+  const fila = bloque(movil, '.auth-marcas') || '', letra = bloque(movil, '.auth-marcas .auth-brand-type') || '';
+  prueba('en el teléfono en fila; en la computadora, uno arriba del otro', /flex-direction: row/.test(fila) && /flex-direction:column/.test(bloque(auth, '.auth-marcas') || ''));
+  prueba('la cabecera mide lo de antes: 28px de alto', /height: 28px/.test(fila));
+  // El ancho de los dos en em de su letra: 5.45 (139px a 24) y 5.8 con aire.
+  const [, min, vw, max] = (/clamp\((\d+)px, ([\d.]+)vw, (\d+)px\)/.exec(letra) || []).map(Number);
+  for (const w of [320, 360, 375, 393, 430]) {
+    const f = Math.min(max, Math.max(min, w * vw / 100)), hueco = Math.min(16, Math.max(9, w * .04));
+    prueba('caben en ' + w, f * 5.45 + f * 5.8 + 2 * hueco + 1 <= w - 28 - 2 - 24, (f * 11.25 + 2 * hueco + 1).toFixed(0));
+  }
+  const ov = bloque(auth, '#authOverlay') || '', card = bloque(auth, '#authCard') || '';
+  prueba('más alta que la pantalla (Sign up), se puede subir hasta los logos', /align-items:flex-start/.test(ov) && /margin:auto 0/.test(card));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') +
             '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

@@ -302,8 +302,15 @@
 
   #authCardBrand {
     flex: 0 0 auto;
-    padding: 22px 16px;
+    padding: 22px 12px;
   }
+  /* Los dos logos en fila (Axel, 2027-01-02, la 1). 24px caben en un
+     teléfono de 393; en uno más angosto encogen los dos a la vez. La
+     tarjeta mide lo mismo que con uno: el alto de la fila son los 28px de
+     antes. */
+  .auth-marcas { flex-direction: row; align-items: center; gap: clamp(9px, 4vw, 16px); height: 28px; }
+  .auth-marcas .auth-brand-type { font-size: clamp(17px, 6.1vw, 24px); white-space: nowrap; }
+  .auth-raya { display: block; width: 1px; height: 24px; background: var(--auth-linea); filter: brightness(1.6); }
 
   /* Antes aqui habia que devolver y quitar bordes al girar: cada panel
      pintaba su propio cristal y se unian por el centro quitando el
