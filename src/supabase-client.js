@@ -25,6 +25,8 @@
       client = window.supabase.createClient(url, key, {
         global: { fetch: (...a) => window.fetch(...a) }
       });
+      // Donde sólo hay HouStock, sin los avisos en vivo del bar (acceso.js).
+      if (window.BarStockAcceso) client = window.BarStockAcceso.sinCanales(client);
       window.supabaseAuth = client;
     }
 

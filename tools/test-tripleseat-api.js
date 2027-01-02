@@ -52,6 +52,8 @@ require.cache[rutaSb] = {
   id: rutaSb, filename: rutaSb, loaded: true,
   exports: {
     createClient: () => ({
+      // Dónde sólo tiene HouStock (077, tools/test-accesos.js): en nada.
+      from: () => ({ select: () => ({ eq: async () => ({ data: [], error: null }) }) }),
       auth: {
         getUser: async (t) => (t === 'sesion-buena'
           ? { data: { user: { id: 'u1' } }, error: null }

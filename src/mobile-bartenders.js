@@ -61,6 +61,9 @@
   // Las cuentas de correo (Axel, 2026-12-12): sólo llegan si quien mira
   // es Axel. [] = no hay o no le tocan; la pantalla entonces no cambia.
   let _cuentas = [];
+  // ¿Sabe la base quién abre BarStock y quién HouStock (migración 077)? Sin
+  // ella, las píldoras de locación de siempre.
+  let _lados = false;
   let _cuenta = null;      // { id, email, nombre, locations:[], admin, tu }
 
   // Seis dígitos al azar, del generador del navegador y no de Math.random.
@@ -113,6 +116,7 @@
       _lista = b.people || [];
       _roles = b.roles || [];
       _cuentas = Array.isArray(b.cuentas) ? b.cuentas : [];
+      _lados = b.lados === true;
       _locs = l.locations || [];
     } catch (e) {
       _lista = _lista || [];
@@ -126,6 +130,76 @@
       '<button type="button" class="m-bt-chip' + (sel.has(l.id) ? ' on' : '') + '" ' + attr + '="' + esc(l.id) + '" aria-pressed="' + sel.has(l.id) + '">' +
         esc(l.name) + '</button>').join('') + '</div>';
   }
+  // ── BarStock y HouStock, por locación (Axel, 2027-01-01, lámina 1) ───
+  //
+  // Una fila por locación y dos switches: qué abre allí esa persona. Los
+  // dos apagados es no tener la locación, así que sustituyen a las
+  // píldoras. `t.lados`: { <id>: { bar, house } } de las que tiene; `house`
+  // en null es que nadie lo ha tocado: lo abre quien no sea bartender, como
+  // antes de haber switches.
+  const ladosDe = (access) => Object.fromEntries((access || []).map(a => [a.locationId, { bar: a.bar !== false, house: a.house == null ? null : a.house }]));
+  const conCasa = (id) => !!((_locs || []).find(l => l.id === id) || {}).houstock;
+  const abreCasa = (t, id) => { const s = t.lados[id]; return !!s && (s.house == null ? conCasa(id) && !t.candado : s.house); };
+  const abreBar = (t, id) => !!t.lados[id] && t.lados[id].bar;
+  const marca = (k) => '<span class="m-pp-marca' + (k === 'house' ? ' hou' : '') + '">' + (k === 'house' ? 'Hou' : 'Bar') + '<b>Stock</b></span>';
+  function cuadro(t, quieto) {
+    const filas = (_locs || []).map(l => '<div class="m-pp-perm"><span>' + esc(l.name) + (conCasa(l.id) ? '' : '<small>HouStock is off here</small>') + '</span>' +
+      sw('data-bar', l.id, abreBar(t, l.id) ? 'on' : 'off', quieto) + sw('data-hou', l.id, abreCasa(t, l.id) ? 'on' : 'off', quieto || !conCasa(l.id)) + '</div>').join('');
+    const mira = t.candado && (_locs || []).some(l => abreCasa(t, l.id));
+    return '<div class="m-pp-lista m-pp-lados"><div class="m-pp-perm m-pp-cab"><span></span>' + marca('bar') + marca('house') + '</div>' + filas + '</div>' +
+      '<small>' + (mira ? 'With this role they can look at HouStock. To let them count, turn on “Count inventory” too.'
+        : 'Both off: that location isn’t on their list. With both on, they hold the logo to switch.') + '</small>';
+  }
+  // Tocar uno. Devuelve los lados nuevos, o null si se quedaría sin nada.
+  function tocado(t, id, k) {
+    const L = Object.assign({}, t.lados), s = L[id], on = k === 'bar' ? abreBar(t, id) : abreCasa(t, id);
+    if (!s) L[id] = k === 'bar' ? { bar: true, house: conCasa(id) ? false : null } : { bar: false, house: true };
+    else if (k === 'bar') L[id] = { bar: !on, house: on && abreCasa(t, id) ? true : s.house };
+    else L[id] = { bar: s.bar, house: !on };
+    if (!L[id].bar && L[id].house !== true) delete L[id];
+    return Object.keys(L).length ? L : null;
+  }
+  function dice(t, id) {
+    const b = abreBar(t, id), h = abreCasa(t, id);
+    return b && h ? 'BarStock and HouStock' : b ? 'BarStock' : h ? 'HouStock' : 'no access';
+  }
+  // Debajo del nombre, en la lista: "BarStock · HouStock in 1 of 2".
+  function resumenLados(t) {
+    const ids = Object.keys(t.lados), n = ids.length;
+    const uno = (k, c) => { const q = ids.filter(id => (k === 'bar' ? abreBar : abreCasa)(t, id)).length;
+      return q ? '<b class="' + c + '">' + (k === 'bar' ? 'BarStock' : 'HouStock') + '</b>' + (q < n ? ' in ' + q + ' of ' + n : '') : ''; };
+    return '<small class="m-pp-que">' + ([uno('bar', 'bar'), uno('house', 'hou')].filter(Boolean).join(' · ') || 'No locations') + '</small>';
+  }
+  const SIN_NADA = 'Everyone needs at least one location. To take all access away, remove them.';
+  // Lo que se toca se guarda en orden: el servidor quita y vuelve a poner
+  // las filas de la persona, y dos a la vez se pisarían.
+  let _cola = Promise.resolve();
+  function tocarLado(t, id, k, mandar) {
+    const L = tocado(t, id, k) || (mandar ? null : {});
+    if (!L) { _error = t.correo ? 'This account needs at least one location.' : SIN_NADA; return pintar(); }
+    t.lados = L; if (t.locs) t.locs = new Set(Object.keys(L));
+    _error = ''; pintar();
+    if (!mandar) return;
+    _cola = _cola.then(async () => {
+      const va = t.lados;
+      if (va === t.guardados) return;
+      const r = await A().llamar(t.correo ? 'setAccountAccess' : 'setPerson', { userId: t.id, locationIds: Object.keys(va), lados: va }).catch(fallo);
+      if (!r || !r.ok) {
+        t.lados = t.guardados; if (t.locs) t.locs = new Set(Object.keys(t.lados));
+        _error = 'Not saved: ' + ((r && r.error) || 'no answer');
+        aviso(_error);
+        return pintar();
+      }
+      t.guardados = va;
+      const l = (_locs || []).find(x => x.id === id);
+      aviso('Saved · ' + dice(t, id) + (l ? ' in ' + l.name : ''));
+    });
+    return _cola;
+  }
+  // ¿Va bajo el candado del bartender? Es quien no abre HouStock de entrada.
+  const candadoDe = (perms) => !!P().bajoCandado && P().bajoCandado(perms || []);
+  const candadoRol = (key) => candadoDe((rolDe(key) || {}).perms);
+
   // Los roles como píldoras. Owner sólo si quien mira es Owner (o si la
   // persona ya lo es: se ve, aunque no se pueda cambiar).
   function chipsRol(actual, attr) {
@@ -228,6 +302,7 @@
             (pz ? ' · <b class="m-bt-off">Access off</b>'
               : b.pendiente ? ' · <b class="m-bt-espera">' + (b.pendiente.vencido ? 'Code expired' : 'Waiting for PIN') + '</b>'
               : (off ? ' · ' + off + ' off' : '') + (mas ? ' · ' + mas + ' added' : '')) + '</small>' +
+          (_lados ? resumenLados({ lados: ladosDe(b.access), candado: candadoDe(b.perms) }) : '') +
         '</span>' + (pz ? '<span class="m-pp-rol m-pp-rol-pausa">Off</span>'
           : '<span class="m-pp-rol m-pp-rol-' + esc(b.role) + '">' + esc(nombreRol(b.role)) + '</span>') + '</button>';
     }).join('');
@@ -253,10 +328,12 @@
         '<span class="m-bt-ini m-bt-ini-correo">' + (c.name ? esc(c.name.charAt(0).toUpperCase()) : '<i class="ti ti-mail" aria-hidden="true"></i>') + '</span>' +
         '<span class="m-item-t">' + esc(c.name || c.email) +
           '<small>' + (c.name ? esc(c.email) : '<b class="m-bt-espera">No name yet</b>') +
-            (c.tu ? ' · You' : '') + '</small>' +
+            (c.tu ? ' · You' : '') + '</small>' + (_lados ? resumenLados({ lados: ladosDe(c.access) }) : '') +
         '</span><span class="m-pp-rol ' + (c.admin ? 'm-pp-rol-owner' : 'm-pp-rol-correo') + '">' + (c.admin ? 'Admin' : 'Email') + '</span></button>').join('');
     return '<div class="m-lab m-bt-lab">EMAIL SIGN-IN</div>' + filas +
-      '<div class="m-bt-p">These sign in with their email and password. Give them a name for the greeting; their password, admin and locations stay as they are.</div>';
+      '<div class="m-bt-p">These sign in with their email and password. ' +
+        (_lados ? 'Tap one to give it a name or change what it opens. The password and admin stay as they are.</div>'
+          : 'Give them a name for the greeting; their password, admin and locations stay as they are.</div>');
   }
 
   function vistaCuenta(err) {
@@ -266,7 +343,7 @@
         '<small>The Home screen greets them with it.</small></div>' +
       '<div class="m-set-f"><label>Email</label><div class="m-bt-dato">' + esc(c.email) + '</div>' +
         '<small>They sign in with it and their password. Nothing here changes either.</small></div>' +
-      '<div class="m-set-f"><label>Locations</label><div class="m-bt-dato">' + esc(c.locations.length ? c.locations.join(', ') : 'None') + '</div>' +
+      '<div class="m-set-f"><label>Locations</label>' + (_lados ? cuadro(c) : '<div class="m-bt-dato">' + esc(c.locations.length ? c.locations.join(', ') : 'None') + '</div>') +
         (c.admin ? '<small>Admin, by this email. That stays as it is.</small>' : '') + '</div>' +
       err +
       '<div class="m-tx-hueco"></div><button type="button" class="m-set-save" id="ctGuardar">Save</button>';
@@ -307,7 +384,7 @@
         '<input id="btNom" type="text" autocomplete="off" autocapitalize="words" value="' + esc(n.nombre) + '" placeholder="Maria">' +
         '<small>What they type to sign in. Capitals and spaces don\'t matter.</small></div>' +
       '<div class="m-set-f"><label>Role</label>' + chipsRol(n.rol, 'data-nr') + '</div>' +
-      '<div class="m-set-f"><label>Locations</label>' + chips(n.locs, 'data-nl') + '</div>' +
+      '<div class="m-set-f"><label>Locations</label>' + (_lados ? cuadro(n) : chips(n.locs, 'data-nl')) + '</div>' +
       '<div class="m-set-f"><label>PIN</label>' +
         '<div class="m-sx-tabs m-pp-tabs m-bt-pinmodo" role="tablist">' +
           '<button type="button" data-pinmodo="ellos" class="' + (n.sinPin ? 'on' : '') + '">They set it</button>' +
@@ -389,7 +466,7 @@
       '</div>';
     return espera + acceso + '<div class="m-set-f"><label>Role</label>' + chipsRol(f.rol, 'data-fr') +
         (f.rol === 'owner' && !soyOwner() ? '<small>Only an owner can change an owner.</small>' : '') + '</div>' +
-      '<div class="m-set-f"><label>Locations</label>' + chips(f.locs, 'data-fl') + '</div>' +
+      '<div class="m-set-f"><label>Locations</label>' + (_lados ? cuadro(f) : chips(f.locs, 'data-fl')) + '</div>' +
       permisosDe(f) +
       err + pin +
       (soyYo(f.id) ? '' : '<button type="button" class="m-bt-sec m-bt-del" id="btQuitar">' + esc(f.borrar ? 'Tap again to remove ' + f.nombre : 'Remove ' + f.nombre) + '</button>');
@@ -432,7 +509,8 @@
       const activa = (_locs || []).find(l => l.name === (window.BARSTOCK_CONFIG || {}).LOCATION_NAME);
       // Bartender de entrada: el rol que menos puede. Se cambia con un toque.
       // sinPin de entrada (Axel, 2026-11-16, opción C): la persona pone el suyo.
-      _nuevo = { nombre: '', pin: generar(), rol: 'bartender', locs: new Set(activa ? [activa.id] : []), sinPin: true };
+      _nuevo = { nombre: '', pin: generar(), rol: 'bartender', locs: new Set(activa ? [activa.id] : []), sinPin: true, candado: candadoRol('bartender') };
+      _nuevo.lados = ladosDe(activa ? [{ locationId: activa.id, house: activa.houstock ? false : null }] : []);
       _creado = null; _error = ''; _vista = 'nuevo'; pintar();
     };
     if (q('#btCopiar')) q('#btCopiar').onclick = async () => {
@@ -447,7 +525,8 @@
       if (!x) return;
       _ficha = { id: x.id, nombre: x.name, rol: x.role, off: new Set(x.off || []), on: new Set(x.on || []),
         locs: new Set(x.access.map(a => a.locationId)), pin: null, borrar: false, pausado: x.pausado || null,
-        pendiente: x.pendiente || null, contacto: x.contacto || '' };
+        pendiente: x.pendiente || null, contacto: x.contacto || '', lados: ladosDe(x.access), candado: candadoDe(x.perms) };
+      _ficha.guardados = _ficha.lados;
       _creado = null; _error = ''; _vista = 'ficha'; pintar();
     }; });
     host.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => {
@@ -479,7 +558,10 @@
     host.querySelectorAll('[data-nl]').forEach(b => { b.onclick = () => {
       const s = _nuevo.locs; s.has(b.dataset.nl) ? s.delete(b.dataset.nl) : s.add(b.dataset.nl); pintar();
     }; });
-    host.querySelectorAll('[data-nr]').forEach(b => { b.onclick = () => { _nuevo.rol = b.dataset.nr; pintar(); }; });
+    host.querySelectorAll('[data-nr]').forEach(b => { b.onclick = () => { _nuevo.rol = b.dataset.nr; _nuevo.candado = candadoRol(b.dataset.nr); pintar(); }; });
+    [['bar', '[data-bar]'], ['house', '[data-hou]']].forEach(([k, sel]) => host.querySelectorAll(sel).forEach(b => {
+      b.onclick = () => tocarLado(_vista === 'nuevo' ? _nuevo : _vista === 'cuenta' ? _cuenta : _ficha, b.dataset[k === 'bar' ? 'bar' : 'hou'], k, _vista !== 'nuevo');
+    }));
     if (q('#btCrear')) q('#btCrear').onclick = crear;
 
     host.querySelectorAll('[data-fl]').forEach(b => { b.onclick = () => cambiarLocs(b.dataset.fl); });
@@ -505,7 +587,8 @@
     host.querySelectorAll('[data-cuenta]').forEach(b => { b.onclick = () => {
       const c = _cuentas.find(y => y.id === b.dataset.cuenta);
       if (!c) return;
-      _cuenta = { id: c.id, email: c.email, nombre: c.name || '', locations: c.locations || [], admin: !!c.admin, tu: !!c.tu };
+      _cuenta = { id: c.id, email: c.email, nombre: c.name || '', locations: c.locations || [], admin: !!c.admin, tu: !!c.tu, correo: true, lados: ladosDe(c.access) };
+      _cuenta.guardados = _cuenta.lados;
       _creado = null; _error = ''; _vista = 'cuenta'; pintar();
     }; });
     const cn = q('#ctNom');
@@ -541,6 +624,7 @@
     if (_error) return pintar();
     if (b) { b.disabled = true; b.textContent = 'Creating…'; }
     const cuerpo = { name: nombre, role: n.rol, locationIds: Array.from(n.locs) };
+    if (_lados) cuerpo.lados = n.lados;
     if (!n.sinPin) cuerpo.pin = n.pin;
     else if ((n.correo || '').trim()) { cuerpo.email = n.correo.trim(); cuerpo.quien = await quienSoy(); }
     const r = await A().llamar('createPerson', cuerpo).catch(fallo);
@@ -565,7 +649,8 @@
     await cargar();
     const x = (_lista || []).find(y => y.id === id);
     if (x && _vista === 'ficha' && _ficha && _ficha.id === id) {
-      Object.assign(_ficha, { rol: x.role, off: new Set(x.off || []), on: new Set(x.on || []), locs: new Set(x.access.map(a => a.locationId)) });
+      Object.assign(_ficha, { rol: x.role, off: new Set(x.off || []), on: new Set(x.on || []), locs: new Set(x.access.map(a => a.locationId)), lados: ladosDe(x.access), candado: candadoDe(x.perms) });
+      _ficha.guardados = _ficha.lados;
     }
   }
 

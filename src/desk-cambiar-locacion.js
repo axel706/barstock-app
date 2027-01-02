@@ -63,7 +63,7 @@
       (esAqui ? '<i class="dkl-aqui">● You are here</i>' : '');
     // Sin "Money" (Axel, 2026-12-03): la locación y nada más, como en el
     // teléfono. La regla la decide el controlador (`veDin`).
-    if (!_c.veDin) {
+    if (!_c.veDin || l.sinBar) {
       return '<div class="dkl-fila solo' + (esAqui ? ' aqui' : '') + '" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
         cab + '</span></div><i class="ti ti-chevron-right dkl-go" aria-hidden="true"></i></div>';
     }

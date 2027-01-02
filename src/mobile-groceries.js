@@ -399,7 +399,9 @@
   function filaAjustes() {
     const g = window.BarStockGroceries;
     if (!g || !g.estado().hay) return '';
-    const on = g.estado().encendido, LA = window.BarStockLado;
+    const on = g.estado().encendido, LA = window.BarStockLado, AC = window.BarStockAcceso;
+    // Quien no tiene HouStock no lo apaga para los demás.
+    if (AC && AC.de().house === false) return '';
     // Dónde está HOY para quien lo lee (lado.js): en el Home hasta que
     // estrena HouStock; después, allá.
     const donde = !on ? 'A list apart from the bar.' : !(LA && LA.hay() && LA.estrenado()) ? 'Its card is on Home, on every phone here.'

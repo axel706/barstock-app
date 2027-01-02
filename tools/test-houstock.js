@@ -118,7 +118,7 @@ grupo('6 · el gesto y el aviso');
   prueba('con el título de una sección encima, no hay logo que pulsar', /opacity\) < \.6/.test(H));
   prueba('un mensaje encima del logo no lo impide', /mensaje && Number/.test(H) && /'m-band-bub'\) && !_banda\.classList\.contains\('m-con-titulo'\)/.test(H));
   prueba('mover el dedo lo suelta', /Math\.hypot\(x - _p\.x, y - _p\.y\) > MUEVE\) soltar\(\)/.test(H));
-  prueba('la otra puerta, en More, nace escondida', /id="mMoreLado" hidden/.test(leer('src/mobile-tabs.js')) && /b\.hidden = !\(L\(\) && L\(\)\.hay\(\)\)/.test(H));
+  prueba('la otra puerta, en More, nace escondida', /id="mMoreLado" hidden/.test(leer('src/mobile-tabs.js')) && /b\.hidden = !\(L\(\) && L\(\)\.dos\(\)\)/.test(H));
   // .m-item es flex: [hidden] solo no la esconde. Con dos id le gana.
   prueba('y escondida no se ve', /\n  #mScreens :is\(#mMoreLado, #mMoreUso\)\[hidden\], #mScreens #miSeg\[hidden\] \{ display: none; \}/.test(css));
   {
@@ -128,7 +128,7 @@ grupo('6 · el gesto y el aviso');
   prueba('el aviso sale una vez', /quitarAviso\(true\)/.test(H) && /if \(_av \|\| visto\(\)/.test(H));
   // Lo que pinta el bar no puede cambiar por esta hoja.
   const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(r => r.split('{').slice(-2)[0].trim()).filter(r => r && !/^(@|\d|to|from)/.test(r));
-  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|marca-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado|#mMoreUso|#miSeg\[hidden\]|m-en-raiz/.test(s));
+  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|marca-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado|#mMoreUso|#soloCasa|#miSeg\[hidden\]|m-en-raiz/.test(s));
   prueba('todo cuelga de HouStock: el bar no cambia', !sueltas.length, sueltas.join(' | '));
 }
 

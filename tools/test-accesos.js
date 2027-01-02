@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+/**
+ * BarStock, HouStock o los dos, por persona y locación (src/acceso.js,
+ * user_location_sides, migración 077; Axel, 2027-01-01: "con acceso sólo a
+ * HouStock no ven las ventas del bar al cambiar de locación, sólo
+ * locaciones").
+ *
+ *   1. Sin nada elegido, o sin la tabla, todo es como antes.
+ *   2. Donde alguien no tiene BarStock no se pide nada del bar, diga la
+ *      petición de qué locación habla o no.
+ *   3. El lado de la app: sólo HouStock no llega a una pantalla del bar.
+ *   4. People: lo que se guarda, para gente de PIN y cuentas de correo.
+ *   5. El servidor niega también, no sólo la app.
+ *   6. La migración no cambia nada de lo que hay.
+ *
+ *   node tools/test-accesos.js        (sin paquetes: no los necesita)
+ */
+const fs = require('fs'), path = require('path'), vm = require('vm'), Module = require('module');
+const RAIZ = path.join(__dirname, '..');
+const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+let ok = 0, mal = 0;
+function prueba(n, c, d) {
+  if (c) { ok++; console.log('  ok   ' + n); }
+  else { mal++; console.log('  MAL  ' + n + (d !== undefined ? '   → ' + d : '')); }
+}
+const grupo = t => console.log('\n' + t);
+
+const SB = 'https://x.supabase.co/rest/v1/';
+const almacen = (o) => { const M = new Map(Object.entries(o || {})); return { M, getItem: k => (M.has(k) ? M.get(k) : null), setItem: (k, v) => M.set(k, String(v)), removeItem: k => M.delete(k) }; };
+function app(filas, o) {
+  o = Object.assign({ aqui: 'WB', yo: 'u1', invitado: false, guardado: {}, encendido: true }, o);
+  const red = [], clases = new Set();
+  const LS = almacen(Object.assign({ 'barstock.activeLocationName': o.aqui }, filas ? { bs_acceso: JSON.stringify({ u: o.de || 'u1', l: filas }) } : {}, o.guardado));
+  const w = { console, URL, Response, Headers, Request, Promise, localStorage: LS, sessionStorage: almacen(),
+    location: { href: 'https://app.test/', recargas: 0, reload() { this.recargas++; } },
+    document: { addEventListener() {}, querySelector: () => null, getElementById: () => null, querySelectorAll: () => [], readyState: 'loading', documentElement: { classList: { toggle: (c, s) => (s ? clases.add(c) : clases.delete(c)) } } },
+    fetch: async (u, op) => { red.push((op && op.method) || 'GET', String(u)); return new Response('[{"id":1}]', { status: 200 }); } };
+  w.window = w;
+  w.BarStockGuest = { id: () => o.yo, activo: () => o.invitado };
+  w.BarStockGroceries = { estado: () => ({ hay: true, encendido: o.encendido }), lugar: () => 'fondo' };
+  vm.createContext(w);
+  vm.runInContext(leer('src/acceso.js'), w);
+  vm.runInContext(leer('src/lado.js'), w);
+  return { w, A: w.BarStockAcceso, L: w.BarStockLado, red, LS, clases };
+}
+const WB = (b, h) => ({ id: 'l-wb', n: 'WB', b, h }), CR = (b, h) => ({ id: 'l-cr', n: 'Crown', b, h });
+const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { lado: 'ambos' }], ['settings', { lado: 'ambos' }], ['hou-home', { lado: 'house' }], ['groceries', { lado: 'house' }]]);
+
+(async () => {
+  grupo('1 · sin nada elegido, como antes');
+  for (const [n, f] of [['sin leer nada todavía', null], ['con las filas de siempre', [WB(true, null), CR(true, null)]]]) {
+    const { A, L, w, red } = app(f);
+    prueba(n + ': el bar sí, y HouStock donde está encendido', !A.solo() && !A.sinBar('WB') && A.casa() && L.hay() && L.dos() && L.actual() === 'bar');
+    await w.fetch(SB + 'inventory_items?location_id=eq.l-wb');
+    prueba(n + ': lo del bar se pide como siempre', red.length === 2);
+    prueba(n + ': el bartender invitado, sólo el bar', !app(f, { invitado: true }).L.hay());
+  }
+  {
+    const { A } = app([WB(false, true)], { de: 'otra' });
+    prueba('lo de otra persona que usó este teléfono no cuenta', !A.solo() && A.permitido(SB + 'inventory_items', 'GET'));
+    prueba('apagado para alguien: sólo el bar, y su tarjeta no sale', (() => { const { L } = app([WB(true, false)]); return !L.hay() && L.enElBar({ contado: true }) === false && L.destino('home', PANT) === 'home'; })());
+    prueba('un bartender con HouStock encendido lo tiene', app([WB(true, true)], { invitado: true }).L.dos());
+  }
+
+  grupo('2 · donde no hay BarStock, nada del bar');
+  {
+    const { w, A, red, clases } = app([WB(false, true), CR(true, null)]);
+    const lee = async (u, op) => { const n = red.length, r = await w.fetch(u, op); return { salio: red.length > n, estado: r.status, j: await r.json().catch(() => null), r }; };
+    prueba('sólo HouStock aquí, y el documento lo dice', A.solo() && clases.has('bs-solo-casa'));
+    for (const t of ['inventory_items', 'toast_sales_days', 'vendor_orders', 'live_expected', 'una_tabla_nueva_del_bar']) {
+      const r = await lee(SB + t + '?select=*');
+      prueba(t + ': vacía y sin salir del teléfono', !r.salio && r.estado === 200 && Array.isArray(r.j) && !r.j.length && r.r.headers.get('content-range') === '*/0');
+    }
+    prueba('un solo objeto contesta que no hay', (await lee(SB + 'inventory_items?id=eq.1', { headers: { Accept: 'application/vnd.pgrst.object+json' } })).j.code === 'PGRST116');
+    const e = await lee(SB + 'vendor_orders', { method: 'POST', body: '{}' });
+    prueba('escribir, no', !e.salio && e.estado === 403);
+    prueba('una función del servidor con nombre de otra tabla, tampoco', !(await lee(SB + 'rpc/groceries_items', { method: 'POST', body: '{}' })).salio);
+    for (const u of ['/api/integrations?provider=toast&action=sales', '/api/marginedge?x=1', '/api/backup', '/api/daily-report']) prueba(u.split('?')[0] + (/toast/.test(u) ? ' (Toast)' : '') + ': no', !(await lee(u, { method: 'POST', body: '{}' })).salio);
+    for (const u of [SB + 'groceries_items?location_id=eq.l-wb', SB + 'house_counts', SB + 'locations', SB + 'user_location_access', SB + 'user_location_sides', SB + 'location_settings', SB + 'sender_profile', '/api/send-order', '/api/admin', '/api/integrations?provider=push', 'https://x.supabase.co/auth/v1/user']) {
+      prueba('sí pasa: ' + u.replace(SB, '').replace(/\?.*(provider=\w+)?$/, ' $1'), (await lee(u)).salio);
+    }
+    prueba('las ventas de Crown, donde sí tiene el bar, pasan', (await lee(SB + 'toast_sales_days?location_id=eq.l-cr')).salio);
+    prueba('las de las dos juntas, no', !(await lee(SB + 'toast_sales_days?location_id=in.(l-cr,l-wb)')).salio);
+    prueba('por el nombre de la locación en el cuerpo, igual', !(await lee('/api/integrations', { method: 'POST', body: '{"provider":"toast","locationName":"WB"}' })).salio && (await lee('/api/integrations', { method: 'POST', body: '{"provider":"toast","locationName":"Crown"}' })).salio);
+    const B = app([WB(false, true), CR(true, null)], { aqui: 'Crown' });
+    prueba('desde Crown, las ventas de WB tampoco', !B.A.solo() && !B.A.permitido(SB + 'toast_sales_days?location_id=eq.l-wb', 'GET') && B.A.permitido(SB + 'toast_sales_days?select=*', 'GET'));
+    const ch = A.sinCanales({ channel: () => 'de verdad' });
+    prueba('ni avisos en vivo del bar', typeof ch.channel().on().subscribe === 'function' && B.A.sinCanales({ channel: () => 'de verdad' }).channel() === 'de verdad');
+  }
+  {
+    const { A, w, LS } = app([WB(true, null)]);
+    A.guardar('u1', [{ locationId: 'l-wb', name: 'WB', bar: true, house: null }]);
+    prueba('leer lo mismo no recarga', w.location.recargas === 0);
+    A.guardar('u1', [{ locationId: 'l-wb', name: 'WB', bar: false, house: true }]);
+    prueba('si le quitan el bar, la app se recarga una vez', w.location.recargas === 1 && /"b":false/.test(LS.getItem('bs_acceso')));
+    LS.removeItem('bs_acceso');
+    A.guardar('u1', [{ locationId: 'l-wb', name: 'WB', bar: true, house: null }]); LS.removeItem('bs_acceso');
+    const n = w.location.recargas; A.guardar('u1', [{ locationId: 'l-wb', name: 'WB', bar: false, house: true }]);
+    prueba('y no en bucle si este teléfono no guarda', w.location.recargas - n <= 1);
+  }
+
+  grupo('3 · de qué lado está la app');
+  {
+    const { L } = app([WB(false, true)], { guardado: { bs_lado: 'bar' } });
+    prueba('sólo HouStock: en HouStock desde que abre', L.solo() && !L.dos() && L.actual() === 'house');
+    prueba('pedir una pantalla del bar se queda en su Home', ['home', 'orders', 'pour-iq', 'no-existe'].every(x => L.destino(x, PANT) === 'hou-home'));
+    prueba('lo suyo, More y Settings, sí', ['groceries', 'more', 'settings', 'hou-home'].every(x => L.destino(x, PANT) === x));
+    L.fijar('bar');
+    prueba('y no se puede cambiar', L.actual() === 'house');
+    prueba('apagado en la locación: sigue sin ver el bar', (() => { const x = app([WB(false, true)], { encendido: false }).L; return !x.hay() && x.actual() === 'house' && x.destino('home', PANT) === 'hou-home'; })());
+  }
+  {
+    // La pantalla de entrada (index.html) contesta lo mismo que lado.js.
+    const X = leer('index.html'), f = /window\.__bsHou = function\(loc\)\{[\s\S]*?\n  \};/.exec(X)[0];
+    const hou = (filas, o) => { const { w } = app(filas, Object.assign({}, o, { guardado: Object.assign({ bs_lado: 'house', bs_groceries_WB: '{"encendido":true}' }, (o || {}).guardado) })); w.matchMedia = () => ({ matches: true }); vm.runInContext(f, w); return w.__bsHou('WB'); };
+    prueba('“Opening…”: el último lado', hou(null) === true && hou(null, { guardado: { bs_lado: 'bar' } }) === false);
+    prueba('un bartender invitado, BarStock', hou(null, { invitado: true }) === false);
+    prueba('sólo HouStock, HouStock; apagado, BarStock', hou([WB(false, true)], { guardado: { bs_lado: 'bar' } }) === true && hou([WB(true, false)]) === false);
+    const en = s => X.indexOf('src="src/' + s + '.js');
+    prueba('el candado, antes que nada que pida datos', en('guest') < en('acceso') && en('acceso') < en('supabase-client') && en('acceso') < en('lado'));
+  }
+
+  grupo('4 · leer los lados');
+  {
+    const lee = async (resp) => {
+      const { w, A } = app([WB(false, true)]);
+      const t = n => { const q = { select: () => q, eq: () => q, order: () => q, then: f => f(n === 'user_location_sides' ? resp : { data: [{ role: 'manager', account_id: 'a', location_id: 'l-wb', locations: { name: 'WB' } }, { role: 'manager', account_id: 'a', location_id: 'l-cr', locations: { name: 'Crown' } }], error: null }) }; return q; };
+      w.BarStockSupabase = { getClient: async () => ({ from: t, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) } }) };
+      vm.runInContext(leer('src/location-access.js'), w);
+      return { l: await w.BarStockLocationAccess.getAllowedLocations(), A };
+    };
+    const a = (await lee({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } })).l;
+    prueba('sin la tabla: las mismas locaciones, con el bar', a.length === 2 && a.every(x => x.bar === true && x.house === null));
+    const b = (await lee({ data: [{ location_id: 'l-wb', bar: false, house: true }], error: null })).l;
+    prueba('con una fila: la suya, y la otra como siempre', b[0].bar === false && b[0].house === true && b[1].bar === true && b[1].house === null);
+    const c = (await lee({ data: null, error: { code: '500', message: 'timeout' } })).l;
+    prueba('si falla, lo último que se supo: no se abre el bar por un corte', c[0].bar === false);
+  }
+
+  grupo('5 · People guarda');
+  process.env.SUPABASE_URL = 'https://sb.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'srv';
+  const P = require(path.join(RAIZ, 'src/permisos.js'));
+  const AXEL = (/ADMIN_EMAIL\s*=[^'"]*['"]([^'"]+@[^'"]+)['"]/.exec(leer('api/admin.js')) || [])[1];
+  const meta = r => ({ role: r, off: [], on: [], perms: P.efectivos(r, null, [], []) });
+  const db = { tabla: true, orden: [] };
+  const nueva = () => {
+    db.tabla = true; db.orden = [];
+    db.users = [{ id: 'axel', email: AXEL, app_metadata: {}, user_metadata: {} }, { id: 'correo', email: 'c@example.com', app_metadata: {}, user_metadata: {} },
+      { id: 'theo', email: 'theo@bartenders.barstockpro.com', app_metadata: meta('manager'), user_metadata: { first_name: 'Theo' } }, { id: 'own', email: 'own@bartenders.barstockpro.com', app_metadata: meta('owner'), user_metadata: { first_name: 'Own' } }];
+    db.t = { locations: [{ id: 'cr', name: 'Crown', account_id: 'wjm-hospitality' }, { id: 'wb', name: 'WB', account_id: 'wjm-hospitality' }], groceries_settings: [{ location_id: 'wb', enabled: true }, { location_id: 'cr', enabled: false }],
+      user_location_access: [{ user_id: 'axel', location_id: 'cr', role: 'admin' }, { user_id: 'correo', location_id: 'cr', role: 'staff' }, { user_id: 'theo', location_id: 'cr', role: 'manager' }, { user_id: 'theo', location_id: 'wb', role: 'manager' }], user_location_sides: [] };
+  };
+  const from = n => {
+    const fs_ = [], q = {};
+    const falta = () => n === 'user_location_sides' && !db.tabla;
+    const pasa = r => fs_.every(f => f(r));
+    Object.assign(q, { select: () => q, order: () => q, limit: () => q, maybeSingle: async () => ({ data: (db.t[n] || []).find(pasa) || null, error: null }), single: async () => ({ data: (db.t[n] || []).find(pasa) || null, error: null }),
+      eq: (c, v) => { fs_.push(r => r[c] === v); return q; }, in: (c, v) => { fs_.push(r => v.includes(r[c])); return q; },
+      delete: () => { q._d = true; return q; }, update: o => { q._u = o; return q; },
+      insert: async f => { db.orden.push('+' + n); (db.t[n] = db.t[n] || []).push(...[].concat(f)); return { error: null }; },
+      upsert: async f => { if (falta()) return { error: { code: 'PGRST205', message: 'Could not find the table' } }; db.orden.push('^' + n); for (const x of [].concat(f)) { db.t[n] = (db.t[n] || []).filter(r => !(r.user_id === x.user_id && r.location_id === x.location_id)); db.t[n].push(x); } return { error: null }; },
+      then: res => { if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
+        const T = db.t[n] || []; if (q._d) { db.orden.push('-' + n); db.t[n] = T.filter(r => !pasa(r)); return res({ error: null }); } if (q._u) { T.filter(pasa).forEach(r => Object.assign(r, q._u)); return res({ error: null }); } return res({ data: T.filter(pasa), error: null }); } });
+    return q;
+  };
+  const cliente = { from, rpc: async () => ({ data: null, error: null }), auth: { getUser: async t => ({ data: { user: db.users.find(u => u.id === t) || null }, error: null }), admin: {
+    listUsers: async () => ({ data: { users: db.users.slice() }, error: null }), getUserById: async id => ({ data: { user: db.users.find(u => u.id === id) || null }, error: null }),
+    createUser: async o => { const u = Object.assign({ id: 'n' + db.users.length, app_metadata: {}, user_metadata: {} }, o); db.users.push(u); return { data: { user: u }, error: null }; },
+    updateUserById: async (id, o) => { const u = db.users.find(x => x.id === id); Object.assign(u, o); return { data: { user: u }, error: null }; }, deleteUser: async id => { db.users = db.users.filter(u => u.id !== id); return { error: null }; } } } };
+  const cargar = Module._load;
+  Module._load = function (q) { return q === '@supabase/supabase-js' ? { createClient: () => cliente } : q === 'resend' ? { Resend: class {} } : cargar.apply(this, arguments); };
+  const admin = require(path.join(RAIZ, 'api/admin.js'));
+  const llamar = async (t, action, c) => { let codigo = 0, s = null; const r = { setHeader() {}, status(x) { codigo = x; return this; }, json(j) { s = j; return this; }, end() { return this; } };
+    await admin({ method: 'POST', headers: { authorization: 'Bearer ' + t }, body: Object.assign({ action }, c) }, r); return Object.assign({ codigo }, s); };
+  const filas = (n, u) => db.t[n].filter(r => r.user_id === u).map(r => r.location_id + ':' + (n === 'user_location_sides' ? r.bar + '/' + r.house : r.role)).sort().join(' ');
+  {
+    nueva();
+    let l = await llamar('axel', 'listPeople'), th = l.people.find(p => p.id === 'theo');
+    prueba('con la tabla: lo dice, y sin filas cada una como siempre', l.lados === true && th.access.every(a => a.bar === true && a.house === null));
+    prueba('las cuentas de correo traen sus locaciones igual', l.cuentas.find(c => c.id === 'correo').access[0].bar === true);
+    l = await llamar('axel', 'listLocations');
+    prueba('dónde está encendido HouStock', l.locations.find(x => x.id === 'wb').houstock === true && l.locations.find(x => x.id === 'cr').houstock === false);
+    db.tabla = false; l = await llamar('axel', 'listPeople');
+    prueba('sin la tabla: la misma lista, sin switches', l.ok && l.lados === false && l.people.length === 2);
+    const r = await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr'] });
+    prueba('y guardar locaciones como hoy sigue funcionando', r.ok && filas('user_location_access', 'theo') === 'cr:manager');
+    const m = await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr', 'wb'], lados: { cr: { bar: true, house: null }, wb: { bar: false, house: true } } }).catch(e => ({ ok: false, error: String(e) }));
+    prueba('pedir lados sin la tabla no da el acceso a medias', !m.ok && filas('user_location_access', 'theo') === 'cr:manager', JSON.stringify(m));
+  }
+  {
+    nueva();
+    const r = await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr', 'wb'], lados: { cr: { bar: true, house: null }, wb: { bar: false, house: true } } });
+    prueba('dos switches a la vez', r.ok && filas('user_location_sides', 'theo') === 'cr:true/null wb:false/true' && filas('user_location_access', 'theo') === 'cr:manager wb:manager', filas('user_location_sides', 'theo'));
+    prueba('primero qué abre, después el acceso: nunca el bar por un fallo a medias', db.orden[0] === '^user_location_sides');
+    await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr', 'wb'] });
+    prueba('guardar sin decir los lados (un People viejo) no los pierde', filas('user_location_sides', 'theo') === 'cr:true/null wb:false/true');
+    await llamar('axel', 'setPerson', { userId: 'theo', role: 'bartender' });
+    prueba('cambiar el rol tampoco', filas('user_location_sides', 'theo') === 'cr:true/null wb:false/true');
+    await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr'], lados: { cr: { bar: true, house: false } } });
+    prueba('quitar la locación limpia lo suyo', filas('user_location_sides', 'theo') === 'cr:true/false');
+    for (const [n, la] of [['los dos apagados', { cr: { bar: false, house: false } }], ['bar apagado sin decir HouStock', { cr: { bar: false, house: null } }], ['sin decir nada de esa locación', {}], ['un valor raro', { cr: { bar: 'yes', house: true } }]]) {
+      const x = await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr'], lados: la });
+      prueba(n + ': no se guarda', !x.ok && x.codigo === 400 && filas('user_location_sides', 'theo') === 'cr:true/false');
+    }
+  }
+  {
+    nueva();
+    const r = await llamar('axel', 'setAccountAccess', { userId: 'correo', locationIds: ['cr', 'wb'], lados: { cr: { bar: true, house: null }, wb: { bar: false, house: true } } });
+    prueba('una cuenta de correo: gana WB sólo con HouStock y su rol queda', r.ok && filas('user_location_access', 'correo') === 'cr:staff wb:staff' && /wb:false\/true/.test(filas('user_location_sides', 'correo')));
+    prueba('sin tocar a nadie más', filas('user_location_access', 'axel') === 'cr:admin');
+    prueba('sin ninguna locación, no', !(await llamar('axel', 'setAccountAccess', { userId: 'correo', locationIds: [], lados: {} })).ok);
+    prueba('a una persona de PIN no se llega por aquí', (await llamar('axel', 'setAccountAccess', { userId: 'theo', locationIds: ['cr'], lados: { cr: { bar: true, house: null } } })).codigo === 404);
+    const o = await llamar('own', 'setAccountAccess', { userId: 'correo', locationIds: ['cr'], lados: { cr: { bar: true, house: null } } });
+    prueba('sólo Axel', !o.ok && filas('user_location_access', 'correo') === 'cr:staff wb:staff');
+  }
+  {
+    nueva();
+    const r = await llamar('axel', 'createPerson', { name: 'Nadia', pin: '482913', role: 'manager', locationIds: ['wb'], lados: { wb: { bar: false, house: true } } });
+    const n = db.users[db.users.length - 1];
+    prueba('una persona nueva sólo de HouStock', r.ok && filas('user_location_sides', n.id) === 'wb:false/true' && filas('user_location_access', n.id) === 'wb:manager', JSON.stringify(r));
+  }
+
+  grupo('6 · el servidor también');
+  {
+    const I = leer('lib/integracion.js'), B = leer('api/backup.js'), M = leer('api/marginedge.js'), N = leer('lib/push.js');
+    prueba('Toast, MarginEdge y TripleSeat, respaldos: se niegan', /negarSinBar/.test(I) && /negarSinBar/.test(B) && /negarSinBar/.test(M));
+    prueba('los avisos de ventas no le llegan', (N.match(/sinBarDe\(/g) || []).length >= 4);
+    const { negarSinBar } = require(path.join(RAIZ, 'lib/integracion.js'));
+    nueva(); db.t.user_location_sides = [{ user_id: 'theo', location_id: 'wb', bar: false, house: true }];
+    const prob = (u, l) => negarSinBar(cliente, u, l);
+    prueba('a Theo en WB se le niega; en Crown y a los demás, no', /HouStock/.test(await prob('theo', 'wb')) && (await prob('theo', 'cr')) === null && (await prob('axel', 'wb')) === null);
+    prueba('sin decir de cuál: se niega sólo a quien no tiene el bar en ninguna', (await prob('theo')) === null && (db.t.user_location_access = db.t.user_location_access.filter(r => !(r.user_id === 'theo' && r.location_id === 'cr')), /HouStock/.test(await prob('theo'))));
+    db.tabla = false;
+    prueba('sin la tabla, a nadie', (await prob('theo', 'wb')) === null);
+  }
+
+  grupo('7 · la migración');
+  {
+    const S = leer('database/migrations/077_user_location_sides.sql'), vivo = S.replace(/^\s*--.*$/gm, '');
+    const creadas = f => leer('database/migrations/' + f);
+    prueba('crea una tabla y ninguna fila', (vivo.match(/create table/g) || []).length === 1 && !/insert into|update public|delete from/i.test(vivo));
+    prueba('no toca las de siempre', !/alter table public\.(?!user_location_sides)|user_location_access|drop table|alter publication/i.test(vivo));
+    prueba('sus reglas sólo cierran', (vivo.match(/create policy/g) || []).length === 2 && /as restrictive/.test(vivo) && !/for all to anon/.test(vivo));
+    const todas = [...new Set((['070_groceries.sql', '071_groceries_conteos.sql', '072_groceries_ordenes.sql', '073_groceries_eliminados.sql', '074_groceries_llegadas.sql', '076_house_categorias.sql'].map(creadas).join('\n').match(/create table if not exists public\.(\w+)/g) || []).map(x => x.split('.')[1]))].filter(t => t !== 'groceries_settings');
+    prueba('todas las tablas de HouStock, sin olvidar ninguna', todas.length === 15 && todas.every(t => vivo.includes("'" + t + "'")), todas.filter(t => !vivo.includes("'" + t + "'")).join());
+    prueba('se puede correr dos veces y deshacer', /create table if not exists/.test(vivo) && /drop policy if exists/.test(vivo) && /DESHACER/.test(S));
+    prueba('nadie la escribe desde la app', /grant select on public\.user_location_sides to authenticated/.test(vivo) && !/user_location_sides'\)\.(insert|upsert|update|delete)/.test(leer('src/acceso.js') + leer('src/location-access.js') + leer('src/mobile-bartenders.js')));
+  }
+
+  console.log('\n' + ok + ' ok, ' + mal + ' mal');
+  process.exit(mal ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

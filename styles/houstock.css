@@ -73,6 +73,9 @@
   html.bs-hou body.m-shell #mScreens #miSeg button.on { background: #fda968; color: #1d0f08; }
   html.bs-hou #mScreens #miSeg button.on b { color: #1d0f08; }
   html.bs-hou body.m-shell #mScreens .m-sx-tabs.m-gc-tabs button.on { background: #fda968; color: #1d0f08; }
+  /* Apagado aquí, para quien no tiene otro lado: un aviso, no un botón. */
+  #mScreens .hou-apagado { margin-top: 22px; cursor: default; }
+  #mScreens .hou-apagado small { white-space: normal; }
 
   .m-hero-hou { background: linear-gradient(140deg, #a63f2c, #6b2431 55%, #3a1a33); border: 1px solid rgba(255,190,150,.5); }
   html .m-hero-hou .m-hero-k { color: #ffe3cc; }
@@ -118,3 +121,15 @@
   .hou-aviso button { display: block; width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 12px; background: #fda968; color: #1d0f08; font: inherit; font-weight: 700; cursor: pointer; }
 }
 @media (min-width: 641px) { .hou-velo, .hou-aviso { display: none; } }
+
+/* Con cuenta sólo de HouStock en una pantalla grande (src/solo-casa.js). */
+#soloCasa { position: fixed; inset: 0; z-index: 99990; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0b1220; color: #e5edf6; overflow: auto; }
+body.auth-locked #soloCasa { display: none; }
+#soloCasa .sca-caja { width: 100%; max-width: 460px; text-align: center; }
+#soloCasa .sca-logo { justify-content: center; font-size: 34px; color: #f8fafc; }
+#soloCasa .sca-logo .bs-stock { background: linear-gradient(95deg, #fcd34d 0%, #fda968 45%, #fb7155 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#soloCasa .sca-logo .brand-logo-dot { display: inline-block; width: .22em; height: .22em; border-radius: 50%; background: #fb7155; margin: 0 .043em 0 .022em; }
+#soloCasa h1 { margin: 26px 0 8px; font-size: 22px; line-height: 1.25; color: #fff; }
+#soloCasa p { margin: 0 0 22px; font-size: 15px; line-height: 1.5; color: #b8c7d8; }
+#soloCasa button { display: block; width: 100%; margin-top: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; border-radius: 10px; color: #7dd3fc; background: none; border: 1px solid rgba(125,211,252,.45); }
+#soloCasa .sca-salir { color: #cbd5e1; border-color: rgba(148,163,184,.4); }

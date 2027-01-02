@@ -52,8 +52,11 @@
   //    ventana del escritorio (desk-cambiar-locacion.js). Cada uno pide su
   //    controlador con lo que hace al cambiar algo (pintar). ──
   // { id, name, toast_restaurant_guid }: lo que espera locaciones-hoy.
-  const forma = (l) => ({ id: l.locationId, name: l.name, toast_restaurant_guid: l.toastRestaurantGuid || null });
-  const conToast = (l) => !!String(l.toast_restaurant_guid || '').trim();
+  const forma = (l) => ({ id: l.locationId, name: l.name, toast_restaurant_guid: l.toastRestaurantGuid || null, sinBar: l.bar === false });
+  // Donde sólo tiene HouStock, sin las ventas del bar: la locación y nada
+  // más, ni se leen ni se sincronizan (Axel, 2027-01-01: "no ven las ventas
+  // del bar al cambiar de locación, sólo locaciones").
+  const conToast = (l) => !l.sinBar && !!String(l.toast_restaurant_guid || '').trim();
 
   // La lista de locaciones, sin volver a pedirla (Axel, 2026-12-02, con
   // una captura: "es raro entrar y que no haya nada y que después cargue
@@ -117,7 +120,7 @@
       c.k = k; c.dia = null; c.crudos = {}; c.datos = {};
       const g = ++c.genV;
       avisar();
-      return Promise.all(c.locs.map(l => leerUna(l, g)));
+      return Promise.all(c.locs.filter(l => !l.sinBar).map(l => leerUna(l, g)));
     };
     c.tira = () => H().tira(Object.values(c.crudos), c.lunes(), c.hoy);
     // `dada`: la lista que ya tiene quien abre (la del escritorio).
@@ -139,6 +142,8 @@
         // La de aquí primero; las demás, en el orden de siempre.
         const a = aqui();
         c.locs = todas.filter(l => l.name === a).concat(todas.filter(l => l.name !== a));
+        // Ninguna con bar: la pantalla entera, como sin "Money".
+        c.veDin = veDinero() && c.locs.some(l => !l.sinBar);
       } catch (e) {
         if (g !== c.gen) return;
         c.error = (e && e.message) || String(e);
@@ -146,7 +151,7 @@
       }
       avisar();
       if (!c.veDin) return;
-      await Promise.all(c.locs.map(l => leerUna(l, gv)));
+      await Promise.all(c.locs.filter(l => !l.sinBar).map(l => leerUna(l, gv)));
     };
     // Sincronizar: el servidor mira que tengas acceso. La de aquí avisa a
     // la app (toastSalesUpdated), como el Sync de la tarjeta Sold: el Home
@@ -159,7 +164,7 @@
     }
     c.sincronizarUna = async function (id) {
       const l = (c.locs || []).find(x => x.id === id);
-      if (!l || c.sync[id] || !c.veDin) return;
+      if (!l || l.sinBar || c.sync[id] || !c.veDin) return;
       const g = c.gen;
       c.sync[id] = true; avisar();
       const r = await H().sincronizar(l);
@@ -263,8 +268,8 @@
     const t = d && d.toast;
     const girando = !!_c.sync[l.id];
     const cls = 'm-lh-car' + (esAqui ? ' aqui' : '');
-    // Sin "Money": la locación y nada más.
-    if (!_c.veDin) {
+    // Sin "Money", o sin el bar de ésta: la locación y nada más.
+    if (!_c.veDin || l.sinBar) {
       return '<div class="' + cls + ' sin solo" role="button" tabindex="0" data-abrir="' + esc(l.name) + '">' +
         '<div class="m-lh-cab">' + insignia(l.name) + '<span class="m-lh-n"><b>' + esc(l.name) + '</b>' +
         (esAqui ? '<i class="m-lh-aqui">● You are here</i>' : '') + '</span>' +

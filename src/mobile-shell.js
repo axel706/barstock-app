@@ -231,7 +231,9 @@
 
     // Todavía sin Home: no es un fallo, es que su script aún no corrió.
     // Se vuelve por aquí en cuanto se registre.
-    if (!_pant.has('home')) return;
+    // Quien sólo tiene HouStock entra en el suyo: el del bar ni se monta.
+    const L = window.BarStockLado;
+    if (!_pant.has(L && L.solo() ? L.HOME : 'home')) return;
 
     _entrado = true;
     ir('home');

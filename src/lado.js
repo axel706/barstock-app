@@ -14,10 +14,12 @@
   //
   // ── Quién tiene los dos lados ───────────────────────────────────────
   //
-  // Donde Groceries está encendido, todos menos el bartender invitado:
-  // los mismos que hoy ven su tarjeta y pueden hacer algo con ella. Sin
-  // tabla nueva. Las cuentas que sean SÓLO de HouStock son otra fase y
-  // necesitan un dato en la base.
+  // Lo que se le haya dado en People, por locación (acceso.js). A quien
+  // nadie le ha tocado eso: donde Groceries está encendido, todos menos el
+  // bartender invitado, que son los que ya lo abrían.
+  //
+  // Quien SÓLO tiene HouStock (`solo`) está siempre en este lado: no hay
+  // gesto, ni fila en More, ni una pantalla del bar a la que llegar.
   //
   // ── Quien nunca cambia no nota nada ─────────────────────────────────
   //
@@ -33,6 +35,7 @@
   const leer = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const apuntar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const G = () => window.BarStockGroceries;
+  const A = () => window.BarStockAcceso;
 
   let _lado = leer(CLAVE) === 'house' ? 'house' : 'bar';
   const _oyentes = new Set();
@@ -40,17 +43,22 @@
 
   function hay() {
     const g = G(), P = window.BarStockGuest;
-    if (!g || (P && P.activo && P.activo())) return false;
+    if (!g || (A() ? !A().casa() : P && P.activo && P.activo())) return false;
     const e = g.estado();
     return !!(e.hay && e.encendido);
   }
+  const solo = () => !!A() && A().solo();
+  // Los dos lados: los que se pueden cambiar.
+  const dos = () => hay() && !solo();
   // Lo guardado sobrevive a una locación sin HouStock: allí se ve el bar, y
   // al volver a una que sí lo tiene se abre donde se dejó.
   const guardado = () => _lado;
-  const actual = () => (_lado === 'house' && hay() ? 'house' : 'bar');
-  const estrenado = () => leer(ESTRENO) === '1';
+  const actual = () => (solo() || (_lado === 'house' && hay()) ? 'house' : 'bar');
+  const estrenado = () => solo() || leer(ESTRENO) === '1';
 
   function fijar(l) {
+    // Con un solo lado no se elige: lo último que usó en otra se queda.
+    if (solo()) return;
     const antes = actual();
     _lado = l === 'house' ? 'house' : 'bar';
     apuntar(CLAVE, _lado);
@@ -63,6 +71,10 @@
   // que es el bar. Un aviso que abre Orders devuelve al bar: su barra no
   // tiene esa pestaña.
   function destino(id, pant) {
+    if (solo()) {
+      const l = ((pant && pant.get(id)) || {}).lado;
+      return l === 'house' || l === 'ambos' ? id : HOME;
+    }
     if (!hay()) return id === HOME ? 'home' : id;
     if (id === 'home') return actual() === 'house' && pant && pant.has(HOME) ? HOME : id;
     const de = ((pant && pant.get(id)) || {}).lado || 'bar';
@@ -73,10 +85,11 @@
 
   // ¿Va la tarjeta de Groceries en el Home del BAR?
   function enElBar(tarjeta) {
+    if (A() && A().de().house === false) return false;
     if (!tarjeta || !hay() || !estrenado()) return !!tarjeta;
     // Un conteo a medias se queda a la vista: nadie lo pierde por cambiar.
     return !!tarjeta.abierto || G().lugar({ contado: tarjeta.contado }) === 'segunda';
   }
 
-  window.BarStockLado = { hay, actual, guardado, estrenado, fijar, destino, enElBar, alCambiar, HOME };
+  window.BarStockLado = { hay, solo, dos, actual, guardado, estrenado, fijar, destino, enElBar, alCambiar, HOME };
 })();

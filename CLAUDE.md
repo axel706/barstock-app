@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~259 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~261 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 50 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 283 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 284 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -458,11 +458,40 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
 - Icono instalado: lo decide la dirección desde la que se instala, y
   cambiar de lado no lo cambia. El de HouStock (`assets/icons/houstock/`)
   espera a las cuentas que sólo son de HouStock.
-- Falta: las cuentas que entran directo a HouStock, el escritorio, que no
-  tiene este lado, y meter estas tablas en el respaldo de la app.
+- Falta: el icono de HouStock para quien sólo tiene HouStock, el escritorio,
+  que no tiene este lado, y meter estas tablas en el respaldo de la app.
 
-`node tools/test-houstock.js` (69) y `node tools/test-house-categorias.js`
-(45).
+**Quién abre qué** (Axel, 2027-01-01: "si más adelante le quiero dar acceso a
+barstock debería poder, o darle acceso a houstock a alguien que actualmente ya
+tiene acceso a barstock"; "con acceso sólo a houstock no ven las ventas del
+bar al cambiar de locación, sólo locaciones"):
+
+- En People, una fila por locación con dos switches, BarStock y HouStock,
+  para gente de PIN y para cuentas de correo (`setAccountAccess`, sólo Axel).
+  Los dos apagados es no tener la locación.
+- `user_location_sides` (migración 077), **aparte** de
+  `user_location_access`: guardar a alguien borra y vuelve a poner sus filas
+  de acceso, y un People viejo se habría llevado lo elegido. Sin fila es como
+  siempre: el bar sí, y HouStock donde está encendido para quien no vaya bajo
+  el candado del bartender. Por eso no hizo falta rellenar nada. La app y el
+  servidor funcionan igual sin la tabla, y People enseña las píldoras.
+- `src/acceso.js` es quien lo sabe. Donde alguien no tiene BarStock, envuelve
+  fetch: una lectura del bar contesta vacía y una escritura, que no. Va por
+  la locación de la que habla cada petición. Lo que no esté en su lista
+  (`LIBRES`) es del bar: **una tabla nueva que no sea del bar hay que
+  añadirla ahí**. Con una cuenta sólo de HouStock no sale ni una petición del
+  bar (visto en el registro del servidor de mentira).
+- `BarStockLado.solo()`: sin gesto, ni fila en More, y pedir una pantalla del
+  bar lleva al Home de HouStock. En pantalla grande, `src/solo-casa.js` dice
+  que HouStock está en el teléfono.
+- De verdad lo cierran la base en las quince tablas de HouStock (reglas
+  `restrictive`, `house = false`) y el servidor en Toast, MarginEdge,
+  TripleSeat, respaldos y avisos (`negarSinBar`, `sinBarDe`). **Las tablas
+  del bar, no**: eso es la Fase 0. El correo de la mañana va a una lista de
+  direcciones, no a cuentas, así que esto no lo mira.
+
+`node tools/test-houstock.js` (69), `node tools/test-house-categorias.js`
+(45) y `node tools/test-accesos.js` (85).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 
@@ -2962,7 +2991,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 283 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 284 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

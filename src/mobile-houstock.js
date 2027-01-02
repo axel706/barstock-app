@@ -48,7 +48,7 @@
   function pintar() {
     const casa = enCasa(), de = document.documentElement;
     de.classList.toggle('bs-hou', casa);
-    de.classList.toggle('bs-dos-lados', !!L() && L().hay());
+    de.classList.toggle('bs-dos-lados', !!L() && L().dos());
     ponerLogo(casa);
     if (M()) M().refrescarBadges();
     const mas = document.querySelector('.m-screen[data-screen="more"]');
@@ -56,7 +56,7 @@
   }
 
   function cambiar() {
-    if (!L() || !L().hay() || !M()) return;
+    if (!L() || !L().dos() || !M()) return;
     const primera = !L().estrenado(), casa = !enCasa();
     quitarAviso(true);
     L().fijar(casa ? 'house' : 'bar');
@@ -108,7 +108,7 @@
 
   function gesto(b) {
     b.addEventListener('touchstart', (e) => {
-      if (!L() || !L().hay() || !e.touches || e.touches.length !== 1) { soltar(); return; }
+      if (!L() || !L().dos() || !e.touches || e.touches.length !== 1) { soltar(); return; }
       const t = e.touches[0], r = sobreElLogo(e.target, t.clientX, t.clientY);
       if (!r) return;
       if (e.cancelable) e.preventDefault();
@@ -119,7 +119,7 @@
     b.addEventListener('contextmenu', (e) => { if (_p) e.preventDefault(); });
     // Con ratón, en una ventana angosta del ordenador.
     b.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || !L() || !L().hay()) return;
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !L() || !L().dos()) return;
       const r = sobreElLogo(e.target, e.clientX, e.clientY);
       if (r) pulsar(e.clientX, e.clientY, r);
     });
@@ -149,7 +149,7 @@
       !(_banda.querySelector('.m-band-bub, .m-ico-alert'));
   }
   function avisar() {
-    if (_av || visto() || !_banda || !L() || !L().hay() || L().estrenado() || enCasa()) return;
+    if (_av || visto() || !_banda || !L() || !L().dos() || L().estrenado() || enCasa()) return;
     if (!P() || !P().puede('contar') || !G().estado().items.length || !despejado()) return;
     const r = _banda.querySelector('.m-logo').getBoundingClientRect();
     const velo = document.createElement('div'), caja = document.createElement('div');
@@ -179,7 +179,7 @@
   function filaMore(host) {
     const b = host && host.querySelector('#mMoreLado');
     if (!b) return;
-    b.hidden = !(L() && L().hay());
+    b.hidden = !(L() && L().dos());
     const a = enCasa() ? 'bar' : 'house';
     if (b.dataset.a !== a) {
       b.dataset.a = a;
@@ -289,6 +289,16 @@
   function render(host) {
     if (!host || !MH() || !B()) return;
     _host = host;
+    // Quien sólo tiene HouStock, en una locación que lo apagó: no hay otro
+    // lado al que mandarla, así que se dice.
+    if (L() && L().solo() && !L().hay() && G().estado().listo) {
+      const off = '<div class="m-body"><div class="m-daterow"><span class="m-day">' + esc(MH().saludo()) + '</span>' + MH().piezas.pildora() + '</div>' +
+        '<div class="m-item hou-apagado"><span class="m-item-t">HouStock is off in this location<small>Ask the owner to turn it on in Settings, or switch to another location.</small></span></div></div>';
+      if (host._html !== off) { host._html = off; host.innerHTML = off; }
+      const p = host.querySelector('#mhLoc');
+      if (p) p.onclick = MH().piezas.abrirLocs;
+      return;
+    }
     const js = llenas(), n = js.length, Z = MH().piezas;
     // Lo ya contado, al final, como en el Home del bar.
     const cartas = (n ? js : [B().visibles()[0]]).map(carta).filter(Boolean).sort((a, b) => (a.contado ? 1 : 0) - (b.contado ? 1 : 0));
@@ -350,6 +360,7 @@
     if (!M() || !L() || !B() || !MC() || !P()) return;
     _tenia = L().hay();
     L().alCambiar(pintar);
+    if (window.BarStockAcceso) window.BarStockAcceso.alCambiar(alCambiarDatos);
     // El centro y la pestaña Orders dependen de lo contado y lo leído.
     const todo = () => { alCambiarDatos(); if (enCasa()) M().refrescarBadges(); };
     const g = B().juegos()[0];

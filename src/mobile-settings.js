@@ -89,13 +89,18 @@
     const G = window.BarStockGuest;
     const puede = (k) => !G || !G.puede || G.puede(k);
     const admin = !!(A && A.soyAdmin && A.soyAdmin()) || (!!(G && G.persona && G.persona()) && puede('personas'));
+    // Quien aquí sólo tiene HouStock (acceso.js): lo suyo y lo de la app, sin
+    // los proveedores, las zonas ni Toast, que son del bar.
+    const casa = soloCasa();
     return GRUPOS.filter(g => !g.admin || admin)
-      .map(g => Object.assign({}, g, { items: g.items.filter(it => (!it.perm || puede(it.perm)) &&
+      .map(g => Object.assign({}, g, { items: g.items.filter(it => (!casa || DE_LA_CASA.indexOf(it.id) >= 0) && (!it.perm || puede(it.perm)) &&
         (!it.hou || (window.BarStockMobileCategorias && window.BarStockMobileCategorias.puedeEditar())) &&
         (!it.owner || (window.BarStockMobileLocations && window.BarStockMobileLocations.puedeVer()))) }))
       .filter(g => g.items.length);
   }
 
+  const soloCasa = () => !!(window.BarStockAcceso && window.BarStockAcceso.solo());
+  const DE_LA_CASA = ['sender', 'houcats', 'bartenders', 'look', 'size', 'fondo'];
   const GR = () => window.BarStockMobileGroceries;
   const OS = () => window.BarStockOrdersSwitch;
 
@@ -130,16 +135,16 @@
           (g.t === 'Counting' && GR() ? GR().filaAjustes() : '') +
           // Y el de Orders, para la locación que no pide desde la app
           // (orders-switch.js; Axel, 2027-01-01).
-          (g.t === 'Orders and email' && OS() ? OS().filaAjustes() : '')
+          (g.t === 'Orders and email' && OS() && !soloCasa() ? OS().filaAjustes() : '')
       ).join('') +
 
       // Decirlo es mejor que esconderlo: así nadie busca categorías en
       // el teléfono creyendo que se le han perdido.
-      '<div class="m-lab">ON DESKTOP ONLY</div>' +
+      (soloCasa() ? '' : '<div class="m-lab">ON DESKTOP ONLY</div>' +
       '<div class="m-set-off">' +
         'Categories, vendor codes, copy prices and the MarginEdge ' +
         'integration are wide tables. Open those on a computer.' +
-      '</div>';
+      '</div>');
 
     volverCon(host, () => { if (M && M.volver) M.volver(); });
     const otraVez = () => { if (_panel === null && host.isConnected) pintarMenu(host); };

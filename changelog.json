@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-235150",
+    "items": [
+      "People: BarStock and HouStock switches for each location",
+      "HouStock-only accounts open there, with no bar numbers"
+    ]
+  },
+  {
     "build": "20270101-232126",
     "items": [
       "HouStock shows its own logo when a location opens",
@@ -215,14 +222,6 @@
       "Wine: the hollow in the bottom now has wine around it",
       "Levels near the bottom read a little lower",
       "William Hill, drawn with more detail"
-    ]
-  },
-  {
-    "build": "20261231-121000",
-    "items": [
-      "Finer bottle drawings: Tito's, Whitehaven, Kentucky Tavern",
-      "Smirnoff, Smirnoff Vanilla, Jasci, Carlo Rossi",
-      "Bulleit, Grey Goose and Daou"
     ]
   }
 ]

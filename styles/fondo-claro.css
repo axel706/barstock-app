@@ -865,6 +865,12 @@
 :where(html.fondo-claro) #mScreens .m-pp-sw{border:0;background:#3a4459;--ko: ;--kluz:255,255,255;--khueco:1}
 :where(html.fondo-claro) #mScreens .m-pp-sw.on{background:#34d399;--ko:inherit;--kluz:inherit;--khueco:inherit}
 :where(html.fondo-claro) #mScreens .m-pp-sw i{background:#fff;--ko:inherit;--kluz:inherit;--khueco:inherit}
+:where(html.fondo-claro) .m-pp-marca{--kc:var(--ko) #f1f5f9;color:var(--kc,#182838)}
+:where(html.fondo-claro) .m-pp-marca b{--kc:var(--ko) #5eead4;color:var(--kc,#0f7465)}
+:where(html.fondo-claro) .m-pp-marca.hou b{--kc:var(--ko) #fda968;color:var(--kc,#a74e09)}
+:where(html.fondo-claro) .m-bt-fila .m-pp-que{color:#64748b}
+:where(html.fondo-claro) .m-pp-que b{--kc:var(--ko) #5eead4;color:var(--kc,#0f7465)}
+:where(html.fondo-claro) .m-pp-que b.hou{--kc:var(--ko) #fda968;color:var(--kc,#a74e09)}
 :where(html.fondo-claro) .m-mr-estado{--kc:var(--ko) #9fb0c4;color:var(--kc,#465e7c)}
 :where(html.fondo-claro) body.m-shell #mScreens .m-mr-tipo button.on{background:#0284c7;--ko: ;--kluz:255,255,255;--khueco:1}
 :where(html.fondo-claro) .m-mr-edit{--kc:var(--ko) #7dd3fc;color:var(--kc,#086e9f)}

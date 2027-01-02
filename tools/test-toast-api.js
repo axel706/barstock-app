@@ -48,6 +48,8 @@ require.cache[rutaSb] = {
           eq: (k, v) => { f.eq[k] = v; return q; },
           limit: () => q,
           then: (ok, ko) => {
+            // Dónde sólo tiene HouStock (077, tools/test-accesos.js): en nada.
+            if (tabla === 'user_location_sides') return Promise.resolve({ data: [], error: null }).then(ok, ko);
             consultasAcceso.push(f);
             if (errorAcceso) return Promise.resolve({ data: null, error: { message: errorAcceso } }).then(ok, ko);
             const a = accesos[f.eq.user_id];
@@ -66,6 +68,8 @@ require.cache[rutaSb] = {
       }
     }, {
       get(obj, k) {
+        // `from` se apunta con su tabla: mirar dónde sólo tiene HouStock no cuenta.
+        if (k === 'from') return (t) => { if (t !== 'user_location_sides') sbLlamadas.push('from ' + t); return obj.from(t); };
         if (k !== 'auth') sbLlamadas.push(String(k));
         return obj[k];
       }
