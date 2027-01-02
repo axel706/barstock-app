@@ -75,6 +75,10 @@ grupo('3 · ya estrenado');
   prueba('la tarjeta se muda', L.enElBar({ contado: true }) === false);
   o.lugar = 'segunda';
   prueba('menos el domingo sin contar: ahí recuerda', L.enElBar({ contado: false }) === true);
+  o.lugar = 'fondo';
+  prueba('y un conteo abierto o en pausa se queda a la vista', L.enElBar({ contado: false, abierto: true }) === true && L.enElBar({ contado: false }) === false);
+  prueba('la tarjeta dice si hay uno abierto', /abierto: !!r/.test(leer('src/mobile-groceries-count.js')));
+  o.lugar = 'segunda';
   L.destino('orders', PANT);
   prueba('un aviso que abre Orders devuelve al bar', L.actual() === 'bar' && oido.join() === 'house,bar');
   L.destino('groceries', PANT);
@@ -115,10 +119,16 @@ grupo('6 · el gesto y el aviso');
   prueba('un mensaje encima del logo no lo impide', /mensaje && Number/.test(H) && /'m-band-bub'\) && !_banda\.classList\.contains\('m-con-titulo'\)/.test(H));
   prueba('mover el dedo lo suelta', /Math\.hypot\(x - _p\.x, y - _p\.y\) > MUEVE\) soltar\(\)/.test(H));
   prueba('la otra puerta, en More, nace escondida', /id="mMoreLado" hidden/.test(leer('src/mobile-tabs.js')) && /b\.hidden = !\(L\(\) && L\(\)\.hay\(\)\)/.test(H));
+  // .m-item es flex: [hidden] solo no la esconde. Con dos id le gana.
+  prueba('y escondida no se ve', /\n  #mScreens #mMoreLado\[hidden\] \{ display: none; \}/.test(css));
+  {
+    const S = leer('src/mobile-groceries.js');
+    prueba('Settings dice dónde está para quien lo lee', /!\(LA && LA\.hay\(\) && LA\.estrenado\(\)\) \? 'Its card is on Home/.test(S));
+  }
   prueba('el aviso sale una vez', /quitarAviso\(true\)/.test(H) && /if \(_av \|\| visto\(\)/.test(H));
   // Lo que pinta el bar no puede cambiar por esta hoja.
   const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(r => r.split('{').slice(-2)[0].trim()).filter(r => r && !/^(@|\d|to|from)/.test(r));
-  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou/.test(s));
+  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado/.test(s));
   prueba('todo cuelga de HouStock: el bar no cambia', !sueltas.length, sueltas.join(' | '));
 }
 

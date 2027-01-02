@@ -18,6 +18,10 @@
   html.bs-hou #mBand #mPiqHdr,
   html.bs-hou #mScreens :is(#mMoreNotif, #mMoreAlta, #mMoreTrf, #mMoreCost, #mMorePiq, #mMoreTrd) { display: none; }
 
+  /* .m-item es flex y le ganaba a [hidden]: sin HouStock la fila de cambiar
+   * seguía en More y no hacía nada. */
+  #mScreens #mMoreLado[hidden] { display: none; }
+
   /* Los mismos cristales del bar (mobile-app.css), teñidos. */
   html.bs-hou body.m-shell #mTabs .m-tab.on {
     color: #2a1208; background: linear-gradient(180deg, rgba(255,196,140,.95), rgba(251,125,90,.9));

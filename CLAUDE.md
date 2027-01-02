@@ -402,7 +402,8 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
 - **Quien nunca cambió no nota nada**: la tarjeta de Groceries sigue en el
   Home del bar y sus pantallas se abren ahí, con sus colores. Al cambiar la
   primera vez la tarjeta se muda a HouStock; en el Home del bar sólo sale el
-  domingo desde las 4 PM si falta contar, y tocarla lleva allá (`enElBar`).
+  domingo desde las 4 PM si falta contar, o mientras haya un conteo abierto
+  o en pausa, y tocarla lleva allá (`enElBar`).
 - **`src/mobile-houstock.js`**: dejar pulsado el logo (650 ms, con una línea
   que se llena; mover el dedo lo suelta). El `touchstart` se frena porque
   iOS saca su menú de copiar o buscar y se come el gesto. Es lo único que
@@ -425,7 +426,7 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
 - Falta: Supplies y Equipment (piden base de datos), las cuentas que entran
   directo a HouStock, y el escritorio, que no tiene este lado.
 
-`node tools/test-houstock.js` (44).
+`node tools/test-houstock.js` (48).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 

@@ -413,7 +413,7 @@
       : contado ? { kr: 'Counted ' + dia(u.closedAt), t: tot(u.counted, 'of ' + u.products + ' counted'), m: pv(u.outs, 'out') + (pd && !pd.ya && pd.n ? pv(pd.n, 'to order') : pv(bajo, 'under par')) + (pd && pd.ya ? pv(diaCorto(pd.ya.createdAt), 'ordered') : pv(sinPar, 'no par yet')), b: pd && !pd.ya && pd.n ? 'Order' : 'See the count' }
       : { kr: 'Not counted yet', t: tot(n, n === 1 ? 'product to count' : 'products to count'), m: u ? pv(u.counted, 'counted') + pv(u.outs, 'were out') + pv(diaCorto(u.closedAt), 'last count') : pv(G().grupos().length, 'groups') + pv(n - sinPar, 'with a par') + pv(sinPar, 'no par yet'), b: 'Start count' };
     const va = !contado && cuentan;
-    return { contado, kr: X.kr, libre: X.t + '<div class="m-hc-provs" style="grid-template-columns:repeat(3,1fr)">' + X.m + '</div>',
+    return { contado, abierto: !!r, kr: X.kr, libre: X.t + '<div class="m-hc-provs" style="grid-template-columns:repeat(3,1fr)">' + X.m + '</div>',
       btn: contado ? X.b : va ? X.b : 'Open', go: X.b === 'Order' ? () => { if (M()) MO().abrir(); } : contado ? () => { abrir(); abrirReporte(u.id); } : va ? contarYa : abrir };
   }
 

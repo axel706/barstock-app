@@ -342,9 +342,13 @@
   function filaAjustes() {
     const g = G();
     if (!g || !g.estado().hay) return '';
-    const on = g.estado().encendido;
+    const on = g.estado().encendido, LA = window.BarStockLado;
+    // Dónde está HOY para quien lo lee (lado.js): en el Home hasta que
+    // estrena HouStock; después, allá.
+    const donde = !on ? 'A list apart from the bar.' : !(LA && LA.hay() && LA.estrenado()) ? 'Its card is on Home, on every phone here.'
+      : LA.actual() === 'house' ? 'Here in HouStock. Off removes it on every phone here.' : 'In HouStock. Hold the logo to switch.';
     return '<div class="m-item m-set-ps-fila" id="mgFila"><i class="ti ti-basket" aria-hidden="true"></i>' +
-      '<span class="m-item-t">Groceries<small>' + esc(_err || (on ? 'In HouStock, on every phone here. Hold the logo to switch.' : 'A list apart from the bar, in HouStock.')) + '</small></span>' +
+      '<span class="m-item-t">Groceries<small>' + esc(_err || donde) + '</small></span>' +
       '<button type="button" class="m-pp-sw' + (on ? ' on' : '') + '" id="mgSw" role="switch" aria-checked="' + on + '" aria-label="Groceries"><i></i></button></div>';
   }
   function atarAjustes(host, pintar) {

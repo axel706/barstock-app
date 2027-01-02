@@ -25,7 +25,8 @@
   // (`estrenado`), el bar sigue como estaba: la tarjeta de Groceries en su
   // Home, y al tocarla, sus pantallas con la barra y los colores del bar.
   // Después, la tarjeta se muda: en el Home del bar sólo sale los domingos
-  // desde las 4 PM sin contar, que es un recordatorio y no una puerta.
+  // desde las 4 PM sin contar, que es un recordatorio y no una puerta, o
+  // mientras haya un conteo abierto o en pausa.
 
   const CLAVE = 'bs_lado', ESTRENO = 'bs_lado_estreno';
   const HOME = 'hou-home';
@@ -73,7 +74,8 @@
   // ¿Va la tarjeta de Groceries en el Home del BAR?
   function enElBar(tarjeta) {
     if (!tarjeta || !hay() || !estrenado()) return !!tarjeta;
-    return G().lugar({ contado: tarjeta.contado }) === 'segunda';
+    // Un conteo a medias se queda a la vista: nadie lo pierde por cambiar.
+    return !!tarjeta.abierto || G().lugar({ contado: tarjeta.contado }) === 'segunda';
   }
 
   window.BarStockLado = { hay, actual, guardado, estrenado, fijar, destino, enElBar, alCambiar, HOME };
