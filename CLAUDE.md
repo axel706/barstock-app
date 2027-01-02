@@ -119,7 +119,7 @@ partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
 (la cortina, el logo, lo que corre antes que nada). Hay ~253 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 48 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 49 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 279 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 281 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -384,6 +384,39 @@ facturas. Prueba: `test-groceries-uso`.
 Todo Groceries es sólo del teléfono.
 
 ---
+
+### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
+
+Axel: quien pide en The Jockey "se rehusa a usar la funcion de la app, asi
+que basicamente la quiere para inventario nada mas". **Encendido en todas**
+al estrenarlo: lo apaga él en Jockey. Plan completo en cinco fases; ésta
+es la 1 (el switch y la hoja). Las demás (la factura como llegada, el LIVE
+bajo cero, sin MarginEdge, el cron) no están hechas.
+
+- **La columna:** `location_settings.orders_enabled` (075, corrida con su
+  sí), `true` por defecto. Sin columna, sin fila o con la lectura rota es
+  ENCENDIDO: Crown no puede perder sus órdenes por un fallo de red.
+- **`src/orders-switch.js`** (`BarStockOrdersSwitch.apagado()`) es lo único
+  que se pregunta. La fila está en Settings › Orders and email (teléfono).
+  Guarda copia en el teléfono para que Orders no salga un instante al
+  abrir, y relee cada 5 minutos.
+- **Apagar ESCONDE, no apaga nada:** el uso, el par, Pour·IQ y el perfil
+  nocturno siguen aprendiendo, para encenderlo un día con el historial
+  hecho. Orders pasa a ser Invoices. `lib/push-cron.js` no manda el aviso
+  de día de orden.
+- **`guest.js` `puede('ordenes')`** dice que no con el switch apagado. Lo
+  que no es una orden del bar (Transfers, Groceries, el candado del
+  bartender) pregunta por `dePersona()`, que no mira el switch. Una
+  función nueva de pedir usa `puede('ordenes')`; una que no, `dePersona`.
+- **`styles/orders-off.css`** sólo esconde, con `html.bs-orders-off`. No se
+  usa `bs-sin-ordenes` porque también esconde la orden de Groceries.
+- **`src/order-sheet.js`**, la hoja: Inventory (y al cerrar el conteo, y en
+  el ciclo), sólo con Orders apagado y el ciclo en `done`. Sale TODO el
+  inventario, también lo contado en cero: lo que no está no se pide. El
+  número es el on hand del conteo, nunca el LIVE, y la fecha es la del
+  último conteo que cerró una semana (`cycle_periods`), no la del ciclo,
+  que "Skip this week" mueve sin contar.
+- Pruebas: `test-orders-switch`, `test-order-sheet` (sin jsdom).
 
 ## Las trampas de CSS
 
@@ -2850,7 +2883,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 279 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 281 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

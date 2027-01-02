@@ -149,6 +149,12 @@
   // sólo es Money on the shelf"). Money on the shelf sigue siendo el del
   // Home; Items, Needs fixing y Running out cuentan sobre TODO el
   // inventario (las vistas del header cuentan lo filtrado).
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
+  // La hoja para pedir a mano (order-sheet.js), bajo las cifras: sólo con
+  // Orders apagado en la locación y un conteo cerrado.
+  const hoja = () => (window.BarStockOrderSheet && window.BarStockOrderSheet.disponible()
+    ? '<div class="dki-hoja"><button type="button" class="dki-cr azul" id="dkiHoja"><i class="ti ti-printer" aria-hidden="true"></i><span data-osh>Order sheet</span></button>' +
+      '<small>The last count by vendor, with a blank box for each order.</small></div>' : '');
   function cifras() {
     const MH = window.BarStockMobileHome;
     const e = MH && MH.estante ? MH.estante() : null;
@@ -160,9 +166,10 @@
     const fix = M && M.faltas ? master().filter(r => M.faltas(r).length).length : 0;
     const RO = window.BarStockRunningOut;
     const agotan = RO && RO.lista ? RO.lista().length : 0;
+    const sin = sinOrders();
     const otras = `
         <div class="dki-k"><u>Items</u><b>${master().length}</b><small>${c && c.uncategorized ? c.uncategorized + ' with no category' : 'all with a category'}</small></div>
-        <div class="dki-k"><u>Needs fixing</u><b class="${fix ? 'a' : ''}">${fix}</b><small>no vendor, price or par</small></div>
+        <div class="dki-k"><u>Needs fixing</u><b class="${fix ? 'a' : ''}">${fix}</b><small>${sin ? 'no vendor or price' : 'no vendor, price or par'}</small></div>
         <div class="dki-k"><u>Running out</u><b class="${agotan ? 'r' : ''}">${agotan}</b><small>before Sunday</small></div>`;
     if (!e) {
       const espera = L && L.listo && !L.listo();
@@ -341,7 +348,7 @@
     const editar = !edita ? '' : `
       <div class="dki-ed">
         <u>Details <span>${b ? 'Not saved yet' : 'Changes save with Save'}</span></u>
-        ${caja('Par', `<div class="m-ed-paso">
+        ${sinOrders() ? '' : caja('Par', `<div class="m-ed-paso">
             <button type="button" data-par="-1" aria-label="Lower the par"><i class="ti ti-minus" aria-hidden="true"></i></button>
             <input id="dkiPar" type="number" min="0" step="1" value="${esc(String(par))}" aria-label="Par">
             <button type="button" data-par="1" aria-label="Raise the par"><i class="ti ti-plus" aria-hidden="true"></i></button></div>`, 'dki-par')}
@@ -352,7 +359,7 @@
         ${caja('Unit price', `<div class="m-ed-in1"><span>$</span><input id="dkiPrecio" type="number" min="0" step="0.01" value="${esc(String(precio))}" aria-label="Unit price"></div>`)}
         ${caja('Category', fila('categoria', esc(r.category || 'No category')))}
         ${caja('Bottle', fila('botella', esc(forma) + (num(r.bottleSizeMl) ? ' · ' + num(r.bottleSizeMl) + ' ml' : '')))}
-        ${caja('Order override', manual
+        ${sinOrders() ? '' : caja('Order override', manual
           ? `<div class="m-ed-in1"><input id="dkiOv" type="number" min="0" step="1" placeholder="auto ${esc(r1(r.toOrder))}" value="${esc(String(ov))}" aria-label="Order override"></div>`
           : '<div class="m-ed-fila"><span class="m-ed-k dki-mut">Not for this vendor</span></div>')}
         <p class="dki-err" id="dkiErr"></p>
@@ -365,9 +372,9 @@
       <div class="dki-ficha m-ficha" id="dkiFicha"></div>
       <div class="dki-acts">
         ${puede('ordenes') ? '<button type="button" class="dki-cr azul" data-acc="pedir"><i class="ti ti-plus" aria-hidden="true"></i>Add to order</button>' : ''}
-        ${edita && typeof window.openStockIn === 'function' ? '<button type="button" class="dki-cr" data-acc="recibido"><i class="ti ti-truck-delivery" aria-hidden="true"></i>Received</button>' : ''}
+        ${edita && !sinOrders() && typeof window.openStockIn === 'function' ? '<button type="button" class="dki-cr" data-acc="recibido"><i class="ti ti-truck-delivery" aria-hidden="true"></i>Received</button>' : ''}
         <span class="dki-esp"></span>
-        <button type="button" class="dki-cr dki-redondo" data-acc="mas" aria-label="More"><i class="ti ti-dots" aria-hidden="true"></i></button>
+        ${sinOrders() ? '' : '<button type="button" class="dki-cr dki-redondo" data-acc="mas" aria-label="More"><i class="ti ti-dots" aria-hidden="true"></i></button>'}
       </div>
       ${edita ? `<div class="dki-tabs" role="tablist">
         <button type="button" role="tab" data-tab="ver" class="${tab === 'ver' ? 'on' : ''}" aria-selected="${tab === 'ver'}">Overview</button>
@@ -393,7 +400,8 @@
     if (_sel && idx < 0) { _sel = null; _borrador = null; }      // lo borraron (aquí o en otro dispositivo)
     const conservarPanel = !!(_borrador && _sel && _caja.querySelector('#dkiPanel .dki-pn') && !(opts && opts.panel));
 
-    _caja.querySelector('#dkiCabeza').innerHTML = cifras();
+    _caja.querySelector('#dkiCabeza').innerHTML = cifras() + hoja();
+    if (window.BarStockOrderSheet) window.BarStockOrderSheet.atar(_caja.querySelector('#dkiHoja'));
     // La barra del conteo a medias nacía en la tabla de Inventory de antes
     // y aquí se movía. Si no está (esa tabla se va), nace en su hueco y
     // count-resume la pinta al momento: si no, salía vacía hasta su
@@ -657,6 +665,8 @@
     const E = window.BarStockEvents;
     if (E && E.on) ['inventoryUpdated', 'ordersUpdated', 'parAdjustmentsUpdated'].forEach(n => E.on(n, repintar));
     if (LC() && LC().alCambiar) LC().alCambiar(repintar);
+    if (window.BarStockOrdersSwitch) window.BarStockOrdersSwitch.alCambiar(repintar);
+    // Al cerrar un conteo sale la hoja, sin esperar a entrar otra vez.
     // El panel ya no se aprieta para caber (Sold in Toast sin sus barras):
     // con la botella grande (D1, 2026-12-09) no cabe nunca y Axel eligió
     // que ruede.

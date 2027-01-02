@@ -94,6 +94,7 @@
   }
 
   const GR = () => window.BarStockMobileGroceries;
+  const OS = () => window.BarStockOrdersSwitch;
 
   function pintarMenu(host) {
     const loc = (window.BARSTOCK_CONFIG || {}).LOCATION_NAME || '';
@@ -123,7 +124,10 @@
           '</button>').join('') +
           // El switch de Groceries (mobile-groceries.js; Axel, 2027-01-01):
           // no abre nada, se prende aquí mismo.
-          (g.t === 'Counting' && GR() ? GR().filaAjustes() : '')
+          (g.t === 'Counting' && GR() ? GR().filaAjustes() : '') +
+          // Y el de Orders, para la locación que no pide desde la app
+          // (orders-switch.js; Axel, 2027-01-01).
+          (g.t === 'Orders and email' && OS() ? OS().filaAjustes() : '')
       ).join('') +
 
       // Decirlo es mejor que esconderlo: así nadie busca categorías en
@@ -135,7 +139,9 @@
       '</div>';
 
     volverCon(host, () => { if (M && M.volver) M.volver(); });
-    if (GR()) GR().atarAjustes(host, () => { if (_panel === null && host.isConnected) pintarMenu(host); });
+    const otraVez = () => { if (_panel === null && host.isConnected) pintarMenu(host); };
+    if (GR()) GR().atarAjustes(host, otraVez);
+    if (OS()) OS().atarAjustes(host, otraVez);
 
     host.querySelectorAll('[data-p]').forEach(b => {
       // Al entrar se vuelven a pedir los horarios: pudieron cambiarse
@@ -1047,6 +1053,7 @@
     } catch (e) {}
     // Si Groceries está prendido aquí: su fila sale cuando se sabe.
     try { if (window.BarStockGroceries) await window.BarStockGroceries.cargar(); } catch (e) {}
+    try { if (OS()) await OS().cargar(true); } catch (e) {}
 
     if (_panel === null) pintarMenu(host);
   }

@@ -650,9 +650,11 @@
   //   · ya coincide      → no aparece nada; no hay nada que decir
   //   · hay salto        → el botón, con el paso de esta semana (par-paso.js)
   //   · ya se movió      → tampoco: un paso por semana
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
   function bloqueIQ(r, par) {
     const W = window.BarStockProductWeeks;
-    if (!W) return '';
+    // Sin órdenes en la app, Pour·IQ sigue aprendiendo sin decirlo.
+    if (!W || sinOrders()) return '';
     const opt = par && par.suggestedOptimal != null ? Number(par.suggestedOptimal) : null;
     const sem = par && par.normalWeeks ? par.normalWeeks : 0;
 
@@ -816,9 +818,9 @@
         <!-- El par, a secas. Lo que Pour·IQ opina tiene su propio bloque
              y su botón, debajo: decirlo en los dos sitios era decirlo dos
              veces. -->
-        <div class="m-row">
+        ${sinOrders() ? '' : `<div class="m-row">
           <span><i class="ti ti-brain" aria-hidden="true"></i> Par</span>
-          <b>${par18}</b></div>
+          <b>${par18}</b></div>`}
         <div class="m-row m-row-end">
           <span><i class="ti ti-tag" aria-hidden="true"></i> Unit price</span>
           <b>${Number(r.value) > 0 ? '$' + Number(r.value).toFixed(2) : '—'}</b></div>

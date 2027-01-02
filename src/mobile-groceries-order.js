@@ -22,7 +22,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
   const aviso = (t) => { const T = window.BarStockToast; if (T && T.show) try { T.show(t); } catch (e) {} };
-  const puede = (k) => { const P = window.BarStockGuest; return !P || !P.puede || P.puede(k); };
+  const puede = (k) => { const P = window.BarStockGuest; return !P || !P.puede || (P.dePersona || P.puede)(k); };
   const NY = { timeZone: 'America/New_York' };
   const f = (o) => (t) => new Intl.DateTimeFormat('en-US', Object.assign({}, o, NY)).format(new Date(t));
   const dia = f({ weekday: 'short', month: 'short', day: 'numeric' }), diaCorto = f({ month: 'short', day: 'numeric' }), hora = f({ hour: 'numeric', minute: '2-digit' });

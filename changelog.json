@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-203900",
+    "items": [
+      "Settings: turn Orders off for a place that orders by hand",
+      "Inventory then has an order sheet to print, by vendor"
+    ]
+  },
+  {
     "build": "20270101-181500",
     "items": [
       "Groceries: what you use each week, count to count",
@@ -218,14 +225,6 @@
       "Own bottle shapes: Midori, Goslings, both Martini & Rossi",
       "Amaro Nonino, Canadian Club 15, Wycliff",
       "Also Saint Cosme and Resurgent"
-    ]
-  },
-  {
-    "build": "20261231-011600",
-    "items": [
-      "Own bottle shapes: Argiano, Butter, Santa Margherita",
-      "French Blue, Glassblower, John Sloat, Penny Island",
-      "J Moreau, Ca' del Sarto and three more"
     ]
   }
 ]

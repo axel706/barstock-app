@@ -1,0 +1,54 @@
+/* ── Orders apagado en la locación ────────────────────────────────────
+ *
+ * Axel, 2027-01-01: una locación que pide a mano usa la app "para
+ * inventario nada mas". src/orders-switch.js pone `bs-orders-off` en
+ * <html> desde el primer fotograma y aquí se esconde lo que no necesita
+ * decir otra cosa: los botones de pedir, el par y Pour·IQ, que sigue
+ * aprendiendo por debajo. Lo que cambia de nombre o de contenido (la
+ * pestaña, las tarjetas del Home, las vistas) lo hace su módulo.
+ *
+ * Va el último de los <link> propios: sólo esconde, nunca coloca, salvo
+ * las columnas de Inventory del escritorio, que pierden dos. */
+
+/* La ficha de un producto: Add to order y Received (lo que llega entra
+ * por la factura; anotarlo también a mano lo contaría dos veces). */
+html.bs-orders-off .m-ficha .m-acts,
+html.bs-orders-off #mScreens .m-edf .m-ed-acts,
+/* Editar un producto: el par con la tarjeta de Pour·IQ, su raya en las
+ * semanas y el par de uno nuevo. */
+html.bs-orders-off #mScreens .m-ed #miPiq,
+html.bs-orders-off #mScreens .m-ed-sem-par,
+html.bs-orders-off #mSheet .m-par-nuevo,
+/* Pour·IQ: su botón en la banda y su fila en More. */
+html.bs-orders-off #mBand #mPiqHdr,
+html.bs-orders-off #mMorePiq,
+/* La barra lateral del escritorio: de Orders queda Invoices. */
+html.bs-orders-off #dkLado :is([data-dk="vendor"], [data-dk="ordBuy"], [data-dk="ordOpen"], [data-dk="ordSent"], [data-dk="pourIq"]) {
+  display: none !important;
+}
+
+@media (min-width: 641px) {
+  /* Invoices ya no cuelga de nada. */
+  html.bs-orders-off #dkLado .dk-nav.dk-sub[data-dk="ordInv"] { padding-left: 12px; }
+
+  /* Inventory: sin las columnas Par (6) y To order (7). */
+  html.bs-orders-off #dkInv :is(.dki-cols, .dki-fila) { grid-template-columns: 52px minmax(0, 1fr) 160px 100px 86px 136px; }
+  html.bs-orders-off #dkInv :is(.dki-cols, .dki-fila) > :is(:nth-child(6), :nth-child(7)) { display: none; }
+  html.bs-orders-off #dkInv.con-panel :is(.dki-cols, .dki-fila) { grid-template-columns: 44px minmax(0, 1fr) 90px 120px; }
+  html.bs-orders-off #dkInv :is(.dki-hay small, .par-chip) { display: none; }
+
+  @container dkinv (max-width: 1000px) {
+    html.bs-orders-off #dkInv :is(.dki-cols, .dki-fila) { grid-template-columns: 44px minmax(0, 1fr) 200px 90px 0 120px; gap: 14px; }
+  }
+  @container dkinv (max-width: 600px) {
+    html.bs-orders-off #dkInv.con-panel :is(.dki-cols, .dki-fila) { grid-template-columns: 36px minmax(0, 1fr) 82px 104px; gap: 12px; }
+  }
+
+  /* La hoja para pedir a mano, bajo las cifras. */
+  #dkInv .dki-hoja { display: flex; align-items: center; gap: 12px; padding-top: 16px; }
+  #dkInv .dki-hoja small { font-size: 12px; color: #a9bacd; }
+}
+
+@media (max-width: 640px) {
+  #mScreens #miHoja:not(:empty) { margin-bottom: 11px; }
+}

@@ -72,6 +72,10 @@
     return k.nivel === 'sin' ? 'bien' : (k.nivel || 'bien');
   }
 
+  // "of 8 par" junto a la cifra, salvo con Orders apagado en la locación
+  // (orders-switch.js): sin órdenes en la app, el par no se enseña.
+  const conPar = (r) => Number(r.suggested) > 0 && !(window.BarStockOrdersSwitch && window.BarStockOrdersSwitch.apagado());
+
   function parDe(r) {
     const m = window.parAdjustments;
     if (!m || !m.size) return null;
@@ -459,7 +463,7 @@
           <legend class="m-fic-rot">On hand</legend>
           <div class="m-fic-big">
             <b style="color:${k.c}">${v ? '≈' + v.live.toFixed(1) : n2(r.onHand)}</b>
-            <span>${Number(r.suggested) > 0 ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
+            <span>${conPar(r) ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
             ${out ? `<span class="m-fic-x">${out}</span>` : ''}${lap}
           </div>
           ${av ? `<div class="m-fic-av" style="color:${k.c}">${esc(av)}</div>` : ''}
@@ -487,7 +491,7 @@
             <legend class="m-fic-rot">On hand</legend>
             <div class="m-fic-big">
               <b style="color:${k.c}">${v ? '\u2248' + v.live.toFixed(1) : n2(r.onHand)}</b>
-              <span>${Number(r.suggested) > 0 ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
+              <span>${conPar(r) ? 'of ' + n2(r.suggested) + ' par' : 'on hand'}</span>
               ${out ? `<span class="m-fic-x">${out}</span>` : ''}${lap}
             </div>
             ${av ? `<div class="m-fic-av" style="color:${k.c}">${esc(av)}</div>` : ''}
@@ -508,7 +512,7 @@
           <div class="m-fic-s">${esc(sub)}</div>
           <div class="m-fic-big">
             <b style="color:${k.c}">${v ? '\u2248' + v.live.toFixed(1) : n2(r.onHand)}</b>
-            <span>${Number(r.suggested) > 0 ? 'of ' + n2(r.suggested) : 'on hand'}</span>${lap}
+            <span>${conPar(r) ? 'of ' + n2(r.suggested) : 'on hand'}</span>${lap}
           </div>
           ${out ? `<div class="m-fic-x">${out}</div>` : ''}
           ${av ? `<div class="m-fic-av" style="color:${k.c}">${esc(av)}</div>` : ''}

@@ -84,9 +84,9 @@ const HOY = '2027-01-04';
 w.BarStockHomeOrden = { finCicloAhora: () => '2027-01-10' };
 // La semana 0 empieza hoy: se fija para que la prueba no dependa del día.
 const S0 = EP.semana; EP.semana = (k) => S0(k, { hoy: HOY });
-const home = (loc, evs) => new Function('window', '_evHome', 'cargarEventosHome',
+const home = (loc, evs, sinOrders) => new Function('window', '_evHome', 'cargarEventosHome', 'sinOrders',
   trozo('src/mobile-home.js', 'semanaEventos') + trozo('src/mobile-home.js', 'tarjetaEventos') + '\nreturn { S: semanaEventos(), T: tarjetaEventos() };')(
-  w, { estado: 'listo', locacion: loc, eventos: evs, fallidos: [] }, () => {});
+  w, { estado: 'listo', locacion: loc, eventos: evs, fallidos: [] }, () => {}, () => !!sinOrders);
 let h = home(WB, [UP]);
 prueba('La fila dice la barra, los invitados y que no hay cifras', /Fri 8 Uptown no numbers yet 50/.test(txt(h.T.libre)), txt(h.T.libre));
 prueba('…y no "Covered by the usual order"', h.T.vs === '', h.T.vs);
@@ -105,7 +105,7 @@ t = txt(desk(home(WB, [CS]).S));
 prueba('Escritorio, con cifras: como antes', /Consumption bar 20 .*Covered by the usual order/.test(t), t);
 
 grupo('5 · La pantalla TripleSeat, en el teléfono y en el escritorio');
-const pieDe = (f) => new Function('EP', 'esc', trozo(f, 'htmlPie') + '\nreturn htmlPie;')(() => EP, esc);
+const pieDe = (f) => new Function('EP', 'esc', 'sinOrders', trozo(f, 'htmlPie') + '\nreturn htmlPie;')(() => EP, esc, () => false);
 for (const [donde, f] of [['Teléfono', 'src/mobile-tripleseat.js'], ['Escritorio', 'src/desk-tripleseat.js']]) {
   const pie = pieDe(f);
   t = txt(pie(X(WB, [UP, LB])));

@@ -150,6 +150,7 @@
   }
 
   // ── Abajo: lo de más ──
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
   function htmlPie(x) {
     if (x.estado !== 'listo') return '';
     const ps = x.productos.map(p => ({ p: p.producto, n: Math.round(p.extra) })).filter(p => p.n >= 1);
@@ -161,7 +162,7 @@
     const bot = ps.reduce((t, p) => t + p.n, 0);
     return `<div class="dktr-pie"><span class="dktr-pie-t"><b>On top of the usual · ${ps.length} product${ps.length === 1 ? '' : 's'} · ${bot} bottle${bot === 1 ? '' : 's'}</b>
       <small>${esc(ps.slice(0, 5).map(p => p.p + ' ' + p.n).join(' · '))}${ps.length > 5 ? ' …' : ''}</small>${avisos(EP().avisos(x.sinMedir, 'Check your orders by hand.'))}</span>
-      <button type="button" class="dki-cr azul dktr-go" data-orders="1">Go to Orders</button></div>`;
+      ${sinOrders() ? '' : '<button type="button" class="dki-cr azul dktr-go" data-orders="1">Go to Orders</button>'}</div>`;
   }
 
   function pintar() {
