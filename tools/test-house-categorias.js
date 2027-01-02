@@ -68,7 +68,7 @@ function entorno(o) {
     return resp(201, sale(nuevas));
   };
   vm.createContext(w);
-  for (const f of ['rest-paginado', 'home-orden', 'groceries', 'groceries-count', 'groceries-order', 'groceries-use', 'house-categorias']) vm.runInContext(leer('src/' + f + '.js'), w);
+  for (const f of ['rest-paginado', 'home-orden', 'groceries', 'groceries-count', 'groceries-order', 'groceries-use', 'house-categorias', 'mobile-groceries-count', 'mobile-groceries']) vm.runInContext(leer('src/' + f + '.js'), w);
   return { w, T, B: w.BarStockCategorias, pedidos, disco, red, o };
 }
 const CATS = () => ({ house_categories: [{ id: 'sup', location_id: 'l', name: 'Supplies', sort: 10, active: true }, { id: 'food', location_id: 'l', name: 'Food', sort: 20, active: true }, { id: 'viejo', location_id: 'l', name: 'Office', sort: 5, active: false }],
@@ -108,6 +108,11 @@ grupo('2 · cada cosa, en su categoría');
   prueba('mientras se cuenta, no se cambia de categoría', B.actual() === sup);
   e.o.lado = 'bar';
   prueba('ni porque un aviso abra el bar', B.actual() === sup);
+  const t = e.w.BarStockMobileGroceries.tarjeta;
+  prueba('y la tarjeta del bar sigue siendo la de Groceries', t().k === 'Groceries' && t().fase === 'groceries' && !t().abierto && B.actual() === sup);
+  e.o.lado = 'house';
+  prueba('en HouStock, la de cada una', B.con(sup, t).k === 'Supplies' && B.con(sup, t).abierto && B.con(B.juegos()[0], t).k === 'Groceries');
+  e.o.lado = 'bar';
   B.fijar(null);
   prueba('fuera del conteo, el bar es siempre Groceries', B.actual().k === 'groceries');
   e.o.lado = 'house';

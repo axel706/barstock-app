@@ -365,7 +365,10 @@
 
   // ── La tarjeta del Home ──────────────────────────────────────────────
   // null con el switch apagado. El sitio lo decide groceries.js (colocar).
-  function tarjeta() {
+  // La del Home del bar es siempre la de Groceries, también si un aviso lo
+  // abre por debajo de un conteo de otra categoría.
+  const tarjeta = () => (B() && !casa() ? B().con(B().juegos()[0], armar) : armar());
+  function armar() {
     const g = G();
     if (!g) return null;
     g.cargar();

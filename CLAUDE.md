@@ -456,7 +456,7 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
   tiene este lado, y meter estas tablas en el respaldo de la app.
 
 `node tools/test-houstock.js` (61) y `node tools/test-house-categorias.js`
-(43).
+(45).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 
