@@ -64,6 +64,9 @@
   // ¿Sabe la base quién abre BarStock y quién HouStock (migración 077)? Sin
   // ella, las píldoras de locación de siempre.
   let _lados = false;
+  // Los switches no cargaron: de cada quien sólo se sabe, por lo apuntado en
+  // su cuenta, dónde no tiene BarStock.
+  let _ladosMal = false;
   let _cuenta = null;      // { id, email, nombre, locations:[], admin, tu }
 
   // Seis dígitos al azar, del generador del navegador y no de Math.random.
@@ -117,6 +120,7 @@
       _roles = b.roles || [];
       _cuentas = Array.isArray(b.cuentas) ? b.cuentas : [];
       _lados = b.lados === true;
+      _ladosMal = b.ladosMal === true;
       if (b.ladosMal) _error = 'The BarStock and HouStock switches could not load. Try again in a moment.';
       _locs = l.locations || [];
     } catch (e) {
@@ -174,8 +178,8 @@
   // Entre todas sus locaciones: 'bar', 'house' o 'ambos', como el correo de
   // bienvenida (lib/alta-email.js).
   function ladoDe(t) {
-    const ids = _lados ? Object.keys(t.lados || {}) : [];
-    const h = ids.some(id => abreCasa(t, id)), b = !ids.length || ids.some(id => abreBar(t, id));
+    const ids = _lados || _ladosMal ? Object.keys(t.lados || {}) : [];
+    const h = ids.some(id => (_ladosMal ? t.lados[id].house === true : abreCasa(t, id))), b = !ids.length || ids.some(id => abreBar(t, id));
     return h ? (b ? 'ambos' : 'house') : 'bar';
   }
   function dice(t, id) {

@@ -699,27 +699,48 @@ module.exports = async function handler(req, res) {
     // Lo que abre en cada una, para que el correo diga HouStock, BarStock o
     // los dos (Axel, 2027-01-02). Lo que nadie eligió (`house` en null) se
     // resuelve como en People: HouStock, donde está encendido y a quien no
-    // va bajo el candado. Si eso no se puede leer, no se nombra.
+    // va bajo el candado.
+    //
+    // Aquí un fallo de lectura NO se suple: con "como siempre" el correo le
+    // daba la bienvenida a BarStock a quien sólo tiene HouStock. Lanza, el
+    // correo no sale, y People enseña el código y el porqué.
+    const NO_SE_LEE = 'couldn’t check whether they open BarStock or HouStock';
     async function loQueAbre(locationIds, tiene, perms) {
-      const l = locationIds.map(id => tiene[id] || { bar: true, house: null });
+      // Sin BarStock sólo puede ser HouStock: una locación no va sin nada.
+      const l = locationIds.map(id => (!tiene[id] ? { bar: true, house: null } : tiene[id].bar === false ? { bar: false, house: true } : tiene[id]));
       if (!l.some(x => x.house === null) || P.bajoCandado(perms)) return l;
-      const { data } = await supabase.from('groceries_settings').select('location_id, enabled');
+      const { data, error } = await supabase.from('groceries_settings').select('location_id, enabled');
+      if (error && !faltaLados(error)) throw error;
       const con = new Set((data || []).filter(g => g.enabled).map(g => g.location_id));
       return l.map((x, i) => (x.house === null ? { bar: x.bar, house: con.has(locationIds[i]) } : x));
     }
-    async function mandarAlta(dest, nombre, code, expira, rolKey, roles, locationIds, tiene, perms) {
+    // Las locaciones y los lados de alguien que ya existe, sin el respaldo de
+    // tieneDe: o se leen, o falla.
+    async function suyoDe(u) {
+      const [ids, filas] = await Promise.all([locsDe(u.id), leerLados(supabase, [u.id])]);
+      // Con límite y sin locaciones: People está a medio guardar.
+      if (!ids.length && marcados(u).length) throw new Error('no locations');
+      return { ids, tiene: Object.fromEntries((filas || []).map(f => [f.location_id, { bar: f.bar !== false, house: f.house == null ? null : !!f.house }])) };
+    }
+    // suyo: cómo saber lo que tiene, { ids, tiene }.
+    async function mandarAlta(dest, nombre, code, expira, rolKey, roles, suyo, perms) {
       if (!String(process.env.RESEND_API_KEY || '').trim()) return { envioError: 'RESEND_API_KEY is not set in this deployment.' };
       try {
         const rol = (listaRoles(roles).find(r => r.key === rolKey) || {}).name || rolKey;
         let locs = [], lados = [];
-        if (locationIds && locationIds.length) {
-          const { data } = await supabase.from('locations').select('id, name').in('id', locationIds);
-          const abre = await loQueAbre(locationIds, tiene || {}, perms || []);
+        const lee = async () => {
+          const { ids: locationIds, tiene } = await suyo();
+          if (!locationIds.length) return;
+          const { data, error } = await supabase.from('locations').select('id, name').in('id', locationIds);
+          if (error) throw error;
+          const abre = await loQueAbre(locationIds, tiene, perms || []);
           // Cada lado, con el nombre de su locación: una que ya no existe se
           // va con el suyo.
           const pares = locationIds.map((id, i) => [((data || []).find(l => l.id === id) || {}).name, abre[i]]).filter(x => x[0]);
           locs = pares.map(x => x[0]); lados = pares.map(x => x[1]);
-        }
+        };
+        try { await lee(); }
+        catch (e) { console.error('[admin] el correo de alta no salió:', (e && e.message) || e); return { envioError: NO_SE_LEE }; }
         // Quién la crea: el nombre de su sesión (las personas de PIN lo
         // tienen); si no (Axel entra con correo y su sesión no trae
         // nombre), el que manda la app, el mismo del saludo del Home. Sin
@@ -843,6 +864,10 @@ module.exports = async function handler(req, res) {
       ]);
       if (aErr) throw aErr;
       if (lErr) throw lErr;
+      // Sin los switches, lo apuntado en cada cuenta: dónde no tiene
+      // BarStock. Con eso People no le da un QR de BarStock a quien sólo
+      // tiene HouStock. `lados` sigue diciendo que no se leyeron.
+      const ladosVer = !ladosMal ? lados : todos.concat(deCorreo).flatMap(u => marcados(u).map(id => ({ user_id: u.id, location_id: id, bar: false, house: true })));
       // ── Permisos guardados que se quedaron atrás ─────────────────────
       //
       // Los permisos de cada persona se calculan al guardarla o al
@@ -870,13 +895,13 @@ module.exports = async function handler(req, res) {
       }
       const people = todos
         .filter(u => !soloBartenders || u.app_metadata.role === BID.ROL)
-        .map(u => publicaPersona(u, (access || []).filter(a => a.user_id === u.id), locs, lados))
+        .map(u => publicaPersona(u, (access || []).filter(a => a.user_id === u.id), locs, ladosVer))
         .sort((a, b) => a.name.localeCompare(b.name));
       const salida = { ok: true, people, bartenders: people, roles: listaRoles(roles), lados: lados !== null };
       if (ladosMal) salida.ladosMal = true;
       if (esAxel) {
         salida.cuentas = deCorreo
-          .map(u => publicaCuenta(u, (access || []).filter(a => a.user_id === u.id), locs, lados))
+          .map(u => publicaCuenta(u, (access || []).filter(a => a.user_id === u.id), locs, ladosVer))
           .sort((a, b) => (b.tu - a.tu) || (a.name || a.email).localeCompare(b.name || b.email));
       }
       return res.status(200).json(salida);
@@ -978,8 +1003,8 @@ module.exports = async function handler(req, res) {
         const { error: eA } = await supabase.auth.admin.updateUserById(userId, {
           app_metadata: Object.assign({}, nueva.app_metadata, metadata(rolKey, roles, []), extra) });
         if (eA) { await supabase.auth.admin.deleteUser(userId).catch(() => {}); throw eA; }
-        const envio = contacto ? await mandarAlta(contacto, nombre, nv.code, nv.alta.exp, rolKey, roles, locationIds,
-          Object.fromEntries((pedido.filas || []).map(f => [f.location_id, f])), P.deUsuario(nueva)) : {};
+        const envio = contacto ? await mandarAlta(contacto, nombre, nv.code, nv.alta.exp, rolKey, roles,
+          async () => ({ ids: locationIds, tiene: Object.fromEntries((pedido.filas || []).map(f => [f.location_id, f])) }), P.deUsuario(nueva)) : {};
         return res.status(200).json(Object.assign({ ok: true, userId, name: nombre, code: nv.code, expira: nv.alta.exp }, envio));
       }
       return res.status(200).json({ ok: true, userId, name: nombre });
@@ -1009,10 +1034,7 @@ module.exports = async function handler(req, res) {
       let envio = {};
       if (enviar) {
         const roles = await leerRoles().catch(() => []);
-        const { data: acc } = await supabase.from('user_location_access').select('location_id').eq('user_id', u.id);
-        envio = await mandarAlta(dest, nombre, nv.code, nv.alta.exp, u.app_metadata.role, roles, (acc || []).map(a => a.location_id),
-          // El código ya cambió: que esto falle no puede callarlo.
-          await tieneDe(u).catch(() => ({})), P.deUsuario(u));
+        envio = await mandarAlta(dest, nombre, nv.code, nv.alta.exp, u.app_metadata.role, roles, () => suyoDe(u), P.deUsuario(u));
       }
       return res.status(200).json(Object.assign({ ok: true, code: nv.code, expira: nv.alta.exp, name: nombre }, envio));
     }

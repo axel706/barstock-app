@@ -75,9 +75,17 @@ console.log('4 · lo que señala existe');
   for (const i of m.icons) prueba(i.src + ' mide ' + i.sizes, png(i.src.split('?')[0]).startsWith(i.sizes + ':'));
   // Sin transparencia (tipo 2): iOS pinta de negro lo que no lo es.
   prueba('el del iPhone, 180 y sin transparencia', png('assets/icons/houstock/apple-touch-icon.png') === '180x180:2');
-  const r = JSON.parse(leer('vercel.json')).rewrites.find(x => /houstock/.test(x.source));
-  const re = r && new RegExp('^' + r.source.replace(/:\w+\(/, '(') + '$');
-  prueba('/houstock abre la misma app, y nada más cae ahí', !!r && r.destination === '/index.html' && re.test('/houstock') && re.test('/HouStock') && !re.test('/houstock/x') && !re.test('/assets/icons/houstock/h.svg') && !re.test('/manifest-houstock.json'));
+  const reglas = JSON.parse(leer('vercel.json')).rewrites.filter(x => /\[Hh\]/.test(x.source));
+  const cae = u => reglas.some(x => new RegExp('^' + x.source.replace(/:\w+\(/, '(') + '$').test(u));
+  for (const u of ['/houstock', '/houstock/', '/HouStock', '/houStock', '/HOUSTOCK', '/Houstock/']) prueba(u + ' abre la misma app', cae(u) && reglas.every(x => x.destination === '/index.html'));
+  for (const u of ['/', '/houstock/x', '/houstocks', '/sw.js', '/api/admin', '/api/houstock', '/src/houstock.js', '/src/icono-houstock.js', '/styles/houstock.css', '/assets/icons/houstock/h.svg', '/manifest-houstock.json']) prueba(u + ' no cae ahí', !cae(u));
+  prueba('sin ningún redirect que pueda dar vueltas', !JSON.parse(leer('vercel.json')).redirects);
+  // La barra del final se quita antes de pedir ningún archivo relativo.
+  const quita = (/<script>(if \([^<]*houstock[^<]*)<\/script>/.exec(html) || [])[1] || '';
+  const va = (pathname, search) => { let a = null; new Function('location', quita)({ pathname, search: search || '', hash: '', replace: x => { a = x; } }); return a; };
+  prueba('/houstock/ pasa a /houstock, con lo que traiga', va('/houstock/', '?alta=Nia&c=1') === '/houstock?alta=Nia&c=1' && va('/HouStock/') === '/houstock');
+  prueba('y nadie más se mueve', ['/houstock', '/', '/HouStock', '/houstock/x'].every(p => va(p) === null));
+  prueba('va antes que el primer archivo', html.indexOf(quita) > 0 && html.indexOf(quita) < html.search(/(src|href)="(?!https)[a-z]/));
   prueba('index.html lo carga tras acceso.js y justo tras icono-dev.js', html.indexOf('src="src/acceso.js') > 0 && html.indexOf('src="src/acceso.js') < html.indexOf('src="src/icono-dev.js') && /icono-dev\.js[^>]*><\/script>\s*(<!--[\s\S]*?-->\s*)?<script src="src\/icono-houstock\.js/.test(html));
   // La dirección sin barra al final: lo relativo sigue saliendo de la raíz.
   prueba('desde /houstock, los archivos siguen siendo los de la raíz', new URL('src/auth.js', P + '/houstock').pathname === '/src/auth.js');
@@ -87,13 +95,17 @@ console.log('5 · People: el QR y lo que se copia');
 {
   const s = leer('src/mobile-bartenders.js');
   const corte = (a, b) => { const i = s.indexOf(a); return s.slice(i, s.indexOf(b, i)); };
-  const arma = (origen, conLados) => new Function('window', '_lados', '_locs', corte('  const conCasa = ', '\n') + '\n' + corte('  const abreCasa = ', '\n') + '\n' + corte('  const abreBar = ', '\n') + '\n' +
-    corte('  function ladoDe(t) {', '  function dice(') + corte('  const base = ', '  function qrDe(') + 'return { ladoDe, urlAlta, textoPin };')({ location: { origin: origen } }, conLados, [{ id: 'wb', houstock: true }, { id: 'cr', houstock: false }]);
+  const arma = (origen, conLados, malos) => new Function('window', '_lados', '_ladosMal', '_locs', corte('  const conCasa = ', '\n') + '\n' + corte('  const abreCasa = ', '\n') + '\n' + corte('  const abreBar = ', '\n') + '\n' +
+    corte('  function ladoDe(t) {', '  function dice(') + corte('  const base = ', '  function qrDe(') + 'return { ladoDe, urlAlta, textoPin };')({ location: { origin: origen } }, conLados, !!malos, [{ id: 'wb', houstock: true }, { id: 'cr', houstock: false }]);
   const A = arma(P, true), t = (l, candado) => ({ lados: l, candado });
   prueba('sólo HouStock', A.ladoDe(t({ wb: { bar: false, house: true } })) === 'house');
   prueba('uno en cada locación: los dos', A.ladoDe(t({ wb: { bar: false, house: true }, cr: { bar: true, house: null } })) === 'ambos');
   prueba('sin elegir: lo que ya dice People', A.ladoDe(t({ wb: { bar: true, house: null } })) === 'ambos' && A.ladoDe(t({ wb: { bar: true, house: null } }, true)) === 'bar' && A.ladoDe(t({ cr: { bar: true, house: null } })) === 'bar');
   prueba('sin los switches: BarStock', arma(P, false).ladoDe(t({ wb: { bar: false, house: true } })) === 'bar');
+  // Los switches no cargaron: queda lo apuntado en la cuenta.
+  const M = arma(P, false, true);
+  prueba('sin poder leerlos: quien sólo tiene HouStock no recibe un QR de BarStock', M.ladoDe(t({ wb: { bar: false, house: true } })) === 'house' && M.ladoDe(t({ wb: { bar: false, house: true }, cr: { bar: true, house: null } })) === 'ambos');
+  prueba('y a quien sólo se le sabe BarStock no se le inventa HouStock', M.ladoDe(t({ wb: { bar: true, house: null } })) === 'bar');
   prueba('el QR de sólo HouStock abre /houstock', A.urlAlta({ nombre: 'Nia', code: '482913', lado: 'house' }) === P + '/houstock?alta=Nia&c=482913');
   const pin = l => A.textoPin({ nombre: 'Leo', pin: '123456', lado: l });
   prueba('Copy name and PIN: el de BarStock, como siempre', pin('bar') === 'BarStock · sign in as Leo with PIN 123456');

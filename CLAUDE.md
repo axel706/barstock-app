@@ -459,7 +459,7 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
   nombre, al añadir a la pantalla de inicio, casi siempre antes de entrar.
   Por eso lo dicen dos cosas: la cuenta, si ya entró (sólo HouStock en todas
   sus locaciones), y si no, la dirección: `/houstock` es la misma app
-  (vercel.json) con el icono y el nombre de HouStock. Quien tiene los dos
+  (vercel.json, en cualquier mayúscula y con barra al final) con el icono y el nombre de HouStock. Quien tiene los dos
   lleva el de BarStock. Cambiar de lado no lo cambia. No cubre, ni puede: un
   icono ya puesto (se quita la app y se vuelve a añadir) y a quien escribe la
   dirección a secas y la añade antes de entrar. Prueba: `test-icono-houstock`.
@@ -501,7 +501,11 @@ bar al cambiar de locación, sólo locaciones"):
   locaciones: uno en cada una son los dos, y el correo dice dónde. Sin
   elegir, lo mismo que enseña People. También "Email a new code", el QR y
   "Copy name and PIN". Con sólo BarStock el correo es el de siempre, letra
-  por letra. Los de Supabase (confirmar el correo de Sign up y Reset
+  por letra. **Si algo de eso no se puede leer, el correo no sale**: People
+  enseña el código y el porqué, y sin los switches el QR va por lo apuntado
+  en la cuenta. Desde una Preview el correo lleva la dirección de siempre y
+  no `/houstock`: todos apuntan a producción, que puede no tenerla todavía
+  (`VERCEL_ENV`). Los de Supabase (confirmar el correo de Sign up y Reset
   password) no están aquí: se escriben en su panel y no saben de lados.
 - **El servidor mira el campo que escoge los datos**, no el `locationId` que
   diga la petición: `restaurante` en Toast, `restaurantUnitId` en MarginEdge,

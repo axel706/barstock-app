@@ -1,6 +1,6 @@
 [
   {
-    "build": "20270102-012225",
+    "build": "20270102-013151",
     "items": [
       "Sign in shows both logos, BarStock and HouStock",
       "HouStock-only accounts get the HouStock icon and name",

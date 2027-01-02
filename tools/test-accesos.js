@@ -167,12 +167,13 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     const falta = () => n === 'user_location_sides' && !db.tabla;
     const roto = () => n === 'user_location_sides' && db.roto;
     const pasa = r => fs_.every(f => f(r));
+    const caida = () => (db.sinLeer || []).indexOf(n) >= 0;
     Object.assign(q, { select: () => q, order: () => q, limit: () => q, maybeSingle: async () => ({ data: (db.t[n] || []).find(pasa) || null, error: null }), single: async () => ({ data: (db.t[n] || []).find(pasa) || null, error: null }),
       eq: (c, v) => { fs_.push(r => r[c] === v); return q; }, in: (c, v) => { fs_.push(r => v.includes(r[c])); return q; },
       delete: () => { q._d = true; return q; }, update: o => { q._u = o; return q; },
       insert: async f => { db.orden.push('+' + n); (db.t[n] = db.t[n] || []).push(...[].concat(f)); return { error: null }; },
       upsert: async f => { if (roto()) return { error: { code: '57014', message: 'timeout' } }; if (falta()) return { error: { code: 'PGRST205', message: 'Could not find the table' } }; db.orden.push('^' + n); for (const x of [].concat(f)) { db.t[n] = (db.t[n] || []).filter(r => !(r.user_id === x.user_id && r.location_id === x.location_id)); db.t[n].push(x); } return { error: null }; },
-      then: res => { if (roto()) return res({ data: null, error: db.roto === 2 ? { code: 'PGRST002', message: 'Could not query the database for the schema cache. Retrying.' } : { code: '57014', message: 'canceling statement due to statement timeout' } }); if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
+      then: res => { if (caida() && !q._d && !q._u) return res({ data: null, error: { code: '57014', message: 'timeout' } }); if (roto()) return res({ data: null, error: db.roto === 2 ? { code: 'PGRST002', message: 'Could not query the database for the schema cache. Retrying.' } : { code: '57014', message: 'canceling statement due to statement timeout' } }); if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
         const T = db.t[n] || []; if (q._d) { db.orden.push('-' + n); db.t[n] = T.filter(r => !pasa(r)); return res({ error: null }); } if (q._u) { T.filter(pasa).forEach(r => Object.assign(r, q._u)); return res({ error: null }); } return res({ data: T.filter(pasa), error: null }); } });
     return q;
   };
@@ -239,7 +240,7 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
 
   grupo('5b · el correo de bienvenida dice lo que abre');
   {
-    const clave = process.env.RESEND_API_KEY; process.env.RESEND_API_KEY = 'k-test';
+    const clave = process.env.RESEND_API_KEY, donde = process.env.VERCEL_ENV; process.env.RESEND_API_KEY = 'k-test'; process.env.VERCEL_ENV = 'production';
     const alta = async (nombre, role, lados) => { correos.length = 0; const r = await llamar('axel', 'createPerson', { name: nombre, role, locationIds: Object.keys(lados), lados, email: 'x@example.com', quien: 'Axel' }); return Object.assign({ r }, correos[0]); };
     nueva();
     const H = await alta('Hana', 'manager', { wb: { bar: false, house: true } });
@@ -261,9 +262,27 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     await llamar('axel', 'setPerson', { userId: h.id, locationIds: ['wb'], lados: { wb: { bar: true, house: true } } });
     correos.length = 0; await llamar('axel', 'nuevoCodigo', { userId: h.id, enviar: true });
     prueba('y si después le dan BarStock, el siguiente dice los dos', /BarStock and HouStock/.test(correos[0].subject));
-    db.roto = true; correos.length = 0;
-    const r3 = await llamar('axel', 'nuevoCodigo', { userId: h.id, enviar: true });
-    prueba('si no se puede leer, el código sale igual', r3.ok && /^\d{6}$/.test(r3.code) && correos.length === 1);
+    // Una lectura que falla no puede darle la bienvenida al lado que no es:
+    // el correo no sale, y People enseña el código y el porqué.
+    nueva();
+    const id = {};
+    for (const [n, role, la] of [['Bert', 'bartender', { wb: { bar: false, house: true } }], ['Hugo', 'manager', { wb: { bar: false, house: true } }], ['Bria', 'manager', { wb: { bar: true, house: false } }]]) id[n] = (await alta(n, role, la)).r.userId;
+    for (const [que, tablas, n] of [['los switches, a un bartender sólo de HouStock', ['user_location_sides'], 'Bert'], ['los switches y las locaciones, a quien sólo tiene HouStock', ['user_location_sides', 'user_location_access'], 'Hugo'],
+      ['los switches, a quien tiene HouStock apagado', ['user_location_sides'], 'Bria'], ['sus locaciones', ['user_location_access'], 'Hugo'], ['los nombres de las locaciones', ['locations'], 'Hugo']]) {
+      correos.length = 0; db.sinLeer = tablas;
+      const r = await llamar('axel', 'nuevoCodigo', { userId: id[n], enviar: true });
+      db.sinLeer = [];
+      prueba('sin poder leer ' + que + ': no sale, y queda el código', r.ok && /^\d{6}$/.test(r.code) && !correos.length && !r.enviado && /couldn.t check whether they open/.test(r.envioError), JSON.stringify(r));
+    }
+    correos.length = 0; db.sinLeer = ['groceries_settings'];
+    const g = await llamar('axel', 'createPerson', { name: 'Gina', role: 'manager', locationIds: ['wb'], lados: { wb: { bar: true, house: null } }, email: 'x@example.com' });
+    prueba('sin saber dónde está encendido HouStock: se crea, sin correo y con su código', g.ok && /^\d{6}$/.test(g.code) && !correos.length && !!g.envioError);
+    db.sinLeer = [];
+    db.roto = true;
+    const lp = await llamar('axel', 'listPeople'), de = x => lp.people.find(p => p.id === id[x]).access[0];
+    prueba('People sin los switches: quien sólo tiene HouStock sigue diciéndolo', lp.ok && lp.lados === false && lp.ladosMal === true && de('Hugo').bar === false && de('Hugo').house === true && de('Bria').bar === true && de('Bria').house === null, JSON.stringify(de('Hugo')));
+    db.roto = false;
+    if (donde === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = donde;
     if (clave === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = clave;
   }
 

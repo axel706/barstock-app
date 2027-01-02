@@ -12,6 +12,11 @@
        touch-action: manipulation, que no toca el pinch. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BarStock Pro</title>
+  <!-- /houstock/ con barra al final: lo relativo (src/, styles/) se pediría
+       dentro de ella. Se quita la barra antes de pedir nada. En vercel.json
+       no va como redirect: si su regla casara también sin la barra, sería un
+       bucle. -->
+  <script>if (/^\/houstock\/+$/i.test(location.pathname)) location.replace('/houstock' + location.search + location.hash);</script>
 
   <!-- ── Que se comporte como app ──────────────────────────────────────
        Al agregarla a la pantalla de inicio se abre SIN la barra de
@@ -559,7 +564,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20270102-012225</span>
+        <span class="bs-build" id="buildBadge">BUILD-20270102-013151</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -875,7 +880,7 @@
 <script src="src/mobile-toast-recipes.js?v=mtr4"></script>
 <script src="src/admin-api.js?v=aa1"></script>
 <script src="src/qrcode.js?v=qr1"></script>
-<script src="src/mobile-bartenders.js?v=mbt19"></script>
+<script src="src/mobile-bartenders.js?v=mbt20"></script>
 <script src="src/mobile-cambiar-locacion.js?v=mcl9"></script>
 <script src="src/mobile-settings.js?v=mset33"></script>
 <script src="src/mobile-busy.js?v=mbw1"></script>

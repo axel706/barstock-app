@@ -6,7 +6,11 @@
       "destination": "/api/notify?type=contact"
     },
     {
-      "source": "/:lado(houstock|Houstock|HouStock|HOUSTOCK)",
+      "source": "/:lado([Hh][Oo][Uu][Ss][Tt][Oo][Cc][Kk])",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:lado([Hh][Oo][Uu][Ss][Tt][Oo][Cc][Kk])/",
       "destination": "/index.html"
     }
   ],
