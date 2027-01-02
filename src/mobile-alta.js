@@ -844,6 +844,9 @@
     _pendiente = true;
     marcarMas();
     if (window.BarStockEvents && window.BarStockEvents.on) window.BarStockEvents.on('inventoryUpdated', comprobarFin);
+    // Quien abre en HouStock (lado.js) no viene a dar de alta el bar: Setup
+    // le espera en More, al otro lado. true: la bienvenida vieja, tampoco.
+    if (window.BarStockLado && window.BarStockLado.actual() === 'house') return _decidir(true);
     // Sin productos ni reglas de códigos, con la bienvenida. Si no se puede
     // saber, sin ella: no se enseña a ciegas.
     let empezado = true;

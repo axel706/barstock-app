@@ -27,19 +27,21 @@
   // anterior (fase 4, tabla groceries_arrivals). Sin él, vale lo pedido:
   // lo resuelve groceries-use.js, que es quien hace la cuenta del uso.
 
-  const G = () => window.BarStockGroceries;
-  const N = () => G().nube;
   const CUANTOS = 12;                 // los conteos cerrados que se enseñan
   const CADA = 5 * 60 * 1000;
   const ahora = () => new Date(Date.now()).toISOString();
   const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/[x]/g, () => Math.floor(Math.random() * 16).toString(16));
 
-  let E = null, _cargando = null, _cuando = 0, _cola = Promise.resolve();
-
-  const claveCta = (loc) => 'bs_groceries_conteo_' + loc;
-  const claveHist = (loc) => 'bs_groceries_cerrados_' + loc;
   const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+
+  // Una por categoría: ver `crear` en groceries.js.
+  function crear(de) {
+  const G = () => de.kit.g();
+  const N = () => G().nube;
+  let E = null, _cargando = null, _cuando = 0, _cola = Promise.resolve();
+  const claveCta = (loc) => de.copia + 'conteo_' + loc;
+  const claveHist = (loc) => de.copia + 'cerrados_' + loc;
 
   // hay: existen las tablas. cerrados: del más nuevo al más viejo.
   // nums: { conteo: { producto: cantidad o null } }, sólo de los cerrados.
@@ -124,19 +126,19 @@
   }
 
   // El conteo de la nube con ese id, o null.
-  const eliminados = (cual) => leerTodo('groceries_deleted_counts?' + cual + '&select=count_id&order=count_id.asc');
-  const conteoDe = async (id) => (await leerTodo('groceries_counts?id=eq.' + q(id) + '&select=' + CAMPOS + '&order=id.asc'))[0] || null;
+  const eliminados = (cual) => leerTodo(de.tabla + 'deleted_counts?' + cual + '&select=count_id&order=count_id.asc');
+  const conteoDe = async (id) => (await leerTodo(de.tabla + 'counts?id=eq.' + q(id) + '&select=' + CAMPOS + '&order=id.asc'))[0] || null;
 
   async function crear(e) {
     const c = e.cuenta, { locId } = await N().conLocacion();
     try {
-      await N().pedir('groceries_counts', { method: 'POST',
-        body: JSON.stringify([{ id: c.id, location_id: locId, started_at: c.startedAt, started_by: c.by }]) });
+      await N().pedir(de.tabla + 'counts', { method: 'POST',
+        body: JSON.stringify([Object.assign({ id: c.id, location_id: locId, started_at: c.startedAt, started_by: c.by }, de.extra)]) });
     } catch (err) {
       if (err.codigo !== 'repetido') throw err;
       // Ya hay uno abierto: el de otro teléfono, o éste mismo si la
       // respuesta anterior se perdió por el camino.
-      const a = (await leerTodo('groceries_counts?location_id=eq.' + q(locId) + '&status=eq.open&select=' + CAMPOS + '&order=id.asc'))[0];
+      const a = (await leerTodo(de.tabla + 'counts?location_id=eq.' + q(locId) + de.donde + '&status=eq.open&select=' + CAMPOS + '&order=id.asc'))[0];
       if (!a) return cerradoPorOtro(e, await conteoDe(c.id));
       c.id = a.id; c.startedAt = a.started_at; c.by = a.started_by;
     }
@@ -162,7 +164,7 @@
   async function subirEnt(e, filas) {
     if (!filas.length) return;
     try {
-      await N().pedir('groceries_arrivals?on_conflict=count_id,item_id', { method: 'POST',
+      await N().pedir(de.tabla + 'arrivals?on_conflict=count_id,item_id', { method: 'POST',
         headers: { Prefer: 'return=representation,resolution=merge-duplicates' }, body: JSON.stringify(filas) });
       e.hayEnt = true;
     } catch (err) { if (!N().faltaTabla(String(err.message))) throw err; e.hayEnt = false; }
@@ -188,7 +190,7 @@
         // Antes que los números: si se corta en medio, todo el lote sigue
         // pendiente y vuelve a ir.
         await subirEnt(e, van.filter(([, x]) => x.ent !== undefined).map(([id, x]) => ({ count_id: c.id, item_id: id, location_id: locId, qty: x.ent, at: x.at })));
-        await N().pedir('groceries_numbers?on_conflict=count_id,item_id', { method: 'POST',
+        await N().pedir(de.tabla + 'numbers?on_conflict=count_id,item_id', { method: 'POST',
           headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
           body: JSON.stringify(van.map(([id, x]) => ({ count_id: c.id, item_id: id, location_id: locId, qty: x.q, at: x.at }))) });
       } catch (err) {
@@ -202,8 +204,8 @@
     if (!traer) return;
     const f = await conteoDe(c.id);
     if (!f || f.status !== 'open') cerradoPorOtro(e, f);
-    const filas = await leerTodo('groceries_numbers?count_id=eq.' + q(c.id) + '&select=item_id,qty,at&order=item_id.asc');
-    const ents = new Map(((await leerEnt(e, 'groceries_arrivals?count_id=eq.' + q(c.id) + '&select=item_id,qty&order=item_id.asc')) || []).map(r => [r.item_id, r.qty == null ? null : Number(r.qty)]));
+    const filas = await leerTodo(de.tabla + 'numbers?count_id=eq.' + q(c.id) + '&select=item_id,qty,at&order=item_id.asc');
+    const ents = new Map(((await leerEnt(e, de.tabla + 'arrivals?count_id=eq.' + q(c.id) + '&select=item_id,qty&order=item_id.asc')) || []).map(r => [r.item_id, r.qty == null ? null : Number(r.qty)]));
     filas.forEach(r => { const y = c.nums[r.item_id]; if (!y || y.s) c.nums[r.item_id] = { q: r.qty == null ? null : Number(r.qty), at: r.at, s: true, ent: ents.get(r.item_id) }; });
     guardarCuenta(e);
   }
@@ -242,19 +244,19 @@
         const { locId } = await N().conLocacion();
         // Antes que los conteos: uno eliminado mientras tanto sale a la próxima.
         const fuera = new Set((await eliminados('location_id=eq.' + q(locId))).map(r => r.count_id));
-        const filas = await leerTodo('groceries_counts?location_id=eq.' + q(locId) + '&status=in.(open,closed)&select=' + CAMPOS + '&order=started_at.desc,id.asc');
+        const filas = await leerTodo(de.tabla + 'counts?location_id=eq.' + q(locId) + de.donde + '&status=in.(open,closed)&select=' + CAMPOS + '&order=started_at.desc,id.asc');
         if (e !== E) return E;
         const cerrados = filas.filter(f => f.status === 'closed' && !fuera.has(f.id) && !_borrados.has(f.id)).map(limpio).sort((a, b) => (a.closedAt < b.closedAt ? 1 : -1)).slice(0, CUANTOS);
         const nuevos = cerrados.filter(c => !e.nums[c.id]);
         if (nuevos.length) {
-          const ns = await leerTodo('groceries_numbers?count_id=in.(' + nuevos.map(c => c.id).join(',') + ')&select=count_id,item_id,qty&order=count_id.asc,item_id.asc');
+          const ns = await leerTodo(de.tabla + 'numbers?count_id=in.(' + nuevos.map(c => c.id).join(',') + ')&select=count_id,item_id,qty&order=count_id.asc,item_id.asc');
           if (e !== E) return E;
           nuevos.forEach(c => { e.nums[c.id] = {}; });
           ns.forEach(r => { e.nums[r.count_id][r.item_id] = r.qty == null ? null : Number(r.qty); });
         }
         const sinEnt = cerrados.filter(c => !e.ent[c.id]);
         if (sinEnt.length) {
-          const es = await leerEnt(e, 'groceries_arrivals?count_id=in.(' + sinEnt.map(c => c.id).join(',') + ')&select=count_id,item_id,qty&order=count_id.asc,item_id.asc');
+          const es = await leerEnt(e, de.tabla + 'arrivals?count_id=in.(' + sinEnt.map(c => c.id).join(',') + ')&select=count_id,item_id,qty&order=count_id.asc,item_id.asc');
           if (e !== E) return E;
           if (es) { sinEnt.forEach(c => { e.ent[c.id] = {}; }); es.forEach(r => { if (r.qty != null) e.ent[r.count_id][r.item_id] = Number(r.qty); }); }
         }
@@ -301,16 +303,16 @@
         falta.forEach(i => { filas[i.id] = modo === 'zero' ? 0 : null; });
         const { locId } = await N().conLocacion();
         // Puesto en cero también cuenta como encontrado: con lo pedido.
-        const ent = {}, U = window.BarStockGroceriesUse;
+        const ent = {}, U = de.kit.u();
         Object.entries(c.nums).forEach(([id, x]) => { if (x.q != null && x.ent != null) ent[id] = x.ent; });
         if (modo === 'zero' && U) falta.forEach(i => { const n = U.porLlegar(i.id); if (n != null) ent[i.id] = n; });
         if (modo === 'zero') await subirEnt(e, falta.filter(i => i.id in ent).map(i => ({ count_id: c.id, item_id: i.id, location_id: locId, qty: ent[i.id], at: t })));
-        if (falta.length) await N().pedir('groceries_numbers?on_conflict=count_id,item_id', { method: 'POST',
+        if (falta.length) await N().pedir(de.tabla + 'numbers?on_conflict=count_id,item_id', { method: 'POST',
           headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
           body: JSON.stringify(falta.map(i => ({ count_id: c.id, item_id: i.id, location_id: locId, qty: filas[i.id], at: t }))) });
         const v = Object.values(filas), datos = { status: 'closed', closed_at: t, closed_by: quien(), updated_at: t,
           products: v.length, counted: v.filter(x => x != null).length, outs: v.filter(x => x === 0).length };
-        const [f] = await N().pedir('groceries_counts?id=eq.' + q(c.id) + '&status=eq.open', { method: 'PATCH', body: JSON.stringify(datos) });
+        const [f] = await N().pedir(de.tabla + 'counts?id=eq.' + q(c.id) + '&status=eq.open', { method: 'PATCH', body: JSON.stringify(datos) });
         if (e !== E) return f.id;
         terminar(e, limpio(f), filas, ent);
         return f.id;
@@ -337,7 +339,7 @@
     return enFila(async () => {
       const c = e.cuenta;
       if (!c) return;
-      if (c.enNube) await N().pedir('groceries_counts?id=eq.' + q(c.id) + '&status=eq.open', { method: 'PATCH', body: JSON.stringify({ status: 'discarded', updated_at: ahora() }) });
+      if (c.enNube) await N().pedir(de.tabla + 'counts?id=eq.' + q(c.id) + '&status=eq.open', { method: 'PATCH', body: JSON.stringify({ status: 'discarded', updated_at: ahora() }) });
       e.cuenta = null; e.sube = '';
       guardarCuenta(e);
       if (e === E) avisar();
@@ -351,7 +353,7 @@
     const e = estado();
     try {
       const { locId } = await N().conLocacion();
-      await N().pedir('groceries_deleted_counts?on_conflict=count_id', { method: 'POST',
+      await N().pedir(de.tabla + 'deleted_counts?on_conflict=count_id', { method: 'POST',
         headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' },
         body: JSON.stringify([{ count_id: id, location_id: locId, deleted_by: quien() || null }]) });
     } catch (err) {
@@ -392,6 +394,10 @@
 
   const tomarAviso = () => { const e = estado(), a = e.aviso; e.aviso = ''; return a; };
 
-  window.BarStockGroceriesCount = { estado, cargar, alCambiar, empezar, poner, numero, entrado, resumen, ultimoNumero,
+  return { estado, cargar, alCambiar, empezar, poner, numero, entrado, resumen, ultimoNumero,
     subir, pendientes, cerrar, descartar, borrar, salir, ultimo, alDia, tomarAviso };
+  }
+
+  window.BarStockGroceriesCount = Object.assign(crear({ tabla: 'groceries_', donde: '', extra: null, copia: 'bs_groceries_',
+    kit: { g: () => window.BarStockGroceries, u: () => window.BarStockGroceriesUse } }), { crear });
 })();

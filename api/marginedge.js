@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 // Los permisos de quien llama: el mismo archivo que usa la app.
 const P = require('../src/permisos.js');
+const { negarSinBar } = require('../lib/integracion');
 
 // ── MarginEdge, sólo lectura ─────────────────────────────────────────
 //
@@ -263,6 +264,11 @@ module.exports = async function handler(req, res) {
     if (userError || !userData?.user) {
       return res.status(401).json({ ok: false, error: 'Invalid session' });
     }
+
+    // Lo que compra el bar y a qué precio: no a quien sólo tiene HouStock.
+    // Se mira por su restaurantUnitId, que es lo que escoge los datos.
+    const no = await negarSinBar(supabase, userData.user, { de: 'marginedge', action: (req.body || {}).action, params: (req.body || {}).params });
+    if (no) return res.status(403).json({ ok: false, error: no });
 
     // ── Por qué este diagnóstico ───────────────────────────────────
     //

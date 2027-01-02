@@ -71,10 +71,22 @@
     if (_montado) pintarBarra();
   }
 
+  // En HouStock (lado.js) la barra es otra: sale de lo que cada pantalla
+  // diga en `hou` (su nombre, su sitio, `si` para no salir sin permiso y
+  // `abre` si entrar es más que ir). `houEn`: qué pestaña se enciende en
+  // una pantalla que no es pestaña (o una función que lo dice).
+  const enHou = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
   function tabs() {
+    const hou = enHou();
     return Array.from(_pant.values())
-      .filter(p => p.tab)
+      .filter(p => (hou ? p.hou && (!p.hou.si || p.hou.si()) : p.tab))
+      .map(p => (hou ? Object.assign({}, p, p.hou) : p))
       .sort((a, b) => a.orden - b.orden);
+  }
+  function encendida(id) {
+    const p = _pant.get(id);
+    const de = p && enHou() ? p.houEn : null;
+    return (typeof de === 'function' ? de() : de) || id;
   }
 
   // ── Montaje ──────────────────────────────────────────────────────────
@@ -152,6 +164,8 @@
     // cierra. Dentro, la banda pone su atrás en este mismo sitio.
     const tm = _banda.querySelector('#mTime');
     if (tm) tm.onclick = () => {
+      // En HouStock, sus conteos: los del bar no son de ese lado.
+      if (enHou()) { ir('groceries'); return; }
       if (window.BarStockMobileCounts) window.BarStockMobileCounts.alternar();
     };
   }
@@ -191,6 +205,8 @@
     vigilarTeclado(true);
     gestos(true);
     pintarBarra();
+    // El logo de este lado y el gesto de cambiar (mobile-houstock.js).
+    if (window.BarStockMobileHouStock) window.BarStockMobileHouStock.montada(_banda);
     entrada();
   }
 
@@ -215,7 +231,9 @@
 
     // Todavía sin Home: no es un fallo, es que su script aún no corrió.
     // Se vuelve por aquí en cuanto se registre.
-    if (!_pant.has('home')) return;
+    // Quien sólo tiene HouStock entra en el suyo: el del bar ni se monta.
+    const L = window.BarStockLado;
+    if (!_pant.has(L && L.solo() ? L.HOME : 'home')) return;
 
     _entrado = true;
     ir('home');
@@ -340,6 +358,13 @@
       '<path d="M9 7h1M9 13h6M13 17h2"/>',
     more:
       '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    // Las de HouStock: la lista y, en el centro, contar con una tabla de
+    // conteo en vez del código de barras: allí no se escanea.
+    caja:
+      '<path d="M12 3l8 4.5v9l-8 4.5l-8 -4.5v-9zM12 12l8 -4.5M12 12v9M12 12l-8 -4.5M16 5.25l-8 4.5"/>',
+    cuenta:
+      '<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/>' +
+      '<path d="M9 3h6v4h-6zM9 14l2 2l4 -4"/>',
     scan:
       '<path d="M4 7v-1a2 2 0 0 1 2 -2h2M4 17v1a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v1M16 20h2a2 2 0 0 0 2 -2v-1"/>' +
       '<path d="M8 9v6M11 9v6M14 9v6M16.5 9v6"/>'
@@ -368,7 +393,7 @@
       // veía en la captura— rompe la retícula: al cambiar de sección
       // una palabra aparece y otra desaparece, y ese salto se ve.
       const etiqueta = p.label || p.id;
-      const on = !_sinPestana && _activa === p.id;
+      const on = !_sinPestana && encendida(_activa) === p.id;
       return `<button type="button" class="m-tab${on ? ' on' : ''}"
                       data-m="${esc(p.id)}" role="tab"
                       aria-selected="${on}" aria-label="${esc(etiqueta)}">
@@ -388,6 +413,7 @@
     // apoya encima y la barra parece salir de él hacia los lados. El
     // corte sale de cuántas pestañas haya, no de una lista a mano.
     const mitad = Math.ceil(lista.length / 2);
+    const hou = enHou() && window.BarStockMobileHouStock ? window.BarStockMobileHouStock.boton() : null;
 
     _barra.innerHTML =
       '<div class="m-tabs-bar">' +
@@ -409,18 +435,20 @@
       // Se pregunta por `exists()`, que es false con la sesión recién
       // creada y vacía: abrir el escáner y cerrarlo sin contar nada no
       // deja el botón parpadeando.
-      '<button type="button" class="m-fab' + (escaneo().activo ? '' : ' off') +
-              (hayConteo() ? ' pulsa' : '') + '"' +
-              ' id="mFab" aria-label="Scan and count">' +
-        (iconoSvg('scan') || '<i class="ti ti-scan" aria-hidden="true"></i>') +
+      '<button type="button" class="m-fab' + ((hou ? hou.activo : escaneo().activo) ? '' : ' off') +
+              ((hou ? hou.aMedias : hayConteo()) ? ' pulsa' : '') + '"' +
+              ' id="mFab" aria-label="' + (hou ? esc(hou.nombre) : 'Scan and count') + '">' +
+        (iconoSvg(hou ? 'cuenta' : 'scan') || '<i class="ti ti-scan" aria-hidden="true"></i>') +
       '</button>';
 
     _barra.querySelectorAll('.m-tab').forEach(b => {
-      b.onclick = () => ir(b.dataset.m);
+      const t = lista.find(p => p.id === b.dataset.m);
+      b.onclick = () => (t && t.abre ? t.abre() : ir(b.dataset.m));
     });
 
     const fab = _barra.querySelector('#mFab');
-    if (fab) fab.onclick = async () => {
+    if (fab && hou) fab.onclick = hou.tocar;
+    else if (fab) fab.onclick = async () => {
       // Apagado no es inerte: explica POR QUÉ y ofrece el camino. Un
       // boton que no hace nada al tocarlo se lee como roto.
       //
@@ -507,7 +535,7 @@
   function pintarMarcas() {
     if (!_barra) return;
     _barra.querySelectorAll('.m-tab').forEach(b => {
-      const on = !_sinPestana && b.dataset.m === _activa;
+      const on = !_sinPestana && b.dataset.m === encendida(_activa);
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', String(on));
     });
@@ -617,6 +645,8 @@
       if (D && D.desdeMovil) D.desdeMovil(id);
       return;
     }
+    // BarStock o HouStock: de qué lado es esta pantalla, y cuál es su Home.
+    if (window.BarStockLado) id = window.BarStockLado.destino(id, _pant);
     const p = _pant.get(id);
     if (!p) return;
     cerrarEncima();
@@ -1093,7 +1123,9 @@
   // `aviso` (opcional) va al final de la línea de abajo, en ámbar: lo que
   // avisa dentro de ella ("8 without price" en Orders › Open, Axel
   // 2026-11-22). Texto, como lo demás: nunca HTML.
-  function enBanda(titulo, sub, aviso) {
+  // `raiz`: es una pestaña de HouStock, no algo que se abrió: su nombre,
+  // con el botón de Counts a la izquierda en vez del atrás.
+  function enBanda(titulo, sub, aviso, raiz) {
     if (!_banda) return false;
     let t = _banda.querySelector('.m-band-seccion');
     if (!t) {
@@ -1134,6 +1166,7 @@
       (izq || _banda).appendChild(b);
     }
     _banda.classList.add('m-en-seccion');
+    _banda.classList.toggle('m-en-raiz', !!raiz);
     return true;
   }
 
@@ -1142,7 +1175,7 @@
   function alVolverBanda(fn) { _bandaAtras = typeof fn === 'function' ? fn : null; }
 
   function salirBanda() {
-    if (_banda) _banda.classList.remove('m-en-seccion', 'm-con-sub');
+    if (_banda) _banda.classList.remove('m-en-seccion', 'm-con-sub', 'm-en-raiz');
     _bandaAtras = null;
   }
 

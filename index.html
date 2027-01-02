@@ -47,10 +47,11 @@
 <script src="src/bartender-id.js?v=bid1"></script>
 <script src="src/permisos.js?v=prm4"></script>
 <script src="src/guest.js?v=gst6"></script>
+<script src="src/acceso.js?v=acc3"></script>
 <script src="src/sesion-rest.js?v=sr2"></script>
 <script src="src/events.js"></script>
-<script src="src/supabase-client.js?v=sbc2"></script>
-<script src="src/location-access.js?v=active-location-6"></script>
+<script src="src/supabase-client.js?v=sbc3"></script>
+<script src="src/location-access.js?v=active-location-9"></script>
 <script src="src/location-settings.js?v=lset2"></script>
 <!-- El switch de Orders por locación: tras location-access.js, que dice
      en qué locación se está. -->
@@ -108,11 +109,11 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp420">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp423">
   <!-- La letra oscura del fondo liso White, generada desde mobile-app.css
        (tools/fondo-claro.js). Va justo detrás de ella y apagada: sólo la
        enciende src/fondo.js con ese fondo puesto. -->
-  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc6">
+  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc7">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <link rel="stylesheet" href="styles/fondo-liso.css?v=fl2">
   <script>try { window.BarStockFondo && window.BarStockFondo.hojaClara(); } catch (e) {}</script>
@@ -140,6 +141,9 @@
   <!-- Orders apagado en la locación (orders-switch.js): esconde. La última
        de las nuestras. -->
   <link rel="stylesheet" href="styles/orders-off.css?v=oof1">
+  <!-- El otro lado de la app, HouStock (src/lado.js). Después de mobile-app
+       y de los fondos: cambia sus colores. -->
+  <link rel="stylesheet" href="styles/houstock.css?v=hou8">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -268,6 +272,23 @@
     return Math.round(h / 2) + 'px';
   };
 
+  // ¿Esa locacion se abre en HouStock? La cortina y la pantalla de
+  // actualizar salen antes que la app, y su logo es el del lado en el que
+  // se va a estar. Lo mismo que contesta src/lado.js, con lo que este
+  // telefono tiene guardado; en la duda, BarStock.
+  window.__bsHou = function(loc){
+    try {
+      if (!window.matchMedia('(max-width: 640px)').matches) return false;
+      // Lo que esta persona abre alli (src/acceso.js): solo HouStock, solo el
+      // bar, o lo que dejo puesto. El bartender invitado, el bar.
+      var a = window.BarStockAcceso ? window.BarStockAcceso.abreCasa(loc) : null;
+      if (a !== null) return a;
+      if (localStorage.getItem('bs_lado') !== 'house') return false;
+      var c = JSON.parse(localStorage.getItem('bs_groceries_' + (loc || localStorage.getItem('barstock.activeLocationName'))) || 'null');
+      return !!(c && c.encendido);
+    } catch (e) { return false; }
+  };
+
   var n = null;
   try { n = sessionStorage.getItem('barstock.switchingTo'); } catch (e) {}
   if (!n) return;
@@ -382,15 +403,16 @@
   window.__bsUpdCentro = window.__bsCentro;
 
   window.__bsUpdMarcado = function(build){
-    return '<div class="bu-iris"></div>' +
+    var hou = window.__bsHou && window.__bsHou(), m = hou ? ' marca-hou' : '';
+    return '<div class="bu-iris' + m + '"></div>' +
       '<div class="bu-grupo">' +
-        '<span class="brand-logo-type bu-logo">Bar<span class="bs-stock">Stock</span>' +
+        '<span class="brand-logo-type bu-logo' + m + '">' + (hou ? 'Hou' : 'Bar') + '<span class="bs-stock">Stock</span>' +
           '<span class="brand-logo-dot bu-logo-dot"></span><span class="brand-logo-pro">Pro</span></span>' +
         '<div class="bu-to">Updating to</div>' +
         '<div class="bu-build">BUILD-' + build + '</div>' +
         '<div class="bu-barra"><i></i></div>' +
       '</div>' +
-      '<div class="bu-dot"></div>';
+      '<div class="bu-dot' + m + '"></div>';
   };
 
   var b = null;
@@ -534,7 +556,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20270101-211500</span>
+        <span class="bs-build" id="buildBadge">BUILD-20270102-002611</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -691,7 +713,9 @@
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
 <script src="src/toast-usage.js?v=tu16"></script>
-<script src="src/mobile-shell.js?v=msh45"></script>
+<!-- De qué lado está la app, BarStock o HouStock: el armazón le pregunta. -->
+<script src="src/lado.js?v=lad3"></script>
+<script src="src/mobile-shell.js?v=msh48"></script>
 <!-- El fondo elegido, en el acto (2026-12-14). Antes sólo se ponía en el
      `load` y tras preguntarle a Supabase, y mientras tanto se veía la
      foto vieja de fábrica. Aquí, en línea y justo después del armazón
@@ -798,21 +822,28 @@
 <!-- El "Do we have…" del Home que se escribe solo; lo despierta el Home. -->
 <script src="src/buscador-vivo.js?v=bviv3"></script>
 <!-- Lo que no es alcohol, aparte del bar: antes que el Home y Settings, que lo usan. -->
-<script src="src/groceries.js?v=gro3"></script>
-<script src="src/groceries-count.js?v=groc4"></script>
-<script src="src/groceries-order.js?v=groo3"></script>
-<script src="src/groceries-use.js?v=grus1"></script>
-<script src="src/groceries-pdf.js?v=grop2"></script>
-<script src="src/mobile-groceries.js?v=mgro5"></script>
-<script src="src/mobile-groceries-count.js?v=mgroc6"></script>
-<script src="src/mobile-groceries-order.js?v=mgroo5"></script>
-<script src="src/mobile-groceries-use.js?v=mgrus2"></script>
-<script src="src/mobile-home.js?v=mh123"></script>
+<script src="src/groceries.js?v=gro4"></script>
+<script src="src/groceries-count.js?v=groc5"></script>
+<script src="src/groceries-order.js?v=groo4"></script>
+<script src="src/groceries-use.js?v=grus2"></script>
+<script src="src/groceries-pdf.js?v=grop3"></script>
+<!-- Las categorías de HouStock: una fila de piezas como las de arriba para cada una. -->
+<script src="src/house-categorias.js?v=hcat1"></script>
+<script src="src/mobile-categorias.js?v=mcat1"></script>
+<script src="src/mobile-groceries.js?v=mgro11"></script>
+<script src="src/mobile-groceries-count.js?v=mgroc10"></script>
+<script src="src/mobile-groceries-order.js?v=mgroo8"></script>
+<script src="src/mobile-groceries-use.js?v=mgrus5"></script>
+<!-- HouStock: el logo, el cambio y su Home. Tras Groceries, que enseña, y
+     antes que el Home del bar: el armazón entra en cuanto ése se registra. -->
+<script src="src/mobile-houstock.js?v=mhou7"></script>
+<script src="src/solo-casa.js?v=sca1"></script>
+<script src="src/mobile-home.js?v=mh124"></script>
 <script src="src/mobile-trends.js?v=mtr9"></script>
 <!-- El buscador que contesta: las reglas y las respuestas, antes que Buscar. -->
 <script src="src/preguntas.js?v=preg5"></script>
 <script src="src/mobile-preguntas.js?v=mpreg5"></script>
-<script src="src/mobile-preguntas-mas.js?v=mpregm6"></script>
+<script src="src/mobile-preguntas-mas.js?v=mpregm7"></script>
 <script src="src/mobile-preguntas-muestras.js?v=mpregx4"></script>
 <script src="src/mobile-search.js?v=m43"></script>
 <script src="src/mobile-cycle.js?v=m10"></script>
@@ -828,7 +859,7 @@
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
 <script src="src/version-center.js?v=vc6"></script>
-<script src="src/mobile-tabs.js?v=m19"></script>
+<script src="src/mobile-tabs.js?v=m21"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa9"></script>
@@ -841,9 +872,9 @@
 <script src="src/mobile-toast-recipes.js?v=mtr4"></script>
 <script src="src/admin-api.js?v=aa1"></script>
 <script src="src/qrcode.js?v=qr1"></script>
-<script src="src/mobile-bartenders.js?v=mbt15"></script>
-<script src="src/mobile-cambiar-locacion.js?v=mcl8"></script>
-<script src="src/mobile-settings.js?v=mset30"></script>
+<script src="src/mobile-bartenders.js?v=mbt18"></script>
+<script src="src/mobile-cambiar-locacion.js?v=mcl9"></script>
+<script src="src/mobile-settings.js?v=mset33"></script>
 <script src="src/mobile-busy.js?v=mbw1"></script>
 <script src="src/mobile-notif.js?v=mnf15"></script>
 <!-- Los avisos al teléfono (More › Notifications › Alerts, 2026-12-13):
@@ -859,7 +890,7 @@
      el reporte de cada uno, con las cuentas de count-report.js. -->
 <script src="src/mobile-counts.js?v=mc9"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
-<script src="src/mobile-alta.js?v=mal11"></script>
+<script src="src/mobile-alta.js?v=mal12"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
 <script src="src/scan-count.js?v=scan24"></script>
 
@@ -936,6 +967,9 @@
     img.onerror = function(){ h.classList.remove('lc-con-logo'); };
     img.src = lg;
   }
+  // Y el wordmark, el del lado en el que se va a abrir.
+  var marca = document.querySelector('#locCurtain .lc-logo');
+  if (n && marca && window.__bsHou && window.__bsHou(n)) { marca.firstChild.nodeValue = 'Hou'; marca.classList.add('marca-hou'); }
 })();
 </script>
 
@@ -1020,7 +1054,7 @@
 <script src="src/desk-search.js?v=dks9"></script>
 <!-- Cambiar de locación en el escritorio: la píldora con el logo y la ventana
      con lo de hoy. Usa el controlador de mobile-cambiar-locacion.js. -->
-<script src="src/desk-cambiar-locacion.js?v=dcl5"></script>
+<script src="src/desk-cambiar-locacion.js?v=dcl6"></script>
 <script src="src/fondo-selector.js?v=1"></script>
 <!-- BARSTOCK AUTH OVERLAY SAFE END -->
 

@@ -5433,6 +5433,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     color: #94a3b8; background: rgba(255,255,255,.08); border: 1px solid transparent; border-radius: 999px !important;
   }
   #mScreens .m-bt-chip.on { color: #e0f2fe; background: rgba(56,189,248,.22); border-color: rgba(56,189,248,.45); }
+  #mScreens .m-bt-chip:disabled:not(.on) { opacity: .45; }
   .m-bt-pinf { display: flex; gap: 8px; align-items: stretch; }
   body.m-shell .m-bt-pinf input { flex: 1; min-width: 0; letter-spacing: .3em; font-weight: 700; }
   #mScreens .m-bt-gen {
@@ -5518,6 +5519,17 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   }
   #mScreens .m-pp-sw.on i { transform: translateX(calc(var(--m-base) * 1.2)); }
   #mScreens .m-pp-sw:disabled { cursor: default; opacity: .45; }
+  /* BarStock y HouStock por locación (Axel, 2027-01-01, lámina 1): la fila
+   * de un permiso con dos interruptores, bajo el nombre de cada uno. */
+  .m-pp-lados .m-pp-perm { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, calc(var(--m-base) * 5)); gap: 0; justify-items: center; }
+  .m-pp-lados .m-pp-perm > span:first-child { justify-self: start; }
+  .m-pp-lados .m-pp-cab { padding: 10px 0 9px; }
+  .m-pp-marca { font-size: var(--m-small); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; color: #f1f5f9; }
+  .m-pp-marca b { font-weight: 800; color: #5eead4; }
+  .m-pp-marca.hou b { color: #fda968; }
+  .m-bt-fila .m-pp-que { margin-top: 3px; color: #64748b; }
+  .m-pp-que b { font-weight: 700; color: #5eead4; }
+  .m-pp-que b.hou { color: #fda968; }
 
   /* ── Settings › Toast › Morning email ─────────────────────────────
    * El botón arriba, para no tener que bajar por el correo entero; y

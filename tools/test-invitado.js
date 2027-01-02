@@ -166,7 +166,7 @@ function entorno(rol) {
     const rutaSb = require.resolve('@supabase/supabase-js', { paths: [RAIZ] });
     let rol = 'bartender';
     require.cache[rutaSb] = { id: rutaSb, filename: rutaSb, loaded: true, exports: {
-      createClient: () => ({ auth: { getUser: async () => ({ data: { user: { id: 'u', app_metadata: { role: rol } } }, error: null }) } })
+      createClient: () => ({ from: () => ({ select: () => ({ eq: async () => ({ data: [], error: null }) }) }), auth: { getUser: async () => ({ data: { user: { id: 'u', app_metadata: { role: rol } } }, error: null }) } })
     } };
     const { sesion } = require(path.join(RAIZ, 'lib/integracion.js'));
     const req = (accion) => ({ headers: { authorization: 'Bearer x' }, body: { action: accion } });

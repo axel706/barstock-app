@@ -6,6 +6,8 @@ const BID = require('../src/bartender-id.js');
 const P = require('../src/permisos.js');
 
 const crypto = require('crypto');
+// Dónde no tiene BarStock alguien, apuntado en su cuenta (ver allí).
+const { marcados, faltaLados } = require('../lib/integracion');
 
 const ADMIN_EMAIL = 'axeltorressalgado@icloud.com';
 const ACCOUNT_ID = 'wjm-hospitality';
@@ -85,6 +87,69 @@ async function altaSinSesion(supabase, body, res) {
 // (nada está archivado) y archivar dice que falta, sólo si el error
 // nombra esa columna.
 const faltaColumna = (e, col) => !!e && /42703|PGRST204/.test(String(e.code || '')) && String(e.message || '').indexOf(col) >= 0;
+
+// ── BarStock, HouStock o los dos, por persona y locación ──────────────
+//
+// Axel, 2027-01-01, lámina 1 de "Cuentas de HouStock": dos switches por
+// locación. Van en user_location_sides (migración 077), aparte de
+// user_location_access, que de aquí se borra y se vuelve a poner entera al
+// guardar a alguien. Sin fila, como siempre: el bar sí, y HouStock para
+// quien no sea bartender (`house` en null).
+//
+// Sin la 077 corrida, `null`: People no enseña los switches y todo sigue
+// con las píldoras de locación de antes.
+async function leerLados(supabase, ids) {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from('user_location_sides').select('user_id, location_id, bar, house').in('user_id', ids);
+  if (error) { if (faltaLados(error)) return null; throw error; }
+  return (data || []).filter(f => 'bar' in f);
+}
+// Lo que manda la app: { <locationId>: { bar, house } }, una por locación de
+// la lista; `house` en null la deja como estaba sin decir (donde HouStock
+// está apagado no hay nada que elegir). Devuelve { filas } o { error }.
+function ladosPedidos(lados, locationIds) {
+  const filas = [];
+  for (const id of locationIds) {
+    const l = (lados || {})[id];
+    if (!l || typeof l.bar !== 'boolean' || !(l.house === null || typeof l.house === 'boolean')) return { error: 'Choose BarStock, HouStock or both for each location.' };
+    if (!l.bar && !l.house) return { error: 'A location needs BarStock, HouStock or both.' };
+    filas.push({ location_id: id, bar: l.bar, house: l.house });
+  }
+  return { filas };
+}
+// Dónde no tiene el bar, apuntado también en su cuenta (app_metadata, que
+// sólo escribe el servidor): es lo que vale si la tabla no contesta
+// (lib/integracion.js), para no cerrarle el bar a todos ni abrírselo a él.
+async function apuntarSinBar(supabase, u, ids) {
+  const antes = marcados(u).slice().sort(), ya = ids.map(String).sort();
+  if (antes.join() === ya.join()) return;
+  // Sólo esta clave: Supabase mezcla app_metadata, y así no se pisa un rol
+  // recién guardado. `null` y no vacío, que es lo único que la borra.
+  const sin = { sin_bar: ya.length ? ya : null };
+  const { error } = await supabase.auth.admin.updateUserById(u.id, { app_metadata: sin });
+  if (error) throw error;
+  u.app_metadata = Object.assign({}, u.app_metadata, sin);
+}
+// Primero los lados y después el acceso: si el segundo falla, nadie se
+// queda con el bar abierto por no haber llegado a decir que no. `filas` son
+// las de todas sus locaciones.
+async function guardarLados(supabase, u, filas) {
+  const ahora = new Date().toISOString(), antes = marcados(u);
+  await apuntarSinBar(supabase, u, filas.filter(f => !f.bar).map(f => f.location_id));
+  const { error } = await supabase.from('user_location_sides')
+    .upsert(filas.map(f => Object.assign({ user_id: u.id, updated_at: ahora }, f)), { onConflict: 'user_id,location_id' });
+  if (error) {
+    await apuntarSinBar(supabase, u, antes).catch(() => {});
+    throw faltaLados(error) ? new Error('Migration 077 is not in Supabase yet.') : error;
+  }
+}
+// Las de locaciones que ya no tiene: si se la vuelven a dar, se elige otra vez.
+async function limpiarLados(supabase, userId, locationIds) {
+  const { data } = await supabase.from('user_location_sides').select('location_id').eq('user_id', userId);
+  for (const f of data || []) {
+    if (locationIds.indexOf(f.location_id) < 0) await supabase.from('user_location_sides').delete().eq('user_id', userId).eq('location_id', f.location_id);
+  }
+}
 
 async function locaciones(supabase, action, body, quien, res) {
   const ok = (j) => res.status(200).json(Object.assign({ ok: true }, j));
@@ -275,7 +340,14 @@ module.exports = async function handler(req, res) {
         .eq('account_id', ACCOUNT_ID)
         .order('name', { ascending: true });
       if (error) throw error;
-      return res.status(200).json({ ok: true, locations: data });
+      // Dónde está encendido HouStock: lo mismo que el switch de Settings.
+      // Sin sus tablas, en ninguna.
+      const g = await supabase.from('groceries_settings').select('location_id, enabled');
+      const con = new Set(((!g.error && g.data) || []).filter(x => x.enabled === true).map(x => x.location_id));
+      // Qué puede dar aquí quien no es Owner: los switches que no, quietos.
+      const mias = esOwner ? null : await tieneDe(yo);
+      const puedes = (id) => (mias ? { puedes: { bar: !!(mias[id] && mias[id].bar), house: !!(mias[id] && mias[id].house !== false) } } : {});
+      return res.status(200).json({ ok: true, locations: (data || []).map(l => Object.assign({}, l, { houstock: con.has(l.id) }, puedes(l.id))) });
     }
 
     if (action === 'approve') {
@@ -353,8 +425,9 @@ module.exports = async function handler(req, res) {
       return null;
     }
 
-    function publicUser(user, access, locs) {
+    function publicUser(user, access, locs, lados) {
       const meta = user.user_metadata || {};
+      const ladoDe = (id) => (lados || []).find(f => f.user_id === user.id && f.location_id === id) || { bar: true, house: null };
       const byId = new Map((locs || []).map(l => [l.id, l.name]));
       return {
         id: user.id,
@@ -366,7 +439,9 @@ module.exports = async function handler(req, res) {
         access: (access || []).map(a => ({
           locationId: a.location_id,
           name: byId.get(a.location_id) || '—',
-          role: a.role
+          role: a.role,
+          bar: ladoDe(a.location_id).bar !== false,
+          house: ladoDe(a.location_id).house == null ? null : ladoDe(a.location_id).house
         }))
       };
     }
@@ -524,6 +599,84 @@ module.exports = async function handler(req, res) {
       if (error || !data || !data.user || !esPersona(data.user)) return null;
       return data.user;
     }
+    // ── Qué locaciones y qué lados puede tocar quien llama ─────────────
+    //
+    // (Revisión del 2027-01-02.) Con "People and roles" alguien podía
+    // volverse a dar BarStock, darse una locación que no tiene o crear a
+    // alguien en ella.
+    //   · Uno mismo: nada. Un Owner o Axel sí añaden, pero no se apagan su
+    //     propio BarStock: se quedarían fuera de donde se arregla.
+    //   · Quien no es Owner sólo cambia sus locaciones, y en ellas, sólo el
+    //     lado que tiene.
+    // Se mira lo que CAMBIA: una locación ajena que ya estaba se queda.
+    // `u` en null es una persona nueva. Devuelve { error, codigo } o
+    // { filas }, lo que hay que guardar (null: no se dijo nada de lados).
+    async function locsDe(id) {
+      const { data, error } = await supabase.from('user_location_access').select('location_id').eq('user_id', id);
+      if (error) throw error;
+      return [...new Set((data || []).map(a => a.location_id))];
+    }
+    // { <id>: { bar, house } } de sus locaciones. Si los lados no se pueden
+    // leer, lo apuntado en su cuenta.
+    async function tieneDe(x) {
+      const [ids, filas] = await Promise.all([locsDe(x.id), leerLados(supabase, [x.id]).catch(() => undefined)]);
+      const sin = filas === undefined ? marcados(x) : [];
+      return Object.fromEntries(ids.map(id => {
+        const f = (filas || []).find(y => y.location_id === id);
+        return [id, f ? { bar: f.bar !== false, house: f.house == null ? null : !!f.house } : { bar: sin.indexOf(String(id)) < 0, house: null }];
+      }));
+    }
+    async function revisarLocs(u, locationIds, lados) {
+      const no = (error, codigo) => ({ error, codigo: codigo || 403 });
+      const pedido = lados ? ladosPedidos(lados, locationIds) : { filas: null };
+      if (pedido.error) return no(pedido.error, 400);
+      const mio = !!u && u.id === yo.id;
+      if (mio && !esOwner) return no('You can’t change your own locations.', 400);
+      if (esOwner && !mio) return pedido;
+      const antes = u ? await tieneDe(u) : {};
+      const luego = Object.fromEntries(locationIds.map(id => {
+        const f = (pedido.filas || []).find(x => x.location_id === id);
+        return [id, f ? { bar: f.bar, house: f.house } : antes[id] || { bar: true, house: null }];
+      }));
+      if (mio) {
+        return Object.keys(antes).some(id => antes[id].bar && !(luego[id] && luego[id].bar))
+          ? no('You can’t turn off your own BarStock.', 400) : pedido;
+      }
+      const yoTengo = await tieneDe(yo);
+      const nada = { bar: false, house: false };
+      let filas = pedido.filas;
+      for (const id of new Set(Object.keys(antes).concat(Object.keys(luego)))) {
+        const a = antes[id] || nada, b = luego[id] || nada, t = yoTengo[id];
+        if (a === b || (a.bar === b.bar && a.house === b.house)) continue;
+        if (!t) return no('You can only change the locations you have.');
+        if (a.bar !== b.bar && !t.bar) return no('You can only give or take BarStock where you have it.');
+        // Lo que nadie ha dicho (`null`) no cuenta como quitar HouStock: sin
+        // esto no podría ni sacar a alguien de una locación suya.
+        const da = (b.house === true && a.house !== true) || (b.house === null && a.house === false);
+        if ((da || (a.house === true && b.house === false)) && t.house === false) {
+          // `null` es "como siempre", que al encender HouStock allí lo abre:
+          // no es suyo para darlo, así que se guarda apagado.
+          if (b.house !== null) return no('You can only give or take HouStock where you have it.');
+          filas = (filas || locationIds.map(x => Object.assign({ location_id: x }, luego[x])))
+            .map(f => (f.location_id === id ? Object.assign({}, f, { house: false }) : f));
+        }
+      }
+      return { filas };
+    }
+    // Con el PIN de alguien se entra como él, y quitarlo lo quita de todas
+    // sus locaciones. Quien no es Owner, sólo si todo lo de esa persona (sus
+    // locaciones, sus lados y, para el PIN, sus permisos) lo tiene él
+    // también. Devuelve el porqué, o null.
+    async function pasaDeLoMio(u, conPermisos) {
+      if (esOwner || u.id === yo.id) return null;
+      const [suyo, mio] = [await tieneDe(u), await tieneDe(yo)];
+      const perms = P.deUsuario(u), casa = (f) => (f.house === null ? !P.bajoCandado(perms) : f.house);
+      if (Object.keys(suyo).some(id => !mio[id])) return 'They also work in a location you don’t have. Ask an owner.';
+      if (!conPermisos) return null;
+      if (Object.keys(suyo).some(id => (suyo[id].bar && !mio[id].bar) || (casa(suyo[id]) && mio[id].house === false)) ||
+          perms.some(k => misPerms.indexOf(k) < 0)) return 'They can do or see more than you. Ask an owner.';
+      return null;
+    }
     async function darAcceso(userId, locationIds, rolKey) {
       const { error: delError } = await supabase.from('user_location_access').delete().eq('user_id', userId);
       if (delError) throw delError;
@@ -617,7 +770,7 @@ module.exports = async function handler(req, res) {
     // Admin): quien tiene "People and roles" ve a la gente de PIN.
     const CON_ARROBA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const esCuentaDeCorreo = (u) => !!u && !esPersona(u) && CON_ARROBA.test(String(u.email || ''));
-    function publicaCuenta(u, access, locs) {
+    function publicaCuenta(u, access, locs, lados) {
       const um = u.user_metadata || {};
       const byId = new Map((locs || []).map(l => [l.id, l.name]));
       return {
@@ -626,16 +779,17 @@ module.exports = async function handler(req, res) {
         name: String(um.first_name || '').trim(),
         lastSignIn: u.last_sign_in_at || null,
         locations: (access || []).map(a => byId.get(a.location_id)).filter(Boolean).sort(),
+        access: publicUser(u, access, locs, lados).access,
         admin: String(u.email || '').toLowerCase() === String(ADMIN_EMAIL).toLowerCase(),
         tu: u.id === yo.id
       };
     }
-    function publicaPersona(u, access, locs) {
+    function publicaPersona(u, access, locs, lados) {
       const m = u.app_metadata || {};
       // Pausado: lo dice Supabase (banned_until en el futuro); quién y
       // cuándo, lo que se guardó al pausar.
       const bloqueado = !!u.banned_until && new Date(u.banned_until).getTime() > Date.now();
-      return Object.assign(publicUser(u, access, locs), {
+      return Object.assign(publicUser(u, access, locs, lados), {
         role: m.role, off: P.limpia(m.off), on: P.limpia(m.on), perms: P.deUsuario(u),
         pausado: bloqueado ? { at: (m.pausa && m.pausa.at) || null, by: (m.pausa && m.pausa.by) || '' } : null,
         // Esperando a que ponga su PIN: hasta cuándo vale el código, y si
@@ -663,11 +817,13 @@ module.exports = async function handler(req, res) {
       // Las de correo, sólo para Axel (ver publicaCuenta).
       const deCorreo = esAxel ? usuarios.filter(esCuentaDeCorreo) : [];
       const ids = todos.concat(deCorreo).map(u => u.id);
-      let rolesLeidos = true;
-      const [{ data: access, error: aErr }, { data: locs, error: lErr }, roles] = await Promise.all([
+      let rolesLeidos = true, ladosMal = false;
+      const [{ data: access, error: aErr }, { data: locs, error: lErr }, roles, lados] = await Promise.all([
         ids.length ? supabase.from('user_location_access').select('user_id, location_id, role').in('user_id', ids) : Promise.resolve({ data: [] }),
         supabase.from('locations').select('id, name').eq('account_id', ACCOUNT_ID),
-        leerRoles().catch(() => { rolesLeidos = false; return []; })
+        leerRoles().catch(() => { rolesLeidos = false; return []; }),
+        // Si falla por otra cosa que no tenerla, People sigue como siempre.
+        leerLados(supabase, ids).catch(e => { console.error('[admin] user_location_sides:', (e && e.message) || e); ladosMal = true; return null; })
       ]);
       if (aErr) throw aErr;
       if (lErr) throw lErr;
@@ -698,12 +854,13 @@ module.exports = async function handler(req, res) {
       }
       const people = todos
         .filter(u => !soloBartenders || u.app_metadata.role === BID.ROL)
-        .map(u => publicaPersona(u, (access || []).filter(a => a.user_id === u.id), locs))
+        .map(u => publicaPersona(u, (access || []).filter(a => a.user_id === u.id), locs, lados))
         .sort((a, b) => a.name.localeCompare(b.name));
-      const salida = { ok: true, people, bartenders: people, roles: listaRoles(roles) };
+      const salida = { ok: true, people, bartenders: people, roles: listaRoles(roles), lados: lados !== null };
+      if (ladosMal) salida.ladosMal = true;
       if (esAxel) {
         salida.cuentas = deCorreo
-          .map(u => publicaCuenta(u, (access || []).filter(a => a.user_id === u.id), locs))
+          .map(u => publicaCuenta(u, (access || []).filter(a => a.user_id === u.id), locs, lados))
           .sort((a, b) => (b.tu - a.tu) || (a.name || a.email).localeCompare(b.name || b.email));
       }
       return res.status(200).json(salida);
@@ -730,8 +887,39 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, account: { id: u.id, email: u.email, name: nombre } });
     }
 
+    // ── Las locaciones de una cuenta de correo (Axel, 2027-01-01) ───────
+    //
+    // Los mismos dos switches que la gente de PIN. Aquí no se borra y se
+    // vuelve a poner: cada fila lleva un rol que People no enseña ('admin',
+    // 'staff'), y se queda como está. Sólo Axel, como setAccountName.
+    if (accion === 'setAccountAccess') {
+      const { userId, locationIds, lados } = req.body || {};
+      const { data, error } = await supabase.auth.admin.getUserById(String(userId || ''));
+      const u = !error && data && data.user;
+      if (!u || !esCuentaDeCorreo(u)) return res.status(404).json({ ok: false, error: 'That account was not found.' });
+      if (!Array.isArray(locationIds) || !locationIds.length) return res.status(400).json({ ok: false, error: 'Choose at least one location.' });
+      const pedido = await revisarLocs(u, locationIds, lados || {});
+      if (pedido.error) return res.status(pedido.codigo).json({ ok: false, error: pedido.error });
+      const { data: hay, error: e1 } = await supabase.from('user_location_access').select('location_id, role').eq('user_id', u.id);
+      if (e1) throw e1;
+      await guardarLados(supabase, u, pedido.filas);
+      const tiene = (hay || []).map(a => a.location_id);
+      const rol = ((hay || []).find(a => a.role) || {}).role || 'staff';
+      const nuevas = locationIds.filter(id => tiene.indexOf(id) < 0);
+      if (nuevas.length) {
+        const { error: e2 } = await supabase.from('user_location_access').insert(nuevas.map(id => ({ user_id: u.id, account_id: ACCOUNT_ID, location_id: id, role: rol })));
+        if (e2) throw e2;
+      }
+      for (const id of tiene.filter(x => locationIds.indexOf(x) < 0)) {
+        const { error: e3 } = await supabase.from('user_location_access').delete().eq('user_id', u.id).eq('location_id', id);
+        if (e3) throw e3;
+      }
+      await limpiarLados(supabase, u.id, locationIds);
+      return res.status(200).json({ ok: true });
+    }
+
     if (accion === 'createPerson') {
-      const { name, pin, locationIds } = req.body || {};
+      const { name, pin, locationIds, lados } = req.body || {};
       const rolKey = soloBartenders ? BID.ROL : String((req.body || {}).role || '');
       const contacto = String((req.body || {}).email || '').trim();
       if (contacto && !CORREO.test(contacto)) return res.status(400).json({ ok: false, error: 'That email doesn’t look right. Check it and try again.' });
@@ -743,6 +931,8 @@ module.exports = async function handler(req, res) {
       if (!Array.isArray(locationIds) || !locationIds.length) {
         return res.status(400).json({ ok: false, error: 'Choose at least one location.' });
       }
+      const pedido = await revisarLocs(null, locationIds, lados);
+      if (pedido.error) return res.status(pedido.codigo).json({ ok: false, error: pedido.error });
       const roles = await leerRoles().catch(() => []);
       if (!P.rol(rolKey, roles)) return res.status(400).json({ ok: false, error: 'Choose a role.' });
       if (rolKey === 'owner' && !esOwner) return res.status(403).json({ ok: false, error: 'Only an owner can add another owner.' });
@@ -758,7 +948,8 @@ module.exports = async function handler(req, res) {
       });
       if (authError) throw authError;
       const userId = authData.user.id;
-      try { await darAcceso(userId, locationIds, rolKey); }
+      const nueva = Object.assign({ app_metadata: metadata(rolKey, roles, []) }, authData.user);
+      try { if (pedido.filas) await guardarLados(supabase, nueva, pedido.filas); await darAcceso(userId, locationIds, rolKey); }
       catch (e) {
         // Sin acceso no sirve, y el nombre quedaría ocupado: se deshace.
         await supabase.auth.admin.deleteUser(userId).catch(() => {});
@@ -769,7 +960,7 @@ module.exports = async function handler(req, res) {
         const nv = nuevoAlta(userId);
         const extra = contacto ? { alta: nv.alta, contacto } : { alta: nv.alta };
         const { error: eA } = await supabase.auth.admin.updateUserById(userId, {
-          app_metadata: Object.assign({}, metadata(rolKey, roles, []), extra) });
+          app_metadata: Object.assign({}, nueva.app_metadata, metadata(rolKey, roles, []), extra) });
         if (eA) { await supabase.auth.admin.deleteUser(userId).catch(() => {}); throw eA; }
         const envio = contacto ? await mandarAlta(contacto, nombre, nv.code, nv.alta.exp, rolKey, roles, locationIds) : {};
         return res.status(200).json(Object.assign({ ok: true, userId, name: nombre, code: nv.code, expira: nv.alta.exp }, envio));
@@ -783,6 +974,9 @@ module.exports = async function handler(req, res) {
       if (!u) return res.status(404).json({ ok: false, error: 'That person was not found.' });
       if (u.app_metadata.role === 'owner' && !esOwner) return res.status(403).json({ ok: false, error: 'Only an owner can change an owner.' });
       if (!u.app_metadata.alta) return res.status(400).json({ ok: false, error: 'They already have a PIN. Use Change PIN.' });
+      // El código pone su PIN: lo mismo que cambiárselo.
+      const no = await pasaDeLoMio(u, true);
+      if (no) return res.status(403).json({ ok: false, error: no });
       // "Email a new code": al correo que se dé, o al guardado. Sin
       // ninguno no se gasta un código: se dice antes.
       const enviar = !!(req.body || {}).enviar;
@@ -805,15 +999,35 @@ module.exports = async function handler(req, res) {
     }
 
     if (accion === 'setPerson') {
-      const { userId, pin, locationIds, role, off, on, pausar } = req.body || {};
+      const { userId, pin, locationIds, role, off, on, pausar, lados } = req.body || {};
       const u = await persona(userId);
       if (!u || (soloBartenders && u.app_metadata.role !== BID.ROL)) {
         return res.status(404).json({ ok: false, error: 'That person was not found.' });
       }
+      // A un Owner sólo lo toca otro Owner: tampoco su PIN ni sus
+      // locaciones. Con el PIN cambiado, quien lo cambió entraría como él.
+      if (u.app_metadata.role === 'owner' && !esOwner) {
+        return res.status(403).json({ ok: false, error: 'Only an owner can change an owner.' });
+      }
       // Nadie se quita a sí mismo People and roles ni se cambia el rol:
-      // se quedaría fuera de la pantalla desde la que se arregla.
-      if (u.id === yo.id && (role !== undefined || off !== undefined)) {
+      // se quedaría fuera de la pantalla desde la que se arregla. Ni se
+      // enciende permisos: con "People and roles" se los daba todos.
+      if (u.id === yo.id && (role !== undefined || off !== undefined || on !== undefined)) {
         return res.status(400).json({ ok: false, error: 'You can’t change your own role or permissions.' });
+      }
+      if (pin !== undefined) {
+        const no = await pasaDeLoMio(u, true);
+        if (no) return res.status(403).json({ ok: false, error: no });
+      }
+      // Las locaciones, antes de guardar nada: o todo lo que pide, o nada.
+      if (lados !== undefined && locationIds === undefined) return res.status(400).json({ ok: false, error: 'Choose at least one location.' });
+      let pedido = null;
+      if (locationIds !== undefined) {
+        if (!Array.isArray(locationIds) || !locationIds.length) {
+          return res.status(400).json({ ok: false, error: 'Choose at least one location.' });
+        }
+        pedido = await revisarLocs(u, locationIds, lados);
+        if (pedido.error) return res.status(pedido.codigo).json({ ok: false, error: pedido.error });
       }
       // ── Pausar el acceso, sin borrar (Axel, 2026-11-15) ──────────────
       //
@@ -866,10 +1080,9 @@ module.exports = async function handler(req, res) {
         if (error) throw error;
       }
       if (locationIds !== undefined) {
-        if (!Array.isArray(locationIds) || !locationIds.length) {
-          return res.status(400).json({ ok: false, error: 'Choose at least one location.' });
-        }
+        if (pedido.filas) await guardarLados(supabase, u, pedido.filas);
         await darAcceso(u.id, locationIds, rolKey);
+        if (pedido.filas) await limpiarLados(supabase, u.id, locationIds);
       } else if (role !== undefined && rolKey !== m.role) {
         // El rol también va en user_location_access, para que se vea.
         const { error } = await supabase.from('user_location_access').update({ role: rolKey }).eq('user_id', u.id);
@@ -886,6 +1099,8 @@ module.exports = async function handler(req, res) {
       }
       if (u.id === yo.id) return res.status(400).json({ ok: false, error: 'You can’t remove yourself.' });
       if (u.app_metadata.role === 'owner' && !esOwner) return res.status(403).json({ ok: false, error: 'Only an owner can remove an owner.' });
+      const no = await pasaDeLoMio(u, false);
+      if (no) return res.status(403).json({ ok: false, error: no });
       const { error: accessError } = await supabase.from('user_location_access').delete().eq('user_id', u.id);
       if (accessError) throw accessError;
       // Borrado de verdad, no "suave" como deleteUser de arriba: así el

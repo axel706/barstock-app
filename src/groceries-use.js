@@ -19,11 +19,14 @@
   // Un producto que no se contó espera: su uso sale al siguiente número y
   // se reparte entre esas semanas.
 
-  const C = () => window.BarStockGroceriesCount;
-  const O = () => window.BarStockGroceriesOrder;
-  const G = () => window.BarStockGroceries;
   const r2 = (n) => Math.round(n * 100) / 100;
   const ms = (t) => Date.parse(t);
+
+  // Una por categoría: ver `crear` en groceries.js.
+  function crear(de) {
+  const C = () => de.kit.c();
+  const O = () => de.kit.o();
+  const G = () => de.kit.g();
 
   // Lo pedido de un producto entre dos momentos. Una orden hecha en el
   // mismo instante del cierre ya es de la semana que empieza.
@@ -121,5 +124,9 @@
   // "5", "2.5", "12": un decimal basta, y de 10 para arriba ninguno.
   const num = (n) => String(n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
 
-  window.BarStockGroceriesUse = { pedido, porLlegar, periodos, periodo, ritmo, sugerido, vacio, usados, rapidosSinContar, num };
+  return { pedido, porLlegar, periodos, periodo, ritmo, sugerido, vacio, usados, rapidosSinContar, num };
+  }
+
+  window.BarStockGroceriesUse = Object.assign(crear({ kit: { g: () => window.BarStockGroceries, c: () => window.BarStockGroceriesCount,
+    o: () => window.BarStockGroceriesOrder } }), { crear });
 })();

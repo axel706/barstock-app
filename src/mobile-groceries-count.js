@@ -14,13 +14,24 @@
   // cerrar; los del bar se quedan en la página, y como nunca están los
   // dos a la vista, cada módulo encuentra siempre el propio.
 
-  const C = () => window.BarStockGroceriesCount;
-  const G = () => window.BarStockGroceries;
-  const O = () => window.BarStockGroceriesOrder;
+  // De qué categoría se habla: la elegida en HouStock, y en el bar siempre
+  // Groceries (house-categorias.js). Lo que espera a la nube se queda con
+  // la suya en una variable: mientras tanto se puede elegir otra.
+  const B = () => window.BarStockCategorias;
+  const MC = () => window.BarStockMobileCategorias;
+  const de = (k, w) => () => (B() ? B().actual()[k]() : window[w]);
+  const cat = () => (B() ? B().actual() : { k: 'groceries', n: 'Groceries' });
+  const C = de('c', 'BarStockGroceriesCount');
+  const G = de('g', 'BarStockGroceries');
+  const O = de('o', 'BarStockGroceriesOrder');
   const MO = () => window.BarStockMobileGroceriesOrder;
-  const U = () => window.BarStockGroceriesUse;
+  const U = de('u', 'BarStockGroceriesUse');
   const MU = () => window.BarStockMobileGroceriesUse;
   const M = () => window.BarStockMobile;
+  // En HouStock esta pantalla es Counts, lo que abre el botón de arriba a la
+  // izquierda: la lista está en Inventory y las órdenes en Orders. Quien
+  // sigue en el bar (lado.js) tiene aquí la entrada de siempre.
+  const casa = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
   const aviso = (t) => { const T = window.BarStockToast; if (T && T.show) try { T.show(t); } catch (e) {} };
@@ -39,7 +50,7 @@
   const pedir = () => (O() && MO() && O().estado().hay && puede('ordenes') && C().estado().cerrados.length ? { n: O().lineas().length, ya: O().yaPedida() } : null);
   const botonPedir = (p) => '<button type="button" class="m-ro-b m-ro-go" id="gcPedir">' + (p.n ? 'Order ' + plural(p.n, 'product', 'products') : 'Make an order') + '</button>';
 
-  let _host = null, _vista = '', _tab = 'all';
+  let _host = null, _vista = '', _tab = 'all', _cat = '';
   const alaVista = () => !!(_host && _host.classList.contains('on'));
 
   // ── La entrada ───────────────────────────────────────────────────────
@@ -62,11 +73,13 @@
     '<span class="m-gc-n">' + n + '</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i></button>';
 
   function entrada() {
-    banda('Groceries', G().estado().loc, alHome);
+    const hou = casa();
+    if (hou) banda('Counts', B() && B().visibles().length > 1 ? '' : cat().n, () => M().volver());
+    else banda('Groceries', G().estado().loc, alHome);
     const g = G().estado(), e = C().estado(), n = g.items.length, u = e.cerrados[0], cuenta = e.cuenta && C().resumen();
     const cuentan = puede('contar') && (e.hay || !e.listo);
     // La fila, cuando hay algo que enseñar detrás.
-    const verOrdenes = O() && MO() && O().estado().hay && puede('ver_ordenes') && (e.cerrados.length || O().estado().pedidas.length);
+    const verOrdenes = !hou && O() && MO() && O().estado().hay && puede('ver_ordenes') && (e.cerrados.length || O().estado().pedidas.length);
     const usos = U() && MU() ? U().usados() : [], suben = usos.filter(x => x.r.sube).length;
     let k, big, p, am = false, bot = '';
     if (cuenta) {
@@ -76,20 +89,20 @@
       if (cuentan) bot = '<button type="button" class="m-ro-b m-ro-go" id="gcIr">Resume count</button><button type="button" class="m-ro-b m-ro-gh" id="gcTirar">Discard</button>';
     } else {
       const ya = C().alDia();
-      k = ya ? 'Counted ' + dia(u.closedAt) : 'This week';
+      k = ya ? (hou ? 'Last count · ' : 'Counted ') + dia(u.closedAt) : 'This week';
       big = ya ? u.counted + ' of ' + u.products : 'Not counted yet';
       p = !n ? 'Add the products first, in Inventory.' : ya ? (u.outs ? plural(u.outs, 'product is', 'products are') + ' out.' : 'Nothing is out.') : plural(n, 'product', 'products') + '.' + (u ? ' Last count was ' + dia(u.closedAt) + '.' : ' This will be the first count.');
-      const pd = ya && pedir();
+      const pd = ya && !hou && pedir();
       if (pd && pd.ya) p += ' Ordered ' + dia(pd.ya.createdAt) + '.';
       if (pd && !pd.ya) bot = botonPedir(pd);
       if (cuentan && n) bot += '<button type="button" class="m-ro-b ' + (ya ? 'm-ro-gh' : 'm-ro-go') + '" id="gcIr">' + (ya ? 'Count again' : 'Start count') + '</button>';
     }
-    const html = (g.fallo ? '<div class="m-set-err">' + esc(g.fallo) + '</div>' : '') +
+    const html = (hou && MC() ? MC().pestanas() : '') + (g.fallo ? '<div class="m-set-err">' + esc(g.fallo) + '</div>' : '') +
       '<div class="m-cnt-car' + (am ? ' am' : '') + '" style="margin-top:0"><div class="m-cnt-k">' + esc(k) + '</div><div class="m-cnt-big' + (am ? ' am' : '') + '">' + big + '</div><p class="m-cnt-p">' + esc(p) + '</p>' +
         (bot ? '<div class="m-gc-b">' + bot + '</div>' : '') + '<div class="m-nerr" id="gcErr"></div></div>' +
-      '<div class="m-gc-filas">' + fila('gcInv', 'package', 'Inventory', n) +
+      (hou ? '' : '<div class="m-gc-filas">' + fila('gcInv', 'package', 'Inventory', n) +
       (verOrdenes ? fila('gcOrd', 'shopping-cart', 'Orders', e.cerrados.length && pedir() && !pedir().ya && pedir().n ? pedir().n + ' to order' : '') : '') +
-        (usos.length ? fila('gcUso', 'trending-up', 'Usage', suben ? suben + ' rising' : '') : '') + '</div>' +
+        (usos.length ? fila('gcUso', 'trending-up', 'Usage', suben ? suben + ' rising' : '') : '') + '</div>') +
       (e.cerrados.length ? '<div class="m-gc-sec"><span>Past counts</span></div>' + e.cerrados.map(c =>
         '<button type="button" class="m-cnt-lc" data-c="' + esc(c.id) + '"><b>' + esc(dia(c.closedAt)) + '</b><span class="r">' + c.counted + ' of ' + c.products + '</span>' +
         '<small>' + (c.by ? 'by ' + esc(c.by) : 'closed at ' + esc(hora(c.closedAt))) + '</small><small class="r">' + c.outs + ' out</small></button>').join('') : '');
@@ -97,8 +110,9 @@
     _host._html = html;
     _host.innerHTML = html;
     const q = (s) => _host.querySelector(s);
+    if (hou && MC()) MC().atar(_host);
     if (q('#gcIr')) q('#gcIr').onclick = contar;
-    q('#gcInv').onclick = () => M().ir('groceries-list');
+    if (q('#gcInv')) q('#gcInv').onclick = () => M().ir('groceries-list');
     if (q('#gcOrd')) q('#gcOrd').onclick = () => MO().verLista();
     if (q('#gcPedir')) q('#gcPedir').onclick = () => MO().abrir();
     if (q('#gcUso')) q('#gcUso').onclick = () => MU().abrir();
@@ -111,20 +125,21 @@
         return;
       }
       t.dataset.armado = ''; t.disabled = true;
-      try { await C().descartar(); aviso('Count discarded'); }
+      const c = C();
+      try { await c.descartar(); aviso('Count discarded'); }
       catch (x) { t.disabled = false; t.textContent = 'Discard'; q('#gcErr').textContent = 'Not discarded: ' + ((x && x.message) || x); }
     };
   }
 
   // ── Un conteo cerrado ────────────────────────────────────────────────
 
-  function abrirReporte(id) { _vista = id; _tab = 'all'; if (_host) { _host._html = ''; const s = _host.closest('.m-screens'); if (s) s.scrollTop = 0; window.scrollTo && window.scrollTo(0, 0); } pintar(); }
+  function abrirReporte(id, tab) { _cat = cat().k; _vista = id; _tab = tab || 'all'; if (_host) { _host._html = ''; const s = _host.closest('.m-screens'); if (s) s.scrollTop = 0; window.scrollTo && window.scrollTo(0, 0); } pintar(); }
   function cerrarReporte() { _vista = ''; _host._html = ''; pintar(); }
 
   function reporte() {
     const e = C().estado(), c = e.cerrados.find(x => x.id === _vista);
     if (!c) return cerrarReporte();
-    banda(dia(c.closedAt), 'Groceries count', cerrarReporte);
+    banda(dia(c.closedAt), cat().n + ' count', cerrarReporte);
     const num = e.nums[c.id] || {}, it = G().estado().items;
     // Lo que había en la lista ESE día. Lo que se quitó después ya no
     // tiene nombre aquí, y se dice cuántos son en vez de callarlo.
@@ -174,7 +189,7 @@
     _host.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { _tab = b.dataset.t; reporte(); }; });
   }
 
-  const pintar = () => { if (_host) { if (_vista) reporte(); else entrada(); } };
+  const pintar = () => { if (_host) { if (_cat !== cat().k) { _cat = cat().k; _vista = ''; } if (_vista) reporte(); else entrada(); } };
 
   // ── Contar ───────────────────────────────────────────────────────────
 
@@ -183,13 +198,16 @@
 
   function contar() {
     if (_ov) return;
+    // Hasta salir, ésta: un aviso u otro teléfono no pueden cambiar a qué
+    // categoría va cada número.
+    if (B()) B().fijar(B().actual());
     C().empezar();
     _q = ''; _av = null;
     _ov = document.createElement('div');
     _ov.id = 'scOverlay';
     _ov.className = 'sc-overlay sc-por-nombre on m-gc-ov';
     _ov.innerHTML = '<div class="sc-top"><button class="sc-x" id="gcX" type="button" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>' +
-        '<span class="sc-lab">Groceries</span><span class="sc-n" id="gcN"></span></div><div class="sc-bar"><i id="gcBar"></i></div>' +
+        '<span class="sc-lab">' + esc(cat().n) + '</span><span class="sc-n" id="gcN"></span></div><div class="sc-bar"><i id="gcBar"></i></div>' +
       '<div class="sc-stage"><div class="sc-nombre"><div class="sc-bn-fila"><label class="sc-bn-busca"><i class="ti ti-search" aria-hidden="true"></i>' +
         '<input class="sc-bn-q" type="search" placeholder="Search a product…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search a product"></label>' +
         (puede('editar_productos') ? '<button type="button" class="m-gc-mas" id="gcMas" aria-label="Add a product"><i class="ti ti-plus" aria-hidden="true"></i></button>' : '') + '</div>' +
@@ -215,6 +233,7 @@
     _ov.remove(); _ov = null;
     document.body.classList.remove('sc-locked');
     C().salir();
+    if (B()) B().fijar(null);
     if (alaVista()) pintar();
   }
   // Las hojas de la app van por debajo del marco del escáner: las que se
@@ -413,7 +432,7 @@
       : contado ? { kr: 'Counted ' + dia(u.closedAt), t: tot(u.counted, 'of ' + u.products + ' counted'), m: pv(u.outs, 'out') + (pd && !pd.ya && pd.n ? pv(pd.n, 'to order') : pv(bajo, 'under par')) + (pd && pd.ya ? pv(diaCorto(pd.ya.createdAt), 'ordered') : pv(sinPar, 'no par yet')), b: pd && !pd.ya && pd.n ? 'Order' : 'See the count' }
       : { kr: 'Not counted yet', t: tot(n, n === 1 ? 'product to count' : 'products to count'), m: u ? pv(u.counted, 'counted') + pv(u.outs, 'were out') + pv(diaCorto(u.closedAt), 'last count') : pv(G().grupos().length, 'groups') + pv(n - sinPar, 'with a par') + pv(sinPar, 'no par yet'), b: 'Start count' };
     const va = !contado && cuentan;
-    return { contado, kr: X.kr, libre: X.t + '<div class="m-hc-provs" style="grid-template-columns:repeat(3,1fr)">' + X.m + '</div>',
+    return { contado, abierto: !!r, kr: X.kr, libre: X.t + '<div class="m-hc-provs" style="grid-template-columns:repeat(3,1fr)">' + X.m + '</div>',
       btn: contado ? X.b : va ? X.b : 'Open', go: X.b === 'Order' ? () => { if (M()) MO().abrir(); } : contado ? () => { abrir(); abrirReporte(u.id); } : va ? contarYa : abrir };
   }
 
@@ -437,19 +456,22 @@
 
   function registrar() {
     if (!M() || !G() || !C()) return;
-    C().alCambiar(alCambiar);
-    G().alCambiar(() => { if (_ov) pintarContar(); if (alaVista()) pintar(); });
-    if (O()) O().alCambiar(() => { if (alaVista()) pintar(); });
+    window.BarStockGroceriesCount.alCambiar(alCambiar);
+    window.BarStockGroceries.alCambiar(() => { if (_ov) pintarContar(); if (alaVista()) pintar(); });
+    if (O()) window.BarStockGroceriesOrder.alCambiar(() => { if (alaVista()) pintar(); });
+    if (B()) B().alCambiar(alCambiar);
     M().register({
       id: 'groceries', icon: 'ti-basket', label: 'Groceries', tab: false,
+      // En HouStock es Counts, y como en el bar no enciende ninguna pestaña.
+      lado: 'house',
       mount(h) { _host = h; h.classList.add('m-gc'); },
-      show(h) { _host = h; _vista = ''; h._html = ''; pintar(); G().cargar(true); C().cargar(true); if (O()) O().cargar(true); },
+      show(h) { _host = h; _vista = ''; h._html = ''; pintar(); G().cargar(true); C().cargar(true); if (O()) O().cargar(true); if (casa() && B()) B().cargar(); },
       // Dentro de un conteo cerrado, el gesto del borde vuelve a la entrada.
-      atras(h, hacerlo) { if (_vista) { if (hacerlo) cerrarReporte(); return true; } if (hacerlo) alHome(); return true; }
+      atras(h, hacerlo) { if (_vista) { if (hacerlo) cerrarReporte(); return true; } if (hacerlo) { if (casa()) M().volver(); else alHome(); } return true; }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);
   else registrar();
 
-  window.BarStockMobileGroceriesCount = { tarjeta, contar, abrirReporte };
+  window.BarStockMobileGroceriesCount = { tarjeta, contar, abrirReporte, pedir, puede };
 })();

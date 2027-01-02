@@ -1,4 +1,8 @@
 {
+ "src/acceso.js": {
+  "v": "acc3",
+  "h": "1554940f8329447b"
+ },
  "src/add-to-order.js": {
   "v": "ato9",
   "h": "e8729cd3d672f01b"
@@ -176,8 +180,8 @@
   "h": "96fce0e4970ce209"
  },
  "src/desk-cambiar-locacion.js": {
-  "v": "dcl5",
-  "h": "1b59738dbd52d455"
+  "v": "dcl6",
+  "h": "193c6549e7232a04"
  },
  "src/desk-costs.js": {
   "v": "dkx3",
@@ -296,24 +300,24 @@
   "h": "075fd2445603ac8a"
  },
  "src/groceries-count.js": {
-  "v": "groc4",
-  "h": "ec5a2888fac5ba3e"
+  "v": "groc5",
+  "h": "334e746ef91eedcb"
  },
  "src/groceries-order.js": {
-  "v": "groo3",
-  "h": "3c4f99d5c67a9020"
+  "v": "groo4",
+  "h": "289f5e819405e670"
  },
  "src/groceries-pdf.js": {
-  "v": "grop2",
-  "h": "50eaac6aeddfaad3"
+  "v": "grop3",
+  "h": "74364c08a1eb2468"
  },
  "src/groceries-use.js": {
-  "v": "grus1",
-  "h": "0896ff6e29cd1d24"
+  "v": "grus2",
+  "h": "8ffe30f75210d898"
  },
  "src/groceries.js": {
-  "v": "gro3",
-  "h": "5c5ef871e37ad152"
+  "v": "gro4",
+  "h": "38045092198a5718"
  },
  "src/guest.js": {
   "v": "gst6",
@@ -326,6 +330,10 @@
  "src/home-orden.js": {
   "v": "ho6",
   "h": "880b62745a04de29"
+ },
+ "src/house-categorias.js": {
+  "v": "hcat1",
+  "h": "9f80eed1261ba750"
  },
  "src/html/analisis.js": {
   "v": "1",
@@ -427,6 +435,10 @@
   "v": "shp2",
   "h": "8cb317caa9bdc3f7"
  },
+ "src/lado.js": {
+  "v": "lad3",
+  "h": "6dbb65b2ccd96e10"
+ },
  "src/librerias.js": {
   "v": "lib1",
   "h": "53d51df6ed24ae08"
@@ -452,8 +464,8 @@
   "h": "3123e289515c75cf"
  },
  "src/location-access.js": {
-  "v": "active-location-6",
-  "h": "896329f553baf6d9"
+  "v": "active-location-9",
+  "h": "ffea9a57217e82f4"
  },
  "src/location-settings.js": {
   "v": "lset2",
@@ -496,20 +508,24 @@
   "h": "ed80327db07eeffc"
  },
  "src/mobile-alta.js": {
-  "v": "mal11",
-  "h": "c06033e10da64731"
+  "v": "mal12",
+  "h": "d00ccb8b28b71163"
  },
  "src/mobile-bartenders.js": {
-  "v": "mbt15",
-  "h": "776daeb06d00e4f0"
+  "v": "mbt18",
+  "h": "628b43d9b85a4820"
  },
  "src/mobile-busy.js": {
   "v": "mbw1",
   "h": "160e86b86fa42f98"
  },
  "src/mobile-cambiar-locacion.js": {
-  "v": "mcl8",
-  "h": "8428cee8e4676435"
+  "v": "mcl9",
+  "h": "dab9099f405bb09a"
+ },
+ "src/mobile-categorias.js": {
+  "v": "mcat1",
+  "h": "6f4313c35a83ccd1"
  },
  "src/mobile-costs.js": {
   "v": "mco4",
@@ -524,28 +540,32 @@
   "h": "63a62a4b98558412"
  },
  "src/mobile-groceries-count.js": {
-  "v": "mgroc6",
-  "h": "706bc879b56f08b9"
+  "v": "mgroc10",
+  "h": "f40b01c509bbc9a0"
  },
  "src/mobile-groceries-order.js": {
-  "v": "mgroo5",
-  "h": "ef0ce9a2b4089125"
+  "v": "mgroo8",
+  "h": "8bcf96d665e91499"
  },
  "src/mobile-groceries-use.js": {
-  "v": "mgrus2",
-  "h": "ce10f6e0138f92e0"
+  "v": "mgrus5",
+  "h": "d98073ac73c9471f"
  },
  "src/mobile-groceries.js": {
-  "v": "mgro5",
-  "h": "49452072519dc635"
+  "v": "mgro11",
+  "h": "f4e63c0f0a7b5454"
  },
  "src/mobile-history.js": {
   "v": "mhis45",
   "h": "f7481a3698db7414"
  },
  "src/mobile-home.js": {
-  "v": "mh123",
-  "h": "33187bcc1751b508"
+  "v": "mh124",
+  "h": "c5c43ddb88e600ec"
+ },
+ "src/mobile-houstock.js": {
+  "v": "mhou7",
+  "h": "e3a0d617837141dd"
  },
  "src/mobile-inventory.js": {
   "v": "m33",
@@ -572,8 +592,8 @@
   "h": "1e2f117184d0aebb"
  },
  "src/mobile-preguntas-mas.js": {
-  "v": "mpregm6",
-  "h": "0b82addc47808a17"
+  "v": "mpregm7",
+  "h": "a4931283a1d4a090"
  },
  "src/mobile-preguntas-muestras.js": {
   "v": "mpregx4",
@@ -600,16 +620,16 @@
   "h": "20e37ba886a3889d"
  },
  "src/mobile-settings.js": {
-  "v": "mset30",
-  "h": "d282ebcb2574d583"
+  "v": "mset33",
+  "h": "5e5d13402b9b16f2"
  },
  "src/mobile-shell.js": {
-  "v": "msh45",
-  "h": "980ddaea9ee0b931"
+  "v": "msh48",
+  "h": "034d0cdf57ff3288"
  },
  "src/mobile-tabs.js": {
-  "v": "m19",
-  "h": "546af8880e09b08b"
+  "v": "m21",
+  "h": "8f1c29fac50bf5c5"
  },
  "src/mobile-to-buy.js": {
   "v": "tb10",
@@ -847,6 +867,10 @@
   "v": "sl6",
   "h": "e30824cec32da8a4"
  },
+ "src/solo-casa.js": {
+  "v": "sca1",
+  "h": "2507eafb70d6ec01"
+ },
  "src/spend-by-category.js": {
   "v": "sp6",
   "h": "43aad43c52e3fcbf"
@@ -876,8 +900,8 @@
   "h": "262768e0b8f8b6e5"
  },
  "src/supabase-client.js": {
-  "v": "sbc2",
-  "h": "4a6b94d386791c2e"
+  "v": "sbc3",
+  "h": "8027c65a45de09a3"
  },
  "src/tamanos.js": {
   "v": "tm1",
@@ -1116,8 +1140,8 @@
   "h": "ec492ec920a6abc0"
  },
  "styles/fondo-claro.css": {
-  "v": "fc6",
-  "h": "4c35c197e90c5512"
+  "v": "fc7",
+  "h": "f376cc2215508143"
  },
  "styles/fondo-liso.css": {
   "v": "fl2",
@@ -1126,6 +1150,10 @@
  "styles/fondo-vivo.css": {
   "v": "fv1",
   "h": "17c428953c1d5bf5"
+ },
+ "styles/houstock.css": {
+  "v": "hou8",
+  "h": "380bbb42876c2a87"
  },
  "styles/marginedge-connections.css": {
   "v": "mecss8",
@@ -1136,8 +1164,8 @@
   "h": "a91e07abdd1f4ec9"
  },
  "styles/mobile-app.css": {
-  "v": "mapp420",
-  "h": "89eec3d4e085bd60"
+  "v": "mapp423",
+  "h": "b6f4172442d7d590"
  },
  "styles/mobile.css": {
   "v": "mob5",

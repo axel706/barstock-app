@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { negarSinBar } = require('../lib/integracion');
 
 const ADMIN_EMAIL = 'axeltorressalgado@icloud.com';
 const ACCOUNT_ID = 'wjm-hospitality';
@@ -64,6 +65,9 @@ module.exports = async function handler(req, res) {
           .eq('location_id', loc.id)
           .limit(1);
         if (!access || !access.length) return { error: 'No access to that location' };
+        // Un respaldo es el inventario del bar (077).
+        const no = await negarSinBar(supabase, user, { de: 'backup', params: { locationId: loc.id } });
+        if (no) return { error: no };
       }
       return { loc };
     }

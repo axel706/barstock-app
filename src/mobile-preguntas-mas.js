@@ -814,7 +814,7 @@
     if (!e.producto) return tar({ k: 'Another restaurant', n: 'I answer for ' + P().aqui(), v: 'Sales, orders and counts of ' + (e.loc ? esc(e.loc) : 'another one') + ' are in BarStock when you switch to it. From here I can tell you what it counted of one bottle.' });
     if (!A || !A.getAllowedLocations) return '';
     const it = e.producto, x = pide('otra|' + it, async () => {
-      const ls = (await A.getAllowedLocations() || []).filter(l => l.name !== P().aqui());
+      const ls = (await A.getAllowedLocations() || []).filter(l => l.name !== P().aqui() && l.bar !== false);
       return Promise.all(ls.map(async (l) => {
         const [is, cs] = await Promise.all([R().leerTodo('inventory_items?location_id=eq.' + encodeURIComponent(l.id) + '&select=item_name,on_hand&order=item_name.asc'),
           R().leerTodo('count_sessions?location_name=eq.' + encodeURIComponent(l.name) + '&finished_at=not.is.null&select=finished_at&order=finished_at.desc&limit=1')]);

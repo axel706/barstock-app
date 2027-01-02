@@ -117,9 +117,9 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~253 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~261 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 49 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 50 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 281 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 284 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -384,6 +384,128 @@ facturas. Prueba: `test-groceries-uso`.
 Todo Groceries es sólo del teléfono.
 
 ---
+
+### HouStock: el otro lado de la app (2027-01-01)
+
+Axel: "ampliemos Barstock como una familia, vamos a crear HouStock", para el
+"resto del restaurante que no es bar"; y "no seria app independiente, dejas
+pulsado el logo de barstock y cambias a houstock". Es la misma app con otro
+Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
+
+- **`src/lado.js`** (`BarStockLado`) sabe en qué lado está ESTE teléfono
+  (`bs_lado`) y si ya se estrenó (`bs_lado_estreno`). `hay()`: Groceries
+  encendido en la locación y no es un bartender invitado; si no, todo es el
+  bar. `destino(id, pant)` lo pregunta `ir()` del armazón: una pantalla sin
+  `lado` es del bar (un aviso que abre Orders devuelve a BarStock), las de
+  `lado: 'house'` son de HouStock, y las de `lado: 'ambos'` (More, Settings)
+  no cambian nada. Sin este archivo el armazón funciona como siempre.
+- **Quien nunca cambió no nota nada**: la tarjeta de Groceries sigue en el
+  Home del bar y sus pantallas se abren ahí, con sus colores. Al cambiar la
+  primera vez la tarjeta se muda a HouStock; en el Home del bar sólo sale el
+  domingo desde las 4 PM si falta contar, o mientras haya un conteo abierto
+  o en pausa, y tocarla lleva allá (`enElBar`).
+- **`src/mobile-houstock.js`**: dejar pulsado el logo (650 ms, con una línea
+  que se llena; mover el dedo lo suelta). El `touchstart` se frena porque
+  iOS saca su menú de copiar o buscar y se come el gesto. Es lo único que
+  se frena, y sólo encima del logo. La otra puerta es la fila de arriba en
+  More. El aviso ("Press and hold the logo to switch") sale una vez, donde
+  ya hay lista, sin nada abierto encima. También el Home de HouStock: las
+  cifras, una tarjeta por categoría (con Order y Count again) y "Your
+  lists".
+- **Dónde está cada cosa** (Axel, tras probarlo: "esta pantalla debe ser
+  inventory, orders se va a orders, counts se va a counts"). En HouStock no
+  hay entrada de Groceries: **Inventory** (`groceries-list`) es pestaña,
+  igual que la del bar, con las CATEGORÍAS arriba en vez de Everything |
+  Needs fixing y "No par" en el botón de filtros. **Counts** (`groceries`) se
+  abre con el botón de arriba a la izquierda, como en el bar. **Orders** es
+  pestaña, sin atrás (`enBanda(…, raiz)` deja ahí el botón de Counts). El uso,
+  en More. Los pares, en cada producto; lo que llegó, al contar. Quien sigue
+  en el bar tiene la entrada de siempre: cada cambio pregunta `casa()`.
+- Las pestañas salen de `hou: { orden, label, icono, si }` al registrar la
+  pantalla (`tab` es la del bar); `houEn` dice cuál se enciende. El FAB
+  cuenta en vez de escanear: con varias categorías pregunta cuál.
+- **Las categorías** (`src/house-categorias.js`, migración 076). Cada locación
+  tiene las suyas, con el nombre que les ponga. Una categoría es un JUEGO de
+  piezas: su lista, sus conteos, sus órdenes y su uso, hechos con las mismas
+  máquinas de Groceries. `groceries.js`, `-count`, `-order` y `-use` son
+  `crear(de)`; lo de siempre (`BarStockGroceries`…) es una de ellas, en sus
+  tablas `groceries_*`, y es lo único que ve el bar. Las demás viven en
+  `house_*`, filtradas por `category_id`. Arreglar algo en una lo arregla en
+  todas: no hagas una copia.
+- Las pantallas (`mobile-groceries*.js`) son UNA y preguntan `G()`, `C()`,
+  `O()`, `U()`, que son los de la categoría elegida (`actual()`). Lo que
+  espera a la nube se guarda la suya en una variable antes del `await`.
+  Contando, `fijar` impide que cambie.
+- Groceries va siempre primera; no se renombra, no se mueve ni se quita. Una
+  categoría vacía la ve sólo quien puede agregar productos, y en el Home no
+  hay tarjeta hasta que tenga uno.
+- Se crean desde "+ New category": en el Home, al agregar un producto y en
+  Settings › Counting › Categories, donde también se renombran, se ordenan y
+  se quitan. Quitar la apaga con todo dentro; crear otra con el mismo nombre
+  la trae de vuelta. Con un conteo a medias no se deja.
+  `src/mobile-categorias.js` lleva las pestañas y esas hojas.
+- **`styles/houstock.css`**: todo cuelga de `html.bs-hou` (o de piezas
+  `.hou-*`), así que lo del bar no puede cambiar por ella. Lleva su parte
+  para el fondo blanco.
+- **El logo y sus colores van juntos**, en `marca-hou`, el elemento que dice
+  HouStock; nunca en `<html>`. Colgaban de ahí y la cortina de "Opening" y la
+  pantalla de actualizar, que decían "BarStock", salían con los colores de
+  HouStock. Esas dos se pintan antes que la app y preguntan `__bsHou`
+  (index.html), que contesta como lado.js con lo guardado en el teléfono. La
+  línea de dejar pulsado lleva los colores del logo que se pulsa.
+- En el bar no se lee nada de `house_*`. Abrir en HouStock no abre Setup del
+  bar solo; sigue en More.
+- Icono instalado: lo decide la dirección desde la que se instala, y
+  cambiar de lado no lo cambia. El de HouStock (`assets/icons/houstock/`)
+  espera a las cuentas que sólo son de HouStock.
+- Falta: el icono de HouStock para quien sólo tiene HouStock, el escritorio,
+  que no tiene este lado, y meter estas tablas en el respaldo de la app.
+
+**Quién abre qué** (Axel, 2027-01-01: "si más adelante le quiero dar acceso a
+barstock debería poder, o darle acceso a houstock a alguien que actualmente ya
+tiene acceso a barstock"; "con acceso sólo a houstock no ven las ventas del
+bar al cambiar de locación, sólo locaciones"):
+
+- En People, una fila por locación con dos switches, BarStock y HouStock,
+  para gente de PIN y para cuentas de correo (`setAccountAccess`, sólo Axel).
+  Los dos apagados es no tener la locación.
+- `user_location_sides` (migración 077), **aparte** de
+  `user_location_access`: guardar a alguien borra y vuelve a poner sus filas
+  de acceso, y un People viejo se habría llevado lo elegido. Sin fila es como
+  siempre: el bar sí, y HouStock donde está encendido para quien no vaya bajo
+  el candado del bartender. Por eso no hizo falta rellenar nada. La app y el
+  servidor funcionan igual sin la tabla, y People enseña las píldoras.
+- `src/acceso.js` es quien lo sabe. Donde alguien no tiene BarStock, envuelve
+  fetch: una lectura del bar contesta vacía y una escritura, que no. Va por
+  la locación de la que habla cada petición. Lo que no esté en su lista
+  (`LIBRES`) es del bar: **una tabla nueva que no sea del bar hay que
+  añadirla ahí**. Con una cuenta sólo de HouStock no sale ni una petición del
+  bar (visto en el registro del servidor de mentira).
+- `BarStockLado.solo()`: sin gesto, ni fila en More, y pedir una pantalla del
+  bar lleva al Home de HouStock. En pantalla grande, `src/solo-casa.js` dice
+  que HouStock está en el teléfono.
+- **Quién puede cambiar qué** (`revisarLocs`, api/admin.js): nadie se cambia
+  sus propias locaciones; un Owner y Axel sí, sin apagarse su BarStock. A un
+  Owner sólo lo toca otro Owner. Quien no es Owner sólo da y quita en sus
+  locaciones, y sólo el lado que tiene. Se mira lo que cambia, no la lista.
+  El PIN de otro, sólo si todo lo de esa persona lo tiene él también
+  (`pasaDeLoMio`): con el PIN se entra como ella.
+- **El servidor mira el campo que escoge los datos**, no el `locationId` que
+  diga la petición: `restaurante` en Toast, `restaurantUnitId` en MarginEdge,
+  `location_id` en TripleSeat (`negarSinBar`, lib/integracion.js). Sólo a
+  quien tiene algún límite; lo que no se puede resolver a una locación suya,
+  no. Un proveedor nuevo le nace cerrado.
+- Si `user_location_sides` no contesta, vale lo apuntado en la cuenta
+  (`app_metadata.sin_bar`, que escribe api/admin.js al guardar): un corte no
+  deja a nadie sin BarStock ni se lo abre a quien no lo tiene.
+- De verdad lo cierran la base en las quince tablas de HouStock (reglas
+  `restrictive`, `house = false`) y el servidor en Toast, MarginEdge,
+  TripleSeat, respaldos y avisos (`negarSinBar`, `sinBarDe`). **Las tablas
+  del bar, no**: eso es la Fase 0. El correo de la mañana va a una lista de
+  direcciones, no a cuentas, así que esto no lo mira.
+
+`node tools/test-houstock.js` (69), `node tools/test-house-categorias.js`
+(45) y `node tools/test-accesos.js` (167).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 
@@ -2883,7 +3005,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 281 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 284 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

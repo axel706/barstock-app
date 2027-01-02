@@ -56,6 +56,9 @@ function tabla(nombre) {
     update: (o) => { q._cambio = o; return q; },
     insert: async (filas) => { db.access.push(...filas); return { error: null }; },
     then: (res) => {
+      // Sin la migración 077: las píldoras de locación de siempre. Los dos
+      // switches, en tools/test-accesos.js.
+      if (nombre === 'user_location_sides') return res({ data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.user_location_sides' in the schema cache" } });
       // `roles` vacía: la migración 039 sin correr; salen los de fábrica.
       const filas = nombre === 'locations' ? [{ id: 'crown', name: 'Crown', account_id: 'wjm-hospitality' }, { id: 'wb', name: "Will's & Bill's", account_id: 'wjm-hospitality' }]
         : nombre === 'roles' ? [] : db.access;

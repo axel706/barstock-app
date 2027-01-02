@@ -13,7 +13,8 @@
 
   const TZ = { timeZone: 'America/New_York' };
   const fecha = (t) => new Date(t).toLocaleDateString('en-US', Object.assign({ month: 'short', day: 'numeric', year: 'numeric' }, TZ));
-  const archivo = (o) => 'groceries_order_' + new Date(o.createdAt).toLocaleDateString('en-CA', TZ) + '.pdf';
+  // `n`: la categoría ("Supplies"); sin decirla, Groceries.
+  const archivo = (o, n) => (String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'groceries') + '_order_' + new Date(o.createdAt).toLocaleDateString('en-CA', TZ) + '.pdf';
   const txt = (s) => window.BarStockCountExport.pdfTxt(s);
   const cuanto = (l) => { const u = window.BarStockGroceries.unidadDe(l.unit, l.qty); return l.qty + (u ? ' ' + u : ''); };
 
@@ -31,16 +32,16 @@
     return hojas;
   }
 
-  async function hacer(o) {
+  async function hacer(o, n) {
     if (window.BarStockLibs) await window.BarStockLibs.cargar('pdf');
     const pdf = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
     const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight();
     const ancho = (W - M * 2 - HUECO) / 2;
-    const cab = () => window.BarStockPdfCabecera.dibujar(pdf, { location: txt(window.BarStockGroceries.estado().loc), titulo: 'Groceries order', pastilla: fecha(o.createdAt), margin: M, y: 28 });
+    const cab = () => window.BarStockPdfCabecera.dibujar(pdf, { location: txt(window.BarStockGroceries.estado().loc), titulo: txt(n || 'Groceries') + ' order', pastilla: fecha(o.createdAt), margin: M, y: 28 });
     let y0 = cab();
     const hojas = reparto(o.lines.length, Math.floor((H - y0 - 30) / FILA));
-    hojas.forEach((h, n) => {
-      if (n) { pdf.addPage(); y0 = cab(); }
+    hojas.forEach((h, j) => {
+      if (j) { pdf.addPage(); y0 = cab(); }
       o.lines.slice(h.desde, h.desde + h.total).forEach((l, k) => {
         const der = k >= h.izq, x = M + (der ? ancho + HUECO : 0), y = y0 + (der ? k - h.izq : k) * FILA;
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5); pdf.setTextColor(15, 23, 42);
@@ -58,17 +59,17 @@
       });
       if (hojas.length > 1) {
         pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(148, 163, 184);
-        pdf.text((n + 1) + ' of ' + hojas.length, W - M, H - 16, { align: 'right' });
+        pdf.text((j + 1) + ' of ' + hojas.length, W - M, H - 16, { align: 'right' });
       }
     });
     return pdf;
   }
 
-  const base64 = async (o) => (await hacer(o)).output('datauristring').split(',')[1];
+  const base64 = async (o, n) => (await hacer(o, n)).output('datauristring').split(',')[1];
   // En el iPhone, la hoja de compartir; si no, a descargas.
-  async function bajar(o) {
-    const pdf = await hacer(o);
-    return window.BarStockCountExport.entregar([{ blob: pdf.output('blob'), nombre: archivo(o) }]);
+  async function bajar(o, n) {
+    const pdf = await hacer(o, n);
+    return window.BarStockCountExport.entregar([{ blob: pdf.output('blob'), nombre: archivo(o, n) }]);
   }
 
   window.BarStockGroceriesPdf = { base64, bajar, archivo, reparto };

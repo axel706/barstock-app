@@ -18,10 +18,17 @@
   // Lo que aún no existe no se enseña: sin conteos no hay caja de "On
   // hand" ni columna de lo usado (regla de Axel: nada vacío en pantalla).
 
-  const G = () => window.BarStockGroceries;
-  const C = () => window.BarStockGroceriesCount;
+  // De qué categoría se habla: la elegida en HouStock, y en el bar siempre
+  // Groceries (house-categorias.js). Lo que espera a la nube se queda con
+  // la suya en una variable: mientras tanto se puede elegir otra.
+  const B = () => window.BarStockCategorias;
+  const MC = () => window.BarStockMobileCategorias;
+  const de = (k, w) => () => (B() ? B().actual()[k]() : window[w]);
+  const cat = () => (B() ? B().actual() : { k: 'groceries', n: 'Groceries' });
+  const G = de('g', 'BarStockGroceries');
+  const C = de('c', 'BarStockGroceriesCount');
   const P = () => window.BarStockMobileGroceriesCount;
-  const U = () => window.BarStockGroceriesUse;
+  const U = de('u', 'BarStockGroceriesUse');
   // Lo que había en el último conteo que lo contó, o null.
   const hay = (id) => (C() ? C().ultimo(id) : null);
   // Rojo sin nada, verde si llega al par, ámbar si no (la lámina).
@@ -31,12 +38,24 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
   const aviso = (t) => { const T = window.BarStockToast; if (T && T.show) try { T.show(t); } catch (e) {} };
+  const casa = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
   const puede = (k) => { const P = window.BarStockGuest; return !P || !P.puede || P.puede(k); };
   const puedeEditar = () => puede('editar_productos');
 
   // _abre: el producto que se reabre al volver de su uso.
   let _abre = '', _host = null, _q = '', _solo = 'todo', _grupo = '';
   const alaVista = () => !!(_host && _host.classList.contains('on'));
+
+  // ── Inventory de HouStock (Axel, 2027-01-01, con su captura) ─────────
+  //
+  // "Inventory debe ser asi, la diferencia donde ahora ponemos everything y
+  // needs fixing irian las categorias, ejemplo groceries, supplies, food
+  // depende que categorias y productos agreguemos". Es pestaña, sin atrás, y
+  // en las pestañas de arriba van las categorías (mobile-categorias.js). Lo
+  // que no tiene par pasa al botón de filtros. Desde el bar, todo como
+  // estaba. Al cambiar de categoría, el filtro de la otra no vale.
+  let _cat = '';
+  function alDia() { const k = cat().k; if (_cat !== k) { _cat = k; _grupo = ''; _solo = 'todo'; return true; } return false; }
 
   // ── La lista ─────────────────────────────────────────────────────────
 
@@ -53,7 +72,7 @@
   function pintarLista(host) {
     const caja = host.querySelector('#miList');
     if (!caja) return;
-    const e = G().estado(), filas = visibles();
+    const e = G().estado(), filas = visibles(), ot = otras();
     let html = e.fallo ? '<div class="m-set-err">' + esc(e.fallo) + (e.items.length ? ' This is the last copy on this phone.' : '') + '</div>' : '';
     if (filas.length) {
       html += filas.map(i => { const h = hay(i.id), c = h ? tono(h.q, i.par) : ''; return '<button type="button" class="m-inv" data-id="' + esc(i.id) + '">' +
@@ -65,26 +84,40 @@
         '<span class="m-inv-v"><b' + (c ? ' style="color:' + c + '"' : '') + '>' + (h ? n2(h.q) : '–') + '</b><i>/' + (i.par == null ? '—' : n2(i.par)) + '</i></span></button>'; }).join('');
     } else if (!e.listo && !e.fallo) html += nada('basket', 'Loading the list', 'One moment.');
     else if (!e.items.length) { if (!e.fallo) html += nada('basket', 'No products yet', 'Add the first one with the green button.'); }
-    else if (_solo === 'nopar' && !_q && !_grupo) html += nada('circle-check', 'Every product has a par', 'Switch to Everything to see the whole list.');
+    else if (ot.length) html += '<div class="m-gc-nt">Not in ' + esc(cat().n) + '.</div>';
+    else if (_solo === 'nopar' && !_q && !_grupo) html += nada('circle-check', 'Every product has a par', casa() ? 'Clear the filter to see the whole list.' : 'Switch to Everything to see the whole list.');
     else html += nada('search-off', 'Nothing matches', 'No product fits the filter and the search together.');
+    // Lo que se busca puede estar en otra categoría: sale debajo, con su
+    // nombre, y al tocarlo se pasa a ella.
+    html += ot.map(o => '<div class="m-gc-sec"><span>In ' + esc(o.j.n) + '</span></div>' + o.L.map(i => '<button type="button" class="m-inv" data-id="' + esc(i.id) + '" data-de="' + esc(o.j.k) + '"><span class="m-inv-l"><span class="m-inv-n">' + esc(i.name) + '</span>' +
+      '<span class="m-inv-meta"><span>' + esc(i.section) + '</span></span></span></button>').join('')).join('');
     if (caja._html === html) return;
     caja._html = html;
     caja.innerHTML = html;
+  }
+  function otras() {
+    const q = _q.trim().toLowerCase();
+    if (!q || !casa() || !B()) return [];
+    return B().visibles().filter(j => j !== cat()).map(j => ({ j, L: j.g().estado().items.filter(i => (i.name + ' ' + i.section).toLowerCase().includes(q)) })).filter(o => o.L.length);
   }
 
   function pintarCabecera(host) {
     const it = G().estado().items, sin = it.filter(i => i.par == null).length;
     const seg = host.querySelector('#miSeg');
     const b = (k, t, n) => '<button type="button" class="' + (_solo === k ? 'on' : '') + '" data-s="' + k + '">' + t + ' <b>' + n + '</b></button>';
-    seg.innerHTML = b('todo', 'Everything', it.length) + b('nopar', 'No par', sin);
-    seg.querySelectorAll('button').forEach(x => { x.onclick = () => { _solo = x.dataset.s; pintarCabecera(host); pintarLista(host); }; });
+    const hou = casa() && !!MC();
+    // Sin un solo producto en ninguna no hay nada que rotular.
+    seg.hidden = hou && B().visibles().length < 2 && !it.length;
+    seg.innerHTML = hou ? MC().botones(j => j.g().estado().items.length) : b('todo', 'Everything', it.length) + b('nopar', 'No par', sin);
+    if (hou) MC().atar(host);
+    else seg.querySelectorAll('button').forEach(x => { x.onclick = () => { _solo = x.dataset.s; pintarCabecera(host); pintarLista(host); }; });
     const inp = host.querySelector('#miInput');
-    if (inp) inp.placeholder = 'Filter ' + it.length + ' items';
+    if (inp) inp.placeholder = 'Filter ' + it.length + (it.length === 1 ? ' item' : ' items');
     const aj = host.querySelector('#miAdj');
-    if (aj) aj.classList.toggle('on', !!_grupo);
+    if (aj) aj.classList.toggle('on', !!_grupo || (hou && _solo === 'nopar'));
   }
 
-  function repintar(host) { pintarCabecera(host); pintarLista(host); }
+  function repintar(host) { if (alDia()) { const s = host.querySelector('#miScroll'); if (s) s.scrollTop = 0; } pintarCabecera(host); pintarLista(host); }
 
   // Una hoja de la app: se cierra con el fondo, con el asa o eligiendo.
   function abrirHoja(rotulo, dentro, clase) {
@@ -100,10 +133,14 @@
   }
 
   function filtros(host) {
-    const gs = G().grupos();
-    const { h, cerrar } = abrirHoja('Filters', '<div class="m-sheet-t">Group</div><div class="m-chips">' +
+    const gs = G().grupos(), sin = G().estado().items.filter(i => i.par == null).length;
+    // Sin nada a falta de par no hay qué filtrar.
+    const par = casa() && (sin || _solo === 'nopar') ? '<div class="m-sheet-t">Par</div><div class="m-chips">' + [['todo', 'All'], ['nopar', 'No par ' + sin]].map(([k, t]) =>
+      '<button type="button" class="m-chip' + (_solo === k ? ' on' : '') + '" data-p="' + k + '">' + t + '</button>').join('') + '</div>' : '';
+    const { h, cerrar } = abrirHoja('Filters', par + '<div class="m-sheet-t">Group</div><div class="m-chips">' +
       ['', ...gs].map(g => '<button type="button" class="m-chip' + (_grupo === g ? ' on' : '') + '" data-g="' + esc(g) + '">' + esc(g || 'All') + '</button>').join('') + '</div>');
     h.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { _grupo = b.dataset.g; cerrar(); repintar(host); }; });
+    h.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { _solo = b.dataset.p; cerrar(); repintar(host); }; });
   }
 
   // ── Elegir de una lista corta (el grupo, cómo se cuenta) ─────────────
@@ -129,7 +166,7 @@
   }
 
   function ficha(host, id) {
-    const x = G().estado().items.find(i => i.id === id);
+    const lista = G(), x = lista.estado().items.find(i => i.id === id);
     if (!x) return;
     cerrarFicha(host);
     let seccion = x.section, unidad = x.unit, nombrando = false;
@@ -205,9 +242,9 @@
       try {
         const c = { par: par.value, section: seccion, unit: unidad };
         if (nombrando) c.name = q('#mgName').value;
-        await G().guardar(x.id, c);
+        await lista.guardar(x.id, c);
         nombrando = false;
-        const y = G().estado().items.find(i => i.id === x.id) || x;
+        const y = lista.estado().items.find(i => i.id === x.id) || x;
         par.value = y.par == null ? '' : n2(y.par);
         pintarNombre();
         aviso('Saved');
@@ -225,7 +262,7 @@
       }
       armado = false; del.disabled = true; del.textContent = 'Removing…';
       try {
-        await G().quitar(x.id);
+        await lista.quitar(x.id);
         cerrarFicha(host);
         aviso(x.name + ' is off the list');
       } catch (e) { del.disabled = false; del.textContent = 'Remove'; err('Not removed: ' + ((e && e.message) || e)); }
@@ -235,15 +272,19 @@
   // ── Agregar uno a mano ───────────────────────────────────────────────
   // También desde el conteo (mobile-groceries-count.js), que recibe la
   // hoja en `alAbrir` para ponerla por encima de la suya.
-  function agregar(grupo, alAbrir) {
-    const gs = G().grupos();
+  function agregar(grupo, alAbrir, nombre) {
+    const gs = G().grupos(), yo = cat(), lista = G();
     let seccion = grupo || gs[0] || '', unidad = 'each';
+    // En HouStock, a qué categoría va, y de paso crear una. Contando no: va
+    // a la que se está contando.
+    const elige = !alAbrir && MC() && MC().puedeEditar();
     const { h, cerrar } = abrirHoja('Add a product',
-      '<div class="m-edit-n">Add a product</div><div class="m-edit-s">It goes on the groceries list only. The bar never sees it.</div>' +
-      '<div class="m-sheet-t">Name</div><div class="m-money m-money-txt"><input id="mnName" type="text" autocomplete="off" autocapitalize="words" placeholder="Oat milk" aria-label="Product name"></div>' +
+      '<div class="m-edit-n">Add a product</div><div class="m-edit-s">It goes on the ' + esc(yo.n.toLowerCase()) + ' list only. The bar never sees it.</div>' +
+      (elige ? '<div class="m-sheet-t">Category</div><div class="m-chips">' + B().visibles().map(j => '<button type="button" class="m-chip' + (j === yo ? ' on' : '') + '" data-cat="' + esc(j.k) + '">' + esc(j.n) + '</button>').join('') + '<button type="button" class="m-chip" data-cat="">+ New category</button></div>' : '') +
+      '<div class="m-sheet-t">Name</div><div class="m-money m-money-txt"><input id="mnName" type="text" autocomplete="off" autocapitalize="words" placeholder="' + (yo.k === 'groceries' ? 'Oat milk' : 'Product name') + '" aria-label="Product name" value="' + esc(nombre || '') + '"></div>' +
       '<div class="m-sheet-t">Group</div><div class="m-chips">' + gs.map(g => '<button type="button" class="m-chip' + (g === seccion ? ' on' : '') + '" data-g="' + esc(g) + '">' + esc(g) + '</button>').join('') +
         '<button type="button" class="m-chip' + (gs.length ? '' : ' on') + '" data-g="">+ New group</button></div>' +
-      '<div class="m-money m-money-txt" id="mgOtro" style="margin-top:10px' + (gs.length ? ';display:none' : '') + '"><input id="mgNuevo" type="text" autocomplete="off" autocapitalize="words" placeholder="Group name" aria-label="New group"></div>' +
+      '<div class="m-money m-money-txt" id="mgOtro" style="margin-top:10px' + (gs.length ? ';display:none' : '') + '"><input id="mgNuevo" type="text" autocomplete="off" autocapitalize="words" placeholder="Group name" aria-label="New group"' + (gs.length || yo.k === 'groceries' ? '' : ' value="' + esc(yo.n) + '"') + '></div>' +
       '<div class="m-sheet-t">Counted by</div><div class="m-chips">' + G().UNIDADES.map(u => '<button type="button" class="m-chip' + (u.k === unidad ? ' on' : '') + '" data-u="' + u.k + '">' + u.n + '</button>').join('') + '</div>' +
       '<div class="m-sheet-t">Par <span class="m-opt">optional</span></div><div class="m-step"><button type="button" id="mnLess" aria-label="Lower the par">&minus;</button>' +
         '<input id="mnPar" type="number" inputmode="decimal" step="any" min="0" value="0" aria-label="Par"><button type="button" id="mnMore" aria-label="Raise the par">+</button></div>' +
@@ -254,6 +295,13 @@
     const marcar = (sel, b) => h.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b));
     h.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { seccion = b.dataset.g; marcar('[data-g]', b); q('#mgOtro').style.display = seccion ? 'none' : ''; if (!seccion) q('#mgNuevo').focus(); }; });
     h.querySelectorAll('[data-u]').forEach(b => { b.onclick = () => { unidad = b.dataset.u; marcar('[data-u]', b); }; });
+    h.querySelectorAll('[data-cat]').forEach(b => { b.onclick = () => {
+      const n = q('#mnName').value;
+      if (b.dataset.cat === yo.k) return;
+      cerrar();
+      if (b.dataset.cat) { B().poner(b.dataset.cat); agregar('', null, n); }
+      else MC().nombrar(null, () => agregar('', null, n));
+    }; });
     const par = q('#mnPar');
     q('#mnLess').onclick = () => { par.value = n2(Math.max(0, (Number(par.value) || 0) - 1)); };
     q('#mnMore').onclick = () => { par.value = n2((Number(par.value) || 0) + 1); };
@@ -262,7 +310,7 @@
       const b = q('#mnSave');
       b.disabled = true; q('#mnErr').textContent = '';
       try {
-        const x = await G().agregar({ name: q('#mnName').value, section: seccion || q('#mgNuevo').value, unit: unidad, par: par.value });
+        const x = await lista.agregar({ name: q('#mnName').value, section: seccion || q('#mgNuevo').value, unit: unidad, par: par.value });
         cerrar();
         aviso(x.name + ' added');
       } catch (e) { b.disabled = false; q('#mnErr').textContent = String((e && e.message) || e); }
@@ -274,6 +322,9 @@
   function titulo() {
     const m = M();
     if (!m || !m.enBanda) return;
+    // Como Inventory del bar: el nombre lo pone el bloque pegado
+    // (band-dock.js) y el botón de la izquierda es Counts.
+    if (casa()) { if (m.salirBanda) m.salirBanda(); return; }
     m.enBanda('Inventory', 'Groceries');
     if (m.alVolverBanda) m.alVolverBanda(() => m.ir('groceries'));
   }
@@ -294,7 +345,9 @@
     host.querySelector('#miNuevo').onclick = () => agregar(_grupo);
     host.querySelector('#miList').addEventListener('click', (e) => {
       const b = e.target && e.target.closest ? e.target.closest('.m-inv') : null;
-      if (b) ficha(host, b.dataset.id);
+      if (!b) return;
+      if (b.dataset.de) { _q = ''; inp.value = ''; B().poner(b.dataset.de); }
+      ficha(host, b.dataset.id);
     });
   }
 
@@ -304,6 +357,7 @@
     repintar(host);
     G().cargar(true);
     if (C()) C().cargar(true);
+    if (casa() && B()) B().cargar();
     const D = window.BarStockBandDock;
     if (D) D.enganchar({ pantalla: host, scroll: host.querySelector('#miScroll'), pegado: host.querySelector('#miPegado'), nombre: 'Inventory', siempre: true });
     if (_abre) { const id = _abre; _abre = ''; ficha(host, id); }
@@ -311,7 +365,10 @@
 
   // ── La tarjeta del Home ──────────────────────────────────────────────
   // null con el switch apagado. El sitio lo decide groceries.js (colocar).
-  function tarjeta() {
+  // La del Home del bar es siempre la de Groceries, también si un aviso lo
+  // abre por debajo de un conteo de otra categoría.
+  const tarjeta = () => (B() && !casa() ? B().con(B().juegos()[0], armar) : armar());
+  function armar() {
     const g = G();
     if (!g) return null;
     g.cargar();
@@ -322,7 +379,7 @@
     // administra todo" (Axel, 2027-01-01): tocándola, o con Manage al lado
     // del botón del momento. En todos sus estados.
     const abre = () => { if (M()) M().ir('groceries'); };
-    const marco = (o) => Object.assign({ fase: 'groceries', abre }, o.btn === 'Open' ? {} : { btn2: 'Manage', go2: abre }, { soloTelefono: true, tono: 'violet', k: 'Groceries', btnTono: 'suave' }, o);
+    const marco = (o) => Object.assign({ fase: cat().k, abre }, o.btn === 'Open' ? {} : { btn2: 'Manage', go2: abre }, { soloTelefono: true, tono: 'violet', k: cat().n, btnTono: 'suave' }, o);
     const cta = P() && P().tarjeta();
     if (cta) return marco(cta);
     const n = e.items.length, sin = e.items.filter(i => i.par == null).length;
@@ -340,11 +397,17 @@
   // La fila y la pieza de "Own background" (mobile-settings.js).
   let _err = '';
   function filaAjustes() {
-    const g = G();
+    const g = window.BarStockGroceries;
     if (!g || !g.estado().hay) return '';
-    const on = g.estado().encendido;
+    const on = g.estado().encendido, LA = window.BarStockLado, AC = window.BarStockAcceso;
+    // Quien no tiene HouStock no lo apaga para los demás.
+    if (AC && AC.de().house === false) return '';
+    // Dónde está HOY para quien lo lee (lado.js): en el Home hasta que
+    // estrena HouStock; después, allá.
+    const donde = !on ? 'A list apart from the bar.' : !(LA && LA.hay() && LA.estrenado()) ? 'Its card is on Home, on every phone here.'
+      : LA.actual() === 'house' ? (B() && B().juegos().length > 1 ? 'Off hides HouStock, with every category, on every phone here.' : 'Here in HouStock. Off removes it on every phone here.') : 'In HouStock. Hold the logo to switch.';
     return '<div class="m-item m-set-ps-fila" id="mgFila"><i class="ti ti-basket" aria-hidden="true"></i>' +
-      '<span class="m-item-t">Groceries<small>' + esc(_err || (on ? 'Its card is on Home, on every phone here.' : 'A list apart from the bar, with its card on Home.')) + '</small></span>' +
+      '<span class="m-item-t">Groceries<small>' + esc(_err || donde) + '</small></span>' +
       '<button type="button" class="m-pp-sw' + (on ? ' on' : '') + '" id="mgSw" role="switch" aria-checked="' + on + '" aria-label="Groceries"><i></i></button></div>';
   }
   function atarAjustes(host, pintar) {
@@ -352,7 +415,7 @@
     if (!b) return;
     b.onclick = async () => {
       b.disabled = true; _err = '';
-      try { await G().encender(!G().estado().encendido); }
+      try { await window.BarStockGroceries.encender(!window.BarStockGroceries.estado().encendido); }
       catch (e) { _err = 'Could not save it. ' + ((e && e.message) || e); }
       pintar();
     };
@@ -361,14 +424,17 @@
   function registrar() {
     if (!M() || !G()) return;
     const otra = () => { if (alaVista()) repintar(_host); };
-    G().alCambiar(otra);
-    if (C()) C().alCambiar(otra);
+    window.BarStockGroceries.alCambiar(otra);
+    if (window.BarStockGroceriesCount) window.BarStockGroceriesCount.alCambiar(otra);
+    if (B()) B().alCambiar(otra);
     M().register({
-      id: 'groceries-list', icon: 'ti-package', label: 'Groceries inventory', tab: false,
+      id: 'groceries-list', icon: 'ti-package', label: 'Groceries inventory', tab: false, lado: 'house',
+      hou: { label: 'Inventory', dibujo: 'caja', orden: 20 },
       mount, show,
       // Con un producto abierto, el gesto del borde vuelve a la lista.
       atras(host, hacerlo) {
         if (host && host.querySelector('.m-ed')) { if (hacerlo) cerrarFicha(host); return true; }
+        if (casa()) return false;
         if (hacerlo) M().ir('groceries');
         return true;
       }

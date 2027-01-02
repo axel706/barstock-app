@@ -1,5 +1,13 @@
 [
   {
+    "build": "20270102-002611",
+    "items": [
+      "HouStock: everything that isn't bar. Hold the logo to switch",
+      "New categories, each with its own products, count and order",
+      "People: BarStock and HouStock switches for each location"
+    ]
+  },
+  {
     "build": "20270101-211500",
     "items": [
       "Setup suggests each product’s code, with its vendor",
@@ -217,13 +225,6 @@
       "Own bottle shapes: Canyon Oaks, Cinzano, Kamora",
       "Also Canal Grando, Pedro Morales, Aviary, High Note",
       "Pick them on the product, under Bottle"
-    ]
-  },
-  {
-    "build": "20261230-134500",
-    "items": [
-      "The default bottle is slimmer, with no brand on it",
-      "It shows on every product without its own shape"
     ]
   }
 ]

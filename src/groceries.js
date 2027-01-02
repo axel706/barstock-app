@@ -23,17 +23,32 @@
   // Aquí, el switch, la lista y el par. Los conteos, en groceries-count.js
   // (fase 2), y las órdenes, en groceries-order.js (fase 3): las dos hablan
   // con la nube por este mismo sitio (`nube`).
+  //
+  // ── La misma máquina para cada categoría de HouStock ────────────────
+  //
+  // Axel, 2027-01-01: "ejemplo groceries, supplies, food depende que
+  // categorias y productos agreguemos". Supplies se lista, se cuenta y se
+  // pide igual que Groceries, así que no hay otra copia de esto: `crear`
+  // hace una máquina más, con sus tablas, su filtro y su copia en el
+  // teléfono. `de` dice cuáles: { tabla, donde, extra, copia, kit }. Quien
+  // las hace y las guarda es house-categorias.js. `BarStockGroceries` a
+  // secas es la de siempre, en sus tablas, y es lo único que ve el bar.
+  // Igual en groceries-count.js, -order.js y -use.js.
 
   const UNIDADES = [
     { k: 'each', n: 'Each' }, { k: 'case', n: 'Case' }, { k: 'box', n: 'Box' },
     { k: 'bag', n: 'Bag' }, { k: 'gallon', n: 'Gallon' }
   ];
-  const nombreUnidad = (k) => (UNIDADES.find(u => u.k === k) || UNIDADES[0]).n;
+  // Las de papel y limpieza: sólo las aceptan las tablas de la 076.
+  const DE_LA_CASA = [{ k: 'roll', n: 'Roll' }, { k: 'pack', n: 'Pack' }];
+  const nombreUnidad = (k) => (UNIDADES.concat(DE_LA_CASA).find(u => u.k === k) || UNIDADES[0]).n;
   const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
   const igual = (a, b) => norm(a).toLowerCase() === norm(b).toLowerCase();
 
   const cfg = () => window.BARSTOCK_CONFIG || {};
   const locacion = () => cfg().LOCATION_NAME || '';
+
+  function crear(de) {
 
   // ── El estado, de UNA locación ───────────────────────────────────────
   //
@@ -42,7 +57,7 @@
   let E = null, _cargando = null, _cuando = 0;
   const vacio = (loc) => ({ loc, locId: null, listo: false, hay: false, fallo: '', encendido: false, items: [] });
 
-  const claveCopia = (loc) => 'bs_groceries_' + loc;
+  const claveCopia = (loc) => de.copia + loc;
   function copia(loc) {
     try {
       const c = JSON.parse(localStorage.getItem(claveCopia(loc)) || 'null');
@@ -66,7 +81,7 @@
 
   // ── Hablar con la nube ───────────────────────────────────────────────
 
-  const faltaTabla = (t) => /groceries_/.test(t) && /(does not exist|schema cache|Could not find)/i.test(t);
+  const faltaTabla = (t) => t.includes(de.tabla) && /(does not exist|schema cache|Could not find)/i.test(t);
 
   async function pedir(ruta, op) {
     const c = cfg();
@@ -112,8 +127,8 @@
       try {
         const id = e.locId || await idLocacion(e.loc);
         const [s, it] = await Promise.all([
-          window.BarStockRest.leerTodo('groceries_settings?location_id=eq.' + id + '&select=enabled&order=location_id.asc'),
-          window.BarStockRest.leerTodo('groceries_items?location_id=eq.' + id + '&active=eq.true&select=id,name,section,unit,par,sort,active&order=sort.asc,id.asc')
+          de.extra ? [{ enabled: true }] : window.BarStockRest.leerTodo('groceries_settings?location_id=eq.' + id + '&select=enabled&order=location_id.asc'),
+          window.BarStockRest.leerTodo(de.tabla + 'items?location_id=eq.' + id + de.donde + '&active=eq.true&select=id,name,section,unit,par,sort,active&order=sort.asc,id.asc')
         ]);
         if (e !== E) return E;            // se cambió de locación mientras tanto
         Object.assign(e, { locId: id, listo: true, hay: true, fallo: '', encendido: !!(s[0] && s[0].enabled), items: it.map(limpio).sort(orden) });
@@ -167,7 +182,7 @@
     if ('unit' in cambio) c.unit = cambio.unit;
     if ('par' in cambio) c.par = parDe(cambio.par);
     if ('name' in c && !c.name) throw new Error('Give it a name.');
-    const [f] = await pedir('groceries_items?id=eq.' + encodeURIComponent(id), { method: 'PATCH',
+    const [f] = await pedir(de.tabla + 'items?id=eq.' + encodeURIComponent(id), { method: 'PATCH',
       body: JSON.stringify(Object.assign(c, { updated_at: ahora() })) });
     Object.assign(x, limpio(f));
     guardado(e);
@@ -183,14 +198,14 @@
     if (!section) throw new Error('Pick a group.');
     if (e.items.some(i => igual(i.name, name) && igual(i.section, section))) throw new Error('“' + name + '” is already in ' + section + '.');
     const datos = { name, section, unit: n.unit || 'each', par: parDe(n.par), active: true, updated_at: ahora() };
-    const fuera = (await window.BarStockRest.leerTodo('groceries_items?location_id=eq.' + e.locId +
+    const fuera = (await window.BarStockRest.leerTodo(de.tabla + 'items?location_id=eq.' + e.locId + de.donde +
       '&active=eq.false&select=id,name,section&order=id.asc')).find(i => igual(i.name, name) && igual(i.section, section));
     // Al final de su grupo, o de la lista si el grupo es nuevo.
     const del = e.items.filter(i => igual(i.section, section));
     datos.sort = Math.max(0, ...(del.length ? del : e.items).map(i => i.sort)) + (del.length ? 1 : 10);
     const [f] = fuera
-      ? await pedir('groceries_items?id=eq.' + encodeURIComponent(fuera.id), { method: 'PATCH', body: JSON.stringify(datos) })
-      : await pedir('groceries_items', { method: 'POST', body: JSON.stringify([Object.assign({ location_id: e.locId }, datos)]) });
+      ? await pedir(de.tabla + 'items?id=eq.' + encodeURIComponent(fuera.id), { method: 'PATCH', body: JSON.stringify(datos) })
+      : await pedir(de.tabla + 'items', { method: 'POST', body: JSON.stringify([Object.assign({ location_id: e.locId }, de.extra, datos)]) });
     const x = limpio(f);
     e.items.push(x);
     guardado(e);
@@ -199,7 +214,7 @@
 
   async function quitar(id) {
     const e = await conLocacion();
-    await pedir('groceries_items?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ active: false, updated_at: ahora() }) });
+    await pedir(de.tabla + 'items?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ active: false, updated_at: ahora() }) });
     e.items = e.items.filter(i => i.id !== id);
     guardado(e);
   }
@@ -235,7 +250,10 @@
     return tarjetas;
   }
 
-  window.BarStockGroceries = { estado, cargar, alCambiar, encender, guardar, agregar, quitar, grupos, parDe,
-    lugar, colocar, UNIDADES, nombreUnidad, nombreDe, unidadDe,
+  return { estado, cargar, alCambiar, encender, guardar, agregar, quitar, grupos, parDe,
+    lugar, colocar, UNIDADES: de.extra ? UNIDADES.concat(DE_LA_CASA) : UNIDADES, nombreUnidad, nombreDe, unidadDe,
     nube: { pedir, conLocacion, faltaTabla } };
+  }
+
+  window.BarStockGroceries = Object.assign(crear({ tabla: 'groceries_', donde: '', extra: null, copia: 'bs_groceries_' }), { crear });
 })();

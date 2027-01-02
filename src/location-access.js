@@ -6,6 +6,20 @@
     return window.BarStockSupabase.getClient();
   }
 
+  // { <location_id>: { bar, house } }, {} si no hay nada dicho, o null si no
+  // se pudo saber: entonces no tiene BarStock donde lo dice su cuenta
+  // (sin_bar) o donde no lo tenía lo último que supo este teléfono: sólo una
+  // lectura buena se lo devuelve.
+  async function leerLados(client, userId){
+    try {
+      const { data, error } = await client.from('user_location_sides').select('location_id, bar, house').eq('user_id', userId);
+      // Sólo si no existe: un "schema cache" a secas es Supabase fallando un
+      // momento, y aquí se habría guardado que tiene BarStock.
+      if (error) return /^(42P01|PGRST205)$/.test(String(error.code || '')) || /Could not find the table/.test(String(error.message || '')) ? {} : null;
+      return Object.fromEntries((data || []).map(f => [f.location_id, f]));
+    } catch (e) { return null; }
+  }
+
   async function getAllowedLocations(){
     const client = await getClient();
 
@@ -16,6 +30,9 @@
 
     const userId = userData.user.id;
 
+    // BarStock, HouStock o los dos, por locación (acceso.js, migración 077).
+    // Aparte y en paralelo: sin la tabla, o si falla, todo sigue como antes.
+    const lados = leerLados(client, userId);
     const { data, error } = await client
       .from('user_location_access')
       .select(`
@@ -33,8 +50,13 @@
     // en el selector: nada se borró, sólo se esconde. Se pide `*` y no
     // archived_at por su nombre: sin la 048 corrida, nombrar la columna
     // hacía fallar la lectura y nadie podía elegir locación.
-    return (data || []).filter(row => !(row.locations && row.locations.archived_at)).map(row => ({
+    const L = await lados, A = window.BarStockAcceso;
+    const sin = ((userData.user.app_metadata || {}).sin_bar) || [];
+    const ladoDe = (id) => (L ? L[id] : { bar: sin.indexOf(id) < 0 && !(A && A.sinBar(id)), house: A ? A.de(id).house : null }) || { bar: true, house: null };
+    const lista = (data || []).filter(row => !(row.locations && row.locations.archived_at)).map(row => ({
       role: row.role,
+      bar: ladoDe(row.location_id).bar !== false,
+      house: ladoDe(row.location_id).house ?? null,
       accountId: row.account_id,
       locationId: row.location_id,
       name: row.locations?.name || '',
@@ -43,6 +65,8 @@
       // las que lo tienen: sin esto, a Harvest le preguntaría por nada.
       toastRestaurantGuid: row.locations?.toast_restaurant_guid || null
     })).filter(location => location.name);
+    if (A) A.guardar(userId, lista);
+    return lista;
   }
 
   function getActiveLocationName(){
