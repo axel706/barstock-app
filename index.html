@@ -142,7 +142,7 @@
   <link rel="stylesheet" href="styles/orders-off.css?v=oof1">
   <!-- El otro lado de la app, HouStock (src/lado.js). Después de mobile-app
        y de los fondos: cambia sus colores. -->
-  <link rel="stylesheet" href="styles/houstock.css?v=hou6">
+  <link rel="stylesheet" href="styles/houstock.css?v=hou7">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -271,6 +271,18 @@
     return Math.round(h / 2) + 'px';
   };
 
+  // ¿Esa locacion se abre en HouStock? La cortina y la pantalla de
+  // actualizar salen antes que la app, y su logo es el del lado en el que
+  // se va a estar. Lo mismo que contesta src/lado.js, con lo que este
+  // telefono tiene guardado; en la duda, BarStock.
+  window.__bsHou = function(loc){
+    try {
+      if (localStorage.getItem('bs_lado') !== 'house' || !window.matchMedia('(max-width: 640px)').matches) return false;
+      var c = JSON.parse(localStorage.getItem('bs_groceries_' + (loc || localStorage.getItem('barstock.activeLocationName'))) || 'null');
+      return !!(c && c.encendido);
+    } catch (e) { return false; }
+  };
+
   var n = null;
   try { n = sessionStorage.getItem('barstock.switchingTo'); } catch (e) {}
   if (!n) return;
@@ -385,15 +397,16 @@
   window.__bsUpdCentro = window.__bsCentro;
 
   window.__bsUpdMarcado = function(build){
-    return '<div class="bu-iris"></div>' +
+    var hou = window.__bsHou && window.__bsHou(), m = hou ? ' marca-hou' : '';
+    return '<div class="bu-iris' + m + '"></div>' +
       '<div class="bu-grupo">' +
-        '<span class="brand-logo-type bu-logo">Bar<span class="bs-stock">Stock</span>' +
+        '<span class="brand-logo-type bu-logo' + m + '">' + (hou ? 'Hou' : 'Bar') + '<span class="bs-stock">Stock</span>' +
           '<span class="brand-logo-dot bu-logo-dot"></span><span class="brand-logo-pro">Pro</span></span>' +
         '<div class="bu-to">Updating to</div>' +
         '<div class="bu-build">BUILD-' + build + '</div>' +
         '<div class="bu-barra"><i></i></div>' +
       '</div>' +
-      '<div class="bu-dot"></div>';
+      '<div class="bu-dot' + m + '"></div>';
   };
 
   var b = null;
@@ -537,7 +550,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20270101-225722</span>
+        <span class="bs-build" id="buildBadge">BUILD-20270101-232126</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -817,7 +830,7 @@
 <script src="src/mobile-groceries-use.js?v=mgrus5"></script>
 <!-- HouStock: el logo, el cambio y su Home. Tras Groceries, que enseña, y
      antes que el Home del bar: el armazón entra en cuanto ése se registra. -->
-<script src="src/mobile-houstock.js?v=mhou5"></script>
+<script src="src/mobile-houstock.js?v=mhou6"></script>
 <script src="src/mobile-home.js?v=mh124"></script>
 <script src="src/mobile-trends.js?v=mtr9"></script>
 <!-- El buscador que contesta: las reglas y las respuestas, antes que Buscar. -->
@@ -947,6 +960,9 @@
     img.onerror = function(){ h.classList.remove('lc-con-logo'); };
     img.src = lg;
   }
+  // Y el wordmark, el del lado en el que se va a abrir.
+  var marca = document.querySelector('#locCurtain .lc-logo');
+  if (n && marca && window.__bsHou && window.__bsHou(n)) { marca.firstChild.nodeValue = 'Hou'; marca.classList.add('marca-hou'); }
 })();
 </script>
 

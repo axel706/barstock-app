@@ -31,18 +31,25 @@
 
   // ── De qué lado se ve ────────────────────────────────────────────────
   //
-  // La gemela es el mismo logo con otra palabra y otros colores: el texto
-  // del armazón cambia "Bar" por "Hou", y el degradado sale de la misma
-  // variable que ya usaba (houstock.css la cambia con `bs-hou`).
+  // La gemela es el mismo logo con otra palabra y otros colores. Las dos
+  // cosas van en el MISMO elemento (`marca-hou`, houstock.css) y se pone uno
+  // nuevo, no se retoca el que hay: los colores colgaban de <html> y la
+  // palabra se cambiaba aparte, y Axel vio en su iPhone "BarStock" con los
+  // colores de HouStock (2027-01-01). El logo vive en su propia capa; una
+  // nueva se pinta entera, sin nada de la anterior.
+  function ponerLogo(casa) {
+    const viejo = _banda && _banda.querySelector('.m-logo');
+    if (!viejo || viejo.classList.contains('marca-hou') === casa) return;
+    const n = viejo.cloneNode(true);
+    n.firstChild.nodeValue = casa ? 'Hou' : 'Bar';
+    n.classList.toggle('marca-hou', casa);
+    viejo.replaceWith(n);
+  }
   function pintar() {
     const casa = enCasa(), de = document.documentElement;
     de.classList.toggle('bs-hou', casa);
     de.classList.toggle('bs-dos-lados', !!L() && L().hay());
-    const logo = _banda && _banda.querySelector('.m-logo');
-    if (logo && logo.firstChild && logo.firstChild.nodeType === 3) {
-      const t = casa ? 'Hou' : 'Bar';
-      if (logo.firstChild.nodeValue !== t) logo.firstChild.nodeValue = t;
-    }
+    ponerLogo(casa);
     if (M()) M().refrescarBadges();
     const mas = document.querySelector('.m-screen[data-screen="more"]');
     if (mas) filaMore(mas);

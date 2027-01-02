@@ -128,8 +128,39 @@ grupo('6 · el gesto y el aviso');
   prueba('el aviso sale una vez', /quitarAviso\(true\)/.test(H) && /if \(_av \|\| visto\(\)/.test(H));
   // Lo que pinta el bar no puede cambiar por esta hoja.
   const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(r => r.split('{').slice(-2)[0].trim()).filter(r => r && !/^(@|\d|to|from)/.test(r));
-  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado|#mMoreUso|#miSeg\[hidden\]|m-en-raiz/.test(s));
+  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|marca-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado|#mMoreUso|#miSeg\[hidden\]|m-en-raiz/.test(s));
   prueba('todo cuelga de HouStock: el bar no cambia', !sueltas.length, sueltas.join(' | '));
+}
+
+grupo('6b · el logo y sus colores van juntos');
+{
+  // "Cambiando de barstock a houstock muestra el logo de barstock con los
+  // colores de houstock" (Axel, 2027-01-01).
+  const css = leer('styles/houstock.css').replace(/\/\*[\s\S]*?\*\//g, ''), H = leer('src/mobile-houstock.js'), X = leer('index.html');
+  const con = css.split('}').map(r => r.split('{')).filter(p => /--bs-stock-grad\s*:/.test(p[p.length - 1])).flatMap(p => p[p.length - 2].split(',')).map(s => s.trim());
+  prueba('los colores de HouStock sólo los lleva quien lo dice', con.length === 4 && con.every(s => /\.marca-hou$|\.m-day$/.test(s)), con.join(' | '));
+  // La palabra y los colores, probados: de un lado al otro y de vuelta.
+  const corre = (casa, antes) => {
+    const clases = new Set(antes ? ['m-logo', 'marca-hou'] : ['m-logo']);
+    const nodo = (cl, t) => { const e = { firstChild: { nodeValue: t }, classList: { contains: k => cl.has(k), toggle: (k, v) => { if (v) cl.add(k); else cl.delete(k); } }, cloneNode: () => nodo(new Set(cl), e.firstChild.nodeValue), replaceWith: n => { puesto = n; } }; return e; };
+    const viejo = nodo(clases, antes ? 'Hou' : 'Bar');
+    let puesto = null;
+    const fn = /function ponerLogo\(casa\) \{[\s\S]*?\n  \}/.exec(H)[0];
+    new Function('_banda', 'casa', fn + '; ponerLogo(casa);')({ querySelector: () => viejo }, casa);
+    return { puesto, viejo };
+  };
+  const ida = corre(true, false), vuelta = corre(false, true);
+  prueba('al ir, un logo nuevo que dice Hou y lleva su color', ida.puesto && ida.puesto !== ida.viejo && ida.puesto.firstChild.nodeValue === 'Hou' && ida.puesto.classList.contains('marca-hou'));
+  prueba('al volver, uno que dice Bar y no lo lleva', vuelta.puesto && vuelta.puesto.firstChild.nodeValue === 'Bar' && !vuelta.puesto.classList.contains('marca-hou'));
+  prueba('sin cambio de lado no se toca', !corre(true, true).puesto && !corre(false, false).puesto);
+  // La cortina y la pantalla de actualizar, antes que la app.
+  const fn = /window\.__bsHou = (function\(loc\)\{[\s\S]*?\n  \});/.exec(X)[1];
+  const hou = (g, loc, ancho) => new Function('localStorage', 'window', 'return (' + fn + ')(' + JSON.stringify(loc) + ')')({ getItem: k => (k in g ? g[k] : null) }, { matchMedia: () => ({ matches: ancho !== false }) });
+  const g = { bs_lado: 'house', 'barstock.activeLocationName': 'A', bs_groceries_A: '{"encendido":true}', bs_groceries_B: '{"encendido":false}' };
+  prueba('abriendo en HouStock, su logo', hou(g) && hou(g, 'A'));
+  prueba('hacia una locación sin HouStock, el de BarStock', !hou(g, 'B') && !hou(g, 'C'));
+  prueba('en el bar o en el escritorio, el de BarStock', !hou(Object.assign({}, g, { bs_lado: 'bar' })) && !hou(g, 'A', false));
+  prueba('la cortina y la actualización lo preguntan', /window\.__bsHou\(n\)\) \{ marca\.firstChild\.nodeValue = 'Hou'; marca\.classList\.add\('marca-hou'\)/.test(X) && /\(hou \? 'Hou' : 'Bar'\)/.test(X));
 }
 
 grupo('7 · Inventory, Orders y Counts, cada cosa en su sitio');

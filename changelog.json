@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270101-232126",
+    "items": [
+      "HouStock shows its own logo when a location opens",
+      "Also while the app updates, and when switching sides"
+    ]
+  },
+  {
     "build": "20270101-225722",
     "items": [
       "HouStock: add your own categories, like Supplies",
@@ -216,14 +223,6 @@
       "Finer bottle drawings: Tito's, Whitehaven, Kentucky Tavern",
       "Smirnoff, Smirnoff Vanilla, Jasci, Carlo Rossi",
       "Bulleit, Grey Goose and Daou"
-    ]
-  },
-  {
-    "build": "20261231-104700",
-    "items": [
-      "Smoother bottle shapes: Goslings, both Martini & Rossi",
-      "Faber, Windsor, Pinnacle, both Mr. Boston, five more",
-      "Crown Russe, now the 1 L bottle"
     ]
   }
 ]

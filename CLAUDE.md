@@ -447,6 +447,12 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
 - **`styles/houstock.css`**: todo cuelga de `html.bs-hou` (o de piezas
   `.hou-*`), así que lo del bar no puede cambiar por ella. Lleva su parte
   para el fondo blanco.
+- **El logo y sus colores van juntos**, en `marca-hou`, el elemento que dice
+  HouStock; nunca en `<html>`. Colgaban de ahí y la cortina de "Opening" y la
+  pantalla de actualizar, que decían "BarStock", salían con los colores de
+  HouStock. Esas dos se pintan antes que la app y preguntan `__bsHou`
+  (index.html), que contesta como lado.js con lo guardado en el teléfono. La
+  línea de dejar pulsado lleva los colores del logo que se pulsa.
 - En el bar no se lee nada de `house_*`. Abrir en HouStock no abre Setup del
   bar solo; sigue en More.
 - Icono instalado: lo decide la dirección desde la que se instala, y
@@ -455,7 +461,7 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
 - Falta: las cuentas que entran directo a HouStock, el escritorio, que no
   tiene este lado, y meter estas tablas en el respaldo de la app.
 
-`node tools/test-houstock.js` (61) y `node tools/test-house-categorias.js`
+`node tools/test-houstock.js` (69) y `node tools/test-house-categorias.js`
 (45).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)

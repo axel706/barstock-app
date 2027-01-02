@@ -8,10 +8,18 @@
  * El ámbar en esta app ya quiere decir "aviso". Aquí es el color de la
  * marca, así que lo que avisa lleva su icono o va en rojo. */
 @media (max-width: 640px) {
-  html.bs-hou { --bs-stock-grad: linear-gradient(95deg, #fcd34d 0%, #fda968 45%, #fb7155 100%); --bs-stock-solid: #fda968; }
-  html.bs-hou.fondo-claro { --bs-stock-grad: linear-gradient(95deg, #b45309 0%, #c2410c 45%, #be123c 100%); --bs-stock-solid: #c2410c; }
-  html.bs-hou .m-logo .m-logo-dot { background: #fb7155; }
-  html.bs-hou.fondo-claro .m-logo .m-logo-dot { background: #be123c; }
+  /* Los colores van con la PALABRA (`marca-hou`: el logo que dice HouStock)
+   * y no con <html>: así ninguno que diga BarStock puede salir con éstos.
+   * El de la banda lo pone mobile-houstock.js; el de la cortina y el de
+   * actualizar, index.html (__bsHou). El saludo es texto del Home. */
+  .marca-hou, html.bs-hou #mScreens .m-day { --bs-stock-grad: linear-gradient(95deg, #fcd34d 0%, #fda968 45%, #fb7155 100%); --bs-stock-solid: #fda968; }
+  html.fondo-claro .m-logo.marca-hou, html.bs-hou.fondo-claro #mScreens .m-day { --bs-stock-grad: linear-gradient(95deg, #b45309 0%, #c2410c 45%, #be123c 100%); --bs-stock-solid: #c2410c; }
+  .m-logo.marca-hou .m-logo-dot, #locCurtain .marca-hou .lc-dot, #bsUpd .marca-hou .brand-logo-dot, #bsUpd .bu-dot.marca-hou { background: #fb7155; }
+  html.fondo-claro .m-logo.marca-hou .m-logo-dot { background: #be123c; }
+  #bsUpd.bu-sale.cierra .bu-iris.marca-hou { background: #fb7155; }
+  #bsUpd .bu-dot.marca-hou { box-shadow: 0 0 12px rgba(251,113,85,.75); }
+  #bsUpd .bu-dot.marca-hou::after { border-color: rgba(251,113,85,.6); }
+  #bsUpd .marca-hou ~ .bu-barra i { background: linear-gradient(90deg, #fcd34d, #fb7155); }
 
   /* Lo del bar que aquí no tiene sitio: Pour·IQ en la banda y, en More,
    * sus secciones y sus avisos (todos son de botellas). */
@@ -87,8 +95,10 @@
     opacity: 0; animation: hou-sale .12s ease .1s forwards; }
   html.fondo-claro .hou-linea { background: rgba(15,23,42,.16); }
   .hou-linea i { display: block; height: 100%; border-radius: 3px; transform-origin: left; transform: scaleX(0);
-    background: linear-gradient(90deg, #fcd34d, #fda968, #fb7155); animation: hou-llena linear forwards; }
-  html.bs-hou .hou-linea i { background: linear-gradient(90deg, #6ee7b7, #5eead4, #38bdf8); }
+    /* Del color del logo que se está pulsando, no del que viene: bajo
+     * "BarStock" no sale nada con los colores de HouStock. */
+    background: linear-gradient(90deg, #6ee7b7, #5eead4, #38bdf8); animation: hou-llena linear forwards; }
+  html.bs-hou .hou-linea i { background: linear-gradient(90deg, #fcd34d, #fda968, #fb7155); }
   @keyframes hou-llena { to { transform: scaleX(1); } }
   @keyframes hou-sale { to { opacity: 1; } }
 
