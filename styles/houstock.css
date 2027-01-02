@@ -1,0 +1,76 @@
+/* ── HouStock: el otro lado de la app (src/lado.js, mobile-houstock.js) ──
+ *
+ * Lámina "Pantallas de HouStock Pro" (Axel, 2027-01-01) y "La gemela". Todo
+ * cuelga de html.bs-hou: con la app en el bar, aquí no manda nada. Lo único
+ * fuera es lo del gesto y el aviso, que se ven desde el bar, y eso sólo con
+ * bs-dos-lados o en piezas propias (.hou-…).
+ *
+ * El ámbar en esta app ya quiere decir "aviso". Aquí es el color de la
+ * marca, así que lo que avisa lleva su icono o va en rojo. */
+@media (max-width: 640px) {
+  html.bs-hou { --bs-stock-grad: linear-gradient(95deg, #fcd34d 0%, #fda968 45%, #fb7155 100%); --bs-stock-solid: #fda968; }
+  html.bs-hou.fondo-claro { --bs-stock-grad: linear-gradient(95deg, #b45309 0%, #c2410c 45%, #be123c 100%); --bs-stock-solid: #c2410c; }
+  html.bs-hou .m-logo .m-logo-dot { background: #fb7155; }
+  html.bs-hou.fondo-claro .m-logo .m-logo-dot { background: #be123c; }
+
+  /* Lo del bar que aquí no tiene sitio: Pour·IQ en la banda y, en More,
+   * sus secciones y sus avisos (todos son de botellas). */
+  html.bs-hou #mBand #mPiqHdr,
+  html.bs-hou #mScreens :is(#mMoreNotif, #mMoreAlta, #mMoreTrf, #mMoreCost, #mMorePiq, #mMoreTrd) { display: none; }
+
+  /* Los mismos cristales del bar (mobile-app.css), teñidos. */
+  html.bs-hou body.m-shell #mTabs .m-tab.on {
+    color: #2a1208; background: linear-gradient(180deg, rgba(255,196,140,.95), rgba(251,125,90,.9));
+    border-color: rgba(255,220,190,.6);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 4px 18px rgba(251,125,90,.35);
+  }
+  html.bs-hou body.m-shell #mTabs .m-fab:not(.off) {
+    color: #2a1208; background: radial-gradient(circle at 35% 25%, #ffc28f, #f0714d);
+    border-color: rgba(255,220,190,.7);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), 0 0 0 4px rgba(251,125,90,.14), 0 12px 28px rgba(251,125,90,.36);
+  }
+  html.bs-hou body.m-shell .m-fab.pulsa::after { border-color: rgba(253,169,104,.75); }
+  html.bs-hou :is(#mScreens, #mSheet) .m-ro-go,
+  html.bs-hou body.m-shell .m-hero-hou .m-hero-b { background: #fda968; color: #1d0f08; }
+  html.bs-hou body.m-shell #mScreens #miSeg button.on { background: #fda968; color: #1d0f08; }
+  html.bs-hou #mScreens #miSeg button.on b { color: #1d0f08; }
+
+  .m-hero-hou { background: linear-gradient(140deg, #a63f2c, #6b2431 55%, #3a1a33); border: 1px solid rgba(255,190,150,.5); }
+  /* Con el fondo blanco sigue oscura: le dice a la letra generada
+   * (fondo-claro.css) que aquí va clara, como en las demás tarjetas. */
+  html.fondo-claro .m-hero-hou { --ko: ; --kluz: 255,255,255; --khueco: 1; }
+
+  /* El Home: el del bar quita su relleno por su nombre de pantalla. */
+  .m-screen[data-screen="hou-home"] { padding: 0; }
+  .hou-rot { font-size: var(--m-small); font-weight: 700; letter-spacing: .04em; color: #9fb2c8; margin: 22px 2px 10px; }
+  html.fondo-claro .hou-rot { color: #465e7c; }
+  .m-screen[data-screen="hou-home"] .hou-lista { width: 100%; min-height: 66px; }
+
+  /* ── El gesto ── */
+  html.bs-dos-lados .m-band .m-logo { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  .m-band.hou-pulsa .m-logo { scale: 1.06; transition: scale .2s ease, opacity .22s ease; }
+  .hou-linea { position: absolute; bottom: 3px; z-index: 3; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.22); pointer-events: none;
+    opacity: 0; animation: hou-sale .12s ease .1s forwards; }
+  html.fondo-claro .hou-linea { background: rgba(15,23,42,.16); }
+  .hou-linea i { display: block; height: 100%; border-radius: 3px; transform-origin: left; transform: scaleX(0);
+    background: linear-gradient(90deg, #fcd34d, #fda968, #fb7155); animation: hou-llena linear forwards; }
+  html.bs-hou .hou-linea i { background: linear-gradient(90deg, #6ee7b7, #5eead4, #38bdf8); }
+  @keyframes hou-llena { to { transform: scaleX(1); } }
+  @keyframes hou-sale { to { opacity: 1; } }
+
+  .hou-ico { display: block; flex: none; width: 34px; height: 34px; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.28); }
+  .hou-ico img { display: block; width: 100%; height: 100%; }
+
+  /* ── El aviso de una vez ── (bajo la banda, que queda a la vista) */
+  .hou-velo { position: fixed; inset: 0; z-index: 9090; background: rgba(4,8,16,.58); }
+  .hou-aviso { position: fixed; z-index: 9200; left: 50%; transform: translateX(-50%); width: min(318px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px;
+    background: #14203a; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.6);
+    color: #f8fafc; font-size: var(--m-body); font-weight: 500; line-height: 1.4; }
+  .hou-aviso::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; margin-left: -8px; transform: rotate(45deg);
+    background: #14203a; border: 1px solid rgba(255,255,255,.2); border-right: 0; border-bottom: 0; }
+  .hou-aviso-f { display: flex; align-items: center; gap: 13px; }
+  .hou-aviso .hou-ico { width: 48px; height: 48px; border-radius: 12px; }
+  .hou-aviso b { display: block; font-size: var(--m-strong); font-weight: 700; }
+  .hou-aviso button { display: block; width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 12px; background: #fda968; color: #1d0f08; font: inherit; font-weight: 700; cursor: pointer; }
+}
+@media (min-width: 641px) { .hou-velo, .hou-aviso { display: none; } }

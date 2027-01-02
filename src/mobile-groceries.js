@@ -344,7 +344,7 @@
     if (!g || !g.estado().hay) return '';
     const on = g.estado().encendido;
     return '<div class="m-item m-set-ps-fila" id="mgFila"><i class="ti ti-basket" aria-hidden="true"></i>' +
-      '<span class="m-item-t">Groceries<small>' + esc(_err || (on ? 'Its card is on Home, on every phone here.' : 'A list apart from the bar, with its card on Home.')) + '</small></span>' +
+      '<span class="m-item-t">Groceries<small>' + esc(_err || (on ? 'In HouStock, on every phone here. Hold the logo to switch.' : 'A list apart from the bar, in HouStock.')) + '</small></span>' +
       '<button type="button" class="m-pp-sw' + (on ? ' on' : '') + '" id="mgSw" role="switch" aria-checked="' + on + '" aria-label="Groceries"><i></i></button></div>';
   }
   function atarAjustes(host, pintar) {
@@ -364,7 +364,7 @@
     G().alCambiar(otra);
     if (C()) C().alCambiar(otra);
     M().register({
-      id: 'groceries-list', icon: 'ti-package', label: 'Groceries inventory', tab: false,
+      id: 'groceries-list', icon: 'ti-package', label: 'Groceries inventory', tab: false, lado: 'house', houEn: 'groceries',
       mount, show,
       // Con un producto abierto, el gesto del borde vuelve a la lista.
       atras(host, hacerlo) {

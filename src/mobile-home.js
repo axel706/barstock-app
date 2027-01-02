@@ -1862,8 +1862,9 @@
     // sólo los domingos desde las 4 PM. Va después de ordenar las del bar
     // para no moverlas: "respeta jerarquía actual".
     const GR = window.BarStockMobileGroceries;
-    const tg = GR && GR.tarjeta();
-    if (tg) window.BarStockGroceries.colocar(t, tg, { contado: tg.contado });
+    // Con HouStock estrenado en este teléfono, vive allí (lado.js).
+    const tg = GR && GR.tarjeta(), LA = window.BarStockLado;
+    if (tg && (!LA || LA.enElBar(tg))) window.BarStockGroceries.colocar(t, tg, { contado: tg.contado });
 
     // Un transfer que otra locación espera que confirmes va delante de
     // todo (Axel, 2026-11-18, lámina C: "imposible de pasar por alto").
@@ -4019,6 +4020,9 @@
 
   window.BarStockMobileHome = {
     render, refresh, datos, vigilar, detalleEstante, saludo,
+    // Las piezas que el Home de HouStock (mobile-houstock.js) usa tal cual:
+    // la píldora de la locación, una cifra y una tarjeta grande.
+    piezas: { pildora, abrirLocs, htmlCifra, pintarTarjeta, atarTarjetas },
     // La lista de locaciones que ya leyó la píldora (o null): la pantalla
     // de cambiar de locación sale con sus tarjetas sin volver a pedirla.
     locaciones: () => (Array.isArray(_locs) && _locs.length ? _locs : null),

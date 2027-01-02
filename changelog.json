@@ -1,5 +1,13 @@
 [
   {
+    "build": "20270101-214607",
+    "items": [
+      "HouStock: hold the logo to leave the bar side",
+      "Groceries has its own Home, Lists and Orders there",
+      "Bar screens, counts and pars stay as they were"
+    ]
+  },
+  {
     "build": "20270101-211500",
     "items": [
       "Setup suggests each product’s code, with its vendor",
@@ -216,14 +224,6 @@
       "Own bottle shapes: Mr. Boston Amaretto and Sour Apple",
       "Effen, Pinnacle, Hiram Walker, Kapali",
       "Also Tribuno Dry and Sweet, and Castillo rum"
-    ]
-  },
-  {
-    "build": "20261231-021100",
-    "items": [
-      "Own bottle shapes: Carolans, Rumple Minze, Planteray",
-      "Stoli Blueberi, Ohranj and Vanil, Baileys Chocolate",
-      "Also Revivalist Garden, Brancaia, Buttershots, Peach"
     ]
   }
 ]

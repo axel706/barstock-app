@@ -71,7 +71,7 @@
     const cambio = () => { if (alaVista()) pintar(); };
     [C(), G(), window.BarStockGroceriesOrder].forEach(x => { if (x) x.alCambiar(cambio); });
     M().register({
-      id: 'groceries-use', icon: 'ti-trending-up', label: 'Groceries usage', tab: false,
+      id: 'groceries-use', icon: 'ti-trending-up', label: 'Groceries usage', tab: false, lado: 'house', houEn: 'groceries',
       mount(h) { _host = h; h.classList.add('m-gc'); },
       show(h) { _host = h; h._html = ''; pintar(); C().cargar(); if (window.BarStockGroceriesOrder) window.BarStockGroceriesOrder.cargar(); },
       atras(h, hacerlo) { if (hacerlo) atras(); return true; }

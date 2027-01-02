@@ -117,9 +117,9 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~253 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~255 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 49 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 50 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 281 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 282 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -384,6 +384,48 @@ facturas. Prueba: `test-groceries-uso`.
 Todo Groceries es sólo del teléfono.
 
 ---
+
+### HouStock: el otro lado de la app (2027-01-01)
+
+Axel: "ampliemos Barstock como una familia, vamos a crear HouStock", para el
+"resto del restaurante que no es bar"; y "no seria app independiente, dejas
+pulsado el logo de barstock y cambias a houstock". Es la misma app con otro
+Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
+
+- **`src/lado.js`** (`BarStockLado`) sabe en qué lado está ESTE teléfono
+  (`bs_lado`) y si ya se estrenó (`bs_lado_estreno`). `hay()`: Groceries
+  encendido en la locación y no es un bartender invitado; si no, todo es el
+  bar. `destino(id, pant)` lo pregunta `ir()` del armazón: una pantalla sin
+  `lado` es del bar (un aviso que abre Orders devuelve a BarStock), las de
+  `lado: 'house'` son de HouStock, y las de `lado: 'ambos'` (More, Settings)
+  no cambian nada. Sin este archivo el armazón funciona como siempre.
+- **Quien nunca cambió no nota nada**: la tarjeta de Groceries sigue en el
+  Home del bar y sus pantallas se abren ahí, con sus colores. Al cambiar la
+  primera vez la tarjeta se muda a HouStock; en el Home del bar sólo sale el
+  domingo desde las 4 PM si falta contar, y tocarla lleva allá (`enElBar`).
+- **`src/mobile-houstock.js`**: dejar pulsado el logo (650 ms, con una línea
+  que se llena; mover el dedo lo suelta). El `touchstart` se frena porque
+  iOS saca su menú de copiar o buscar y se come el gesto. Es lo único que
+  se frena, y sólo encima del logo. La otra puerta es la fila de arriba en
+  More. El aviso ("Press and hold the logo to switch") sale una vez, donde
+  ya hay lista, sin nada abierto encima. También el Home de HouStock: las
+  cifras, la tarjeta de Groceries y "Your lists".
+- Las pestañas salen de `hou: { orden, label, icono, si }` al registrar la
+  pantalla (`tab` es la del bar); `houEn` dice cuál se enciende. El FAB
+  cuenta Groceries en vez de escanear.
+- **`styles/houstock.css`**: todo cuelga de `html.bs-hou` (o de piezas
+  `.hou-*`), así que lo del bar no puede cambiar por ella. Lleva su parte
+  para el fondo blanco.
+- **Ni una tabla ni una consulta nuevas**: las pantallas de Groceries son las
+  mismas, con los mismos datos. Abrir en HouStock no abre Setup del bar
+  solo; sigue en More.
+- Icono instalado: lo decide la dirección desde la que se instala, y
+  cambiar de lado no lo cambia. El de HouStock (`assets/icons/houstock/`)
+  espera a las cuentas que sólo son de HouStock.
+- Falta: Supplies y Equipment (piden base de datos), las cuentas que entran
+  directo a HouStock, y el escritorio, que no tiene este lado.
+
+`node tools/test-houstock.js` (44).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 
@@ -2883,7 +2925,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 281 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 282 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

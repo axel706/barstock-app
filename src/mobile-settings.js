@@ -1078,7 +1078,7 @@
     if (!window.BarStockMobile) return;
     window.BarStockMobile.register({
       id: 'settings', icon: 'ti-settings', label: 'Settings',
-      tab: false,
+      tab: false, lado: 'ambos',
       mount: montar,
       show(host) { _panel = _pend || null; _pend = null; _vendor = null; montar(host); },
       atras(host, hacerlo) {

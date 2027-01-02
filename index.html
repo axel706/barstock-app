@@ -140,6 +140,9 @@
   <!-- Orders apagado en la locación (orders-switch.js): esconde. La última
        de las nuestras. -->
   <link rel="stylesheet" href="styles/orders-off.css?v=oof1">
+  <!-- El otro lado de la app, HouStock (src/lado.js). Después de mobile-app
+       y de los fondos: cambia sus colores. -->
+  <link rel="stylesheet" href="styles/houstock.css?v=hou1">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -534,7 +537,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20270101-211500</span>
+        <span class="bs-build" id="buildBadge">BUILD-20270101-214607</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -691,7 +694,9 @@
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
 <script src="src/toast-usage.js?v=tu16"></script>
-<script src="src/mobile-shell.js?v=msh45"></script>
+<!-- De qué lado está la app, BarStock o HouStock: el armazón le pregunta. -->
+<script src="src/lado.js?v=lad1"></script>
+<script src="src/mobile-shell.js?v=msh46"></script>
 <!-- El fondo elegido, en el acto (2026-12-14). Antes sólo se ponía en el
      `load` y tras preguntarle a Supabase, y mientras tanto se veía la
      foto vieja de fábrica. Aquí, en línea y justo después del armazón
@@ -803,11 +808,14 @@
 <script src="src/groceries-order.js?v=groo3"></script>
 <script src="src/groceries-use.js?v=grus1"></script>
 <script src="src/groceries-pdf.js?v=grop2"></script>
-<script src="src/mobile-groceries.js?v=mgro5"></script>
-<script src="src/mobile-groceries-count.js?v=mgroc6"></script>
-<script src="src/mobile-groceries-order.js?v=mgroo5"></script>
-<script src="src/mobile-groceries-use.js?v=mgrus2"></script>
-<script src="src/mobile-home.js?v=mh123"></script>
+<script src="src/mobile-groceries.js?v=mgro6"></script>
+<script src="src/mobile-groceries-count.js?v=mgroc7"></script>
+<script src="src/mobile-groceries-order.js?v=mgroo6"></script>
+<script src="src/mobile-groceries-use.js?v=mgrus3"></script>
+<!-- HouStock: el logo, el cambio y su Home. Tras Groceries, que enseña, y
+     antes que el Home del bar: el armazón entra en cuanto ése se registra. -->
+<script src="src/mobile-houstock.js?v=mhou2"></script>
+<script src="src/mobile-home.js?v=mh124"></script>
 <script src="src/mobile-trends.js?v=mtr9"></script>
 <!-- El buscador que contesta: las reglas y las respuestas, antes que Buscar. -->
 <script src="src/preguntas.js?v=preg5"></script>
@@ -828,7 +836,7 @@
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
 <script src="src/version-center.js?v=vc6"></script>
-<script src="src/mobile-tabs.js?v=m19"></script>
+<script src="src/mobile-tabs.js?v=m20"></script>
 <!-- Decide de que orden es cada factura y lo escribe como enlace.
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa9"></script>
@@ -843,7 +851,7 @@
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt15"></script>
 <script src="src/mobile-cambiar-locacion.js?v=mcl8"></script>
-<script src="src/mobile-settings.js?v=mset30"></script>
+<script src="src/mobile-settings.js?v=mset31"></script>
 <script src="src/mobile-busy.js?v=mbw1"></script>
 <script src="src/mobile-notif.js?v=mnf15"></script>
 <!-- Los avisos al teléfono (More › Notifications › Alerts, 2026-12-13):
@@ -859,7 +867,7 @@
      el reporte de cada uno, con las cuentas de count-report.js. -->
 <script src="src/mobile-counts.js?v=mc9"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
-<script src="src/mobile-alta.js?v=mal11"></script>
+<script src="src/mobile-alta.js?v=mal12"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
 <script src="src/scan-count.js?v=scan24"></script>
 

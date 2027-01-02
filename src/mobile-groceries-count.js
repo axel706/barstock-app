@@ -118,7 +118,7 @@
 
   // ── Un conteo cerrado ────────────────────────────────────────────────
 
-  function abrirReporte(id) { _vista = id; _tab = 'all'; if (_host) { _host._html = ''; const s = _host.closest('.m-screens'); if (s) s.scrollTop = 0; window.scrollTo && window.scrollTo(0, 0); } pintar(); }
+  function abrirReporte(id, tab) { _vista = id; _tab = tab || 'all'; if (_host) { _host._html = ''; const s = _host.closest('.m-screens'); if (s) s.scrollTop = 0; window.scrollTo && window.scrollTo(0, 0); } pintar(); }
   function cerrarReporte() { _vista = ''; _host._html = ''; pintar(); }
 
   function reporte() {
@@ -442,6 +442,9 @@
     if (O()) O().alCambiar(() => { if (alaVista()) pintar(); });
     M().register({
       id: 'groceries', icon: 'ti-basket', label: 'Groceries', tab: false,
+      // En HouStock es la pestaña Lists (lado.js). Con una sola lista, la
+      // pestaña abre ésa: una pantalla para elegir entre una sobraría.
+      lado: 'house', hou: { label: 'Lists', dibujo: 'lists', orden: 20 },
       mount(h) { _host = h; h.classList.add('m-gc'); },
       show(h) { _host = h; _vista = ''; h._html = ''; pintar(); G().cargar(true); C().cargar(true); if (O()) O().cargar(true); },
       // Dentro de un conteo cerrado, el gesto del borde vuelve a la entrada.
@@ -451,5 +454,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);
   else registrar();
 
-  window.BarStockMobileGroceriesCount = { tarjeta, contar, abrirReporte };
+  window.BarStockMobileGroceriesCount = { tarjeta, contar, abrirReporte, pedir, puede };
 })();

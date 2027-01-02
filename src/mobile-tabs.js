@@ -40,6 +40,10 @@
     host.innerHTML = `
       <div class="m-lab">EVERYTHING ELSE</div>
       <div class="m-list">
+        <!-- Cambiar entre BarStock y HouStock (mobile-houstock.js): lo
+             mismo que dejar pulsado el logo, para quien no lo sepa. Sólo
+             sale con los dos lados. -->
+        <button type="button" class="m-item" id="mMoreLado" hidden></button>
         <!-- History e Invoices ya no están aquí: viven dentro de
              Orders, en su segmentado. Dejarlas también en esta lista
              serían dos puertas a la misma habitación, y la segunda
@@ -133,6 +137,7 @@
     // History tiene pantalla propia en el teléfono: la del escritorio
     // es una tabla que en un móvil no se puede leer. Va aparte de MAS
     // porque no abre una sección, abre una pantalla del armazón.
+    if (window.BarStockMobileHouStock) window.BarStockMobileHouStock.filaMore(host);
     const vc = host.querySelector('#mVerCenter');
     if (vc && window.BarStockVersionCenter) window.BarStockVersionCenter.montar(vc);
 
@@ -249,7 +254,7 @@
     // callejon.
     // Orders tampoco apunta ya a la seccion del escritorio: tiene
     // pantalla propia en mobile-orders.js.
-    M.register({ id: 'more',      icon: 'ti-dots',          label: 'More',      tab: true, orden: 50, mount: montarMas });
+    M.register({ id: 'more',      icon: 'ti-dots',          label: 'More',      tab: true, orden: 50, lado: 'ambos', hou: {}, mount: montarMas });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);

@@ -51,6 +51,7 @@
   const nada = (ico, t, s) => '<div class="m-nada"><span class="m-nada-i"><i class="ti ti-' + ico + '" aria-hidden="true"></i></span><b>' + t + '</b><small>' + s + '</small></div>';
 
   function abrirUna(id) { _id = id; ver('una'); }
+  function verLista() { _vista = 'lista'; M().ir('groceries-order'); }
   // Desde la entrada, un conteo cerrado o el Home.
   function abrir(de) { _de = de || 'hub'; _vista = 'orden'; M().ir('groceries-order'); }
 
@@ -324,6 +325,7 @@
     [O(), C(), G()].forEach(x => x.alCambiar(cambio));
     M().register({
       id: 'groceries-order', icon: 'ti-shopping-cart', label: 'Groceries order', tab: false,
+      lado: 'house', hou: { label: 'Orders', dibujo: 'orders', orden: 40, abre: () => verLista(), si: () => puede('ver_ordenes') && O().estado().hay },
       mount(h) { _host = h; h.classList.add('m-gc'); },
       // Quien abre dice qué vista; lo que se estuviera mandando sigue
       // solo y se ve en la lista.
@@ -334,5 +336,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);
   else registrar();
 
-  window.BarStockMobileGroceriesOrder = { abrir, verLista: () => { _vista = 'lista'; M().ir('groceries-order'); } };
+  window.BarStockMobileGroceriesOrder = { abrir, verLista };
 })();
