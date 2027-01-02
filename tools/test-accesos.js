@@ -127,19 +127,22 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
 
   grupo('4 · leer los lados');
   {
-    const lee = async (resp) => {
-      const { w, A } = app([WB(false, true)]);
+    const lee = async (resp, sin, antes) => {
+      const { w, A, LS } = app(antes || null);
       const t = n => { const q = { select: () => q, eq: () => q, order: () => q, then: f => f(n === 'user_location_sides' ? resp : { data: [{ role: 'manager', account_id: 'a', location_id: 'l-wb', locations: { name: 'WB' } }, { role: 'manager', account_id: 'a', location_id: 'l-cr', locations: { name: 'Crown' } }], error: null }) }; return q; };
-      w.BarStockSupabase = { getClient: async () => ({ from: t, auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) } }) };
+      w.BarStockSupabase = { getClient: async () => ({ from: t, auth: { getUser: async () => ({ data: { user: { id: 'u1', app_metadata: { sin_bar: sin } } } }) } }) };
       vm.runInContext(leer('src/location-access.js'), w);
-      return { l: await w.BarStockLocationAccess.getAllowedLocations(), A };
+      return { l: await w.BarStockLocationAccess.getAllowedLocations(), A, LS };
     };
     const a = (await lee({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } })).l;
     prueba('sin la tabla: las mismas locaciones, con el bar', a.length === 2 && a.every(x => x.bar === true && x.house === null));
     const b = (await lee({ data: [{ location_id: 'l-wb', bar: false, house: true }], error: null })).l;
     prueba('con una fila: la suya, y la otra como siempre', b[0].bar === false && b[0].house === true && b[1].bar === true && b[1].house === null);
-    const c = (await lee({ data: null, error: { code: '500', message: 'timeout' } })).l;
-    prueba('si falla, lo último que se supo: no se abre el bar por un corte', c[0].bar === false);
+    for (const e of [{ code: '500', message: 'timeout' }, { code: 'PGRST002', message: 'Could not query the database for the schema cache. Retrying.' }]) {
+      const { l: c, LS } = await lee({ data: null, error: e }, ['l-wb']);
+      prueba('si falla (' + e.code + '): vale lo apuntado en su cuenta, y eso guarda el teléfono', c[0].bar === false && c[1].bar === true && /"id":"l-wb","n":"WB","b":false/.test(LS.getItem('bs_acceso')));
+      prueba('y a quien no tiene límite no se le inventa', (await lee({ data: null, error: e }, undefined, [WB(true, null)])).l.every(x => x.bar));
+    }
   }
 
   grupo('5 · People guarda');
@@ -166,7 +169,7 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
       delete: () => { q._d = true; return q; }, update: o => { q._u = o; return q; },
       insert: async f => { db.orden.push('+' + n); (db.t[n] = db.t[n] || []).push(...[].concat(f)); return { error: null }; },
       upsert: async f => { if (roto()) return { error: { code: '57014', message: 'timeout' } }; if (falta()) return { error: { code: 'PGRST205', message: 'Could not find the table' } }; db.orden.push('^' + n); for (const x of [].concat(f)) { db.t[n] = (db.t[n] || []).filter(r => !(r.user_id === x.user_id && r.location_id === x.location_id)); db.t[n].push(x); } return { error: null }; },
-      then: res => { if (roto()) return res({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }); if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
+      then: res => { if (roto()) return res({ data: null, error: db.roto === 2 ? { code: 'PGRST002', message: 'Could not query the database for the schema cache. Retrying.' } : { code: '57014', message: 'canceling statement due to statement timeout' } }); if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
         const T = db.t[n] || []; if (q._d) { db.orden.push('-' + n); db.t[n] = T.filter(r => !pasa(r)); return res({ error: null }); } if (q._u) { T.filter(pasa).forEach(r => Object.assign(r, q._u)); return res({ error: null }); } return res({ data: T.filter(pasa), error: null }); } });
     return q;
   };
@@ -264,6 +267,26 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     const pu = id => JSON.stringify((r.locations.find(l => l.id === id) || {}).puedes);
     prueba('People sabe cuáles enseñar quietos', pu('cr') === '{"bar":true,"house":false}' && pu('wb') === '{"bar":false,"house":true}' && pu('jk') === '{"bar":false,"house":false}' && !('puedes' in (await llamar('axel', 'listLocations')).locations[0]));
 
+    // El PIN de otro es entrar como él (revisión del 2027-01-02, segunda vuelta).
+    const mandoDe = (acc, lad, perms, rol) => { conGil(); db.users.push({ id: 'lu', email: 'lu@bartenders.barstockpro.com', app_metadata: Object.assign(meta(rol || 'manager'), perms ? { perms } : {}, { alta: { h: 'x', exp: '2099-01-01T00:00:00Z' } }), user_metadata: { first_name: 'Lu' } });
+      acc.forEach(id => db.t.user_location_access.push({ user_id: 'lu', location_id: id, role: 'manager' })); lad.forEach(([id, bar, house]) => db.t.user_location_sides.push({ user_id: 'lu', location_id: id, bar, house })); };
+    const como = async (n, prep, quien, accion, si) => { prep(); const a = foto(), c = accion === 'setPerson' ? { userId: 'lu', pin: '999999' } : { userId: 'lu' }, x = await llamar(quien, accion, c); prueba(n, si ? x.ok : x.codigo === 403 && foto() === a, JSON.stringify(x)); };
+    const suya = () => mandoDe(['cr'], [['cr', true, false]]);
+    for (const ac of ['setPerson', 'nuevoCodigo']) {
+      const q = ac === 'setPerson' ? 'PIN: ' : 'código nuevo: ';
+      await como(q + 'de alguien con lo mismo o menos, sí', suya, 'gil', ac, true);
+      await como(q + 'si trabaja donde él no, no', () => mandoDe(['cr', 'jk'], [['cr', true, false]]), 'gil', ac, false);
+      await como(q + 'si tiene BarStock donde él no, no', () => mandoDe(['wb'], [['wb', true, true]]), 'gil', ac, false);
+      await como(q + 'si tiene HouStock donde él no, no', () => mandoDe(['cr'], [['cr', true, true]]), 'gil', ac, false);
+      await como(q + 'si puede algo que él no, no', () => mandoDe(['cr'], [['cr', true, false]], P.TODOS), 'gil', ac, false);
+      await como(q + 'un Owner, a cualquiera', () => mandoDe(['cr', 'jk'], [], P.TODOS), 'own', ac, true);
+    }
+    await como('quitar a alguien de lo suyo, sí', suya, 'gil', 'removePerson', true);
+    await como('quitar a quien también trabaja donde él no, no', () => mandoDe(['cr', 'jk'], [['cr', true, false]]), 'gil', 'removePerson', false);
+    conGil();
+    prueba('su propio PIN, siempre', (await llamar('gil', 'setPerson', { userId: 'gil', pin: '999999' })).ok);
+    prueba('dar permisos sigue como Axel lo pidió', (await llamar('gil', 'setPerson', { userId: 'theo', on: ['time_machine'] })).ok);
+
     await niega('un Owner no se apaga su BarStock', 'own', 'setPerson', { userId: 'own', locationIds: ['cr'], lados: { cr: S(false, true) } });
     await niega('ni quitándose la locación', 'own', 'setPerson', { userId: 'own', locationIds: ['wb'] });
     await niega('Axel tampoco, en su cuenta', 'axel', 'setAccountAccess', { userId: 'axel', locationIds: ['cr', 'wb'], lados: { cr: S(false, true), wb: S(true, null) } });
@@ -299,6 +322,10 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     prueba('una integración nueva nace cerrada para él', !(await puede('theo', 'otra', 'x', { locationId: 'cr' })));
     db.t.user_location_access = db.t.user_location_access.filter(r => !(r.user_id === 'theo' && r.location_id === 'cr'));
     prueba('sin BarStock en ninguna: nada, ni con lo de Crown', !(await puede('theo', 'toast', 'sales', { restaurante: 'aaaa-cr' })) && !(await puede('theo', 'toast', 'ping', {})));
+    limpia(); db.t.user_location_sides = [{ user_id: 'theo', location_id: 'jk', bar: false, house: true }];
+    prueba('una fila de una locación que ya no tiene no es un límite', (await puede('theo', 'toast', 'sales', { locationId: 'x', restaurante: 'bbbb-wb' })) && (await puede('theo', 'marginedge', 'find', {})));
+    db.t.user_location_sides.push({ user_id: 'theo', location_id: 'wb', bar: false, house: true });
+    prueba('y no quita la de la que sí tiene', !(await puede('theo', 'toast', 'sales', { restaurante: 'bbbb-wb' })));
     limpia();
     const entra = async (q, body) => sesion({ headers: { authorization: 'Bearer ' + q }, query: { provider: 'toast' }, body });
     prueba('por la puerta de verdad: 403', ((await entra('theo', { action: 'sales', params: { locationId: 'x', restaurante: 'bbbb-wb' } })) || {}).code === 403 && (await entra('axel', { action: 'sales', params: { locationId: 'x', restaurante: 'bbbb-wb' } })) === null);
@@ -313,6 +340,9 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     db.roto = true; const ce = console.error; console.error = () => {};
     prueba('con la tabla caída: los demás siguen con BarStock', (await entra('axel', { action: 'sales', params: {} })) === null && (await puede('own', 'marginedge', 'purchases', { restaurantUnitId: '222' })));
     prueba('Theo sigue con el de Crown y sin el de WB', (await puede('theo', 'toast', 'sales', { restaurante: 'aaaa-cr' })) && !(await puede('theo', 'toast', 'sales', { restaurante: 'bbbb-wb' })));
+    db.roto = 2;
+    prueba('con Supabase fallando un momento (PGRST002), igual: no es que falte la tabla', !(await puede('theo', 'toast', 'sales', { restaurante: 'bbbb-wb' })) && (await puede('axel', 'toast', 'sales', { restaurante: 'bbbb-wb' })) && (await llamar('axel', 'listPeople')).ladosMal === true);
+    db.roto = 1;
     const l = await llamar('axel', 'listPeople');
     prueba('People abre, sin switches, y lo dice', l.ok && l.lados === false && l.ladosMal === true && l.people.length === 2);
     console.error = ce; db.roto = false;
@@ -330,6 +360,8 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     const PU = require(path.join(RAIZ, 'lib/push.js')); console.error = () => {};
     const q = async () => (await PU.suscritos('L1', ['A'], Date.now())).subs.map(x => x.user_id).join();
     prueba('caída: el aviso llega a quien tiene el bar, no a quien no, ni a quien no se sabe', (await q()) === 'u1');
+    lados = { status: 503, body: '{"code":"PGRST002","message":"Could not query the database for the schema cache. Retrying."}' };
+    prueba('Supabase fallando un momento: igual que caída', (await q()) === 'u1');
     lados = { status: 404, body: '{"code":"PGRST205","message":"Could not find the table"}' };
     prueba('sin la tabla, a todos', (await q()) === 'u1,u2,u3');
     lados = { status: 200, body: '[{"user_id":"u1"}]' };

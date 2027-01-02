@@ -488,6 +488,8 @@ bar al cambiar de locación, sólo locaciones"):
   sus propias locaciones; un Owner y Axel sí, sin apagarse su BarStock. A un
   Owner sólo lo toca otro Owner. Quien no es Owner sólo da y quita en sus
   locaciones, y sólo el lado que tiene. Se mira lo que cambia, no la lista.
+  El PIN de otro, sólo si todo lo de esa persona lo tiene él también
+  (`pasaDeLoMio`): con el PIN se entra como ella.
 - **El servidor mira el campo que escoge los datos**, no el `locationId` que
   diga la petición: `restaurante` en Toast, `restaurantUnitId` en MarginEdge,
   `location_id` en TripleSeat (`negarSinBar`, lib/integracion.js). Sólo a
@@ -503,7 +505,7 @@ bar al cambiar de locación, sólo locaciones"):
   direcciones, no a cuentas, así que esto no lo mira.
 
 `node tools/test-houstock.js` (69), `node tools/test-house-categorias.js`
-(45) y `node tools/test-accesos.js` (139).
+(45) y `node tools/test-accesos.js` (162).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 

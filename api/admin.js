@@ -7,7 +7,7 @@ const P = require('../src/permisos.js');
 
 const crypto = require('crypto');
 // Dónde no tiene BarStock alguien, apuntado en su cuenta (ver allí).
-const { marcados } = require('../lib/integracion');
+const { marcados, faltaLados } = require('../lib/integracion');
 
 const ADMIN_EMAIL = 'axeltorressalgado@icloud.com';
 const ACCOUNT_ID = 'wjm-hospitality';
@@ -98,7 +98,6 @@ const faltaColumna = (e, col) => !!e && /42703|PGRST204/.test(String(e.code || '
 //
 // Sin la 077 corrida, `null`: People no enseña los switches y todo sigue
 // con las píldoras de locación de antes.
-const faltaLados = (e) => /42P01|PGRST205/.test(String((e && e.code) || '')) || /does not exist|schema cache/i.test(String((e && e.message) || ''));
 async function leerLados(supabase, ids) {
   if (!ids.length) return [];
   const { data, error } = await supabase.from('user_location_sides').select('user_id, location_id, bar, house').in('user_id', ids);
@@ -664,6 +663,20 @@ module.exports = async function handler(req, res) {
       }
       return { filas };
     }
+    // Con el PIN de alguien se entra como él, y quitarlo lo quita de todas
+    // sus locaciones. Quien no es Owner, sólo si todo lo de esa persona (sus
+    // locaciones, sus lados y, para el PIN, sus permisos) lo tiene él
+    // también. Devuelve el porqué, o null.
+    async function pasaDeLoMio(u, conPermisos) {
+      if (esOwner || u.id === yo.id) return null;
+      const [suyo, mio] = [await tieneDe(u), await tieneDe(yo)];
+      const perms = P.deUsuario(u), casa = (f) => (f.house === null ? !P.bajoCandado(perms) : f.house);
+      if (Object.keys(suyo).some(id => !mio[id])) return 'They also work in a location you don’t have. Ask an owner.';
+      if (!conPermisos) return null;
+      if (Object.keys(suyo).some(id => (suyo[id].bar && !mio[id].bar) || (casa(suyo[id]) && mio[id].house === false)) ||
+          perms.some(k => misPerms.indexOf(k) < 0)) return 'They can do or see more than you. Ask an owner.';
+      return null;
+    }
     async function darAcceso(userId, locationIds, rolKey) {
       const { error: delError } = await supabase.from('user_location_access').delete().eq('user_id', userId);
       if (delError) throw delError;
@@ -961,6 +974,9 @@ module.exports = async function handler(req, res) {
       if (!u) return res.status(404).json({ ok: false, error: 'That person was not found.' });
       if (u.app_metadata.role === 'owner' && !esOwner) return res.status(403).json({ ok: false, error: 'Only an owner can change an owner.' });
       if (!u.app_metadata.alta) return res.status(400).json({ ok: false, error: 'They already have a PIN. Use Change PIN.' });
+      // El código pone su PIN: lo mismo que cambiárselo.
+      const no = await pasaDeLoMio(u, true);
+      if (no) return res.status(403).json({ ok: false, error: no });
       // "Email a new code": al correo que se dé, o al guardado. Sin
       // ninguno no se gasta un código: se dice antes.
       const enviar = !!(req.body || {}).enviar;
@@ -998,6 +1014,10 @@ module.exports = async function handler(req, res) {
       // enciende permisos: con "People and roles" se los daba todos.
       if (u.id === yo.id && (role !== undefined || off !== undefined || on !== undefined)) {
         return res.status(400).json({ ok: false, error: 'You can’t change your own role or permissions.' });
+      }
+      if (pin !== undefined) {
+        const no = await pasaDeLoMio(u, true);
+        if (no) return res.status(403).json({ ok: false, error: no });
       }
       // Las locaciones, antes de guardar nada: o todo lo que pide, o nada.
       if (lados !== undefined && locationIds === undefined) return res.status(400).json({ ok: false, error: 'Choose at least one location.' });
@@ -1079,6 +1099,8 @@ module.exports = async function handler(req, res) {
       }
       if (u.id === yo.id) return res.status(400).json({ ok: false, error: 'You can’t remove yourself.' });
       if (u.app_metadata.role === 'owner' && !esOwner) return res.status(403).json({ ok: false, error: 'Only an owner can remove an owner.' });
+      const no = await pasaDeLoMio(u, false);
+      if (no) return res.status(403).json({ ok: false, error: no });
       const { error: accessError } = await supabase.from('user_location_access').delete().eq('user_id', u.id);
       if (accessError) throw accessError;
       // Borrado de verdad, no "suave" como deleteUser de arriba: así el
