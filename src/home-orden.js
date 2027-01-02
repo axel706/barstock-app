@@ -179,5 +179,5 @@
     return finCiclo({ ahora: Date.now(), resetAt: W.resetAt() });
   }
 
-  window.BarStockHomeOrden = { primera, corte, finCiclo, finCicloAhora, atraso, HORA };
+  window.BarStockHomeOrden = { primera, corte, finCiclo, finCicloAhora, atraso, cicloAlDia, HORA };
 })();

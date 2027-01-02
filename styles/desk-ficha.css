@@ -1938,6 +1938,10 @@
     backdrop-filter: none;
     box-shadow: none;
   }
+  #dkRo .m-gc-b .m-ro-gh {
+    flex: 0 0 auto;
+    padding: 0 18px;
+  }
 
   /* Las ventas de Toast (mobile-home.ventas), en el Home del escritorio. */
   #dkVentas :is(.m-cf-b, .m-ts-mas, .m-adj, #miNuevo, #mRoDone, #mTxGo, #miOrdOn, #miAntes, #miOrdNone, #mqMain, #moAdd, #tbAdd, #maAnt, #moRun, #mhRe, #moSend, #mrGo, #mhAbrir, #mhSi, #mhNo, #mhLink, #mhAddInv, #msSave, #mcTry, #alGo, #btNuevo, #ppNuevoRol, #btCrear, #tbGo, #maGo, #lcNueva, #lcCrear, #miSave, #miDel, #msRecv, #msAdd, #lhSync),
@@ -3894,6 +3898,11 @@
   }
   #dkoDet .m-ord-un.mucho .m-ord-un-n {
     color: #fcd34d;
+  }
+  #dkoDet .m-ord-l-t.m-gc-u {
+    font-size: var(--m-small);
+    font-weight: 700;
+    color: #a9bacd;
   }
 
   /* Sent (mobile-history.js en modo escritorio), en la vista Sent de Orders. */
@@ -6344,6 +6353,9 @@
     font-size: var(--m-small);
     color: #8fa1b5;
     line-height: 1.45;
+  }
+  body.dk .m-sheet.m-gc-encima {
+    z-index: 100000;
   }
   body.dk .m-sheet-box.m-wn {
     max-height: calc(100% - env(safe-area-inset-top, 0px) - 24px);

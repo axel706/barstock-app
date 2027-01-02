@@ -141,6 +141,9 @@
   const par = (r) => _escritorio && Number(r.suggested) > 0
     ? `<small class="m-ro-par">/${esc(String(Math.round(Number(r.suggested) * 10) / 10))}</small>` : '';
 
+  // Con Orders apagado en la locación no se dice cuánto pedir.
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
+
   function tarjeta(x) {
     const r = x.r;
     const queda = LC() && LC().cuanto ? LC().cuanto(r) : Number(r.onHand) || 0;
@@ -170,7 +173,7 @@
       <div class="m-ro-top">
         <div class="m-ro-n"><b>${esc(r.item)}</b>
           <small>${vivo ? '<span class="m-ro-live"><i></i>Live</span>' : ''}${out}<span>${esc(r.vendor || '')}</span></small></div>
-        <div class="m-ro-v"><b>${vivo ? '&asymp;' : ''}${esc(n1(queda))}${par(r)}</b><small>${pedir > 0 ? 'Order ' + esc(pedir) : 'Covered to Sun'}</small></div>
+        <div class="m-ro-v"><b>${vivo ? '&asymp;' : ''}${esc(n1(queda))}${par(r)}</b><small>${sinOrders() ? 'left' : pedir > 0 ? 'Order ' + esc(pedir) : 'Covered to Sun'}</small></div>
       </div>
       ${porQueHtml(r)}
       ${botones.length ? `<div class="m-ro-btns">${botones.join('')}</div>` : ''}

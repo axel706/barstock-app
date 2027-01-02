@@ -4729,8 +4729,10 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
    * de Settings (Axel: "el tamaño de las opciones dentro del sub").
    * Mismo alto que una fila con título y subtítulo, en la escala: el
    * renglón del título, el del subtítulo, sus 3 px, el relleno (2 × 11)
-   * y el borde. Salir (.m-item-out) no es una opción de la lista. */
-  .m-screen[data-screen="more"] .m-item:not(.m-item-out) {
+   * y el borde. Salir (.m-item-out) no es una opción de la lista. Las de
+   * Groceries, igual (Axel, 2027-01-01: "el mismo tamaño de las opciones
+   * en more o settings"). */
+  .m-screen:is([data-screen="more"], [data-screen="groceries"]) .m-item:not(.m-item-out) {
     min-height: calc(var(--m-body) * 1.25 + var(--m-meta) * 1.25 + 27px);
   }
   .m-item > i:first-child { font-size: var(--m-strong); color: #9fb0c4; flex: 0 0 16px; }
@@ -8524,6 +8526,74 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
   .m-pq-h { margin:6px 4px -2px; font-size:var(--m-meta); font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a9bacd; }
   .m-pq-nota { margin:0 4px; font-size:var(--m-small); line-height:1.5; color:#b9c8d8; }
   .m-pq-nota b { color:#fff; }
+
+  /* ── Groceries: la entrada y el conteo (mobile-groceries-count.js,
+   * 2027-01-01) ── Casi todo es del conteo del bar (.m-cnt-*, .sc-*,
+   * .cf-*); aquí, lo que allí no hay. */
+  .m-gc-b { display: flex; gap: 8px; margin-top: 12px; }
+  #mScreens .m-gc-b .m-ro-gh { flex: 0 0 auto; padding: 0 18px; }
+  .m-gc-filas { margin-top: 12px; }
+  .m-gc-n { flex: none; font-size: var(--m-small); font-weight: 700; color: #a9bacd; }
+  .m-gc-sec { margin: 18px 2px 8px; font-size: var(--m-small); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a9bacd; }
+  .m-gc-tabs { margin: 12px 0 0; }
+  .m-gc-f { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px; column-gap: 6px; align-items: center; padding: 9px 0;
+    border-top: 1px solid rgba(255,255,255,.08); font-size: var(--m-body); color: #f1f5f9; }
+  .m-gc-f.uno { grid-template-columns: minmax(0, 1fr) 48px; }
+  .m-gc-f > b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-gc-f > span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #a9bacd; }
+  .m-gc-f > span.v { color: #fff; font-weight: 800; }
+  .m-gc-f > span.o { color: #fca5a5; font-weight: 800; }
+  .m-gc-f.h { padding: 2px 0 6px; border-top: 0; font-size: var(--m-meta); letter-spacing: .08em; text-transform: uppercase; }
+  .m-gc-f.h > b, .m-gc-f.h > span { color: #94a3b8; font-weight: 800; }
+  .m-gc-ya { color: #6ee7b7; }
+  /* Las hojas (.m-sheet, 9500) van debajo del marco del escáner (99999):
+   * las que abre el conteo, encima de él. */
+  .m-sheet.m-gc-encima { z-index: 100000; }
+  #scOverlay .m-gc-mas { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50% !important;
+    color: #04121f; background: #34d399; border: 0; font-size: var(--m-title); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .m-gc-cab { padding-top: 12px; }
+  .m-gc-red { font-size: var(--m-small); line-height: 1.4; color: #fcd34d; margin-bottom: 10px; }
+  .m-gc-red:empty { display: none; }
+  /* La orden (fase 3): las piezas son las de Orders; de aquí, los dos
+   * botones de PDF y marcar, y la unidad junto al −/+ (donde el bar pone
+   * el dinero: aquí no manda, así que no va en blanco). */
+  .m-gc-pdf { display: flex; gap: 8px; margin-top: 14px; }
+  body.m-shell #mScreens .m-gc-pdf button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 8px;
+    border-radius: 12px !important; border: 1px solid rgba(125,211,252,.35); background: rgba(125,211,252,.1); color: #bae6fd; font-size: var(--m-small); font-weight: 700; }
+  body.m-shell #mScreens .m-gc-pdf button:disabled { opacity: .55; }
+  .m-ord-l-t.m-gc-u { font-size: var(--m-small); font-weight: 700; color: #a9bacd; }
+  /* Lo que se usa (fase 4): cuatro cifras por renglón, las barras por
+   * semana, y en el teclado lo que entró. */
+  .m-gc-f.cuatro { grid-template-columns: minmax(0, 1fr) 36px 34px 36px 42px; }
+  .m-gc-f > span.p { color: #a7f3d0; }
+  .m-gc-f > span.u { color: #7dd3fc; font-weight: 800; }
+  .m-gc-nt { margin: 10px 2px 0; font-size: var(--m-small); line-height: 1.45; color: #a9bacd; }
+  .m-gc-mini { margin: 14px 0 0; }
+  .m-gc-mini b { font-size: var(--m-title); line-height: 1.25; }
+  .m-gc-verus { margin-top: 8px; }
+  #mScreens .m-gc-us { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .m-gc-us > span:first-child { min-width: 0; text-align: left; }
+  .m-gc-us b, .m-gc-us small { display: block; }
+  .m-gc-us > span:first-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-gc-us small { margin-top: 3px; }
+  .m-gc-us em, .m-gc-wk.up b { color: #6ee7b7; font-style: normal; }
+  .m-gc-wk { flex: none; text-align: right; font-size: var(--m-small); color: #a9bacd; }
+  .m-gc-wk b { font-size: var(--m-figure); line-height: 1.1; font-weight: 800; color: #fff; }
+  .m-gc-sube { color: #a7f3d0; background: rgba(110,231,183,.1); }
+  .m-gc-bar { display: flex; gap: 10px; align-items: flex-end; height: 128px; margin-top: 14px; }
+  .m-gc-bar > div { flex: 1; max-width: 72px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+  .m-gc-bar b { color: #fff; font-size: var(--m-body); }
+  .m-gc-bar i { width: 100%; border-radius: 5px 5px 2px 2px; background: #93b0cc; opacity: .55; }
+  .m-gc-bar i.on { background: #34d399; opacity: 1; }
+  .m-gc-bar small { font-size: var(--m-meta); color: #a9bacd; white-space: nowrap; }
+  .m-gc-in { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 2px 12px; text-align: left; font-size: var(--m-body); font-weight: 700; color: #e2e8f0; }
+  .m-gc-in small { display: block; margin-top: 2px; font-size: var(--m-small); font-weight: 600; line-height: 1.35; color: #7dd3fc; }
+  .m-gc-in small.mal { color: #fcd34d; }
+  .m-gc-st { display: flex; align-items: center; gap: 4px; flex: none; }
+  .m-gc-st b { min-width: 34px; text-align: center; font-size: var(--m-title); color: #fff; }
+  body.m-shell #mSheet .m-gc-st button { width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50% !important; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; font-size: var(--m-title); line-height: 1; }
+  body.m-shell #mSheet .m-gc-st button:disabled { opacity: .35; }
+  .m-gc-ya2 { margin: 0 2px 12px; font-size: var(--m-small); line-height: 1.45; color: #a9bacd; }
 }
 
 /* El destello del aviso de conteos (.m-ord-ct-luz, arriba): fuera del @media

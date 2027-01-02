@@ -123,7 +123,8 @@ function montar(o) {
   w.BarStockAlta.empezado = async () => true;
   const guardados = [];
   w.BarStockAlta.leerOtras = async () => o.otrasFalla ? Promise.reject(new Error('locations answered 500')) : [
-    { item_name: 'Aperol', vendor: 'SOUTHERN', value: 24, category: 'Liqueur', bottle_size_ml: 750, _loc: 'The Crown Tavern' }];
+    { item_name: 'Aperol', vendor: 'SOUTHERN', value: 24, category: 'Liqueur', bottle_size_ml: 750, _loc: 'The Crown Tavern' }].concat(o.otras || []);
+  w.BarStockAlta.leerFacturas = async () => o.facFalla ? Promise.reject(new Error('marginedge answered 500')) : new Map(o.fac || []);
   // El guardado de verdad (alta.guardarUno → guardarCampos, un PATCH por
   // producto; el código, por BarStockItemEdit.renombrar): se mira qué sale.
   w.BarStockInventoryCloud = { fetchLocationId: async () => 'loc-1' };
@@ -182,7 +183,7 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     await listo();
     const Z = () => D.querySelector('.m-alta');
     prueba('la banda: Products, el paso y cuántos listos', banda.some(b => /^Products \| Step 2 of 7 · 1 of 3 ready$/.test(b)), banda.slice(-2).join(' / '));
-    prueba('directo al primero al que le falta algo, sin lista', /1 of 2 missing something/.test(txt(Z())) && txt(Z().querySelector('.m-altp-nm')) === 'Aperol' && !Z().querySelector('.m-alta-f'));
+    prueba('directo al primero al que le falta algo, sin lista', /Product 1 of 2 to finish/.test(txt(Z())) && txt(Z().querySelector('.m-altp-nm')) === 'Aperol' && !Z().querySelector('.m-alta-f'));
     prueba('lo que le falta, en ámbar; lo que tiene, no', [...Z().querySelectorAll('.m-altp-lb.am')].map(txt).join(',') === 'PRICE,CATEGORY,BOTTLE', [...Z().querySelectorAll('.m-altp-lb.am')].map(txt).join(','));
     prueba('lo propuesto, con su "Use" y de dónde sale', /like Crown/.test(txt(Z())) && !!Z().querySelector('[data-pusa="value"]') && /Use \$24\.00/.test(txt(Z())) && !Z().querySelector('[data-pusa="vendor"]'));
     Z().querySelector('[data-pusa="value"]').click();
@@ -197,7 +198,7 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     prueba('sin nada que le falte, sigue en su sitio (no salta)', txt(Z().querySelector('.m-altp-nm')) === 'Aperol' && !Z().querySelector('.m-altp-lb.am'));
     D.getElementById('maGo').click();
     await listo();
-    prueba('Next › lleva al siguiente que faltaba', txt(Z().querySelector('.m-altp-nm')) === 'Jameson' && /2 of 2 missing something/.test(txt(Z())) && txt(D.getElementById('maGo')) === 'Done');
+    prueba('Next › lleva al siguiente que faltaba', txt(Z().querySelector('.m-altp-nm')) === 'Jameson' && /Product 2 of 2 to finish/.test(txt(Z())) && txt(D.getElementById('maGo')) === 'Done');
     const c = D.getElementById('mapCode'); c.value = 'STN 10442'; c.dispatchEvent(new w.Event('change'));
     await listo();
     prueba('el código, por la función de renombrar', JSON.stringify(guardados.at(-1)) === JSON.stringify(['codigo', 'Jameson', 'STN 10442']));
@@ -210,6 +211,30 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
     D.getElementById('maGo').click();
     await listo();
     prueba('Back to Setup vuelve a la lista de pasos', !!fila(D, 1) && banda.at(-1).startsWith('Setup Jockey'));
+  }
+ grupo('3a. El código también se propone (Axel, 2027-01-01: "No sugiere los codigos. Y deberia")');
+  {
+    const V = (n) => P(n, { code: '', vendor: 'UNKNOWN', value: 0, category: '', bottleSizeMl: null });
+    const { w, D, guardados } = montar({ master: [V('Absolut Citron Vodka'), V('Eagle Rare Bourbon'), P('Nada', { code: '' })],
+      otras: [{ item_name: 'Absolut Citron Vodka', code: '8000', vendor: 'LOOP', value: 24.99, category: 'Vodka', bottle_size_ml: 750, _loc: 'The Crown Tavern' }],
+      fac: [['EAGLE RARE BOURBON', [{ c: '6017', mia: true, plcb: true, n: 2, ult: '2026-12-01' }]]] });
+    w.normalizeName = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    w.inferVendor = (c) => /^\d+$/.test(c) ? 'LOOP' : 'UNKNOWN';
+    await listo(); fila(D, 2).click(); await listo();
+    const Z = () => D.querySelector('.m-alta'), cod = () => Z().querySelector('[data-pusa="code"]');
+    prueba('sale "Use 8000" bajo Code', !!cod() && txt(cod()) === 'Use 8000' && cod().classList.contains('sug'), txt(Z()));
+    prueba('tocarlo guarda el código, por su función', (cod().click(), await listo(), JSON.stringify(guardados[0]) === '["codigo","Absolut Citron Vodka","8000"]'), JSON.stringify(guardados));
+    prueba('…y ya no se propone', !cod() && D.getElementById('mapCode').value === '8000');
+    D.getElementById('maGo').click(); await listo();
+    prueba('el de la factura dice de dónde sale, y propone LOOP', txt(cod()) === 'Use 6017' && /from your invoices/.test(txt(Z())) && /Use LOOP/.test(txt(Z())), txt(Z()));
+    guardados.length = 0;
+    Z().querySelector('[data-p="usar"]').click(); await listo();
+    prueba('"Use the suggestions" se lleva también el código', guardados[0] && guardados[0][0] === 'codigo' && guardados[0][2] === '6017' && guardados.slice(1).some(g => /"vendor":"LOOP"/.test(g[2])), JSON.stringify(guardados));
+    D.getElementById('maGo').click(); await listo();
+    prueba('sin nada que proponer, no sale', !cod());
+    const f = montar({ facFalla: true, master: [V('X')] });
+    await listo(); fila(f.D, 2).click(); await listo();
+    prueba('si las facturas no se leen, lo dice', /Could not read the invoices for the codes/.test(txt(f.D.querySelector('.m-alta'))));
   }
   grupo('3b. Previous y quitar el vendor (Axel, 2026-12-12: "botón previous por si cometimos un error en el anterior" y dejar un producto sin proveedor)');
   {
@@ -226,7 +251,7 @@ const fila = (D, n) => [...D.querySelectorAll('.m-alta .m-alta-f')].find(f => tx
       && /Previous/.test(ant().getAttribute('aria-label') || '') && !!ant().querySelector('.ti-chevron-left'));
     ant().click();
     await listo();
-    prueba('Previous vuelve al anterior, aunque ya esté listo', txt(Z().querySelector('.m-altp-nm')) === 'Aperol' && /1 of 2 missing something/.test(txt(Z())) && !ant());
+    prueba('Previous vuelve al anterior, aunque ya esté listo', txt(Z().querySelector('.m-altp-nm')) === 'Aperol' && /Product 1 of 2 to finish/.test(txt(Z())) && !ant());
     prueba('el vendor puesto se ve elegido', !!Z().querySelector('[data-pv="SOUTHERN"].on'));
     Z().querySelector('[data-pv="SOUTHERN"]').click();
     await listo();

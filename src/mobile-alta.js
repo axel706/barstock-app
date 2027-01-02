@@ -599,6 +599,9 @@
     const p = _p;
     A().leerOtras().then(o => { p.idx = A().indice(o); }).catch(e => { p.idx = new Map(); p.idxError = String((e && e.message) || e); })
       .then(() => { if (_p === p) pintar(); });
+    // Los números de LOOP de las facturas, para proponer el código.
+    A().leerFacturas().then(f => { p.fac = f; }).catch(e => { p.facError = String((e && e.message) || e); })
+      .then(() => { if (_p === p) pintar(); });
     Promise.all([window.BarStockVendorMappingCloud.listMappings(), window.BarStockVendorDefaults.getAllDefaults()])
       .then(([m, d]) => { p.vend = A().vendores(m, d); }).catch(() => { p.vend = null; })
       .then(() => { if (_p === p) pintar(); });
@@ -611,7 +614,7 @@
   }
   const chip = (attr, v, texto, on) => `<button type="button" class="m-altp-ch${on ? ' on' : ''}" ${attr}="${esc(v)}">${esc(texto)}</button>`;
   function tarjetaP(r) {
-    const { sug, de } = A().sugerencias(r, _p.idx);
+    const { sug, de, deCodigo } = A().sugerencias(r, _p.idx, _p.fac);
     const falta = A().faltan(r);
     const lb = (k, t) => `<div class="m-altp-lb${falta.includes(k) ? ' am' : ''}">${t}</div>`;
     const usa = (k, t) => sug[k] != null ? `<button type="button" class="m-altp-ch sug" data-pusa="${k}">Use ${esc(t)}</button>` : '';
@@ -624,7 +627,7 @@
         ${de.length ? `<div class="gr">like ${esc(de.map(x => corto(x)).join(', '))}</div>` : ''}
         ${hay > 1 ? '<button type="button" class="m-altp-todo" data-p="usar">Use the suggestions</button>' : ''}
         ${lb('suggested', 'PAR')}${parP(r)}
-        ${lb('code', 'CODE')}<input class="m-altp-in" id="mapCode" value="${esc(r.code || '')}" placeholder="Code" autocomplete="off" autocapitalize="characters">
+        ${lb('code', 'CODE')}<input class="m-altp-in" id="mapCode" value="${esc(r.code || '')}" placeholder="Code" autocomplete="off" autocapitalize="characters">${sug.code ? `<div class="m-altp-chs">${usa('code', sug.code)}${deCodigo ? `<span class="gr" style="align-self:center">${esc(deCodigo)}</span>` : ''}</div>` : ''}
         ${lb('vendor', 'VENDOR')}<div class="m-altp-chs">${vs.map(v => chip('data-pv', v, v, v === r.vendor)).join('')}${usa('vendor', sug.vendor)}</div>
         ${lb('value', 'PRICE')}<input class="m-altp-in" id="mapPrecio" inputmode="decimal" value="${r.value ? esc(r.value) : ''}" placeholder="$0.00" autocomplete="off"><div class="m-altp-chs">${usa('value', '$' + Number(sug.value || 0).toFixed(2))}</div>
         ${lb('category', 'CATEGORY')}<div class="m-altp-chs">${cats.map(c => chip('data-pc', c, c, c === r.category)).join('')}${usa('category', sug.category)}</div>
@@ -700,7 +703,7 @@
     }
     const r = filaDe(cola[p.i]);
     _el.innerHTML = `
-      <p class="m-alta-exp">${p.i + 1} of ${cola.length} missing something${p.idxError ? ` · <span class="am">Could not read your other locations: ${esc(p.idxError)}</span>` : ''}</p>
+      <p class="m-alta-exp">Product ${p.i + 1} of ${cola.length} to finish${p.idxError ? ` · <span class="am">Could not read your other locations: ${esc(p.idxError)}</span>` : ''}${p.facError ? ` · <span class="am">Could not read the invoices for the codes: ${esc(p.facError)}</span>` : ''}</p>
       ${err}
       ${tarjetaP(r)}
       <button type="button" class="m-alta-link" data-p="mas">+ Add more names</button>
@@ -730,8 +733,8 @@
     if (d.p === 'cancelar') { p.pegar = false; return pintar(); }
     if (d.p === 'anadir') return anadirP();
     if (!r) return;
-    if (d.p === 'usar') { const { sug } = A().sugerencias(r, p.idx); return enFilaP(() => A().guardarCampos(r, sug)); }
-    if (d.pusa) { const { sug } = A().sugerencias(r, p.idx); return enFilaP(() => A().guardarCampos(r, { [d.pusa]: sug[d.pusa] })); }
+    if (d.p === 'usar') { const { sug } = A().sugerencias(r, p.idx, p.fac); return enFilaP(() => A().usar(r, sug)); }
+    if (d.pusa) { const { sug } = A().sugerencias(r, p.idx, p.fac); return enFilaP(() => A().usar(r, { [d.pusa]: sug[d.pusa] })); }
     // Tocar otra vez el vendor elegido lo quita (Axel, 2026-12-12: si se
     // marca LOOP por error, sólo se podía cambiar por otro, nunca dejarlo
     // sin vendor). Sin vendor se guarda como siempre: UNKNOWN, y el

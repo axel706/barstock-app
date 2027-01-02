@@ -1080,7 +1080,9 @@
       const txs = tarjetaTransfers();
       if (txs) poner('transfer', 'Transfers', txs);
     }
-    REPORTES.forEach(x => poner('rep-' + x.sec, x.t, reporte(x)));
+    // Con Orders apagado en la locación (orders-switch.js), sin Pour·IQ.
+    const OS = window.BarStockOrdersSwitch;
+    REPORTES.filter(x => x.sec !== 'pourIq' || !(OS && OS.apagado())).forEach(x => poner('rep-' + x.sec, x.t, reporte(x)));
 
     const ocultas = new Set(_pref.ocultas);
     const ordenadas = ordenar(items);
@@ -1089,7 +1091,8 @@
     // Un reporte escondido guarda sus cifras en una caja que no se ve:
     // sus elementos son de focus-stats y no se pueden perder.
     const guarda = escondidas.filter(it => /^rep-/.test(it.clave))
-      .map(it => `<div data-rep="${esc(it.clave.slice(4))}"></div>`).join('');
+      .map(it => `<div data-rep="${esc(it.clave.slice(4))}"></div>`).join('') +
+      (OS && OS.apagado() ? '<div data-rep="pourIq"></div>' : '');
 
     _host.classList.toggle('dkh-editando', _editando);
     _host.innerHTML = `

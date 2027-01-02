@@ -2080,7 +2080,12 @@
   // queda con lo que viene, To buy y Open; Sent e Invoices (lo pedido y
   // lo pagado) se van.
   const veOrdenes = () => { const g = window.BarStockGuest; return !g || !g.puede || g.puede('ver_ordenes'); };
-  const permitida = (id) => veOrdenes() || (id !== 'sent' && id !== 'inv');
+  // Con Orders apagado en la locación (orders-switch.js; Axel, 2027-01-01)
+  // no se pide desde la app: queda sólo Invoices, lo que llegó, y la
+  // pestaña se llama así.
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
+  const permitida = (id) => (sinOrders() ? id === 'inv' : veOrdenes() || (id !== 'sent' && id !== 'inv'));
+  const raiz = () => (sinOrders() ? 'inv' : 'open');
   const secciones = () => (hayToBuy() ? [{ id: 'buy', n: 'To buy' }].concat(SECCIONES) : SECCIONES)
     .filter(x => permitida(x.id));
 
@@ -2167,7 +2172,10 @@
     const nSin = (I() && I().resumen && (I().resumen() || {}).sueltas) || 0;
     const nBuy = hayToBuy() ? (TB().cuantos() || 0) : 0;
 
-    peg.innerHTML =
+    // Con Orders apagado queda una sola sección y la banda ya la nombra:
+    // sin pestañas. Con Orders encendido salen siempre, aunque sea sólo
+    // Open (quien no ve facturas).
+    peg.innerHTML = sinOrders() ? '' :
       '<div class="m-seg" id="moSeg">' +
         secciones().map(x => {
           // El contador solo donde significa algo: proveedores con
@@ -2198,7 +2206,7 @@
         pintar(host);
       };
     });
-    acoplar('Orders');
+    acoplar(sinOrders() ? 'Invoices' : 'Orders');
     return cuerpo;
   }
 
@@ -2281,7 +2289,7 @@
     // To buy sin nada que comprar ya no tiene pestaña: a Open.
     if (_sec === 'buy' && !hayToBuy() && TB() && TB().cuantos() !== null) _sec = 'open';
     // Sent o Invoices sin permiso (un enlace, la campana): a Open.
-    if (!permitida(_sec)) _sec = 'open';
+    if (!permitida(_sec)) _sec = raiz();
     const cuerpo = _esc ? host : marco(host);
     try { pintarSeccion(cuerpo); }
     finally { if (_esc && _esc.alCambiar) _esc.alCambiar({ sec: _sec, vendor: _vendor, revisar: _revisar }); }
@@ -2358,7 +2366,7 @@
   // sin saber que viven dentro de Orders. Antes se hacía con
   // `BarStockMobile.ir('invoices')`, que ya no existe como pantalla.
   function abrirSeccion(id) {
-    _secPedida = (id === 'sent' || id === 'inv' || id === 'buy') && permitida(id) ? id : 'open';
+    _secPedida = (id === 'sent' || id === 'inv' || id === 'buy') && permitida(id) ? id : raiz();
     if (window.BarStockMobile) window.BarStockMobile.ir('orders');
   }
 
@@ -2394,7 +2402,7 @@
   function montarBorrador() {
     const b = _borrador;
     _borrador = null;
-    if (!b) return false;
+    if (!b || sinOrders()) return false;
     salirRevision();
     _sec = 'open';
     _vendor = b.nombre;
@@ -2433,11 +2441,24 @@
     salirDelBoton
   };
 
+  // La pestaña. Sin órdenes y sin permiso para ver facturas no queda nada
+  // dentro: entonces no sale.
+  const comoSeLlama = () => (sinOrders()
+    ? { icon: 'ti-file-invoice', dibujo: 'invoices', label: 'Invoices', tab: veOrdenes() }
+    : { icon: 'ti-shopping-cart', dibujo: 'orders', label: 'Orders', tab: true });
+
   function registrar() {
     if (!window.BarStockMobile) return;
-    window.BarStockMobile.register({
-      id: 'orders', icon: 'ti-shopping-cart', label: 'Orders',
-      tab: true, orden: 40,
+    const S = window.BarStockOrdersSwitch;
+    if (S && S.alCambiar) S.alCambiar(() => {
+      const M = window.BarStockMobile, h = pantalla();
+      if (M.ajustar) M.ajustar('orders', comoSeLlama());
+      if (_esc) return;
+      salirRevision(); _vendor = null; _sec = raiz();
+      if (h && h.classList.contains('on')) pintar(h);
+    });
+    window.BarStockMobile.register(Object.assign({
+      id: 'orders', orden: 40,
       mount: pintar,
       // Repinta donde estés: si estás dentro de LOOP y alguien cambia
       // una cantidad en el ordenador, cambia la cifra, no la pantalla.
@@ -2494,7 +2515,7 @@
         //
         // Salvo que el Home haya pedido un proveedor concreto: eso es
         // una petición explícita y manda.
-        _sec = _secPedida || 'open';
+        _sec = _secPedida || raiz();
         _secPedida = null;
         // La lista se vuelve a leer al entrar: otro manager pudo añadir
         // algo. Si cambia la cifra, la pestaña aparece (o se va) sola.
@@ -2510,7 +2531,7 @@
         salirRevision();
         pintar(host);
       }
-    });
+    }, comoSeLlama()));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);

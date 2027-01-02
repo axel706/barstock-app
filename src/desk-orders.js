@@ -264,6 +264,7 @@
     });
   }
   function abrirQuick() {
+    if (sinOrders()) return;
     // Sin desk-quick.js (no cargó), el diálogo de antes: mejor que una
     // vista vacía.
     if (!DQ()) { const Q = window.BarStockQuickOrder; if (Q && Q.openModal) Q.openModal(); return; }
@@ -276,6 +277,7 @@
     const det = _caja.querySelector('#dkoDet');
     if (_otra) { _otra = null; _caja.classList.remove('dko-revisando'); if (MO() && MO().cerrarEscritorio) MO().cerrarEscritorio(); }
     if (_vista === 'buy' && !hayBuy()) _vista = 'open';
+    if (sinOrders()) _vista = 'inv';
     _caja.dataset.vista = _vista;
     if (!enBuy() && DT() && DT().abierto()) DT().cerrar();
     // To buy (desk-tobuy.js): como Q-O, con la lista a la izquierda.
@@ -364,7 +366,7 @@
     if (det && det.getBoundingClientRect && det.getBoundingClientRect().top < 0 && window.scrollTo) window.scrollTo(0, 0);
   }
   function verVista(v) {
-    if (!permitida(v)) v = 'open';
+    if (!permitida(v)) v = raiz();
     if (v === _vista) return;
     _vista = v;
     montarModulo();
@@ -375,21 +377,21 @@
   // History de la barra lateral abre esta vista (desk-shell.ir): se pone
   // antes de abrir la sección, para que entre ya en Sent.
   function verSent() {
-    _vista = 'sent';
+    _vista = sinOrders() ? 'inv' : 'sent';
     if (_caja && abierta()) montarModulo();
   }
   // Cualquier vista desde la barra lateral (desk-shell): se pone antes de
   // abrir la sección. To buy sin nada en la lista no existe: Open.
   function ver(v) {
     if (v === 'buy' && !hayBuy()) v = 'open';
-    if (!permitida(v)) v = 'open';
+    if (!permitida(v)) v = raiz();
     if (_otra) salirOtra();
     _vista = v;
     if (_caja && abierta()) montarModulo();
   }
   function verOpen() {
-    if (_vista === 'open') return;
-    _vista = 'open';
+    if (_vista === raiz()) return;
+    _vista = raiz();
     if (_caja && abierta()) montarModulo();
   }
 
@@ -403,7 +405,11 @@
   const VISTAS_TODAS = [['buy', 'To buy'], ['open', 'Open'], ['sent', 'Sent'], ['inv', 'Invoices']];
   // Sin "Orders and invoices" (lámina B, 2026-12-03): sin Sent ni Invoices.
   const veOrdenes = () => { const g = window.BarStockGuest; return !g || !g.puede || g.puede('ver_ordenes'); };
-  const permitida = (v) => veOrdenes() || (v !== 'sent' && v !== 'inv');
+  // Con Orders apagado en la locación (orders-switch.js), sólo Invoices, la
+  // misma regla que en el teléfono: una vista sola no necesita pestañas.
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
+  const permitida = (v) => (sinOrders() ? v === 'inv' : veOrdenes() || (v !== 'sent' && v !== 'inv'));
+  const raiz = () => (sinOrders() ? 'inv' : 'open');
   const vistasHoy = () => VISTAS_TODAS.filter(([k]) => (k !== 'buy' || hayBuy() || _vista === 'buy') && permitida(k));
   const CABECERA = {
     // Con un proveedor abierto, su nombre en el título (Axel, en la Mac:
@@ -413,6 +419,7 @@
     // de la lista; como el ‹ lleva al Home, el proveedor lleva a su orden).
     // Q-O: Quick order, corto para que quepa (Axel, 2026-11-26).
     titulo: () => (_otra ? _otra.titulo
+      : sinOrders() ? 'Invoices'
       : enQuick() ? (DQ().paso() === 2 && DQ().vendor()
         ? [{ t: 'Orders', miga: 'orders' }, { t: 'Q-O', miga: 'qo' }, DQ().vendor()]
         : [{ t: 'Orders', miga: 'orders' }, 'Q-O'])
@@ -423,6 +430,7 @@
     // su principio. Sólo el ‹ lleva al Home.
     alTitulo() { if (_otra) salirOtra(); if (_vista !== 'open') verVista('open'); if (window.scrollTo) window.scrollTo(0, 0); },
     vistas() {
+      if (sinOrders()) return '';
       const n = Object.assign({}, MO() && MO().cuentas ? MO().cuentas() : {});
       // Invoices: cuántas facturas tienen líneas sin botella, una vez
       // leídas (Invoices las lee al abrirse; la cuenta del teléfono es
@@ -569,6 +577,8 @@
     if (E && E.on) E.on('toBuyCounted', () => { if (abierta() && DH() && DH().refrescar) DH().refrescar('vendor'); });
     const D = DH();
     if (D && D.registrar) D.registrar('vendor', CABECERA);
+    const S = window.BarStockOrdersSwitch;
+    if (S && S.alCambiar) S.alCambiar(() => { _vista = raiz(); _vendor = null; if (abierta()) montarModulo(); });
   }
 
   if (document.getElementById('vendorSection')) montar();

@@ -62,6 +62,15 @@
     if (_montado) { pintarBarra(); entrada(); }
   }
 
+  // Cambiar cómo se llama una pestaña, o quitarla, sin volver a
+  // registrarla (Orders pasa a Invoices con el switch de la locación).
+  function ajustar(id, cambio) {
+    const p = _pant.get(id);
+    if (!p) return;
+    Object.assign(p, cambio);
+    if (_montado) pintarBarra();
+  }
+
   function tabs() {
     return Array.from(_pant.values())
       .filter(p => p.tab)
@@ -325,6 +334,10 @@
     orders:
       '<path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>' +
       '<path d="M5 17h-2v-11a1 1 0 0 1 1 -1h9v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5"/>',
+    invoices:
+      '<path d="M14 3v4a1 1 0 0 0 1 1h4"/>' +
+      '<path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>' +
+      '<path d="M9 7h1M9 13h6M13 17h2"/>',
     more:
       '<path d="M4 6h16M4 12h16M4 18h16"/>',
     scan:
@@ -359,7 +372,7 @@
       return `<button type="button" class="m-tab${on ? ' on' : ''}"
                       data-m="${esc(p.id)}" role="tab"
                       aria-selected="${on}" aria-label="${esc(etiqueta)}">
-                ${iconoSvg(p.id) || `<i class="ti ${esc(p.icon || 'ti-point')}" aria-hidden="true"></i>`}
+                ${iconoSvg(p.dibujo || p.id) || `<i class="ti ${esc(p.icon || 'ti-point')}" aria-hidden="true"></i>`}
                 <span class="m-tab-lab">${esc(etiqueta)}</span>
                 ${n ? '<span class="m-dot"></span>' : ''}
               </button>`;
@@ -1168,7 +1181,7 @@
   }
 
   window.BarStockMobile = {
-    register, ir, volver, recordar, dePaso, nombreAnterior, refrescarBadges, refrescarActiva,
+    register, ajustar, ir, volver, recordar, dePaso, nombreAnterior, refrescarBadges, refrescarActiva,
     esMovil, montado: () => _montado, activa: () => _activa,
     cabecera, alVolver, enBanda, alVolverBanda, salirBanda, alIrse, sinPestana,
     ANCHO

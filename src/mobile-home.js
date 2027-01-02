@@ -971,8 +971,8 @@
         { k: 'On hand', v: fecha ? 'stays as counted ' + fecha : 'stays as counted' },
         { k: 'Orders', v: 'everything opens again' },
         { k: 'Live', v: 'keeps counting' }
-      ],
-      nota: 'You can undo it until the first order goes out.',
+      ].filter(x => x.k !== 'Orders' || !sinOrders()),
+      nota: sinOrders() ? 'You can undo it.' : 'You can undo it until the first order goes out.',
       ok: 'Skip this week', cancelar: 'Not now'
     });
     if (!ok) return;
@@ -1220,6 +1220,8 @@
   // null cuando no se puede saber todavía: el Home se pinta antes de
   // que el inventario llegue, y un 0 ahí sería mentira.
   function lineasPendientes() {
+    // Con Orders apagado no se pide desde aquí: no hay cuenta que enseñar.
+    if (sinOrders()) return null;
     if (typeof window.getActiveVendors !== 'function' ||
         typeof window.getOrderRowsForVendor !== 'function') return null;
     let n = 0;
@@ -1628,8 +1630,13 @@
     // y el azul los usan también tarjetas que sólo enseñan.
     const t = [Object.assign(tarjetaCiclo(), { ciclo: true })];
 
+    // Con Orders apagado en la locación (orders-switch.js) no hay tarjeta
+    // de órdenes ni de "up to date", ni botón To buy.
+    const OSw = window.BarStockOrdersSwitch;
+    if (OSw) OSw.cargar();
+
     // 3 · Ordenes sin colocar, TODAS.
-    if (typeof window.getActiveVendors === 'function' &&
+    if (!sinOrders() && typeof window.getActiveVendors === 'function' &&
         typeof window.getOrderRowsForVendor === 'function' &&
         typeof window.computeOrderSubtotal === 'function') {
       const v = [];
@@ -1788,7 +1795,7 @@
         // SÓLO si hay algo: lleva a la pestaña To buy de Orders. Blanco
         // para que se vea sin competir con el rojo de "See them". La
         // cifra es la de mobile-to-buy.js, la misma de la pestaña.
-        btn2: nBuy > 0 ? 'To buy · ' + nBuy : '',
+        btn2: nBuy > 0 && !sinOrders() ? 'To buy · ' + nBuy : '',
         btn2Tono: 'blanco',
         go2: () => {
           const O = window.BarStockMobileOrders;
@@ -1851,6 +1858,13 @@
     const iFoco = t.findIndex(c => c && c.foco);
     if (iFoco > 0) t.unshift(t.splice(iFoco, 1)[0]);
 
+    // Groceries (groceries.js; Axel, 2027-01-01): al fondo, y segunda
+    // sólo los domingos desde las 4 PM. Va después de ordenar las del bar
+    // para no moverlas: "respeta jerarquía actual".
+    const GR = window.BarStockMobileGroceries;
+    const tg = GR && GR.tarjeta();
+    if (tg) window.BarStockGroceries.colocar(t, tg, { contado: tg.contado });
+
     // Un transfer que otra locación espera que confirmes va delante de
     // todo (Axel, 2026-11-18, lámina C: "imposible de pasar por alto").
     // Lo lee transfer-confirm.js; al llegar algo, repinta (alCambiar).
@@ -1898,9 +1912,10 @@
     const evs = (_evHome.eventos || []).filter(e => e.dia >= desde && e.dia < hasta);
     const inv = evs.reduce((s, e) => s + (Number(e.invitados) || 0), 0);
     const x = evs.length ? EP.extra({ locacion: _evHome.locacion, desde, hasta, eventos: evs }) : { estado: 'listo', productos: [] };
-    const nExtra = x.estado === 'listo' ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
+    // "Order extra" lleva a Orders: sin órdenes, los eventos se ven y ya.
+    const nExtra = x.estado === 'listo' && !sinOrders() ? x.productos.filter(p => Math.round(p.extra) >= 1).length : 0;
     // sinMedir: con alguno, no se sabe si la orden de siempre los cubre.
-    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo' && !(x.sinMedir || []).length, locacion: _evHome.locacion, desde, hasta, sinLeer: EP.sinLeer(_evHome, desde, hasta) };
+    return { estado: 'listo', eventos: evs, invitados: inv, nExtra, medido: x.estado === 'listo' && !sinOrders() && !(x.sinMedir || []).length, locacion: _evHome.locacion, desde, hasta, sinLeer: EP.sinLeer(_evHome, desde, hasta) };
   }
 
   function tarjetaEventos() {
@@ -2743,7 +2758,7 @@
       const bot = evs.reduce((t, e) => t + btl(e), 0);
       // Lo de más es de la SEMANA (por encima de una típica), no de un día.
       const x = EP.extra({ locacion: R.locacion, desde, hasta, eventos: semana });
-      const nExtra = x.estado === 'listo' ? x.productos.reduce((t, p) => t + (Math.round(p.extra) >= 1 ? Math.round(p.extra) : 0), 0) : 0;
+      const nExtra = x.estado === 'listo' && !sinOrders() ? x.productos.reduce((t, p) => t + (Math.round(p.extra) >= 1 ? Math.round(p.extra) : 0), 0) : 0;
       const rot = (d) => MES[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
       const etiqueta = rot(W.lunes) + ' – ' + (W.lunes.slice(5, 7) === W.fin.slice(5, 7) ? Number(W.fin.slice(8)) : rot(W.fin));
       // Las botellas son sólo de los que tienen cifras (Axel, 2026-12-26):
@@ -3243,6 +3258,11 @@
   function veOrdenes() {
     const g = window.BarStockGuest;
     return !g || !g.puede || g.puede('ver_ordenes');
+  }
+  // ¿Orders apagado en esta locación? (orders-switch.js)
+  function sinOrders() {
+    const S = window.BarStockOrdersSwitch;
+    return !!(S && S.apagado());
   }
   // ¿Ve esta persona dinero (permiso "Money")? Sin el armazón, sí.
   function veDinero() {
@@ -3800,6 +3820,12 @@
   // tarjetas). Todo con `onclick =`, que sustituye: atar dos veces no
   // dobla nada.
   function atarTarjetas(host, cards) {
+    // `abre`: tocar la tarjeta fuera de sus botones. Hoy, sólo Groceries
+    // (Axel, 2027-01-01); las del bar no lo llevan.
+    host.querySelectorAll('[data-hero]').forEach(a => {
+      const c = cards[Number(a.dataset.hero)];
+      a.onclick = c && c.abre ? () => c.abre() : null;
+    });
     host.querySelectorAll('[data-go]').forEach(b => {
       const c = cards[Number(b.dataset.go)];
       if (c && c.go) b.onclick = (ev) => { ev.stopPropagation(); c.go(); };
@@ -3898,6 +3924,10 @@
   // que lleguen el inventario y las ordenes, y sin esto se queda con los
   // huecos puestos hasta que cambias de pestaña y vuelves.
   if (window.BarStockTransferConfirm) window.BarStockTransferConfirm.alCambiar(() => refresh());
+  if (window.BarStockOrdersSwitch) window.BarStockOrdersSwitch.alCambiar(() => refresh());
+  if (window.BarStockGroceries) window.BarStockGroceries.alCambiar(() => refresh());
+  if (window.BarStockGroceriesCount) window.BarStockGroceriesCount.alCambiar(() => refresh());
+  if (window.BarStockGroceriesOrder) window.BarStockGroceriesOrder.alCambiar(() => refresh());
   function refresh() {
     const host = document.querySelector('.m-screen[data-screen="home"]');
     if (host && host.classList.contains('on')) render(host);

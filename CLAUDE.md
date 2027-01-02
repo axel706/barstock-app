@@ -117,9 +117,9 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~244 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~253 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
-HTML que se usa vive en `src/html/`. 48 hojas en `styles/`. Supabase se
+HTML que se usa vive en `src/html/`. 49 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
 sigue sirviendo: `test-index-cuentas` y `test-index-tiempo-real` congelan
 la cuenta de órdenes y el tiempo real, y `node tools/capturas.js
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 275 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 281 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -317,6 +317,106 @@ traspasos y unir dos repetidos (plan en los archivos del proyecto).
 Pruebas: `test-tamanos`, `test-contar-tamanos`.
 
 ---
+
+### Groceries: lo que no es alcohol (2027-01-01)
+
+Axel, para Will's & Bill's: la hoja de papel de café, jugos, latas y
+syrups, en la app pero "independiente del conteo de alcohol". **No es
+inventario del bar**: vive en `groceries_items` y `groceries_settings`
+(migración 070), `src/groceries.js` es el único que las lee y escribe, y
+ninguna pantalla del bar las mira (ni al revés); lo vigila
+`test-groceries`. Meterlo en `inventory_items` lo sacaría en órdenes, en
+el correo de la mañana y en el dinero del estante.
+
+El switch es de la LOCACIÓN, en Settings › Counting; encendido, sale su
+tarjeta en el Home: al fondo, y segunda sólo los domingos desde las 4 PM
+sin contar (`BarStockGroceries.lugar` y `colocar`; las del bar no se
+mueven entre ellas). Tocarla, o su Manage, abre la entrada de la sección;
+sus filas miden lo que las de More. La pantalla (`src/mobile-groceries.js`) es Inventory
+con otra lista y reutiliza sus clases E ids a propósito: el cristal y los
+permisos cuelgan de ellos. Un producto quitado queda con `active` en
+false. Una escritura que la base no aceptó contesta 200 y cero filas: eso
+es un fallo y se dice.
+
+Contar (fase 2): `src/groceries-count.js` (los datos) y
+`src/mobile-groceries-count.js` (la entrada, contar, cerrar y el conteo
+cerrado), en `groceries_counts` y `groceries_numbers` (071). Cada número
+se guarda PRIMERO en el teléfono y sube cuando hay señal; sólo cerrar la
+pide. Un conteo abierto por locación: otro teléfono sigue el mismo, y en
+un producto vale el último que se guardó. `qty` en null es "no se contó",
+que no es cero. Uno cerrado no cambia (lo niega la base). Usa el marco del
+escáner y el panel de cierre del bar con sus ids, pero crea los suyos y
+los quita al salir; `count-session` y `count-finish` no se enteran. La
+tarjeta vale siete días como la del bar (`BarStockHomeOrden.cicloAlDia`).
+Prueba: `test-groceries-conteo`.
+
+Ordenar (fase 3): `src/groceries-order.js` (los datos y el correo),
+`src/groceries-pdf.js` y `src/mobile-groceries-order.js`, en
+`groceries_orders` y `groceries_order_lines` (072). Una sola orden, a
+quien compra. La cantidad abre en lo que falta para el par; sin par, o sin
+contarlo nunca, se agrega a mano. Con la orden de ese conteo ya hecha, la
+siguiente abre vacía. Se guarda PRIMERO (borrador, líneas, colocada, con
+el mismo id) y después sale el correo, por el mismo `send-order` del bar;
+"Mark as ordered" la coloca sin correo y descargar el PDF no marca nada.
+Lo pedido no cambia (lo niega la base); `arrived` en null es "no se ha
+dicho". El correo que se recuerda es el de la última orden con
+`remember`. Un producto repetido lleva su grupo (`nombreDe`): "Coca Cola,
+cans". Prueba: `test-groceries-orden`.
+
+Eliminar (Axel, 2027-01-01): un conteo cerrado se apunta en
+`groceries_deleted_counts` (073) y una orden pasa a `removed`. Nada se
+borra ni cambia en la base. La orden de un conteo eliminado se queda.
+Todo lo que lea conteos pasa por `BarStockGroceriesCount.estado()`, que
+ya los deja fuera; en el teléfono se apartan también los ids recién
+eliminados, o una lectura en camino los devolvería.
+
+Lo que se usa (fase 4): `src/groceries-use.js` hace la cuenta y no guarda
+nada; `src/mobile-groceries-use.js` es la pantalla Usage. "conté 1, pedí
+4, siguiente conteo encontré 2, entonces sabe que usé 3": lo que había +
+lo que entró − lo que hay. Lo que entró se dice al contar y va en
+`groceries_arrivals` (074); sin decirlo, vale lo pedido. `uso` en null es
+"no se sabe" (se encontró de más, o estuvo vacío todo el tiempo) y nunca
+se cambia por cero. Una semana alta se aparta; con dos seguidas dice que
+va subiendo. La cantidad de la orden sigue abriendo en el par, y lo
+sugerido va debajo (`BarStockSugerido.juzgar`, el del bar). Sin Toast ni
+facturas. Prueba: `test-groceries-uso`.
+
+Todo Groceries es sólo del teléfono.
+
+---
+
+### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
+
+Axel: quien pide en The Jockey "se rehusa a usar la funcion de la app, asi
+que basicamente la quiere para inventario nada mas". **Encendido en todas**
+al estrenarlo: lo apaga él en Jockey. Plan completo en cinco fases; ésta
+es la 1 (el switch y la hoja). Las demás (la factura como llegada, el LIVE
+bajo cero, sin MarginEdge, el cron) no están hechas.
+
+- **La columna:** `location_settings.orders_enabled` (075, corrida con su
+  sí), `true` por defecto. Sin columna, sin fila o con la lectura rota es
+  ENCENDIDO: Crown no puede perder sus órdenes por un fallo de red.
+- **`src/orders-switch.js`** (`BarStockOrdersSwitch.apagado()`) es lo único
+  que se pregunta. La fila está en Settings › Orders and email (teléfono).
+  Guarda copia en el teléfono para que Orders no salga un instante al
+  abrir, y relee cada 5 minutos.
+- **Apagar ESCONDE, no apaga nada:** el uso, el par, Pour·IQ y el perfil
+  nocturno siguen aprendiendo, para encenderlo un día con el historial
+  hecho. Orders pasa a ser Invoices. `lib/push-cron.js` no manda el aviso
+  de día de orden.
+- **`guest.js` `puede('ordenes')`** dice que no con el switch apagado. Lo
+  que no es una orden del bar (Transfers, Groceries, el candado del
+  bartender) pregunta por `dePersona()`, que no mira el switch. Una
+  función nueva de pedir usa `puede('ordenes')`; una que no, `dePersona`.
+- **`styles/orders-off.css`** sólo esconde, con `html.bs-orders-off`. No se
+  usa `bs-sin-ordenes` porque también esconde la orden de Groceries.
+- **`src/order-sheet.js`**, la hoja: Inventory (y al cerrar el conteo, y en
+  el ciclo), sólo con Orders apagado y el ciclo en `done`. Sale TODO el
+  inventario, también lo contado en cero: lo que no está no se pide. El
+  número es el on hand del conteo, nunca el LIVE, y la fecha es la del
+  último conteo que cerró una semana (`cycle_periods`), no la del ciclo,
+  que "Skip this week" mueve sin contar.
+- Pruebas: `test-orders-switch`, `test-order-sheet` (sin jsdom).
 
 ## Las trampas de CSS
 
@@ -2783,7 +2883,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 275 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 281 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin
@@ -4669,7 +4769,8 @@ TripleSeat, Jockey es 15362, con su hoja desde el 2026-12-12); (6) gente, opcion
 **Las cuentas ya están**, sin pantalla: `src/alta-locacion.js`
 (`BarStockAlta`). Sólo AÑADE (un insert de lo que no está por nombre;
 "Load master" reemplaza el inventario entero), on_hand y par a 0 (Axel:
-"empezar sin pares"), y **el código nunca se copia de otra locación**: el
+"empezar sin pares"), y **el código nunca se pone solo**: se propone desde
+el 2027-01-01 (abajo, "El código, propuesto"); el
 vendor sale del código con las reglas de ESTA locación (`inferVendor`);
 de las otras (Crown, Will's & Bill's, leídas paginadas y comprobadas
 contra el total) sólo se PROPONE vendor (sin código), precio, categoría y
@@ -4722,6 +4823,20 @@ letras del principio, que las reglas no reconocen, TODOS con el mismo
 vendor puesto a mano → propone la regla; uno distinto lo impide; "Yes"
 la añade a las de la locación (`replaceMappings`, sin perder las demás).
 Prueba: `test-alta-tabla`.
+
+**El código, propuesto** (Axel, 2027-01-01: "No sugiere los codigos. Y
+deberia"; `alta.codigoPara`). El código es del VENDOR: sólo se propone el
+del que está puesto o propuesto. Primero el de otra locación con el mismo
+nombre (dos distintos, ninguno; uno de letras, como se escriba aquí: ST →
+STN). Luego el número de las facturas (`alta.leerFacturas`): el código de
+artículo de PLCB y de Fine Wine ES el de LOOP con ceros delante (155 de 160
+enlazados de Crown y W&B), y el producto de MarginEdge tiene que llamarse
+igual. **PLCB factura lo de TODOS los vendors**: seis cifras o más son
+pedidos especiales de Southern, Breakthru y Wine Merchant, así que sin
+vendor sólo se propone uno de cuatro cifras o menos de PLCB, y con él LOOP.
+"Use" y "Use the suggestions" pasan por `alta.usar` (el código por su
+función y después lo demás). Jockey ese día: 52 de sus 133 sin código.
+Pruebas: `test-alta-locacion` (2b), `test-alta-telefono` (3a), `test-alta-tabla` (1b).
 
 **Paso 3, quién firma y los correos** (2026-12-02): lo mismo que Settings
 › Sender y Recipients. "Signed by" (nombre, título, correo y teléfono de

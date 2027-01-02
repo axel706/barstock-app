@@ -67,6 +67,7 @@
     const contado = st === 'done';
 
     const v = pendientes();
+    const S3 = window.BarStockOrdersSwitch, hoja = !!(S3 && S3.apagado());
 
     return [
       { n: 1, t: 'Cycle opened', s: fecha ? fecha : 'Not started', ok: abierto },
@@ -74,7 +75,9 @@
              s: contado ? master().length + ' items'
                         : hayConteo ? contados + ' so far' : 'With the scanner',
              ok: contado },
-      { n: 3, t: v.n ? v.n + (v.n === 1 ? ' vendor waiting' : ' vendors waiting')
+      // Sin órdenes en la app (orders-switch.js), lo que sigue es la hoja.
+      hoja ? { n: 3, t: 'Print the order sheet', s: contado ? 'In Inventory' : 'When the count is in', ok: false, azul: contado }
+      : { n: 3, t: v.n ? v.n + (v.n === 1 ? ' vendor waiting' : ' vendors waiting')
                      : 'Place the orders',
              s: v.n ? money(v.total) : 'When the count is in',
              ok: false, azul: !!v.n }

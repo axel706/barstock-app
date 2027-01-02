@@ -187,6 +187,9 @@
   // leídas). To buy no sale sin nada en la lista, como su pestaña.
   function cuentas() {
     if (!_lado) return;
+    // El switch de Orders (orders-switch.js): lo que se va de la barra lo
+    // esconde su clase (styles/orders-off.css). Aquí se lee, de vez en cuando.
+    if (window.BarStockOrdersSwitch) window.BarStockOrdersSwitch.cargar();
     const MO = window.BarStockMobileOrders;
     const MI = window.BarStockMobileInvoices;
     let n = {};
@@ -221,7 +224,10 @@
   }
 
   function ir(id0) {
-    const id = ALIAS[id0] || id0;
+    let id = ALIAS[id0] || id0;
+    // Sin órdenes en la app, todo lo de Orders es Invoices.
+    const S = window.BarStockOrdersSwitch;
+    if (S && S.apagado() && /^(vendor|ordBuy|ordOpen|ordSent)$/.test(id)) id = 'ordInv';
     const it = ITEMS.find(x => x.id === id);
     if (!it || it.pronto) return;
     if (id === 'home') {

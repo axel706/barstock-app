@@ -51,14 +51,15 @@ function montar(o) {
   const OTRAS = [
     { item_name: 'Jameson Irish Whiskey', vendor: 'SOUTHERN', value: 28.5, category: 'Whiskey & Bourbon', bottle_size_ml: 1000, bottle_shape: 'jameson' },
     { item_name: 'Fireball', vendor: 'BREAKTHRU', value: 15.99, category: 'Whiskey & Bourbon', bottle_size_ml: 750 },
-    { item_name: "Tito's Handmade Vodka", vendor: 'LOOP', value: 21.99, category: 'Vodka', bottle_size_ml: 1000 }
+    { item_name: "Tito's Handmade Vodka", vendor: 'LOOP', value: 21.99, category: 'Vodka', bottle_size_ml: 1000 },
+    { item_name: 'Absolut Citron Vodka', code: '8000', vendor: 'LOOP', value: 24.99, category: 'Vodka', bottle_size_ml: 750 }
   ];
   w.fetch = async (u, op) => {
     op = op || {};
     if (/count_sessions/.test(u)) return { ok: true, json: async () => [] };
     if (/\/locations\?/.test(u)) return { ok: true, json: async () => [{ id: 1, name: 'The Crown Tavern' }, { id: 4, name: 'The Jockey Tavern' }] };
     if (/vendor_code_mappings\?location_id=in/.test(u)) return { ok: true, json: async () => [] };
-    if (/inventory_items\?location_id=eq\.1&select/.test(u)) return { ok: true, headers: { get: () => '0-2/3' }, json: async () => OTRAS.map(x => Object.assign({}, x)) };
+    if (/inventory_items\?location_id=eq\.1&select/.test(u)) return { ok: true, headers: { get: () => '0-3/4' }, json: async () => OTRAS.map(x => Object.assign({}, x)) };
     if (op.method === 'PATCH') {
       if (o.patchFalla) return { ok: false, status: 400, text: async () => 'invalid input syntax' };
       ll.patch.push({ u: decodeURIComponent(u), b: JSON.parse(op.body) }); return { ok: true, text: async () => '' };
@@ -77,6 +78,7 @@ function montar(o) {
   w.hydrateVendorMappings = async () => {};
   w.render = () => { ll.render++; };
   w.localStorage.setItem('bs-alta-paso:The Jockey Tavern', '2');
+  w.eval(leer('src/rest-paginado.js'));
   w.eval(ALTA);
   w.eval(WZ);
   // El alta ya empezado (hay productos o códigos): aquí se prueban los
@@ -105,6 +107,18 @@ const listo = async (w) => { await espera(30); await w.BarStockDeskAlta._cola();
     prueba('el código pegado va al código y su vendor sale de las reglas de aquí (números → LOOP)', k && k.code === '10031' && k.vendor === 'LOOP', JSON.stringify(k));
     prueba('lo propuesto de otras locaciones NO se escribe al añadir (se propone en la tabla)', ll.post[0].find(x => x.item_name === 'Jameson Irish Whiskey').value === 0);
     prueba('y luego relee el inventario y enseña la tabla', ll.recargas === 1 && Z().querySelectorAll('.alt-f[data-n]').length === 4 && /Added 4 products/.test(txt(Z())), txt(Z()).slice(0, 200));
+  }
+
+  grupo('1b. El código también se propone (Axel, 2027-01-01)');
+  {
+    const { w, D, ll } = montar({ master: [{ item: 'Absolut Citron Vodka' }, { item: 'Otro' }] });
+    await listo(w);
+    const f = (n) => [...D.querySelectorAll('#alWz .alt-f[data-n]')].find(x => x.dataset.n === n), c = () => f('Absolut Citron Vodka').querySelector('[data-c="code"]');
+    prueba('en azul en su casilla, sin ponerlo', c().classList.contains('sug') && c().placeholder === '8000' && c().value === '' && !c().classList.contains('alz-vac'));
+    prueba('sin nada que proponer, "Code" en ámbar', f('Otro').querySelector('[data-c="code"]').placeholder === 'Code' && f('Otro').querySelector('[data-c="code"]').classList.contains('alz-vac'));
+    f('Absolut Citron Vodka').querySelector('[data-usar]').click();
+    await listo(w);
+    prueba('"Use" lo guarda por la función de renombrar, con lo demás', JSON.stringify(ll.renombres) === '[["Absolut Citron Vodka","8000"]]' && ll.patch.some(p => p.b.value === 24.99) && c().value === '8000', JSON.stringify(ll));
   }
 
   grupo('2. Lo propuesto, en azul y sólo en lo vacío');

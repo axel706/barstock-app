@@ -205,6 +205,7 @@
   // orden a la que va; abajo, la franja que lo dice en palabras. "1
   // unlinked" pasa a la franja: "1 line without a bottle". Sólo el
   // teléfono: el escritorio sigue con la de siempre.
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
   function ordenTel(f) {
     const atada = (_enlaceOrden && _enlaceOrden.porFactura.get(String(f.id))) || '';
     const r = _reparto && _reparto.porFactura ? _reparto.porFactura.get(String(f.id)) : null;
@@ -214,6 +215,9 @@
     if (atada) return { tipo: 'orden', orden: String(atada), tag: ['si', 'ti-link', nombre(ordenDe(atada))] };
     if (ps.length === 1) return { tipo: 'prod', orden: String(ps[0]), tag: ['prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ((ordenDe(ps[0]) || {}).po || 'an order')] };
     if (ps.length > 1) return { tipo: 'prod', tag: ['prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ps.length + ' orders'] };
+    // Sin órdenes en la app (orders-switch.js) "No order" es lo normal en
+    // todas: no se dice.
+    if (sinOrders()) return { tipo: 'sola', tag: null };
     if (_reparto) return { tipo: 'nada', tag: ['nada', 'ti-clock', 'No order'] };
     return { tipo: '', tag: null };
   }
@@ -232,6 +236,7 @@
     if (ot.tipo === 'fuera') return ['espera', 'ti-unlink', 'Counts on its own, not on an order'];
     if (ot.tipo === 'prod') return ['viene', 'ti-arrows-split-2', 'Bottles given to orders by product'];
     if (ot.tipo === 'nada') return ['espera', 'ti-clock', 'Not on an order yet'];
+    if (ot.tipo === 'sola') return ['bien', 'ti-circle-check', 'Every line has its bottle'];
     return ['espera', '', '\u00a0'];
   }
   function tarjetaTel(f, i) {
@@ -272,7 +277,7 @@
       const ps = (r && !r.enlace && r.porProducto) || [];
       if (ps.length === 1) { const o = ordenDe(ps[0]); html = et('prod', 'ti-arrows-split-2', 'By product \u00b7 ' + (o ? o.po || o.vendor : 'an order')); }
       else if (ps.length > 1) html = et('prod', 'ti-arrows-split-2', 'By product \u00b7 ' + ps.length + ' orders');
-      else html = et('nada', 'ti-clock', 'No order');
+      else if (!sinOrders()) html = et('nada', 'ti-clock', 'No order');
     }
     // En el teléfono todas las tarjetas miden lo mismo (Axel, 2026-12-19:
     // "el tamaño de las listas debe ser uniforme"): sin etiqueta, su
@@ -1031,6 +1036,9 @@
     const d = _enlaceOrden;
     if (!d) return '';
     const atada = d.porFactura.get(String(f.id)) || '';
+    // Sin órdenes en la app no hay a cuál enlazar; una de antes, que ya
+    // está en la suya, se sigue diciendo.
+    if (!atada && sinOrders()) return '';
 
     if (_eligiendoOrden) {
       const antes = _eligiendoOrden === 'antes';

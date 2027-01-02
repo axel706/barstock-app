@@ -65,6 +65,8 @@
       const D = DH();
       // Sin Export: las facturas no se exportan desde la app. Su hueco
       // queda vacío del mismo tamaño, para que lo de su derecha no se corra.
+      const S = window.BarStockOrdersSwitch;
+      if (S && S.apagado()) return [D.vacio(), D.vacio()];
       return [D.vacio(), D.boton({ acc: 'quick', icon: 'ti-bolt', label: 'Quick order', tono: 'verde' })];
     },
     extras() { return []; },

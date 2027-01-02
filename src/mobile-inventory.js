@@ -186,11 +186,13 @@
   // Sin proveedor, sin precio o sin par. La categoría NO cuenta: casi
   // ningún artículo la tiene, así que meterla aquí metería a todo el
   // mundo en la lista y la dejaría sin servir para nada.
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
   function faltas(r) {
     const f = [];
     if (!r.vendor || String(r.vendor).toUpperCase() === 'UNKNOWN') f.push('no vendor');
     if (!(num(r.value) > 0)) f.push('no price');
-    if (!(num(r.suggested) > 0)) f.push('no par');
+    // Sin órdenes en la app no hay pares que poner (orders-switch.js).
+    if (!sinOrders() && !(num(r.suggested) > 0)) f.push('no par');
     return f;
   }
 
@@ -379,7 +381,7 @@
                  'None of the bottles running out fits the search.')
         : _solo === 'fix'
           ? nada('circle-check', true, 'Nothing left to fix',
-                 'Every product has a vendor, a price and a par. Switch to Everything to see the rest.')
+                 'Every product has a vendor' + (sinOrders() ? ' and a price' : ', a price and a par') + '. Switch to Everything to see the rest.')
           : nada('search-off', false, 'Nothing matches',
                  'No product fits the filter and the search together.');
       return;
@@ -424,7 +426,7 @@
             </span>
           </span>
           <span class="m-inv-v">
-            <b style="color:${s.c}">${v ? '\u2248' + v.live.toFixed(1) : n2(r.onHand)}</b><i>/${num(r.suggested) > 0 ? n2(r.suggested) : '—'}</i>
+            <b style="color:${s.c}">${v ? '\u2248' + v.live.toFixed(1) : n2(r.onHand)}</b>${sinOrders() ? '' : `<i>/${num(r.suggested) > 0 ? n2(r.suggested) : '—'}</i>`}
           </span>
         </button>`;
     });
@@ -486,7 +488,24 @@
       // band-dock tiene que volver a medirlo.
       if (x) x.onclick = () => { _filtro = null; show(host); };
     }
+    pintarHoja(host);
   }
+
+  // La hoja para pedir a mano (order-sheet.js), encima de la lista: sólo
+  // con Orders apagado y un conteo cerrado. Sin eso, no ocupa sitio.
+  function pintarHoja(host) {
+    const c = host.querySelector('#miHoja'), HJ = window.BarStockOrderSheet;
+    if (!c) return;
+    const si = !!(HJ && HJ.disponible());
+    if (si === !!c.firstElementChild) return;
+    c.innerHTML = si ? '<button type="button" class="m-item" id="miHojaB"><i class="ti ti-printer" aria-hidden="true"></i>' +
+      '<span class="m-item-t"><span data-osh>Order sheet</span><small>The last count by vendor, to print and fill in by hand</small></span></button>' : '';
+    if (si) HJ.atar(c.querySelector('#miHojaB'));
+  }
+  if (window.BarStockOrdersSwitch) window.BarStockOrdersSwitch.alCambiar(() => {
+    const host = document.querySelector('.m-screen[data-screen="inventory"]');
+    if (host && host.querySelector('#miHoja')) { pintarCabecera(host); pintarLista(host); }
+  });
 
   // ── El cajón de filtros ──────────────────────────────────────────────
 
@@ -1042,12 +1061,14 @@
                                       data-nv="${esc(v)}">${esc(v)}</button>`).join('')}
         </div>
 
+        <div class="m-par-nuevo">
         <div class="m-sheet-t">Par <span class="m-opt">optional</span></div>
         <div class="m-step">
           <button type="button" id="mnLess" aria-label="Lower the par">&minus;</button>
           <input id="mnPar" type="number" inputmode="decimal" step="1" min="0"
                  value="0" aria-label="Par">
           <button type="button" id="mnMore" aria-label="Raise the par">+</button>
+        </div>
         </div>
 
         <div class="m-sheet-t">Unit price <span class="m-opt">optional</span></div>
@@ -1206,6 +1227,7 @@
       <div id="miFiltro"></div>
       </div>
 
+      <div id="miHoja"></div>
       <div id="miList"></div>
       </div>`;
 

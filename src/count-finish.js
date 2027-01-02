@@ -1059,6 +1059,10 @@
       // cierre se resume en tres números y el siguiente paso trae el
       // suyo, en vez de mandarte a buscarlo.
       const pedir = loPorPedir();
+      // Con Orders apagado en la locación (orders-switch.js) el paso que
+      // sigue no es la orden: es la hoja para pedir a mano.
+      const SW = window.BarStockOrdersSwitch, HJ = window.BarStockOrderSheet;
+      const conHoja = !!(SW && SW.apagado() && HJ);
 
       // Lo que se alejó del LIVE (opción C): los tres que más pesan a la
       // vista y "See all" que despliega el resto ahí mismo. Con lo que
@@ -1158,7 +1162,14 @@
              (Axel: "para el estado actual de la aplicación tiene cero
              utilidad"); las ventas llegan solas de Toast, así que el
              paso ya no lleva a ninguna parte. -->
-        ${pedir.n ? `
+        ${conHoja ? `
+          <div class="cf-next-card">
+            <div class="cf-next-k">Next</div>
+            <div class="cf-next-h">Print the order sheet</div>
+            <div class="cf-next-s">What you just counted, by vendor, with a blank box for each order. It stays in Inventory.</div>
+            <button class="cf-cta" id="cfHoja" type="button">Order sheet</button>
+          </div>`
+        : pedir.n ? `
           <div class="cf-next-card">
             <div class="cf-next-k">Next</div>
             <div class="cf-next-h">Check the order</div>
@@ -1177,7 +1188,7 @@
             <div class="cf-next-h">Nothing to order right now</div>
           </div>`}
 
-        <button class="cf-ghost" id="cfEnd" type="button">${pedir.n ? 'Not now' : 'Done'}</button>`;
+        <button class="cf-ghost" id="cfEnd" type="button">${pedir.n && !conHoja ? 'Not now' : 'Done'}</button>`;
 
       // bsOpenSection es la misma función que usan las pastillas del
       // encabezado: una sola forma de navegar, no una segunda inventada
@@ -1207,6 +1218,7 @@
         $('cfExMas').hidden = true;
         $('cfExMasS').hidden = true;
       });
+      if (conHoja) HJ.atar($('cfHoja'));
       al('cfEnd', () => close(false));
       al('cfGoOrder', () => { close(false); irA('vendor'); });
 

@@ -1,5 +1,61 @@
 [
   {
+    "build": "20270101-211500",
+    "items": [
+      "Setup suggests each product’s code, with its vendor",
+      "From your other locations or from the invoices"
+    ]
+  },
+  {
+    "build": "20270101-203900",
+    "items": [
+      "Settings: turn Orders off for a place that orders by hand",
+      "Inventory then has an order sheet to print, by vendor"
+    ]
+  },
+  {
+    "build": "20270101-181500",
+    "items": [
+      "Groceries: what you use each week, count to count",
+      "The order shows a suggestion next to your par"
+    ]
+  },
+  {
+    "build": "20270101-173500",
+    "items": [
+      "Groceries: delete a past count or an order",
+      "Tap twice, and it stops counting everywhere"
+    ]
+  },
+  {
+    "build": "20270101-172500",
+    "items": [
+      "Groceries: Manage on its Home card opens everything",
+      "Its options are the size of the ones in More"
+    ]
+  },
+  {
+    "build": "20270101-171500",
+    "items": [
+      "Groceries: order from the count, by email or PDF",
+      "Mark as ordered, and see past orders"
+    ]
+  },
+  {
+    "build": "20270101-165500",
+    "items": [
+      "Groceries: count the list, pause and close",
+      "It says what was not counted before closing"
+    ]
+  },
+  {
+    "build": "20270101-160202",
+    "items": [
+      "Groceries: a list apart from the bar, with pars",
+      "Turn it on in Settings, under Counting"
+    ]
+  },
+  {
     "build": "20261231-223400",
     "items": [
       "23 more shapes without the photo's light",
@@ -168,66 +224,6 @@
     "items": [
       "The default bottle is slimmer, with no brand on it",
       "It shows on every product without its own shape"
-    ]
-  },
-  {
-    "build": "20261230-133800",
-    "items": [
-      "Own bottle shapes: Triage Vodka, Blood Orange, Vanilla",
-      "Also Nino Ardevi Prosecco and Phillips Triple Sec",
-      "Pick them on the product, under Bottle"
-    ]
-  },
-  {
-    "build": "20261230-113000",
-    "items": [
-      "Settings › Background: “Own background” for all its phones",
-      "Eight solid colors, or any picture. White uses dark text",
-      "Turn it off and the one before comes back"
-    ]
-  },
-  {
-    "build": "20261230-102442",
-    "items": [
-      "Do we have: ask it questions, in English or Spanish",
-      "The Home search bar shows what you can ask it",
-      "Home: sync time by each logo, rounder search bars"
-    ]
-  },
-  {
-    "build": "20261228-233524",
-    "items": [
-      "Prices: fix a wrong invoice price once, it stays fixed",
-      "Good prices update together, wrong ones wait apart"
-    ]
-  },
-  {
-    "build": "20261228-222646",
-    "items": [
-      "Prices: a case on an invoice counts as its bottles",
-      "Triage no longer shows the case price as a bottle price"
-    ]
-  },
-  {
-    "build": "20261228-133827",
-    "items": [
-      "Orders: the vendor PDF shows the order number again",
-      "The number is also in the email subject and the JPG"
-    ]
-  },
-  {
-    "build": "20261228-125951",
-    "items": [
-      "Counts: export every pour test as a PDF",
-      "Every test is in it, with or without a result"
-    ]
-  },
-  {
-    "build": "20261228-112944",
-    "items": [
-      "Orders: add products from any vendor to any order",
-      "Each product is on one order only, never ordered twice",
-      "LOOP: Review lists the lines that are not in the CSV"
     ]
   }
 ]

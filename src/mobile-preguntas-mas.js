@@ -385,8 +385,13 @@
   const pide1 = (r) => (typeof window.getEffectiveOrder === 'function' ? num(window.getEffectiveOrder(r)) : num(r.toOrder));
   const aQuien = (r) => (typeof window.ordenaA === 'function' ? window.ordenaA(r) : String(r.vendor || '').toUpperCase());
   const colocada = (r) => typeof window.isRowPlaced === 'function' && !!window.isRowPlaced(r);
+  // Orders apagado en la locación (orders-switch.js): lo de pedir no se
+  // ofrece, y si se pregunta se dice por qué.
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
+  const apagadas = () => tar({ k: 'Orders', n: 'Orders are off at this restaurant', v: 'It orders by hand, with the order sheet in Inventory.' });
   const abrirOrden = (v) => () => { if (MO() && MO().abrirVendor) MO().abrirVendor(v); };
   function pedir(e, ctx) {
+    if (sinOrders()) return apagadas();
     if (!puede('ver_ordenes')) return sinOrdenes();
     const r = P().filaDe(e.producto), SU = window.BarStockSugerido;
     if (!r) return '';
@@ -412,6 +417,7 @@
       v: [esc(nota), d.total ? usa : 'What you have covers it. ' + usa, de.length ? 'Includes ' + esc(de.join(' and ')) + '.' : ''].filter(Boolean).join(' '), x: filas(lin), f: 'The same suggestion as in the order', a });
   }
   function pedirTodo(e) {
+    if (sinOrders()) return apagadas();
     if (!puede('ver_ordenes')) return sinOrdenes();
     const O = MO();
     if (!O || !O.listaResumen) return '';
@@ -839,9 +845,9 @@
   const PANTS = {
     prueba: ['the pour tests', 'ti-flask', () => !!SC(), () => abrirConteos()()], conteos: ['Counts', 'ti-clipboard-list', () => !!SC(), () => abrirConteos()()],
     costs: ['Costs', 'ti-receipt-2', () => !!(MC() && MC().puede()), () => MC().abrir()], trends: ['Trends', 'ti-trending-up', () => !!(window.BarStockMobileTrends && window.BarStockMobileTrends.hayDatos()), () => window.BarStockMobileTrends.abrir()],
-    transfers: ['Transfers', 'ti-arrows-exchange', () => !!(window.BarStockTransfers && window.BarStockTransfers.puede()), () => pantalla('transfers')()], pouriq: ['Pour·IQ', 'ti-brain', () => !!(window.BarStockMobilePourIq && window.BarStockMobilePourIq.puede()), () => pantalla('pouriq')()],
+    transfers: ['Transfers', 'ti-arrows-exchange', () => !!(window.BarStockTransfers && window.BarStockTransfers.puede()), () => pantalla('transfers')()], pouriq: ['Pour·IQ', 'ti-brain', () => !sinOrders() && !!(window.BarStockMobilePourIq && window.BarStockMobilePourIq.puede()), () => pantalla('pouriq')()],
     tripleseat: ['TripleSeat', 'ti-calendar', () => { const B = window.BarStockBarPackages; return !!(window.BarStockMobileTripleSeat && B && B.locacionDe && B.locacionDe(P().aqui())); }, () => window.BarStockMobileTripleSeat.abrir()],
-    sent: ['Sent', 'ti-send', () => puede('ver_ordenes'), () => MO().abrirSeccion('sent')], facturas: ['Invoices', 'ti-file-invoice', () => puede('ver_ordenes'), () => MO().abrirSeccion('inv')], orders: ['Orders', 'ti-shopping-cart', () => puede('ver_ordenes'), () => pantalla('orders')()],
+    sent: ['Sent', 'ti-send', () => puede('ver_ordenes') && !sinOrders(), () => MO().abrirSeccion('sent')], facturas: ['Invoices', 'ti-file-invoice', () => puede('ver_ordenes'), () => MO().abrirSeccion('inv')], orders: ['Orders', 'ti-shopping-cart', () => puede('ver_ordenes') && !sinOrders(), () => pantalla('orders')()],
     toast: ['Toast sales', 'ti-chart-bar', () => P().hayToast() && !!window.BarStockMobileSales, () => window.BarStockMobileSales.abrir({ atras: 0, dia: 'sem', vista: puede('ver_dinero') ? 'dinero' : 'botellas' })],
     running: ['Running out', 'ti-alert-triangle', () => !!window.BarStockRunningOutReview, () => window.BarStockRunningOutReview.abrir()], alerts: ['Alerts', 'ti-bell-ringing', () => true, () => pantalla('alerts')()],
     settings: ['Settings', 'ti-settings', () => puede('ver_ajustes'), () => pantalla('settings')()], quick: ['Quick order', 'ti-bolt', () => puede('ordenes'), () => pantalla('quick')()],
@@ -865,6 +871,7 @@
     if (!r) return '';
     if (e.hace === 'par') return tar({ k: 'Par', n: it, g: b1(r.suggested), u: 'is its par now', v: puede('editar_productos') ? 'You change it on its page' + (e.n !== null ? ': set it to <b>' + e.n + '</b> there.' : '.') : 'Changing it needs “Edit items” in your access.', a: ver(ctx, it) });
     if (e.hace === 'avisar') return tar({ k: 'Running low', n: it, g: quedan(r).replace(' left', ''), u: 'left', v: 'You report it on its page, with how many are left.', a: ver(ctx, it) });
+    if (sinOrders()) return apagadas();
     if (!puede('ordenes')) return tar({ k: 'Order', n: it, v: 'Making orders is not in your access.' });
     const v = aQuien(r), q = pide1(r), i = master().indexOf(r), mano = typeof window.supportsManualFinalOrder === 'function' && window.supportsManualFinalOrder(v) && typeof window.updateFinalOrder === 'function';
     if (_puestos.get(it) === q && q > 0) return tar({ k: 'Order', n: it, g: b1(q), u: 'in the ' + v + ' order', v: '<span class="s">Done.</span> Nothing is sent until you send the order.', a: [['Open the ' + v + ' order', abrirOrden(v)]] });
@@ -880,8 +887,8 @@
   // Sólo con lo que ya está leído: `si` no pide nada.
   const conCocteles = () => P().recetas().some(x => x.lineas.length);
   const PLANT = [
-    { t: 'How much {p} should I order?', i: 'ti-shopping-cart', al: 'cuanto cuanta cuantas debo pedir necesito need to', si: () => puede('ver_ordenes') && !!window.BarStockSugerido },
-    { t: 'What’s left to order?', i: 'ti-shopping-cart', al: 'que me falta pedir mandar por send do i need', si: () => puede('ver_ordenes') && !!MO() },
+    { t: 'How much {p} should I order?', i: 'ti-shopping-cart', al: 'cuanto cuanta cuantas debo pedir necesito need to', si: () => puede('ver_ordenes') && !sinOrders() && !!window.BarStockSugerido },
+    { t: 'What’s left to order?', i: 'ti-shopping-cart', al: 'que me falta pedir mandar por send do i need', si: () => puede('ver_ordenes') && !sinOrders() && !!MO() },
     { t: 'What sells the most?', i: 'ti-trophy', al: 'que se vende mas lo vendido top best seller which', si: () => P().hayToast() },
     { t: 'Which cocktail sells the most?', i: 'ti-glass-cocktail', al: 'que cual coctel trago se vende mas what top best drink', si: () => P().hayToast() && conCocteles() },
     { t: 'What came up short in the last count?', i: 'ti-clipboard-list', al: 'que salio corto en el ultimo conteo', si: () => !!CR() && !!CR().lista && P().hayToast() },

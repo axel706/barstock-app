@@ -149,6 +149,7 @@
   }
 
   // ── Lo de más, al final ──
+  const sinOrders = () => { const S = window.BarStockOrdersSwitch; return !!(S && S.apagado()); };
   function htmlPie(x) {
     if (x.estado !== 'listo') return '';
     const ps = x.productos.map(p => ({ p: p.producto, n: Math.round(p.extra) })).filter(p => p.n >= 1);
@@ -162,7 +163,7 @@
     return `<div class="m-trip-pie"><div class="k">On top of the usual order · the whole week</div>
       <div class="big">${ps.length} product${ps.length === 1 ? '' : 's'} · ${bot} bottle${bot === 1 ? '' : 's'}</div>
       <p class="m-trip-p">A usual week of events is already in your order. This week asks more of: ${esc(ps.slice(0, 4).map(p => p.p + ' ' + p.n).join(' · '))}${ps.length > 4 ? ' …' : ''}</p>${avisos(EP().avisos(x.sinMedir, 'Check your orders by hand.'))}
-      <button type="button" class="m-trip-ir" data-orders="1">Go to Orders</button></div>`;
+      ${sinOrders() ? '' : '<button type="button" class="m-trip-ir" data-orders="1">Go to Orders</button>'}</div>`;
   }
 
   function pintar() {

@@ -46,12 +46,15 @@
 <script src="src/config.js?v=account-wjm-1"></script>
 <script src="src/bartender-id.js?v=bid1"></script>
 <script src="src/permisos.js?v=prm4"></script>
-<script src="src/guest.js?v=gst5"></script>
+<script src="src/guest.js?v=gst6"></script>
 <script src="src/sesion-rest.js?v=sr2"></script>
 <script src="src/events.js"></script>
 <script src="src/supabase-client.js?v=sbc2"></script>
 <script src="src/location-access.js?v=active-location-6"></script>
 <script src="src/location-settings.js?v=lset2"></script>
+<!-- El switch de Orders por locación: tras location-access.js, que dice
+     en qué locación se está. -->
+<script src="src/orders-switch.js?v=osw1"></script>
 <script src="src/settings-ui.js"></script>
 <script src="src/logger.js"></script>
 <script src="src/order-validator.js"></script>
@@ -105,11 +108,11 @@
   <!-- Los títulos de las tarjetas del Home, en póster (2026-12-02):
        una fuente más, sólo 800 y 900 (las tres cifras y los títulos). -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
-  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp415">
+  <link rel="stylesheet" href="styles/mobile-app.css?v=mapp420">
   <!-- La letra oscura del fondo liso White, generada desde mobile-app.css
        (tools/fondo-claro.js). Va justo detrás de ella y apagada: sólo la
        enciende src/fondo.js con ese fondo puesto. -->
-  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc1">
+  <link rel="stylesheet" id="cssFondoClaro" media="not all" href="styles/fondo-claro.css?v=fc6">
   <link rel="stylesheet" href="styles/fondo-vivo.css?v=fv1">
   <link rel="stylesheet" href="styles/fondo-liso.css?v=fl2">
   <script>try { window.BarStockFondo && window.BarStockFondo.hojaClara(); } catch (e) {}</script>
@@ -120,7 +123,7 @@
   <link rel="stylesheet" href="styles/desk-alta.css?v=dal12">
   <!-- "Do we have" del escritorio: la tarjeta y la ficha generadas de las
        del teléfono (tools/compartir-ficha.js), y el campo y su panel. -->
-  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf38">
+  <link rel="stylesheet" href="styles/desk-ficha.css?v=dkf43">
   <link rel="stylesheet" href="styles/desk-search.css?v=dks4">
   <link rel="stylesheet" href="styles/desk-cambiar-locacion.css?v=dcl5">
   <link rel="stylesheet" href="styles/desk-running-out.css?v=dkr2">
@@ -134,6 +137,9 @@
   <link rel="stylesheet" href="styles/desk-costs.css?v=dkx1">
   <link rel="stylesheet" href="styles/desk-pouriq.css?v=dkq1">
   <link rel="stylesheet" href="styles/desk-header.css?v=dkc24">
+  <!-- Orders apagado en la locación (orders-switch.js): esconde. La última
+       de las nuestras. -->
+  <link rel="stylesheet" href="styles/orders-off.css?v=oof1">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
@@ -528,7 +534,7 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-        <span class="bs-build" id="buildBadge">BUILD-20261231-223400</span>
+        <span class="bs-build" id="buildBadge">BUILD-20270101-211500</span>
         <div class="bs-toolbar-group">
         <button id="bsMoreBtn" class="bs-btn bs-btn-more"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="bsMoreMenu" class="bs-dropdown bs-dropdown-right hidden">
@@ -685,7 +691,7 @@
      escrita a mano, asi que añadir una no toca ningun otro archivo. Y
      nada de esto se monta arriba de 640px. -->
 <script src="src/toast-usage.js?v=tu16"></script>
-<script src="src/mobile-shell.js?v=msh44"></script>
+<script src="src/mobile-shell.js?v=msh45"></script>
 <!-- El fondo elegido, en el acto (2026-12-14). Antes sólo se ponía en el
      `load` y tras preguntarle a Supabase, y mientras tanto se veía la
      foto vieja de fábrica. Aquí, en línea y justo después del armazón
@@ -706,22 +712,22 @@
 <!-- El alta de una locación nueva: las cuentas (alta-locacion.js), después
      de lo que usa (inventory-cloud, vendor-mapping-cloud, vendor-defaults);
      el asistente (desk-alta.js) va con el escritorio, más abajo. -->
-<script src="src/alta-locacion.js?v=alt12"></script>
+<script src="src/alta-locacion.js?v=alt13"></script>
 <!-- La botella de UNA línea de factura (062): Fix, en Sent. -->
 <script src="src/invoice-line-links.js?v=ill2"></script>
 <script src="src/price-fix.js?v=pf2"></script>
 <script src="src/order-receipts.js?v=or15"></script>
 <script src="src/stock-checks.js?v=sc1"></script>
 <script src="src/shopping-list.js?v=sl6"></script>
-<script src="src/num-pad.js?v=np4"></script>
+<script src="src/num-pad.js?v=np5"></script>
 <script src="src/mobile-to-buy.js?v=tb10"></script>
-<script src="src/transfers.js?v=tr3"></script>
+<script src="src/transfers.js?v=tr4"></script>
 <script src="src/live-stock.js?v=ls14"></script>
 <!-- Lo pedido que nunca llegó no es uso: Pour·IQ, fichas, conteo y Orders. -->
 <script src="src/uso-llegado.js?v=ul3"></script>
 <script src="src/pedido.js?v=pd6"></script>
 <script src="src/run-out.js?v=ro16"></script>
-<script src="src/home-orden.js?v=ho5"></script>
+<script src="src/home-orden.js?v=ho6"></script>
 <script src="src/live-cache.js?v=lc15"></script>
 <script src="src/sugerencia.js?v=sg12"></script>
 <!-- El total sugerido y si lo pedido lo sigue, una sola regla. Antes que
@@ -747,6 +753,9 @@
 <script src="src/pour-tries.js?v=pt2"></script>
 <script src="src/pdf-cabecera.js?v=1"></script>
 <script src="src/count-export.js?v=3"></script>
+<!-- La hoja para pedir a mano (Orders apagado): usa la cabecera y la
+     entrega de los de arriba. -->
+<script src="src/order-sheet.js?v=osh1"></script>
 <!-- El PDF de todas las pruebas de pour (Axel, 2026-12-28), en el menú de
      Export de Counts. Usa pour-tries, count-report, pdf-cabecera y
      count-export (todos arriba); antes que quien lo abre. -->
@@ -774,37 +783,47 @@
 <!-- Pour·IQ en el teléfono (Axel, 2026-12-13): More › Pour·IQ, con la
      revisión una por una al frente. Lee y aplica con PourIqSection. -->
 <script src="src/mobile-pouriq.js?v=mpq6"></script>
-<script src="src/product-hero.js?v=ph19"></script>
+<script src="src/product-hero.js?v=ph20"></script>
 <!-- El consumo semanal y el paso de Pour·IQ. Lo usan las DOS fichas,
      la del escritorio y la del telefono: la consulta, la correccion
      del conteo de cierre y el tope de ±2 viven aqui y en ningun otro
      sitio. -->
 <script src="src/product-weeks.js?v=pw4"></script>
 <script src="src/band-dock.js?v=dock21"></script>
-<script src="src/mobile-running-out.js?v=mro15"></script>
+<script src="src/mobile-running-out.js?v=mro16"></script>
 <!-- TripleSeat: la semana de eventos en una pantalla (la abre la
      tarjeta del Home): antes de mobile-home, que la usa. -->
-<script src="src/mobile-tripleseat.js?v=mt6"></script>
+<script src="src/mobile-tripleseat.js?v=mt7"></script>
 <script src="src/mobile-locations.js?v=mlc5"></script>
 <!-- El "Do we have…" del Home que se escribe solo; lo despierta el Home. -->
 <script src="src/buscador-vivo.js?v=bviv3"></script>
-<script src="src/mobile-home.js?v=mh118b"></script>
+<!-- Lo que no es alcohol, aparte del bar: antes que el Home y Settings, que lo usan. -->
+<script src="src/groceries.js?v=gro3"></script>
+<script src="src/groceries-count.js?v=groc4"></script>
+<script src="src/groceries-order.js?v=groo3"></script>
+<script src="src/groceries-use.js?v=grus1"></script>
+<script src="src/groceries-pdf.js?v=grop2"></script>
+<script src="src/mobile-groceries.js?v=mgro5"></script>
+<script src="src/mobile-groceries-count.js?v=mgroc6"></script>
+<script src="src/mobile-groceries-order.js?v=mgroo5"></script>
+<script src="src/mobile-groceries-use.js?v=mgrus2"></script>
+<script src="src/mobile-home.js?v=mh123"></script>
 <script src="src/mobile-trends.js?v=mtr9"></script>
 <!-- El buscador que contesta: las reglas y las respuestas, antes que Buscar. -->
 <script src="src/preguntas.js?v=preg5"></script>
 <script src="src/mobile-preguntas.js?v=mpreg5"></script>
-<script src="src/mobile-preguntas-mas.js?v=mpregm5b"></script>
-<script src="src/mobile-preguntas-muestras.js?v=mpregx3"></script>
-<script src="src/mobile-search.js?v=m42"></script>
-<script src="src/mobile-cycle.js?v=m9"></script>
-<script src="src/mobile-inventory.js?v=m32"></script>
+<script src="src/mobile-preguntas-mas.js?v=mpregm6"></script>
+<script src="src/mobile-preguntas-muestras.js?v=mpregx4"></script>
+<script src="src/mobile-search.js?v=m43"></script>
+<script src="src/mobile-cycle.js?v=m10"></script>
+<script src="src/mobile-inventory.js?v=m33"></script>
 <!-- Lo usado la semana pasada contra lo que se pide (Open): la cuenta. Usa
      week, cycle, rest-paginado y sugerencia; antes que mobile-orders. -->
 <script src="src/semana-orden.js?v=so8"></script>
 <!-- Faltan conteos: el aviso de que las sugerencias son menos precisas. Usa
      week, cycle y count-skip; antes que mobile-orders. -->
 <script src="src/conteos-faltan.js?v=cfa1"></script>
-<script src="src/mobile-orders.js?v=m71"></script>
+<script src="src/mobile-orders.js?v=m72"></script>
 <script src="src/mobile-quick.js?v=mqk9"></script>
 <script src="src/update-anim.js?v=upd8"></script>
 <script src="src/version-check.js?v=ver7"></script>
@@ -814,7 +833,7 @@
      Lo llama el historial al repartir, asi que va ANTES que el. -->
 <script src="src/invoice-order-auto.js?v=ioa9"></script>
 <script src="src/mobile-history.js?v=mhis45"></script>
-<script src="src/mobile-invoices.js?v=miv43"></script>
+<script src="src/mobile-invoices.js?v=miv44"></script>
 <script src="src/mobile-toast-wine.js?v=mtw2"></script>
 <script src="src/mobile-toast-liquor.js?v=mtq6"></script>
 <script src="src/mobile-toast-pours.js?v=mtp1"></script>
@@ -824,7 +843,7 @@
 <script src="src/qrcode.js?v=qr1"></script>
 <script src="src/mobile-bartenders.js?v=mbt15"></script>
 <script src="src/mobile-cambiar-locacion.js?v=mcl8"></script>
-<script src="src/mobile-settings.js?v=mset28"></script>
+<script src="src/mobile-settings.js?v=mset30"></script>
 <script src="src/mobile-busy.js?v=mbw1"></script>
 <script src="src/mobile-notif.js?v=mnf15"></script>
 <!-- Los avisos al teléfono (More › Notifications › Alerts, 2026-12-13):
@@ -834,13 +853,13 @@
 <script src="src/count-insight.js?v=cnt17"></script>
 <!-- "Did some arrive without an order?": lo pinta y lo aplica count-finish. -->
 <script src="src/conteo-sube.js?v=csu2"></script>
-<script src="src/count-finish.js?v=cnt30"></script>
+<script src="src/count-finish.js?v=cnt31"></script>
 <!-- Time Machine usa la regla de comparar de count-finish: va despues. -->
 <!-- Counts del teléfono (sustituye a Time Machine): la lista de conteos y
      el reporte de cada uno, con las cuentas de count-report.js. -->
 <script src="src/mobile-counts.js?v=mc9"></script>
 <!-- Setup en el teléfono (lámina B): usa alta-locacion.js, que va antes. -->
-<script src="src/mobile-alta.js?v=mal10"></script>
+<script src="src/mobile-alta.js?v=mal11"></script>
 <script src="src/count-by-name.js?v=cbn4"></script>
 <script src="src/scan-count.js?v=scan24"></script>
 
@@ -854,7 +873,7 @@
 <script src="src/orders-cloud.js?v=oc6"></script>
 <script src="src/order-history-ui.js?v=ohu5"></script>
 <script src="src/onboarding.js?v=onb6"></script>
-    <script src="src/email-order.js?v=eo11"></script>
+    <script src="src/email-order.js?v=eo12"></script>
 <script src="src/email-cost-report.js?v=ecr2"></script>
 <script src="src/sender-profile-cloud.js"></script>
 <script src="src/settings-sender-profile.js"></script>
@@ -947,7 +966,7 @@
 <script src="src/desk-locations.js?v=dklc2"></script>
 <!-- TripleSeat del escritorio: la sección (antes de desk-shell.js, que
      vigila las secciones al montar). Las cuentas, de eventos-pedido.js. -->
-<script src="src/desk-tripleseat.js?v=dktr7"></script>
+<script src="src/desk-tripleseat.js?v=dktr8"></script>
 <!-- Reports › Counts del escritorio: la sección (antes de desk-shell.js,
      que vigila las secciones al montar). Las cuentas, de count-report.js. -->
 <script src="src/desk-counts.js?v=dkn13"></script>
@@ -968,7 +987,7 @@
 <!-- Inventory del escritorio: la sección de siempre (#inventorySection) con
      la pantalla nueva dentro; usa mobile-inventory, live-cache y la ficha
      de mobile-search (más arriba). También antes de desk-shell.js. -->
-<script src="src/desk-inventory.js?v=dki20"></script>
+<script src="src/desk-inventory.js?v=dki21"></script>
 <!-- Orders del escritorio: la sección de siempre (#vendorSection) con la
      pantalla nueva dentro; la orden es Open de mobile-orders (más arriba)
      en modo escritorio. También antes de desk-shell.js. -->
@@ -979,7 +998,7 @@
 <!-- Orders › Invoices (desk-invoices.js, lámina "Invoices · desktop"):
      Invoices del teléfono (mobile-invoices) en la vista Invoices de Orders.
      Antes que desk-orders.js, que lo monta. -->
-<script src="src/desk-invoices.js?v=dkv2"></script>
+<script src="src/desk-invoices.js?v=dkv3"></script>
 <!-- Q-O, Quick order (desk-quick.js): el borrador de mobile-quick y la
      revisión de mobile-orders. Antes que desk-orders.js, que lo monta. -->
 <script src="src/desk-quick.js?v=dkq8"></script>
@@ -987,15 +1006,15 @@
      orden de Q-O a la derecha. Tras desk-quick.js, que usa; antes que
      desk-orders.js, que lo monta. -->
 <script src="src/desk-tobuy.js?v=dkt1"></script>
-<script src="src/desk-orders.js?v=dko19"></script>
+<script src="src/desk-orders.js?v=dko20"></script>
 <!-- Después de bsOpenSection/bsCloseSection, que son lo que llama. -->
-<script src="src/desk-shell.js?v=dk21"></script>
+<script src="src/desk-shell.js?v=dk22"></script>
 <!-- El Home del escritorio: pinta con los datos de mobile-home.js (más
      arriba) dentro del armazón de desk-shell.js. -->
-<script src="src/desk-home.js?v=dkh29"></script>
+<script src="src/desk-home.js?v=dkh30"></script>
 <!-- El asistente del alta (O2): se abre solo en una locación sin conteo
      cerrado. Tras desk-shell.js, que pone .dk y la barra lateral. -->
-<script src="src/desk-alta.js?v=dal16"></script>
+<script src="src/desk-alta.js?v=dal17"></script>
 <!-- El buscador del escritorio: la búsqueda, la tarjeta y la ficha de
      mobile-search.js (más arriba), en un panel bajo la barra de arriba. -->
 <script src="src/desk-search.js?v=dks9"></script>

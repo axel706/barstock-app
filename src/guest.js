@@ -83,9 +83,21 @@
     if (!P) return null;
     return u ? P.deUsuario(u) : P.TODOS.slice();
   }
-  function puede(k) {
+  // Lo que puede ESTA persona, sin mirar dónde está. Transfers y Groceries
+  // piden con el permiso de órdenes y no son órdenes del bar: preguntan
+  // por aquí.
+  function dePersona(k) {
     const p = permisos();
     return !p || p.indexOf(k) >= 0;
+  }
+  // Con Orders apagado en la locación (orders-switch.js) nadie pide desde
+  // la app, tenga el rol que tenga. "Running low" se va con ello: pone el
+  // producto en To buy, que no está.
+  const DE_ORDENES = ['ordenes', 'avisar_bajo'];
+  function puede(k) {
+    const S = window.BarStockOrdersSwitch;
+    if (DE_ORDENES.indexOf(k) >= 0 && S && S.apagado()) return false;
+    return dePersona(k);
   }
 
   // El candado (lo que sigue de aquí abajo) es para quien SÓLO puede
@@ -160,7 +172,7 @@
     // "Running low" (2026-11-15), sólo con su permiso: AÑADIR una
     // verificación y una línea de persona a la lista, una fila cada vez.
     // Nada de cambiar ni quitar: eso es de quien compra.
-    if ((rest[1] === 'stock_checks' || rest[1] === 'shopping_list') && m === 'POST' && puede('avisar_bajo')) {
+    if ((rest[1] === 'stock_checks' || rest[1] === 'shopping_list') && m === 'POST' && dePersona('avisar_bajo')) {
       const b = json(cuerpo);
       if (!b || typeof b !== 'object' || Array.isArray(b)) return false;
       if (rest[1] === 'stock_checks') return true;
@@ -205,5 +217,5 @@
   }
   marcar();
 
-  window.BarStockGuest = { activo, persona, id, rol, permisos, puede, nombre, permitido, marcar, MENSAJE };
+  window.BarStockGuest = { activo, persona, id, rol, permisos, puede, dePersona, nombre, permitido, marcar, MENSAJE };
 })();

@@ -100,7 +100,8 @@
   // Orders (listaResumen) diría lo mismo, pero lee los horarios.
   const aQuien = (r) => (typeof window.ordenaA === 'function' ? window.ordenaA(r) : r.vendor);
   const salio = (r) => typeof window.isRowPlaced === 'function' && !!window.isRowPlaced(r);
-  const porMandar = () => ordenes() && !!window.BarStockMobileOrders && typeof window.getEffectiveOrder === 'function' &&
+  // Con Orders apagado en la locación no hay nada por mandar.
+  const porMandar = () => !(window.BarStockOrdersSwitch && window.BarStockOrdersSwitch.apagado()) && ordenes() && !!window.BarStockMobileOrders && typeof window.getEffectiveOrder === 'function' &&
     master().some(r => { const v = aQuien(r); return v && v !== 'UNKNOWN' && !salio(r) && num(window.getEffectiveOrder(r)) > 0; });
   // Se le pueden poner botellas a mano en la orden de esta semana.
   const alaOrden = () => (puede('ordenes') && typeof window.updateFinalOrder === 'function' && typeof window.supportsManualFinalOrder === 'function'

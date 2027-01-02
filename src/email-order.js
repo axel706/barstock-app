@@ -625,6 +625,7 @@
 
   window.BarStockEmailOrder = {
     active: true,
+    ENDPOINT,
     openModal,
     closeModal,
     send,

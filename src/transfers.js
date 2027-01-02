@@ -33,7 +33,9 @@
   }
   const avisar = () => { if (window.BarStockEvents && window.BarStockEvents.emit) window.BarStockEvents.emit('transfersUpdated', {}); };
   const G = () => window.BarStockGuest;
-  const puede = () => { const g = G(); return !g || !g.puede || g.puede('ordenes'); };
+  // El permiso de la persona, no el switch de Orders: una locación que no
+  // pide desde la app sigue moviendo botellas a las otras.
+  const puede = () => { const g = G(); return !g || !g.puede || (g.dePersona || g.puede)('ordenes'); };
   const corto = (s, n) => (s == null ? null : String(s).slice(0, n || 80));
   const miLoc = () => window.BarStockInventoryCloud.fetchLocationId();
 
