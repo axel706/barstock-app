@@ -266,8 +266,8 @@ module.exports = async function handler(req, res) {
     }
 
     // Lo que compra el bar y a qué precio: no a quien sólo tiene HouStock.
-    const p0 = (req.body && req.body.params) || {};
-    const no = await negarSinBar(supabase, userData.user.id, String(p0.locationId || ''));
+    // Se mira por su restaurantUnitId, que es lo que escoge los datos.
+    const no = await negarSinBar(supabase, userData.user, { de: 'marginedge', action: (req.body || {}).action, params: (req.body || {}).params });
     if (no) return res.status(403).json({ ok: false, error: no });
 
     // ── Por qué este diagnóstico ───────────────────────────────────

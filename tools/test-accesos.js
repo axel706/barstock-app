@@ -84,6 +84,11 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     prueba('por el nombre de la locación en el cuerpo, igual', !(await lee('/api/integrations', { method: 'POST', body: '{"provider":"toast","locationName":"WB"}' })).salio && (await lee('/api/integrations', { method: 'POST', body: '{"provider":"toast","locationName":"Crown"}' })).salio);
     const B = app([WB(false, true), CR(true, null)], { aqui: 'Crown' });
     prueba('desde Crown, las ventas de WB tampoco', !B.A.solo() && !B.A.permitido(SB + 'toast_sales_days?location_id=eq.l-wb', 'GET') && B.A.permitido(SB + 'toast_sales_days?select=*', 'GET'));
+    const A2 = app([WB(false, true), Object.assign(CR(true, null), { t: 'aaaa-cr' })], { aqui: 'Crown' }).A, pide = (q) => A2.permitido('/api/integrations?provider=toast', 'POST', JSON.stringify(q));
+    prueba('una locación que no está en su lista no es un sí', !A2.permitido(SB + 'toast_sales_days?location_id=eq.inventada', 'GET') && !pide({ action: 'sales', params: { locationId: 'inventada' } }));
+    prueba('ni con el restaurante de WB y el id de Crown', !pide({ action: 'sales', params: { locationId: 'l-cr', restaurante: 'bbbb-wb' } }) && pide({ action: 'sales', params: { locationId: 'l-cr', restaurante: 'AAAA-CR' } }));
+    prueba('"todas menos ésta" tampoco, ni dentro de un or', !A2.permitido(SB + 'toast_sales_days?location_id=neq.l-cr', 'GET') && !A2.permitido(SB + 'transfers?or=(from_location.eq.Crown,to_location.eq.WB)', 'GET') && A2.permitido(SB + 'transfers?or=(from_location.eq.Crown,to_location.eq.Crown)', 'GET'));
+    prueba('el número de TripleSeat no se confunde con una locación', A2.permitido('/api/integrations', 'POST', JSON.stringify({ provider: 'tripleseat', action: 'eventos', params: { location_id: '15361' } })));
     const ch = A.sinCanales({ channel: () => 'de verdad' });
     prueba('ni avisos en vivo del bar', typeof ch.channel().on().subscribe === 'function' && B.A.sinCanales({ channel: () => 'de verdad' }).channel() === 'de verdad');
   }
@@ -144,29 +149,34 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
   const meta = r => ({ role: r, off: [], on: [], perms: P.efectivos(r, null, [], []) });
   const db = { tabla: true, orden: [] };
   const nueva = () => {
-    db.tabla = true; db.orden = [];
+    db.tabla = true; db.roto = false; db.orden = [];
     db.users = [{ id: 'axel', email: AXEL, app_metadata: {}, user_metadata: {} }, { id: 'correo', email: 'c@example.com', app_metadata: {}, user_metadata: {} },
       { id: 'theo', email: 'theo@bartenders.barstockpro.com', app_metadata: meta('manager'), user_metadata: { first_name: 'Theo' } }, { id: 'own', email: 'own@bartenders.barstockpro.com', app_metadata: meta('owner'), user_metadata: { first_name: 'Own' } }];
-    db.t = { locations: [{ id: 'cr', name: 'Crown', account_id: 'wjm-hospitality' }, { id: 'wb', name: 'WB', account_id: 'wjm-hospitality' }], groceries_settings: [{ location_id: 'wb', enabled: true }, { location_id: 'cr', enabled: false }],
+    db.t = { locations: [{ id: 'cr', name: 'The Crown', account_id: 'wjm-hospitality', toast_restaurant_guid: 'AAAA-CR' }, { id: 'wb', name: "Will's & Bill's", account_id: 'wjm-hospitality', toast_restaurant_guid: 'bbbb-wb' }],
+      location_settings: [{ location_id: 'cr', marginedge_unit_id: 111 }, { location_id: 'wb', marginedge_unit_id: '222' }], groceries_settings: [{ location_id: 'wb', enabled: true }, { location_id: 'cr', enabled: false }],
       user_location_access: [{ user_id: 'axel', location_id: 'cr', role: 'admin' }, { user_id: 'correo', location_id: 'cr', role: 'staff' }, { user_id: 'theo', location_id: 'cr', role: 'manager' }, { user_id: 'theo', location_id: 'wb', role: 'manager' }], user_location_sides: [] };
   };
   const from = n => {
     const fs_ = [], q = {};
     const falta = () => n === 'user_location_sides' && !db.tabla;
+    const roto = () => n === 'user_location_sides' && db.roto;
     const pasa = r => fs_.every(f => f(r));
     Object.assign(q, { select: () => q, order: () => q, limit: () => q, maybeSingle: async () => ({ data: (db.t[n] || []).find(pasa) || null, error: null }), single: async () => ({ data: (db.t[n] || []).find(pasa) || null, error: null }),
       eq: (c, v) => { fs_.push(r => r[c] === v); return q; }, in: (c, v) => { fs_.push(r => v.includes(r[c])); return q; },
       delete: () => { q._d = true; return q; }, update: o => { q._u = o; return q; },
       insert: async f => { db.orden.push('+' + n); (db.t[n] = db.t[n] || []).push(...[].concat(f)); return { error: null }; },
-      upsert: async f => { if (falta()) return { error: { code: 'PGRST205', message: 'Could not find the table' } }; db.orden.push('^' + n); for (const x of [].concat(f)) { db.t[n] = (db.t[n] || []).filter(r => !(r.user_id === x.user_id && r.location_id === x.location_id)); db.t[n].push(x); } return { error: null }; },
-      then: res => { if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
+      upsert: async f => { if (roto()) return { error: { code: '57014', message: 'timeout' } }; if (falta()) return { error: { code: 'PGRST205', message: 'Could not find the table' } }; db.orden.push('^' + n); for (const x of [].concat(f)) { db.t[n] = (db.t[n] || []).filter(r => !(r.user_id === x.user_id && r.location_id === x.location_id)); db.t[n].push(x); } return { error: null }; },
+      then: res => { if (roto()) return res({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }); if (falta()) return res({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } });
         const T = db.t[n] || []; if (q._d) { db.orden.push('-' + n); db.t[n] = T.filter(r => !pasa(r)); return res({ error: null }); } if (q._u) { T.filter(pasa).forEach(r => Object.assign(r, q._u)); return res({ error: null }); } return res({ data: T.filter(pasa), error: null }); } });
     return q;
   };
   const cliente = { from, rpc: async () => ({ data: null, error: null }), auth: { getUser: async t => ({ data: { user: db.users.find(u => u.id === t) || null }, error: null }), admin: {
-    listUsers: async () => ({ data: { users: db.users.slice() }, error: null }), getUserById: async id => ({ data: { user: db.users.find(u => u.id === id) || null }, error: null }),
+    listUsers: async () => ({ data: { users: db.users.slice() }, error: null }), getUserById: async id => { const u = db.users.find(x => x.id === id); return { data: { user: u ? structuredClone(u) : null }, error: null }; },
     createUser: async o => { const u = Object.assign({ id: 'n' + db.users.length, app_metadata: {}, user_metadata: {} }, o); db.users.push(u); return { data: { user: u }, error: null }; },
-    updateUserById: async (id, o) => { const u = db.users.find(x => x.id === id); Object.assign(u, o); return { data: { user: u }, error: null }; }, deleteUser: async id => { db.users = db.users.filter(u => u.id !== id); return { error: null }; } } } };
+    updateUserById: async (id, o) => { const u = db.users.find(x => x.id === id);
+      // Como Supabase: app_metadata se mezcla, y sólo null borra una clave.
+      if (o.app_metadata) { o = Object.assign({}, o, { app_metadata: Object.assign({}, u.app_metadata, o.app_metadata) }); for (const k of Object.keys(o.app_metadata)) if (o.app_metadata[k] === null) delete o.app_metadata[k]; }
+      Object.assign(u, o); return { data: { user: u }, error: null }; }, deleteUser: async id => { db.users = db.users.filter(u => u.id !== id); return { error: null }; } } } };
   const cargar = Module._load;
   Module._load = function (q) { return q === '@supabase/supabase-js' ? { createClient: () => cliente } : q === 'resend' ? { Resend: class {} } : cargar.apply(this, arguments); };
   const admin = require(path.join(RAIZ, 'api/admin.js'));
@@ -220,21 +230,114 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     prueba('una persona nueva sólo de HouStock', r.ok && filas('user_location_sides', n.id) === 'wb:false/true' && filas('user_location_access', n.id) === 'wb:manager', JSON.stringify(r));
   }
 
-  grupo('6 · el servidor también');
+  grupo('6 · quién puede cambiar qué (revisión del 2027-01-02)');
   {
-    const I = leer('lib/integracion.js'), B = leer('api/backup.js'), M = leer('api/marginedge.js'), N = leer('lib/push.js');
-    prueba('Toast, MarginEdge y TripleSeat, respaldos: se niegan', /negarSinBar/.test(I) && /negarSinBar/.test(B) && /negarSinBar/.test(M));
-    prueba('los avisos de ventas no le llegan', (N.match(/sinBarDe\(/g) || []).length >= 4);
-    const { negarSinBar } = require(path.join(RAIZ, 'lib/integracion.js'));
-    nueva(); db.t.user_location_sides = [{ user_id: 'theo', location_id: 'wb', bar: false, house: true }];
-    const prob = (u, l) => negarSinBar(cliente, u, l);
-    prueba('a Theo en WB se le niega; en Crown y a los demás, no', /HouStock/.test(await prob('theo', 'wb')) && (await prob('theo', 'cr')) === null && (await prob('axel', 'wb')) === null);
-    prueba('sin decir de cuál: se niega sólo a quien no tiene el bar en ninguna', (await prob('theo')) === null && (db.t.user_location_access = db.t.user_location_access.filter(r => !(r.user_id === 'theo' && r.location_id === 'cr')), /HouStock/.test(await prob('theo'))));
-    db.tabla = false;
-    prueba('sin la tabla, a nadie', (await prob('theo', 'wb')) === null);
+    // Gil es Manager con "People and roles": BarStock sólo en Crown, HouStock sólo en WB.
+    const conGil = () => { nueva(); db.users.push({ id: 'gil', email: 'gil@bartenders.barstockpro.com', app_metadata: Object.assign(meta('manager'), { perms: meta('manager').perms.concat(['personas']), sin_bar: ['wb'] }), user_metadata: { first_name: 'Gil' } });
+      db.t.locations.push({ id: 'jk', name: 'The Jockey', account_id: 'wjm-hospitality' });
+      db.t.user_location_access.push({ user_id: 'gil', location_id: 'cr', role: 'manager' }, { user_id: 'gil', location_id: 'wb', role: 'manager' }, { user_id: 'own', location_id: 'cr', role: 'owner' });
+      db.t.user_location_sides.push({ user_id: 'gil', location_id: 'cr', bar: true, house: false }, { user_id: 'gil', location_id: 'wb', bar: false, house: true }); };
+    const foto = () => JSON.stringify([db.t.user_location_access, db.t.user_location_sides, db.users]);
+    const S = (bar, house) => ({ bar, house });
+    const niega = async (n, quien, accion, c) => { conGil(); const a = foto(), r = await llamar(quien, accion, c); prueba(n, !r.ok && (r.codigo === 403 || r.codigo === 400) && foto() === a, JSON.stringify(r)); };
+    await niega('no se devuelve BarStock a sí mismo', 'gil', 'setPerson', { userId: 'gil', locationIds: ['cr', 'wb'], lados: { cr: S(true, false), wb: S(true, true) } });
+    await niega('ni se da una locación que no tiene', 'gil', 'setPerson', { userId: 'gil', locationIds: ['cr', 'wb', 'jk'] });
+    await niega('ni manda lados sueltos', 'gil', 'setPerson', { userId: 'gil', lados: { wb: S(true, true) } });
+    await niega('no crea a nadie en una que no tiene', 'gil', 'createPerson', { name: 'Zed', pin: '482913', role: 'manager', locationIds: ['jk'] });
+    await niega('ni con BarStock donde él no lo tiene', 'gil', 'createPerson', { name: 'Zed', pin: '482913', role: 'manager', locationIds: ['wb'], lados: { wb: S(true, true) } });
+    await niega('ni sin decir los lados, que es con BarStock', 'gil', 'createPerson', { name: 'Zed', pin: '482913', role: 'manager', locationIds: ['wb'] });
+    await niega('no le da a otro lo que no tiene', 'gil', 'setPerson', { userId: 'theo', locationIds: ['cr', 'wb', 'jk'] });
+    await niega('ni HouStock donde lo tiene apagado', 'gil', 'createPerson', { name: 'Zed', pin: '482913', role: 'manager', locationIds: ['cr'], lados: { cr: S(true, true) } });
+    await niega('ni le quita BarStock a otro donde él no lo tiene', 'gil', 'setPerson', { userId: 'theo', locationIds: ['cr', 'wb'], lados: { cr: S(true, null), wb: S(false, true) } });
+    await niega('a un Owner no lo deja sin las suyas', 'gil', 'setPerson', { userId: 'own', locationIds: ['wb'], lados: { wb: S(false, true) } });
+    conGil();
+    let r = await llamar('gil', 'createPerson', { name: 'Ana', pin: '482913', role: 'manager', locationIds: ['wb'], lados: { wb: S(false, true) } });
+    prueba('sí crea a alguien sólo de HouStock en WB', r.ok && filas('user_location_sides', db.users[db.users.length - 1].id) === 'wb:false/true', JSON.stringify(r));
+    r = await llamar('gil', 'createPerson', { name: 'Bea', pin: '482913', role: 'manager', locationIds: ['cr'], lados: { cr: S(true, null) } });
+    prueba('en Crown, con BarStock; HouStock, que él no tiene, queda apagado', r.ok && filas('user_location_sides', db.users[db.users.length - 1].id) === 'cr:true/false');
+    r = await llamar('gil', 'setPerson', { userId: 'theo', locationIds: ['wb'] });
+    prueba('le quita Crown a Theo, que es suya, y WB se queda como estaba', r.ok && filas('user_location_access', 'theo') === 'wb:manager');
+    conGil(); db.t.user_location_access.push({ user_id: 'theo', location_id: 'jk', role: 'manager' });
+    r = await llamar('gil', 'setPerson', { userId: 'theo', locationIds: ['wb', 'jk'] });
+    prueba('una ajena que ya tenía no estorba si no cambia', r.ok && filas('user_location_access', 'theo') === 'jk:manager wb:manager', JSON.stringify(r));
+    r = await llamar('gil', 'listLocations');
+    const pu = id => JSON.stringify((r.locations.find(l => l.id === id) || {}).puedes);
+    prueba('People sabe cuáles enseñar quietos', pu('cr') === '{"bar":true,"house":false}' && pu('wb') === '{"bar":false,"house":true}' && pu('jk') === '{"bar":false,"house":false}' && !('puedes' in (await llamar('axel', 'listLocations')).locations[0]));
+
+    await niega('un Owner no se apaga su BarStock', 'own', 'setPerson', { userId: 'own', locationIds: ['cr'], lados: { cr: S(false, true) } });
+    await niega('ni quitándose la locación', 'own', 'setPerson', { userId: 'own', locationIds: ['wb'] });
+    await niega('Axel tampoco, en su cuenta', 'axel', 'setAccountAccess', { userId: 'axel', locationIds: ['cr', 'wb'], lados: { cr: S(false, true), wb: S(true, null) } });
+    conGil();
+    prueba('pero sí se añade una, y se cambia HouStock', (await llamar('axel', 'setAccountAccess', { userId: 'axel', locationIds: ['cr', 'wb'], lados: { cr: S(true, false), wb: S(true, true) } })).ok && filas('user_location_sides', 'axel') === 'cr:true/false wb:true/true');
+    prueba('y a otro Owner se lo puede cambiar Axel', (await llamar('axel', 'setPerson', { userId: 'own', locationIds: ['cr'], lados: { cr: S(false, true) } })).ok);
   }
 
-  grupo('7 · la migración');
+  grupo('7 · el servidor también');
+  {
+    const N = leer('lib/push.js');
+    prueba('respaldos y MarginEdge preguntan antes de leer', /negarSinBar\(supabase, user, \{ de: 'backup'/.test(leer('api/backup.js')) && /negarSinBar\(supabase, userData\.user, \{ de: 'marginedge'/.test(leer('api/marginedge.js')));
+    prueba('los avisos de ventas no le llegan', (N.match(/await sinBarMio\(/g) || []).length === 2 && /await sinBarEntre\(s, locId/.test(N));
+    const { negarSinBar, sesion } = require(path.join(RAIZ, 'lib/integracion.js'));
+    const limpia = () => { nueva(); db.t.user_location_sides = [{ user_id: 'theo', location_id: 'wb', bar: false, house: true }]; process.env.TOAST_RESTAURANT_GUID = 'aaaa-cr'; };
+    limpia();
+    const puede = async (quien, de, action, params) => (await negarSinBar(cliente, db.users.find(u => u.id === quien), { de, action, params })) === null;
+    // Lo que encontró la revisión: un locationId inventado, y los datos por el otro campo.
+    for (const [n, de, ac, malo, bueno] of [
+      ['Toast', 'toast', 'sales', { locationId: 'inventado', restaurante: 'bbbb-wb' }, { locationId: 'cr', restaurante: 'AAAA-cr' }],
+      ['MarginEdge', 'marginedge', 'purchases', { locationId: 'inventado', restaurantUnitId: '222' }, { locationId: 'cr', restaurantUnitId: '111' }],
+      ['TripleSeat', 'tripleseat', 'eventos', { locationId: 'inventado', location_id: '22225' }, { location_id: '15361' }]]) {
+      prueba(n + ': con un locationId inventado, no', !(await puede('theo', de, ac, malo)));
+      prueba(n + ': con el id de la suya y los datos de la otra, no', !(await puede('theo', de, ac, Object.assign({}, malo, { locationId: 'cr' }))));
+      prueba(n + ': los datos de la suya con el id de la otra, no', !(await puede('theo', de, ac, Object.assign({}, bueno, { locationId: 'wb' }))));
+      prueba(n + ': la suya, sí', await puede('theo', de, ac, bueno));
+      prueba(n + ': en una lista o con algo que no se reconoce, no', !(await puede('theo', de, ac, { restaurante: ['aaaa-cr'], restaurantUnitId: ['111'], location_id: ['15361'] })) && !(await puede('theo', de, ac, { restaurante: 'zz', restaurantUnitId: '9', location_id: '9' })));
+      prueba(n + ': quien no tiene límite, todo igual', (await puede('axel', de, ac, malo)) && (await puede('own', de, ac, {})));
+    }
+    prueba('sin decir de cuál: no, salvo Toast si el de Vercel es el suyo', !(await puede('theo', 'marginedge', 'find', { q: 'gin' })) && (await puede('theo', 'toast', 'sales', {})) && (process.env.TOAST_RESTAURANT_GUID = 'bbbb-wb', !(await puede('theo', 'toast', 'sales', {}))));
+    prueba('lo de TripleSeat que trae todas, no; Refresh, sí', !(await puede('theo', 'tripleseat', 'events', {})) && !(await puede('theo', 'tripleseat', 'detalle', { event_id: '5' })) && (await puede('theo', 'tripleseat', 'refrescar', {})));
+    prueba('no enlaza el restaurante de otra a la suya', !(await puede('theo', 'toast', 'vincular', { locationId: 'cr', restaurante: 'bbbb-wb' })) && !(await puede('theo', 'marginedge', 'vincular', { locationId: 'cr', restaurantUnitId: '222' })));
+    prueba('una integración nueva nace cerrada para él', !(await puede('theo', 'otra', 'x', { locationId: 'cr' })));
+    db.t.user_location_access = db.t.user_location_access.filter(r => !(r.user_id === 'theo' && r.location_id === 'cr'));
+    prueba('sin BarStock en ninguna: nada, ni con lo de Crown', !(await puede('theo', 'toast', 'sales', { restaurante: 'aaaa-cr' })) && !(await puede('theo', 'toast', 'ping', {})));
+    limpia();
+    const entra = async (q, body) => sesion({ headers: { authorization: 'Bearer ' + q }, query: { provider: 'toast' }, body });
+    prueba('por la puerta de verdad: 403', ((await entra('theo', { action: 'sales', params: { locationId: 'x', restaurante: 'bbbb-wb' } })) || {}).code === 403 && (await entra('axel', { action: 'sales', params: { locationId: 'x', restaurante: 'bbbb-wb' } })) === null);
+    db.tabla = false;
+    prueba('sin la tabla, a nadie', await puede('theo', 'toast', 'sales', { restaurante: 'bbbb-wb' }));
+
+    // La tabla no contesta: nadie pierde el bar, y a Theo se le sigue negando.
+    limpia(); db.t.user_location_sides = [];
+    await llamar('axel', 'setPerson', { userId: 'theo', locationIds: ['cr', 'wb'], lados: { cr: { bar: true, house: null }, wb: { bar: false, house: true } } });
+    const th = () => db.users.find(u => u.id === 'theo').app_metadata;
+    prueba('al guardarlo se apunta en su cuenta, sin tocar su rol', JSON.stringify(th().sin_bar) === '["wb"]' && th().role === 'manager' && th().perms.length > 0);
+    db.roto = true; const ce = console.error; console.error = () => {};
+    prueba('con la tabla caída: los demás siguen con BarStock', (await entra('axel', { action: 'sales', params: {} })) === null && (await puede('own', 'marginedge', 'purchases', { restaurantUnitId: '222' })));
+    prueba('Theo sigue con el de Crown y sin el de WB', (await puede('theo', 'toast', 'sales', { restaurante: 'aaaa-cr' })) && !(await puede('theo', 'toast', 'sales', { restaurante: 'bbbb-wb' })));
+    const l = await llamar('axel', 'listPeople');
+    prueba('People abre, sin switches, y lo dice', l.ok && l.lados === false && l.ladosMal === true && l.people.length === 2);
+    console.error = ce; db.roto = false;
+    const dv = await llamar('axel', 'setPerson', { userId: 'theo', role: 'bartender', locationIds: ['cr', 'wb'], lados: { cr: { bar: true, house: null }, wb: { bar: true, house: true } } });
+    prueba('al devolverle BarStock se borra lo apuntado, y el rol nuevo queda', !('sin_bar' in th()) && th().role === 'bartender', JSON.stringify([dv, th()]));
+
+    // Los avisos, con la tabla caída.
+    const fe = global.fetch, cuentas = { u1: { id: 'u1', app_metadata: {} }, u2: { id: 'u2', app_metadata: { sin_bar: ['L1'] } } };
+    process.env.VAPID_PUBLIC_KEY = process.env.VAPID_PRIVATE_KEY = 'x';
+    let lados = { status: 500, body: '{"code":"57014","message":"timeout"}' };
+    global.fetch = async u => { u = String(u); const r = (b, s) => new Response(typeof b === 'string' ? b : JSON.stringify(b), { status: s || 200 });
+      if (/push_subscriptions/.test(u)) return r(['u1', 'u2', 'u3'].map(x => ({ user_id: x, endpoint: x, kinds: ['A'], locations: ['L1'] })));
+      if (/user_location_sides/.test(u)) return r(lados.body, lados.status);
+      const m = /admin\/users\/(\w+)/.exec(u); return m && cuentas[m[1]] ? r(cuentas[m[1]]) : r({ msg: 'no' }, 500); };
+    const PU = require(path.join(RAIZ, 'lib/push.js')); console.error = () => {};
+    const q = async () => (await PU.suscritos('L1', ['A'], Date.now())).subs.map(x => x.user_id).join();
+    prueba('caída: el aviso llega a quien tiene el bar, no a quien no, ni a quien no se sabe', (await q()) === 'u1');
+    lados = { status: 404, body: '{"code":"PGRST205","message":"Could not find the table"}' };
+    prueba('sin la tabla, a todos', (await q()) === 'u1,u2,u3');
+    lados = { status: 200, body: '[{"user_id":"u1"}]' };
+    prueba('con la tabla, lo que ella diga', (await q()) === 'u2,u3');
+    global.fetch = fe; console.error = ce;
+  }
+
+  grupo('8 · la migración');
   {
     const S = leer('database/migrations/077_user_location_sides.sql'), vivo = S.replace(/^\s*--.*$/gm, '');
     const creadas = f => leer('database/migrations/' + f);

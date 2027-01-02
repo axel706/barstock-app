@@ -83,7 +83,7 @@
   const alCambiar = (fn) => { _oyentes.add(fn); return () => _oyentes.delete(fn); };
   function guardar(userId, locs) {
     const eraSolo = solo();
-    const nueva = JSON.stringify({ u: userId, l: locs.map(l => ({ id: l.locationId, n: l.name, b: l.bar !== false, h: l.house == null ? null : !!l.house })) });
+    const nueva = JSON.stringify({ u: userId, l: locs.map(l => ({ id: l.locationId, n: l.name, b: l.bar !== false, h: l.house == null ? null : !!l.house, t: l.toastRestaurantGuid ? String(l.toastRestaurantGuid).trim().toLowerCase() : undefined })) });
     if (nueva === _crudo) return;
     try { localStorage.setItem(CLAVE, nueva); } catch (e) { return; }
     // Al entrar no: el login recarga él mismo.
@@ -102,27 +102,44 @@
   // la app. Lo que no esté aquí es del bar: un módulo nuevo nace cerrado.
   const LIBRES = /^(groceries_\w+|house_\w+|user_location_access|user_location_sides|locations|location_settings|sender_profile|app_config|app_logs|roles|signup_requests|push_subscriptions)$/;
   const API_LIBRE = /^(admin|log|notify|send-order)$/;
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   function json(c) {
     if (typeof c !== 'string') return null;
     try { return JSON.parse(c); } catch (e) { return null; }
   }
-  // De qué locaciones habla una petición, si lo dice.
-  function locacionesDe(u, cuerpo) {
+  // De qué locaciones habla una petición, si lo dice. `raro`: lo dice de un
+  // modo que no es "ésta" o "una de éstas" (un neq, por ejemplo, son todas
+  // las demás).
+  const CLAVES = /^(location_id|location_name|from_location|to_location)$/;
+  function locacionesDe(u, cuerpo, api) {
     const out = [];
-    for (const [k, v] of u.searchParams) {
-      if (!/^(location_id|location_name|from_location|to_location)$/.test(k)) continue;
+    let raro = false;
+    const mirar = (v) => {
       const m = /^(eq|in)\.(.*)$/.exec(v);
-      if (m) (m[1] === 'eq' ? [m[2]] : m[2].replace(/^\(|\)$/g, '').split(',')).forEach(x => out.push(x.replace(/^"|"$/g, '')));
+      if (!m) { raro = true; return; }
+      (m[1] === 'eq' ? [m[2]] : m[2].replace(/^\(|\)$/g, '').split(',')).forEach(x => out.push(x.replace(/^"|"$/g, '')));
+    };
+    for (const [k, v] of u.searchParams) {
+      if (CLAVES.test(k)) mirar(v);
+      else if (/^(or|and|not\.or|not\.and)$/.test(k)) {
+        for (const m of v.matchAll(/(?:^|[(,])(?:location_id|location_name|from_location|to_location)\.((?:eq\.(?:"[^"]*"|[^,()]*))|in\.\([^)]*\)|[a-z]+)/g)) mirar(m[1]);
+      }
     }
     const b = json(cuerpo);
     (Array.isArray(b) ? b : b ? [b, b.params] : []).forEach(x => {
       if (!x || typeof x !== 'object') return;
-      ['location_id', 'locationId', 'p_location_id', 'locationName', 'location_name', 'p_location', 'p_location_name'].forEach(k => { if (typeof x[k] === 'string' && x[k]) out.push(x[k]); });
+      // `location_id` en lo que va a /api/ es el número de TripleSeat: ése lo
+      // resuelve el servidor (lib/integracion.js).
+      ['location_id', 'locationId', 'p_location_id', 'locationName', 'location_name', 'p_location', 'p_location_name'].forEach(k => {
+        if (api && k === 'location_id') return;
+        if (typeof x[k] === 'string' && x[k]) out.push(x[k]);
+      });
     });
-    return out;
+    return { ls: out, raro };
   }
+  // ¿Tiene el bar en ésa? Sólo lo que se sabe que sí: una que no está en su
+  // lista no es un sí.
+  const conBar = (c, loc) => c.l.some(x => x.b !== false && (x.id === loc || x.n === loc));
   function permitido(url, metodo, cuerpo) {
     const c = copia();
     if (!c || !c.l.some(x => x.b === false)) return true;
@@ -133,9 +150,15 @@
     if (r && !r[1] && LIBRES.test(r[2])) return true;
     if (a && API_LIBRE.test(a[1])) return true;
     // Los avisos al teléfono: el servidor sólo enseña las que tienen bar.
-    if (a && a[1] === 'integrations' && (u.searchParams.get('provider') === 'push' || (json(cuerpo) || {}).provider === 'push')) return true;
-    const ls = locacionesDe(u, cuerpo);
-    return ls.length ? !ls.some(sinBar) : !solo();
+    const b = json(cuerpo) || {};
+    if (a && a[1] === 'integrations' && (u.searchParams.get('provider') === 'push' || b.provider === 'push')) return true;
+    const { ls, raro } = locacionesDe(u, cuerpo, !!a);
+    if (raro) return false;
+    // El restaurante de Toast es lo que escoge los datos: si es el de una
+    // suya se sabe aquí; si no está en su lista, no.
+    const g = b.params && b.params.restaurante;
+    if (g && b.action !== 'vincular' && !c.l.some(x => x.b !== false && x.t && x.t === String(g).trim().toLowerCase())) return false;
+    return ls.length ? ls.every(x => conBar(c, x)) : !solo();
   }
   function negar(url, metodo, cabeceras) {
     const m = String(metodo || 'GET').toUpperCase(), rest = /\/rest\/v1\//.test(url), rpc = /\/rest\/v1\/rpc\//.test(url);

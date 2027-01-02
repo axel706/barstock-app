@@ -484,6 +484,18 @@ bar al cambiar de locación, sólo locaciones"):
 - `BarStockLado.solo()`: sin gesto, ni fila en More, y pedir una pantalla del
   bar lleva al Home de HouStock. En pantalla grande, `src/solo-casa.js` dice
   que HouStock está en el teléfono.
+- **Quién puede cambiar qué** (`revisarLocs`, api/admin.js): nadie se cambia
+  sus propias locaciones; un Owner y Axel sí, sin apagarse su BarStock. A un
+  Owner sólo lo toca otro Owner. Quien no es Owner sólo da y quita en sus
+  locaciones, y sólo el lado que tiene. Se mira lo que cambia, no la lista.
+- **El servidor mira el campo que escoge los datos**, no el `locationId` que
+  diga la petición: `restaurante` en Toast, `restaurantUnitId` en MarginEdge,
+  `location_id` en TripleSeat (`negarSinBar`, lib/integracion.js). Sólo a
+  quien tiene algún límite; lo que no se puede resolver a una locación suya,
+  no. Un proveedor nuevo le nace cerrado.
+- Si `user_location_sides` no contesta, vale lo apuntado en la cuenta
+  (`app_metadata.sin_bar`, que escribe api/admin.js al guardar): un corte no
+  deja a nadie sin BarStock ni se lo abre a quien no lo tiene.
 - De verdad lo cierran la base en las quince tablas de HouStock (reglas
   `restrictive`, `house = false`) y el servidor en Toast, MarginEdge,
   TripleSeat, respaldos y avisos (`negarSinBar`, `sinBarDe`). **Las tablas
@@ -491,7 +503,7 @@ bar al cambiar de locación, sólo locaciones"):
   direcciones, no a cuentas, así que esto no lo mira.
 
 `node tools/test-houstock.js` (69), `node tools/test-house-categorias.js`
-(45) y `node tools/test-accesos.js` (85).
+(45) y `node tools/test-accesos.js` (139).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 

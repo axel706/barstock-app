@@ -117,6 +117,7 @@
       _roles = b.roles || [];
       _cuentas = Array.isArray(b.cuentas) ? b.cuentas : [];
       _lados = b.lados === true;
+      if (b.ladosMal) _error = 'The BarStock and HouStock switches could not load. Try again in a moment.';
       _locs = l.locations || [];
     } catch (e) {
       _lista = _lista || [];
@@ -125,10 +126,12 @@
     }
   }
 
-  function chips(sel, attr) {
+  function chips(sel, attr, t) {
+    const no = t ? noToca(t) : '', mio = !!t && soyYo(t.id);
     return '<div class="m-bt-chips">' + (_locs || []).map(l =>
-      '<button type="button" class="m-bt-chip' + (sel.has(l.id) ? ' on' : '') + '" ' + attr + '="' + esc(l.id) + '" aria-pressed="' + sel.has(l.id) + '">' +
-        esc(l.name) + '</button>').join('') + '</div>';
+      '<button type="button" class="m-bt-chip' + (sel.has(l.id) ? ' on' : '') + '" ' + attr + '="' + esc(l.id) + '" aria-pressed="' + sel.has(l.id) + '"' +
+        (no || (l.puedes && !l.puedes.bar) || (mio && sel.has(l.id)) ? ' disabled' : '') + '>' +
+        esc(l.name) + '</button>').join('') + '</div>' + (no ? '<small>' + no + '</small>' : '');
   }
   // ── BarStock y HouStock, por locación (Axel, 2027-01-01, lámina 1) ───
   //
@@ -143,13 +146,22 @@
   const abreBar = (t, id) => !!t.lados[id] && t.lados[id].bar;
   const marca = (k) => '<span class="m-pp-marca' + (k === 'house' ? ' hou' : '') + '">' + (k === 'house' ? 'Hou' : 'Bar') + '<b>Stock</b></span>';
   function cuadro(t, quieto) {
-    const filas = (_locs || []).map(l => '<div class="m-pp-perm"><span>' + esc(l.name) + (conCasa(l.id) ? '' : '<small>HouStock is off here</small>') + '</span>' +
-      sw('data-bar', l.id, abreBar(t, l.id) ? 'on' : 'off', quieto) + sw('data-hou', l.id, abreCasa(t, l.id) ? 'on' : 'off', quieto || !conCasa(l.id)) + '</div>').join('');
+    const mio = soyYo(t.id) || !!t.tu;
+    quieto = quieto || noToca(t);
+    const filas = (_locs || []).map(l => {
+      // El servidor manda (api/admin.js, revisarLocs): aquí sólo se ve quieto
+      // lo que allí se negaría. Lo propio de un Owner, sólo para añadir.
+      const p = l.puedes || { bar: true, house: true }, b = abreBar(t, l.id), h = abreCasa(t, l.id);
+      return '<div class="m-pp-perm"><span>' + esc(l.name) + (conCasa(l.id) ? '' : '<small>HouStock is off here</small>') + '</span>' +
+        sw('data-bar', l.id, b ? 'on' : 'off', quieto || !p.bar || (mio && b)) + sw('data-hou', l.id, h ? 'on' : 'off', quieto || !p.house || !conCasa(l.id)) + '</div>';
+    }).join('');
     const mira = t.candado && (_locs || []).some(l => abreCasa(t, l.id));
     return '<div class="m-pp-lista m-pp-lados"><div class="m-pp-perm m-pp-cab"><span></span>' + marca('bar') + marca('house') + '</div>' + filas + '</div>' +
-      '<small>' + (mira ? 'With this role they can look at HouStock. To let them count, turn on “Count inventory” too.'
+      '<small>' + (quieto ? noToca(t) : mio ? 'You can’t turn off your own BarStock.' : mira ? 'With this role they can look at HouStock. To let them count, turn on “Count inventory” too.'
         : 'Both off: that location isn’t on their list. With both on, they hold the logo to switch.') + '</small>';
   }
+  // Por qué no se le tocan las locaciones, o nada.
+  const noToca = (t) => (soyOwner() ? '' : soyYo(t.id) ? 'You can’t change your own locations.' : t.rol === 'owner' && t.id ? 'Only an owner can change an owner.' : '');
   // Tocar uno. Devuelve los lados nuevos, o null si se quedaría sin nada.
   function tocado(t, id, k) {
     const L = Object.assign({}, t.lados), s = L[id], on = k === 'bar' ? abreBar(t, id) : abreCasa(t, id);
@@ -466,7 +478,7 @@
       '</div>';
     return espera + acceso + '<div class="m-set-f"><label>Role</label>' + chipsRol(f.rol, 'data-fr') +
         (f.rol === 'owner' && !soyOwner() ? '<small>Only an owner can change an owner.</small>' : '') + '</div>' +
-      '<div class="m-set-f"><label>Locations</label>' + (_lados ? cuadro(f) : chips(f.locs, 'data-fl')) + '</div>' +
+      '<div class="m-set-f"><label>Locations</label>' + (_lados ? cuadro(f) : chips(f.locs, 'data-fl', f)) + '</div>' +
       permisosDe(f) +
       err + pin +
       (soyYo(f.id) ? '' : '<button type="button" class="m-bt-sec m-bt-del" id="btQuitar">' + esc(f.borrar ? 'Tap again to remove ' + f.nombre : 'Remove ' + f.nombre) + '</button>');

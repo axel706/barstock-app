@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
           .limit(1);
         if (!access || !access.length) return { error: 'No access to that location' };
         // Un respaldo es el inventario del bar (077).
-        const no = await negarSinBar(supabase, user.id, loc.id);
+        const no = await negarSinBar(supabase, user, { de: 'backup', params: { locationId: loc.id } });
         if (no) return { error: no };
       }
       return { loc };

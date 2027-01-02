@@ -5433,6 +5433,7 @@ body.m-shell.m-txt-lg { --m-base: 15.5px; }
     color: #94a3b8; background: rgba(255,255,255,.08); border: 1px solid transparent; border-radius: 999px !important;
   }
   #mScreens .m-bt-chip.on { color: #e0f2fe; background: rgba(56,189,248,.22); border-color: rgba(56,189,248,.45); }
+  #mScreens .m-bt-chip:disabled:not(.on) { opacity: .45; }
   .m-bt-pinf { display: flex; gap: 8px; align-items: stretch; }
   body.m-shell .m-bt-pinf input { flex: 1; min-width: 0; letter-spacing: .3em; font-weight: 700; }
   #mScreens .m-bt-gen {
