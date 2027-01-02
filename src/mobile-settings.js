@@ -38,7 +38,9 @@
       { id: 'delivery', perm: 'ajustes_locacion', ico: 'ti-truck-delivery', n: 'Delivery', d: 'Details per vendor' }
     ]},
     { t: 'Counting', items: [
-      { id: 'zones', perm: 'ajustes_locacion', ico: 'ti-map-pin', n: 'Zones', d: 'Where the bottles are' }
+      { id: 'zones', perm: 'ajustes_locacion', ico: 'ti-map-pin', n: 'Zones', d: 'Where the bottles are' },
+      // Las de HouStock (mobile-categorias.js); en el bar no sale.
+      { id: 'houcats', hou: true, ico: 'ti-category', n: 'Categories', d: 'What HouStock counts' }
     ]},
     // El vino y el licor de Toast, emparejados con el inventario
     // (mobile-toast-wine.js y mobile-toast-liquor.js), y las recetas de
@@ -89,6 +91,7 @@
     const admin = !!(A && A.soyAdmin && A.soyAdmin()) || (!!(G && G.persona && G.persona()) && puede('personas'));
     return GRUPOS.filter(g => !g.admin || admin)
       .map(g => Object.assign({}, g, { items: g.items.filter(it => (!it.perm || puede(it.perm)) &&
+        (!it.hou || (window.BarStockMobileCategorias && window.BarStockMobileCategorias.puedeEditar())) &&
         (!it.owner || (window.BarStockMobileLocations && window.BarStockMobileLocations.puedeVer()))) }))
       .filter(g => g.items.length);
   }
@@ -976,6 +979,10 @@
       return;
     }
     if (_panel === 'zones')    return pintarZonas(host);
+    if (_panel === 'houcats' && window.BarStockMobileCategorias) {
+      window.BarStockMobileCategorias.montar(host, () => cabecera(host, 'Categories', 'What you count outside the bar. Each one has its own products, count and order.'), () => volver(host));
+      return;
+    }
     if (_panel === 'look')     return pintarLook(host);
     if (_panel === 'size')     return pintarTamano(host);
     if (_panel === 'fondo')    { _errFondo = ''; return pintarFondo(host); }

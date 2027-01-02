@@ -117,7 +117,7 @@ resolver y él lo sabe. No es un descubrimiento que haya que anunciarle.
 Frontend estático, sin build. `index.html` ya NO es un monolito: se
 partió el 2026-12-04 y 05 (de ~7,600 líneas a ~900; el mapa y lo que se
 hizo, `docs/plan-index.md`) y lo que queda en línea se queda a propósito
-(la cortina, el logo, lo que corre antes que nada). Hay ~255 módulos
+(la cortina, el logo, lo que corre antes que nada). Hay ~259 módulos
 `src/*.js`, cada uno un IIFE que se cuelga de `window.BarStock*`, y el
 HTML que se usa vive en `src/html/`. 50 hojas en `styles/`. Supabase se
 habla con `fetch` crudo contra PostgREST. La red que quedó de partirlo
@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 282 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 283 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -410,33 +410,53 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
   se frena, y sólo encima del logo. La otra puerta es la fila de arriba en
   More. El aviso ("Press and hold the logo to switch") sale una vez, donde
   ya hay lista, sin nada abierto encima. También el Home de HouStock: las
-  cifras, la tarjeta de Groceries (con Order y Count again) y "Your lists".
+  cifras, una tarjeta por categoría (con Order y Count again) y "Your
+  lists".
 - **Dónde está cada cosa** (Axel, tras probarlo: "esta pantalla debe ser
   inventory, orders se va a orders, counts se va a counts"). En HouStock no
   hay entrada de Groceries: **Inventory** (`groceries-list`) es pestaña,
   igual que la del bar, con las CATEGORÍAS arriba en vez de Everything |
-  Needs fixing (`categorias()` en mobile-groceries.js, sólo las que tienen
-  productos) y "No par" en el botón de filtros. **Counts** (`groceries`) se
+  Needs fixing y "No par" en el botón de filtros. **Counts** (`groceries`) se
   abre con el botón de arriba a la izquierda, como en el bar. **Orders** es
   pestaña, sin atrás (`enBanda(…, raiz)` deja ahí el botón de Counts). El uso,
   en More. Los pares, en cada producto; lo que llegó, al contar. Quien sigue
   en el bar tiene la entrada de siempre: cada cambio pregunta `casa()`.
 - Las pestañas salen de `hou: { orden, label, icono, si }` al registrar la
   pantalla (`tab` es la del bar); `houEn` dice cuál se enciende. El FAB
-  cuenta Groceries en vez de escanear.
+  cuenta en vez de escanear: con varias categorías pregunta cuál.
+- **Las categorías** (`src/house-categorias.js`, migración 076). Cada locación
+  tiene las suyas, con el nombre que les ponga. Una categoría es un JUEGO de
+  piezas: su lista, sus conteos, sus órdenes y su uso, hechos con las mismas
+  máquinas de Groceries. `groceries.js`, `-count`, `-order` y `-use` son
+  `crear(de)`; lo de siempre (`BarStockGroceries`…) es una de ellas, en sus
+  tablas `groceries_*`, y es lo único que ve el bar. Las demás viven en
+  `house_*`, filtradas por `category_id`. Arreglar algo en una lo arregla en
+  todas: no hagas una copia.
+- Las pantallas (`mobile-groceries*.js`) son UNA y preguntan `G()`, `C()`,
+  `O()`, `U()`, que son los de la categoría elegida (`actual()`). Lo que
+  espera a la nube se guarda la suya en una variable antes del `await`.
+  Contando, `fijar` impide que cambie.
+- Groceries va siempre primera; no se renombra, no se mueve ni se quita. Una
+  categoría vacía la ve sólo quien puede agregar productos, y en el Home no
+  hay tarjeta hasta que tenga uno.
+- Se crean desde "+ New category": en el Home, al agregar un producto y en
+  Settings › Counting › Categories, donde también se renombran, se ordenan y
+  se quitan. Quitar la apaga con todo dentro; crear otra con el mismo nombre
+  la trae de vuelta. Con un conteo a medias no se deja.
+  `src/mobile-categorias.js` lleva las pestañas y esas hojas.
 - **`styles/houstock.css`**: todo cuelga de `html.bs-hou` (o de piezas
   `.hou-*`), así que lo del bar no puede cambiar por ella. Lleva su parte
   para el fondo blanco.
-- **Ni una tabla ni una consulta nuevas**: las pantallas de Groceries son las
-  mismas, con los mismos datos. Abrir en HouStock no abre Setup del bar
-  solo; sigue en More.
+- En el bar no se lee nada de `house_*`. Abrir en HouStock no abre Setup del
+  bar solo; sigue en More.
 - Icono instalado: lo decide la dirección desde la que se instala, y
   cambiar de lado no lo cambia. El de HouStock (`assets/icons/houstock/`)
   espera a las cuentas que sólo son de HouStock.
-- Falta: Supplies y Equipment (piden base de datos), las cuentas que entran
-  directo a HouStock, y el escritorio, que no tiene este lado.
+- Falta: las cuentas que entran directo a HouStock, el escritorio, que no
+  tiene este lado, y meter estas tablas en el respaldo de la app.
 
-`node tools/test-houstock.js` (61).
+`node tools/test-houstock.js` (61) y `node tools/test-house-categorias.js`
+(43).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 
@@ -2936,7 +2956,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 282 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 283 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

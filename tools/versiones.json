@@ -296,24 +296,24 @@
   "h": "075fd2445603ac8a"
  },
  "src/groceries-count.js": {
-  "v": "groc4",
-  "h": "ec5a2888fac5ba3e"
+  "v": "groc5",
+  "h": "334e746ef91eedcb"
  },
  "src/groceries-order.js": {
-  "v": "groo3",
-  "h": "3c4f99d5c67a9020"
+  "v": "groo4",
+  "h": "289f5e819405e670"
  },
  "src/groceries-pdf.js": {
-  "v": "grop2",
-  "h": "50eaac6aeddfaad3"
+  "v": "grop3",
+  "h": "74364c08a1eb2468"
  },
  "src/groceries-use.js": {
-  "v": "grus1",
-  "h": "0896ff6e29cd1d24"
+  "v": "grus2",
+  "h": "8ffe30f75210d898"
  },
  "src/groceries.js": {
-  "v": "gro3",
-  "h": "5c5ef871e37ad152"
+  "v": "gro4",
+  "h": "38045092198a5718"
  },
  "src/guest.js": {
   "v": "gst6",
@@ -326,6 +326,10 @@
  "src/home-orden.js": {
   "v": "ho6",
   "h": "880b62745a04de29"
+ },
+ "src/house-categorias.js": {
+  "v": "hcat1",
+  "h": "9f80eed1261ba750"
  },
  "src/html/analisis.js": {
   "v": "1",
@@ -515,6 +519,10 @@
   "v": "mcl8",
   "h": "8428cee8e4676435"
  },
+ "src/mobile-categorias.js": {
+  "v": "mcat1",
+  "h": "6f4313c35a83ccd1"
+ },
  "src/mobile-costs.js": {
   "v": "mco4",
   "h": "248c503655907064"
@@ -528,20 +536,20 @@
   "h": "63a62a4b98558412"
  },
  "src/mobile-groceries-count.js": {
-  "v": "mgroc9",
-  "h": "3af890ee64f93b7f"
+  "v": "mgroc10",
+  "h": "f40b01c509bbc9a0"
  },
  "src/mobile-groceries-order.js": {
-  "v": "mgroo7",
-  "h": "e14fb4b3d5c0f9c1"
+  "v": "mgroo8",
+  "h": "8bcf96d665e91499"
  },
  "src/mobile-groceries-use.js": {
-  "v": "mgrus4",
-  "h": "288b74402c391fb9"
+  "v": "mgrus5",
+  "h": "d98073ac73c9471f"
  },
  "src/mobile-groceries.js": {
-  "v": "mgro8",
-  "h": "cf80d0bb1fa1dac4"
+  "v": "mgro9",
+  "h": "53e0174007f589b5"
  },
  "src/mobile-history.js": {
   "v": "mhis45",
@@ -552,8 +560,8 @@
   "h": "c5c43ddb88e600ec"
  },
  "src/mobile-houstock.js": {
-  "v": "mhou3",
-  "h": "e52f9d928257b4f0"
+  "v": "mhou5",
+  "h": "4374e8455581f2e6"
  },
  "src/mobile-inventory.js": {
   "v": "m33",
@@ -608,8 +616,8 @@
   "h": "20e37ba886a3889d"
  },
  "src/mobile-settings.js": {
-  "v": "mset31",
-  "h": "dd2b0d7287c0792c"
+  "v": "mset32",
+  "h": "070749e681c15f0f"
  },
  "src/mobile-shell.js": {
   "v": "msh47",
@@ -1136,8 +1144,8 @@
   "h": "17c428953c1d5bf5"
  },
  "styles/houstock.css": {
-  "v": "hou4",
-  "h": "0172639f4706f3e5"
+  "v": "hou6",
+  "h": "c59aaefd94035d18"
  },
  "styles/marginedge-connections.css": {
   "v": "mecss8",

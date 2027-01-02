@@ -8,15 +8,16 @@
   // "Pantallas de HouStock Pro". Groceries ya estaba hecho y sus pantallas
   // son las mismas: aquí no se lee ni se escribe ninguna tabla.
   //
-  // Sólo existe lo que hay: con una lista no se anuncian Supplies ni
-  // Equipment ("no puedes tener nada más ahí una barra vacía").
+  // Sólo existe lo que hay: una categoría (house-categorias.js) entra en el
+  // Home al tener su primer producto ("no puedes tener nada más ahí una
+  // barra vacía").
 
   const L = () => window.BarStockLado;
   const M = () => window.BarStockMobile;
   const MH = () => window.BarStockMobileHome;
   const G = () => window.BarStockGroceries;
-  const C = () => window.BarStockGroceriesCount;
-  const O = () => window.BarStockGroceriesOrder;
+  const B = () => window.BarStockCategorias;
+  const MC = () => window.BarStockMobileCategorias;
   const P = () => window.BarStockMobileGroceriesCount;
   const MO = () => window.BarStockMobileGroceriesOrder;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -178,27 +179,44 @@
       b.innerHTML = img(a) + '<span class="m-item-t">Switch to ' + (a === 'bar' ? 'BarStock' : 'HouStock') + '</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>';
     }
     b.onclick = cambiar;
-    // Usage: con dos conteos hay algo que decir; antes no sale.
-    const u = host.querySelector('#mMoreUso'), U = window.BarStockGroceriesUse, MU = window.BarStockMobileGroceriesUse;
+    // Usage: con dos conteos hay algo que decir; antes no sale. Entra por
+    // la categoría que tenga algo.
+    const u = host.querySelector('#mMoreUso'), MU = window.BarStockMobileGroceriesUse;
     if (!u) return;
-    const usos = enCasa() && U && MU ? U.usados() : [], suben = usos.filter(x => x.r.sube).length, n = host.querySelector('#mMoreUsoN');
-    u.hidden = !usos.length;
+    const con = enCasa() && MU ? B().visibles().map(j => ({ j, L: j.u().usados() })).filter(x => x.L.length) : [];
+    const suben = con.reduce((n, x) => n + x.L.filter(y => y.r.sube).length, 0), n = host.querySelector('#mMoreUsoN');
+    u.hidden = !con.length;
     n.hidden = !suben; n.textContent = suben || '';
-    u.onclick = () => MU.abrir();
+    u.onclick = () => { if (!con.some(x => x.j === B().actual())) B().poner(con[0].j.k); MU.abrir(); };
   }
 
   // ── El botón del centro: contar ──────────────────────────────────────
   // El mismo sitio y las mismas reglas que el escáner del bar: apagado
-  // dice por qué, y late con un conteo a medias.
+  // dice por qué, y late con un conteo a medias. Con varias categorías
+  // pregunta cuál, y de cada una dice cómo va.
+  const llenas = () => B().visibles().filter(j => j.g().estado().items.length);
+  // Una que aún no ha leído sus conteos no estorba a las demás.
+  const contables = () => llenas().filter(j => j.c().estado().hay);
+  const sumar = (L, f) => L.reduce((n, x) => n + f(x), 0);
+  // Una pieza de esa categoría: la pantalla que abra habla de ella.
+  const en = (j, fn) => () => { B().poner(j.k); fn(); };
+  const abierta = (j) => !!j.c().estado().cuenta;
+  function como(j) {
+    const u = j.c().estado().cerrados[0];
+    if (abierta(j)) { const r = j.c().resumen(); return 'In progress, ' + r.contados + ' of ' + r.total; }
+    return j.c().alDia() ? 'Counted ' + diaCorto(u.closedAt) : u ? 'Not counted since ' + diaCorto(u.closedAt) : 'Not counted yet';
+  }
+  function contar(js) { MC().elegir('What are you counting?', js, como, j => en(j, P().contar)()); }
+
   function boton() {
-    const n = G().estado().items.length, puede = !!P() && P().puede('contar'), e = C() ? C().estado() : {};
+    const js = contables(), puede = !!P() && P().puede('contar'), ok = js.length > 0;
     return {
-      activo: puede && n > 0 && !!e.hay, aMedias: !!e.cuenta, nombre: 'Count groceries',
+      activo: puede && ok, aMedias: js.some(abierta), nombre: js.length === 1 ? 'Count ' + js[0].n.toLowerCase() : 'Count',
       tocar: () => {
         const D = window.BarStockDialog;
         if (!puede) { if (D) D.avisar({ titulo: 'Counting is off for your account.', cuerpo: 'Ask the owner if you need to count.', soloAviso: true }); return; }
-        if (!n || !e.hay) { lista(); return; }
-        P().contar();
+        if (!ok) { lista(); return; }
+        contar(js);
       }
     };
   }
@@ -207,60 +225,81 @@
 
   // ── El Home ──────────────────────────────────────────────────────────
   //
-  // El del bar con lo de la casa: las cifras, la tarjeta de la lista (la
-  // MISMA que sale en el bar, con otro color) y las listas.
+  // El del bar con lo de la casa: las cifras, una tarjeta por categoría (la
+  // de Groceries es la MISMA que sale en el bar, con otro color) y las
+  // listas.
   //
   // Aquí no hay entrada de Groceries (Axel, 2027-01-01, al probarlo: "esta
   // pantalla debe ser inventory, orders se va a orders, counts se va a
   // counts"), así que el segundo botón de la tarjeta no es Manage: con la
   // semana contada, contar otra vez; si no, la lista.
-  function carta(t) {
+  function carta(j) {
+    const t = B().con(j, () => window.BarStockMobileGroceries.tarjeta());
     if (!t) return null;
-    const c = Object.assign({}, t, { tono: 'hou', abre: lista });
-    if (c.btn === 'Open') { c.go = lista; return c; }
+    const contarla = en(j, () => P().contar()), ver = en(j, lista), c = Object.assign({}, t, { tono: 'hou', abre: ver, go: en(j, t.go) });
+    if (c.btn === 'Open') { c.go = ver; return c; }
     delete c.btn2; delete c.go2;
-    if (t.contado && P().puede('contar')) Object.assign(c, { btn2: 'Count again', go2: () => P().contar() });
-    else if (t.contado != null) Object.assign(c, { btn2: 'Inventory', go2: lista });
+    if (t.contado && P().puede('contar')) Object.assign(c, { btn2: 'Count again', go2: contarla });
+    else if (t.contado != null) Object.assign(c, { btn2: 'Inventory', go2: ver });
     // Contar no saca del Home, como el escáner del bar.
-    if (t.contado === false) c.go = () => P().contar();
+    if (t.contado === false) c.go = contarla;
     return c;
   }
-  function cifras() {
-    const g = G().estado(), n = g.items.length, e = C().estado(), u = e.cerrados[0], r = e.cuenta && C().resumen(), out = [];
-    const pd = P().pedir(), cuenta = P().puede('contar');
-    const hub = () => M().ir('groceries');
-    if (pd) {
-      if (pd.ya && !pd.n) out.push({ k: 'Ordered', s: 'Groceries', v: diaCorto(pd.ya.createdAt), d: 'by count', btn: 'See it', go: () => MO().verLista() });
-      else out.push({ k: 'To order', s: 'Groceries', v: pd.n, d: pd.n === 1 ? 'product' : 'products', btn: 'Order', go: () => MO().abrir() });
+
+  // Las cifras, de una categoría o de todas juntas. Con varias, tocarlas
+  // lleva a la que tenga algo, y si son más de una pregunta cuál.
+  function cifras(js) {
+    const una = js.length === 1 ? js[0] : null, quien = una ? una.n : 'All lists', cuenta = P().puede('contar'), out = [];
+    const hub = () => M().ir('groceries'), prods = (n) => (n === 1 ? 'product' : 'products');
+    const reporte = (j, tab) => en(j, () => { hub(); P().abrirReporte(j.c().estado().cerrados[0].id, tab); })();
+    const pds = js.map(j => ({ j, pd: B().con(j, () => P().pedir()) })).filter(x => x.pd);
+    if (pds.length) {
+      const faltan = pds.filter(x => x.pd.n), hechas = pds.filter(x => x.pd.ya), n = sumar(faltan, x => x.pd.n);
+      if (!n && hechas.length) {
+        const h = hechas.reduce((a, b) => (b.pd.ya.createdAt > a.pd.ya.createdAt ? b : a));
+        out.push({ k: 'Ordered', s: h.j.n, v: diaCorto(h.pd.ya.createdAt), d: 'by count', btn: 'See it', go: en(h.j, () => MO().verLista()) });
+      } else out.push({ k: 'To order', s: faltan.length === 1 ? faltan[0].j.n : quien, v: n, d: prods(n), btn: 'Order',
+        go: () => MC().elegir('Which order?', (faltan.length ? faltan : pds).map(x => x.j), j => { const k = pds.find(x => x.j === j).pd.n; return k + ' ' + prods(k) + ' to order'; }, j => en(j, () => MO().abrir())()) });
     }
-    const contar = () => P().contar();
-    if (r) out.push({ k: 'Counting', s: 'Groceries', v: r.contados, d: 'of ' + r.total, btn: cuenta ? 'Resume' : 'Open', go: cuenta ? contar : hub });
-    else if (C().alDia()) out.push({ k: 'Counted', s: diaCorto(u.closedAt), v: u.counted, d: 'of ' + u.products, btn: 'See it', go: () => { hub(); P().abrirReporte(u.id); } });
-    else out.push({ k: 'To count', s: 'Groceries', v: n, d: u ? 'since ' + diaCorto(u.closedAt) : 'first count', btn: cuenta ? 'Count' : 'Open', go: cuenta ? contar : lista });
-    if (u) out.push({ k: 'Out', s: diaCorto(u.closedAt), v: u.outs, d: u.outs ? 'nothing left' : 'all in stock', btn: u.outs ? 'See them' : 'See it', go: () => { hub(); P().abrirReporte(u.id, u.outs ? 'out' : 'all'); } });
-    else out.push({ k: 'Products', s: 'Groceries', v: n, d: g.items.filter(i => i.par != null).length + ' with a par', btn: 'Open', go: lista });
+    const abiertas = js.filter(abierta), dia = js.filter(j => j.c().alDia()), con = js.filter(j => j.c().estado().cerrados.length), faltan = js.filter(j => !j.c().alDia());
+    const ult = (j) => j.c().estado().cerrados[0];
+    if (abiertas.length) {
+      const R = abiertas.map(j => j.c().resumen());
+      out.push({ k: 'Counting', s: abiertas.length === 1 ? abiertas[0].n : abiertas.length + ' lists', v: sumar(R, r => r.contados), d: 'of ' + sumar(R, r => r.total), btn: cuenta ? 'Resume' : 'Open',
+        go: cuenta ? () => contar(abiertas) : en(abiertas[0], hub) });
+    } else if (una && dia.length) { const u = ult(una); out.push({ k: 'Counted', s: diaCorto(u.closedAt), v: u.counted, d: 'of ' + u.products, btn: 'See it', go: () => reporte(una) }); }
+    else if (una) { const u = ult(una), n = una.g().estado().items.length; out.push({ k: 'To count', s: una.n, v: n, d: u ? 'since ' + diaCorto(u.closedAt) : 'first count', btn: cuenta ? 'Count' : 'Open', go: cuenta ? () => contar(js) : en(una, lista) }); }
+    else if (!faltan.length) out.push({ k: 'Counted', s: quien, v: dia.length, d: 'of ' + js.length + ' lists', btn: 'See them', go: hub });
+    else out.push({ k: 'To count', s: faltan.length === 1 ? faltan[0].n : 'This week', v: faltan.length, d: 'of ' + js.length + ' lists', btn: cuenta ? 'Count' : 'Open', go: cuenta ? () => contar(faltan) : hub });
+    if (con.length) {
+      const fuera = con.filter(j => ult(j).outs), n = sumar(fuera, j => ult(j).outs), de = fuera.length ? fuera : con;
+      out.push({ k: 'Out', s: una ? diaCorto(ult(una).closedAt) : fuera.length === 1 ? fuera[0].n : quien, v: n, d: n ? 'nothing left' : 'all in stock', btn: n ? 'See them' : 'See it',
+        go: () => MC().elegir(n ? 'What ran out' : 'Which count?', de, j => (ult(j).outs ? ult(j).outs + ' out, ' : '') + 'counted ' + diaCorto(ult(j).closedAt), j => reporte(j, n ? 'out' : 'all')) });
+    } else out.push({ k: 'Products', s: quien, v: sumar(js, j => j.g().estado().items.length), d: sumar(js, j => j.g().estado().items.filter(i => i.par != null).length) + ' with a par', btn: 'Open', go: lista });
     return out.map((o, i) => Object.assign({ id: 'hou' + i, sTono: 'm-cf-neu' }, o));
   }
 
   function render(host) {
-    if (!host || !MH() || !G()) return;
+    if (!host || !MH() || !B()) return;
     _host = host;
-    const g = G().estado(), n = g.items.length, Z = MH().piezas;
-    const t = window.BarStockMobileGroceries.tarjeta();
-    const cartas = t ? [carta(t)] : [];
-    const cf = n && C().estado().hay ? cifras() : [];
+    const js = llenas(), n = js.length, Z = MH().piezas;
+    // Lo ya contado, al final, como en el Home del bar.
+    const cartas = (n ? js : [B().visibles()[0]]).map(carta).filter(Boolean).sort((a, b) => (a.contado ? 1 : 0) - (b.contado ? 1 : 0));
+    const cc = contables(), cf = cc.length ? cifras(cc) : [];
+    const fila = (j) => { const k = j.g().estado().items.length; return '<button type="button" class="m-item hou-lista" data-j="' + esc(j.k) + '"><i class="ti ti-' + (j.fija ? 'basket' : 'package') + '" aria-hidden="true"></i>' +
+      '<span class="m-item-t">' + esc(j.n) + '<small>' + esc(k ? j.g().grupos().slice(0, 4).join(', ') : 'No products yet') + '</small></span><span class="m-gc-n">' + (k || '') + '</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i></button>'; };
     const html = '<div class="m-body"><div class="m-daterow"><span class="m-day">' + esc(MH().saludo()) + '</span>' + Z.pildora() + '</div>' +
       (n ? '<button type="button" class="m-searchbar m-vidrio m-sb-home" id="houBusca" aria-label="Search the list"><i class="ti ti-search" aria-hidden="true"></i><span class="m-sb-t" aria-hidden="true">Do we have…</span></button>' : '') + '</div>' +
       (cf.length ? '<div class="m-body"><div class="m-cf' + (cf.length === 2 ? ' dos' : '') + '">' + cf.map(Z.htmlCifra).join('') + '</div></div>' : '') +
       '<div class="m-railwrap"><div class="m-rail">' + cartas.map(Z.pintarTarjeta).join('') + '</div></div>' +
-      '<div class="m-body"><div class="hou-rot">Your lists</div><button type="button" class="m-item hou-lista" id="houGro"><i class="ti ti-basket" aria-hidden="true"></i>' +
-        '<span class="m-item-t">Groceries' + (n ? '<small>' + esc(G().grupos().slice(0, 4).join(', ')) + '</small>' : '') + '</span><span class="m-gc-n">' + (n || '') + '</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i></button></div>';
+      '<div class="m-body"><div class="hou-rot"><span>Your lists</span>' + (MC().puedeEditar() ? '<button type="button" id="houNueva"><i class="ti ti-plus" aria-hidden="true"></i> New category</button>' : '') + '</div>' + B().visibles().map(fila).join('') + '</div>';
     if (host._html !== html) { host._html = html; host.innerHTML = html; }
     const q = (s) => host.querySelector(s);
     if (q('#mhLoc')) q('#mhLoc').onclick = Z.abrirLocs;
     Z.atarTarjetas(host, cartas);
     cf.forEach(o => { const b = q('[data-cf="' + o.id + '"]'); if (b) b.onclick = o.go; });
-    q('#houGro').onclick = lista;
+    host.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { B().poner(b.dataset.j); lista(); }; });
+    if (q('#houNueva')) q('#houNueva').onclick = () => MC().nombrar(null, lista);
     const bus = q('#houBusca');
     if (bus) {
       // El foco, dentro del mismo toque: si no, el iPhone no abre el teclado.
@@ -269,7 +308,8 @@
     }
   }
   const alaVista = () => !!(_host && _host.classList.contains('on'));
-  const leer = (f) => { if (G()) G().cargar(f); if (C()) C().cargar(f); if (O()) O().cargar(f); };
+  // Groceries y, detrás, las demás: cada una lee lo suyo.
+  const leer = (f) => { const g = B().juegos()[0]; [g.g(), g.c(), g.o()].forEach(x => x.cargar(f)); B().cargar(f); };
 
   // ── Arranque ─────────────────────────────────────────────────────────
 
@@ -300,14 +340,13 @@
   }
 
   function registrar() {
-    if (!M() || !L() || !G() || !C() || !P()) return;
+    if (!M() || !L() || !B() || !MC() || !P()) return;
     _tenia = L().hay();
     L().alCambiar(pintar);
-    [G(), C(), O()].forEach(x => { if (x) x.alCambiar(alCambiarDatos); });
     // El centro y la pestaña Orders dependen de lo contado y lo leído.
-    const barra = () => { if (enCasa()) M().refrescarBadges(); };
-    C().alCambiar(barra);
-    if (O()) O().alCambiar(barra);
+    const todo = () => { alCambiarDatos(); if (enCasa()) M().refrescarBadges(); };
+    const g = B().juegos()[0];
+    [g.g(), g.c(), g.o(), B()].forEach(x => x.alCambiar(todo));
     // La píldora sabe cuántas locaciones hay después que el Home.
     const atar = () => { if (MH() && MH().alCambiar) MH().alCambiar(() => { if (alaVista()) render(_host); }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', atar); else setTimeout(atar, 0);

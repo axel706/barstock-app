@@ -29,9 +29,6 @@
   //
   // Lo cambiado a mano vive en este teléfono hasta que se coloca.
 
-  const G = () => window.BarStockGroceries;
-  const C = () => window.BarStockGroceriesCount;
-  const N = () => G().nube;
   const CUANTAS = 20;                 // las órdenes que se enseñan
   const CADA = 5 * 60 * 1000;
   const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
@@ -42,9 +39,15 @@
     : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/[x]/g, () => Math.floor(Math.random() * 16).toString(16));
   const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const poner = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const clave = (loc) => 'bs_groceries_ordenes_' + loc;
-  const claveB = (loc) => 'bs_groceries_orden_' + loc;
-  const claveS = (loc) => 'bs_groceries_salieron_' + loc;
+
+  // Una por categoría: ver `crear` en groceries.js.
+  function crear(de) {
+  const G = () => de.kit.g();
+  const C = () => de.kit.c();
+  const N = () => G().nube;
+  const clave = (loc) => de.copia + 'ordenes_' + loc;
+  const claveB = (loc) => de.copia + 'orden_' + loc;
+  const claveS = (loc) => de.copia + 'salieron_' + loc;
 
   let E = null, _cargando = null, _cuando = 0;
   // Las eliminadas desde aquí: una lectura que ya iba de camino las
@@ -138,12 +141,12 @@
       try {
         const { locId } = await N().conLocacion();
         await anotarSalidas(e);
-        const filas = (await leerTodo('groceries_orders?location_id=eq.' + q(locId) + '&status=eq.placed&select=' + CAMPOS + '&order=created_at.desc,id.asc')).filter(f => !_quitadas.has(f.id));
+        const filas = (await leerTodo(de.tabla + 'orders?location_id=eq.' + q(locId) + de.donde + '&status=eq.placed&select=' + CAMPOS + '&order=created_at.desc,id.asc')).filter(f => !_quitadas.has(f.id));
         if (e !== E) return E;
         const ver = filas.slice(0, CUANTAS), ya = new Map(e.pedidas.map(o => [o.id, o.lines]));
         // Lo pedido no cambia: sólo se piden las líneas de las nuevas.
         const nuevas = ver.filter(f => !(ya.get(f.id) || []).length);
-        const ls = nuevas.length ? await leerTodo('groceries_order_lines?order_id=in.(' + nuevas.map(f => f.id).join(',') + ')&select=order_id,item_id,name,unit,qty,arrived,sort&order=order_id.asc,sort.asc,item_id.asc') : [];
+        const ls = nuevas.length ? await leerTodo(de.tabla + 'order_lines?order_id=in.(' + nuevas.map(f => f.id).join(',') + ')&select=order_id,item_id,name,unit,qty,arrived,sort&order=order_id.asc,sort.asc,item_id.asc') : [];
         if (e !== E) return E;
         nuevas.forEach(f => ya.set(f.id, ls.filter(l => l.order_id === f.id).map(l => ({ id: l.item_id, name: l.name, unit: l.unit, qty: Number(l.qty), arrived: l.arrived == null ? null : Number(l.arrived), sort: l.sort }))));
         e.pedidas = ver.filter(f => !_quitadas.has(f.id)).map(f => limpia(f, ya.get(f.id)));
@@ -165,7 +168,7 @@
     return p;
   }
 
-  const laDe = async (id) => (await leerTodo('groceries_orders?id=eq.' + q(id) + '&select=' + CAMPOS + '&order=id.asc'))[0] || null;
+  const laDe = async (id) => (await leerTodo(de.tabla + 'orders?id=eq.' + q(id) + '&select=' + CAMPOS + '&order=id.asc'))[0] || null;
   const igualSiYa = (p) => p.catch(err => { if (err.codigo !== 'repetido') throw err; });
 
   // Guarda la orden y la devuelve. Con el mismo borrador devuelve la misma,
@@ -192,10 +195,10 @@
       if (!b.id) { b.id = uuid(); b.firma = firma; poner(claveB(e.loc), b); }
       let f = null;
       try {
-        await igualSiYa(N().pedir('groceries_orders', { method: 'POST', body: JSON.stringify([{ id: b.id, location_id: locId, count_id: c ? c.id : null, created_at: ahora(), created_by: quien() }]) }));
-        await igualSiYa(N().pedir('groceries_order_lines', { method: 'POST',
+        await igualSiYa(N().pedir(de.tabla + 'orders', { method: 'POST', body: JSON.stringify([Object.assign({ id: b.id, location_id: locId, count_id: c ? c.id : null, created_at: ahora(), created_by: quien() }, de.extra)]) }));
+        await igualSiYa(N().pedir(de.tabla + 'order_lines', { method: 'POST',
           body: JSON.stringify(ls.map(l => ({ order_id: b.id, item_id: l.id, location_id: locId, name: l.name, unit: l.unit, qty: l.qty, sort: l.sort }))) }));
-        [f] = await N().pedir('groceries_orders?id=eq.' + q(b.id) + '&status=eq.draft', { method: 'PATCH', body: JSON.stringify({ status: 'placed', updated_at: ahora() }) });
+        [f] = await N().pedir(de.tabla + 'orders?id=eq.' + q(b.id) + '&status=eq.draft', { method: 'PATCH', body: JSON.stringify({ status: 'placed', updated_at: ahora() }) });
       } catch (err) {
         f = await laDe(b.id).catch(() => null);
         if (!f || f.status !== 'placed') throw err;
@@ -220,7 +223,7 @@
   // decir "no se mandó" con el correo ya en la bandeja de quien compra.
   async function anotarSalidas(e) {
     for (const [id, x] of Object.entries(e.salieron)) {
-      try { await N().pedir('groceries_orders?id=eq.' + q(id), { method: 'PATCH', body: JSON.stringify({ sent_to: x.to, sent_at: x.at, remember: x.remember, updated_at: ahora() }) }); }
+      try { await N().pedir(de.tabla + 'orders?id=eq.' + q(id), { method: 'PATCH', body: JSON.stringify({ sent_to: x.to, sent_at: x.at, remember: x.remember, updated_at: ahora() }) }); }
       catch (err) { if (err.codigo !== 'niega') continue; }        // niega: ya la quitaron
       delete e.salieron[id];
       poner(claveS(e.loc), Object.keys(e.salieron).length ? e.salieron : null);
@@ -241,7 +244,7 @@
   // faltaba vuelve a salir. El correo que se mandara ya no se recoge.
   async function quitar(id) {
     const e = estado();
-    try { await N().pedir('groceries_orders?id=eq.' + q(id), { method: 'PATCH', body: JSON.stringify({ status: 'removed', updated_at: ahora() }) }); }
+    try { await N().pedir(de.tabla + 'orders?id=eq.' + q(id), { method: 'PATCH', body: JSON.stringify({ status: 'removed', updated_at: ahora() }) }); }
     catch (err) {
       const f = await laDe(id).catch(() => null);
       if (!f || f.status !== 'removed') throw sinRed(err) ? new Error('No signal. Try again when it’s back.') : err.codigo === 'niega' ? new Error('Your account can’t delete orders here.') : err;
@@ -262,13 +265,13 @@
   async function enviar(o, to, nota) {
     const para = to.filter(x => EMAIL.test(x));
     if (!para.length) throw new Error('No address to send it to.');
-    const pdf = await window.BarStockGroceriesPdf.base64(o);
+    const pdf = await window.BarStockGroceriesPdf.base64(o, de.kit.n);
     let replyTo = null, perfil = {};
     try { if (window.BarStockLocationSettings) replyTo = await window.BarStockLocationSettings.getReplyToEmail(); } catch (e) {}
     try { if (window.BarStockSenderProfile) perfil = (await window.BarStockSenderProfile.getProfile()) || {}; } catch (e) {}
-    const cuerpo = { to: para, vendor: 'Groceries', items: o.lines.map(l => ({ item: l.name, finalOrder: l.qty })),
+    const cuerpo = { to: para, vendor: de.kit.n, items: o.lines.map(l => ({ item: l.name, finalOrder: l.qty })),
       totalUnits: o.lines.reduce((s, l) => s + l.qty, 0), locationName: estado().loc || 'BarStock',
-      pdfBase64: pdf, filename: window.BarStockGroceriesPdf.archivo(o) };
+      pdfBase64: pdf, filename: window.BarStockGroceriesPdf.archivo(o, de.kit.n) };
     if (replyTo) cuerpo.replyTo = replyTo;
     if (perfil.name) cuerpo.senderName = perfil.name;
     if (perfil.email) cuerpo.senderEmail = perfil.email;
@@ -286,6 +289,10 @@
     throw duda('The server did not answer clearly (HTTP ' + res.status + ').');
   }
 
-  window.BarStockGroceriesOrder = { estado, cargar, alCambiar, yaPedida, falta, lineas, fuera, cambiar, copiar,
+  return { estado, cargar, alCambiar, yaPedida, falta, lineas, fuera, cambiar, copiar,
     colocar, salio, quitar, enviar, EMAIL };
+  }
+
+  window.BarStockGroceriesOrder = Object.assign(crear({ tabla: 'groceries_', donde: '', extra: null, copia: 'bs_groceries_',
+    kit: { n: 'Groceries', g: () => window.BarStockGroceries, c: () => window.BarStockGroceriesCount } }), { crear });
 })();

@@ -8,9 +8,16 @@
   // groceries-use.js. Todo número dice "a week": es lo que eligió para
   // Trends (2026-12-25, opción C).
 
-  const U = () => window.BarStockGroceriesUse;
-  const C = () => window.BarStockGroceriesCount;
-  const G = () => window.BarStockGroceries;
+  // De qué categoría se habla: la elegida en HouStock, y en el bar siempre
+  // Groceries (house-categorias.js). Lo que espera a la nube se queda con
+  // la suya en una variable: mientras tanto se puede elegir otra.
+  const B = () => window.BarStockCategorias;
+  const MC = () => window.BarStockMobileCategorias;
+  const de = (k, w) => () => (B() ? B().actual()[k]() : window[w]);
+  const cat = () => (B() ? B().actual() : { k: 'groceries', n: 'Groceries' });
+  const U = de('u', 'BarStockGroceriesUse');
+  const C = de('c', 'BarStockGroceriesCount');
+  const G = de('g', 'BarStockGroceries');
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
@@ -29,15 +36,17 @@
   const semana = (i, n) => { const u = G().unidadDe(i.unit, n); return (u ? u + ' ' : '') + 'a week'; };
 
   function lista() {
-    banda('Usage', 'Groceries', atras);
+    const tabs = casa() && MC() ? MC().pestanas() : '';
+    banda('Usage', tabs ? '' : cat().n, atras);
     const L = U().usados(), S = L.filter(x => x.r.sube);
     if (!S.length) _sube = false;
     const ver = _sube ? S : L;
-    if (!poner((S.length ? '<div class="m-sx-tabs m-gc-tabs" style="margin:0 0 10px"><button type="button" class="' + (_sube ? '' : 'on') + '" data-t="">Most used</button><button type="button" class="' + (_sube ? 'on' : '') + '" data-t="1">Rising ' + S.length + '</button></div>' : '') +
+    if (!poner(tabs + (S.length ? '<div class="m-sx-tabs m-gc-tabs" style="margin:0 0 10px"><button type="button" class="' + (_sube ? '' : 'on') + '" data-t="">Most used</button><button type="button" class="' + (_sube ? 'on' : '') + '" data-t="1">Rising ' + S.length + '</button></div>' : '') +
       (ver.length ? ver.map(({ i, r }) => { const h = C().ultimo(i.id);
         return '<button type="button" class="m-cnt-lc m-gc-us" data-i="' + esc(i.id) + '"><span><b>' + esc(G().nombreDe(i)) + '</b><small>' + esc([h ? n2(h.q) + ' on hand' : '', i.section].filter(Boolean).join(' · ')) +
           (r.sube ? ' · <em>rising, was ' + U().num(r.antes) + '</em>' : '') + '</small></span><span class="m-gc-wk' + (r.sube ? ' up' : '') + '"><b>' + U().num(r.porSemana) + '</b>' + semana(i, r.porSemana) + '</span></button>'; }).join('')
         : '<div class="m-nada"><span class="m-nada-i"><i class="ti ti-trending-up" aria-hidden="true"></i></span><b>No use yet</b><small>It takes two counts of the same product to know what was used in between.</small></div>'))) return;
+    if (tabs) MC().atar(_host);
     _host.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { _sube = !!b.dataset.t; lista(); }; });
     _host.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { _id = b.dataset.i; _volver = null; _host._html = ''; arriba(); pintar(); }; });
   }
@@ -71,11 +80,12 @@
   function registrar() {
     if (!M() || !G() || !C() || !U()) return;
     const cambio = () => { if (alaVista()) pintar(); };
-    [C(), G(), window.BarStockGroceriesOrder].forEach(x => { if (x) x.alCambiar(cambio); });
+    ['Count', '', 'Order'].map(x => window['BarStockGroceries' + x]).forEach(x => { if (x) x.alCambiar(cambio); });
+    if (B()) B().alCambiar(cambio);
     M().register({
       id: 'groceries-use', icon: 'ti-trending-up', label: 'Groceries usage', tab: false, lado: 'house', houEn: () => (_volver ? 'groceries-list' : 'more'),
       mount(h) { _host = h; h.classList.add('m-gc'); },
-      show(h) { _host = h; h._html = ''; pintar(); C().cargar(); if (window.BarStockGroceriesOrder) window.BarStockGroceriesOrder.cargar(); },
+      show(h) { _host = h; h._html = ''; pintar(); C().cargar(); if (window.BarStockGroceriesOrder) window.BarStockGroceriesOrder.cargar(); if (casa() && B()) B().cargar(); },
       atras(h, hacerlo) { if (hacerlo) atras(); return true; }
     });
   }

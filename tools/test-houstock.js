@@ -140,16 +140,16 @@ grupo('7 · Inventory, Orders y Counts, cada cosa en su sitio');
     S = leer('src/mobile-shell.js'), H = leer('src/mobile-houstock.js');
   prueba('la pestaña es la lista, y se llama Inventory', /id: 'groceries-list'[\s\S]{0,200}hou: \{ label: 'Inventory', dibujo: 'caja', orden: 20 \}/.test(L) && /\n    caja:/.test(S));
   prueba('la entrada de antes ya no es pestaña', !/hou: \{/.test(C));
-  prueba('arriba van las categorías, sólo las que tienen productos', /const categorias = \(\) => \[[\s\S]{0,120}\.filter\(c => c\.items\.length\)/.test(L) && /seg\.hidden = hou && !cs\.length/.test(L));
+  prueba('arriba van las categorías, y vacío no se rotula nada', /hou \? MC\(\)\.botones\(j => j\.g\(\)\.estado\(\)\.items\.length\)/.test(L) && /seg\.hidden = hou && B\(\)\.visibles\(\)\.length < 2 && !it\.length/.test(L));
   prueba('lo que no tiene par se filtra en el botón', /casa\(\) && \(sin \|\| _solo === 'nopar'\)/.test(L) && /data-p=/.test(L));
-  prueba('el botón de arriba abre sus conteos', /if \(enHou\(\)\) \{ ir\('groceries'\); return; \}/.test(S) && /banda\('Counts', 'Groceries'/.test(C));
+  prueba('el botón de arriba abre sus conteos', /if \(enHou\(\)\) \{ ir\('groceries'\); return; \}/.test(S) && /banda\('Counts', /.test(C));
   prueba('en Counts no hay filas de lista ni de órdenes', /\(hou \? '' : '<div class="m-gc-filas">'/.test(C));
   prueba('y desde ahí se elimina, como antes', /id="gcBorrar"/.test(C) && /C\(\)\.borrar\(c\.id\)/.test(C));
   prueba('Orders es raíz: sin atrás en su lista', /banda\('Orders', casa\(\) \? '' : 'Groceries', casa\(\)\)/.test(O) && /_vista === 'lista' && casa\(\)\) return false/.test(O));
   prueba('y una orden se elimina desde la suya', /id="goQuitar"/.test(O) && /O\(\)\.quitar\(o\.id\)/.test(O));
   prueba('salir de una sección quita también la marca de raíz', /remove\('m-en-seccion', 'm-con-sub', 'm-en-raiz'\)/.test(S));
-  prueba('contar otra vez, en la tarjeta del Home', /btn2: 'Count again', go2: \(\) => P\(\)\.contar\(\)/.test(H));
-  prueba('lo usado, en More, sólo cuando hay algo', /u\.hidden = !usos\.length/.test(H) && /id="mMoreUso" hidden/.test(leer('src/mobile-tabs.js')));
+  prueba('contar otra vez, en la tarjeta del Home', /btn2: 'Count again', go2: contarla/.test(H));
+  prueba('lo usado, en More, sólo cuando hay algo', /u\.hidden = !con\.length/.test(H) && /id="mMoreUso" hidden/.test(leer('src/mobile-tabs.js')));
   // El bar: cada cambio va detrás de casa().
   prueba('desde el bar, la entrada sigue igual', /else banda\('Groceries', G\(\)\.estado\(\)\.loc, alHome\)/.test(C) && /: b\('todo', 'Everything', it\.length\) \+ b\('nopar', 'No par', sin\)/.test(L));
 }

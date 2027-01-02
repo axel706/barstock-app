@@ -13,11 +13,18 @@
   // Lo que se pide, guardarlo y mandarlo, en groceries-order.js. El PDF,
   // en groceries-pdf.js.
 
-  const O = () => window.BarStockGroceriesOrder;
-  const C = () => window.BarStockGroceriesCount;
-  const G = () => window.BarStockGroceries;
+  // De qué categoría se habla: la elegida en HouStock, y en el bar siempre
+  // Groceries (house-categorias.js). Lo que espera a la nube se queda con
+  // la suya en una variable: mientras tanto se puede elegir otra.
+  const B = () => window.BarStockCategorias;
+  const MC = () => window.BarStockMobileCategorias;
+  const de = (k, w) => () => (B() ? B().actual()[k]() : window[w]);
+  const cat = () => (B() ? B().actual() : { k: 'groceries', n: 'Groceries' });
+  const O = de('o', 'BarStockGroceriesOrder');
+  const C = de('c', 'BarStockGroceriesCount');
+  const G = de('g', 'BarStockGroceries');
   const PDF = () => window.BarStockGroceriesPdf;
-  const U = () => window.BarStockGroceriesUse;
+  const U = de('u', 'BarStockGroceriesUse');
   const M = () => window.BarStockMobile;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
@@ -32,7 +39,7 @@
 
   // _vista: 'lista' | 'orden' | 'revisar' | 'una' | 'hecha'. _de: de dónde
   // se abrió la orden, para que atrás vuelva ahí.
-  let _host = null, _vista = 'lista', _de = 'lista', _id = '', _nuevo = '';
+  let _host = null, _vista = 'lista', _de = 'lista', _id = '', _nuevo = '', _cat = '';
   // La revisión: a quién, la nota, y la orden ya guardada. Mientras haya
   // `orden`, volver a intentarlo manda el correo y nada más.
   let R = null;
@@ -62,8 +69,9 @@
 
   function lista() {
     banda('Orders', casa() ? '' : 'Groceries', casa());
+    const tabs = casa() && MC() ? MC().pestanas() : '';
     const e = O().estado(), c = C().estado().cerrados[0], ya = O().yaPedida(), n = O().lineas().length, hace = puede('ordenes') && !!c;
-    const html = (e.fallo ? '<div class="m-set-err">' + esc(e.fallo) + '</div>' : '') +
+    const html = tabs + (e.fallo ? '<div class="m-set-err">' + esc(e.fallo) + '</div>' : '') +
       (hace ? '<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-k">From the ' + esc(diaCorto(c.closedAt)) + ' count</div>' +
         '<div class="m-cnt-big">' + (ya ? (n ? n + ' more to order' : 'Ordered') : n ? n + ' to order' : 'Nothing to order') + '</div>' +
         '<p class="m-cnt-p">' + esc(porque(n, ya)) + '</p>' +
@@ -73,6 +81,7 @@
         '<small>' + esc(o.by ? 'by ' + o.by : 'at ' + hora(o.createdAt)) + '</small><small class="r">' + (o.sentAt ? 'emailed' : 'marked as ordered') + '</small></button>').join('') : '') +
       (!hace && !e.pedidas.length ? nada('shopping-cart', 'No orders yet', 'They will show here once one is placed.') : '');
     if (!poner(html)) return;
+    if (tabs) MC().atar(_host);
     const ir = _host.querySelector('#goIr');
     if (ir) ir.onclick = () => { _de = 'lista'; ver('orden'); };
     _host.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => abrirUna(b.dataset.o); });
@@ -133,7 +142,7 @@
 
   function orden() {
     const c = C().estado().cerrados[0], ls = O().lineas(), fu = O().fuera(), ya = O().yaPedida();
-    banda('Groceries order', [ls.length ? plural(ls.length, 'line', 'lines') : '', c ? 'from the ' + diaCorto(c.closedAt) + ' count' : ''].filter(Boolean).join(' · '));
+    banda(cat().n + ' order', [ls.length ? plural(ls.length, 'line', 'lines') : '', c ? 'from the ' + diaCorto(c.closedAt) + ' count' : ''].filter(Boolean).join(' · '));
     const ot = otros();
     const html = (ya ? '<div class="m-gc-ya2">' + esc(porque(0, ya)) + ' Add here only what was left out.</div>' : '') +
       (ls.length ? ls.map(linea).join('') : nada('shopping-cart', ya ? 'Already ordered' : 'Nothing to order', ya ? 'Add anything else with the green button.' : esc(porque(0)) + ' Add what you need with the green button.')) +
@@ -175,7 +184,7 @@
     if (!B || !B.abrir) return;
     const it = G().estado().items, por = new Map(it.map(i => [G().nombreDe(i), i])), van = new Map(O().lineas().map(l => [l.i.id, l.q]));
     B.abrir({
-      pantalla: true, titulo: 'Groceries order', sub: 'Add to the order', que: 'products', verTodo: true,
+      pantalla: true, titulo: cat().n + ' order', sub: 'Add to the order', que: 'products', verTodo: true,
       productos: [...por.keys()],
       grupo: (p) => por.get(p).section,
       detalle: (p) => { const i = por.get(p), u = C().ultimo(i.id);
@@ -199,7 +208,7 @@
     if (window.BarStockLibs) window.BarStockLibs.preparar('pdf');
     if (b) b.onclick = async () => {
       b.disabled = true;
-      try { await PDF().bajar(o()); } catch (e) { aviso('No PDF: ' + ((e && e.message) || e)); }
+      try { await PDF().bajar(o(), cat().n); } catch (e) { aviso('No PDF: ' + ((e && e.message) || e)); }
       b.disabled = false;
     };
   }
@@ -219,7 +228,7 @@
       '<div class="m-rev-nuevo"><input type="email" id="mrMail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="' + (R.to.length ? 'Add another address' : 'Who buys it: name@email.com') + '"' + (va ? ' disabled' : '') + '><button type="button" id="mrOk" disabled>Add</button></div>' +
       (R.abierta ? '<div class="m-rev-lab">Note <span class="m-rev-op">· optional</span></div><textarea id="mrNota" class="m-rev-nota" rows="3" maxlength="1000" placeholder="A brand, a store, when it is needed…"' + (va ? ' disabled' : '') + '>' + esc(R.nota) + '</textarea><div class="m-rev-nota-pie">Shows at the top of the email. Not in the PDF.</div>'
         : '<button type="button" class="m-rev-nota-add" id="mrNotaAdd"><i class="ti ti-message-plus" aria-hidden="true"></i> Add a note</button>') +
-      '<label class="m-rev-rec"><input type="checkbox" id="mrRec"' + (R.recordar ? ' checked' : '') + '><span>Remember for Groceries</span></label>' +
+      '<label class="m-rev-rec"><input type="checkbox" id="mrRec"' + (R.recordar ? ' checked' : '') + '><span>Remember for ' + esc(cat().n) + '</span></label>' +
       '<div class="m-gc-pdf">' + botonPdf + (R.orden ? '' : '<button type="button" id="goMarcar"' + (va ? ' disabled' : '') + '><i class="ti ti-check" aria-hidden="true"></i> Mark as ordered</button>') + '</div>' +
       (va ? '<div class="m-rev-pasos">' + (R.reenvio ? '' : paso(1, 'Saving the order')) + (R.soloMarcar ? '' : paso(2, 'Building the PDF and emailing ' + esc(R.to[0] || ''))) + '</div>' : '') +
       (R.fallo === 'duda' ? '<div class="m-rev-fallo duda"><b>The order is placed.</b> We could not confirm the email. It may well have gone out: ask whoever buys before sending it again.</div>'
@@ -253,21 +262,21 @@
   // Guardar y, si no es sólo marcarla, mandar. Cuando la orden ya existe,
   // nada de lo que falle después la deshace, y la pantalla lo dice.
   async function colocar(marcar) {
-    const r = R;
+    const r = R, orden = O();
     if (r.paso || (!marcar && !r.to.length)) return;
     r.fallo = ''; r.err = ''; r.soloMarcar = marcar;
     if (!r.orden) {
-      r.paso = 1; r.van = O().copiar(); repintar();
-      try { r.orden = await O().colocar(); }
+      r.paso = 1; r.van = orden.copiar(); repintar();
+      try { r.orden = await orden.colocar(); }
       catch (e) { r.paso = 0; r.van = null; r.err = String((e && e.message) || e); if (R === r && _vista === 'revisar') repintar(); return; }
     }
     if (!marcar) {
       r.paso = 2; if (R === r && _vista === 'revisar') repintar();
       let fue = null;
-      try { fue = await O().enviar(r.orden, r.to, r.nota); }
+      try { fue = await orden.enviar(r.orden, r.to, r.nota); }
       catch (e) { r.paso = 0; r.fallo = e && e.incierto ? 'duda' : 'no'; console.error('[groceries] el correo no salió', e); if (R === r && _vista === 'revisar') repintar(); return; }
       // El correo YA SALIÓ: que no se pueda apuntar no lo hace fallar.
-      try { await O().salio(r.orden, fue, r.recordar); } catch (e) { console.warn('[groceries]', e); }
+      try { await orden.salio(r.orden, fue, r.recordar); } catch (e) { console.warn('[groceries]', e); }
     }
     r.paso = 0;
     if (R === r && _vista === 'revisar') ver('hecha');
@@ -277,7 +286,7 @@
   // como que falló (la regla de Orders).
   function hecha() {
     const m = R.soloMarcar, o = R.orden;
-    banda('Groceries order', '');
+    banda(cat().n + ' order', '');
     if (!poner('<div class="m-rev-ok"><div class="m-rev-ok-i"><i class="ti ti-circle-check" aria-hidden="true"></i></div><div class="m-rev-ok-t">' + (m ? 'Marked as ordered' : 'Order sent') + '</div><div class="m-rev-ok-s">' + veces(o.lines) + '</div>' +
       (m ? '<div class="m-rev-ok-n">No email went out. You can send it later from Orders.</div>' : '<div class="m-rev-ok-m">' + R.to.map(esc).join('<br>') + '</div><div class="m-rev-ok-n">The email is on its way with the PDF attached.</div>') +
       '<button type="button" class="m-rev-go" id="mrDone">Done</button></div>')) return;
@@ -289,7 +298,7 @@
   function una() {
     const o = O().estado().pedidas.find(x => x.id === _id);
     if (!o) return ver('lista');
-    banda(dia(o.createdAt), 'Groceries order');
+    banda(dia(o.createdAt), cat().n + ' order');
     const ed = puede('ordenes');
     if (!poner('<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-k">' + (o.sentAt ? 'Emailed' : 'Marked as ordered') + '</div><div class="m-cnt-big">' + veces(o.lines) + '</div>' +
       '<p class="m-cnt-p">' + esc((o.by ? 'By ' + o.by + ', ' : '') + hora(o.createdAt) + '.' + (o.sentAt ? ' Sent to ' + o.sentTo.join(', ') + '.' : ' No email went out.')) + '</p>' +
@@ -316,6 +325,8 @@
 
   function pintar() {
     if (!_host) return;
+    // Con otra categoría, lo que estuviera abierto era de la de antes.
+    if (_cat !== cat().k) { _cat = cat().k; if (_vista !== 'orden') _vista = 'lista'; R = null; _nuevo = ''; }
     // Con alguien escribiendo un correo o una nota, lo que llegue de la
     // nube espera: repintar le cerraría el teclado.
     if (_vista === 'revisar' && /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && _host.contains(document.activeElement)) return;
@@ -325,14 +336,15 @@
   function registrar() {
     if (!M() || !G() || !C() || !O()) return;
     const cambio = () => { if (alaVista()) pintar(); };
-    [O(), C(), G()].forEach(x => x.alCambiar(cambio));
+    ['Order', 'Count', ''].forEach(x => window['BarStockGroceries' + x].alCambiar(cambio));
+    if (B()) B().alCambiar(cambio);
     M().register({
       id: 'groceries-order', icon: 'ti-shopping-cart', label: 'Groceries order', tab: false,
-      lado: 'house', hou: { label: 'Orders', dibujo: 'orders', orden: 40, abre: () => verLista(), si: () => puede('ver_ordenes') && O().estado().hay },
+      lado: 'house', hou: { label: 'Orders', dibujo: 'orders', orden: 40, abre: () => verLista(), si: () => puede('ver_ordenes') && window.BarStockGroceriesOrder.estado().hay },
       mount(h) { _host = h; h.classList.add('m-gc'); },
       // Quien abre dice qué vista; lo que se estuviera mandando sigue
       // solo y se ve en la lista.
-      show(h) { _host = h; h._html = ''; _nuevo = ''; if (_vista !== 'orden') { _vista = 'lista'; R = null; } pintar(); G().cargar(true); C().cargar(); O().cargar(true); },
+      show(h) { _host = h; h._html = ''; _nuevo = ''; if (_vista !== 'orden') { _vista = 'lista'; R = null; } pintar(); G().cargar(true); C().cargar(); O().cargar(true); if (casa() && B()) B().cargar(); },
       atras(h, hacerlo) { if (_vista === 'lista' && casa()) return false; if (hacerlo) volver[_vista](); return true; }
     });
   }

@@ -32,6 +32,22 @@
   html.bs-hou #mScreens #miSeg::-webkit-scrollbar { display: none; }
   html.bs-hou #mScreens #miSeg button { flex: 1 0 auto; padding-left: 14px; padding-right: 14px; white-space: nowrap; }
 
+  html.bs-hou #mScreens .m-gc #miSeg { margin-bottom: 14px; }
+
+  #mScreens .m-set-err + .hou-cats { margin-top: 10px; }
+  #mScreens .hou-nueva + .m-set-off { margin-top: 12px; }
+
+  /* Settings › Categories: los renglones de Zones, con el nombre tocable. */
+  .hou-sub { display: block; margin-top: 2px; font-size: var(--m-meta); font-weight: 500; color: #9fb2c8; }
+  html.fondo-claro .hou-cats .hou-sub { color: #465e7c; }
+  html.fondo-claro body.m-shell .hou-cats :is(.hou-mv, .hou-nom .ti) { color: #33496a; }
+  body.m-shell .hou-cats .m-set-z { min-height: 58px; gap: 6px; }
+  body.m-shell .hou-cats .hou-nom { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; text-align: left; }
+  body.m-shell .hou-cats .hou-nom .ti { flex: none; color: #9fb2c8; font-size: var(--m-body); }
+  body.m-shell .hou-cats .hou-mv { flex: 0 0 34px; height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: #cbd5e1; font-size: var(--m-strong); }
+  body.m-shell .hou-cats .hou-mv:disabled { opacity: .25; }
+  body.m-shell .hou-cats .m-set-zx { min-height: 34px; }
+
   /* Los mismos cristales del bar (mobile-app.css), teñidos. */
   html.bs-hou body.m-shell #mTabs .m-tab.on {
     color: #2a1208; background: linear-gradient(180deg, rgba(255,196,140,.95), rgba(251,125,90,.9));
@@ -58,7 +74,9 @@
 
   /* El Home: el del bar quita su relleno por su nombre de pantalla. */
   .m-screen[data-screen="hou-home"] { padding: 0; }
-  .hou-rot { font-size: var(--m-small); font-weight: 700; letter-spacing: .04em; color: #9fb2c8; margin: 22px 2px 10px; }
+  .hou-rot { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: var(--m-small); font-weight: 700; letter-spacing: .04em; color: #9fb2c8; margin: 16px 2px 6px; }
+  body.m-shell .hou-rot button { min-height: 32px; padding: 0 2px; border: 0; background: none; box-shadow: none; color: #fda968; font: inherit; }
+  html.fondo-claro body.m-shell .hou-rot button { color: #b03a10; }
   html.fondo-claro .hou-rot { color: #465e7c; }
   .m-screen[data-screen="hou-home"] .hou-lista { width: 100%; min-height: 66px; }
 

@@ -1,5 +1,13 @@
 [
   {
+    "build": "20270101-224645",
+    "items": [
+      "HouStock: add your own categories, like Supplies",
+      "Each one has its own products, count and order",
+      "Rename, move or remove them in Settings"
+    ]
+  },
+  {
     "build": "20270101-222658",
     "items": [
       "HouStock has Inventory, laid out like the bar’s",
@@ -216,14 +224,6 @@
       "Smoother bottle shapes: Goslings, both Martini & Rossi",
       "Faber, Windsor, Pinnacle, both Mr. Boston, five more",
       "Crown Russe, now the 1 L bottle"
-    ]
-  },
-  {
-    "build": "20261231-095000",
-    "items": [
-      "Own bottle shapes: La Crema Rosé, Rhiannon, Liberty Creek",
-      "Rutherford Ranch, Clos du Val, Villa Brici 1.5 L",
-      "Also Northbound Rye and Whatever Vodka, both 1 L"
     ]
   }
 ]
