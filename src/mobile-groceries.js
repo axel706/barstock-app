@@ -31,6 +31,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n2 = (n) => String(Math.round(Number(n) * 100) / 100);
   const aviso = (t) => { const T = window.BarStockToast; if (T && T.show) try { T.show(t); } catch (e) {} };
+  const casa = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
   const puede = (k) => { const P = window.BarStockGuest; return !P || !P.puede || P.puede(k); };
   const puedeEditar = () => puede('editar_productos');
 
@@ -38,11 +39,23 @@
   let _abre = '', _host = null, _q = '', _solo = 'todo', _grupo = '';
   const alaVista = () => !!(_host && _host.classList.contains('on'));
 
+  // ── Inventory de HouStock (Axel, 2027-01-01, con su captura) ─────────
+  //
+  // "Inventory debe ser asi, la diferencia donde ahora ponemos everything y
+  // needs fixing irian las categorias, ejemplo groceries, supplies, food
+  // depende que categorias y productos agreguemos". Es pestaña, sin atrás, y
+  // en las pestañas de arriba van las categorías, sólo las que tienen
+  // productos. Hoy hay una; otra es una línea más aquí. Lo que no tiene par
+  // pasa al botón de filtros. Desde el bar, todo como estaba.
+  const categorias = () => [{ k: 'groceries', n: 'Groceries', items: G().estado().items }].filter(c => c.items.length);
+  let _cat = 'groceries';
+
   // ── La lista ─────────────────────────────────────────────────────────
 
   function visibles() {
     const q = _q.trim().toLowerCase();
-    return G().estado().items.filter(i =>
+    const c = casa() && categorias().find(x => x.k === _cat);
+    return (c ? c.items : G().estado().items).filter(i =>
       (_solo !== 'nopar' || i.par == null) && (!_grupo || i.section === _grupo) &&
       (!q || (i.name + ' ' + i.section).toLowerCase().includes(q)));
   }
@@ -65,7 +78,7 @@
         '<span class="m-inv-v"><b' + (c ? ' style="color:' + c + '"' : '') + '>' + (h ? n2(h.q) : '–') + '</b><i>/' + (i.par == null ? '—' : n2(i.par)) + '</i></span></button>'; }).join('');
     } else if (!e.listo && !e.fallo) html += nada('basket', 'Loading the list', 'One moment.');
     else if (!e.items.length) { if (!e.fallo) html += nada('basket', 'No products yet', 'Add the first one with the green button.'); }
-    else if (_solo === 'nopar' && !_q && !_grupo) html += nada('circle-check', 'Every product has a par', 'Switch to Everything to see the whole list.');
+    else if (_solo === 'nopar' && !_q && !_grupo) html += nada('circle-check', 'Every product has a par', casa() ? 'Clear the filter to see the whole list.' : 'Switch to Everything to see the whole list.');
     else html += nada('search-off', 'Nothing matches', 'No product fits the filter and the search together.');
     if (caja._html === html) return;
     caja._html = html;
@@ -76,12 +89,15 @@
     const it = G().estado().items, sin = it.filter(i => i.par == null).length;
     const seg = host.querySelector('#miSeg');
     const b = (k, t, n) => '<button type="button" class="' + (_solo === k ? 'on' : '') + '" data-s="' + k + '">' + t + ' <b>' + n + '</b></button>';
-    seg.innerHTML = b('todo', 'Everything', it.length) + b('nopar', 'No par', sin);
-    seg.querySelectorAll('button').forEach(x => { x.onclick = () => { _solo = x.dataset.s; pintarCabecera(host); pintarLista(host); }; });
+    const hou = casa(), cs = hou ? categorias() : [];
+    seg.hidden = hou && !cs.length;
+    seg.innerHTML = hou ? cs.map(c => '<button type="button" class="' + (c.k === _cat ? 'on' : '') + '" data-c="' + esc(c.k) + '">' + esc(c.n) + ' <b>' + c.items.length + '</b></button>').join('')
+      : b('todo', 'Everything', it.length) + b('nopar', 'No par', sin);
+    seg.querySelectorAll('button').forEach(x => { x.onclick = () => { if (x.dataset.c) _cat = x.dataset.c; else _solo = x.dataset.s; pintarCabecera(host); pintarLista(host); }; });
     const inp = host.querySelector('#miInput');
     if (inp) inp.placeholder = 'Filter ' + it.length + ' items';
     const aj = host.querySelector('#miAdj');
-    if (aj) aj.classList.toggle('on', !!_grupo);
+    if (aj) aj.classList.toggle('on', !!_grupo || (hou && _solo === 'nopar'));
   }
 
   function repintar(host) { pintarCabecera(host); pintarLista(host); }
@@ -100,10 +116,14 @@
   }
 
   function filtros(host) {
-    const gs = G().grupos();
-    const { h, cerrar } = abrirHoja('Filters', '<div class="m-sheet-t">Group</div><div class="m-chips">' +
+    const gs = G().grupos(), sin = G().estado().items.filter(i => i.par == null).length;
+    // Sin nada a falta de par no hay qué filtrar.
+    const par = casa() && (sin || _solo === 'nopar') ? '<div class="m-sheet-t">Par</div><div class="m-chips">' + [['todo', 'All'], ['nopar', 'No par ' + sin]].map(([k, t]) =>
+      '<button type="button" class="m-chip' + (_solo === k ? ' on' : '') + '" data-p="' + k + '">' + t + '</button>').join('') + '</div>' : '';
+    const { h, cerrar } = abrirHoja('Filters', par + '<div class="m-sheet-t">Group</div><div class="m-chips">' +
       ['', ...gs].map(g => '<button type="button" class="m-chip' + (_grupo === g ? ' on' : '') + '" data-g="' + esc(g) + '">' + esc(g || 'All') + '</button>').join('') + '</div>');
     h.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { _grupo = b.dataset.g; cerrar(); repintar(host); }; });
+    h.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { _solo = b.dataset.p; cerrar(); repintar(host); }; });
   }
 
   // ── Elegir de una lista corta (el grupo, cómo se cuenta) ─────────────
@@ -274,6 +294,9 @@
   function titulo() {
     const m = M();
     if (!m || !m.enBanda) return;
+    // Como Inventory del bar: el nombre lo pone el bloque pegado
+    // (band-dock.js) y el botón de la izquierda es Counts.
+    if (casa()) { if (m.salirBanda) m.salirBanda(); return; }
     m.enBanda('Inventory', 'Groceries');
     if (m.alVolverBanda) m.alVolverBanda(() => m.ir('groceries'));
   }
@@ -368,11 +391,13 @@
     G().alCambiar(otra);
     if (C()) C().alCambiar(otra);
     M().register({
-      id: 'groceries-list', icon: 'ti-package', label: 'Groceries inventory', tab: false, lado: 'house', houEn: 'groceries',
+      id: 'groceries-list', icon: 'ti-package', label: 'Groceries inventory', tab: false, lado: 'house',
+      hou: { label: 'Inventory', dibujo: 'caja', orden: 20 },
       mount, show,
       // Con un producto abierto, el gesto del borde vuelve a la lista.
       atras(host, hacerlo) {
         if (host && host.querySelector('.m-ed')) { if (hacerlo) cerrarFicha(host); return true; }
+        if (casa()) return false;
         if (hacerlo) M().ir('groceries');
         return true;
       }

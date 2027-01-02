@@ -42,11 +42,14 @@
   const alaVista = () => !!(_host && _host.classList.contains('on'));
   const arriba = () => { const s = _host && _host.closest('.m-screens'); if (s) s.scrollTop = 0; if (window.scrollTo) window.scrollTo(0, 0); };
   function ver(v) { _vista = v; _host._html = ''; arriba(); pintar(); }
-  const alHub = () => M().ir('groceries');
+  // En HouStock, Orders es pestaña: su lista no tiene atrás, y de una orden
+  // se vuelve a ella. En el bar, a la entrada de Groceries.
+  const casa = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
+  const alHub = () => { if (casa()) ver('lista'); else M().ir('groceries'); };
   const volver = { lista: alHub, orden: () => (_de === 'lista' ? ver('lista') : alHub()),
     revisar: () => { const r = R; if (r.paso) return; R = null; if (r.orden) abrirUna(r.orden.id); else ver('orden'); },
     una: () => ver('lista'), hecha: () => { R = null; ver('lista'); } };
-  const banda = (t, s) => { const m = M(); if (!m || !m.enBanda) return; m.enBanda(t, s); if (m.alVolverBanda) m.alVolverBanda(() => volver[_vista]()); };
+  const banda = (t, s, raiz) => { const m = M(); if (!m || !m.enBanda) return; m.enBanda(t, s, '', raiz); if (m.alVolverBanda) m.alVolverBanda(raiz ? null : () => volver[_vista]()); };
   function poner(html) { if (_host._html === html) return false; _host._html = html; _host.innerHTML = html; return true; }
   const nada = (ico, t, s) => '<div class="m-nada"><span class="m-nada-i"><i class="ti ti-' + ico + '" aria-hidden="true"></i></span><b>' + t + '</b><small>' + s + '</small></div>';
 
@@ -58,7 +61,7 @@
   // ── Las órdenes ──────────────────────────────────────────────────────
 
   function lista() {
-    banda('Orders', 'Groceries');
+    banda('Orders', casa() ? '' : 'Groceries', casa());
     const e = O().estado(), c = C().estado().cerrados[0], ya = O().yaPedida(), n = O().lineas().length, hace = puede('ordenes') && !!c;
     const html = (e.fallo ? '<div class="m-set-err">' + esc(e.fallo) + '</div>' : '') +
       (hace ? '<div class="m-cnt-car" style="margin-top:0"><div class="m-cnt-k">From the ' + esc(diaCorto(c.closedAt)) + ' count</div>' +
@@ -330,7 +333,7 @@
       // Quien abre dice qué vista; lo que se estuviera mandando sigue
       // solo y se ve en la lista.
       show(h) { _host = h; h._html = ''; _nuevo = ''; if (_vista !== 'orden') { _vista = 'lista'; R = null; } pintar(); G().cargar(true); C().cargar(); O().cargar(true); },
-      atras(h, hacerlo) { if (hacerlo) volver[_vista](); return true; }
+      atras(h, hacerlo) { if (_vista === 'lista' && casa()) return false; if (hacerlo) volver[_vista](); return true; }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registrar);

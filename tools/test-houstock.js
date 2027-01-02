@@ -120,7 +120,7 @@ grupo('6 · el gesto y el aviso');
   prueba('mover el dedo lo suelta', /Math\.hypot\(x - _p\.x, y - _p\.y\) > MUEVE\) soltar\(\)/.test(H));
   prueba('la otra puerta, en More, nace escondida', /id="mMoreLado" hidden/.test(leer('src/mobile-tabs.js')) && /b\.hidden = !\(L\(\) && L\(\)\.hay\(\)\)/.test(H));
   // .m-item es flex: [hidden] solo no la esconde. Con dos id le gana.
-  prueba('y escondida no se ve', /\n  #mScreens #mMoreLado\[hidden\] \{ display: none; \}/.test(css));
+  prueba('y escondida no se ve', /\n  #mScreens :is\(#mMoreLado, #mMoreUso\)\[hidden\], #mScreens #miSeg\[hidden\] \{ display: none; \}/.test(css));
   {
     const S = leer('src/mobile-groceries.js');
     prueba('Settings dice dónde está para quien lo lee', /!\(LA && LA\.hay\(\) && LA\.estrenado\(\)\) \? 'Its card is on Home/.test(S));
@@ -128,8 +128,30 @@ grupo('6 · el gesto y el aviso');
   prueba('el aviso sale una vez', /quitarAviso\(true\)/.test(H) && /if \(_av \|\| visto\(\)/.test(H));
   // Lo que pinta el bar no puede cambiar por esta hoja.
   const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(r => r.split('{').slice(-2)[0].trim()).filter(r => r && !/^(@|\d|to|from)/.test(r));
-  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado/.test(s));
+  const sueltas = reglas.flatMap(r => r.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => s && !/bs-hou|bs-dos-lados|\.hou-|hou-home|m-hero-hou|#mMoreLado|#mMoreUso|#miSeg\[hidden\]|m-en-raiz/.test(s));
   prueba('todo cuelga de HouStock: el bar no cambia', !sueltas.length, sueltas.join(' | '));
+}
+
+grupo('7 · Inventory, Orders y Counts, cada cosa en su sitio');
+{
+  // "Esta pantalla debe ser inventory, orders se va a orders, counts se va a
+  // counts" (Axel, 2027-01-01, al probarlo en su iPhone).
+  const L = leer('src/mobile-groceries.js'), C = leer('src/mobile-groceries-count.js'), O = leer('src/mobile-groceries-order.js'),
+    S = leer('src/mobile-shell.js'), H = leer('src/mobile-houstock.js');
+  prueba('la pestaña es la lista, y se llama Inventory', /id: 'groceries-list'[\s\S]{0,200}hou: \{ label: 'Inventory', dibujo: 'caja', orden: 20 \}/.test(L) && /\n    caja:/.test(S));
+  prueba('la entrada de antes ya no es pestaña', !/hou: \{/.test(C));
+  prueba('arriba van las categorías, sólo las que tienen productos', /const categorias = \(\) => \[[\s\S]{0,120}\.filter\(c => c\.items\.length\)/.test(L) && /seg\.hidden = hou && !cs\.length/.test(L));
+  prueba('lo que no tiene par se filtra en el botón', /casa\(\) && \(sin \|\| _solo === 'nopar'\)/.test(L) && /data-p=/.test(L));
+  prueba('el botón de arriba abre sus conteos', /if \(enHou\(\)\) \{ ir\('groceries'\); return; \}/.test(S) && /banda\('Counts', 'Groceries'/.test(C));
+  prueba('en Counts no hay filas de lista ni de órdenes', /\(hou \? '' : '<div class="m-gc-filas">'/.test(C));
+  prueba('y desde ahí se elimina, como antes', /id="gcBorrar"/.test(C) && /C\(\)\.borrar\(c\.id\)/.test(C));
+  prueba('Orders es raíz: sin atrás en su lista', /banda\('Orders', casa\(\) \? '' : 'Groceries', casa\(\)\)/.test(O) && /_vista === 'lista' && casa\(\)\) return false/.test(O));
+  prueba('y una orden se elimina desde la suya', /id="goQuitar"/.test(O) && /O\(\)\.quitar\(o\.id\)/.test(O));
+  prueba('salir de una sección quita también la marca de raíz', /remove\('m-en-seccion', 'm-con-sub', 'm-en-raiz'\)/.test(S));
+  prueba('contar otra vez, en la tarjeta del Home', /btn2: 'Count again', go2: \(\) => P\(\)\.contar\(\)/.test(H));
+  prueba('lo usado, en More, sólo cuando hay algo', /u\.hidden = !usos\.length/.test(H) && /id="mMoreUso" hidden/.test(leer('src/mobile-tabs.js')));
+  // El bar: cada cambio va detrás de casa().
+  prueba('desde el bar, la entrada sigue igual', /else banda\('Groceries', G\(\)\.estado\(\)\.loc, alHome\)/.test(C) && /: b\('todo', 'Everything', it\.length\) \+ b\('nopar', 'No par', sin\)/.test(L));
 }
 
 console.log('\n' + ok + ' bien, ' + mal + ' mal');

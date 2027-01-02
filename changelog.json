@@ -1,5 +1,13 @@
 [
   {
+    "build": "20270101-222212",
+    "items": [
+      "HouStock has Inventory, laid out like the bar’s",
+      "Its orders are in Orders, its past counts in Counts",
+      "Count again from Home; Usage is in More"
+    ]
+  },
+  {
     "build": "20270101-215208",
     "items": [
       "HouStock: hold the logo to leave the bar side",
@@ -216,14 +224,6 @@
       "Own bottle shapes: La Crema Rosé, Rhiannon, Liberty Creek",
       "Rutherford Ranch, Clos du Val, Villa Brici 1.5 L",
       "Also Northbound Rye and Whatever Vodka, both 1 L"
-    ]
-  },
-  {
-    "build": "20261231-022900",
-    "items": [
-      "Own bottle shapes: Mr. Boston Amaretto and Sour Apple",
-      "Effen, Pinnacle, Hiram Walker, Kapali",
-      "Also Tribuno Dry and Sweet, and Castillo rum"
     ]
   }
 ]

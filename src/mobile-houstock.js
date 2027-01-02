@@ -178,6 +178,13 @@
       b.innerHTML = img(a) + '<span class="m-item-t">Switch to ' + (a === 'bar' ? 'BarStock' : 'HouStock') + '</span><i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>';
     }
     b.onclick = cambiar;
+    // Usage: con dos conteos hay algo que decir; antes no sale.
+    const u = host.querySelector('#mMoreUso'), U = window.BarStockGroceriesUse, MU = window.BarStockMobileGroceriesUse;
+    if (!u) return;
+    const usos = enCasa() && U && MU ? U.usados() : [], suben = usos.filter(x => x.r.sube).length, n = host.querySelector('#mMoreUsoN');
+    u.hidden = !usos.length;
+    n.hidden = !suben; n.textContent = suben || '';
+    u.onclick = () => MU.abrir();
   }
 
   // ── El botón del centro: contar ──────────────────────────────────────
@@ -190,17 +197,34 @@
       tocar: () => {
         const D = window.BarStockDialog;
         if (!puede) { if (D) D.avisar({ titulo: 'Counting is off for your account.', cuerpo: 'Ask the owner if you need to count.', soloAviso: true }); return; }
-        if (!n || !e.hay) { M().ir('groceries-list'); return; }
-        M().ir('groceries');
+        if (!n || !e.hay) { lista(); return; }
         P().contar();
       }
     };
   }
 
+  const lista = () => M().ir('groceries-list');
+
   // ── El Home ──────────────────────────────────────────────────────────
   //
   // El del bar con lo de la casa: las cifras, la tarjeta de la lista (la
   // MISMA que sale en el bar, con otro color) y las listas.
+  //
+  // Aquí no hay entrada de Groceries (Axel, 2027-01-01, al probarlo: "esta
+  // pantalla debe ser inventory, orders se va a orders, counts se va a
+  // counts"), así que el segundo botón de la tarjeta no es Manage: con la
+  // semana contada, contar otra vez; si no, la lista.
+  function carta(t) {
+    if (!t) return null;
+    const c = Object.assign({}, t, { tono: 'hou', abre: lista });
+    if (c.btn === 'Open') { c.go = lista; return c; }
+    delete c.btn2; delete c.go2;
+    if (t.contado && P().puede('contar')) Object.assign(c, { btn2: 'Count again', go2: () => P().contar() });
+    else if (t.contado != null) Object.assign(c, { btn2: 'Inventory', go2: lista });
+    // Contar no saca del Home, como el escáner del bar.
+    if (t.contado === false) c.go = () => P().contar();
+    return c;
+  }
   function cifras() {
     const g = G().estado(), n = g.items.length, e = C().estado(), u = e.cerrados[0], r = e.cuenta && C().resumen(), out = [];
     const pd = P().pedir(), cuenta = P().puede('contar');
@@ -209,12 +233,12 @@
       if (pd.ya && !pd.n) out.push({ k: 'Ordered', s: 'Groceries', v: diaCorto(pd.ya.createdAt), d: 'by count', btn: 'See it', go: () => MO().verLista() });
       else out.push({ k: 'To order', s: 'Groceries', v: pd.n, d: pd.n === 1 ? 'product' : 'products', btn: 'Order', go: () => MO().abrir() });
     }
-    const contar = () => { hub(); P().contar(); };
+    const contar = () => P().contar();
     if (r) out.push({ k: 'Counting', s: 'Groceries', v: r.contados, d: 'of ' + r.total, btn: cuenta ? 'Resume' : 'Open', go: cuenta ? contar : hub });
     else if (C().alDia()) out.push({ k: 'Counted', s: diaCorto(u.closedAt), v: u.counted, d: 'of ' + u.products, btn: 'See it', go: () => { hub(); P().abrirReporte(u.id); } });
-    else out.push({ k: 'To count', s: 'Groceries', v: n, d: u ? 'since ' + diaCorto(u.closedAt) : 'first count', btn: cuenta ? 'Count' : 'Open', go: cuenta ? contar : hub });
+    else out.push({ k: 'To count', s: 'Groceries', v: n, d: u ? 'since ' + diaCorto(u.closedAt) : 'first count', btn: cuenta ? 'Count' : 'Open', go: cuenta ? contar : lista });
     if (u) out.push({ k: 'Out', s: diaCorto(u.closedAt), v: u.outs, d: u.outs ? 'nothing left' : 'all in stock', btn: u.outs ? 'See them' : 'See it', go: () => { hub(); P().abrirReporte(u.id, u.outs ? 'out' : 'all'); } });
-    else out.push({ k: 'Products', s: 'Groceries', v: n, d: g.items.filter(i => i.par != null).length + ' with a par', btn: 'Open', go: () => M().ir('groceries-list') });
+    else out.push({ k: 'Products', s: 'Groceries', v: n, d: g.items.filter(i => i.par != null).length + ' with a par', btn: 'Open', go: lista });
     return out.map((o, i) => Object.assign({ id: 'hou' + i, sTono: 'm-cf-neu' }, o));
   }
 
@@ -223,7 +247,7 @@
     _host = host;
     const g = G().estado(), n = g.items.length, Z = MH().piezas;
     const t = window.BarStockMobileGroceries.tarjeta();
-    const cartas = t ? [Object.assign({}, t, { tono: 'hou' })] : [];
+    const cartas = t ? [carta(t)] : [];
     const cf = n && C().estado().hay ? cifras() : [];
     const html = '<div class="m-body"><div class="m-daterow"><span class="m-day">' + esc(MH().saludo()) + '</span>' + Z.pildora() + '</div>' +
       (n ? '<button type="button" class="m-searchbar m-vidrio m-sb-home" id="houBusca" aria-label="Search the list"><i class="ti ti-search" aria-hidden="true"></i><span class="m-sb-t" aria-hidden="true">Do we have…</span></button>' : '') + '</div>' +
@@ -236,7 +260,7 @@
     if (q('#mhLoc')) q('#mhLoc').onclick = Z.abrirLocs;
     Z.atarTarjetas(host, cartas);
     cf.forEach(o => { const b = q('[data-cf="' + o.id + '"]'); if (b) b.onclick = o.go; });
-    q('#houGro').onclick = () => M().ir('groceries');
+    q('#houGro').onclick = lista;
     const bus = q('#houBusca');
     if (bus) {
       // El foco, dentro del mismo toque: si no, el iPhone no abre el teclado.
@@ -270,6 +294,8 @@
       if (a === (enCasa() ? 'home' : L().HOME)) M().ir('home');
       vigilarAviso();
     }
+    const mas = document.querySelector('.m-screen[data-screen="more"]');
+    if (mas) filaMore(mas);
     if (alaVista()) render(_host);
   }
 

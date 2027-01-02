@@ -528,20 +528,20 @@
   "h": "63a62a4b98558412"
  },
  "src/mobile-groceries-count.js": {
-  "v": "mgroc8",
-  "h": "64d0f9568bfe7910"
+  "v": "mgroc9",
+  "h": "3af890ee64f93b7f"
  },
  "src/mobile-groceries-order.js": {
-  "v": "mgroo6",
-  "h": "424a96d08bd2edb0"
+  "v": "mgroo7",
+  "h": "e14fb4b3d5c0f9c1"
  },
  "src/mobile-groceries-use.js": {
-  "v": "mgrus3",
-  "h": "a297a8760b623494"
+  "v": "mgrus4",
+  "h": "288b74402c391fb9"
  },
  "src/mobile-groceries.js": {
-  "v": "mgro7",
-  "h": "5156e8a3b77090bf"
+  "v": "mgro8",
+  "h": "cf80d0bb1fa1dac4"
  },
  "src/mobile-history.js": {
   "v": "mhis45",
@@ -552,8 +552,8 @@
   "h": "c5c43ddb88e600ec"
  },
  "src/mobile-houstock.js": {
-  "v": "mhou2",
-  "h": "dcb9d9c90d12b48e"
+  "v": "mhou3",
+  "h": "e52f9d928257b4f0"
  },
  "src/mobile-inventory.js": {
   "v": "m33",
@@ -612,12 +612,12 @@
   "h": "dd2b0d7287c0792c"
  },
  "src/mobile-shell.js": {
-  "v": "msh46",
-  "h": "386c62bef79af81a"
+  "v": "msh47",
+  "h": "fee598aadaa2ab5d"
  },
  "src/mobile-tabs.js": {
-  "v": "m20",
-  "h": "ff56fef4ed4cb13c"
+  "v": "m21",
+  "h": "8f1c29fac50bf5c5"
  },
  "src/mobile-to-buy.js": {
   "v": "tb10",
@@ -1136,8 +1136,8 @@
   "h": "17c428953c1d5bf5"
  },
  "styles/houstock.css": {
-  "v": "hou2",
-  "h": "59e3dbd45ec25e0a"
+  "v": "hou3",
+  "h": "82a9ab8746ac91df"
  },
  "styles/marginedge-connections.css": {
   "v": "mecss8",

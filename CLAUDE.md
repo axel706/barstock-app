@@ -410,7 +410,17 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
   se frena, y sólo encima del logo. La otra puerta es la fila de arriba en
   More. El aviso ("Press and hold the logo to switch") sale una vez, donde
   ya hay lista, sin nada abierto encima. También el Home de HouStock: las
-  cifras, la tarjeta de Groceries y "Your lists".
+  cifras, la tarjeta de Groceries (con Order y Count again) y "Your lists".
+- **Dónde está cada cosa** (Axel, tras probarlo: "esta pantalla debe ser
+  inventory, orders se va a orders, counts se va a counts"). En HouStock no
+  hay entrada de Groceries: **Inventory** (`groceries-list`) es pestaña,
+  igual que la del bar, con las CATEGORÍAS arriba en vez de Everything |
+  Needs fixing (`categorias()` en mobile-groceries.js, sólo las que tienen
+  productos) y "No par" en el botón de filtros. **Counts** (`groceries`) se
+  abre con el botón de arriba a la izquierda, como en el bar. **Orders** es
+  pestaña, sin atrás (`enBanda(…, raiz)` deja ahí el botón de Counts). El uso,
+  en More. Los pares, en cada producto; lo que llegó, al contar. Quien sigue
+  en el bar tiene la entrada de siempre: cada cambio pregunta `casa()`.
 - Las pestañas salen de `hou: { orden, label, icono, si }` al registrar la
   pantalla (`tab` es la del bar); `houEn` dice cuál se enciende. El FAB
   cuenta Groceries en vez de escanear.
@@ -426,7 +436,7 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
 - Falta: Supplies y Equipment (piden base de datos), las cuentas que entran
   directo a HouStock, y el escritorio, que no tiene este lado.
 
-`node tools/test-houstock.js` (48).
+`node tools/test-houstock.js` (61).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 

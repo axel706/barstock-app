@@ -74,7 +74,7 @@
   // En HouStock (lado.js) la barra es otra: sale de lo que cada pantalla
   // diga en `hou` (su nombre, su sitio, `si` para no salir sin permiso y
   // `abre` si entrar es más que ir). `houEn`: qué pestaña se enciende en
-  // una pantalla que no es pestaña.
+  // una pantalla que no es pestaña (o una función que lo dice).
   const enHou = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
   function tabs() {
     const hou = enHou();
@@ -85,7 +85,8 @@
   }
   function encendida(id) {
     const p = _pant.get(id);
-    return p && p.houEn && enHou() ? p.houEn : id;
+    const de = p && enHou() ? p.houEn : null;
+    return (typeof de === 'function' ? de() : de) || id;
   }
 
   // ── Montaje ──────────────────────────────────────────────────────────
@@ -357,8 +358,8 @@
       '<path d="M4 6h16M4 12h16M4 18h16"/>',
     // Las de HouStock: la lista y, en el centro, contar con una tabla de
     // conteo en vez del código de barras: allí no se escanea.
-    lists:
-      '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    caja:
+      '<path d="M12 3l8 4.5v9l-8 4.5l-8 -4.5v-9zM12 12l8 -4.5M12 12v9M12 12l-8 -4.5M16 5.25l-8 4.5"/>',
     cuenta:
       '<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/>' +
       '<path d="M9 3h6v4h-6zM9 14l2 2l4 -4"/>',
@@ -1120,7 +1121,9 @@
   // `aviso` (opcional) va al final de la línea de abajo, en ámbar: lo que
   // avisa dentro de ella ("8 without price" en Orders › Open, Axel
   // 2026-11-22). Texto, como lo demás: nunca HTML.
-  function enBanda(titulo, sub, aviso) {
+  // `raiz`: es una pestaña de HouStock, no algo que se abrió: su nombre,
+  // con el botón de Counts a la izquierda en vez del atrás.
+  function enBanda(titulo, sub, aviso, raiz) {
     if (!_banda) return false;
     let t = _banda.querySelector('.m-band-seccion');
     if (!t) {
@@ -1161,6 +1164,7 @@
       (izq || _banda).appendChild(b);
     }
     _banda.classList.add('m-en-seccion');
+    _banda.classList.toggle('m-en-raiz', !!raiz);
     return true;
   }
 
@@ -1169,7 +1173,7 @@
   function alVolverBanda(fn) { _bandaAtras = typeof fn === 'function' ? fn : null; }
 
   function salirBanda() {
-    if (_banda) _banda.classList.remove('m-en-seccion', 'm-con-sub');
+    if (_banda) _banda.classList.remove('m-en-seccion', 'm-con-sub', 'm-en-raiz');
     _bandaAtras = null;
   }
 

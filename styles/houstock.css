@@ -20,7 +20,17 @@
 
   /* .m-item es flex y le ganaba a [hidden]: sin HouStock la fila de cambiar
    * seguía en More y no hacía nada. */
-  #mScreens #mMoreLado[hidden] { display: none; }
+  #mScreens :is(#mMoreLado, #mMoreUso)[hidden], #mScreens #miSeg[hidden] { display: none; }
+
+  /* Una pestaña con nombre en la banda: el botón de Counts, no el atrás. */
+  body.m-shell #mBand.m-en-seccion.m-en-raiz #mBandAtras { display: none; }
+  body.m-shell #mBand.m-en-seccion.m-en-raiz #mTime { display: flex; }
+
+  /* Las categorías de Inventory: pocas se reparten el ancho, como en el
+   * bar; muchas ruedan de lado. */
+  html.bs-hou #mScreens #miSeg { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  html.bs-hou #mScreens #miSeg::-webkit-scrollbar { display: none; }
+  html.bs-hou #mScreens #miSeg button { flex: 1 0 auto; padding-left: 14px; padding-right: 14px; white-space: nowrap; }
 
   /* Los mismos cristales del bar (mobile-app.css), teñidos. */
   html.bs-hou body.m-shell #mTabs .m-tab.on {

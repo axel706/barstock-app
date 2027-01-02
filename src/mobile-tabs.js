@@ -111,6 +111,14 @@
           <span class="m-item-n" id="mMoreTrdN" hidden></span>
           <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
         </button>` : ''}
+        <!-- Lo que se usa de Groceries, sólo en HouStock: su Trends. Lo
+             enseña y esconde mobile-houstock.js. -->
+        <button type="button" class="m-item" id="mMoreUso" hidden>
+          <i class="ti ti-trending-up" aria-hidden="true"></i>
+          <span class="m-item-t">Usage</span>
+          <span class="m-item-n" id="mMoreUsoN" hidden></span>
+          <i class="ti ti-chevron-right m-chev" aria-hidden="true"></i>
+        </button>
         <button type="button" class="m-item" id="mMoreSet">
           <i class="ti ti-settings" aria-hidden="true"></i>
           <span class="m-item-t">Settings</span>

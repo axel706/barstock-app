@@ -22,7 +22,9 @@
   const alaVista = () => !!(_host && _host.classList.contains('on'));
   const banda = (t, s, atras) => { const m = M(); if (!m || !m.enBanda) return; m.enBanda(t, s); if (m.alVolverBanda) m.alVolverBanda(atras); };
   const arriba = () => { const s = _host.closest('.m-screens'); if (s) s.scrollTop = 0; if (window.scrollTo) window.scrollTo(0, 0); };
-  const atras = () => { if (!_id) return M().ir('groceries'); const v = _volver; _id = ''; _volver = null; if (v) v(); else { _host._html = ''; arriba(); pintar(); } };
+  // En HouStock se entra por More, o desde un producto.
+  const casa = () => { const L = window.BarStockLado; return !!L && L.actual() === 'house'; };
+  const atras = () => { if (!_id) return M().ir(casa() ? 'more' : 'groceries'); const v = _volver; _id = ''; _volver = null; if (v) v(); else { _host._html = ''; arriba(); pintar(); } };
   function poner(html) { if (_host._html === html) return false; _host._html = html; _host.innerHTML = html; return true; }
   const semana = (i, n) => { const u = G().unidadDe(i.unit, n); return (u ? u + ' ' : '') + 'a week'; };
 
@@ -71,7 +73,7 @@
     const cambio = () => { if (alaVista()) pintar(); };
     [C(), G(), window.BarStockGroceriesOrder].forEach(x => { if (x) x.alCambiar(cambio); });
     M().register({
-      id: 'groceries-use', icon: 'ti-trending-up', label: 'Groceries usage', tab: false, lado: 'house', houEn: 'groceries',
+      id: 'groceries-use', icon: 'ti-trending-up', label: 'Groceries usage', tab: false, lado: 'house', houEn: () => (_volver ? 'groceries-list' : 'more'),
       mount(h) { _host = h; h.classList.add('m-gc'); },
       show(h) { _host = h; h._html = ''; pintar(); C().cargar(); if (window.BarStockGroceriesOrder) window.BarStockGroceriesOrder.cargar(); },
       atras(h, hacerlo) { if (hacerlo) atras(); return true; }
