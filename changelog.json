@@ -1,5 +1,11 @@
 [
   {
+    "build": "20270102-013736",
+    "items": [
+      "Behind-the-scenes fixes"
+    ]
+  },
+  {
     "build": "20270102-013151",
     "items": [
       "Sign in shows both logos, BarStock and HouStock",
@@ -214,14 +220,6 @@
     "items": [
       "What’s in season? shows only what rises this month",
       "Ask for a month or a season: “What goes up in summer?”"
-    ]
-  },
-  {
-    "build": "20261231-124900",
-    "items": [
-      "Finer drawings: Ketel One, Elijah Craig, Maker's Mark",
-      "Hendrick's, Woodford, Bombay and Knob Creek",
-      "Browne and J. Lohr"
     ]
   }
 ]

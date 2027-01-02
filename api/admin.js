@@ -748,7 +748,7 @@ module.exports = async function handler(req, res) {
         const um = yo.user_metadata || {};
         const quien = String(um.first_name || um.full_name || um.name || (req.body || {}).quien || '').trim().split(/\s+/)[0].slice(0, 40);
         const M = require('../lib/alta-email');
-        const { asunto, html } = M.armar({ nombre, quien, rol, locaciones: locs, lados, code, expira });
+        const { asunto, html } = M.armar({ nombre, quien, rol, locaciones: locs, lados, code, expira, host: (req.headers || {}).host });
         const { Resend } = require('resend');
         const r = await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: M.remitente(M.ladoDe(lados)), to: [dest], subject: asunto, html });

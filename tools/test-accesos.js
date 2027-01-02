@@ -189,7 +189,7 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
   Module._load = function (q) { return q === '@supabase/supabase-js' ? { createClient: () => cliente } : q === 'resend' ? { Resend: class { constructor() { this.emails = { send: async m => { correos.push(m); return { data: { id: 'm' } }; } }; } } } : cargar.apply(this, arguments); };
   const admin = require(path.join(RAIZ, 'api/admin.js'));
   const llamar = async (t, action, c) => { let codigo = 0, s = null; const r = { setHeader() {}, status(x) { codigo = x; return this; }, json(j) { s = j; return this; }, end() { return this; } };
-    await admin({ method: 'POST', headers: { authorization: 'Bearer ' + t }, body: Object.assign({ action }, c) }, r); return Object.assign({ codigo }, s); };
+    await admin({ method: 'POST', headers: { authorization: 'Bearer ' + t, host: db.host }, body: Object.assign({ action }, c) }, r); return Object.assign({ codigo }, s); };
   const filas = (n, u) => db.t[n].filter(r => r.user_id === u).map(r => r.location_id + ':' + (n === 'user_location_sides' ? r.bar + '/' + r.house : r.role)).sort().join(' ');
   {
     nueva();
@@ -240,11 +240,16 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
 
   grupo('5b · el correo de bienvenida dice lo que abre');
   {
-    const clave = process.env.RESEND_API_KEY, donde = process.env.VERCEL_ENV; process.env.RESEND_API_KEY = 'k-test'; process.env.VERCEL_ENV = 'production';
+    const clave = process.env.RESEND_API_KEY; process.env.RESEND_API_KEY = 'k-test';
     const alta = async (nombre, role, lados) => { correos.length = 0; const r = await llamar('axel', 'createPerson', { name: nombre, role, locationIds: Object.keys(lados), lados, email: 'x@example.com', quien: 'Axel' }); return Object.assign({ r }, correos[0]); };
     nueva();
+    db.host = 'app.barstockpro.com';
     const H = await alta('Hana', 'manager', { wb: { bar: false, house: true } });
     prueba('sólo HouStock: asunto, bienvenida, quién lo manda y su dirección', H.r.ok && H.subject === 'Your HouStock account is ready, Hana' && /^HouStock </.test(H.from) && /welcome to HouStock</.test(H.html) && H.html.includes('/houstock?alta=Hana') && !/BarStock/.test(H.html), H.subject + ' ' + H.from);
+    db.host = 'barstock-app-git-develop-x.vercel.app';
+    const Hd = await alta('Hedy', 'manager', { wb: { bar: false, house: true } });
+    prueba('desde develop, lo mismo sin un enlace que main no tiene', /HouStock account/.test(Hd.subject) && Hd.html.includes('.com/?alta=Hedy') && !/\/houstock/.test(Hd.html));
+    db.host = 'app.barstockpro.com';
     const D = await alta('Dora', 'manager', { wb: { bar: true, house: true } });
     prueba('los dos en la misma: los dos', /BarStock and HouStock account/.test(D.subject) && /^BarStock & HouStock </.test(D.from) && D.html.includes('.com/?alta=Dora'), D.subject);
     const M = await alta('Mila', 'manager', { cr: { bar: true, house: null }, wb: { bar: false, house: true } });
@@ -282,7 +287,6 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     const lp = await llamar('axel', 'listPeople'), de = x => lp.people.find(p => p.id === id[x]).access[0];
     prueba('People sin los switches: quien sólo tiene HouStock sigue diciéndolo', lp.ok && lp.lados === false && lp.ladosMal === true && de('Hugo').bar === false && de('Hugo').house === true && de('Bria').bar === true && de('Bria').house === null, JSON.stringify(de('Hugo')));
     db.roto = false;
-    if (donde === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = donde;
     if (clave === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = clave;
   }
 

@@ -505,7 +505,7 @@ bar al cambiar de locación, sólo locaciones"):
   enseña el código y el porqué, y sin los switches el QR va por lo apuntado
   en la cuenta. Desde una Preview el correo lleva la dirección de siempre y
   no `/houstock`: todos apuntan a producción, que puede no tenerla todavía
-  (`VERCEL_ENV`). Los de Supabase (confirmar el correo de Sign up y Reset
+  (lo dice la dirección de la petición, no `VERCEL_ENV`). Los de Supabase (confirmar el correo de Sign up y Reset
   password) no están aquí: se escriben en su panel y no saben de lados.
 - **El servidor mira el campo que escoge los datos**, no el `locationId` que
   diga la petición: `restaurante` en Toast, `restaurantUnitId` en MarginEdge,
