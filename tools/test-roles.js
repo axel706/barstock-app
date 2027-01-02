@@ -212,6 +212,17 @@ grupo('3 · excepciones y roles');
   prueba('nadie se cambia sus propios permisos', !yo.ok && /own role/.test(yo.error));
   const own = await llamar(id, 'setPerson', { userId: u('Olga').id, role: 'manager' });
   prueba('un manager no le quita el Owner a nadie', own.codigo === 403);
+  // Encontrado el 2027-01-02: `on` no se miraba, y el PIN de un Owner tampoco.
+  const antesYo = JSON.stringify(db.users.find(x => x.id === id).app_metadata);
+  const enc = await llamar(id, 'setPerson', { userId: id, on: P.TODOS });
+  prueba('ni se enciende permisos que no tiene', !enc.ok && enc.codigo === 400 && JSON.stringify(db.users.find(x => x.id === id).app_metadata) === antesYo);
+  const pinOwner = u('Olga').password, accOwner = JSON.stringify(db.access);
+  for (const c of [{ pin: '999999' }, { locationIds: ['wb'] }, { on: ['contar'] }]) {
+    const x = await llamar(id, 'setPerson', Object.assign({ userId: u('Olga').id }, c));
+    prueba('a un Owner no le cambia ' + Object.keys(c)[0], x.codigo === 403 && u('Olga').password === pinOwner && JSON.stringify(db.access) === accOwner);
+  }
+  prueba('otro Owner, sí', (await llamar('axel', 'setPerson', { userId: u('Olga').id, pin: '222111' })).ok && u('Olga').password === '222111');
+  await llamar('axel', 'setPerson', { userId: u('Olga').id, pin: '111222' });
   const rol = await llamar(id, 'saveRole', { name: 'Bar Lead', perms: ['contar'] });
   prueba('ni crea roles: eso es de Owner', rol.codigo === 403);
   const n = await llamar('axel', 'saveRole', { name: 'Bar Lead', perms: ['contar', 'recetas', 'inventado'] });

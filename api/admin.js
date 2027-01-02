@@ -898,9 +898,15 @@ module.exports = async function handler(req, res) {
       if (!u || (soloBartenders && u.app_metadata.role !== BID.ROL)) {
         return res.status(404).json({ ok: false, error: 'That person was not found.' });
       }
+      // A un Owner sólo lo toca otro Owner: tampoco su PIN ni sus
+      // locaciones. Con el PIN cambiado, quien lo cambió entraría como él.
+      if (u.app_metadata.role === 'owner' && !esOwner) {
+        return res.status(403).json({ ok: false, error: 'Only an owner can change an owner.' });
+      }
       // Nadie se quita a sí mismo People and roles ni se cambia el rol:
-      // se quedaría fuera de la pantalla desde la que se arregla.
-      if (u.id === yo.id && (role !== undefined || off !== undefined)) {
+      // se quedaría fuera de la pantalla desde la que se arregla. Ni se
+      // enciende permisos: con "People and roles" se los daba todos.
+      if (u.id === yo.id && (role !== undefined || off !== undefined || on !== undefined)) {
         return res.status(400).json({ ok: false, error: 'You can’t change your own role or permissions.' });
       }
       // ── Pausar el acceso, sin borrar (Axel, 2026-11-15) ──────────────
