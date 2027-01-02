@@ -68,5 +68,20 @@ console.log('\nlo que vio Axel en su correo (2026-11-17)');
   prueba('sin quién: ni "BarStock just set up" ni firma de BarStock', !/BarStock just set up/.test(nadie) && !/See you in the app, BarStock/.test(nadie) && /Your account is ready/.test(nadie), nadie.slice(0, 200));
 }
 
+console.log('\nHouStock, BarStock o los dos (Axel, 2027-01-02)');
+{
+  const de = (...l) => M.armar(Object.assign({}, D, { lados: l }));
+  const si = { bar: true, house: false }, hou = { bar: false, house: true }, dos = { bar: true, house: true };
+  prueba('sólo BarStock: el mismo correo que sin decirlo', de(si, { bar: true, house: null }).html === html && de(si, si).asunto === asunto);
+  const h = de(hou, hou), th = texto(h.html);
+  prueba('sólo HouStock: no nombra BarStock en ninguna parte', h.asunto === 'Your HouStock account is ready, Maria' && !/BarStock/i.test(th.replace(/app\.barstockpro\.com/g, '')), th);
+  prueba('y el paso 1 manda a la dirección con su icono', /Add HouStock to your home screen In Safari, open app\.barstockpro\.com\/houstock and tap/.test(th) && h.html.includes('https://app.barstockpro.com/houstock?alta=Maria'), th);
+  const a = de(dos, dos), ta = texto(a.html);
+  prueba('los dos: el logo, la bienvenida y cómo se cambia', /welcome to BarStock and HouStock/.test(ta) && />Bar<\/span>/.test(a.html) && />Hou<\/span>/.test(a.html) && /Press and hold the logo to switch/.test(ta) && /Opens BarStock and HouStock/.test(ta));
+  prueba('con los dos, el icono y el enlace son los de BarStock', /Add BarStock to your home screen/.test(ta) && a.html.includes('https://app.barstockpro.com/?alta=Maria'));
+  prueba('uno en cada locación son los dos, y dice dónde', /Opens The Crown Tavern: BarStock · Will's & Bill's: HouStock/.test(texto(de(si, hou).html)) && M.ladoDe([si, hou]) === 'ambos');
+  prueba('quién lo manda', M.remitente('bar') === 'BarStock <reports@barstockpro.com>' && /^HouStock </.test(M.remitente('house')) && /^BarStock & HouStock </.test(M.remitente('ambos')));
+}
+
 console.log('\n' + (mal ? mal + ' MAL' : 'todo bien') + '   ·   ' + (ok + mal) + ' comprobaciones');
 process.exit(mal ? 1 : 0);

@@ -133,7 +133,7 @@ reparte) hasta el 2026-12-12, cuando `api/send-theoretical-report.js` se
 fue con Variance: queda UNA ranura. Antes de crear una nueva, mira si cabe
 en una que ya existe.
 
-Las pruebas son 284 suites en `tools/test-*.js`, con `jsdom`. Se corren con
+Las pruebas son 285 suites en `tools/test-*.js`, con `jsdom`. Se corren con
 `npm test` y tienen que pasar enteras antes de entregar nada.
 
 ### El rompe-caché
@@ -455,11 +455,16 @@ Home y otras pestañas. Logo: "La gemela" (Hou en blanco, Stock en naranja).
   línea de dejar pulsado lleva los colores del logo que se pulsa.
 - En el bar no se lee nada de `house_*`. Abrir en HouStock no abre Setup del
   bar solo; sigue en More.
-- Icono instalado: lo decide la dirección desde la que se instala, y
-  cambiar de lado no lo cambia. El de HouStock (`assets/icons/houstock/`)
-  espera a las cuentas que sólo son de HouStock.
-- Falta: el icono de HouStock para quien sólo tiene HouStock, el escritorio,
-  que no tiene este lado, y meter estas tablas en el respaldo de la app.
+- **El icono instalado** (`src/icono-houstock.js`). El iPhone lo lee, con el
+  nombre, al añadir a la pantalla de inicio, casi siempre antes de entrar.
+  Por eso lo dicen dos cosas: la cuenta, si ya entró (sólo HouStock en todas
+  sus locaciones), y si no, la dirección: `/houstock` es la misma app
+  (vercel.json) con el icono y el nombre de HouStock. Quien tiene los dos
+  lleva el de BarStock. Cambiar de lado no lo cambia. No cubre, ni puede: un
+  icono ya puesto (se quita la app y se vuelve a añadir) y a quien escribe la
+  dirección a secas y la añade antes de entrar. Prueba: `test-icono-houstock`.
+- Falta: el escritorio, que no tiene este lado, y meter estas tablas en el
+  respaldo de la app.
 
 **Quién abre qué** (Axel, 2027-01-01: "si más adelante le quiero dar acceso a
 barstock debería poder, o darle acceso a houstock a alguien que actualmente ya
@@ -490,6 +495,14 @@ bar al cambiar de locación, sólo locaciones"):
   locaciones, y sólo el lado que tiene. Se mira lo que cambia, no la lista.
   El PIN de otro, sólo si todo lo de esa persona lo tiene él también
   (`pasaDeLoMio`): con el PIN se entra como ella.
+- **Lo que recibe al crear su cuenta** dice HouStock, BarStock o los dos
+  (Axel, 2027-01-02): asunto, quién lo manda, logo, bienvenida, pasos, botón
+  y pie (`lado` en `lib/email-shell.js` y `lib/alta-email.js`). Se suman las
+  locaciones: uno en cada una son los dos, y el correo dice dónde. Sin
+  elegir, lo mismo que enseña People. También "Email a new code", el QR y
+  "Copy name and PIN". Con sólo BarStock el correo es el de siempre, letra
+  por letra. Los de Supabase (confirmar el correo de Sign up y Reset
+  password) no están aquí: se escriben en su panel y no saben de lados.
 - **El servidor mira el campo que escoge los datos**, no el `locationId` que
   diga la petición: `restaurante` en Toast, `restaurantUnitId` en MarginEdge,
   `location_id` en TripleSeat (`negarSinBar`, lib/integracion.js). Sólo a
@@ -3005,7 +3018,7 @@ veces:
 
 ## Las pruebas
 
-`npm test` · 284 suites · ~2630 comprobaciones. Tienen que pasar enteras.
+`npm test` · 285 suites · ~2630 comprobaciones. Tienen que pasar enteras.
 
 **Se corren UNA vez, en la rama, antes de develop** (Axel, 2026-12-30: "solo
 tienes que correr las pruebas una vez"). A main va lo mismo que ya pasó, sin

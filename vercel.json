@@ -4,6 +4,10 @@
     {
       "source": "/api/contact",
       "destination": "/api/notify?type=contact"
+    },
+    {
+      "source": "/:lado(houstock|Houstock|HouStock|HOUSTOCK)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

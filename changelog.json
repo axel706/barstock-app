@@ -1,5 +1,12 @@
 [
   {
+    "build": "20270102-011744",
+    "items": [
+      "HouStock-only accounts get the HouStock icon and name",
+      "Welcome emails say BarStock, HouStock or both"
+    ]
+  },
+  {
     "build": "20270102-002611",
     "items": [
       "People: BarStock and HouStock switches for each location",
@@ -214,14 +221,6 @@
       "Finer drawings: Ketel One, Elijah Craig, Maker's Mark",
       "Hendrick's, Woodford, Bombay and Knob Creek",
       "Browne and J. Lohr"
-    ]
-  },
-  {
-    "build": "20261231-121500",
-    "items": [
-      "Wine: the hollow in the bottom now has wine around it",
-      "Levels near the bottom read a little lower",
-      "William Hill, drawn with more detail"
     ]
   }
 ]

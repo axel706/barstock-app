@@ -696,14 +696,29 @@ module.exports = async function handler(req, res) {
     // Si el envío falla, la persona se crea igual y se dice lo que pasó:
     // el código sigue en la pantalla para dárselo en persona.
     const CORREO = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
-    async function mandarAlta(dest, nombre, code, expira, rolKey, roles, locationIds) {
+    // Lo que abre en cada una, para que el correo diga HouStock, BarStock o
+    // los dos (Axel, 2027-01-02). Lo que nadie eligió (`house` en null) se
+    // resuelve como en People: HouStock, donde está encendido y a quien no
+    // va bajo el candado. Si eso no se puede leer, no se nombra.
+    async function loQueAbre(locationIds, tiene, perms) {
+      const l = locationIds.map(id => tiene[id] || { bar: true, house: null });
+      if (!l.some(x => x.house === null) || P.bajoCandado(perms)) return l;
+      const { data } = await supabase.from('groceries_settings').select('location_id, enabled');
+      const con = new Set((data || []).filter(g => g.enabled).map(g => g.location_id));
+      return l.map((x, i) => (x.house === null ? { bar: x.bar, house: con.has(locationIds[i]) } : x));
+    }
+    async function mandarAlta(dest, nombre, code, expira, rolKey, roles, locationIds, tiene, perms) {
       if (!String(process.env.RESEND_API_KEY || '').trim()) return { envioError: 'RESEND_API_KEY is not set in this deployment.' };
       try {
         const rol = (listaRoles(roles).find(r => r.key === rolKey) || {}).name || rolKey;
-        let locs = [];
+        let locs = [], lados = [];
         if (locationIds && locationIds.length) {
           const { data } = await supabase.from('locations').select('id, name').in('id', locationIds);
-          locs = locationIds.map(id => ((data || []).find(l => l.id === id) || {}).name).filter(Boolean);
+          const abre = await loQueAbre(locationIds, tiene || {}, perms || []);
+          // Cada lado, con el nombre de su locación: una que ya no existe se
+          // va con el suyo.
+          const pares = locationIds.map((id, i) => [((data || []).find(l => l.id === id) || {}).name, abre[i]]).filter(x => x[0]);
+          locs = pares.map(x => x[0]); lados = pares.map(x => x[1]);
         }
         // Quién la crea: el nombre de su sesión (las personas de PIN lo
         // tienen); si no (Axel entra con correo y su sesión no trae
@@ -711,10 +726,11 @@ module.exports = async function handler(req, res) {
         // ninguno, el correo no inventa uno.
         const um = yo.user_metadata || {};
         const quien = String(um.first_name || um.full_name || um.name || (req.body || {}).quien || '').trim().split(/\s+/)[0].slice(0, 40);
-        const { asunto, html } = require('../lib/alta-email').armar({ nombre, quien, rol, locaciones: locs, code, expira });
+        const M = require('../lib/alta-email');
+        const { asunto, html } = M.armar({ nombre, quien, rol, locaciones: locs, lados, code, expira });
         const { Resend } = require('resend');
         const r = await new Resend(process.env.RESEND_API_KEY).emails.send({
-          from: 'BarStock <reports@barstockpro.com>', to: [dest], subject: asunto, html });
+          from: M.remitente(M.ladoDe(lados)), to: [dest], subject: asunto, html });
         if (r && r.error) return { envioError: r.error.message || 'it did not send' };
         return { enviado: dest };
       } catch (e) {
@@ -962,7 +978,8 @@ module.exports = async function handler(req, res) {
         const { error: eA } = await supabase.auth.admin.updateUserById(userId, {
           app_metadata: Object.assign({}, nueva.app_metadata, metadata(rolKey, roles, []), extra) });
         if (eA) { await supabase.auth.admin.deleteUser(userId).catch(() => {}); throw eA; }
-        const envio = contacto ? await mandarAlta(contacto, nombre, nv.code, nv.alta.exp, rolKey, roles, locationIds) : {};
+        const envio = contacto ? await mandarAlta(contacto, nombre, nv.code, nv.alta.exp, rolKey, roles, locationIds,
+          Object.fromEntries((pedido.filas || []).map(f => [f.location_id, f])), P.deUsuario(nueva)) : {};
         return res.status(200).json(Object.assign({ ok: true, userId, name: nombre, code: nv.code, expira: nv.alta.exp }, envio));
       }
       return res.status(200).json({ ok: true, userId, name: nombre });
@@ -993,7 +1010,9 @@ module.exports = async function handler(req, res) {
       if (enviar) {
         const roles = await leerRoles().catch(() => []);
         const { data: acc } = await supabase.from('user_location_access').select('location_id').eq('user_id', u.id);
-        envio = await mandarAlta(dest, nombre, nv.code, nv.alta.exp, u.app_metadata.role, roles, (acc || []).map(a => a.location_id));
+        envio = await mandarAlta(dest, nombre, nv.code, nv.alta.exp, u.app_metadata.role, roles, (acc || []).map(a => a.location_id),
+          // El código ya cambió: que esto falle no puede callarlo.
+          await tieneDe(u).catch(() => ({})), P.deUsuario(u));
       }
       return res.status(200).json(Object.assign({ ok: true, code: nv.code, expira: nv.alta.exp, name: nombre }, envio));
     }

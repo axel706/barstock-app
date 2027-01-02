@@ -63,6 +63,9 @@
   const sinBar = (loc) => de(loc).bar === false;
   // Aquí sólo tiene HouStock.
   const solo = () => sinBar(activa());
+  // ¿Sólo HouStock en todas las que tiene? null: no se sabe (nadie ha
+  // entrado, o no tiene ninguna). Es lo que decide el icono.
+  const soloEnTodas = () => { const c = copia(); return c && c.l.length ? c.l.every(x => x.b === false) : null; };
   // ¿Tiene HouStock en esa locación, si está encendido allí?
   function casa(loc) {
     const h = de(loc).house;
@@ -197,5 +200,5 @@
   marcar();
   alCambiar(marcar);
 
-  window.BarStockAcceso = { de, sinBar, solo, casa, abreCasa, guardar, alCambiar, permitido, sinCanales };
+  window.BarStockAcceso = { de, sinBar, solo, soloEnTodas, casa, abreCasa, guardar, alCambiar, permitido, sinCanales };
 })();

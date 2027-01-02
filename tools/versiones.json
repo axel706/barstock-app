@@ -1,7 +1,7 @@
 {
  "src/acceso.js": {
-  "v": "acc3",
-  "h": "1554940f8329447b"
+  "v": "acc4",
+  "h": "8226f860035cfda2"
  },
  "src/add-to-order.js": {
   "v": "ato9",
@@ -387,6 +387,10 @@
   "v": "1",
   "h": "93ca2c03e53426ba"
  },
+ "src/icono-houstock.js": {
+  "v": "1",
+  "h": "5a6c7ee37e2bd128"
+ },
  "src/inventory-backup.js": {
   "v": "bk2",
   "h": "4d2a99917e0b4c55"
@@ -512,8 +516,8 @@
   "h": "d00ccb8b28b71163"
  },
  "src/mobile-bartenders.js": {
-  "v": "mbt18",
-  "h": "628b43d9b85a4820"
+  "v": "mbt19",
+  "h": "f97a17341a55a8ae"
  },
  "src/mobile-busy.js": {
   "v": "mbw1",

@@ -183,8 +183,9 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
       // Como Supabase: app_metadata se mezcla, y sólo null borra una clave.
       if (o.app_metadata) { o = Object.assign({}, o, { app_metadata: Object.assign({}, u.app_metadata, o.app_metadata) }); for (const k of Object.keys(o.app_metadata)) if (o.app_metadata[k] === null) delete o.app_metadata[k]; }
       Object.assign(u, o); return { data: { user: u }, error: null }; }, deleteUser: async id => { db.users = db.users.filter(u => u.id !== id); return { error: null }; } } } };
+  const correos = [];   // lo que Resend habría mandado
   const cargar = Module._load;
-  Module._load = function (q) { return q === '@supabase/supabase-js' ? { createClient: () => cliente } : q === 'resend' ? { Resend: class {} } : cargar.apply(this, arguments); };
+  Module._load = function (q) { return q === '@supabase/supabase-js' ? { createClient: () => cliente } : q === 'resend' ? { Resend: class { constructor() { this.emails = { send: async m => { correos.push(m); return { data: { id: 'm' } }; } }; } } } : cargar.apply(this, arguments); };
   const admin = require(path.join(RAIZ, 'api/admin.js'));
   const llamar = async (t, action, c) => { let codigo = 0, s = null; const r = { setHeader() {}, status(x) { codigo = x; return this; }, json(j) { s = j; return this; }, end() { return this; } };
     await admin({ method: 'POST', headers: { authorization: 'Bearer ' + t }, body: Object.assign({ action }, c) }, r); return Object.assign({ codigo }, s); };
@@ -234,6 +235,36 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     const r = await llamar('axel', 'createPerson', { name: 'Nadia', pin: '482913', role: 'manager', locationIds: ['wb'], lados: { wb: { bar: false, house: true } } });
     const n = db.users[db.users.length - 1];
     prueba('una persona nueva sólo de HouStock', r.ok && filas('user_location_sides', n.id) === 'wb:false/true' && filas('user_location_access', n.id) === 'wb:manager', JSON.stringify(r));
+  }
+
+  grupo('5b · el correo de bienvenida dice lo que abre');
+  {
+    const clave = process.env.RESEND_API_KEY; process.env.RESEND_API_KEY = 'k-test';
+    const alta = async (nombre, role, lados) => { correos.length = 0; const r = await llamar('axel', 'createPerson', { name: nombre, role, locationIds: Object.keys(lados), lados, email: 'x@example.com', quien: 'Axel' }); return Object.assign({ r }, correos[0]); };
+    nueva();
+    const H = await alta('Hana', 'manager', { wb: { bar: false, house: true } });
+    prueba('sólo HouStock: asunto, bienvenida, quién lo manda y su dirección', H.r.ok && H.subject === 'Your HouStock account is ready, Hana' && /^HouStock </.test(H.from) && /welcome to HouStock</.test(H.html) && H.html.includes('/houstock?alta=Hana') && !/BarStock/.test(H.html), H.subject + ' ' + H.from);
+    const D = await alta('Dora', 'manager', { wb: { bar: true, house: true } });
+    prueba('los dos en la misma: los dos', /BarStock and HouStock account/.test(D.subject) && /^BarStock & HouStock </.test(D.from) && D.html.includes('.com/?alta=Dora'), D.subject);
+    const M = await alta('Mila', 'manager', { cr: { bar: true, house: null }, wb: { bar: false, house: true } });
+    prueba('BarStock en una y HouStock en otra: los dos, y dice dónde', /BarStock and HouStock account/.test(M.subject) && /The Crown: BarStock · Will's &amp; Bill's: HouStock/.test(M.html));
+    const B = await alta('Beto', 'manager', { cr: { bar: true, house: null } });
+    prueba('sólo BarStock: ni una palabra de HouStock', B.subject === 'Your BarStock account is ready, Beto' && /^BarStock </.test(B.from) && !/HouStock|houstock/.test(B.html));
+    const ap = await alta('Anai', 'manager', { wb: { bar: true, house: false } });
+    prueba('con HouStock apagado, tampoco', !/HouStock/.test(ap.html) && ap.r.ok);
+    // Sin decirlo, lo mismo que enseña People.
+    prueba('sin elegir, donde está encendido: los dos; a un bartender, no', /and HouStock/.test((await alta('Saul', 'manager', { wb: { bar: true, house: null } })).subject) && !/HouStock/.test((await alta('Sole', 'bartender', { wb: { bar: true, house: null } })).subject));
+    const h = db.users.find(u => (u.user_metadata || {}).first_name === 'Hana');
+    correos.length = 0;
+    const r2 = await llamar('axel', 'nuevoCodigo', { userId: h.id, enviar: true });
+    prueba('"Email a new code" también, a quien ya estaba', r2.ok && correos.length === 1 && /HouStock account/.test(correos[0].subject) && !/BarStock/.test(correos[0].html));
+    await llamar('axel', 'setPerson', { userId: h.id, locationIds: ['wb'], lados: { wb: { bar: true, house: true } } });
+    correos.length = 0; await llamar('axel', 'nuevoCodigo', { userId: h.id, enviar: true });
+    prueba('y si después le dan BarStock, el siguiente dice los dos', /BarStock and HouStock/.test(correos[0].subject));
+    db.roto = true; correos.length = 0;
+    const r3 = await llamar('axel', 'nuevoCodigo', { userId: h.id, enviar: true });
+    prueba('si no se puede leer, el código sale igual', r3.ok && /^\d{6}$/.test(r3.code) && correos.length === 1);
+    if (clave === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = clave;
   }
 
   grupo('6 · quién puede cambiar qué (revisión del 2027-01-02)');

@@ -171,6 +171,13 @@
     if (!L[id].bar && L[id].house !== true) delete L[id];
     return Object.keys(L).length ? L : null;
   }
+  // Entre todas sus locaciones: 'bar', 'house' o 'ambos', como el correo de
+  // bienvenida (lib/alta-email.js).
+  function ladoDe(t) {
+    const ids = _lados ? Object.keys(t.lados || {}) : [];
+    const h = ids.some(id => abreCasa(t, id)), b = !ids.length || ids.some(id => abreBar(t, id));
+    return h ? (b ? 'ambos' : 'house') : 'bar';
+  }
   function dice(t, id) {
     const b = abreBar(t, id), h = abreCasa(t, id);
     return b && h ? 'BarStock and HouStock' : b ? 'BarStock' : h ? 'HouStock' : 'no access';
@@ -527,7 +534,7 @@
     };
     if (q('#btCopiar')) q('#btCopiar').onclick = async () => {
       const c = _creado;
-      const t = 'BarStock · sign in as ' + c.nombre + ' with PIN ' + c.pin;
+      const t = textoPin(c);
       const D = window.BarStockDevPanel;
       const hecho = D && D.copiar ? await D.copiar(t) : false;
       aviso(hecho ? 'Copied.' : 'Could not copy. Write it down: ' + c.nombre + ' · ' + c.pin);
@@ -641,8 +648,8 @@
     else if ((n.correo || '').trim()) { cuerpo.email = n.correo.trim(); cuerpo.quien = await quienSoy(); }
     const r = await A().llamar('createPerson', cuerpo).catch(fallo);
     if (!r || !r.ok) { _error = 'Not created: ' + ((r && r.error) || 'no answer'); return pintar(); }
-    _creado = n.sinPin ? { nombre: r.name || nombre, code: r.code, expira: r.expira, enviado: r.enviado || '', envioError: r.envioError || '' }
-      : { nombre, pin: n.pin, locs: nombresDe(n.locs) };
+    _creado = n.sinPin ? { nombre: r.name || nombre, lado: ladoDe(n), code: r.code, expira: r.expira, enviado: r.enviado || '', envioError: r.envioError || '' }
+      : { nombre, lado: ladoDe(n), pin: n.pin, locs: nombresDe(n.locs) };
     // Creada, pero sin código de vuelta (un servidor sin el alta): se
     // dice lo que pasó y cómo sacarlo, en vez de un panel vacío.
     const sinCodigo = n.sinPin && !r.code;
@@ -736,9 +743,17 @@
   // El QR abre el login con el nombre y el código (pin-login.js lo lee y
   // lo borra de la dirección). Sin la librería del QR (src/qrcode.js),
   // el código sale igual: con nombre y código se entra desde el login.
+  // Quien sólo tiene HouStock entra por /houstock: ahí el icono y el nombre
+  // son los de HouStock antes de entrar (src/icono-houstock.js).
+  const base = () => ((window.location && /^https?:/.test(window.location.origin || '')) ? window.location.origin : 'https://app.barstockpro.com');
   function urlAlta(c) {
-    const base = (window.location && /^https?:/.test(window.location.origin || '')) ? window.location.origin : 'https://app.barstockpro.com';
-    return base + '/?alta=' + encodeURIComponent(c.nombre) + '&c=' + c.code;
+    return base() + (c.lado === 'house' ? '/houstock' : '/') + '?alta=' + encodeURIComponent(c.nombre) + '&c=' + c.code;
+  }
+  // Lo que copia "Copy name and PIN".
+  function textoPin(c) {
+    const fin = ' as ' + c.nombre + ' with PIN ' + c.pin;
+    return c.lado === 'house' ? 'HouStock · open ' + base().replace(/^https?:\/\//, '') + '/houstock and sign in' + fin
+      : (c.lado === 'ambos' ? 'BarStock and HouStock' : 'BarStock') + ' · sign in' + fin;
   }
   function qrDe(url) {
     try {
@@ -767,7 +782,7 @@
     if (b) { b.disabled = true; b.textContent = enviar ? 'Sending a new code…' : 'Making a new code…'; }
     const r = await A().llamar('nuevoCodigo', enviar ? { userId: f.id, enviar: true, quien: await quienSoy() } : { userId: f.id }).catch(fallo);
     if (!r || !r.ok) { _error = 'Not done: ' + ((r && r.error) || 'no answer'); return pintar(); }
-    _creado = { nombre: f.nombre, code: r.code, expira: r.expira, enviado: r.enviado || '', envioError: r.envioError || '' };
+    _creado = { nombre: f.nombre, lado: ladoDe(f), code: r.code, expira: r.expira, enviado: r.enviado || '', envioError: r.envioError || '' };
     _ficha = null; _vista = 'lista'; _tab = 'people';
     await cargar();
     pintar();
@@ -780,7 +795,7 @@
     const r = await A().llamar('setPerson', { userId: f.id, pin: f.pin }).catch(fallo);
     if (!r || !r.ok) { _error = 'Not saved: ' + ((r && r.error) || 'no answer'); return pintar(); }
     // El PIN nuevo se enseña como al crearlo: una vez, en la lista.
-    _creado = { nombre: f.nombre, pin: f.pin, locs: nombresDe(f.locs) };
+    _creado = { nombre: f.nombre, lado: ladoDe(f), pin: f.pin, locs: nombresDe(f.locs) };
     _ficha = null; _vista = 'lista'; _tab = 'people';
     await cargar();
     pintar();
