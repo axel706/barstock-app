@@ -505,7 +505,7 @@ bar al cambiar de locación, sólo locaciones"):
   direcciones, no a cuentas, así que esto no lo mira.
 
 `node tools/test-houstock.js` (69), `node tools/test-house-categorias.js`
-(45) y `node tools/test-accesos.js` (162).
+(45) y `node tools/test-accesos.js` (167).
 
 ### Orders apagado en una locación, y la hoja para pedir (2027-01-01)
 

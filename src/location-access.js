@@ -7,8 +7,9 @@
   }
 
   // { <location_id>: { bar, house } }, {} si no hay nada dicho, o null si no
-  // se pudo saber: entonces vale lo apuntado en su cuenta (sin_bar) y, de
-  // HouStock, lo último que supo este teléfono.
+  // se pudo saber: entonces no tiene BarStock donde lo dice su cuenta
+  // (sin_bar) o donde no lo tenía lo último que supo este teléfono: sólo una
+  // lectura buena se lo devuelve.
   async function leerLados(client, userId){
     try {
       const { data, error } = await client.from('user_location_sides').select('location_id, bar, house').eq('user_id', userId);
@@ -51,7 +52,7 @@
     // hacía fallar la lectura y nadie podía elegir locación.
     const L = await lados, A = window.BarStockAcceso;
     const sin = ((userData.user.app_metadata || {}).sin_bar) || [];
-    const ladoDe = (id) => (L ? L[id] : { bar: sin.indexOf(id) < 0, house: A ? A.de(id).house : null }) || { bar: true, house: null };
+    const ladoDe = (id) => (L ? L[id] : { bar: sin.indexOf(id) < 0 && !(A && A.sinBar(id)), house: A ? A.de(id).house : null }) || { bar: true, house: null };
     const lista = (data || []).filter(row => !(row.locations && row.locations.archived_at)).map(row => ({
       role: row.role,
       bar: ladoDe(row.location_id).bar !== false,

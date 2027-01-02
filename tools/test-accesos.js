@@ -137,10 +137,13 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     const a = (await lee({ data: null, error: { code: 'PGRST205', message: 'Could not find the table' } })).l;
     prueba('sin la tabla: las mismas locaciones, con el bar', a.length === 2 && a.every(x => x.bar === true && x.house === null));
     const b = (await lee({ data: [{ location_id: 'l-wb', bar: false, house: true }], error: null })).l;
+    prueba('una lectura buena sí devuelve BarStock', (await lee({ data: [], error: null }, undefined, [WB(false, true)])).l[0].bar === true);
     prueba('con una fila: la suya, y la otra como siempre', b[0].bar === false && b[0].house === true && b[1].bar === true && b[1].house === null);
     for (const e of [{ code: '500', message: 'timeout' }, { code: 'PGRST002', message: 'Could not query the database for the schema cache. Retrying.' }]) {
       const { l: c, LS } = await lee({ data: null, error: e }, ['l-wb']);
       prueba('si falla (' + e.code + '): vale lo apuntado en su cuenta, y eso guarda el teléfono', c[0].bar === false && c[1].bar === true && /"id":"l-wb","n":"WB","b":false/.test(LS.getItem('bs_acceso')));
+      const { l: sm, LS: s2 } = await lee({ data: null, error: e }, undefined, [WB(false, true)]);
+      prueba('sin apuntar en la cuenta (' + e.code + '): se queda lo último que supo el teléfono', sm[0].bar === false && sm[0].house === true && sm[1].bar === true && /"id":"l-wb","n":"WB","b":false/.test(s2.getItem('bs_acceso')));
       prueba('y a quien no tiene límite no se le inventa', (await lee({ data: null, error: e }, undefined, [WB(true, null)])).l.every(x => x.bar));
     }
   }
@@ -326,6 +329,10 @@ const PANT = new Map([['home', {}], ['orders', {}], ['pour-iq', {}], ['more', { 
     prueba('una fila de una locación que ya no tiene no es un límite', (await puede('theo', 'toast', 'sales', { locationId: 'x', restaurante: 'bbbb-wb' })) && (await puede('theo', 'marginedge', 'find', {})));
     db.t.user_location_sides.push({ user_id: 'theo', location_id: 'wb', bar: false, house: true });
     prueba('y no quita la de la que sí tiene', !(await puede('theo', 'toast', 'sales', { restaurante: 'bbbb-wb' })));
+    limpia();
+    db.t.user_location_access = [];
+    prueba('con un límite y sin locaciones (People a medio guardar), nada del bar', !(await puede('theo', 'toast', 'sales', { restaurante: 'aaaa-cr' })) && !(await puede('theo', 'marginedge', 'find', {})) && !(await puede('theo', 'backup', undefined, { locationId: 'wb' })));
+    prueba('quien no tiene límite, igual que antes en ese hueco', await puede('axel', 'toast', 'sales', {}));
     limpia();
     const entra = async (q, body) => sesion({ headers: { authorization: 'Bearer ' + q }, query: { provider: 'toast' }, body });
     prueba('por la puerta de verdad: 403', ((await entra('theo', { action: 'sales', params: { locationId: 'x', restaurante: 'bbbb-wb' } })) || {}).code === 403 && (await entra('axel', { action: 'sales', params: { locationId: 'x', restaurante: 'bbbb-wb' } })) === null);
