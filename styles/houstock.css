@@ -48,8 +48,10 @@
   html.bs-hou body.m-shell .m-hero-hou .m-hero-b { background: #fda968; color: #1d0f08; }
   html.bs-hou body.m-shell #mScreens #miSeg button.on { background: #fda968; color: #1d0f08; }
   html.bs-hou #mScreens #miSeg button.on b { color: #1d0f08; }
+  html.bs-hou body.m-shell #mScreens .m-sx-tabs.m-gc-tabs button.on { background: #fda968; color: #1d0f08; }
 
   .m-hero-hou { background: linear-gradient(140deg, #a63f2c, #6b2431 55%, #3a1a33); border: 1px solid rgba(255,190,150,.5); }
+  html .m-hero-hou .m-hero-k { color: #ffe3cc; }
   /* Con el fondo blanco sigue oscura: le dice a la letra generada
    * (fondo-claro.css) que aquí va clara, como en las demás tarjetas. */
   html.fondo-claro .m-hero-hou { --ko: ; --kluz: 255,255,255; --khueco: 1; }
