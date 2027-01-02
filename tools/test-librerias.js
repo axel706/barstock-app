@@ -60,6 +60,7 @@ const USOS = {
   'src/file-import.js': ['xlsx'],
   'src/count-export.js': ['pdf', 'xlsx'],
   'src/groceries-pdf.js': ['pdf'],
+  'src/order-sheet.js': ['pdf'],
   'src/pour-tests-pdf.js': ['pdf'],
   'src/cost-report.js': ['pdf'],
   'src/email-order.js': ['pdf']

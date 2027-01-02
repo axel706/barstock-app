@@ -133,6 +133,7 @@ grupo('4 · sin puertas a Orders');
 {
   const mo = leer('src/mobile-orders.js'), dor = leer('src/desk-orders.js'), ds = leer('src/desk-shell.js');
   prueba('teléfono: sólo Invoices, y a ella se cae', /sinOrders\(\) \? id === 'inv'/.test(mo) && !/_sec = _secPedida \|\| 'open'/.test(mo) && !/if \(!permitida\(_sec\)\) _sec = 'open'/.test(mo));
+  prueba('con Orders encendido las pestañas salen siempre, aunque sea una', /peg\.innerHTML = sinOrders\(\) \? '' :/.test(mo));
   prueba('un borrador de Quick order no entra', /if \(!b \|\| sinOrders\(\)\) return false/.test(mo));
   prueba('la pestaña se llama Invoices', /label: 'Invoices', tab: veOrdenes\(\)/.test(mo));
   prueba('escritorio: sólo Invoices', /sinOrders\(\) \? v === 'inv'/.test(dor) && /if \(sinOrders\(\)\) _vista = 'inv'/.test(dor) && /function abrirQuick\(\) \{\n    if \(sinOrders\(\)\) return;/.test(dor));

@@ -2172,8 +2172,10 @@
     const nSin = (I() && I().resumen && (I().resumen() || {}).sueltas) || 0;
     const nBuy = hayToBuy() ? (TB().cuantos() || 0) : 0;
 
-    // Una sola sección no necesita pestañas: la banda ya dice Invoices.
-    peg.innerHTML = secciones().length < 2 ? '' :
+    // Con Orders apagado queda una sola sección y la banda ya la nombra:
+    // sin pestañas. Con Orders encendido salen siempre, aunque sea sólo
+    // Open (quien no ve facturas).
+    peg.innerHTML = sinOrders() ? '' :
       '<div class="m-seg" id="moSeg">' +
         secciones().map(x => {
           // El contador solo donde significa algo: proveedores con
